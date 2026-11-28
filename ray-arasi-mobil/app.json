@@ -46,7 +46,13 @@
           "image": "./assets/splash-bos.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#87c3e1"
+          "backgroundColor": "#87c3e1",
+          "ios": {
+            "image": "./assets/acilis-menu.png",
+            "enableFullScreenImage_legacy": true,
+            "resizeMode": "cover",
+            "backgroundColor": "#87c3e1"
+          }
         }
       ]
     ],

@@ -9,8 +9,11 @@ hiçbir istek göndermez; ilerleme cihazda saklanır.
 - Expo SDK 58 (React Native 0.88), `react-native-webview`, `expo-splash-screen`, `react-native-safe-area-context`
 - Dikey ekran, iPhone (iPad'de iPhone uyumluluk modunda açılır) ve Android telefon/tablet
 - Android geri tuşu: bölümde ya da atölyedeyken ana ekrana döner, ana ekranda uygulamadan çıkar
-- Açılış: simge yok, ana ekranın gökyüzü renginde (#87c3e1) açılır; oyun ilk kareyi çizince uygulamaya `hazir` der ve açılış
-  ekranı yumuşakça kalkar (yedek: sayfa yüklendikten 2,5 sn sonra)
+- Açılış: iPhone'da açılış resmi ana ekranın iskeletidir (`assets/acilis-menu.png`, `scripts/acilis.cjs` üretir; yazılar ve
+  bölüm haritası boş, çünkü resim her dilde aynı). Oyun ilk kareyi çizince uygulamaya `hazir` der ve gerçek menü iskeletin
+  üstüne solarak oturur (yedek: sayfa yüklendikten 2,5 sn sonra). Android 12+ açılışta yalnızca simge gösterebildiği için
+  orada simgesiz, gökyüzü renginde (#87c3e1) açılır. Ana ekranın görünüşü değişirse açılış resmi yeniden üretilir:
+  `npm run paketle && node scripts/acilis.cjs`
 - Uygulama arka plana geçince ses kesilir, çalışan bölüm duraklar
 - Çentik ve alt çubuk alanı o anki ekranın rengini alır
 - Oyun cihazın diliyle açılır (Türkçe ya da İngilizce); uygulama cihaz dilini oyuna iletir
@@ -32,6 +35,7 @@ ray-arasi-mobil/
     ├── paketle.cjs         Oyunu ../ray-arasi'den paketler (npm install sonrası kendiliğinden çalışır)
     ├── simge.cjs           Simgeleri SVG'den üretir (Playwright gerekir)
     ├── magaza.cjs          Mağaza ekran görüntülerini üretir (Playwright gerekir)
+    ├── acilis.cjs          iPhone açılış resmini (ana ekran iskeleti) üretir (Playwright gerekir)
     ├── asc.js, play.js     App Store Connect ve Google Play API yardımcıları (anahtarlar her çalışmada Expo'dan)
     ├── ios-yayinla.js      iPhone sürümünü hazırlar ve incelemeye gönderir
     ├── ios-inceleme-eki.js İncelemeye dosya ekler (ör. Apple'ın istediği ekran kaydı)
