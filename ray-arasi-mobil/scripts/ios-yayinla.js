@@ -295,6 +295,8 @@ async function patchTolerant(asc, url, type, id, attributes) {
   if (sub) log('açık gönderim kullanılıyor:', sub.attributes.state);
   if (!sub) sub = (await asc.post('/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data;
   const items = (await asc.get(`/v1/reviewSubmissions/${sub.id}/items`)).data;
+  // bilgi isteği / ret sonrası: reddedilen öğe "çözüldü" işaretlenmeden gönderim kabul edilmez
+  for (const it of items) if (it.attributes.state === 'REJECTED') { await asc.patch(`/v1/reviewSubmissionItems/${it.id}`, { data: { type: 'reviewSubmissionItems', id: it.id, attributes: { resolved: true } } }); log('reddedilen öğe çözüldü olarak işaretlendi'); }
   if (!items.length) await asc.post('/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } } } });
   await asc.patch(`/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } });
   vs = await versions();
