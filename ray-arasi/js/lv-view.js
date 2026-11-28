@@ -42,8 +42,9 @@
       portal: RA.mat(0xb7ab96, { roughness: 0.95 }),
       dark: new T.MeshBasicMaterial({ color: 0x0d0f12 }),
       // havalimanı
-      concrete: RA.mat(0xa4a9aa, { roughness: 0.9 }), // taksi yolu: renkli uçaklar öne çıksın diye orta gri
-      apron: RA.mat(0xa9aba7, { roughness: 0.95 }),
+      // taksi yolu ve apron koyu, sakin gri: renkli uçaklar ve rozetleri net seçilir (açık beton göz yoruyordu)
+      concrete: RA.mat(0x565c63, { roughness: 0.92 }),
+      apron: RA.mat(0x60666d, { roughness: 0.95 }),
       runway: RA.mat(0x3a3d44, { roughness: 0.9 }),
       yline: RA.mat(0xf2c230, { roughness: 0.6 }),
       blueL: new T.MeshStandardMaterial({ color: 0x0a1630, emissive: 0x3b6dff, emissiveIntensity: 1.6 }),
@@ -555,11 +556,8 @@
         if (mode === 'rail') { stat.add(new T.Mesh(ribbonY(path, -0.66, 0.66, yf, 0.04, 0.2), m.ballast)); this.elevated(stat, path, yf, HW); continue; }
         if (mode === 'air') {
           stat.add(new T.Mesh(ribbonY(path, -1.14, 1.14, yf, 0.045, 0.2), m.concrete));
-          // mavi kenar ışıkları (kavşak ağızlarında yok)
-          for (let s = e.ta + 0.6; s < path.length - e.tb - 0.4; s += 1.5) {
-            const P = path.at(s), Tn = path.tan(s), y = yf(s);
-            for (const x of [-1.18, 1.18]) stat.add(mesh(RA.geo('twl', () => new T.SphereGeometry(0.05, 8, 6)), m.blueL, P.x - Tn.z * x, y + 0.09, P.z + Tn.x * x, false));
-          }
+          // tek sarı orta çizgi (eskiden her şeritte ve kavşak dönüşlerinde ayrı çizgiler ve mavi kenar ışıkları vardı)
+          if (path.length > 0.3) stat.add(new T.Mesh(ribbonY(path, -0.05, 0.05, yf, 0.058, 0.2), m.yline));
           this.elevated(stat, path, yf, HW);
           continue;
         }
@@ -581,7 +579,7 @@
         const tracks = net.lanes.map((l) => ({ path: l.path, y: l.y })).concat(net.turns.map((t) => ({ path: t.path, y: () => 0, turn: true })));
         if (mode !== 'road') for (const tr of tracks) {
           if (tr.path.length < 0.05) continue;
-          if (mode === 'air') { stat.add(new T.Mesh(ribbonY(tr.path, -0.035, 0.035, tr.y, 0.058, 0.15), m.yline)); continue; }
+          if (mode === 'air') continue; // havalimanında şerit/dönüş çizgisi yok: yol başına tek orta çizgi yukarıda
           for (const x of [-0.12, 0.12]) stat.add(new T.Mesh(ribbonY(tr.path, x - 0.022, x + 0.022, tr.y, 0.125, 0.15), m.railSteel));
           for (let s = 0.12; s < tr.path.length; s += 0.34) {
             const P = tr.path.at(s), Tn = tr.path.tan(s);

@@ -28,6 +28,10 @@
       this.resize();
       window.addEventListener('resize', () => this.resize());
       window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
+      // serbest atölye şehri 10 sn'de bir kaydedilir; uygulama kapanırken / arka plana geçerken de hemen kaydedilir
+      this.kaydet = () => { try { if (this.ws && this.state === 'workshop') this.ws.save(); } catch (e) {} };
+      document.addEventListener('visibilitychange', () => { if (document.hidden) this.kaydet(); });
+      window.addEventListener('pagehide', () => this.kaydet());
       this.showMenu();
       requestAnimationFrame((t) => this.loop(t));
     }
@@ -66,6 +70,7 @@
     showScreen(name) { ['menu', 'ws', 'lv'].forEach((s) => { $(s).hidden = s !== name; }); }
     showMenu() {
       if (this.lv) clearTimeout(this.lv.endT);
+      if (this.kaydet) this.kaydet(); // atölyeden çıkarken şehir kaydedilir
       this.state = 'menu';
       this.showScreen('menu');
       this.stage.dataset.mode = '';

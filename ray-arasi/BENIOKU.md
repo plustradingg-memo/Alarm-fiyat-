@@ -201,57 +201,65 @@ hattı döşersin (**Ray döşe**). Her hat çift hatlıdır (gidiş ve dönüş
 - Nehri kesen hat kendiliğinden köprü olur.
 - Bir istasyonda 8 sefer birikirse kaybedersin. Malzeme göstergesi **Ray** metresini gösterir.
 
-Demiryolunda da **40 bölüm** ve dört bölge var: **Banliyö** (1–10), **Bölge hattı** (11–20), **Ana hat** (21–30),
-**Hızlı tren** (31–40). Harita 20×32 m'den 32×50 m'ye büyür; hat sayısı 1'den 7'ye çıkar, nehirler, göller,
-sıradağlar ve yoğun saatler birleşir. Yıldız kapıları karayoluyla aynıdır (10 → 20 ⭐, 20 → 42 ⭐, 30 → 62 ⭐,
-40 → 80 ⭐). Eski 6 bölüm ilk bölgeye yayıldı; kazandığın yıldızlar korunur.
+**Demiryolu bulmacası:** köprü/tünel hakkı ya da ray bütçesi, her istasyondan kendi garına ayrı dümdüz hat çekmeye
+yetmez. Hatları istasyonların önünde bir **ana hatta** birleştirip engeli (nehir, dağ) birlikte geçmek, garlara
+yaklaşınca **makasla** ayırmak gerekir. Çok istasyonlu bölümlerde hangi istasyonların hangi ana hattı paylaşacağını
+bulmak bulmacanın kendisidir (köprü sayısı ipucu verir: 2 köprü → 2 ana hat). Ana hatta trafik yoğunlaşır; trenler
+çok birikirse tek ana hat yerine iki ana hat daha iyi olabilir.
 
-| # | Bölüm | Harita | İçerik |
-|---|---|---|---|
-| | **Banliyö** (bölüm 1–10) | | |
-| 1 | İlk hat | 20×32 m | 1 hat |
-| 2 | İki hat | 20×32 m | 2 hat |
-| 3 | Makas | 20×32 m | 2 hat |
-| 4 | Kesişen hatlar | 20×32 m | 2 hat |
-| 5 | Dağ | 20×32 m | 1 hat, dağ, 1 tünel |
-| 6 | Dağdan iki hat | 20×32 m | 2 hat, dağ, 2 tünel |
-| 7 | Köprülü hat | 20×32 m | 2 hat, 1 köprü |
-| 8 | Nehir köprüleri | 20×32 m | 3 hat, nehir, 2 köprü |
-| 9 | Nehir ve dağ | 20×32 m | 2 hat, nehir, dağ, 2 köprü, 1 tünel |
-| 10 | Büyük gar | 20×32 m | 3 hat, 1 köprü, 1 tünel · ⭐ 20 gerekli |
-| | **Bölge hattı** (bölüm 11–20) | | |
-| 11 | Bölge hattı | 22×34 m | 3 hat, 1 köprü |
-| 12 | Uzun makas | 22×36 m | 2 hat, yoğun saat |
-| 13 | Üç köprü | 22×36 m | 3 hat, nehir, dağ, 3 köprü, 1 tünel |
-| 14 | Dört makas | 24×36 m | 4 hat, 1 köprü, 1 tünel |
-| 15 | Çapraz köprü | 24×36 m | 2 hat, 1 köprü, yoğun saat |
-| 16 | Dağ geçidi | 24×38 m | 3 hat, dağ, 1 köprü, 2 tünel |
-| 17 | Üçlü kesişim | 24×38 m | 4 hat, 1 köprü, 1 tünel, yoğun saat |
-| 18 | Büyük nehir | 24×38 m | 2 hat, nehir, dağ, 2 köprü, 1 tünel, yoğun saat |
-| 19 | Ters yön | 24×38 m | 4 hat, nehir, 3 köprü, 1 tünel |
-| 20 | Bölge garı | 24×38 m | 3 hat, 1 köprü, 1 tünel, yoğun saat · ⭐ 42 gerekli |
-| | **Ana hat** (bölüm 21–30) | | |
-| 21 | Ana hat | 26×40 m | 5 hat, 2 köprü, 1 tünel |
-| 22 | Nehir ve dağlar | 26×40 m | 4 hat, nehir, dağ, 4 köprü, 3 tünel |
-| 23 | Üç yatay | 26×40 m | 5 hat, 2 köprü, 1 tünel, yoğun saat |
-| 24 | Göl kıyısı | 26×40 m | 4 hat, göl, 2 köprü, 1 tünel |
-| 25 | Dört hat | 28×42 m | 4 hat, nehir, dağ, 4 köprü, 2 tünel |
-| 26 | Ana gar | 28×44 m | 3 hat, 1 köprü, 1 tünel, yoğun saat |
-| 27 | Kavşak ağı | 28×44 m | 5 hat, 2 köprü, 2 tünel |
-| 28 | Uzun kesen | 28×44 m | 5 hat, 2 köprü, 1 tünel, yoğun saat |
-| 29 | Dokuz makas | 28×44 m | 6 hat, 3 köprü, 2 tünel, yoğun saat |
-| 30 | Ana hat sınavı | 28×44 m | 5 hat, nehir, 5 köprü, 2 tünel, yoğun saat · ⭐ 62 gerekli |
-| | **Hızlı tren** (bölüm 31–40) | | |
-| 31 | Hızlı tren | 30×46 m | 5 hat, dağ, 2 köprü, 2 tünel |
-| 32 | Dağ tünelleri | 30×46 m | 5 hat, dağ, 2 köprü, 4 tünel |
-| 33 | Hat ağı | 30×46 m | 6 hat, 3 köprü, 3 tünel, yoğun saat |
-| 34 | Nehir ekspresi | 30×48 m | 2 hat, nehir, dağ, 2 köprü, 1 tünel, yoğun saat |
-| 35 | Beş hat | 32×48 m | 5 hat, nehir, dağ, 5 köprü, 2 tünel, yoğun saat |
-| 36 | Ekspres kavşaklar | 32×48 m | 6 hat, nehir, 6 köprü, 2 tünel |
-| 37 | Merkez gar | 32×50 m | 3 hat, 1 köprü, 1 tünel, yoğun saat |
-| 38 | Sekiz kesişim | 32×50 m | 6 hat, 3 köprü, 3 tünel |
-| 39 | Adalar hattı | 32×50 m | 5 hat, nehir, 7 köprü, 1 tünel |
-| 40 | Hızlı tren ağı | 32×50 m | 7 hat, 4 köprü, 4 tünel, yoğun saat · ⭐ 80 gerekli |
+Demiryolunda **40 bölüm** ve dört bölge var: **Banliyö** (1–10), **Bölge hattı** (11–20), **Ana hat** (21–30),
+**Hızlı tren** (31–40). Harita 20×32 m'den 32×50 m'ye büyür; istasyon sayısı 1'den 7'ye çıkar, nehirler, sıradağlar,
+dar bütçe ve yoğun saatler birleşir. İlk iki bölüm öğreticidir (düz hat); 3. bölümden itibaren dümdüz hatlarla
+kazanılamaz (`test/bolumler.cjs` her bölümde bunu ve örnek çözümün kazandığını doğrular). Bölümler `js/lv-data.js`
+içindeki `rnet` kalıbıyla üretilir; bütçe ve yıldız sınırı örnek çözümün ölçülen ray uzunluğundan ayarlandı.
+Yıldız kapıları karayoluyla aynıdır (10 → 20 ⭐, 20 → 42 ⭐, 30 → 62 ⭐, 40 → 80 ⭐).
+
+| # | Bölüm | Harita | İstasyon | Engel ve hak | Bütçe |
+|---|---|---|---|---|---|
+| | **Banliyö** (bölüm 1–10) | | | | |
+| 1 | İlk hat | 20×32 m | 1 | — | 31 m |
+| 2 | İki hat | 20×32 m | 2 | — | 61 m |
+| 3 | Tek köprü | 20×32 m | 2 | 1 nehir, 1 köprü | 47 m |
+| 4 | Tek tünel | 20×32 m | 2 | 1 dağ, 1 tünel | 47 m |
+| 5 | Üç hat, tek köprü | 20×32 m | 3 | 1 nehir, 1 köprü | 72 m |
+| 6 | Az ray | 20×32 m | 3 | — | 67 m |
+| 7 | Nehir ve dağ | 22×34 m | 2 | 1 nehir, 1 dağ, 1 köprü, 1 tünel | 50 m |
+| 8 | Dört hat | 22×34 m | 4 | 1 nehir, 2 köprü | 99 m |
+| 9 | Kısa ray | 22×34 m | 4 | — | 86 m |
+| 10 | Banliyö sınavı | 22×34 m | 3 | 1 nehir, 1 dağ, 1 köprü, 1 tünel, yoğun saat · ⭐ 20 gerekli | 74 m |
+| | **Bölge hattı** (bölüm 11–20) | | | | |
+| 11 | Dağ geçidi | 22×36 m | 3 | 1 dağ, 1 tünel | 71 m |
+| 12 | Ters sıra | 22×36 m | 4 | yoğun saat | 88 m |
+| 13 | İki nehir | 22×36 m | 3 | 2 nehir, 2 köprü | 75 m |
+| 14 | Köprü paylaşımı | 22×36 m | 4 | 1 nehir, 2 köprü | 88 m |
+| 15 | Tünel paylaşımı | 24×38 m | 4 | 1 dağ, 2 tünel, yoğun saat | 109 m |
+| 16 | Beş istasyon | 24×38 m | 5 | 1 nehir, 2 köprü | 144 m |
+| 17 | Dağ ve nehir | 24×38 m | 4 | 1 nehir, 1 dağ, 2 köprü, 2 tünel, yoğun saat | 109 m |
+| 18 | Uzun ana hat | 24×38 m | 4 | 1 nehir, 2 köprü | 95 m |
+| 19 | İki nehir, iki hat | 24×40 m | 5 | 2 nehir, 4 köprü, yoğun saat | 149 m |
+| 20 | Bölge sınavı | 24×40 m | 5 | 1 nehir, 1 dağ, 2 köprü, 2 tünel, yoğun saat · ⭐ 42 gerekli | 129 m |
+| | **Ana hat** (bölüm 21–30) | | | | |
+| 21 | Ana hat | 26×40 m | 5 | — | 129 m |
+| 22 | Üç köprü | 26×40 m | 6 | 1 nehir, 3 köprü, yoğun saat | 171 m |
+| 23 | Dağlar | 26×40 m | 5 | 2 dağ, 4 tünel | 149 m |
+| 24 | Nehir kavşağı | 26×40 m | 6 | 1 nehir, 2 köprü, yoğun saat | 149 m |
+| 25 | Dar geçit | 28×42 m | 5 | 1 nehir, 1 dağ, 2 köprü, 2 tünel | 154 m |
+| 26 | Altı istasyon | 28×42 m | 6 | 1 nehir, 1 dağ, 3 köprü, 3 tünel, yoğun saat | 175 m |
+| 27 | Kavşak ağı | 28×42 m | 6 | — | 148 m |
+| 28 | Üç nehir | 28×42 m | 5 | 3 nehir, 6 köprü, yoğun saat | 152 m |
+| 29 | Dağ ekspresi | 28×44 m | 6 | 2 dağ, 4 tünel | 152 m |
+| 30 | Ana hat sınavı | 28×44 m | 6 | 2 nehir, 1 dağ, 6 köprü, 3 tünel, yoğun saat · ⭐ 62 gerekli | 186 m |
+| | **Hızlı tren** (bölüm 31–40) | | | | |
+| 31 | Hızlı tren | 30×46 m | 5 | 1 nehir, 2 köprü, yoğun saat | 140 m |
+| 32 | Tünel ağı | 30×46 m | 6 | 2 dağ, 4 tünel | 179 m |
+| 33 | Köprü ağı | 30×46 m | 6 | 3 nehir, 6 köprü, yoğun saat | 154 m |
+| 34 | Yedi istasyon | 30×46 m | 7 | 1 nehir, 3 köprü | 237 m |
+| 35 | Nehir ekspresi | 32×48 m | 6 | 1 nehir, 1 dağ, 2 köprü, 2 tünel, yoğun saat | 161 m |
+| 36 | Dağ ve göl | 32×48 m | 7 | 1 nehir, 1 dağ, 3 köprü, 3 tünel | 252 m |
+| 37 | Merkez gar | 32×48 m | 6 | 2 nehir, 1 dağ, 4 köprü, 2 tünel, yoğun saat | 206 m |
+| 38 | Sekiz geçit | 32×50 m | 7 | 2 nehir, 1 dağ, 6 köprü, 3 tünel | 230 m |
+| 39 | Adalar hattı | 32×50 m | 7 | 3 nehir, 9 köprü, yoğun saat | 260 m |
+| 40 | Hızlı tren ağı | 32×50 m | 7 | 2 nehir, 1 dağ, 6 köprü, 3 tünel, yoğun saat · ⭐ 80 gerekli | 230 m |
 
 ## Havalimanı bölümleri
 

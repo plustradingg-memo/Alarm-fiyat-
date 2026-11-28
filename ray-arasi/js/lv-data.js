@@ -359,59 +359,7 @@
   /* ================= DEMİRYOLU BÖLÜMLERİ =================
      İstasyondan (renkli) aynı renkteki gara tren hattı döşenir. Trenler uzundur: kavşaktan (makastan) geçmeleri
      uzun sürer, bu yüzden yoğun kesişimde köprü daha da değerlidir. Dağın içinden geçen hat tünel olur (alt geçit hakkı). */
-  LV.RAIL = [
-    {
-      id: 101, name: 'İlk hat', goal: 6, spawn: 3.4, budget: 40, star2: 26, bridges: 0, tunnels: 0,
-      intro: 'Turuncu istasyondaki yolcular limana gidecek. İstasyondan limana bir ray hattı döşe.',
-      tip: 'Parmağını istasyonun önündeki işaretten başlatıp limanın önüne kadar sürükle, sonra ▶ ile trenleri başlat.',
-      houses: [{ x: 0, z: 12, dir: 'N', color: 'or' }],
-      dests: [{ x: 0, z: -11, dir: 'S', color: 'or', type: 'liman' }],
-      solution: [['road', [[0, 10.4], [0, -9.1]]]],
-    },
-    {
-      id: 102, name: 'Makas', goal: 14, spawn: 3.6, budget: 52, star2: 46, bridges: 0, tunnels: 0,
-      intro: 'İki istasyon, iki gar ve az ray. Hatları birleştir: trenler makastan kendi yollarına ayrılır.',
-      tip: 'İki istasyonun hattını ortada bir ana hatta birleştir, yukarıda yeniden ikiye ayır. Makaslar kendiliğinden kurulur.',
-      houses: [{ x: -5, z: 12, dir: 'N', color: 'or' }, { x: 5, z: 12, dir: 'N', color: 'bl' }],
-      dests: [{ x: -5, z: -11, dir: 'S', color: 'or', type: 'gar' }, { x: 5, z: -11, dir: 'S', color: 'bl', type: 'maden' }],
-      solution: [['road', [[-5, 10.4], [0, 4], [0, -4], [-5, -9.1]]], ['road', [[5, 10.4], [0, 4.6]]], ['road', [[0, -4.6], [5, -9.1]]]],
-    },
-    {
-      id: 103, name: 'Dağ', goal: 8, spawn: 3.2, budget: 34, star2: 26, bridges: 0, tunnels: 1,
-      intro: 'İstasyonla gar arasında bir dağ var. Dolaşmaya ray yetmez: dağın içinden tünelle geç.',
-      tip: 'Hattı dağın üstünden düz çiz: dağın içinde kalan kısım kendiliğinden tünel olur ve bir alt geçit (tünel) hakkı kullanır.',
-      hills: [[[-10.5, -3.5], [10.5, -4.5], [10.5, 2.5], [-10.5, 3.2]]],
-      houses: [{ x: 0, z: 12, dir: 'N', color: 'gr' }],
-      dests: [{ x: 0, z: -11, dir: 'S', color: 'gr', type: 'gar' }],
-      solution: [['road', [[0, 10.4], [0, -9.1]]]],
-    },
-    {
-      id: 104, name: 'Köprülü hat', goal: 22, spawn: 2.2, budget: 64, star2: 54, bridges: 1, tunnels: 0,
-      intro: 'İki yoğun hat ortada kesişiyor. Uzun trenler makasta birbirini bekler; bir hattı köprüyle geçir.',
-      tip: 'İki hattı çiz. Sonra alttaki "Köprü"ye basıp kesişime dokun: bir hat öbürünün üstünden geçer.',
-      houses: [{ x: -6, z: 12, dir: 'N', color: 'or' }, { x: 6, z: 12, dir: 'N', color: 'bl' }],
-      dests: [{ x: 6, z: -11, dir: 'S', color: 'or', type: 'liman' }, { x: -6, z: -11, dir: 'S', color: 'bl', type: 'maden' }],
-      solution: [['road', [[-6, 10.4], [6, -9.1]]], ['bridge', [[6, 10.4], [-6, -9.1]]]],
-    },
-    {
-      id: 105, name: 'Nehir ve dağ', goal: 16, spawn: 3.0, budget: 46, star2: 42, bridges: 2, tunnels: 1,
-      intro: 'Nehir şehri ikiye bölüyor, sağda bir dağ var. Nehri köprüyle, dağı tünelle geç; ray az.',
-      tip: 'İki hattı da dümdüz çiz: nehri kesen kısım kendiliğinden köprü, dağın içinde kalan kısım tünel olur.',
-      water: [[[-10.5, -2.4], [10.5, -1.6], [10.5, 0.4], [-10.5, -0.4]]],
-      hills: [[[3.2, 3.5], [10.5, 3.2], [10.5, 8.2], [3.6, 8.6]]],
-      houses: [{ x: -6, z: 12, dir: 'N', color: 'or' }, { x: 6.5, z: 12.2, dir: 'N', color: 'bl' }],
-      dests: [{ x: -6, z: -11, dir: 'S', color: 'or', type: 'gar' }, { x: 6.5, z: -11, dir: 'S', color: 'bl', type: 'liman' }],
-      solution: [['road', [[-6, 10.4], [-6, -9.1]]], ['road', [[6.5, 10.6], [6.5, -9.1]]]],
-    },
-    {
-      id: 106, name: 'Büyük gar', goal: 30, spawn: 2.6, budget: 70, star2: 62, bridges: 1, tunnels: 1,
-      intro: 'Üç hat, iki kesişim ve sık seferler. Hangi kesişim makas, hangisi köprü ya da tünel olsun?',
-      tip: 'Dikey iki hattı çiz, yatay mor hattı ikisini de keserek çiz. Sonra kesişimlerden birini köprü, öbürünü tünel yap.',
-      houses: [{ x: -3, z: 13, dir: 'N', color: 'or' }, { x: 3, z: 13, dir: 'N', color: 'bl' }, { x: -8.6, z: 2, dir: 'E', color: 'pu' }],
-      dests: [{ x: -3, z: -12.5, dir: 'S', color: 'or', type: 'gar' }, { x: 3, z: -12.5, dir: 'S', color: 'bl', type: 'liman' }, { x: 8.6, z: 2, dir: 'W', color: 'pu', type: 'maden' }],
-      solution: [['road', [[-3, 11.4], [-3, -10.6]]], ['road', [[3, 11.4], [3, -10.6]]], ['road', [[-6.9, 2], [6.9, 2]]], ['set', [-3, 2], 'bridge'], ['set', [3, 2], 'tunnel']],
-    },
-  ];
+  LV.RAIL = []; // bölümler aşağıda (RAY) ana hat bulmacası olarak üretilir
 
   /* ================= HAVALİMANI BÖLÜMLERİ =================
      Uçaklar pistten iner, pist çıkışından (İNİŞ) taksi yolundan kendi renkli kapısına gider, yolcu indirip bindirir,
@@ -541,157 +489,138 @@
   const RUSH = (every, k) => ({ every, dur: 10, k });
   const byId = (list, id) => list.find((l) => l.id === id);
 
-  // ---------- demiryolu: 34 yeni bölüm (kimlik 107–140) ----------
-  const R0 = (id) => byId(LV.RAIL, id);
-  const RAIL_NEW = [
-    rgrid({ id: 107, name: 'İki hat', goal: 10, spawn: 3.2,
-      intro: 'İki istasyon, iki gar. Her istasyonu kendi rengindeki gara bağla; hatlar kesişmek zorunda değil.',
-      tip: 'İki hattı da dümdüz yukarı döşe.',
-      cols: [{ x: -4, c: 'or', t: 'gar' }, { x: 4, c: 'bl', t: 'liman' }] }),
-    rgrid({ id: 108, name: 'Kesişen hatlar', goal: 12, spawn: 3.4,
-      intro: 'Yeşil hat turuncu hattı kesecek. Kesişimde ? çıkar: dokunup Makas seç; trenler kesişimden sırayla geçer.',
-      tip: 'İki hattı döşe, sonra ? işaretine dokunup Makas seç.',
-      cols: [{ x: 0, c: 'or', t: 'gar' }], rows: [{ z: 0, c: 'gr', t: 'maden' }] }),
-    rgrid({ id: 109, name: 'Dağdan iki hat', goal: 12, spawn: 3.2, tunnels: 2,
-      intro: 'Bir sıradağ iki hattın da önünü kesiyor. Dağın içinden geçen hat tünel olur; iki tünel hakkın var.',
-      tip: 'İki hattı dağın üstünden dümdüz döşe: dağın içinde kalan kısımlar kendiliğinden tünel olur.',
-      hills: [ridge(-10.5, 10.5, -3, 3)],
-      cols: [{ x: -4, c: 'or', t: 'gar' }, { x: 4, c: 'bl', t: 'maden' }] }),
-    rgrid({ id: 110, name: 'Nehir köprüleri', goal: 14, spawn: 3.7, bridges: 2,
-      intro: 'Nehir iki hattı da kesiyor, aşağıda yeşil hat iki hattın arasından geçecek. Nehir köprüleri kendiliğinden kurulur.',
-      tip: 'Üç hattı döşe: nehri geçen kısımlar köprü olur. Yeşil hattın kesişimlerini makas yap.',
-      water: [river(20, -5)],
-      cols: [{ x: -4, c: 'or', t: 'liman' }, { x: 4, c: 'bl', t: 'gar' }], rows: [{ z: 5, c: 'gr', t: 'maden' }] }),
-    rgrid({ id: 111, name: 'Bölge hattı', board: [22, 34], goal: 18, spawn: 3.9, bridges: 1,
-      intro: 'Bölge hattına hoş geldin: harita büyüdü. Yeşil hat iki hattı kesiyor; bir kesişimi köprüyle ayır.',
-      tip: 'Üç hattı döşe. "Köprü"ye basıp sağdaki kesişime dokun, soldakini makas bırak.',
-      cols: [{ x: -5, c: 'or' }, { x: 5, c: 'bl' }], rows: [{ z: 1, c: 'gr' }], sets: [[5, 1, 'bridge']] }),
-    scale(R0(102), 'rail', { id: 112, name: 'Uzun makas', board: [22, 36], goal: 20, spawn: 4.7, rush: RUSH(30, 0.65),
-      intro: 'Makaslı hat yeniden, ama daha uzun ve yoğun saatli: zaman zaman seferler sıklaşır.',
-      tip: 'İki istasyonun hattını ortada bir ana hatta birleştir, yukarıda yeniden ikiye ayır.' }),
-    rgrid({ id: 113, name: 'Üç köprü', board: [22, 36], goal: 20, spawn: 3.0, bridges: 3, tunnels: 1,
-      intro: 'Nehir üç hattı da kesiyor, sağda bir tepe var. Köprüler ve tünel kendiliğinden kurulur.',
-      tip: 'Üç hattı dümdüz döşe: nehri geçen kısımlar köprü, tepenin içi tünel olur.',
-      water: [river(22, -2)], hills: [ridge(2.5, 11.5, 6, 10)],
-      cols: [{ x: -5, c: 'or' }, { x: 0, c: 'bl' }, { x: 5, c: 'gr' }] }),
-    rgrid({ id: 114, name: 'Dört makas', board: [24, 36], goal: 22, spawn: 3.0, bridges: 1, tunnels: 1,
-      intro: 'İki dikey, iki yatay hat: dört kesişim. Bir köprü ve bir tünelle en kalabalık iki kesişimi ayır.',
-      tip: 'Dört hattı döşe. Sol üstteki kesişimi köprü, sağ alttakini alt geçit (tünel) yap.',
-      cols: [{ x: -6, c: 'or' }, { x: 6, c: 'bl' }], rows: [{ z: -5, c: 'gr' }, { z: 5, c: 'pu', rtl: true }], sets: [[-6, -5, 'bridge'], [6, 5, 'tunnel']] }),
-    scale(R0(104), 'rail', { id: 115, name: 'Çapraz köprü', board: [24, 36], goal: 26, spawn: 2.4, rush: RUSH(32, 0.65),
-      intro: 'İki yoğun çapraz hat ve yoğun saatler. Uzun trenler makasta beklemesin: kesişimi köprüyle ayır.',
-      tip: 'İki çapraz hattı döşe, sonra kesişimi köprü yap.' }),
-    rgrid({ id: 116, name: 'Dağ geçidi', board: [24, 38], goal: 20, spawn: 4.0, bridges: 1, tunnels: 2,
-      intro: 'Sıradağ iki hattı kesiyor, yukarıda yeşil hat iki hattın üstünden geçecek.',
-      tip: 'Üç hattı döşe: dağın içi tünel olur. Sağdaki kesişimi köprü yap.',
-      hills: [ridge(-12.5, 12.5, -1, 4)],
-      cols: [{ x: -6, c: 'or' }, { x: 6, c: 'bl' }], rows: [{ z: -9, c: 'gr' }], sets: [[6, -9, 'bridge']] }),
-    rgrid({ id: 117, name: 'Üçlü kesişim', board: [24, 38], goal: 26, spawn: 4.4, bridges: 1, tunnels: 1, rush: RUSH(34, 0.65),
-      intro: 'Mor hat üç hattı birden kesiyor ve seferler zaman zaman sıklaşıyor.',
-      tip: 'Dört hattı döşe. Ortadaki kesişimi köprü, sağdakini tünel yap.',
-      cols: [{ x: -6, c: 'or' }, { x: 0, c: 'bl' }, { x: 6, c: 'gr' }], rows: [{ z: 2, c: 'pu' }], sets: [[0, 2, 'bridge'], [6, 2, 'tunnel']] }),
-    scale(R0(105), 'rail', { id: 118, name: 'Büyük nehir', board: [24, 38], goal: 22, spawn: 2.8, rush: RUSH(32, 0.65),
-      intro: 'Nehir ve dağ yeniden, ama harita büyük ve seferler sık.',
-      tip: 'İki hattı da dümdüz döşe: nehri kesen kısım köprü, dağın içi tünel olur.' }),
-    rgrid({ id: 119, name: 'Ters yön', board: [24, 38], goal: 26, spawn: 4.2, bridges: 3, tunnels: 1,
-      intro: 'Mor hat ters yönden geliyor, ortada bir nehir var. Köprülerini ve tünelini paylaştır.',
-      tip: 'Dört hattı döşe. Sağ üstteki kesişimi köprü, sol alttakini tünel yap.',
-      water: [river(24, 0)],
-      cols: [{ x: -6, c: 'or' }, { x: 6, c: 'bl' }], rows: [{ z: -8, c: 'gr' }, { z: 8, c: 'pu', rtl: true }], sets: [[6, -8, 'bridge'], [-6, 8, 'tunnel']] }),
-    scale(R0(106), 'rail', { id: 120, name: 'Bölge garı', board: [24, 38], goal: 36, spawn: 2.6, rush: RUSH(30, 0.62),
-      intro: 'Bölge hattının son sınavı: üç hat, iki kesişim ve yoğun saatler.',
-      tip: 'Dikey iki hattı ve yatay mor hattı döşe. Kesişimlerden birini köprü, öbürünü tünel yap.' }),
-    rgrid({ id: 121, name: 'Ana hat', board: [26, 40], goal: 30, spawn: 4.1, bridges: 2, tunnels: 1,
-      intro: 'Ana hatta hoş geldin. Beş hat, altı kesişim: köprüleri ve tüneli en kalabalık kesişimlere koy.',
-      tip: 'Beş hattı döşe. Ortadaki iki kesişime köprü ve tünel, sağ üste bir köprü daha koy.',
-      cols: [{ x: -7, c: 'or' }, { x: 0, c: 'bl' }, { x: 7, c: 'gr' }], rows: [{ z: -6, c: 'pu' }, { z: 6, c: 'rd', rtl: true }], sets: [[0, -6, 'bridge'], [0, 6, 'tunnel'], [7, -6, 'bridge']] }),
-    rgrid({ id: 122, name: 'Nehir ve dağlar', board: [26, 40], goal: 28, spawn: 3.5, bridges: 4, tunnels: 3,
-      intro: 'Nehir ve sıradağ üç hattı da kesiyor, en üstte mor hat var.',
-      tip: 'Dört hattı döşe: nehir köprü, dağ tünel olur. Ortadaki üst kesişimi köprü yap.',
-      water: [river(26, -6)], hills: [ridge(-13.5, 13.5, 4, 8)],
-      cols: [{ x: -7, c: 'or' }, { x: 0, c: 'bl' }, { x: 7, c: 'gr' }], rows: [{ z: -13, c: 'pu' }], sets: [[0, -13, 'bridge']] }),
-    rgrid({ id: 123, name: 'Üç yatay', board: [26, 40], goal: 30, spawn: 3.6, bridges: 2, tunnels: 1, rush: RUSH(34, 0.65),
-      intro: 'İki dikey hat, üç yatay hat ve yoğun saatler. Altı kesişimden üçünü ayırabilirsin.',
-      tip: 'Beş hattı döşe. Sol üstü ve sağ ortayı köprü, sol altı tünel yap.',
-      cols: [{ x: -7, c: 'or' }, { x: 7, c: 'bl' }], rows: [{ z: -10, c: 'gr' }, { z: 0, c: 'pu', rtl: true }, { z: 10, c: 'rd' }], sets: [[-7, -10, 'bridge'], [7, 0, 'bridge'], [-7, 10, 'tunnel']] }),
-    rgrid({ id: 124, name: 'Göl kıyısı', board: [26, 40], goal: 28, spawn: 3.9, bridges: 2, tunnels: 1,
-      intro: 'Solda bir göl, üstte mor hat. Turuncu hat gölün üstünden köprüyle geçer.',
-      tip: 'Dört hattı döşe. Mor hatla ortadaki kesişimi köprü, sağdakini tünel yap.',
-      water: [[[-10, -1], [-7, -1.8], [-4.2, -1], [-3.6, 2], [-4.2, 5], [-7, 5.8], [-10, 5], [-10.6, 2]]],
-      cols: [{ x: -7, c: 'or' }, { x: 0, c: 'bl' }, { x: 7, c: 'gr' }], rows: [{ z: -10, c: 'pu' }], sets: [[0, -10, 'bridge'], [7, -10, 'tunnel']] }),
-    rgrid({ id: 125, name: 'Dört hat', board: [28, 42], goal: 30, spawn: 2.8, bridges: 4, tunnels: 2,
-      intro: 'Dört paralel hat: nehir hepsini, sağdaki dağ ikisini kesiyor. Kesişim yok ama seferler sık.',
-      tip: 'Dört hattı dümdüz döşe.',
-      water: [river(28, -6)], hills: [ridge(0.5, 14.5, 5, 9)],
-      cols: [{ x: -9, c: 'or' }, { x: -3, c: 'bl' }, { x: 3, c: 'gr' }, { x: 9, c: 'pu' }] }),
-    scale(R0(106), 'rail', { id: 126, name: 'Ana gar', board: [28, 44], goal: 40, spawn: 2.4, rush: RUSH(30, 0.62),
-      intro: 'Büyük gar yeniden, ama ana hatta: hatlar uzun, seferler sık.',
-      tip: 'Dikey iki hattı ve yatay mor hattı döşe. Kesişimlerden birini köprü, öbürünü tünel yap.' }),
-    rgrid({ id: 127, name: 'Kavşak ağı', board: [28, 44], goal: 34, spawn: 4.3, bridges: 2, tunnels: 2,
-      intro: 'Beş hat, altı kesişim; dördünü ayırabilirsin. Hangisi makas kalsın?',
-      tip: 'Beş hattı döşe. Ortadaki iki kesişime köprü ve tünel, köşelere de birer tane koy.',
-      cols: [{ x: -8, c: 'or' }, { x: 0, c: 'bl' }, { x: 8, c: 'gr' }], rows: [{ z: -7, c: 'pu' }, { z: 7, c: 'rd', rtl: true }], sets: [[0, -7, 'bridge'], [0, 7, 'tunnel'], [-8, 7, 'bridge'], [8, -7, 'tunnel']] }),
-    rgrid({ id: 128, name: 'Uzun kesen', board: [28, 44], goal: 34, spawn: 4.4, bridges: 2, tunnels: 1, rush: RUSH(34, 0.65),
-      intro: 'Kırmızı hat dört hattı birden kesiyor. Üç kesişimi ayırabilirsin.',
-      tip: 'Beş hattı döşe. İçteki iki kesişime köprü ve tünel, sağdakine bir köprü daha koy.',
-      cols: [{ x: -8, c: 'or' }, { x: -3, c: 'bl' }, { x: 3, c: 'gr' }, { x: 8, c: 'pu' }], rows: [{ z: 0, c: 'rd' }], sets: [[-3, 0, 'bridge'], [3, 0, 'tunnel'], [8, 0, 'bridge']] }),
-    rgrid({ id: 129, name: 'Dokuz makas', board: [28, 44], goal: 40, spawn: 4.5, bridges: 3, tunnels: 2, rush: RUSH(34, 0.65),
-      intro: 'Altı hat, dokuz kesişim ve yoğun saatler. Beşini ayırabilirsin.',
-      tip: 'Altı hattı döşe. Merkezi ve bir köşegeni köprü, öbür köşegenin uçlarını tünel yap.',
-      cols: [{ x: -8, c: 'or' }, { x: 0, c: 'bl' }, { x: 8, c: 'gr' }], rows: [{ z: -10, c: 'pu' }, { z: 0, c: 'rd', rtl: true }, { z: 10, c: 'tq' }],
-      sets: [[0, 0, 'bridge'], [-8, -10, 'bridge'], [8, 10, 'bridge'], [8, -10, 'tunnel'], [-8, 10, 'tunnel']] }),
-    rgrid({ id: 130, name: 'Ana hat sınavı', board: [28, 44], goal: 40, spawn: 4.6, bridges: 5, tunnels: 2, rush: RUSH(32, 0.62),
-      intro: 'Nehir, beş hat, altı kesişim ve yoğun saatler. Bu bölümü bitiren hızlı trene geçer.',
-      tip: 'Beş hattı döşe. Ortadaki iki kesişimi köprü, köşelerdeki ikisini tünel yap.',
-      water: [river(28, 0)],
-      cols: [{ x: -8, c: 'or' }, { x: 0, c: 'bl' }, { x: 8, c: 'gr' }], rows: [{ z: -8, c: 'pu' }, { z: 8, c: 'rd', rtl: true }], sets: [[0, -8, 'bridge'], [0, 8, 'bridge'], [8, -8, 'tunnel'], [-8, 8, 'tunnel']] }),
-    rgrid({ id: 131, name: 'Hızlı tren', board: [30, 46], goal: 36, spawn: 4.2, bridges: 2, tunnels: 2,
-      intro: 'Hızlı tren bölgesine hoş geldin. Soldaki dağ turuncu hattı tünele sokuyor.',
-      tip: 'Beş hattı döşe. Ortadaki üst kesişimi köprü, alttakini tünel, sağ üstü köprü yap.',
-      hills: [ridge(-15.5, -4, -2, 3)],
-      cols: [{ x: -9, c: 'or' }, { x: 0, c: 'bl' }, { x: 9, c: 'gr' }], rows: [{ z: -9, c: 'pu' }, { z: 9, c: 'rd', rtl: true }], sets: [[0, -9, 'bridge'], [0, 9, 'tunnel'], [9, -9, 'bridge']] }),
-    rgrid({ id: 132, name: 'Dağ tünelleri', board: [30, 46], goal: 36, spawn: 4.2, bridges: 2, tunnels: 4,
-      intro: 'Uzun bir sıradağ dört hattı da kesiyor, en üstte kırmızı hat dördünün önünden geçiyor.',
-      tip: 'Beş hattı döşe: dağın içi tünel olur. İçteki iki kesişimi köprü yap.',
-      hills: [ridge(-15.5, 15.5, -2, 3)],
-      cols: [{ x: -9, c: 'or' }, { x: -3, c: 'bl' }, { x: 3, c: 'gr' }, { x: 9, c: 'pu' }], rows: [{ z: -12, c: 'rd' }], sets: [[-3, -12, 'bridge'], [3, -12, 'bridge']] }),
-    rgrid({ id: 133, name: 'Hat ağı', board: [30, 46], goal: 44, spawn: 4.5, bridges: 3, tunnels: 3, rush: RUSH(34, 0.62),
-      intro: 'Altı hat, dokuz kesişim ve yoğun saatler. Altısını ayırabilirsin.',
-      tip: 'Altı hattı döşe. Merkezi ve bir köşegeni köprü, öbür köşegeni ve alt ortayı tünel yap.',
-      cols: [{ x: -9, c: 'or' }, { x: 0, c: 'bl' }, { x: 9, c: 'gr' }], rows: [{ z: -12, c: 'pu' }, { z: 0, c: 'rd', rtl: true }, { z: 12, c: 'tq' }],
-      sets: [[0, 0, 'bridge'], [-9, -12, 'bridge'], [9, 12, 'bridge'], [9, -12, 'tunnel'], [-9, 12, 'tunnel'], [0, 12, 'tunnel']] }),
-    scale(R0(105), 'rail', { id: 134, name: 'Nehir ekspresi', board: [30, 48], goal: 30, spawn: 2.4, rush: RUSH(30, 0.62),
-      intro: 'Nehir ve dağ, şimdi hızlı tren hızında: seferler çok sık.',
-      tip: 'İki hattı da dümdüz döşe: nehri kesen kısım köprü, dağın içi tünel olur.' }),
-    rgrid({ id: 135, name: 'Beş hat', board: [32, 48], goal: 40, spawn: 2.6, bridges: 5, tunnels: 2, rush: RUSH(32, 0.62),
-      intro: 'Beş paralel hat: nehir hepsini, soldaki dağ ikisini kesiyor. Kesişim yok ama yoğun saatler zorlu.',
-      tip: 'Beş hattı dümdüz döşe.',
-      water: [river(32, -4)], hills: [ridge(-16.5, -2.5, 6, 10)],
-      cols: [{ x: -10, c: 'or' }, { x: -5, c: 'bl' }, { x: 0, c: 'gr' }, { x: 5, c: 'pu' }, { x: 10, c: 'rd' }] }),
-    rgrid({ id: 136, name: 'Ekspres kavşaklar', board: [32, 48], goal: 44, spawn: 4.2, bridges: 6, tunnels: 2,
-      intro: 'Nehrin iki yanında iki yatay hat: dört nehir köprüsü ve sekiz kesişim.',
-      tip: 'Altı hattı döşe. İçteki dört kesişimin çaprazlarını köprü ve tünel yap.',
-      water: [river(32, 0)],
-      cols: [{ x: -10, c: 'or' }, { x: -3, c: 'bl' }, { x: 3, c: 'gr' }, { x: 10, c: 'pu' }], rows: [{ z: -8, c: 'rd' }, { z: 8, c: 'tq', rtl: true }],
-      sets: [[-3, -8, 'bridge'], [3, 8, 'bridge'], [3, -8, 'tunnel'], [-3, 8, 'tunnel']] }),
-    scale(R0(106), 'rail', { id: 137, name: 'Merkez gar', board: [32, 50], goal: 48, spawn: 2.2, rush: RUSH(28, 0.6),
-      intro: 'Şehrin merkez garı: üç uzun hat, iki kesişim ve çok sık seferler.',
-      tip: 'Dikey iki hattı ve yatay mor hattı döşe. Kesişimlerden birini köprü, öbürünü tünel yap.' }),
-    rgrid({ id: 138, name: 'Sekiz kesişim', board: [32, 50], goal: 48, spawn: 4.4, bridges: 3, tunnels: 3,
-      intro: 'Dört dikey, iki yatay hat: sekiz kesişimden altısını ayırabilirsin.',
-      tip: 'Altı hattı döşe. İçteki dört kesişime ve iki köşeye köprü ya da tünel koy.',
-      cols: [{ x: -10, c: 'or' }, { x: -3, c: 'bl' }, { x: 3, c: 'gr' }, { x: 10, c: 'pu' }], rows: [{ z: -9, c: 'rd' }, { z: 9, c: 'tq', rtl: true }],
-      sets: [[-3, -9, 'bridge'], [3, 9, 'bridge'], [10, -9, 'bridge'], [3, -9, 'tunnel'], [-3, 9, 'tunnel'], [-10, 9, 'tunnel']] }),
-    rgrid({ id: 139, name: 'Adalar hattı', board: [32, 50], goal: 44, spawn: 4.4, bridges: 7, tunnels: 1,
-      intro: 'İki nehir şehri üçe bölüyor; altı nehir köprüsü kendiliğinden kurulur.',
-      tip: 'Beş hattı döşe. Ortadaki üst kesişimi köprü, alttakini tünel yap.',
-      water: [river(32, -7), river(32, 7)],
-      cols: [{ x: -10, c: 'or' }, { x: 0, c: 'bl' }, { x: 10, c: 'gr' }], rows: [{ z: -14, c: 'pu' }, { z: 14, c: 'rd', rtl: true }], sets: [[0, -14, 'bridge'], [0, 14, 'tunnel']] }),
-    rgrid({ id: 140, name: 'Hızlı tren ağı', board: [32, 50], goal: 56, spawn: 5.3, bridges: 4, tunnels: 4, rush: RUSH(32, 0.6),
-      intro: 'Yedi hat, on iki kesişim ve yoğun saatler. Demiryolunun son sınavı.',
-      tip: 'Yedi hattı döşe. Sekiz kesişimi köprü ve tünellerle ayır; köşegenleri dağıt.',
-      cols: [{ x: -10, c: 'or' }, { x: -3, c: 'bl' }, { x: 3, c: 'gr' }, { x: 10, c: 'pu' }], rows: [{ z: -12, c: 'rd' }, { z: 0, c: 'tq', rtl: true }, { z: 12, c: 'pk' }],
-      sets: [[-3, 0, 'bridge'], [3, 0, 'tunnel'], [-10, -12, 'bridge'], [10, 12, 'bridge'], [3, -12, 'bridge'], [10, -12, 'tunnel'], [-10, 12, 'tunnel'], [-3, 12, 'tunnel']] }),
+  // ---------- demiryolu: hat paylaşmayı, makası ve sınırlı köprü/tüneli düşündüren 40 bölüm ----------
+  // Bulmaca: köprü/tünel hakkı ya da ray bütçesi, her istasyona ayrı dümdüz hat çekmeye yetmez. Hatları bir ya da
+  // birkaç ana hatta toplayıp engeli birlikte geçmek, garlara yaklaşınca makasla ayırmak gerekir; hangi istasyonların
+  // hangi ana hattı paylaşacağını bulmak bulmacanın kendisidir. Örnek çözüm (ipucu ve testler) ana hat planından
+  // üretilir; bütçe ve yıldız sınırı örnek çözümün ölçülen ray uzunluğundan ayarlandı (test/bolumler.cjs doğrular:
+  // örnek çözüm kazanır, her istasyona dümdüz hat çekmek kaybeder).
+  const RENK7 = ['or', 'bl', 'gr', 'pu', 'rd', 'tq', 'pk'];
+  const RTUR = ['gar', 'liman', 'maden'];
+  const nehir = (W, zc) => [[-W / 2 - 0.5, zc - 1.1], [W / 2 + 0.5, zc - 0.5], [W / 2 + 0.5, zc + 1.5], [-W / 2 - 0.5, zc + 0.9]];
+  const dag = (W, zc) => ridge(-W / 2 - 0.5, W / 2 + 0.5, zc - 2.4, zc + 2.4);
+  const cogul = (n, tek, cok) => (n === 1 ? tek : cok);
+  // istasyonları tahtaya eşit yay
+  const yay = (W, n) => (n === 1 ? [0] : Array.from({ length: n }, (_, k) => Math.round((-W / 2 + 2.8 + (k * (W - 5.6)) / (n - 1)) * 10) / 10));
+  function rnet(o) {
+    const [W, D] = o.board;
+    const zB = D / 2 - 2, zT = -D / 2 + 2.3, eS = zB - 1.6, eD = zT + 1.8;
+    const n = o.n, renk = RENK7.slice(0, n);
+    // gruplar: bir grubun istasyonları yan yana durur ve bir ana hattı paylaşır (grupta en çok 3 istasyon); gruplar
+    // tahtaya yayılır. Garlar grubun içinde karışık sırada (hatlar kesişir).
+    const k = Math.max(o.ana || 1, Math.ceil(n / 3)), ARA = 4.6;
+    const gruplar = [];
+    for (let g = 0, i = 0; g < k; g++) { const m = Math.round((n - i) / (k - g)); gruplar.push(Array.from({ length: m }, (_, q) => i + q)); i += m; }
+    const merk = k === 1 ? [0] : yay(W - 2 * ARA * 0.5, k).map((x) => Math.round(x * 10) / 10);
+    const xs = [];
+    gruplar.forEach((G, g) => G.forEach((i, q) => { xs[i] = Math.round((merk[g] + (q - (G.length - 1) / 2) * ARA) * 10) / 10; }));
+    const hedef = new Array(n);
+    // garlar ancak o.karis ile karışık sıradadır: neredeyse paralel düz hatlar dar açıyla çaprazlanınca oyun onları uzunca
+    // birleştirir, bu da düz çizimi kendiliğinden ana hatta çevirir (bulmaca kaybolur)
+    for (const G of gruplar) G.forEach((i, q) => { hedef[i] = renk[G[o.karis === true ? (q + 1) % G.length : q]]; });
+    // bütçe bölümleri: tek ana hatta garlar tahtanın öbür yanında kümelenir (her istasyona ayrı uzun çapraz hat pahalı,
+    // ortak hat ucuz); birden çok ana hatta hatlar düz kalır (n ayrı uzun hat, k ana hat + kısa kollardan çok pahalı)
+    let xd = xs.slice();
+    if (o.butce) {
+      if (k === 1) { const kay = Math.round((W / 2 - 2.8 - (n - 1) * ARA * 0.5) * 10) / 10; for (let i = 0; i < n; i++) { xs[i] = Math.round((xs[i] - kay) * 10) / 10; xd[i] = Math.round((xd[i] + kay) * 10) / 10; } }
+    }
+    const houses = xs.map((x, i) => ({ x, z: zB, dir: 'N', color: renk[i] }));
+    const dests = xd.map((x, i) => ({ x, z: zT, dir: 'S', color: hedef[i], type: (o.tur && o.tur[i]) || RTUR[(i + o.id) % 3] }));
+    const sx = (c) => xs[renk.indexOf(c)], dx = (c) => xd[hedef.indexOf(c)];
+    // ana hat uzun: istasyonların önünde birleşir, garların önünde ayrılır (engeller arada kalır). Kollar ana hatta
+    // yumuşak açıyla bağlanmalı (makas dik açıda tren geçirmez): birleşme uzaklığı grubun genişliğine göre
+    const acik = Math.max(...gruplar.map((G) => (G.length - 1) * ARA * 0.5));
+    const zm = o.zm != null ? o.zm : Math.round((eS - Math.max(4.5, 1.6 * acik)) * 10) / 10;
+    const zs = o.zs != null ? o.zs : Math.round((eD + Math.max(4.5, 1.6 * acik)) * 10) / 10;
+    const solution = [];
+    if (o.duz) for (const c of renk) solution.push(['road', [[sx(c), eS], [dx(c), eD]]]);
+    else for (const G of gruplar) {
+      const ort = (a) => Math.round((a.reduce((t, v) => t + v, 0) / a.length) * 10) / 10;
+      const A = [ort(G.map((i) => xs[i])), zm], B = [ort(G.map((i) => xd[renk.indexOf(hedef[i])] != null ? xd[i] : xd[i])), zs];
+      const L = Math.hypot(B[0] - A[0], B[1] - A[1]), at = (t) => [Math.round((A[0] + (B[0] - A[0]) * t) * 10) / 10, Math.round((A[1] + (B[1] - A[1]) * t) * 10) / 10];
+      const cs = G.map((i) => renk[i]);
+      const [c0, ...rest] = cs;
+      solution.push(['road', [[sx(c0), eS], A, B, [dx(c0), eD]]]);
+      rest.forEach((c, q) => { const j = (1.2 + q * 1.6) / L; solution.push(['road', [[sx(c), eS], at(j)]]); solution.push(['road', [at(1 - j), [dx(c), eD]]]); });
+    }
+    // engeller ana hattın içinde kalır: |değer| ≤ 1 ise ana hat boyunca göreli konum (0 orta), değilse mutlak z
+    const zc = (v) => (Math.abs(v) <= 1 ? Math.round(((zm + zs) / 2 + v * ((zm - zs) / 2 - 3.2)) * 10) / 10 : v);
+    const water = (o.nehir || []).map((z) => nehir(W, zc(z))), hills = (o.dag || []).map((z) => dag(W, zc(z)));
+    const nb = water.length * k, nt = hills.length * k; // örnek çözüm her ana hatta her engeli bir kez geçer
+    // metinler (Türkçe ve İngilizce aynı kalıptan)
+    const tr = [], en = [], trT = [], enT = [];
+    if (o.metin) { tr.push(o.metin[0]); en.push(o.metin[1]); trT.push(o.metin[2]); enT.push(o.metin[3]); }
+    else {
+      if (water.length) { tr.push((water.length > 1 ? 'Nehirler' : 'Nehir') + ' ' + n + ' hattın önünü kesiyor ama yalnızca ' + nb + ' köprü hakkın var.'); en.push((water.length > 1 ? 'Rivers block' : 'A river blocks') + ' ' + n + ' lines but you only have ' + nb + ' ' + cogul(nb, 'bridge', 'bridges') + '.'); }
+      if (hills.length) { tr.push('Dağın içinden yalnızca ' + nt + ' tünel geçebilir.'); en.push('Only ' + nt + ' ' + cogul(nt, 'tunnel', 'tunnels') + ' can cross the mountain.'); }
+      if (o.butce) { tr.push('Her istasyona ayrı hat döşemeye ray yetmez.'); en.push('There is not enough track for a separate line from every station.'); }
+      tr.push(k > 1 ? 'İstasyonları ' + k + ' ana hatta topla: hangileri hangi hattı paylaşsın?' : 'Hatları tek bir ana hatta birleştir, garlara yaklaşınca makasla ayır.');
+      en.push(k > 1 ? 'Gather the stations into ' + k + ' main lines: which stations should share which line?' : 'Merge the lines into one main line and split them with switches near the terminals.');
+      if (o.rush) { tr.push('Yoğun saatlerde trenler sıklaşır.'); en.push('Trains come more often at rush hour.'); }
+      trT.push((k > 1 ? 'Yan yana istasyonlar bir ana hattı paylaşsın: ' + k + ' ana hat kur.' : 'Önce bir istasyondan kendi garına, ortadan geçen bir ana hat döşe.') + ' Diğer istasyonların hattını ana hatta bağla (makas kendiliğinden kurulur), garların önünde ana hattan kollar ayır.');
+      enT.push((k > 1 ? 'Let neighbouring stations share a main line: build ' + k + ' main lines.' : 'First lay one main line from a station to its terminal through the middle.') + ' Connect the other stations to the main line (switches appear by themselves) and branch off near the terminals.');
+    }
+    const L = { id: o.id, name: o.ad[0], board: o.board, goal: o.goal, spawn: o.spawn, bridges: o.bridges != null ? o.bridges : nb, tunnels: o.tunnels != null ? o.tunnels : nt,
+      budget: o.budget, star2: o.star2, intro: tr.join(' '), tip: trT.join(' '), houses, dests, solution };
+    if (water.length) L.water = water;
+    if (hills.length) L.hills = hills;
+    if (o.rush) L.rush = o.rush;
+    RA.LV_EN[o.id] = { name: o.ad[1], intro: en.join(' '), tip: enT.join(' ') };
+    return L;
+  }
+  const RAY = [
+    // Banliyö: 1–4 öğretir (düz hat, iki hat, köprüde birleşme, tünelde birleşme), sonra bulmacalar başlar
+    { id: 101, ad: ['İlk hat', 'First Line'], board: [20, 32], n: 1, duz: true, tur: ['liman'], goal: 6, spawn: 3.4, budget: 31, star2: 26,
+      metin: ['Turuncu istasyondaki yolcular limana gidecek. İstasyondan limana bir ray hattı döşe.', 'Passengers at the orange station are heading to the port. Lay a line from the station to the port.',
+        'Parmağını istasyonun önündeki işaretten başlatıp limanın önüne kadar sürükle, sonra ▶ ile trenleri başlat.', 'Start your finger at the marker in front of the station, drag it to the port, then press ▶ to start the trains.'] },
+    { id: 102, ad: ['İki hat', 'Two Lines'], board: [20, 32], n: 2, duz: true, goal: 10, spawn: 3.2, budget: 61, star2: 51,
+      metin: ['İki istasyon, iki gar. Her istasyonu kendi rengindeki gara bağla.', 'Two stations, two terminals. Connect each station to the terminal of its own colour.',
+        'İki hattı da dümdüz yukarı döşe.', 'Lay both lines straight up.'] },
+    { id: 103, ad: ['Tek köprü', 'One Bridge'], board: [20, 32], n: 2, nehir: [0], goal: 12, spawn: 4.2, budget: 47, star2: 40,
+      metin: ['Nehir iki hattın da önünü kesiyor ama tek köprü hakkın var. İki hattı köprüden önce birleştir, sonra ayır.', 'The river blocks both lines but you only have one bridge. Merge the two lines before the bridge, then split them.',
+        'Turuncu hattı ortadan nehrin üstünden döşe (köprü olur). Mavi istasyonun hattını köprüden önce turuncu hatta bağla, köprüden sonra ana hattan maviye bir kol ayır.', 'Lay the orange line across the river in the middle (it becomes a bridge). Connect the blue line to it before the bridge and branch off to blue after it.'] },
+    { id: 104, ad: ['Tek tünel', 'One Tunnel'], board: [20, 32], n: 2, karis: true, dag: [0.5], goal: 12, spawn: 4.2, budget: 47, star2: 40,
+      metin: ['Dağ iki hattı da kesiyor, tek tünel hakkın var. Garların yerleri de çapraz.', 'A mountain blocks both lines and you have one tunnel. The terminals are also swapped.',
+        'Bir istasyondan kendi garına dağın ortasından geçen hattı döşe (içi tünel olur). Öbür istasyonu tünelden önce bu hatta bağla, tünelden sonra kendi garına ayır.', 'Lay one line through the middle of the mountain (it becomes a tunnel). Connect the other station before the tunnel and branch off to its terminal after it.'] },
+    { id: 105, ad: ['Üç hat, tek köprü', 'Three Lines, One Bridge'], board: [20, 32], n: 3, nehir: [-0.5], goal: 15, spawn: 5.5, budget: 72, star2: 60 },
+    { id: 106, ad: ['Az ray', 'Short of Track'], board: [20, 32], n: 3, butce: true, goal: 15, spawn: 5.5, budget: 67, star2: 65 },
+    { id: 107, ad: ['Nehir ve dağ', 'River and Mountain'], board: [22, 34], n: 2, nehir: [-0.6], dag: [0.6], goal: 14, spawn: 4.5, budget: 50, star2: 42 },
+    { id: 108, ad: ['Dört hat', 'Four Lines'], board: [22, 34], n: 4, ana: 2, nehir: [0.55], goal: 18, spawn: 5, budget: 99, star2: 83 },
+    { id: 109, ad: ['Kısa ray', 'Tight Track'], board: [22, 34], n: 4, ana: 2, butce: true, goal: 28, spawn: 5, budget: 86, star2: 83 },
+    { id: 110, ad: ['Banliyö sınavı', 'Suburb Exam'], board: [22, 34], n: 3, butce: true, nehir: [-0.6], dag: [0.55], goal: 18, spawn: 5.5, budget: 74, star2: 71, rush: RUSH(30, 0.7) },
+    // Bölge hattı
+    { id: 111, ad: ['Dağ geçidi', 'Mountain Pass'], board: [22, 36], n: 3, butce: true, dag: [0.5], goal: 18, spawn: 5.5, budget: 71, star2: 69 },
+    { id: 112, ad: ['Ters sıra', 'Reverse Order'], board: [22, 36], n: 4, ana: 2, butce: true, goal: 20, spawn: 5, budget: 88, star2: 85, rush: RUSH(30, 0.7) },
+    { id: 113, ad: ['İki nehir', 'Two Rivers'], board: [22, 36], n: 3, nehir: [-0.65, 0.65], goal: 18, spawn: 5.5, budget: 75, star2: 62 },
+    { id: 114, ad: ['Köprü paylaşımı', 'Sharing Bridges'], board: [22, 36], n: 4, ana: 2, butce: true, nehir: [-0.5], goal: 20, spawn: 5, budget: 88, star2: 85 },
+    { id: 115, ad: ['Tünel paylaşımı', 'Sharing Tunnels'], board: [24, 38], n: 4, ana: 2, dag: [0.5], goal: 20, spawn: 5, budget: 109, star2: 91, rush: RUSH(32, 0.7) },
+    { id: 116, ad: ['Beş istasyon', 'Five Stations'], board: [24, 38], n: 5, ana: 2, nehir: [-0.55], goal: 22, spawn: 5.5, budget: 144, star2: 120 },
+    { id: 117, ad: ['Dağ ve nehir', 'Mountain and River'], board: [24, 38], n: 4, ana: 2, nehir: [-0.6], dag: [0.6], goal: 22, spawn: 5, budget: 109, star2: 91, rush: RUSH(30, 0.7) },
+    { id: 118, ad: ['Uzun ana hat', 'Long Main Line'], board: [24, 38], n: 4, butce: true, nehir: [0.5], goal: 20, spawn: 6.5, budget: 95, star2: 91 },
+    { id: 119, ad: ['İki nehir, iki hat', 'Two Rivers, Two Lines'], board: [24, 40], n: 5, ana: 2, nehir: [-0.65, 0.6], goal: 24, spawn: 5.5, budget: 149, star2: 124, rush: RUSH(32, 0.7) },
+    { id: 120, ad: ['Bölge sınavı', 'Regional Exam'], board: [24, 40], n: 5, ana: 2, butce: true, nehir: [-0.6], dag: [0.6], goal: 24, spawn: 5.5, budget: 129, star2: 124, rush: RUSH(30, 0.65) },
+    // Ana hat
+    { id: 121, ad: ['Ana hat', 'Main Line'], board: [26, 40], n: 5, ana: 2, butce: true, goal: 24, spawn: 5.5, budget: 129, star2: 124 },
+    { id: 122, ad: ['Üç köprü', 'Three Bridges'], board: [26, 40], n: 6, ana: 3, nehir: [0.5], goal: 26, spawn: 5.5, budget: 171, star2: 143, rush: RUSH(32, 0.7) },
+    { id: 123, ad: ['Dağlar', 'Mountains'], board: [26, 40], n: 5, ana: 2, dag: [-0.6, 0.6], goal: 24, spawn: 5.5, budget: 149, star2: 124 },
+    { id: 124, ad: ['Nehir kavşağı', 'River Junction'], board: [26, 40], n: 6, ana: 2, butce: true, nehir: [-0.5], goal: 26, spawn: 6, budget: 149, star2: 144, rush: RUSH(30, 0.7) },
+    { id: 125, ad: ['Dar geçit', 'Narrow Pass'], board: [28, 42], n: 5, nehir: [-0.6], dag: [0.6], goal: 24, spawn: 7, budget: 154, star2: 128 },
+    { id: 126, ad: ['Altı istasyon', 'Six Stations'], board: [28, 42], n: 6, ana: 3, nehir: [-0.6], dag: [0.6], goal: 28, spawn: 5.5, budget: 175, star2: 146, rush: RUSH(32, 0.65) },
+    { id: 127, ad: ['Kavşak ağı', 'Junction Web'], board: [28, 42], n: 6, ana: 2, butce: true, goal: 28, spawn: 6, budget: 148, star2: 142 },
+    { id: 128, ad: ['Üç nehir', 'Three Rivers'], board: [28, 42], n: 5, ana: 2, nehir: [-0.7, 0.15, 0.75], goal: 26, spawn: 5.5, budget: 152, star2: 126, rush: RUSH(30, 0.7) },
+    { id: 129, ad: ['Dağ ekspresi', 'Mountain Express'], board: [28, 44], n: 6, ana: 2, butce: true, dag: [-0.6, 0.6], goal: 28, spawn: 6, budget: 152, star2: 147 },
+    { id: 130, ad: ['Ana hat sınavı', 'Main Line Exam'], board: [28, 44], n: 6, ana: 3, nehir: [-0.7, 0.7], dag: [0.05], goal: 30, spawn: 5.5, budget: 186, star2: 155, rush: RUSH(30, 0.65) },
+    // Hızlı tren
+    { id: 131, ad: ['Hızlı tren', 'High-Speed Train'], board: [30, 46], n: 5, butce: true, nehir: [0.5], goal: 26, spawn: 7, budget: 140, star2: 135, rush: RUSH(32, 0.7) },
+    { id: 132, ad: ['Tünel ağı', 'Tunnel Network'], board: [30, 46], n: 6, ana: 2, dag: [-0.6, 0.6], goal: 30, spawn: 6, budget: 179, star2: 149 },
+    { id: 133, ad: ['Köprü ağı', 'Bridge Network'], board: [30, 46], n: 6, ana: 2, butce: true, nehir: [-0.7, 0.15, 0.75], goal: 30, spawn: 6, budget: 154, star2: 149, rush: RUSH(30, 0.65) },
+    { id: 134, ad: ['Yedi istasyon', 'Seven Stations'], board: [30, 46], n: 7, ana: 3, nehir: [-0.5], goal: 32, spawn: 6, budget: 237, star2: 198 },
+    { id: 135, ad: ['Nehir ekspresi', 'River Express'], board: [32, 48], n: 6, ana: 2, butce: true, nehir: [-0.6], dag: [0.6], goal: 30, spawn: 6, budget: 161, star2: 155, rush: RUSH(32, 0.65) },
+    { id: 136, ad: ['Dağ ve göl', 'Mountain and Lake'], board: [32, 48], n: 7, ana: 3, nehir: [0.6], dag: [-0.6], goal: 34, spawn: 6, budget: 252, star2: 209 },
+    { id: 137, ad: ['Merkez gar', 'Central Station'], board: [32, 48], n: 6, ana: 2, nehir: [-0.7, 0.7], dag: [0.05], goal: 32, spawn: 6, budget: 206, star2: 172, rush: RUSH(30, 0.65) },
+    { id: 138, ad: ['Sekiz geçit', 'Eight Crossings'], board: [32, 50], n: 7, ana: 3, butce: true, nehir: [-0.7, 0.7], dag: [-0.05], goal: 34, spawn: 6, budget: 230, star2: 222 },
+    { id: 139, ad: ['Adalar hattı', 'Island Line'], board: [32, 50], n: 7, ana: 2, nehir: [-0.7, 0.15, 0.75], goal: 34, spawn: 6.5, budget: 260, star2: 217, rush: RUSH(32, 0.65) },
+    { id: 140, ad: ['Hızlı tren ağı', 'High-Speed Network'], board: [32, 50], n: 7, ana: 3, butce: true, nehir: [-0.7, 0.7], dag: [0.05], goal: 36, spawn: 6, budget: 230, star2: 222, rush: RUSH(30, 0.6) },
   ];
 
   // ---------- havalimanı: 34 yeni bölüm (kimlik 207–240) ----------
@@ -827,7 +756,7 @@
   {
     const ord = (old, add, seq) => { const by = new Map(old.concat(add).map((l) => [l.id, l])); return seq.map((id) => by.get(id)); };
     const tail = (a) => Array.from({ length: 30 }, (_, k) => a + k);
-    LV.RAIL = ord(LV.RAIL, RAIL_NEW, [101, 107, 102, 108, 103, 109, 104, 110, 105, 106].concat(tail(111)));
+    LV.RAIL = RAY.map(rnet); // demiryolu: 101–140 sırayla
     LV.AIR = ord(LV.AIR, AIR_NEW, [201, 207, 202, 208, 203, 209, 204, 210, 205, 206].concat(tail(211)));
   }
   // moda göre bölgeler ve yıldız kapıları

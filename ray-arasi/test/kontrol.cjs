@@ -355,7 +355,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.waitForFunction(() => !document.getElementById('lv-card').hidden, null, { timeout: 5000 }).catch(() => {});
   ok(/Sonraki bölüm/.test(await page.locator('#lv-card').textContent()) && /sefer tamamlandı/.test(await page.locator('#lv-card').textContent()), 'kazanma kartı demiryolu sözcükleriyle; sonraki demiryolu bölümü var');
   await page.locator('#lv-card [data-act="next"]').tap(); await page.waitForTimeout(100);
-  ok((await page.evaluate(() => RA.app.lv.level.id)) === 107, '"Sonraki bölüm" Demiryolu 2\'yi (İki hat) açtı');
+  ok((await page.evaluate(() => RA.app.lv.level.id)) === 102, '"Sonraki bölüm" Demiryolu 2\'yi (İki hat) açtı');
   // bütün demiryolu ve havalimanı bölümleri çözüm yoluyla kazanılır; köprüsüz denemede bazıları kaybedilir
   const SAMPLE = [101, 102, 103, 104, 105, 106, 107, 113, 115, 124, 137, 140, 201, 202, 203, 204, 205, 206, 207, 211, 216, 220, 226, 230, 238];
   const all2 = await page.evaluate((SAMPLE) => SAMPLE.map((id) => RA.LV.find(id)).map((L) => {
@@ -366,13 +366,13 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
       g.togglePlay(); let t = 0; for (; t < 500 && !g.ended; t += 0.5) RA.app.advance(0.5);
       return Object.assign(info, { ended: g.ended, del: g.sim.stats.delivered, launched: g.sim.stats.launched, peak: g.sim.stats.peak, len: Math.round(g.net.usage.len) });
     };
-    const sol = run(false), naive = [104, 106, 204, 115, 137, 211, 238].includes(L.id) ? run(true) : null;
+    const sol = run(false), naive = [204, 211, 238].includes(L.id) ? run(true) : null; // demiryolu: test/bolumler.cjs düz hat denemesi
     return { id: L.id, n: L.n, mode: L.mode, name: L.name, goal: L.goal, sol, naive };
   }), SAMPLE);
   for (const r of all2) ok(r.sol.ended === 'win', (r.mode === 'rail' ? 'Demiryolu ' : 'Havalimanı ') + r.n + ' (' + r.name + '): çözüm yoluyla kazanıldı (' + r.sol.del + '/' + r.goal + ', ' + r.sol.len + ' m, en çok ' + r.sol.peak + ' bekleyen)');
   for (const r of all2) if (r.naive) ok(r.naive.ended === 'lose', (r.mode === 'rail' ? 'Demiryolu ' : 'Havalimanı ') + r.n + ': köprüsüz denemede kaybedildi (' + r.naive.del + '/' + r.goal + ')');
-  const r103 = all2.find((r) => r.id === 103), r203 = all2.find((r) => r.id === 203), r201 = all2.find((r) => r.id === 201);
-  ok(r103.sol.hillTun === 1 && r103.sol.tun === 1, 'Demiryolu 3: dağın içinden geçen hat tünel oldu ve bir tünel hakkı kullandı');
+  const r104 = all2.find((r) => r.id === 104), r203 = all2.find((r) => r.id === 203), r201 = all2.find((r) => r.id === 201);
+  ok(r104.sol.hillTun === 1 && r104.sol.tun === 1, 'Demiryolu 4: iki hat dağdan önce birleşti, ana hat dağın içinden tek tünelle geçti');
   ok(r203.sol.runwayHold === 2, 'Havalimanı 3: pisti kesen iki taksi yolu bekleme çizgisi oldu');
   ok(r201.sol.launched >= 2 * r201.goal, 'Havalimanı 1: her uçak önce inip kapıya yanaştı, sonra kapıdan kalkışa gitti (' + r201.sol.launched + ' hareket, ' + r201.goal + ' kalkış)');
   const gl = await page.evaluate(() => { RA.app.openLevel(230); const g = RA.app.lv; g.hideCard(); return g.level.dests.filter((b) => b.role === 'gate').map((b) => g.bldName(b).replace('kapı ', '')).join(''); });

@@ -18,13 +18,29 @@ for (const f of ['vendor/three.min.js', 'core.js', 'dil.js', 'en-arayuz.js', 'en
 const LV = ctx.RA.LV;
 
 // köprüsüz (hepsi kavşak / makas) denemede kaybedilmesi gereken bölümler: köprü burada gerçekten gerekir
-const MUST_LOSE = [3, 4, 9, 10, 14, 30, 32, 17, 36, 18, 19, 104, 106, 115, 120, 126, 137, 204, 211, 219, 224, 232, 238];
+const MUST_LOSE = [3, 4, 9, 10, 14, 30, 32, 17, 36, 18, 19, 204, 211, 219, 224, 232, 238];
+// demiryolu bulmacaları: her istasyondan kendi garına dümdüz hat çekmek (kesişimler makas ya da köprü) kazanmamalı;
+// köprü/tünel hakkı ya da ray bütçesi ana hat paylaşmayı gerektirir (ilk iki öğretici bölüm hariç)
+function duzHat(id, kopru) {
+  const def = LV.find(id);
+  LV.setMode(def.mode); LV.setBoard(def.board ? def.board[0] : 20, def.board ? def.board[1] : 32);
+  const level = LV.prep(def);
+  const g = Object.create(LV.Game.prototype);
+  Object.assign(g, KUR(level, def));
+  g.sim = new LV.Sim(g); g.net = LV.buildNet(level, [], {}); g.sim.setup(level, g.net);
+  let k = 0;
+  for (const h of level.houses) for (const d of level.dests.filter((d) => d.color === h.color)) { g.addStroke([{ x: h.ex, z: h.ez }, { x: d.ex, z: d.ez }], kopru && k > 0 ? 'bridge' : 'junction', true); k++; }
+  g.sim.setNet(g.net);
+  for (let t = 0; t < 600 && !g.sim.ended; t += 1 / 60) g.sim.update(1 / 60);
+  return { ended: g.sim.ended, del: g.sim.stats.delivered };
+}
+const KUR = (level, def) => ({ level, mode: def.mode, tx: LV.TXT[def.mode], strokes: [], choices: {}, plans: [], nextId: 1, undoStack: [], running: false, view: { buildRoads() {}, sweep() {}, kiss() {}, spots() {}, plans() {} }, hud() {}, toast() {}, flash() {}, onDeliver() {}, onEnd() {}, scene: { add() {}, remove() {} } });
 function play(id, naive) {
   const def = LV.find(id);
   LV.setMode(def.mode); LV.setBoard(def.board ? def.board[0] : 20, def.board ? def.board[1] : 32);
   const level = LV.prep(def);
   const g = Object.create(LV.Game.prototype);
-  Object.assign(g, { level, mode: def.mode, tx: LV.TXT[def.mode], strokes: [], choices: {}, plans: [], nextId: 1, undoStack: [], running: false, view: { buildRoads() {}, sweep() {}, kiss() {}, spots() {}, plans() {} }, hud() {}, toast() {}, flash() {}, onDeliver() {}, onEnd() {}, scene: { add() {}, remove() {} } });
+  Object.assign(g, KUR(level, def));
   g.sim = new LV.Sim(g); g.net = LV.buildNet(level, [], {}); g.sim.setup(level, g.net);
   let rejected = 0; const add = g.addStroke.bind(g); g.addStroke = (...q) => { const r = add(...q); if (!r) rejected++; return r; };
   g.playSolution(naive); g.sim.setNet(g.net);
@@ -54,6 +70,7 @@ for (const set of LV.SETS) {
     sum += a.stars;
     ok(a.ended === 'win' && !a.rejected, set.name + ' ' + L.n + ' (' + L.name + ', ' + (L.board || [20, 32]).join('×') + '): örnek çözüm kazandı — ' + a.del + '/' + L.goal + ', ' + a.len + '/' + L.budget + ' m, en çok ' + a.peak + ' bekleyen, ' + a.stars + '★');
     if (MUST_LOSE.includes(L.id)) { const b = play(L.id, true); ok(b.ended === 'lose', set.name + ' ' + L.n + ': köprüsüz denemede kaybedildi (' + b.del + '/' + L.goal + ')'); }
+    if (set.mode === 'rail' && L.n >= 3) { const c = duzHat(L.id, false), d = duzHat(L.id, true); ok(c.ended !== 'win' && d.ended !== 'win', set.name + ' ' + L.n + ': dümdüz hatlarla kazanılmıyor, ana hat gerekiyor (makaslı ' + c.del + '/' + L.goal + ', köprülü ' + d.del + '/' + L.goal + ')'); }
   }
 }
 console.log(fails ? '\nSONUÇ: ' + fails + ' kontrol başarısız' : '\nSONUÇ: tüm bölüm kontrolleri geçti');

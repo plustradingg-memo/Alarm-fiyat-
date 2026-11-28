@@ -32,6 +32,7 @@ const KOPRU = `<script>
   window.__rayDurum = function (aktif) {
     try { var a = window.RA && RA.audio; if (a && a.ctx) { if (aktif) a.ctx.resume(); else a.ctx.suspend(); } } catch (e) {}
     try { var app = window.RA && RA.app; if (!aktif && app && app.state === 'level' && app.lv && app.lv.running) app.lv.togglePlay(); } catch (e) {}
+    try { if (!aktif && RA.app && RA.app.kaydet) RA.app.kaydet(); } catch (e) {} // arka planda atölye şehri kaydedilir
   };
   // ekran değişince uygulamaya bildir: çentik ve alt çubuk alanı ekranın rengini alır
   function bildir() { if (window.ReactNativeWebView && window.RA && RA.app) window.ReactNativeWebView.postMessage('ekran:' + RA.app.state); }
