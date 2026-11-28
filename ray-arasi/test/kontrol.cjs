@@ -553,7 +553,9 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   const saved = await page.evaluate(() => JSON.stringify([RA.app.ws.grid.serialize(), RA.app.ws.city.places.map((p) => [p.type, p.i, p.j, p.conn])]));
   await page.reload(); await page.waitForFunction(() => window.RA && RA.app);
   await atolye('road');
-  ok((await page.evaluate(() => JSON.stringify([RA.app.ws.grid.serialize(), RA.app.ws.city.places.map((p) => [p.type, p.i, p.j, p.conn])]))) === saved, 'çizim ve talepler kaydedildi: sayfa yenilenince aynı şehir geldi');
+  const loaded = await page.evaluate(() => JSON.stringify([RA.app.ws.grid.serialize(), RA.app.ws.city.places.map((p) => [p.type, p.i, p.j, p.conn])]));
+  ok(loaded === saved, 'çizim ve talepler kaydedildi: sayfa yenilenince aynı şehir geldi');
+  if (loaded !== saved) { const a = JSON.parse(saved), b = JSON.parse(loaded); console.log('    ızgara aynı mı:', JSON.stringify(a[0]) === JSON.stringify(b[0]), '| talepler önce:', JSON.stringify(a[1]), 'sonra:', JSON.stringify(b[1])); }
   await page.locator('#ws-menu').tap(); await page.locator('#ws-new').tap();
   const fresh = await page.evaluate(() => { const ws = RA.app.ws; let n = 0; ws.grid.each((c) => (n += c.pieces.length)); return { n, places: ws.city.places.length, undo: !document.getElementById('ws-undo').disabled }; });
   ok(fresh.n === start.n && fresh.places === 0 && fresh.undo, '⋯ › Yeni şehir: 4 düz yola döndü, talepler sıfırlandı, eski şehir ↶ ile geri alınabilir');

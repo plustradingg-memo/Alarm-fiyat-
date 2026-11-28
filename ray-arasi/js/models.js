@@ -398,9 +398,10 @@
     const body = new T.Group(); g.add(body);
     const white = mat(0xf6f6f2, { roughness: 0.35 });
     const tailM = mat(livery, { roughness: 0.4 });
-    const fus = mesh(RA.geo('fus', () => new T.CylinderGeometry(0.15, 0.15, 1.3, 16)), white, 0, 0, 0); fus.rotation.z = Math.PI / 2; body.add(fus);
+    // gövde ve kanatlar renkli: yukarıdan bakınca uçak açık renkli taksi yolunda kaybolmaz (eskiden beyazdı)
+    const fus = mesh(RA.geo('fus', () => new T.CylinderGeometry(0.15, 0.15, 1.3, 16)), tailM, 0, 0, 0); fus.rotation.z = Math.PI / 2; body.add(fus);
     const nose = mesh(RA.geo('nose', () => { const s = new T.SphereGeometry(0.15, 16, 10); s.scale(1.9, 1, 1); return s; }), white, 0.63, -0.005, 0); body.add(nose);
-    const tail = mesh(RA.geo('tailc', () => new T.ConeGeometry(0.15, 0.55, 16)), white, -0.9, 0.04, 0); tail.rotation.z = Math.PI / 2; tail.scale.set(1, 1, 0.85); body.add(tail);
+    const tail = mesh(RA.geo('tailc', () => new T.ConeGeometry(0.15, 0.55, 16)), tailM, -0.9, 0.04, 0); tail.rotation.z = Math.PI / 2; tail.scale.set(1, 1, 0.85); body.add(tail);
     // kokpit camı ve pencere şeridi
     body.add(mesh(rb(0.12, 0.05, 0.2, 0.02), GLASS, 0.82, 0.07, 0, false));
     body.add(mesh(rb(1.15, 0.035, 0.305, 0.015), mat(0x2d3a4a), -0.02, 0.05, 0, false));
@@ -410,7 +411,7 @@
     wingShape.moveTo(0.18, 0); wingShape.lineTo(-0.12, 0.92); wingShape.lineTo(-0.3, 0.92); wingShape.lineTo(-0.28, 0); wingShape.lineTo(0.18, 0);
     const wg = RA.geo('wing', () => { const e = new T.ExtrudeGeometry(wingShape, { depth: 0.04, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1 }); e.rotateX(Math.PI / 2); return e; });
     for (const sz of [1, -1]) {
-      const w = mesh(wg, white, 0.05, -0.06, 0); w.scale.z = sz; body.add(w);
+      const w = mesh(wg, tailM, 0.05, -0.06, 0); w.scale.z = sz; body.add(w);
       const eng = mesh(RA.geo('eng', () => new T.CylinderGeometry(0.065, 0.075, 0.28, 12)), tailM, 0.12, -0.14, sz * 0.38); eng.rotation.z = Math.PI / 2; body.add(eng);
       const tip = new T.Mesh(RA.geo('tip', () => new T.SphereGeometry(0.035, 8, 6)), RA.glow(sz > 0 ? 0x33ff66 : 0xff3333, 2.5));
       tip.position.set(-0.2, -0.04, sz * 0.93); body.add(tip);

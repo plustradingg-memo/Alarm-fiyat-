@@ -23,10 +23,24 @@
     coach: (hex) => ['coach' + hex, () => golgesiz(RA.compact(M.coach(hex, 1.0)))],
     hopper: () => ['hopper', () => golgesiz(RA.compact(M.hopper(0x5a5048, 1.0)))],
     plane: (hex) => ['plane' + hex, () => M.plane(hex)],
+    // bölüm uçağı: kapı renginde, üstünde rengin şekliyle rozet (küçük uçak uzaktan da seçilsin; renk körü dostu)
+    lplane: (key) => {
+      const c = LV.COLORS[key] || { hex: 0x7a8794, css: '#7a8794' };
+      return ['lplane' + key, () => {
+        const m = M.plane(c.hex);
+        const mt = rozetMat(c.css, c.sym);
+        if (mt) { const rz = new T.Sprite(mt); rz.center.set(0.5, 0); rz.scale.set(1.15, 1.15, 1); rz.position.set(0, 0.55, 0); rz.renderOrder = 17; m.add(rz); m.userData.rozet = rz; }
+        return m;
+      }];
+    },
     // hattan geçen tren (hemzemin geçitli bölümler): birimleri birlikte havuza girer
     tren: (kind, cars, seed) => ['tren:' + kind + ':' + cars, () => { const us = M.train(kind, RA.rng(seed), cars); us.forEach((u) => RA.compact(u.g)); return us; }],
   };
   const arac = (k) => RA.havuz.al(k[0], k[1]);
+  const ROZET = {};
+  // rozet dokusu çizim katmanından gelir (lv-view.js); tarayıcısız testlerde yoktur, o zaman rozet eklenmez
+  const rozetMat = (css, sym) => (!LV.tex ? null : ROZET[css + sym] || (ROZET[css + sym] = new T.SpriteMaterial({ map: LV.tex.rozetTex(css, sym), depthTest: false, transparent: true })));
+  const PV = 1.2; // uçaklar ekranda biraz büyük çizilir (çarpışma uzunluğu aynı kalır)
 
   class LvSim {
     constructor(game) {
@@ -58,7 +72,7 @@
         // sayılar 120 bölümde ölçülen en kalabalık anlara göre (üretici başına aynı anda yolda olan araç)
         if (this.mode === 'road') { ekle(KUR.car(hex), Math.min(30, 9 * n)); ekle(KUR.bus(hex), Math.min(6, 2 * n)); }
         else if (this.mode === 'rail') { ekle(KUR.loco(hex), Math.min(20, 8 * n)); ekle(KUR.coach(hex), Math.min(40, 16 * n)); }
-        else ekle(KUR.plane(hex), Math.min(12, 4 * n));
+        else ekle(KUR.lplane(Object.keys(LV.COLORS).find((k) => LV.COLORS[k].hex === hex) || null), Math.min(12, 4 * n));
       }
       if (this.mode === 'rail' && level.blds.some((b) => b.kind === 'dest' && b.type === 'maden')) ekle(KUR.hopper(), 30);
       (level.rails || []).forEach((r, k) => { if (!r.runway) ekle(KUR.tren(r.kind || 'passenger', r.cars || 3, k * 31), 2); });
@@ -200,9 +214,9 @@
         for (const u of us) { u.off = off; u.len *= TS; off += u.len + 0.1 * TS; this.scene.add(u.g); }
         c.units = us; c.sc = TS; c.L = off; c.P = VEH.rail; c.long = true;
       } else {
-        const g = arac(KUR.plane(col.hex)); g.userData.gear.visible = true; g.userData.landing.material.opacity = 0;
+        const g = arac(KUR.lplane(color)); g.userData.gear.visible = true; g.userData.landing.material.opacity = 0;
         this.scene.add(g);
-        c.g = g; c.sc = PS; c.L = 2.05 * PS; c.P = VEH.air; c.long = true; c.yOff = 0.33 * PS;
+        c.g = g; c.sc = PS * PV; c.L = 2.05 * PS; c.P = VEH.air; c.long = true; c.yOff = 0.33 * PS;
       }
       this.setScale(c, 0.3);
       this.cars.push(c); this.stats.launched++;
@@ -278,7 +292,7 @@
           if (r.runway) {
             // pist trafiği: sırayla iniş ve kalkış (bekleme çizgisindeki uçaklar bunu bekler)
             const pc = RA.pick([0xd8432f, 0x2f7fe0, 0x22a45a, 0x9050d8, 0x34495e], this.rnd);
-            const pl = arac(KUR.plane(pc)); pl.scale.setScalar(RPS); this.scene.add(pl);
+            const pl = arac(KUR.plane(pc)); pl.scale.setScalar(RPS * PV); this.scene.add(pl);
             const land = (st.n = (st.n || 0) + 1) % 2 === 1;
             this.trains.push({ k, dir, path, s: -1, len: 1.3, units: [{ g: pl, off: 0.65 / 0.85, len: 1.3 }], runway: true, land, v: 6.5 });
           } else {
@@ -349,10 +363,9 @@
       const done = () => { h.landing--; h.pending++; };
       if (!rn) { done(); return; }
       const path = new RA.Path(rn.r.pts), sEnd = rn.q.s, dir = sEnd > path.length / 2 ? 1 : -1;
-      const cols = b.colors || [], cc = cols.length ? LV.COLORS[cols[(h.k + h.pending + h.landing - 1) % cols.length]] : null;
-      const lc = cc ? cc.hex : 0x7a8794;
-      const g = arac(KUR.plane(lc)); g.userData.landing.material.opacity = 0;
-      g.scale.setScalar(RPS); this.scene.add(g);
+      const cols = b.colors || [], ck = cols.length ? cols[(h.k + h.pending + h.landing - 1) % cols.length] : null;
+      const g = arac(KUR.lplane(ck)); g.userData.landing.material.opacity = 0;
+      g.scale.setScalar(RPS * PV); this.scene.add(g);
       const dist = 15, sStart = sEnd - dir * dist;
       this.fx.push({ g, t: 0, dur: LAND, step: (f) => {
         const k = RA.clamp(f.t / f.dur, 0, 1), e = 1 - (1 - k) * (1 - k); // yavaşlayarak
@@ -370,8 +383,7 @@
       if (!dn) return;
       const rn = this.runwayNear(dn.x, dn.z); if (!rn) return;
       const path = new RA.Path(rn.r.pts), s0 = rn.q.s, dir = s0 < path.length / 2 ? 1 : -1;
-      const tc = (LV.COLORS[color] || { hex: 0x7a8794 }).hex;
-      const g = arac(KUR.plane(tc)); g.scale.setScalar(RPS); this.scene.add(g);
+      const g = arac(KUR.lplane(color)); g.scale.setScalar(RPS * PV); this.scene.add(g);
       this.fx.push({ g, t: 0, dur: 4, step: (f) => {
         const u = 1.2 * f.t * f.t + 0.4 * f.t, s = s0 + dir * u, P = path.at(RA.clamp(s, 0, path.length)), T0 = path.tan(RA.clamp(s, 0, path.length));
         const y = Math.max(0, (u - 5) * 0.3);

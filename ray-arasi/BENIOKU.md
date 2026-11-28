@@ -22,10 +22,14 @@ Hepsi aynı serbest çizim, kesişim seçimi ve köprü / alt geçit düğmeleri
 
 ## Nasıl oynanır?
 
-1. Ana ekrandaki büyük yeşil **Oyna** (oynadıkça **Devam et**) düğmesi sıradaki bölümü tek dokunuşla açar; istersen haritadan bir **bölüm** de seçebilirsin. Açılan kartta hedef yazar (ör. *30 araç ulaştır*) ve elindeki malzeme: asfalt
+**Renk körü dostu:** her rengin bir de şekli vardır — turuncu ▲, mavi ●, yeşil ■, mor ◆, kırmızı ★, turkuaz ✚,
+pembe ♥. Şekil, evlerin/istasyonların ve iş yerlerinin/garların/kapıların tabelasında, giriş işaretinde ve uçakların
+üstündeki rozette görünür; eşleştirme renge bakmadan şekilden de yapılabilir. Uçaklar kapı renginde boyalıdır.
+
+1. Ana ekranın altındaki büyük turuncu **Oyna** (oynadıkça **Devam et**) düğmesi sıradaki bölümü tek dokunuşla açar; istersen haritadan bir **bölüm** de seçebilirsin. Açılan kartta hedef yazar (ör. *30 araç ulaştır*) ve elindeki malzeme: asfalt
    (metre), köprü ve alt geçit hakkı.
 2. **Yol çiz** seçiliyken parmağını bir evin önündeki kesik çizgili halkadan başlatıp aynı renkteki iş yerinin önüne
-   kadar sürükle. Çizgi kare kare değil, istediğin eğriyle çizilir; gerçek yol tasarımı gibi düz parçalara ve en az
+   kadar sürükle (aynı renk, aynı şekil). Çizgi kare kare değil, istediğin eğriyle çizilir; gerçek yol tasarımı gibi düz parçalara ve en az
    1,8 m yarıçaplı virajlara dönüştürülür (parmak titremesi silinir). Yol binadan dümdüz çıkar, binaya dümdüz girer.
    Uçları binanın girişine ya da yakındaki bir yola kendiliğinden yapışır: bir yolu başka bir yolun ortasına
    bağlarsan orada kavşak olur. Yollar birbirine kavuştuğu yerde kalp çıkaran bir "öpüşme" animasyonu oynar,

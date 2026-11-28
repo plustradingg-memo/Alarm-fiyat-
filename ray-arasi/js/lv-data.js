@@ -4,14 +4,16 @@
   const RA = window.RA;
   const LV = (RA.LV = RA.LV || {});
 
+  // Renkler birbirinden ayrık seçildi; renk körü oyuncular için her rengin bir de şekli var (sym): tabelalarda, giriş
+  // işaretlerinde ve uçakların üstündeki rozetlerde görünür. Eşleştirme renge ek olarak şekille de yapılabilir.
   LV.COLORS = {
-    or: { name: 'Turuncu', hex: 0xff8a1f, css: '#ff8a1f', roof: 0xe2661a },
-    bl: { name: 'Mavi', hex: 0x2f7fe0, css: '#2f7fe0', roof: 0x2a62b8 },
-    gr: { name: 'Yeşil', hex: 0x22a45a, css: '#22a45a', roof: 0x1d8a4b },
-    pu: { name: 'Mor', hex: 0x9050d8, css: '#9050d8', roof: 0x7340b4 },
-    rd: { name: 'Kırmızı', hex: 0xe0342f, css: '#e0342f', roof: 0xb52a26 },
-    tq: { name: 'Turkuaz', hex: 0x12a8a0, css: '#12a8a0', roof: 0x0e8a83 },
-    pk: { name: 'Pembe', hex: 0xe25ca8, css: '#e25ca8', roof: 0xc0478c },
+    or: { name: 'Turuncu', hex: 0xff8a1f, css: '#ff8a1f', roof: 0xe2661a, sym: 'ucgen' },
+    bl: { name: 'Mavi', hex: 0x2563d9, css: '#2563d9', roof: 0x1e4fae, sym: 'daire' },
+    gr: { name: 'Yeşil', hex: 0x1f9e4f, css: '#1f9e4f', roof: 0x187d3e, sym: 'kare' },
+    pu: { name: 'Mor', hex: 0x8a4fe0, css: '#8a4fe0', roof: 0x6c3cb8, sym: 'elmas' },
+    rd: { name: 'Kırmızı', hex: 0xe0342f, css: '#e0342f', roof: 0xb52a26, sym: 'yildiz' },
+    tq: { name: 'Turkuaz', hex: 0x17bfd4, css: '#17bfd4', roof: 0x1099ab, sym: 'arti' },
+    pk: { name: 'Pembe', hex: 0xf062b8, css: '#f062b8', roof: 0xc94a97, sym: 'kalp' },
   };
   const DIR = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
 

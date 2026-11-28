@@ -42,7 +42,7 @@
       portal: RA.mat(0xb7ab96, { roughness: 0.95 }),
       dark: new T.MeshBasicMaterial({ color: 0x0d0f12 }),
       // havalimanı
-      concrete: RA.mat(0xbfc0bc, { roughness: 0.9 }),
+      concrete: RA.mat(0xa4a9aa, { roughness: 0.9 }), // taksi yolu: renkli uçaklar öne çıksın diye orta gri
       apron: RA.mat(0xa9aba7, { roughness: 0.95 }),
       runway: RA.mat(0x3a3d44, { roughness: 0.9 }),
       yline: RA.mat(0xf2c230, { roughness: 0.6 }),
@@ -165,20 +165,46 @@
       g.stroke();
     });
   }
-  function signTex(text, css) {
-    return canvasTex('sg' + text + css, 256, 96, (g) => {
+  // renk körü dostu şekiller: her rengin bir şekli var (LV.COLORS[..].sym); (cx, cy) merkezli, r yarıçaplı çizer
+  function sekil(g, sym, cx, cy, r) {
+    g.beginPath();
+    if (sym === 'ucgen') { g.moveTo(cx, cy - r); g.lineTo(cx + r * 0.95, cy + r * 0.72); g.lineTo(cx - r * 0.95, cy + r * 0.72); g.closePath(); }
+    else if (sym === 'kare') { const q = r * 0.8; g.rect(cx - q, cy - q, q * 2, q * 2); }
+    else if (sym === 'elmas') { g.moveTo(cx, cy - r); g.lineTo(cx + r * 0.8, cy); g.lineTo(cx, cy + r); g.lineTo(cx - r * 0.8, cy); g.closePath(); }
+    else if (sym === 'yildiz') { for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, q = k % 2 ? r * 0.45 : r; g[k ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * q, cy + Math.sin(a) * q); } g.closePath(); }
+    else if (sym === 'arti') { const t = r * 0.36; g.rect(cx - t, cy - r, t * 2, r * 2); g.rect(cx - r, cy - t, r * 2, t * 2); }
+    else if (sym === 'kalp') { g.moveTo(cx, cy + r * 0.85); g.bezierCurveTo(cx - r * 1.3, cy - r * 0.05, cx - r * 0.75, cy - r * 1.1, cx, cy - r * 0.45); g.bezierCurveTo(cx + r * 0.75, cy - r * 1.1, cx + r * 1.3, cy - r * 0.05, cx, cy + r * 0.85); g.closePath(); }
+    else g.arc(cx, cy, r * 0.82, 0, Math.PI * 2); // daire
+    g.fill('nonzero');
+  }
+  function signTex(text, css, sym) {
+    return canvasTex('sg' + text + css + (sym || ''), 256, 96, (g) => {
       g.fillStyle = '#ffffff'; rr(g, 0, 0, 256, 96, 22); g.fill();
       g.fillStyle = css; rr(g, 7, 7, 242, 82, 16); g.fill();
+      // solda beyaz yuvarlak içinde rengin şekli (renk körü oyuncular eşleştirmeyi şekilden yapar)
+      let x0 = 128, wMax = 220;
+      if (sym) { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(52, 48, 32, 0, Math.PI * 2); g.fill(); g.fillStyle = css; sekil(g, sym, 52, 49, 21); x0 = 162; wMax = 150; }
       g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
       let fs = 50; g.font = '900 ' + fs + 'px Overpass, Arial, sans-serif';
-      while (g.measureText(text).width > 220 && fs > 22) { fs -= 2; g.font = '900 ' + fs + 'px Overpass, Arial, sans-serif'; }
-      g.fillText(text, 128, 54);
+      while (g.measureText(text).width > wMax && fs > 20) { fs -= 2; g.font = '900 ' + fs + 'px Overpass, Arial, sans-serif'; }
+      g.fillText(text, x0, 54);
     });
   }
-  function anchorTex(css) {
-    return canvasTex('an' + css, 128, 128, (g) => {
+  function anchorTex(css, sym) {
+    return canvasTex('an' + css + (sym || ''), 128, 128, (g) => {
       g.strokeStyle = css; g.lineWidth = 12; g.setLineDash([16, 10]); g.beginPath(); g.arc(64, 64, 50, 0, Math.PI * 2); g.stroke();
-      g.fillStyle = css; g.beginPath(); g.arc(64, 64, 18, 0, Math.PI * 2); g.fill();
+      if (!sym) { g.fillStyle = css; g.beginPath(); g.arc(64, 64, 18, 0, Math.PI * 2); g.fill(); return; }
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 64, 30, 0, Math.PI * 2); g.fill();
+      g.fillStyle = css; sekil(g, sym, 64, 65, 21);
+    });
+  }
+  // araç rozeti: beyaz çerçeveli renkli yuvarlak, içinde beyaz şekil (uçakların üstünde)
+  function rozetTex(css, sym) {
+    return canvasTex('rz' + css + (sym || ''), 128, 128, (g) => {
+      g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.arc(64, 69, 56, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 62, 56, 0, Math.PI * 2); g.fill();
+      g.fillStyle = css; g.beginPath(); g.arc(64, 62, 46, 0, Math.PI * 2); g.fill();
+      if (sym) { g.fillStyle = '#ffffff'; sekil(g, sym, 64, 63, 28); }
     });
   }
   // evde bekleyenler: 8 nokta
@@ -197,7 +223,7 @@
       g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.ellipse(44, 44, 9, 6, -0.6, 0, Math.PI * 2); g.fill();
     });
   }
-  LV.tex = { markTex, signTex, pendTex, heartTex };
+  LV.tex = { markTex, signTex, pendTex, heartTex, rozetTex, anchorTex };
 
   class LvView {
     constructor(scene) { this.scene = scene; this.base = null; this.roads = null; this.prev = null; this.anims = []; this.lastNow = 0; this.pops = 0; }
@@ -398,9 +424,9 @@
         RA.t(mode === 'rail' ? (b.kind === 'house' ? 'İSTASYON' : ({ gar: 'GAR', liman: 'LİMAN', maden: 'MADEN' }[b.type] || 'GAR')) :
           b.kind === 'house' ? 'EVLER' : ({ fabrika: 'FABRİKA', okul: 'OKUL', avm: 'AVM', ofis: 'OFİS', hastane: 'HASTANE', stadyum: 'STADYUM' }[b.type] || 'İŞ YERİ'));
       // tabela hep büyük harf (sözlükteki karşılık başka ekranda küçük harfle tanımlı olabilir: AVM → Mall)
-      const sp = new T.Sprite(new T.SpriteMaterial({ map: signTex(label.toLocaleUpperCase(RA.dil === 'tr' ? 'tr-TR' : 'en-US'), col.css), depthTest: false, transparent: true }));
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: signTex(label.toLocaleUpperCase(RA.dil === 'tr' ? 'tr-TR' : 'en-US'), col.css, col.sym), depthTest: false, transparent: true }));
       sp.center.set(0.5, 0); sp.scale.set(2.6, 0.98, 1); sp.position.set(b.x - b.ux * 0.6, 2.1, b.z - b.uz * 0.6); sp.renderOrder = 15; g.add(sp);
-      const an = new T.Mesh(new T.PlaneGeometry(1.5, 1.5), new T.MeshBasicMaterial({ map: anchorTex(col.css), transparent: true, depthWrite: false }));
+      const an = new T.Mesh(new T.PlaneGeometry(1.5, 1.5), new T.MeshBasicMaterial({ map: anchorTex(col.css, col.sym), transparent: true, depthWrite: false }));
       an.rotation.x = -Math.PI / 2; an.position.set(b.ex, 0.05, b.ez); an.renderOrder = 5; g.add(an);
       b.anchor = an; b.sign = sp;
       if (b.kind === 'house') {
