@@ -558,6 +558,8 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   console.log('\nKAYIT');
   const saved = await page.evaluate(() => JSON.stringify([RA.app.ws.grid.serialize(), RA.app.ws.city.places.map((p) => [p.type, p.i, p.j, p.conn])]));
   const kayitOnce = await page.evaluate(() => { const g = RA.store.get('ws.road', null); return { esit: !!g && JSON.stringify(g) === JSON.stringify(RA.app.ws.grid.serialize()), durum: RA.app.state, alan: RA.app.ws.domain, anahtar: Object.keys(localStorage).length, toplam: Object.keys(localStorage).reduce((t, k) => t + (localStorage.getItem(k) || '').length, 0) }; });
+  // yerel depo yazımı tarayıcıda biraz gecikmeli işlenir: hemen yenilenirse (file://) son yazım kaybolabiliyordu
+  await page.waitForTimeout(600);
   await page.reload(); await page.waitForFunction(() => window.RA && RA.app);
   const kayitSonra = await page.evaluate(() => { const g = RA.store.get('ws.road', null); let err = null; try { RA.WS.Grid.load(g); } catch (e) { err = e.message; } const ham = localStorage.getItem('rayarasi.ws.road'); return { var: !!g, v: g && g.v, err, set: RA.app.menu.set, ham: ham == null ? 'YOK' : ham.slice(0, 40) + '… (' + ham.length + ')', anahtar: Object.keys(localStorage).length, toplam: Object.keys(localStorage).reduce((t, k) => t + (localStorage.getItem(k) || '').length, 0) }; });
   await atolye('road');
