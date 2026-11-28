@@ -439,3 +439,7 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 .free-one b { font-size: 15px; font-weight: 900; line-height: 1.1; }
 .free-one em { font-style: normal; font-size: 12.5px; font-weight: 700; color: #4b5a63; }
 .free-one .f-o svg { width: 18px; height: 18px; fill: none; stroke: #8aa0ad; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* yakınlaştırma düğmeleri yok: tahtanın kenarındaki binaları kapatıyordu; iki parmakla (ve farede tekerlekle)
+   yakınlaştırılır, iki parmakla uzaklaştırınca bütün tahta geri gelir */
+.lv-zoom, .ws-zoom { display: none !important; }

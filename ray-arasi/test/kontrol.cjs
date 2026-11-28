@@ -254,14 +254,21 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     return { id, w: RA.LV.C.W, d: RA.LV.C.D, fit, zoomUI: getComputedStyle(document.querySelector('#lv .lv-zoom')).display !== 'none' };
   }));
   ok(sizes.map((q) => q.w + '×' + q.d).join(' → ') === '20×32 → 24×38 → 28×44 → 32×50' && sizes.every((q) => q.fit), 'bölümler ilerledikçe harita büyüyor ve tamamı ekrana sığıyor: ' + sizes.map((q) => q.w + '×' + q.d).join(' → '));
-  ok(!sizes[0].zoomUI && sizes[3].zoomUI, 'büyük haritalarda yakınlaştırma düğmeleri görünür');
-  await page.locator('#lv-zin').tap(); await page.locator('#lv-zin').tap();
-  const zm = await page.evaluate(() => ({ z: RA.app.lv.cam.zoom, x: RA.app.lv.cam.x }));
+  ok(sizes.every((q) => !q.zoomUI), 'yakınlaştırma düğmeleri yok (tahtanın kenarını kapatmıyor); iki parmakla yakınlaştırılır');
+  // iki parmak: aç → yakınlaş, fare tekerleği → uzaklaş, kapat → bütün tahta geri gelir
+  const iki = (x0, x1, step) => page.evaluate(([x0, x1, step]) => {
+    const el = RA.app.stage; const r = el.getBoundingClientRect();
+    const ev = (type, id, x, y) => el.dispatchEvent(new PointerEvent(type, { pointerId: id, clientX: r.left + x, clientY: r.top + y, bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: id === 11 }));
+    ev('pointerdown', 11, x0, 420); ev('pointerdown', 12, x1, 420);
+    for (let k = 1; k <= 8; k++) { ev('pointermove', 11, x0 - k * step, 420); ev('pointermove', 12, x1 + k * step, 420); }
+    ev('pointerup', 11, x0 - 8 * step, 420); ev('pointerup', 12, x1 + 8 * step, 420);
+    return RA.app.lv.cam.zoom;
+  }, [x0, x1, step]);
+  const zm = { z: await iki(170, 220, 14) };
   await page.mouse.move(120, 300); await page.mouse.wheel(0, 300); await page.waitForTimeout(50);
   const zw = await page.evaluate(() => RA.app.lv.cam.zoom);
-  await page.locator('#lv-zfit').tap();
-  const zf = await page.evaluate(() => RA.app.lv.cam.zoom);
-  ok(zm.z > 1.9 && zw < zm.z && zf === 1, '+ ile yakınlaşıyor (' + zm.z.toFixed(2) + '×), fare tekerleğiyle uzaklaşıyor (' + zw.toFixed(2) + '×), ⛶ ile tüm tahta geri geliyor');
+  const zf = await iki(60, 330, -16);
+  ok(zm.z > 1.9 && zw < zm.z && zf === 1, 'iki parmakla açınca yakınlaşıyor (' + zm.z.toFixed(2) + '×), fare tekerleğiyle uzaklaşıyor (' + zw.toFixed(2) + '×), iki parmakla kapatınca tüm tahta geri geliyor');
   await page.evaluate(() => RA.app.showMenu());
 
   console.log('\n40 BÖLÜM, YILDIZ KAPILARI, YOĞUN SAAT, ÖNCEDEN KÖPRÜ');
@@ -443,7 +450,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   const d1 = await page.evaluate(() => RA.app.ws.view.d);
   ok(d1 < d0 * 0.5 && /istiyor/.test((await toastTxt()).txt), 'talep düğmesi kamerayı talebe götürdü ve ne yapılacağını yazdı: "' + (await toastTxt()).txt + '"');
   await page.waitForTimeout(150); await shot('03-talebe-yakinlasma');
-  await page.locator('#ws-zfit').tap();
+  await page.evaluate(() => RA.app.ws.fitView());
   // talebe giden yolu parmakla çiz (boş kareler boyunca en kısa yol)
   const pth = await page.evaluate(() => {
     const ws = RA.app.ws, WS = RA.WS, g = ws.grid, pl = ws.city.waiting()[0];
@@ -512,11 +519,11 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await shot('05-sehir-buyudu');
 
   console.log('\nYAKINLAŞTIRMA VE KAYDIRMA');
-  await page.locator('#ws-zfit').tap();
+  await page.evaluate(() => RA.app.ws.fitView());
+  ok(await page.evaluate(() => getComputedStyle(document.querySelector('#ws .ws-zoom')).display === 'none'), 'atölyede de yakınlaştırma düğmesi yok (iki parmakla)');
   const v0 = await page.evaluate(() => ({ d: RA.app.ws.view.d, x: RA.app.ws.view.t.x, z: RA.app.ws.view.t.z }));
-  await page.locator('#ws-zin').tap(); await page.locator('#ws-zin').tap();
+  await page.evaluate(() => { const m = { x: RA.app.w / 2, y: RA.app.h / 2 }; RA.app.ws.zoomAt(m.x, m.y, 0.66); RA.app.ws.zoomAt(m.x, m.y, 0.66); });
   const v1 = await page.evaluate(() => ({ d: RA.app.ws.view.d }));
-  ok(v1.d < v0.d * 0.6, '+ düğmesi yakınlaştırdı (uzaklık ' + v0.d.toFixed(0) + ' → ' + v1.d.toFixed(0) + ')');
   const a = { x: 200, y: 420 };
   await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(a.x - 120, a.y + 160, { steps: 10 }); await page.mouse.up();
   const v2 = await page.evaluate(() => ({ x: RA.app.ws.view.t.x, z: RA.app.ws.view.t.z }));
@@ -535,8 +542,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     return { d0, d1, d2: RA.app.ws.view.d };
   });
   ok(pinch.d1 < pinch.d0 && pinch.d2 > pinch.d1, 'iki parmakla açınca yakınlaştı, kapatınca uzaklaştı (' + pinch.d0.toFixed(0) + ' → ' + pinch.d1.toFixed(0) + ' → ' + pinch.d2.toFixed(0) + ')');
-  await page.locator('#ws-zfit').tap();
-  ok(await page.evaluate(() => Math.abs(RA.app.ws.view.d - RA.app.ws.fit.d) < 0.01), '"Tümü" düğmesi bütün tahtayı yeniden gösterdi');
+  await page.evaluate(() => RA.app.ws.fitView());
 
   console.log('\nYAPAY ZEKÂ VE ELLE YÖNETİM');
   const hist = await page.evaluate(() => { const seen = new Set(); for (let k = 0; k < 50; k++) { RA.app.advance(0.5); for (const J of RA.app.ws.sim.jc.values()) seen.add(J.key + ':' + (J.flash ? 'flash' : J.green || 'clear')); } return [...seen]; });
@@ -551,11 +557,13 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
 
   console.log('\nKAYIT');
   const saved = await page.evaluate(() => JSON.stringify([RA.app.ws.grid.serialize(), RA.app.ws.city.places.map((p) => [p.type, p.i, p.j, p.conn])]));
+  const kayitOnce = await page.evaluate(() => { const g = RA.store.get('ws.road', null); return { esit: !!g && JSON.stringify(g) === JSON.stringify(RA.app.ws.grid.serialize()), durum: RA.app.state, alan: RA.app.ws.domain, anahtar: Object.keys(localStorage).length, toplam: Object.keys(localStorage).reduce((t, k) => t + (localStorage.getItem(k) || '').length, 0) }; });
   await page.reload(); await page.waitForFunction(() => window.RA && RA.app);
+  const kayitSonra = await page.evaluate(() => { const g = RA.store.get('ws.road', null); let err = null; try { RA.WS.Grid.load(g); } catch (e) { err = e.message; } const ham = localStorage.getItem('rayarasi.ws.road'); return { var: !!g, v: g && g.v, err, set: RA.app.menu.set, ham: ham == null ? 'YOK' : ham.slice(0, 40) + '… (' + ham.length + ')', anahtar: Object.keys(localStorage).length, toplam: Object.keys(localStorage).reduce((t, k) => t + (localStorage.getItem(k) || '').length, 0) }; });
   await atolye('road');
   const loaded = await page.evaluate(() => JSON.stringify([RA.app.ws.grid.serialize(), RA.app.ws.city.places.map((p) => [p.type, p.i, p.j, p.conn])]));
   ok(loaded === saved, 'çizim ve talepler kaydedildi: sayfa yenilenince aynı şehir geldi');
-  if (loaded !== saved) { const a = JSON.parse(saved), b = JSON.parse(loaded); console.log('    ızgara aynı mı:', JSON.stringify(a[0]) === JSON.stringify(b[0]), '| talepler önce:', JSON.stringify(a[1]), 'sonra:', JSON.stringify(b[1])); }
+  if (loaded !== saved) { const a = JSON.parse(saved), b = JSON.parse(loaded); console.log('    yenilemeden önce kayıt:', JSON.stringify(kayitOnce), '| sonra:', JSON.stringify(kayitSonra), '| açılan:', await page.evaluate(() => RA.app.state + '/' + (RA.app.ws && RA.app.ws.domain))); console.log('    ızgara aynı mı:', JSON.stringify(a[0]) === JSON.stringify(b[0]), '| talepler önce:', JSON.stringify(a[1]), 'sonra:', JSON.stringify(b[1])); }
   await page.locator('#ws-menu').tap(); await page.locator('#ws-new').tap();
   const fresh = await page.evaluate(() => { const ws = RA.app.ws; let n = 0; ws.grid.each((c) => (n += c.pieces.length)); return { n, places: ws.city.places.length, undo: !document.getElementById('ws-undo').disabled }; });
   ok(fresh.n === start.n && fresh.places === 0 && fresh.undo, '⋯ › Yeni şehir: 4 düz yola döndü, talepler sıfırlandı, eski şehir ↶ ile geri alınabilir');

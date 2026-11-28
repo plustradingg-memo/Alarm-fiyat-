@@ -178,9 +178,9 @@ düğmesinde kırmızı yıldız rozeti durur (yeterince yıldızın olunca yeş
 | 40 | Megakent | 32×50 m | su, ray, dağ, 6 renk · ⭐ 80 gerekli |
 
 **Haritalar büyür:** 1–13. bölümler 20×32 m'lik tahtada başlar, sonra 22×35, 24×38, 26×41, 28×44, 30×47 ve
-32×50 m'ye kadar adım adım büyür. Bölüm açılınca tahtanın tamamı ekrana sığar. Büyük haritalarda sağda
-**+ / − / ⛶** düğmeleri çıkar; **iki parmakla** sıkıştırıp açarak yakınlaştırır, iki parmakla sürükleyerek
-kaydırırsın (bilgisayarda fare tekerleği yakınlaştırır, sağ tuşla sürüklemek kaydırır). Tek parmak her zaman yol
+32×50 m'ye kadar adım adım büyür. Bölüm açılınca tahtanın tamamı ekrana sığar. **İki parmakla**
+açıp kapatarak yakınlaştırır, iki parmakla sürükleyerek kaydırırsın; iki parmakla kapatınca bütün tahta geri gelir
+(ekranda yakınlaştırma düğmesi yok: tahtanın kenarındaki binaları kapatıyordu) (bilgisayarda fare tekerleği yakınlaştırır, sağ tuşla sürüklemek kaydırır). Tek parmak her zaman yol
 çizer. Renkler: turuncu, mavi, yeşil, mor, kırmızı, turkuaz, pembe. Karayolunda da dağ olabilir: dağın içinden
 geçen yol tünel olur (bir alt geçit hakkı kullanır).
 
@@ -433,7 +433,7 @@ içinde biten her yol ucu da otomatik olarak otopark olur.
 - Açılışta tahtanın tamamı görünür.
 - **İki parmakla** açıp kapatarak yakınlaşıp uzaklaşırsın; iki parmağı birlikte sürükleyince harita kayar.
 - **İzle** aracıyla tek parmakla sürükleyince harita kayar. Diğer araçlarla tek parmak çizer.
-- Sağdaki **+ / −** düğmeleri yakınlaştırır ve uzaklaştırır, **⤢** tüm tahtayı yeniden gösterir.
+- **İki parmakla** açıp kapatarak yakınlaştırır ve uzaklaştırırsın (ekranda yakınlaştırma düğmesi yok).
 - Masaüstünde fare tekerleği yakınlaştırır, sağ tuşla sürükleme kaydırır. Ok tuşları kaydırır, `+` `−` `0`
   yakınlaştırır, `Ctrl+Z` geri alır.
 

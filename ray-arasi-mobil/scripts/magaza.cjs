@@ -19,7 +19,7 @@ const BASLIK = {
   '1-bolumler': { tr: ['Üç dünya, 120 bölüm', 'Karayolu, demiryolu ve havalimanı'], en: ['Three worlds, 120 levels', 'Roads, railways and airports'] },
   '2-ciz': { tr: ['Yolu parmağınla çiz', 'Evleri iş yerlerine bağla, trafiği akıt'], en: ['Draw roads with your finger', 'Connect homes to workplaces, keep traffic flowing'] },
   '3-kesisim': { tr: ['Kesişimde sen seç', 'Kavşak mı, köprü mü, alt geçit mi?'], en: ['You decide at every crossing', 'Junction, bridge or underpass?'] },
-  '4-demiryolu': { tr: ['Uzun trenler, makaslar', 'Hatları köprü ve tünellerle ayır'], en: ['Long trains, busy switches', 'Split the lines with bridges and tunnels'] },
+  '4-demiryolu': { tr: ['Hatları birleştir', 'Tek köprüden geç, makasla ayır'], en: ['Merge the lines', 'Share one bridge, split at the switches'] },
   '5-havalimani': { tr: ['Uçakları kapıya yanaştır', 'Pist geçişleri ve taksi köprüleri'], en: ['Taxi planes to their gates', 'Runway crossings and taxiway bridges'] },
   '6-yildiz': { tr: ['Yıldız topla, bölge aç', 'Her bölgenin sonunda bir yıldız kapısı'], en: ['Collect stars, unlock regions', 'A star gate at the end of every region'] },
 };
