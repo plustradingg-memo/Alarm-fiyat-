@@ -445,7 +445,7 @@
         if (/binanın içinden/.test(m)) { vs.push(() => resm(pt, deflect(pt.pts, pt.ha, pt.ta, 1.6))); vs.push(() => resm(pt, deflect(pt.pts, pt.ha, pt.ta, 2.2))); }
         if (/kendi üstünden/.test(m)) vs.push(() => resm(pt, unloop(pt.pts)));
         if (/tahtanın dışına/.test(m)) vs.push(() => Object.assign({}, pt, { pts: clampPts(pt.pts) }));
-        if (/çok yakın;/.test(m)) vs.push(() => repel(pt));
+        if (/çok yakın;|kesişim kurulamaz/.test(m)) vs.push(() => repel(pt));
         if (/dar açıyla kes/.test(m) && X) for (const [L0, off] of [[3.6, 1.6], [4.6, 2.3], [5.6, 3.0]]) vs.push(() => { const o = others().find((q) => G.nearest(q, X.x, X.z).d < 0.25 && G.nearest(G.stroke(0, pt.pts), X.x, X.z).d < 0.25); return o ? perpX(pt, X, o, L0, off) : null; });
         if (/suyun|rampa/.test(m)) for (const end of [0, 1]) if (!(end ? pt.ta : pt.ha)) vs.push(() => waterEnd(pt, end));
         if (X) for (const end of [0, 1]) { const E = end ? pt.pts[pt.pts.length - 1] : pt.pts[0]; if (Math.hypot(E.x - X.x, E.z - X.z) < 4.8) vs.push(...endFix(ps, pt, end)); }
@@ -458,7 +458,7 @@
       const before = this.net.crossings.filter((c) => c.type === 'pending').length;
       let add = [];
       const commit = (ps) => {
-        const choices = Object.assign({}, this.choices), used = new Set();
+        const choices = Object.assign({}, this.choices), used = new Set(), yeniBelirsiz = new Set();
         const planAt = (x) => (crossTool ? null : (this.plans || []).find((pl) => !used.has(pl) && Math.hypot(pl.x - x.x, pl.z - x.z) < 1.5));
         add = ps.map((pt, i) => ({ id: this.nextId + i, pts: pt.pts }));
         for (const np of add) {
@@ -473,12 +473,21 @@
               const npUp = pl.type === 'bridge' ? aligned : !aligned, newerUp = np.id > o.id ? npUp : !npUp;
               choices[k] = pl.type; if ((pl.type === 'bridge') !== newerUp) choices[k + '^'] = true;
               used.add(pl);
-            } else choices[k] = crossTool || 'pending';
+            } else { choices[k] = crossTool || 'pending'; if (!crossTool) yeniBelirsiz.add(k); }
           }
           for (const r of net.rails) for (const x of G.intersections(st, r)) {
             const k = G.posKey(x.x, x.z); if (k in choices) continue;
             const pl = r.def.runway ? null : planAt(x);
-            if (pl) { choices[k] = pl.type; used.add(pl); } else choices[k] = crossTool ? (crossTool === 'junction' ? 'level' : crossTool) : 'pending';
+            if (pl) { choices[k] = pl.type; used.add(pl); } else { choices[k] = crossTool ? (crossTool === 'junction' ? 'level' : crossTool) : 'pending'; if (!crossTool) yeniBelirsiz.add(k); }
+          }
+        }
+        // çıkmaz kesişim: yeni ? işaretinde hiçbir seçenek kurulamıyorsa (kavşağa yer yok, köprü/geçit hakkı yok) yol
+        // kabul edilmez; onarım yolu kaydırmayı dener, olmazsa nedeni yazılır (eskiden ? çıkıyor ama seçilemiyordu)
+        if (yeniBelirsiz.size) {
+          const strokes2 = this.strokes.concat(add), res = LV.buildNet(this.level, strokes2, choices, { check: add.map((q) => q.id) });
+          if (res.ok) {
+            const olu = res.crossings.find((c) => c.type === 'pending' && yeniBelirsiz.has(c.key) && !this.cozulur(c, strokes2, choices, res.usage));
+            if (olu) { this.lastFail = LV.fail('Bu kesişim kurulamaz: burada {jn} için yer yok, köprü ya da geçit hakkın da kalmadı. {Way} biraz kaydırarak yeniden çiz.', null, { x: olu.x, z: olu.z }); return false; }
           }
         }
         this.usedPlans = used;
@@ -529,7 +538,7 @@
       const used = add;
       if (!ok) {
         const r = this.lastFail;
-        if (r && RES.test(r.msg)) { this.toast(this.failText(r), true); RA.audio.play('denied'); return false; }
+        if (r && (RES.test(r.msg) || /kesişim kurulamaz/.test(r.msg))) { this.toast(this.failText(r), true); RA.audio.play('denied'); if (r.at) this.flash(r.at); return false; }
         if (!quiet) { this.toast(this.txt('Bu yolu buraya yerleştiremedim; biraz daha açık bir yerden çizmeyi dene.')); RA.audio.play('tap'); }
         return false;
       }
@@ -549,6 +558,19 @@
     }
     // kesişim seçim kutusu
     // kesişime tür ver: köprü / alt geçitte önce olağan yön denenir, sığmazsa öbür yol üstten geçer
+    // belirsiz kesişim en az bir türle kurulabilir mi (hakkı kalmış ve yeri uygun)?
+    cozulur(c, strokes, choices, usage) {
+      if (c.kind === 'runway') return true;
+      const L = this.level, plans = this.plans || [];
+      for (const t of CYCLE[c.kind] || []) {
+        if (!L.free && t === 'bridge' && usage.bridges + this.planCount(plans, 'bridge') >= (L.bridges || 0)) continue;
+        if (!L.free && t === 'tunnel' && usage.tunnels + this.planCount(plans, 'tunnel') >= (L.tunnels || 0)) continue;
+        const base = Object.assign({}, choices, { [c.key]: t }); delete base[c.key + '^'];
+        if (LV.buildNet(L, strokes, base, {}).ok) return true;
+        if (c.kind === 'road' && (t === 'bridge' || t === 'tunnel')) { base[c.key + '^'] = true; if (LV.buildNet(L, strokes, base, {}).ok) return true; }
+      }
+      return false;
+    }
     fitChoice(c, t, strokes) {
       strokes = strokes || this.strokes;
       const base = Object.assign({}, this.choices, { [c.key]: t }); delete base[c.key + '^'];
