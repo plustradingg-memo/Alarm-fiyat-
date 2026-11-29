@@ -470,3 +470,30 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 .lv-node .hv[data-hava="kar"] { background: #7fa6cf; } .lv-node .hv[data-hava="sis"] { background: #8d98a3; }
 .lv-hava { margin: 8px 0 0; padding: 7px 10px; border-radius: 10px; background: #26324a; color: #fff; font-weight: 800; font-size: 13px; }
 .lv-hava[data-hava="aksam"] { background: #b9506b; } .lv-hava[data-hava="yagmur"] { background: #4d6077; } .lv-hava[data-hava="kar"] { background: #5f86b0; } .lv-hava[data-hava="sis"] { background: #6f7a85; }
+
+/* trafik haritası düğmesi: açıkken dolu */
+#lv-harita[aria-pressed="true"] { background: #e8453c; color: #fff; }
+#lv-harita[aria-pressed="true"] svg .ln { stroke: #fff; }
+#lv-harita.yeni { animation: yeniNabiz 1.4s ease-in-out infinite; }
+
+/* otoyol düğmesinde kalan hak */
+.lv-tools button b.hak { position: absolute; top: 3px; right: 5px; font-size: 11px; font-weight: 900; }
+.lv-tools button[data-lvtool="highway"] { position: relative; }
+
+/* ışık önceliği satırı (seçim kutusunda, ışıklı kavşakta) */
+.lv-pick-isik { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding-top: 7px; border-top: 2px dashed #e3e7ea; }
+.lv-pick-isik span { flex: 1; font-weight: 900; font-size: 12.5px; }
+.lv-pick-isik button { min-width: 44px; height: 34px; border-radius: 10px; border: 2px solid #dfe4e7; background: #f5f7f8; font-weight: 900; font-size: 15px; font-family: inherit; color: var(--ink); cursor: pointer; }
+.lv-pick-isik button[data-isik="0"] { font-size: 12px; padding: 0 8px; }
+.lv-pick-isik button.on { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); background: #fff3c4; }
+
+/* bölüm görevleri: kartta liste, menüde madalya */
+.lv-gorev { margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: #fff7dc; border: 2px solid #f3d98a; }
+.lv-gorev > span { display: block; font-weight: 900; font-size: 12px; letter-spacing: 0.04em; color: #8a6a10; text-transform: uppercase; margin-bottom: 3px; }
+.lv-gorev ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.lv-gorev li { position: relative; padding-left: 22px; font-weight: 800; font-size: 13px; }
+.lv-gorev li::before { content: ''; position: absolute; left: 2px; top: 2px; width: 13px; height: 13px; border-radius: 4px; border: 2px solid #c9a227; }
+.lv-gorev li.ok::before { background: #2fbf71; border-color: #2fbf71; }
+.lv-gorev li.ok::after { content: ''; position: absolute; left: 6px; top: 4px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.lv-node .md { position: absolute; right: -10px; bottom: 26px; width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; background: #f5b83d; box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.lv-node .md svg { width: 16px; height: 16px; fill: #fff; }

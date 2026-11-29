@@ -312,6 +312,20 @@
       const f = this.scene.fog, h = this.hv; if (!f || !h || !h.sis) return;
       const d = cam.position.distanceTo(hedef); f.near = d * h.sis[1]; f.far = d * h.sis[2];
     }
+    // trafik haritası: her şeridin üstünde, o şeritte beklenen süreye göre yeşil → sarı → kırmızı şerit
+    harita(net, sim) {
+      if (this.haritaG) { this.scene.remove(this.haritaG); this.haritaG.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); this.haritaG = null; }
+      if (!net || !sim) return;
+      const g = new T.Group(), t = Math.max(8, sim.t || 0);
+      const renk = (f) => { const c = new T.Color(); if (f < 0.5) c.setRGB(0.18 + f * 1.5, 0.78, 0.3); else c.setRGB(0.95, 0.78 - (f - 0.5) * 1.4, 0.2); return c; };
+      for (const l of net.lanes) {
+        if (l.len < 0.3) continue;
+        const w = (sim.bekle && sim.bekle.get(l)) || 0, f = Math.min(1, w / t / 0.6); // 0,6: şeritte sürekli ~1 araç bekliyor
+        const m = new T.Mesh(ribbonY(l.path, -0.2, 0.2, l.y, 0.1, 0.25), new T.MeshBasicMaterial({ color: renk(f), transparent: true, opacity: 0.55 + f * 0.35, depthWrite: false }));
+        m.renderOrder = 8; g.add(m);
+      }
+      this.scene.add(g); this.haritaG = g;
+    }
     yagisAkit(dt) {
       const y = this.yagis; if (!y) return;
       const u = y.userData, a = y.geometry.attributes.position, p = a.array; u.t += dt;

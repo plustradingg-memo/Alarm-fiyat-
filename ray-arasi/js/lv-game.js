@@ -70,7 +70,7 @@
 
     /* ---------- bölüm aç ---------- */
     open(id) {
-      this.ambBildi = false; this.ipucu = {};
+      this.ambBildi = false; this.ipucu = {}; if (this.haritaAcik) this.haritaAc(false);
       const def = LV.find(id) || LV.LEVELS[0];
       LV.setMode(def.mode || 'road');
       LV.setBoard(def.board ? def.board[0] : 20, def.board ? def.board[1] : 32);
@@ -614,6 +614,7 @@
       if (c.kind === 'runway') return true;
       const L = this.level, plans = this.plans || [];
       for (const t of CYCLE[c.kind] || []) {
+        if (t === 'round' && !this.donerAcik()) continue;
         if (!L.free && t === 'bridge' && usage.bridges + this.planCount(plans, 'bridge') >= (L.bridges || 0)) continue;
         if (!L.free && t === 'tunnel' && usage.tunnels + this.planCount(plans, 'tunnel') >= (L.tunnels || 0)) continue;
         const base = Object.assign({}, choices, { [c.key]: t }); delete base[c.key + '^'];
@@ -634,8 +635,8 @@
       if (c.kind === 'runway') { this.toast(this.txt('Pist geçişi: uçaklar pistte trafik varken bekleme çizgisinde durur. Pist köprü ya da tünel olamaz.')); return; }
       this.pickC = c;
       const el = $('lv-pick'), L = this.level, u = this.net.usage;
-      const order = CYCLE[c.kind];
-      const left = { bridge: (L.bridges || 0) - u.bridges + (c.type === 'bridge' ? 1 : 0), tunnel: (L.tunnels || 0) - u.tunnels + (c.type === 'tunnel' ? 1 : 0) };
+      const order = (CYCLE[c.kind] || []).filter((t) => t !== 'round' || this.donerAcik());
+      const left = { bridge: (L.bridges || 0) - u.bridges + (c.type === 'bridge' ? 1 : 0), tunnel: (L.tunnels || 0) - u.tunnels + (c.type === 'tunnel' ? 1 : 0), round: L.donerHak != null ? L.donerHak - (u.rounds || 0) + (c.type === 'round' ? 1 : 0) : null };
       el.querySelectorAll('[data-pick]').forEach((b, k) => {
         const t = order[k]; b.hidden = !t; if (!t) return;
         b.dataset.pick = t;
@@ -643,7 +644,7 @@
         // dört kollu kavşak ışıklıdır; üç kollu T kavşakta ışık yok (önce gelen geçer)
         const isikli = this.mode === 'road' && (c.kind === 'road' || (c.deg || 0) >= 4);
         b.querySelector('span').textContent = t === 'level' ? RA.t('Hemzemin') : t === 'junction' ? (isikli ? RA.t('Işıklı kavşak') : this.wd().Jn) : t === 'round' ? RA.t('Döner kavşak') : t === 'bridge' ? RA.t('Köprü') : this.tunName(true);
-        const n = t === 'bridge' || t === 'tunnel' ? left[t] : null;
+        const n = t === 'bridge' || t === 'tunnel' || t === 'round' ? left[t] : null;
         // bu seçenek burada olur mu? (rampa yeri, yakın kavşak…) olmayan seçenek baştan kapalı
         const fits = t === c.type || !!this.fitChoice(c, t);
         b.querySelector('b').textContent = n != null && n <= 0 ? RA.t('hak yok') : !fits ? RA.t('yer yok') : n == null ? '' : RA.t('{n} hak', { n });
@@ -653,6 +654,11 @@
         b.dataset.kind = t;
       });
       el.querySelector('p').textContent = this.txt(c.kind === 'rail' ? 'Yol rayı nasıl geçsin?' : c.kind === 'node' ? 'Bu kavşak nasıl olsun?' : 'Bu kesişim ne olsun?');
+      // ışıklı kavşakta öncelik: dengeli / dikey (↕) / yatay (↔) — seçilen yön daha uzun yeşil yanar
+      const nd = c.type === 'junction' && this.net.nodes.find((n) => n.kind === 'j' && n.deg >= 4 && !n.round && !n.otoyol && Math.hypot(n.x - c.x, n.z - c.z) < 0.6);
+      const isik = el.querySelector('.lv-pick-isik');
+      isik.hidden = !nd || this.mode !== 'road';
+      if (nd) { const v = this.choices[c.key + '~'] || 0; isik.querySelectorAll('[data-isik]').forEach((b) => b.classList.toggle('on', +b.dataset.isik === v)); }
       el.hidden = false;
       // işaretin yanına yerleştir
       const q = RA.project(new T.Vector3(c.x, 2.0, c.z), this.camera, this.app.w, this.app.h);
@@ -661,6 +667,8 @@
       el.style.top = RA.clamp(q.y - h - 34, 70, this.app.h - h - 160) + 'px';
       RA.audio.play('tap');
     }
+    // döner kavşak 44. karayolu bölümünde öğretilir; öncesinde seçenek görünmez
+    donerAcik() { return this.mode === 'road' && (this.level.n || 0) >= 44; }
     closePick() { const el = $('lv-pick'); if (el) el.hidden = true; this.pickC = null; }
     choose(t) {
       const c = this.pickC; if (!c) return;
@@ -680,6 +688,12 @@
       const strokes = this.strokes.map((s) => (s === sk ? Object.assign({}, s, { ow }) : s));
       if (!ow) delete strokes.find((s) => s.id === sk.id).ow;
       this.tryCommit(strokes, this.choices, this.txt(ow ? 'Tek yön: araçlar ok yönünde gider. Yeniden dokunursan yön değişir.' : 'Yol yeniden çift yönlü.'));
+    }
+    // ışık önceliği: 0 dengeli, 1 dikey (↕), 2 yatay (↔); yapay zekâ seçilen yöne uzun, öbürüne kısa yeşil verir
+    isikSec(v) {
+      const c = this.pickC; if (!c) return;
+      const ch = Object.assign({}, this.choices); if (v) ch[c.key + '~'] = v; else delete ch[c.key + '~'];
+      if (this.tryCommit(this.strokes, ch, this.txt(v === 1 ? 'Işık önceliği: dikey yön (↕) daha uzun yeşil.' : v === 2 ? 'Işık önceliği: yatay yön (↔) daha uzun yeşil.' : 'Işık önceliği: dengeli.'))) { this.yeniGordu('isik'); this.openPick(this.net.crossings.find((q) => q.key === c.key) || c); }
     }
     eraseAt(p) {
       let best = null, bd = 1.0;
@@ -702,12 +716,16 @@
     /* ---------- arayüz ---------- */
     bindUI() {
       document.querySelectorAll('#lv [data-lvtool]').forEach((b) => b.addEventListener('click', () => this.setTool(b.dataset.lvtool)));
-      $('lv-pick').addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b && !b.disabled) this.choose(b.dataset.pick); });
+      $('lv-pick').addEventListener('click', (e) => {
+        const ib = e.target.closest('[data-isik]'); if (ib) { this.isikSec(+ib.dataset.isik); return; }
+        const b = e.target.closest('[data-pick]'); if (b && !b.disabled) this.choose(b.dataset.pick);
+      });
       $('lv-back').addEventListener('click', () => this.app.showMenu());
       $('lv-undo').addEventListener('click', () => this.undo());
       $('lv-play').addEventListener('click', () => this.togglePlay());
       $('lv-speed').addEventListener('click', () => { const S = [1, 2, 4, 8]; this.setSpeed(S[(S.indexOf(this.speed) + 1) % S.length]); });
       $('lv-hint').addEventListener('click', () => this.showHint());
+      $('lv-harita').addEventListener('click', () => this.haritaAc(!this.haritaAcik));
       const mid = () => ({ x: this.app.w / 2, y: this.app.h * 0.45 });
       $('lv-zin').addEventListener('click', () => { const m = mid(); this.zoomAt(m.x, m.y, 0.7); });
       $('lv-zout').addEventListener('click', () => { const m = mid(); this.zoomAt(m.x, m.y, 1.45); });
@@ -720,6 +738,7 @@
         else if (act === 'retry') this.restart(true);
         else if (act === 'reset') this.restart(false);
         else if (act === 'menu') this.app.showMenu();
+        else if (act === 'harita') { this.hideCard(); this.haritaAc(true); }
       });
     }
     // hız: 1× 2× 4× 8× (her karede simülasyon adımı o kadar kez çalışır; adım küçük kaldığı için araçlar doğru davranır)
@@ -957,6 +976,22 @@
       return cn + ' ' + RA.t(b.kind === 'house' ? 'ev' : 'iş yeri');
     }
     // iş yerinin renkli adı: "mavi okul", "mavi hastane"
+    // bölüm görevleri (isteğe bağlı, js/gorevler.js): metin, yapılanlar (her görev bir kez yapılınca kalır)
+    gorevYazi(g) {
+      const t = RA.t, n = g[1];
+      if (g[0] === 'sure') return t('{n} saniyede bitir', { n });
+      if (g[0] === 'kavsak') return t(this.mode === 'rail' ? 'En çok {n} makas kullan' : 'En çok {n} kavşak kullan', { n });
+      if (g[0] === 'gecis') return t(this.mode === 'rail' ? 'En çok {n} köprü ya da tünel kullan' : 'En çok {n} köprü ya da alt geçit kullan', { n });
+      if (g[0] === 'bekleme') return t(this.mode === 'rail' ? 'Hiçbir istasyonda {n} seferden fazla birikmesin' : this.mode === 'air' ? 'Hiçbir yerde {n} uçaktan fazla beklemesin' : 'Hiçbir ev {n} kişiden fazla bekletmesin', { n });
+      return this.txt('En çok {n} m {mat} kullan', { n });
+    }
+    gorevler() { return (LV.GOREV && LV.GOREV[this.level.id]) || []; }
+    gorevYapilan() { const v = RA.store.get('lv.gorev', {}) || {}; return v[this.level.id] || []; }
+    gorevListe(yeni) {
+      const G = this.gorevler(); if (!G.length) return '';
+      const eski = this.gorevYapilan();
+      return '<div class="lv-gorev"><span>' + RA.t('Görevler') + '</span><ul>' + G.map((g, i) => '<li class="' + ((yeni && yeni[i]) || eski[i] ? 'ok' : '') + '">' + this.gorevYazi(g) + '</li>').join('') + '</ul></div>';
+    }
     yerAdi(b) {
       const cn = RA.t((LV.COLORS[b.color] || { name: '' }).name).toLocaleLowerCase(this.loc());
       return cn + ' ' + RA.t({ fabrika: 'fabrika', okul: 'okul', avm: 'AVM', ofis: 'ofis', hastane: 'hastane', stadyum: 'stadyum' }[b.type] || 'iş yeri');
@@ -976,25 +1011,26 @@
     }
     showCard(kind, extra) {
       const L = this.level, c = $('lv-card'), w = this.wd(), t = RA.t;
-      const res = (L.budget ? '<li><b>' + L.budget + ' m</b> ' + w.mat + '</li>' : '') + (L.bridges ? '<li>' + t('<b>{n}</b> köprü', { n: L.bridges }) + '</li>' : '') + (L.tunnels ? '<li>' + t(this.mode === 'rail' ? '<b>{n}</b> tünel' : '<b>{n}</b> alt geçit', { n: L.tunnels }) + '</li>' : '') + (L.rush ? '<li class="rush">' + t('<b>Yoğun saat</b> dalgaları') + '</li>' : '') + (L.board ? '<li>' + t('<b>{w}×{h}</b> m harita', { w: L.board[0], h: L.board[1] }) + '</li>' : '');
+      const res = (L.budget ? '<li><b>' + L.budget + ' m</b> ' + w.mat + '</li>' : '') + (L.bridges ? '<li>' + t('<b>{n}</b> köprü', { n: L.bridges }) + '</li>' : '') + (L.tunnels ? '<li>' + t(this.mode === 'rail' ? '<b>{n}</b> tünel' : '<b>{n}</b> alt geçit', { n: L.tunnels }) + '</li>' : '') + (L.donerHak ? '<li>' + t('<b>{n}</b> döner kavşak', { n: L.donerHak }) + '</li>' : '') + (L.otoyolHak ? '<li>' + t('<b>{n}</b> otoyol', { n: L.otoyolHak }) + '</li>' : '') + (L.rush ? '<li class="rush">' + t('<b>Yoğun saat</b> dalgaları') + '</li>' : '') + (L.board ? '<li>' + t('<b>{w}×{h}</b> m harita', { w: L.board[0], h: L.board[1] }) + '</li>' : '');
       let html = '';
       if (kind === 'intro') {
         html = '<p class="lv-kicker">' + this.levelTag(L) + '</p><h2>' + RA.lvYazi(L, 'name') + '</h2><p>' + RA.lvYazi(L, 'intro') + '</p>' +
           '<div class="lv-goalbox"><span>' + t('Hedef') + '</span><b>' + this.goalText(L.goal) + '</b><small>' + this.ruleText() + '</small></div>' +
-          (L.hava && HAVA_YAZI[L.hava] ? '<p class="lv-hava" data-hava="' + L.hava + '">' + t(HAVA_YAZI[L.hava]) + '</p>' : '') +
+          (L.hava && HAVA_YAZI[L.hava] ? '<p class="lv-hava" data-hava="' + L.hava + '">' + t(HAVA_YAZI[L.hava]) + '</p>' : '') + this.gorevListe() +
           '<ul class="lv-res">' + res + '</ul><div class="lv-btns"><button data-act="start" class="primary" type="button">' + t('Kurmaya başla') + '</button></div>';
       } else if (kind === 'win') {
         const s = extra;
         html = '<p class="lv-kicker">' + t('{tag} tamam', { tag: this.levelTag(L) }) + '</p><h2>' + t('Harika!') + '</h2><div class="lv-stars">' + [1, 2, 3].map((k) => '<i class="' + (k <= s.stars ? 'on' : '') + '">★</i>').join('') + '</div>' +
           '<ul class="lv-crit"><li class="ok">' + this.doneText(L.goal) + '</li><li class="' + (s.c2 ? 'ok' : '') + '">' + this.txt('En çok {n} m {mat} ({len} m)', { n: L.star2, len: Math.round(s.len) }) + '</li><li class="' + (s.c3 ? 'ok' : '') + '">' + t(this.mode === 'rail' ? 'Hiçbir istasyonda 3 seferden fazla birikmedi (en çok {n})' : this.mode === 'air' ? 'Hiçbir yerde 3 uçaktan fazla beklemedi (en çok {n})' : 'Hiçbir ev 3 kişiden fazla bekletmedi (en çok {n})', { n: s.peak }) + '</li>' +
           (s.amb ? '<li class="' + (s.amb.gec ? '' : 'ok') + '">' + (s.amb.gec ? t('{n} ambulans geç kaldı (bir yıldız gitti)', { n: s.amb.gec }) : t('Ambulanslar zamanında ulaştı ({n})', { n: s.amb.ok })) + '</li>' : '') + '</ul>' +
+          this.gorevListe(this.sonGorev) +
           this.gateNote() +
           '<div class="lv-btns">' + (this.nextLevel() && LV.progress.unlocked(this.nextLevel().id) ? '<button data-act="next" class="primary" type="button">' + t('Sonraki bölüm') + '</button>' : this.nextLevel() ? '<button data-act="retry" class="primary" type="button">' + t('Daha çok yıldız al') + '</button>' : '<button data-act="menu" class="primary" type="button">' + t('Bütün bölümler bitti!') + '</button>') + (this.nextLevel() && !LV.progress.unlocked(this.nextLevel().id) ? '' : '<button data-act="retry" type="button">' + t('Daha iyisini dene') + '</button>') + '<button data-act="menu" type="button">' + t('Bölümler') + '</button></div>';
       } else {
         const h = extra;
         html = '<p class="lv-kicker">' + this.levelTag(L) + '</p><h2>' + w.lose + '</h2><p>' + this.loseText(h) + '</p>' +
           '<p class="lv-note">' + this.sim.stats.delivered + ' / ' + L.goal + ' · ' + this.doneText(this.sim.stats.delivered).replace(/^\d+ /, '') + '</p>' +
-          '<div class="lv-btns"><button data-act="retry" class="primary" type="button">' + t('Yollarımla tekrar dene') + '</button><button data-act="reset" type="button">' + t('Boş tahtayla başla') + '</button><button data-act="menu" type="button">' + t('Bölümler') + '</button></div>';
+          '<div class="lv-btns"><button data-act="harita" type="button">' + t('Trafik haritasını gör') + '</button><button data-act="retry" class="primary" type="button">' + t('Yollarımla tekrar dene') + '</button><button data-act="reset" type="button">' + t('Boş tahtayla başla') + '</button><button data-act="menu" type="button">' + t('Bölümler') + '</button></div>';
       }
       c.innerHTML = '<div class="lv-cardbox">' + html + '</div>';
       c.hidden = false; c.dataset.kind = kind;
@@ -1018,12 +1054,21 @@
         const amb = this.level.amb ? { ok: this.sim.stats.ambOk, gec: this.sim.stats.ambLate } : null;
         const stars = Math.max(1, 1 + (c2 ? 1 : 0) + (c3 ? 1 : 0) - (amb && amb.gec ? 1 : 0));
         LV.progress.set(this.level.id, stars);
+        const G = this.gorevler(), olc = LV.gorevOlc(this.net, this.sim), simdi = G.map((g) => LV.gorevTamam(g, olc));
+        if (G.length) { const v = RA.store.get('lv.gorev', {}) || {}; const e = v[this.level.id] || []; v[this.level.id] = G.map((g, i) => !!(e[i] || simdi[i])); RA.store.set('lv.gorev', v); }
+        this.sonGorev = simdi;
         RA.audio.play('record'); this.view.confetti();
         this.endT = setTimeout(() => this.showCard('win', { stars, c2, c3, len, peak, amb }), 700);
       } else {
         RA.audio.play('end');
         this.endT = setTimeout(() => this.showCard('lose', h), 700);
       }
+    }
+    // trafik haritası: açıkken yarım saniyede bir yenilenir; ilk açılışta ne anlattığını söyler
+    haritaAc(on) {
+      this.haritaAcik = !!on; const b = $('lv-harita'); b.setAttribute('aria-pressed', this.haritaAcik); b.classList.remove('yeni');
+      if (this.haritaAcik) { this.view.harita(this.net, this.sim); this.haritaT = 0; if (!RA.store.get('haritaGordu', false)) { RA.store.set('haritaGordu', true); this.toast(this.txt('Trafik haritası: kırmızı yollar araçların en çok beklediği yerler. Oraya köprü, döner kavşak ya da ikinci bir yol düşün.')); } }
+      else this.view.harita(null);
     }
     hud(force) {
       const L = this.level, u = this.net.usage, st = this.sim.stats || { delivered: 0 };
@@ -1039,6 +1084,7 @@
         // otoyol / tek yön araçları yalnız bu özelliklerin olduğu bölümlerde görünür
         const hwB = document.querySelector('#lv [data-lvtool="highway"]'), owB = document.querySelector('#lv [data-lvtool="oneway"]');
         if (hwB) hwB.hidden = !L.highway; if (owB) owB.hidden = !L.oneway;
+        if (hwB && L.otoyolHak != null) { let bb = hwB.querySelector('b'); if (!bb) { bb = document.createElement('b'); bb.className = 'hak'; hwB.appendChild(bb); } bb.textContent = Math.max(0, L.otoyolHak - (u.otoyollar || 0)); }
         for (const [b, k] of [[hwB, 'highway'], [owB, 'oneway']]) if (b) { b.classList.toggle('yeni', L.yeni === k && !this.yeniKullandi(k)); b.dataset.yeni = RA.t('YENİ'); }
         $('lv').classList.toggle('sik', !!(L.highway || L.oneway));
         $('lv-undo').disabled = !this.undoStack.length;
@@ -1136,7 +1182,7 @@
         }
         if (!d.moved) {
           const mk = this.markAt(p.x, p.y);
-          if (mk) { this.openPick(mk); return; }
+          if (mk && !(mk.kind === 'node' && !this.donerAcik())) { this.openPick(mk); return; }
           if (this.pickC) { this.closePick(); return; }
           const g = this.ground(p.x, p.y);
           if (g && this.tool === 'erase') this.eraseAt(g);
@@ -1166,6 +1212,11 @@
         if (h) { ip.eksik = true; const c = RA.t(LV.COLORS[h.b.color].name); this.toast(this.txt('{c} evden çıkanlar {yer} için de yola çıkmak istiyor: oraya da yol çiz.', { c, cl: c.toLocaleLowerCase(this.loc()), yer: this.yerAdi(h.eksik) })); h.eksik.pulse = 1; }
       }
       if (!ip.otoyol && this.net.nodes.some((n) => n.otoyol)) { ip.otoyol = true; this.toast(this.txt('Otoyol bağlantısında ışık yok: yan yoldan gelenler otoyoldakilere yol verir. Otoyol çok kalabalıksa yan yola köprü gerekir.')); }
+      // tek yönde uzun kuyruk, öbür yön boş → ışık önceliği öner
+      if (!ip.isik && this.mode === 'road' && sim.ctl) for (const ctl of sim.ctl.values()) {
+        const d = ctl.dem || [], cok = Math.max(0, ...d.map((x) => x || 0)), az = Math.min(...[0, 1].map((k) => d[k] || 0));
+        if (cok >= 5 && az <= 1 && ctl.n.oncelik == null) { ip.isik = true; this.toast(this.txt('Bir yönde uzun kuyruk var. Kavşağın işaretine dokunup ışık önceliğini o yöne verebilirsin.')); this.flash({ x: ctl.n.x, z: ctl.n.z }); break; }
+      }
       if (!ip.doner && this.mode === 'road' && this.level.n >= 44) {
         const say = new Map();
         for (const c of sim.cars) { if (c.v > 0.2 || c.seg.kind !== 'lane') continue; const nx = c.segs[c.idx + 1]; if (nx && nx.kind === 'turn' && nx.node.ctl) say.set(nx.node, (say.get(nx.node) || 0) + 1); }
@@ -1176,6 +1227,7 @@
       // trafik dururken (yol çizilirken) bölümün araçları kare başına ~4 ms ile önceden hazırlanır
       if (!this.running && this.sim && this.sim.hazirla && !this.app.manual) this.sim.hazirla(4);
       this.view.frame(this.sim, performance.now() / 1000, this.running);
+      if (this.haritaAcik && (this.haritaT = (this.haritaT || 0) + 1) % 30 === 0) this.view.harita(this.net, this.sim);
       this.view.sisAyarla(this.camera, this.sisHedef || (this.sisHedef = new T.Vector3(this.cam.x, 0, this.cam.z)).set(this.cam.x, 0, this.cam.z));
       const now = performance.now();
       if (!this.lastHud || now - this.lastHud > 200) { this.lastHud = now; this.hud(false); }

@@ -14,7 +14,7 @@ ctx.localStorage = { getItem: (k) => (k === 'rayarasi.dil' ? '"tr"' : null), set
 ctx.location = { search: '' };
 ctx.matchMedia = () => ({ matches: false, addEventListener() {} });
 vm.createContext(ctx);
-for (const f of ['vendor/three.min.js', 'core.js', 'dil.js', 'en-arayuz.js', 'en-bolum.js', 'en-atolye.js', 'en-bolumler.js', 'models.js', 'lv-data.js', 'lv-net.js', 'lv-kent.js', 'lv-sim.js', 'lv-game.js']) vm.runInContext(fs.readFileSync(R + f, 'utf8'), ctx, { filename: f });
+for (const f of ['vendor/three.min.js', 'core.js', 'dil.js', 'en-arayuz.js', 'en-bolum.js', 'en-atolye.js', 'en-bolumler.js', 'models.js', 'lv-data.js', 'lv-net.js', 'lv-kent.js', 'gorevler.js', 'lv-sim.js', 'lv-game.js'].filter((f) => fs.existsSync(R + f))) vm.runInContext(fs.readFileSync(R + f, 'utf8'), ctx, { filename: f });
 const LV = ctx.RA.LV;
 
 // köprüsüz (hepsi kavşak / makas) denemede kaybedilmesi gereken bölümler: köprü burada gerçekten gerekir
@@ -49,7 +49,8 @@ function play(id, naive, sil) {
   for (let t = 0; t < 600 && !g.sim.ended; t += 1 / 60) g.sim.update(1 / 60);
   const u = g.net.usage, st = g.sim.stats;
   const stars = g.sim.ended === 'win' ? Math.max(1, 1 + (u.len <= def.star2 + 0.01 ? 1 : 0) + (st.peak <= 3 ? 1 : 0) - (st.ambLate ? 1 : 0)) : 0;
-  return { ended: g.sim.ended, del: st.delivered, peak: st.peak, len: Math.round(u.len), rejected, stars };
+  const gorev = ((LV.GOREV && LV.GOREV[id]) || []).every((q) => LV.gorevTamam(q, LV.gorevOlc(g.net, g.sim)));
+  return { ended: g.sim.ended, del: st.delivered, peak: st.peak, len: Math.round(u.len), rejected, stars, gorev };
 }
 
 let fails = 0;
@@ -72,6 +73,7 @@ for (const set of LV.SETS) {
     const a = play(L.id, false);
     sum += a.stars;
     ok(a.ended === 'win' && !a.rejected, set.name + ' ' + L.n + ' (' + L.name + ', ' + (L.board || [20, 32]).join('×') + '): örnek çözüm kazandı — ' + a.del + '/' + L.goal + ', ' + a.len + '/' + L.budget + ' m, en çok ' + a.peak + ' bekleyen, ' + a.stars + '★');
+    if (LV.GOREV && LV.GOREV[L.id]) ok(a.gorev, set.name + ' ' + L.n + ': örnek çözüm iki görevi de yapıyor (' + LV.GOREV[L.id].map((q) => q.join(' ')).join(', ') + ')');
     if (MUST_LOSE.includes(L.id)) { const b = play(L.id, true); ok(b.ended === 'lose', set.name + ' ' + L.n + ': ' + (L.kent ? 'düz denemede (her kesişim kavşak, tek yön ve otoyol yok)' : 'köprüsüz denemede') + ' kaybedildi (' + b.del + '/' + L.goal + ')'); }
     // öğretme bölümü: öğrettiği yenilik olmadan kazanılmaz (döner kavşak / otoyol)
     if (L.yeni === 'round' || L.yeni === 'highway') { const f = L.yeni === 'round' ? 'round' : 'hw', b = play(L.id, false, f); ok(b.ended === 'lose', set.name + ' ' + L.n + ': ' + (f === 'round' ? 'döner kavşak yerine ışıklı kavşakla' : 'otoyol yerine düz yolla') + ' kaybedildi — yenilik gerçekten gerekiyor (' + b.del + '/' + L.goal + ')'); }

@@ -188,6 +188,9 @@
       intro: tr.join(' '), tip: trT.join(' '), houses, dests, solution, kent: true,
     };
     if (o.yeni) L.yeni = o.yeni; // bu bölümün öğrettiği yenilik (arayüz ilgili düğmeyi vurgular)
+    // sayılı parçalar: döner kavşak (öğretildikten sonra; örnek çözüm kadar, en az 1) ve otoyol (örnek çözüm kadar)
+    if (o.id >= 44) L.donerHak = o.donerHak != null ? o.donerHak : Math.max(1, nr);
+    if (o.otoyol) L.otoyolHak = otoyol.size;
     if (o.tekyon) L.oneway = true;
     if (o.otoyol) L.highway = true;
     if (o.amb) L.amb = { every: o.amb.every || 24, first: o.amb.first || 10 };

@@ -239,7 +239,7 @@
     for (const st of o.sets || []) solution.push(['set', [st[0], st[1]], st[2]]);
     const L = Object.assign({ budget: Math.ceil(len * (o.slack || (o.tekyon ? 1.12 : 1.22))), star2: Math.ceil(len * 1.07), bridges: 0, tunnels: 0 }, o, { houses, dests, solution });
     if (o.tekyon) L.oneway = true;
-    if ((o.cols || []).some((c) => c.hw)) L.highway = true;
+    if ((o.cols || []).some((c) => c.hw)) { L.highway = true; L.otoyolHak = o.cols.filter((c) => c.hw).length; }
     delete L.tekyon;
     delete L.cols; delete L.rows; delete L.sets; delete L.rail;
     return L;

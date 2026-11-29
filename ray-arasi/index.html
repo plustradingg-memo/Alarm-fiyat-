@@ -117,6 +117,7 @@
       <div class="lv-top">
         <button id="lv-back" class="round-btn" type="button" aria-label="Bölümlere dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="M15 5l-7 7 7 7"/></svg></button>
         <div class="lv-head"><strong id="lv-title">Bölüm 1</strong><div class="lv-goal"><span class="meter"><i id="lv-goalbar"></i></span><b id="lv-goaltxt">0 / 8</b></div></div>
+        <button id="lv-harita" class="round-btn" type="button" aria-label="Trafik haritası" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="M4 19c3-1 4-5 7-6s5 1 9-3"/><circle class="ln" cx="7" cy="7" r="2.2"/><circle class="ln" cx="17" cy="16" r="2.2"/></svg></button>
         <button id="lv-hint" class="round-btn" type="button" aria-label="İpucu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
       </div>
       <div id="lv-toast" class="ws-toast lv-toast" hidden role="status"></div>
@@ -153,6 +154,7 @@
           <button type="button" data-pick="tunnel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20"/><path d="M6 21v-6a6 6 0 0 1 12 0v6"/></svg><span>Alt geçit</span><b></b></button>
           <button type="button" data-pick="round" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M17 3v4.5h-4.5"/></svg><span>Döner kavşak</span><b></b></button>
         </div>
+        <div class="lv-pick-isik" hidden><span>Işık önceliği</span><button type="button" data-isik="0">Dengeli</button><button type="button" data-isik="1" aria-label="Dikey yöne öncelik">↕</button><button type="button" data-isik="2" aria-label="Yatay yöne öncelik">↔</button></div>
       </div>
       <div id="lv-card" class="lv-card" hidden></div>
     </section>
@@ -177,6 +179,7 @@
 <script src="js/lv-data.js"></script>
 <script src="js/lv-net.js"></script>
 <script src="js/lv-kent.js"></script>
+<script src="js/gorevler.js"></script>
 <script src="js/lv-sim.js"></script>
 <script src="js/lv-view.js"></script>
 <script src="js/lv-game.js"></script>

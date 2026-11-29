@@ -465,8 +465,12 @@
     }
     // asfalt: tek yönlü yol tek şerittir (daha az asfalt), otoyol daha çok asfalt harcar
     let len = 0; for (const st of S) len += st.len * (st.ow ? C.OW_K : 1) * (st.hw ? C.HW_K : 1);
-    const usage = { len, bridges, tunnels };
+    // sayılı parçalar: döner kavşak ve otoyol (bölümde donerHak / otoyolHak tanımlıysa)
+    const donerSay = nodes.filter((n) => n.round).length, otoyollar = S.filter((st) => st.hw).length;
+    const usage = { len, bridges, tunnels, rounds: donerSay, otoyollar };
     if (!opts.free) {
+      if (level.donerHak != null && donerSay > level.donerHak) return level.donerHak ? fail('Döner kavşak hakkın bitti ({n}).', null, null, { n: level.donerHak }) : fail('Bu bölümde döner kavşak hakkın yok.');
+      if (level.otoyolHak != null && otoyollar > level.otoyolHak) return fail('Otoyol hakkın bitti ({n}).', null, null, { n: level.otoyolHak });
       if (len > (level.budget || 1e9) + 0.01) return fail('Asfalt yetmiyor: daha kısa yol çiz ya da bir yolu sil.');
       if (bridges > (level.bridges || 0)) return level.bridges ? fail('Köprü hakkın bitti ({n}).', null, null, { n: level.bridges }) : fail('Bu bölümde köprü hakkın yok.');
       if (tunnels > (level.tunnels || 0)) return level.tunnels ? fail('Alt geçit hakkın bitti ({n}).', null, null, { n: level.tunnels }) : fail('Bu bölümde alt geçit hakkın yok.');
@@ -554,6 +558,8 @@
       }
       // ışık evreleri: karşılıklı kollar aynı evrede yeşil yanar
       if (n.kind === 'j' && !n.round) {
+        // oyuncunun seçtiği öncelik (choices[konum + '~']: 1 dikey, 2 yatay) → öncelikli evre
+        const isik = choices[posKey(n.x, n.z) + '~'] || 0;
         const arms = n.arms.slice();
         const used = new Set(); n.phases = [];
         for (const r of arms) {
@@ -562,6 +568,12 @@
           const mate = arms.find((o) => !used.has(o) && Math.abs(RA.wrapAngle(o.ang - r.ang - Math.PI)) < 0.6);
           if (mate) used.add(mate);
           n.phases.push(mate ? [r.e.id, mate.e.id] : [r.e.id]);
+        }
+        if (isik) {
+          // dikey: kolu ekranın üst-alt yönüne (z) en yakın evre; yatay: x yönüne en yakın
+          const dik = (p) => Math.max(...p.map((id) => { const r = arms.find((q) => q.e.id === id); return Math.abs(Math.sin(r.ang)); }));
+          let best = -1, bv = -1; n.phases.forEach((p, k) => { const v = isik === 1 ? dik(p) : 1 - dik(p); if (v > bv) { bv = v; best = k; } });
+          n.oncelik = best;
         }
       }
     }

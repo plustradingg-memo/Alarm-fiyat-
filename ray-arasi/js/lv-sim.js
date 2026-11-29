@@ -71,6 +71,7 @@
       this.hastane = this.mode === 'road' && level.amb ? level.blds.filter((b) => b.kind === 'dest' && b.type === 'hastane') : [];
       this.ambT = this.hastane.length ? (level.amb.first || 14) : Infinity; this.ambK = 0;
       this._hedef = null;
+      this.bekle = new Map(); // trafik haritası: şerit → araçların orada beklediği toplam süre (sn)
       this.ended = null;
       // üreten yerler: evler / istasyonlar / iniş noktaları; havalimanında kapılar da kalkış için uçak çıkarır
       this.houses = level.blds.filter((b) => b.kind === 'house' || b.role === 'gate').map((b, k) => ({ b, pending: 0, timer: b.role === 'gate' ? Infinity : 1.2 + k * 0.9, warnNoRoute: 0, k: 0, queue: [], dep: b.role === 'gate', landing: 0 }));
@@ -330,7 +331,12 @@
         for (let k = 1; k < P; k++) { const q = (ctl.cur + k) % P; if ((dem[q] || 0) > bv) { bv = dem[q]; best = q; } }
         if (best < 0) continue;
         const gapOut = !(cl[ctl.cur] > 0) && ctl.tg > 2;
-        if ((gapOut && ctl.tg > (dem[ctl.cur] ? 4 : 1)) || ctl.tg > 12) { ctl.next = best; ctl.clearing = true; ctl.amber = 0.7; }
+        // oyuncunun seçtiği öncelik: öncelikli yön uzun (en çok 22 sn), öbürü kısa (en çok 6 sn) yeşil; öncelikli yönde
+        // bekleyen varsa öbür yön 3 sn'den sonra ona bırakır
+        const fav = ctl.n.oncelik, ozel = fav != null && fav >= 0;
+        const minG = !ozel ? 4 : ctl.cur === fav ? 7 : 2.5, maxG = !ozel ? 12 : ctl.cur === fav ? 22 : 6;
+        if (ozel && ctl.cur !== fav && (dem[fav] || 0) > 0 && ctl.tg > 3) { ctl.next = fav; ctl.clearing = true; ctl.amber = 0.7; continue; }
+        if ((gapOut && ctl.tg > (dem[ctl.cur] ? minG : 1)) || ctl.tg > maxG) { ctl.next = best; ctl.clearing = true; ctl.amber = 0.7; }
       }
     }
     green(ctl, t) { return !ctl.clearing && this.phaseOf(ctl, t) === ctl.cur; }
@@ -557,6 +563,7 @@
           while (c.tailQ.length && c.odo >= c.tailQ[0].at) c.tailQ.shift().node.resv.delete(c);
         }
         c.still = c.v < 0.12 ? c.still + dt : 0;
+        if (c.v < 0.35 && c.seg.kind === 'lane') this.bekle.set(c.seg, (this.bekle.get(c.seg) || 0) + dt);
         if (c.still > GIVE_UP) { this.stats.giveUp++; this.dropCar(c, true); continue; }
         while (c.s >= c.seg.len) {
           if (c.idx >= c.segs.length - 1) break;
@@ -609,5 +616,8 @@
     }
   }
   LvSim.PENDING_CAP = PENDING_CAP;
+  // bölüm görevleri: ölçüm (oyun ve test/gorev-uret.cjs aynı ölçüyü kullanır) ve denetim
+  LV.gorevOlc = (net, sim) => ({ sure: Math.round(sim.t * 10) / 10, kavsak: net.nodes.filter((n) => n.kind === 'j').length, gecis: (net.usage.bridges || 0) + (net.usage.tunnels || 0), peak: sim.stats.peak, len: Math.round(net.usage.len * 10) / 10 });
+  LV.gorevTamam = (g, o) => (g[0] === 'sure' ? o.sure <= g[1] : g[0] === 'kavsak' ? o.kavsak <= g[1] : g[0] === 'gecis' ? o.gecis <= g[1] : g[0] === 'bekleme' ? o.peak <= g[1] : g[0] === 'asfalt' ? o.len <= g[1] : false);
   LV.Sim = LvSim;
 })();

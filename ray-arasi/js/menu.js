@@ -140,6 +140,8 @@
   const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   // bölge simgeleri: köy, kasaba, şehir, metropol; demiryolu ve havalimanı
   // bölüm düğmesinde hava rozeti (gece, yağmur, kar, sis, akşam, fırtına)
+  // bölümün görevlerinin hepsi yapıldı mı (madalya)
+  const gorevTam = (L) => { const G = RA.LV.GOREV && RA.LV.GOREV[L.id]; if (!G || !G.length) return false; const v = (RA.store.get('lv.gorev', {}) || {})[L.id] || []; return G.every((g, i) => v[i]); };
   const HAVA_IK = {
     gece: '<svg viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg>',
     aksam: '<svg viewBox="0 0 24 24"><path d="M5 17a7 7 0 0 1 14 0z"/><path class="l" d="M2 20h20M12 4v3M4.5 9.5l2 1.5M19.5 9.5l-2 1.5"/></svg>',
@@ -249,7 +251,7 @@
             const lab = (open ? RA.t('{set} {n}: {ad}, {s} yıldız', { set: setAd, n: L.n, ad, s: st }) : RA.t('{set} {n}: {ad}, kilitli', { set: setAd, n: L.n, ad })) + (need ? RA.t(', {n} yıldız gerekli', { n: need }) : '');
             return '<button type="button" role="listitem" class="' + cls + '" data-lv="' + L.id + '" style="left:' + p.x + 'px;top:' + p.y + 'px" aria-label="' + lab + '">' +
               '<span class="s">' + [1, 2, 3].map((k) => '<i class="' + (k <= st ? 'on' : '') + '">★</i>').join('') + '</span>' +
-              '<span class="n">' + (open ? L.n : LOCK) + '</span><span class="t">' + ad + '</span>' + (L.hava && HAVA_IK[L.hava] ? '<span class="hv" data-hava="' + L.hava + '">' + HAVA_IK[L.hava] + '</span>' : '') +
+              '<span class="n">' + (open ? L.n : LOCK) + '</span><span class="t">' + ad + '</span>' + (L.hava && HAVA_IK[L.hava] ? '<span class="hv" data-hava="' + L.hava + '">' + HAVA_IK[L.hava] + '</span>' : '') + (gorevTam(L) ? '<span class="md" title="' + RA.t('Görevler tamam') + '"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M8 2h3l1 5-3 1zM16 2h-3l-1 5 3 1z"/></svg></span>' : '') +
               (need ? '<span class="g' + (LV.progress.before(L.id) >= need ? ' ok' : '') + '">' + STAR + need + '</span>' : '') + '</button>';
           }).join('') + '</div></section>';
       });
