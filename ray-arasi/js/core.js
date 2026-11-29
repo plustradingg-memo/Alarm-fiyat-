@@ -364,10 +364,11 @@
   const texCache = {};
   function canvasTex(key, size, draw, repeat) {
     if (texCache[key]) return texCache[key];
-    const c = document.createElement('canvas'); c.width = c.height = size;
-    const g = c.getContext('2d'); draw(g, size);
+    // dokular iki kat çözünürlükte çizilir (çizim aynı koordinatlarla, ölçekli): yakından ve eğik bakışta keskin kalır
+    const K = 2, c = document.createElement('canvas'); c.width = c.height = size * K;
+    const g = c.getContext('2d'); g.scale(K, K); draw(g, size);
     const t = new T.CanvasTexture(c);
-    t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4;
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = RA.maxAniso || 8;
     t.encoding = T.sRGBEncoding;
     if (repeat) t.repeat.set(repeat, repeat);
     texCache[key] = t; return t;
@@ -615,5 +616,9 @@
 
   // Mobil cihazlar için kalite ayarı
   const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 820);
-  RA.quality = { mobile, shadow: mobile ? 1024 : 2048, dpr: Math.min(window.devicePixelRatio || 1, mobile ? 2 : 2) };
+  // Çözünürlük ekranın kendi piksel yoğunluğu (en çok 3); cihaz yetişemezse oyun kendiliğinden bir kademe düşürür
+  // ve bunu hatırlar (app.js). Gölge haritası telefonda 2048, bilgisayarda 4096.
+  const dprKayit = RA.store.get('dpr', null);
+  const dprTam = Math.min(window.devicePixelRatio || 1, 3);
+  RA.quality = { mobile, shadow: mobile ? 2048 : 4096, dpr: dprKayit ? Math.min(dprTam, dprKayit) : dprTam };
 })();

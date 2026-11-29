@@ -223,11 +223,12 @@
     const eh = o.rail ? 1.6 : 1.7, ed = o.rail ? 1.8 : 1.9, TY = o.rail ? RTYPES : TYPES; // giriş uzaklığı (bina derinliğine göre)
     const houses = [], dests = [], solution = [];
     let len = 0;
-    const line = (a, b) => { len += Math.hypot(b[0] - a[0], b[1] - a[1]); solution.push(['road', [a, b]]); };
+    // o.tekyon: her cadde tek bir rengin evinden iş yerine akar → tek yönlü çizilir (asfalt az); c.hw: otoyol caddesi
+    const line = (a, b, hw) => { const ow = !!o.tekyon; len += Math.hypot(b[0] - a[0], b[1] - a[1]) * (ow ? 0.6 : 1) * (hw ? 1.5 : 1); solution.push(ow || hw ? ['road', [a, b], Object.assign({}, ow ? { ow: true } : null, hw ? { hw: true } : null)] : ['road', [a, b]]); };
     (o.cols || []).forEach((c, k) => {
-      houses.push({ x: c.x, z: zB, dir: 'N', color: c.c });
+      houses.push(Object.assign({ x: c.x, z: zB, dir: 'N', color: c.c }, c.every ? { every: c.every } : null));
       dests.push({ x: c.x, z: zT, dir: 'S', color: c.c, type: c.t || TY[k % TY.length] });
-      line([c.x, zB - eh], [c.x, zT + ed]);
+      line([c.x, zB - eh], [c.x, zT + ed], c.hw);
     });
     (o.rows || []).forEach((r, k) => {
       const hx = r.rtl ? W / 2 - 1.6 : xL, dx = r.rtl ? -W / 2 + 1.8 : xR;
@@ -236,7 +237,10 @@
       line([hx + (r.rtl ? -eh : eh), r.z], [dx + (r.rtl ? ed : -ed), r.z]);
     });
     for (const st of o.sets || []) solution.push(['set', [st[0], st[1]], st[2]]);
-    const L = Object.assign({ budget: Math.ceil(len * (o.slack || 1.22)), star2: Math.ceil(len * 1.07), bridges: 0, tunnels: 0 }, o, { houses, dests, solution });
+    const L = Object.assign({ budget: Math.ceil(len * (o.slack || (o.tekyon ? 1.12 : 1.22))), star2: Math.ceil(len * 1.07), bridges: 0, tunnels: 0 }, o, { houses, dests, solution });
+    if (o.tekyon) L.oneway = true;
+    if ((o.cols || []).some((c) => c.hw)) L.highway = true;
+    delete L.tekyon;
     delete L.cols; delete L.rows; delete L.sets; delete L.rail;
     return L;
   }
@@ -287,61 +291,59 @@
       intro: 'İki nehir arasında yatay bir cadde. Dört köprü nehirlere, biri de ortadaki kesişime.',
       tip: 'Üç caddeyi çiz; nehir köprüleri kendiliğinden olur. Sağdaki kesişimi köprü yap.',
       cols: [{ x: -6, c: 'or' }, { x: 6, c: 'bl' }], rows: [{ z: 0, c: 'gr' }], sets: [[6, 0, 'bridge']] },
-    { id: 30, name: 'Kavşak dörtlüsü', board: [28, 44], goal: 48, spawn: 2.6, bridges: 1, tunnels: 1, rush: { every: 36, dur: 12, k: 0.6 },
-      intro: 'Dört cadde, dört kesişim ve yoğun saatler: trafik zaman zaman birden artar. Köprü ve alt geçidi en kalabalık yerlere koy.',
-      tip: 'Dört caddeyi çiz. Çaprazdaki iki kesişimden birini köprü, öbürünü alt geçit yap.',
+    { id: 30, name: 'Tek yön', board: [28, 44], goal: 48, spawn: 2.6, bridges: 1, tunnels: 1, rush: { every: 36, dur: 12, k: 0.6 }, tekyon: true, yeni: 'oneway',
+      intro: 'Asfalt az. Araçlar hep evden işe, tek yönde gider. Yeni Tek yön aracıyla çizilen yol tek şerittir ve daha az asfalt harcar.',
+      tip: 'Dört caddeyi de Tek yön aracıyla, evden iş yerine doğru çiz. Çaprazdaki iki kesişimden birini köprü, öbürünü alt geçit yap.',
       cols: [{ x: -6, c: 'or' }, { x: 6, c: 'bl' }], rows: [{ z: -6, c: 'gr' }, { z: 6, c: 'pu', rtl: true }], sets: [[-6, -6, 'bridge'], [6, 6, 'tunnel']] },
-    { id: 31, name: 'Dağ ve göl', board: [28, 44], goal: 40, spawn: 2.6, bridges: 2, tunnels: 2,
+    { id: 31, name: 'Dağ ve göl', board: [28, 44], goal: 40, spawn: 2.6, bridges: 2, tunnels: 2, tekyon: true,
       hills: [[[-14.5, -12], [-3, -12.6], [-2.6, -6.4], [-14.5, -6]]],
       water: [[[4.4, 3.2], [7, 2.6], [9.6, 3.4], [10.2, 6], [9.6, 8.6], [7, 9.4], [4.4, 8.6], [3.8, 6]]],
-      intro: 'Solda dağ, sağda göl. Turuncu cadde dağdan tünelle, mavi cadde gölden köprüyle geçer.',
-      tip: 'Dört caddeyi çiz. Soldaki üst kesişimi köprü, sağdaki alt kesişimi alt geçit yap.',
+      intro: 'Solda dağ, sağda göl. Turuncu cadde dağdan tünelle, mavi cadde gölden köprüyle geçer. Asfalt az: caddeleri tek yönlü çiz.',
+      tip: 'Dört caddeyi çiz. Soldaki üst kesişimi köprü, sağdaki alt kesişimi alt geçit yap. Caddeleri Tek yön aracıyla evden iş yerine doğru çiz.',
       cols: [{ x: -7, c: 'or' }, { x: 7, c: 'bl' }], rows: [{ z: 14, c: 'gr' }, { z: -2, c: 'pu', rtl: true }], sets: [[-7, 14, 'bridge'], [7, -2, 'tunnel']] },
-    { id: 32, name: 'Yoğun cadde', board: [28, 44], goal: 48, spawn: 3.3, bridges: 1, tunnels: 2, rush: { every: 34, dur: 12, k: 0.6 },
+    { id: 32, name: 'Yoğun cadde', board: [28, 44], goal: 48, spawn: 3.3, bridges: 1, tunnels: 2, rush: { every: 34, dur: 12, k: 0.6 }, tekyon: true,
       rails: [{ pts: [[-14.8, -10], [14.8, -10]], every: 10, cars: 3, first: 3 }],
-      intro: 'Üç dikey cadde, bir yatay cadde, bir demiryolu ve yoğun saatler.',
-      tip: 'Dört caddeyi çiz. Ortadaki kesişimi köprü; ortadaki ve soldaki hemzemin geçitleri alt geçit yap.',
+      intro: 'Üç dikey cadde, bir yatay cadde, bir demiryolu ve yoğun saatler. Asfalt az: caddeleri tek yönlü çiz.',
+      tip: 'Dört caddeyi çiz. Ortadaki kesişimi köprü; ortadaki ve soldaki hemzemin geçitleri alt geçit yap. Caddeleri Tek yön aracıyla evden iş yerine doğru çiz.',
       cols: [{ x: -8, c: 'or' }, { x: 0, c: 'bl' }, { x: 8, c: 'gr' }], rows: [{ z: 2, c: 'pu' }], sets: [[0, 2, 'bridge'], [0, -10, 'tunnel'], [-8, -10, 'tunnel']] },
-    { id: 33, name: 'Nehir kavşağı', board: [28, 44], goal: 50, spawn: 3.0, bridges: 5, tunnels: 1,
+    { id: 33, name: 'Nehir kavşağı', board: [28, 44], goal: 50, spawn: 3.0, bridges: 5, tunnels: 1, tekyon: true,
       water: [[[-14.5, 1], [14.5, 1.6], [14.5, 3.6], [-14.5, 3]]],
-      intro: 'Nehir şehri ortadan bölüyor; üç cadde nehri geçiyor, iki yatay cadde onları kesiyor.',
-      tip: 'Beş caddeyi çiz. Ortadaki iki kesişimi köprü, sağ alttakini alt geçit yap.',
+      intro: 'Nehir şehri ortadan bölüyor; üç cadde nehri geçiyor, iki yatay cadde onları kesiyor. Asfalt az: caddeleri tek yönlü çiz.',
+      tip: 'Beş caddeyi çiz. Ortadaki iki kesişimi köprü, sağ alttakini alt geçit yap. Caddeleri Tek yön aracıyla evden iş yerine doğru çiz.',
       cols: [{ x: -8, c: 'or' }, { x: 0, c: 'bl' }, { x: 8, c: 'gr' }], rows: [{ z: -8, c: 'pu' }, { z: 12, c: 'rd', rtl: true }], sets: [[0, -8, 'bridge'], [0, 12, 'bridge'], [8, -8, 'tunnel']] },
-    { id: 34, name: 'Şehir merkezi', board: [28, 44], goal: 56, spawn: 3.5, bridges: 2, tunnels: 2, rush: { every: 34, dur: 12, k: 0.62 },
-      intro: 'Beş renk, altı kesişim ve yoğun saatler. Bu bölümü bitiren Metropol\'e geçer.',
-      tip: 'Beş caddeyi çiz. Ortadaki iki kesişime birer köprü ve alt geçit, köşelere birer tane daha koy.',
+    { id: 34, name: 'Şehir merkezi', board: [28, 44], goal: 56, spawn: 3.5, bridges: 2, tunnels: 2, rush: { every: 34, dur: 12, k: 0.62 }, tekyon: true,
+      intro: 'Beş renk, altı kesişim ve yoğun saatler. Bu bölümü bitiren Metropol\'e geçer. Asfalt az: caddeleri tek yönlü çiz.',
+      tip: 'Beş caddeyi çiz. Ortadaki iki kesişime birer köprü ve alt geçit, köşelere birer tane daha koy. Caddeleri Tek yön aracıyla evden iş yerine doğru çiz.',
       cols: [{ x: -8, c: 'or' }, { x: 0, c: 'bl' }, { x: 8, c: 'gr' }], rows: [{ z: -6, c: 'pu' }, { z: 8, c: 'rd', rtl: true }], sets: [[0, -6, 'bridge'], [0, 8, 'tunnel'], [-8, 8, 'bridge'], [8, -6, 'tunnel']] },
-    { id: 35, name: 'Liman şehri', board: [30, 47], goal: 50, spawn: 2.8, bridges: 4, tunnels: 2,
-      water: [[[-15.5, -5.2], [15.5, -4.6], [15.5, -2.6], [-15.5, -3.2]]],
-      rails: [{ pts: [[-15.8, 10], [15.8, 10]], every: 10, cars: 4, first: 3 }],
-      intro: 'Metropol bölgesine hoş geldin. Nehir, demiryolu, üç cadde ve aşağıdan bir yatay cadde.',
-      tip: 'Dört caddeyi çiz. Ortadaki kesişimi köprü; ortadaki ve sağdaki hemzemin geçitleri alt geçit yap.',
-      cols: [{ x: -8, c: 'or' }, { x: 0, c: 'bl' }, { x: 8, c: 'gr' }], rows: [{ z: -12, c: 'pu' }], sets: [[0, -12, 'bridge'], [0, 10, 'tunnel'], [8, 10, 'tunnel']] },
+    { id: 35, name: 'Otoyol', board: [20, 40], goal: 40, spawn: 1.0, yeni: 'highway',
+      intro: 'Bu evden çok sık araç çıkıyor ve fabrika uzakta. Normal yol bu trafiği taşıyamaz. Yeni Otoyol aracıyla çizilen yolda araçlar çok daha hızlı gider; asfaltı biraz fazla harcar.',
+      tip: 'Evden fabrikaya Otoyol aracıyla dümdüz bir yol çiz.',
+      cols: [{ x: 0, c: 'or', t: 'fabrika', hw: true }] },
     { id: 36, name: 'Çift ray', board: [32, 50], goal: 50, spawn: 2.8, bridges: 4, tunnels: 3, rush: { every: 36, dur: 12, k: 0.62 },
       water: [[[-16.5, -1.2], [16.5, -0.6], [16.5, 1.4], [-16.5, 0.8]]],
       rails: [{ pts: [[-16.8, -9], [16.8, -9]], every: 9, cars: 3, first: 2 }, { pts: [[-16.8, 9], [16.8, 9]], every: 9, cars: 4, first: 6 }],
-      intro: 'İki demiryolu ve aralarında bir nehir. Altı hemzemin geçit var; alt geçitlerini dikkatli seç.',
-      tip: 'Dört caddeyi çiz. Yatay caddeyle ortadaki kesişimi köprü; üç kalabalık hemzemin geçidi alt geçit yap.',
-      cols: [{ x: -9, c: 'or' }, { x: 0, c: 'bl' }, { x: 9, c: 'gr' }], rows: [{ z: -16, c: 'pu' }], sets: [[0, -16, 'bridge'], [0, 9, 'tunnel'], [0, -9, 'tunnel'], [-9, 9, 'tunnel']] },
+      intro: 'İki demiryolu ve aralarında bir nehir. Altı hemzemin geçit var; alt geçitlerini dikkatli seç. Mavi evden çok sık araç çıkıyor: mavi caddeyi otoyol yap.',
+      tip: 'Dört caddeyi çiz. Yatay caddeyle ortadaki kesişimi köprü; üç kalabalık hemzemin geçidi alt geçit yap. Mavi caddeyi Otoyol aracıyla çiz.',
+      cols: [{ x: -9, c: 'or' }, { x: 0, c: 'bl', hw: true, every: 1.5 }, { x: 9, c: 'gr' }], rows: [{ z: -16, c: 'pu' }], sets: [[0, -16, 'bridge'], [0, 9, 'tunnel'], [0, -9, 'tunnel'], [-9, 9, 'tunnel']] },
     { id: 37, name: 'Dağlar arasında', board: [32, 50], goal: 54, spawn: 2.8, bridges: 2, tunnels: 4,
       hills: [[[-16.5, -6], [-5, -6.6], [-4.6, 0], [-16.5, 0.4]], [[5, 5.6], [16.5, 5.2], [16.5, 11.4], [5.4, 11.8]]],
-      intro: 'İki dağ, beş cadde. Yan caddeler dağlardan tünelle geçer; kesişimleri iyi ayır.',
-      tip: 'Beş caddeyi çiz: soldaki ve sağdaki caddeler dağlardan tünelle geçer. Ortadaki iki kesişime köprü ve alt geçit, köşelere de birer tane koy.',
-      cols: [{ x: -10, c: 'or' }, { x: 0, c: 'bl' }, { x: 10, c: 'gr' }], rows: [{ z: -13, c: 'pu' }, { z: 16, c: 'rd', rtl: true }], sets: [[0, -13, 'bridge'], [0, 16, 'tunnel'], [-10, 16, 'bridge'], [10, -13, 'tunnel']] },
-    { id: 38, name: 'Gece trafiği', board: [32, 50], goal: 60, spawn: 3.8, bridges: 5, tunnels: 2, rush: { every: 30, dur: 12, k: 0.55 },
+      intro: 'İki dağ, beş cadde. Yan caddeler dağlardan tünelle geçer; kesişimleri iyi ayır. Mavi evden çok sık araç çıkıyor: mavi caddeyi otoyol yap.',
+      tip: 'Beş caddeyi çiz: soldaki ve sağdaki caddeler dağlardan tünelle geçer. Ortadaki iki kesişime köprü ve alt geçit, köşelere de birer tane koy. Mavi caddeyi Otoyol aracıyla çiz.',
+      cols: [{ x: -10, c: 'or' }, { x: 0, c: 'bl', hw: true, every: 1.5 }, { x: 10, c: 'gr' }], rows: [{ z: -13, c: 'pu' }, { z: 16, c: 'rd', rtl: true }], sets: [[0, -13, 'bridge'], [0, 16, 'tunnel'], [-10, 16, 'bridge'], [10, -13, 'tunnel']] },
+    { id: 38, name: 'Gece trafiği', board: [32, 50], goal: 60, spawn: 3.8, bridges: 5, tunnels: 2, rush: { every: 30, dur: 12, k: 0.55 }, tekyon: true,
       water: [[[-16.5, -1.2], [16.5, -0.6], [16.5, 1.4], [-16.5, 0.8]]],
-      intro: 'Beş renk, bir nehir ve sık gelen yoğun saatler. Her dalgada şehir sınavdan geçer.',
-      tip: 'Beş caddeyi çiz. Ortadaki iki kesişimi köprü, köşelerdeki ikisini alt geçit yap.',
+      intro: 'Beş renk, bir nehir ve sık gelen yoğun saatler. Her dalgada şehir sınavdan geçer. Asfalt az: caddeleri tek yönlü çiz.',
+      tip: 'Beş caddeyi çiz. Ortadaki iki kesişimi köprü, köşelerdeki ikisini alt geçit yap. Caddeleri Tek yön aracıyla evden iş yerine doğru çiz.',
       cols: [{ x: -10, c: 'or' }, { x: 0, c: 'bl' }, { x: 10, c: 'gr' }], rows: [{ z: -8, c: 'pu' }, { z: 8, c: 'rd', rtl: true }], sets: [[0, -8, 'bridge'], [0, 8, 'bridge'], [10, -8, 'tunnel'], [-10, 8, 'tunnel']] },
     { id: 39, name: 'Adalar', board: [32, 50], goal: 56, spawn: 2.8, bridges: 8, tunnels: 1,
       water: [[[-16.5, -10.2], [16.5, -9.6], [16.5, -7.6], [-16.5, -8.2]], [[-16.5, 8], [16.5, 8.6], [16.5, 10.6], [-16.5, 10]], [[-3, -3.4], [0, -4.2], [3, -3.4], [3.6, 0], [3, 3.4], [0, 4.2], [-3, 3.4], [-3.6, 0]]],
       intro: 'İki nehir ve ortada bir göl: şehir adalara bölünmüş. Köprü çok ama yollar da uzun.',
       tip: 'Beş caddeyi çiz; nehir ve göl köprüleri kendiliğinden olur. Ortadaki üst kesişimi köprü, alttakini alt geçit yap.',
       cols: [{ x: -9, c: 'or' }, { x: 0, c: 'bl' }, { x: 9, c: 'gr' }], rows: [{ z: -16, c: 'pu' }, { z: 16, c: 'rd', rtl: true }], sets: [[0, -16, 'bridge'], [0, 16, 'tunnel']] },
-    { id: 40, name: 'Büyük sınav', board: [32, 50], goal: 64, spawn: 3.6, bridges: 3, tunnels: 4, rush: { every: 32, dur: 12, k: 0.6 },
+    { id: 40, name: 'Büyük sınav', board: [32, 50], goal: 64, spawn: 3.6, bridges: 3, tunnels: 4, rush: { every: 32, dur: 12, k: 0.6 }, tekyon: true,
       rails: [{ pts: [[-16.8, -18], [16.8, -18]], every: 10, cars: 3, first: 3 }],
-      intro: 'Altı renk, dokuz kesişim, bir demiryolu ve yoğun saatler. Megakent\'ten önceki son sınav.',
-      tip: 'Altı caddeyi çiz. Köprüleri çapraz dağıt, alt geçitleri öbür çapraza ve ortadaki hemzemin geçide koy.',
+      intro: 'Altı renk, dokuz kesişim, bir demiryolu ve yoğun saatler. Megakent\'ten önceki son sınav. Asfalt az: caddeleri tek yönlü çiz.',
+      tip: 'Altı caddeyi çiz. Köprüleri çapraz dağıt, alt geçitleri öbür çapraza ve ortadaki hemzemin geçide koy. Caddeleri Tek yön aracıyla evden iş yerine doğru çiz.',
       cols: [{ x: -10, c: 'or' }, { x: 0, c: 'bl' }, { x: 10, c: 'gr' }], rows: [{ z: -12, c: 'pu' }, { z: 0, c: 'rd', rtl: true }, { z: 12, c: 'tq' }],
       sets: [[0, 0, 'bridge'], [-10, -12, 'bridge'], [10, 12, 'bridge'], [10, -12, 'tunnel'], [-10, 12, 'tunnel'], [0, 12, 'tunnel'], [0, -18, 'tunnel']] },
   ].map(grid);
@@ -805,6 +807,8 @@
   LV.prep = function (def) {
     const L = Object.assign({}, def);
     L.mode = L.mode || 'road';
+    const hk = L.hava && LV.HAVA_K && LV.HAVA_K[L.hava];
+    if (hk && hk.v < 1 && !def.havaAyarli) L.spawn = Math.round(def.spawn * (1 + (1 - hk.v) * 0.75) * 100) / 100;
     const size = (b, kind) => {
       if (b.role === 'arr' || b.role === 'dep') return [2.0, 1.0];
       if (b.role === 'gate') return [2.6, 1.8];

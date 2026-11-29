@@ -128,9 +128,9 @@
       tip: 'Draw the three vertical roads and the horizontal purple road. Make the busiest level crossings underpasses and the middle crossing a bridge.',
     },
     30: {
-      name: 'Junction Quartet',
-      intro: 'Four streets, four crossings and rush hours: now and then traffic suddenly surges. Put the bridge and underpass where it’s busiest.',
-      tip: 'Draw all four streets. Of two diagonally opposite crossings, make one a bridge and the other an underpass.',
+      name: 'One Way',
+      intro: 'Asphalt is short. Cars always go one way, from home to work. A road drawn with the new One-way tool has a single lane and uses less asphalt.',
+      tip: 'Draw all four avenues with the One-way tool, from home towards work. Of two diagonally opposite crossings, make one a bridge and the other an underpass.',
     },
     16: {
       name: 'Two Rivers',
@@ -139,31 +139,32 @@
     },
     31: {
       name: 'Mountain and Lake',
-      intro: 'A mountain on the left, a lake on the right. The orange street tunnels through the mountain, the blue one bridges the lake.',
-      tip: 'Draw all four streets. Make the upper crossing on the left a bridge and the lower crossing on the right an underpass.',
+      intro: 'A mountain on the left, a lake on the right. The orange street tunnels through the mountain, the blue one bridges the lake. Asphalt is short: draw the avenues as one-way roads.',
+      tip: 'Draw all four streets. Make the upper crossing on the left a bridge and the lower crossing on the right an underpass. Draw the avenues with the One-way tool, from home towards work.',
     },
     32: {
       name: 'Busy Street',
-      intro: 'Three vertical streets, one horizontal street, a railway and rush hours.',
-      tip: 'Draw all four streets. Make the middle crossing a bridge, and the middle and left level crossings underpasses.',
+      intro: 'Three vertical streets, one horizontal street, a railway and rush hours. Asphalt is short: draw the avenues as one-way roads.',
+      tip: 'Draw all four streets. Make the middle crossing a bridge, and the middle and left level crossings underpasses. Draw the avenues with the One-way tool, from home towards work.',
     },
     33: {
       name: 'River Junction',
-      intro: 'A river cuts through the middle of the city; three streets cross it, and two horizontal streets cross them.',
-      tip: 'Draw all five streets. Make the two middle crossings bridges and the bottom-right one an underpass.',
+      intro: 'A river cuts through the middle of the city; three streets cross it, and two horizontal streets cross them. Asphalt is short: draw the avenues as one-way roads.',
+      tip: 'Draw all five streets. Make the two middle crossings bridges and the bottom-right one an underpass. Draw the avenues with the One-way tool, from home towards work.',
     },
     34: {
       name: 'Downtown',
-      intro: 'Five colors, six crossings and rush hours. Beat this level to move on to the Metropolis.',
-      tip: 'Draw all five streets. Put a bridge and an underpass on the two middle crossings, and one more of each in the corners.',
+      intro: 'Five colors, six crossings and rush hours. Beat this level to move on to the Metropolis. Asphalt is short: draw the avenues as one-way roads.',
+      tip: 'Draw all five streets. Put a bridge and an underpass on the two middle crossings, and one more of each in the corners. Draw the avenues with the One-way tool, from home towards work.',
     },
 
     // ---------- Karayolu: Metropol (31–40) ----------
     35: {
-      name: 'Port City',
-      intro: 'Welcome to the Metropolis region. A river, a railway, three streets and a horizontal street along the bottom.',
-      tip: 'Draw all four streets. Make the middle crossing a bridge, and the middle and right level crossings underpasses.',
+      name: 'Highway',
+      intro: 'Cars leave this house very often and the factory is far away. A normal road can\u2019t carry that much traffic. Cars drive much faster on a road drawn with the new Highway tool; it uses a bit more asphalt.',
+      tip: 'Draw a straight road from the house to the factory with the Highway tool.',
     },
+
     17: {
       name: 'Metropolis',
       intro: 'A huge city: five colors, a river and a railway. Three main streets cross the river and the railway, and two horizontal streets cross them.',
@@ -171,8 +172,8 @@
     },
     36: {
       name: 'Double Rail',
-      intro: 'Two railways with a river between them. There are six level crossings; choose your underpasses carefully.',
-      tip: 'Draw all four streets. Make the middle crossing with the horizontal street a bridge and the three busiest level crossings underpasses.',
+      intro: 'Two railways with a river between them. There are six level crossings; choose your underpasses carefully. Cars leave the blue house very often: make the blue avenue a highway.',
+      tip: 'Draw all four streets. Make the middle crossing with the horizontal street a bridge and the three busiest level crossings underpasses. Draw the blue avenue with the Highway tool.',
     },
     18: {
       name: 'Junction Grid',
@@ -181,8 +182,8 @@
     },
     37: {
       name: 'Between Mountains',
-      intro: 'Two mountains, five streets. The side streets tunnel through the mountains; separate the crossings well.',
-      tip: 'Draw all five streets: the left and right ones tunnel through the mountains. Put a bridge and an underpass on the two middle crossings, and one of each in the corners.',
+      intro: 'Two mountains, five streets. The side streets tunnel through the mountains; separate the crossings well. Cars leave the blue house very often: make the blue avenue a highway.',
+      tip: 'Draw all five streets: the left and right ones tunnel through the mountains. Put a bridge and an underpass on the two middle crossings, and one of each in the corners. Draw the blue avenue with the Highway tool.',
     },
     19: {
       name: 'Mountain, River, Rail',
@@ -191,8 +192,8 @@
     },
     38: {
       name: 'Night Traffic',
-      intro: 'Five colors, a river and frequent rush hours. Every wave puts the city to the test.',
-      tip: 'Draw all five streets. Make the two middle crossings bridges and the two corner ones underpasses.',
+      intro: 'Five colors, a river and frequent rush hours. Every wave puts the city to the test. Asphalt is short: draw the avenues as one-way roads.',
+      tip: 'Draw all five streets. Make the two middle crossings bridges and the two corner ones underpasses. Draw the avenues with the One-way tool, from home towards work.',
     },
     39: {
       name: 'Islands',
@@ -201,8 +202,8 @@
     },
     40: {
       name: 'The Big Test',
-      intro: 'Six colors, nine crossings, a railway and rush hours. The last test before Megacity.',
-      tip: 'Draw all six streets. Spread the bridges along one diagonal, and put the underpasses on the other diagonal and the middle level crossing.',
+      intro: 'Six colors, nine crossings, a railway and rush hours. The last test before Megacity. Asphalt is short: draw the avenues as one-way roads.',
+      tip: 'Draw all six streets. Spread the bridges along one diagonal, and put the underpasses on the other diagonal and the middle level crossing. Draw the avenues with the One-way tool, from home towards work.',
     },
     20: {
       name: 'Megacity',

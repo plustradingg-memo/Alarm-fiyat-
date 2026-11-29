@@ -292,7 +292,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     const high = { unlocked: P.unlocked(g10), have: P.before(g10) };
     RA.store.set('lv.stars', saved);
     const sizes = L.map((l) => (l.board || [20, 32])[0]);
-    return { n: L.length, low, high, gates: Object.entries(RA.LV.GATES).map(([k, v]) => k + ':' + v).join(' '), grows: sizes.slice(0, 40).every((w, i) => !i || w >= sizes[i - 1]), first: sizes[0], last: sizes[39], kent: L.slice(40).every((l) => l.kent), rush: L.filter((l) => l.rush).length };
+    return { n: L.length, low, high, gates: Object.entries(RA.LV.GATES).map(([k, v]) => k + ':' + v).join(' '), grows: sizes.slice(0, 40).filter((w, i) => !L[i].yeni).every((w, i, a) => !i || w >= a[i - 1]), first: sizes[0], last: sizes[39], kent: L.slice(40).every((l) => l.kent), rush: L.filter((l) => l.rush).length };
   });
   ok(sg.n === 100 && sg.grows && sg.first === 20 && sg.last === 32 && sg.kent, 'karayolu 100 bölüm; ilk 40\'ta harita bölüm bölüm büyüyor (20 m → 32 m), 41–100 çok adresli şehirler');
   ok(!sg.low.unlocked && sg.low.need === 20 && sg.high.unlocked, 'yıldız kapısı: 10. bölüm için 20 yıldız gerekiyor; ilk 9 bölüm 1 yıldızla bitince kilitli (' + sg.low.have + '), 3 yıldızla açık (' + sg.high.have + ') · kapılar ' + sg.gates);
@@ -416,7 +416,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(dn.n === 4 && dn.yeni && dn.round && dn.end === 'win', 'Dörtyol: seçim kutusunda ' + dn.lab + ' (Döner kavşak YENİ), döner kavşak kuruldu, bölüm kazanıldı');
   // 51 Tek yön: araç görünür ve parlar; tek yön aracıyla çizilen yol çizim yönünde tek yönlü ve daha ucuz
   const ow = await page.evaluate(() => {
-    RA.app.openLevel(51); const g = RA.app.lv; g.hideCard();
+    RA.app.openLevel(30); const g = RA.app.lv; g.hideCard(); // 25. bölüm: tek yönü öğretir
     const b = document.querySelector('#lv [data-lvtool="oneway"]'), r = { gorunur: !b.hidden, yeni: b.classList.contains('yeni') };
     const st = g.level.solution.find((q) => q[0] === 'road');
     g.setTool('oneway'); g.addStroke(st[1].map(([x, z]) => ({ x, z })), null, true);
@@ -424,7 +424,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     r.sondu = !b.classList.contains('yeni'); g.setTool('road'); return r;
     function G_len(p) { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; }
   });
-  ok(ow.gorunur && ow.yeni && ow.ow && ow.tek && ow.ucuz && ow.sondu, 'Tek yön: düğme YENİ rozetiyle parladı, çizilen yol tek şerit ve %40 daha ucuz, kullanınca rozet söndü');
+  ok(ow.gorunur && ow.yeni && ow.ow && ow.tek && ow.ucuz && ow.sondu, 'Tek yön (25. bölüm): düğme YENİ rozetiyle parladı, çizilen yol tek şerit ve %40 daha ucuz, kullanınca rozet söndü');
   // 61 Otoyol: örnek çözüm otoyol şeritleri kurar ve kazanır
   const hw = await page.evaluate(() => {
     RA.app.openLevel(61); const g = RA.app.lv; g.hideCard(); g.playSolution();

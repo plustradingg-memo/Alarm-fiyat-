@@ -197,20 +197,24 @@ araçlar o rengin iş yerlerine **sırayla** gider; birine yol yoksa oraya gidec
 - **Döner kavşak**: kesişime (ya da T kavşağın işaretine) dokunup *Döner kavşak* seçilir. Halka tek yönlüdür;
   halkadaki araç önceliklidir, giren araç yol verir, ışık beklenmez. Dönen trafiği hızlandırır ama geniş yer ister
   (kolları arası en az ~60°, komşu kavşaklardan uzak). Işıklı kavşakta çok araç birikince oyun bunu bir kez önerir.
-- **Tek yönlü yol**: *Tek yön* aracıyla çizilen yol çizim yönünde tek yönlüdür; var olan yola dokununca yönü
-  değişir (çift → bir yön → öbür yön). Tek şerittir, ortasında oklar vardır ve **%40 daha az asfalt** harcar.
-  Araçlar hep evden işe tek yönde gittiğinden bütçesi dar bölümlerde gerekir.
-- **Otoyol**: *Otoyol* aracıyla çizilen yolda araçlar ~1,75 kat hızlı gider, daha çabuk hızlanır ve daha sık
-  dizilir (aynı yol daha çok araç taşır); yol **1,5 kat asfalt** harcar. Sarı çizgiler ve metal bariyerle görünür.
+- **Tek yönlü yol** (25. bölümde öğretilir, 27–30 ve 37/39'da pekiştirilir): *Tek yön* aracıyla çizilen yol çizim
+  yönünde tek yönlüdür; var olan yola dokununca yönü değişir (çift → bir yön → öbür yön). Tek şerittir (daha dar
+  çizilir), ortasında oklar vardır ve **%40 daha az asfalt** harcar. Araçlar hep evden işe tek yönde gittiğinden bütçesi
+  dar bölümlerde gerekir. Bir evin yolu eve doğru ya da iş yerininki dışarı doğru bakarsa oyun "yolu ters yönde" der.
+- **Otoyol** (31. bölümde öğretilir, 33/35'te pekiştirilir): *Otoyol* aracıyla çizilen yolda araçlar ~1,75 kat hızlı
+  gider, daha çabuk hızlanır ve daha sık dizilir (aynı yol daha çok araç taşır); yol **1,5 kat asfalt** harcar. Sarı
+  çizgiler ve metal bariyerle görünür. **Otoyol bağlantısı**: otoyolla normal yolun buluştuğu kavşakta ışık yoktur;
+  otoyoldaki araç durmadan geçer, yan yoldan gelen boşluk bekler (yol ver üçgenleri). Otoyol çok kalabalıksa yan yol
+  hiç geçemez; köprü gerekir (61. bölüm bunu öğretir).
 - **Ambulans**: hastaneli bazı bölümlerde hastanenin rengindeki evden ara sıra ambulans çıkar (tepe lambası yanıp
   söner). Işıklar ona yeşil yakar, kavşakta öbür araçlar yol verir, döner kavşağa beklemeden girer. Süresinde
   (en kısa yolun ~2 katı) varamazsa bir yıldız gider; kart sonunda kaç ambulansın zamanında vardığını yazar.
 - **İkiz evler** (Megakent): aynı renkten iki ev, aynı iş yerlerine araç gönderir.
 
-**Öğret → pekiştir → birleştir.** Her yenilik önce sade bir bölümde gelir (41 Üç adres, 44 Dörtyol, 51 Tek yön,
-61 Otoyol, 71 Ambulans, 81 İkiz evler): ilgili düğme hafifçe parlar ve "YENİ" rozeti taşır (bir kez kullanınca söner),
+**Öğret → pekiştir → birleştir.** Her yenilik önce sade bir bölümde gelir (25 Tek yön, 31 Otoyol, 41 Üç adres,
+44 Dörtyol, 61 Otoyol bağlantısı, 71 Ambulans, 81 İkiz evler): ilgili düğme hafifçe parlar ve "YENİ" rozeti taşır (bir kez kullanınca söner),
 bölge kartı yeniliği kilitliyken de "Yeni: …" diye haber verir. Öğretme bölümü o yenilik olmadan kazanılmaz
-(44'te ışıklı kavşakla, 61'de düz yolla kaybedilir; `test/bolumler.cjs` doğrular). Sonraki 2–3 bölüm aynı yeniliği
+(25'te tek yön olmadan asfalt yetmez, 31'de düz yolla, 44'te ışıklı kavşakla kaybedilir; `test/bolumler.cjs` doğrular). Sonraki 2–3 bölüm aynı yeniliği
 farklı durumlarda ister, ancak ondan sonra öbürleriyle karışık kullanılır; bölge sonları (50, 60, …, 100) sınavdır.
 
 Bölümler `js/lv-kent.js` içindeki üreteçle kurulur: dikey ve yatay caddelerden bir ızgara, caddelerin uçlarında
@@ -220,6 +224,23 @@ yapan örnek çözümü (ipucu) ve Türkçe/İngilizce metinleri üretir. Trafik
 simülasyonla ayarlandı: örnek çözüm 3 yıldız alır; öğretme bölümünde yenilik olmadan kaybedilir, pekiştirme
 bölümlerinde mümkün olduğunda yenilik olmadan 3. yıldız alınmaz. Her şeyi düz çizen deneme (hepsi kavşak, tek yön
 ve otoyol yok) 22 bölümde kaybeder.
+
+## Hava ve gün saati
+
+Kritik bölümler (bölge sınavları) ve adı uyan bazı bölümler **akşam**, **gece**, **yağmur**, **kar**, **sis** ya da
+**fırtınalı gece** geçer (`js/lv-kent.js` HAVA_ATA). Görünüm `js/lv-view.js` HAVA: gökyüzü, ışık, kameraya göre
+ayarlanan sis (tahtanın yakın yanı net kalır), karda mavi-gri kar zemini, yağmurda ıslak asfalt ve yağmur çizgileri,
+karda kar taneleri; gece ve fırtınada kavşaklarda ve yol kenarlarında sokak lambaları, binalarda pencere ışığı. Her
+havanın kendi pozlaması vardır (karda biraz kısık, gecede biraz açık). Trafik etkisi `LV.HAVA_K`: yağmurda araçlar
+%12, karda %24 yavaş gider; karda geç hızlanır, ikisinde de aralarını açar. Bu bölümlerde trafik biraz seyrekleşir
+(LV.prep), örnek çözüm yine kazanır. Menüde bölüm düğmesinde hava rozeti, bölüm kartında havanın anlatımı vardır.
+
+## Görüntü kalitesi
+
+Çözünürlük ekranın kendi piksel yoğunluğundadır (en çok 3×). Telefon yetişemezse (art arda iki 2 sn'lik dilimde kare
+süresi 1/40 sn'den uzun) oyun çözünürlüğü bir kademe düşürür (3 → 2,5 → 2 → 1,5) ve bunu hatırlar. Gölge haritası
+telefonda 2048, bilgisayarda 4096; bölüm ekranında gölge kamerası tahtayı tam sarar. Zemin dokuları ve tabela /
+rozet dokuları iki kat çözünürlükte çizilir, eğik bakışta keskin kalsın diye anizotropik süzme açıktır.
 
 ## Demiryolu bölümleri
 

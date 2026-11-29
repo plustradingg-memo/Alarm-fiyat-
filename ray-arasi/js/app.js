@@ -17,6 +17,9 @@
 
       this.renderer = new T.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
       this.renderer.setPixelRatio(RA.quality.dpr);
+      this.dpr = RA.quality.dpr;
+      RA.maxAniso = Math.min(16, this.renderer.capabilities.getMaxAnisotropy() || 8);
+      this.perf = { t: 0, n: 0, yavas: 0 };
       this.renderer.outputEncoding = T.sRGBEncoding;
       this.renderer.toneMapping = T.ACESFilmicToneMapping;
       this.renderer.toneMappingExposure = 1.0;
@@ -112,12 +115,14 @@
     loop(now) {
       requestAnimationFrame((t) => this.loop(t));
       let dt = (now - this.last) / 1000; this.last = now;
+      if (dt < 0.1) this.olc(dt); // uzun aralar (arka plan, yükleme) ölçülmez
       if (dt > 0.1) dt = 0.1;
-      if (this.state === 'menu') { this.menu.render(dt); return; }
+      if (this.state === 'menu') { this.renderer.toneMappingExposure = 1; this.menu.render(dt); return; }
       const scr = this.state === 'workshop' ? this.ws : this.state === 'level' ? this.lv : null;
       if (scr) {
         if (!this.manual) { this.acc += dt; let n = 0; while (this.acc >= STEP && n < 6) { scr.update(STEP); this.acc -= STEP; n++; } if (n >= 6) this.acc = 0; }
         scr.frame(dt);
+        this.renderer.toneMappingExposure = (scr === this.lv && scr.view.hv && scr.view.hv.pozlama) || 1;
         this.renderer.setScissorTest(false);
         this.renderer.setViewport(0, 0, this.w, this.h);
         this.renderer.render(scr.scene, scr.camera);
@@ -125,6 +130,19 @@
     }
   }
 
+  // Kare süresi izlenir: art arda iki 2 sn'lik dilimde ortalama 1/40 sn'den uzunsa çözünürlük bir kademe düşer
+  // (3 → 2,5 → 2 → 1,5) ve sonraki açılışlar için hatırlanır. Böylece güçlü telefon tam keskinlikte, zayıf olan akıcı kalır.
+  App.prototype.olc = function (dt) {
+    if (this.manual) return;
+    const p = this.perf; p.t += dt; p.n++;
+    if (p.t < 2) return;
+    const ort = p.t / p.n; p.t = 0; p.n = 0;
+    p.yavas = ort > 1 / 40 ? p.yavas + 1 : 0;
+    if (p.yavas >= 2 && this.dpr > 1.5) {
+      p.yavas = 0; this.dpr = Math.max(1.5, this.dpr - 0.5);
+      this.renderer.setPixelRatio(this.dpr); this.resize(); RA.store.set('dpr', this.dpr);
+    }
+  };
   RA.App = App;
   function boot() {
     if (RA.app) return;

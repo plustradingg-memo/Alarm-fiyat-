@@ -139,6 +139,15 @@
   const STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z"/></svg>';
   const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   // bölge simgeleri: köy, kasaba, şehir, metropol; demiryolu ve havalimanı
+  // bölüm düğmesinde hava rozeti (gece, yağmur, kar, sis, akşam, fırtına)
+  const HAVA_IK = {
+    gece: '<svg viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg>',
+    aksam: '<svg viewBox="0 0 24 24"><path d="M5 17a7 7 0 0 1 14 0z"/><path class="l" d="M2 20h20M12 4v3M4.5 9.5l2 1.5M19.5 9.5l-2 1.5"/></svg>',
+    yagmur: '<svg viewBox="0 0 24 24"><path d="M7 14a5 5 0 0 1 .5-10 6 6 0 0 1 11 2.5A3.8 3.8 0 0 1 18 14z"/><path class="l" d="M8 17l-1.5 3M12.5 17L11 20M17 17l-1.5 3"/></svg>',
+    kar: '<svg viewBox="0 0 24 24"><path class="l" d="M12 2v20M3.5 7l17 10M3.5 17l17-10M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></svg>',
+    sis: '<svg viewBox="0 0 24 24"><path class="l" d="M3 8h18M5 12h14M3 16h18M7 20h10"/></svg>',
+    firtina: '<svg viewBox="0 0 24 24"><path d="M7 13a5 5 0 0 1 .5-10 6 6 0 0 1 11 2.5A3.8 3.8 0 0 1 18 13z"/><path d="M12.5 13l-3 5h3l-2 4 5-6h-3l2-3z"/></svg>',
+  };
   const ICONS = {
     0: '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><rect x="10" y="14" width="4" height="6"/></svg>',
     1: '<svg viewBox="0 0 24 24"><path d="M2 12l5-4 5 4v8H2z"/><path d="M12 10l5-4 5 4v10H12z"/></svg>',
@@ -240,7 +249,7 @@
             const lab = (open ? RA.t('{set} {n}: {ad}, {s} yıldız', { set: setAd, n: L.n, ad, s: st }) : RA.t('{set} {n}: {ad}, kilitli', { set: setAd, n: L.n, ad })) + (need ? RA.t(', {n} yıldız gerekli', { n: need }) : '');
             return '<button type="button" role="listitem" class="' + cls + '" data-lv="' + L.id + '" style="left:' + p.x + 'px;top:' + p.y + 'px" aria-label="' + lab + '">' +
               '<span class="s">' + [1, 2, 3].map((k) => '<i class="' + (k <= st ? 'on' : '') + '">★</i>').join('') + '</span>' +
-              '<span class="n">' + (open ? L.n : LOCK) + '</span><span class="t">' + ad + '</span>' +
+              '<span class="n">' + (open ? L.n : LOCK) + '</span><span class="t">' + ad + '</span>' + (L.hava && HAVA_IK[L.hava] ? '<span class="hv" data-hava="' + L.hava + '">' + HAVA_IK[L.hava] + '</span>' : '') +
               (need ? '<span class="g' + (LV.progress.before(L.id) >= need ? ' ok' : '') + '">' + STAR + need + '</span>' : '') + '</button>';
           }).join('') + '</div></section>';
       });

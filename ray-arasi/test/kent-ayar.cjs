@@ -20,7 +20,7 @@ const LV = ctx.RA.LV;
 const KUR = (level, def) => ({ level, mode: def.mode, tx: LV.TXT[def.mode], strokes: [], choices: {}, plans: [], nextId: 1, undoStack: [], running: false, view: { buildRoads() {}, sweep() {}, kiss() {}, spots() {}, plans() {}, hint() {}, preview() {}, pop() {} }, hud() {}, toast() {}, flash() {}, onDeliver() {}, onEnd() {}, onAmb() {}, onAmbVar() {}, scene: { add() {}, remove() {} } });
 function play(id, opt) {
   opt = opt || {};
-  const def = Object.assign({}, LV.find(id), opt.spawn ? { spawn: opt.spawn } : null);
+  const def = Object.assign({}, LV.find(id), opt.spawn ? { spawn: opt.spawn } : null, opt.budget ? { budget: opt.budget } : null);
   // opt.sil: çözümden çıkarılacak öğe (ör. 'round' → döner kavşaklar ışıklı kalır, 'ow' / 'hw' → tek yön / otoyol yok)
   if (opt.sil) def.solution = def.solution.filter((q) => !(q[0] === 'set' && q[2] === opt.sil)).map((q) => (q[2] && typeof q[2] === 'object' && (opt.sil === 'ow' || opt.sil === 'hw') ? [q[0], q[1], Object.assign({}, q[2], { [opt.sil]: false })] : q));
   LV.setMode(def.mode); LV.setBoard(def.board ? def.board[0] : 20, def.board ? def.board[1] : 32);
@@ -44,6 +44,10 @@ for (const id of ids) {
   if (mod === 'bak') {
     const a = play(id), b = play(id, { naive: true });
     console.log(id, L.name, JSON.stringify(a), '| düz:', b.ended, b.del + '/' + b.goal, 'rej', b.rejected);
+  } else if (mod === 'tekyon') {
+    // tek yönlü ve çift yönlü çözümün en kalabalık evi (aynı trafik)
+    const a = play(id), b = play(id, { sil: 'ow', budget: 9999 });
+    console.log(id, 'tek yön:', a.ended, a.stars + '★ peak ' + a.peak, '| çift yön:', b.ended, b.stars + '★ peak ' + b.peak);
   } else if (mod === 'deney') {
     // ışıklı ve döner kavşakla kazanma sınırı (en yoğun trafik) karşılaştırması
     const sinir = (o) => { let lo = 0.8, hi = 8; if (play(id, Object.assign({ spawn: hi }, o)).ended !== 'win') return 99; for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (play(id, Object.assign({ spawn: m }, o)).ended === 'win') hi = m; else lo = m; } return Math.round(hi * 100) / 100; };

@@ -65,6 +65,7 @@
       this.clear();
       this.level = level; this.t = 0; this.rnd = RA.rng(level.id * 101 + 7);
       this.mode = level.mode || 'road';
+      this.hk = (LV.HAVA_K && LV.HAVA_K[level.hava]) || { v: 1, a: 1, T: 1 }; // hava: hız, hızlanma, takip aralığı çarpanları
       this.stats = { delivered: 0, giveUp: 0, peak: 0, launched: 0, ambOk: 0, ambLate: 0 };
       // ambulans: hastaneli bölümlerde (level.amb) ara sıra hastanenin rengindeki evden hastaneye
       this.hastane = this.mode === 'road' && level.amb ? level.blds.filter((b) => b.kind === 'dest' && b.type === 'hastane') : [];
@@ -121,7 +122,7 @@
       this.net = net;
       this.ctl = new Map();
       for (const n of net.nodes) n.resv = new Map(); // kavşağa girmiş ya da girmeye karar vermiş araçlar → dönüşleri
-      for (const n of net.nodes) if (n.kind === 'j' && n.deg >= 4 && !n.round) {
+      for (const n of net.nodes) if (n.kind === 'j' && n.deg >= 4 && !n.round && !n.otoyol) {
         const key = Math.round(n.x * 4) + ',' + Math.round(n.z * 4);
         const o = old.get(key);
         this.ctl.set(key, { key, n, cur: o && o.cur < n.phases.length ? o.cur : 0, tg: 0, amber: 0, clearing: false, next: 0, dem: [] });
@@ -460,6 +461,15 @@
       if (n.ctl && !this.green(n.ctl, t)) return false;
       // döner kavşak girişi: halkada girişe yaklaşan araç varsa yol ver (halkadaki önceliklidir)
       if (n.kind === 're' && t === n.entry && !c.amb && this.ringBusy(n, c, bk)) return false;
+      // otoyol bağlantısı: yan yoldan gelen, otoyolda yaklaşan ve yolunu kesecek araç varsa bekler
+      const otoyolda = (q) => !!(q.seg && q.seg.e && q.seg.e.st && q.seg.e.st.hw);
+      if (n.otoyol && !otoyolda(c) && !c.amb) {
+        for (const l of n.hwIn || (n.hwIn = this.net.lanes.filter((q) => q.to === n && q.e.st && q.e.st.hw))) for (const o of bk.get(l) || []) {
+          if (o.fade || l.len - o.s > 4.2) continue;
+          const ot = o.segs[o.idx + 1];
+          if (ot && (t.conf.includes(ot) || ot.outL === t.outL)) return false;
+        }
+      }
       for (const [o, ot] of n.resv) if (o !== c && t.conf.includes(ot)) return false;
       if (n.kind === 'j' || n.kind === 're') {
         for (const o of this.waitAt.get(n) || []) {
@@ -469,6 +479,7 @@
           if (n.ctl && !this.green(n.ctl, ot)) continue;
           if (o.amb && !c.amb) return false; // ambulansa yol ver
           if (c.amb || n.kind === 're') continue;
+          if (n.otoyol) { const ch = otoyolda(c), oh = otoyolda(o); if (oh && !ch) return false; if (ch && !oh) continue; }
           const ca = c.arrive != null ? c.arrive : this.t;
           if (o.arrive < ca - 0.01 || (Math.abs(o.arrive - ca) <= 0.01 && o.id < c.id)) return false;
         }
@@ -532,9 +543,9 @@
           if (block && d > -0.05) { const g2 = Math.max(0.001, d); if (g2 < gap) { gap = g2; dv = c.v; } }
         }
         // otoyol: daha hızlı, daha çabuk hızlanır ve araçlar birbirini daha yakından izler (aynı yol daha çok araç taşır)
-        const hk = c.seg.vk > 1, T = hk ? P.T * 0.55 : P.T, ac = hk ? P.a * 1.6 : P.a;
+        const hk = c.seg.vk > 1, H = this.hk, T = (hk ? P.T * 0.55 : P.T) * H.T, ac = (hk ? P.a * 1.6 : P.a) * H.a;
         const sStar = P.s0 + Math.max(0, c.v * T + (c.v * dv) / (2 * Math.sqrt(ac * P.b)));
-        const v0 = P.v0 * (c.seg.vk || 1) * (c.amb ? 1.15 : 1); // ambulans biraz daha hızlı
+        const v0 = P.v0 * (c.seg.vk || 1) * (c.amb ? 1.15 : 1) * H.v; // ambulans biraz daha hızlı; yağmurda / karda yavaş
         let a = ac * (1 - Math.pow(c.v / v0, 4) - Math.pow(sStar / Math.max(gap, 0.01), 2));
         a = Math.max(a, -9);
         c.v = Math.max(0, c.v + a * dt);

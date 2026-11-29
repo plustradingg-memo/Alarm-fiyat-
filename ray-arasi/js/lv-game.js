@@ -15,6 +15,15 @@
     bridge: '<path d="M2 8h20"/><path d="M5 21v-7a7 7 0 0 1 14 0v7"/>',
     tunnel: '<path d="M2 21h20"/><path d="M6 21v-6a6 6 0 0 1 12 0v6"/>',
   };
+  // bölüm kartında havanın anlatımı (trafik etkisi lv-sim HAVA_K)
+  const HAVA_YAZI = {
+    aksam: 'Akşam üstü: güneş batıyor.',
+    gece: 'Gece: yollar sokak lambalarıyla aydınlık.',
+    yagmur: 'Yağmur: araçlar biraz yavaş gider ve aralarını açar.',
+    kar: 'Kar: araçlar yavaş gider ve geç hızlanır.',
+    sis: 'Sis: görüş az, araçlar biraz yavaş gider.',
+    firtina: 'Fırtınalı gece: yağmur ve karanlık, araçlar yavaş gider.',
+  };
   const TNAME = { junction: 'kavşak', round: 'döner kavşak', level: 'hemzemin geçit', bridge: 'köprü', tunnel: 'alt geçit' };
 
   // kendini kesen ilmekleri at (ilmek kesilip yol düz devam eder)
@@ -66,6 +75,8 @@
       LV.setMode(def.mode || 'road');
       LV.setBoard(def.board ? def.board[0] : 20, def.board ? def.board[1] : 32);
       this.cam = { zoom: 1, x: 0, z: 0 };
+      // gölge kamerası tahtayı tam sarar (büyük haritada gölgeler kesilmez, küçük haritada daha keskin olur)
+      if (this.lights && this.lights.sun) { const sc = this.lights.sun.shadow.camera, r = Math.max(LV.C.W, LV.C.D) / 2 + 3; sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.updateProjectionMatrix(); }
       $('lv').dataset.board = def.board ? 'big' : 'base';
       this.mode = def.mode || 'road'; this.tx = LV.TXT[this.mode];
       RA.store.set('lv.set', this.mode); if (this.app.menu) this.app.menu.set = this.mode; // menüye dönünce bu sekme açık olsun
@@ -75,6 +86,7 @@
       this.started = false; this.running = false; this.ended = null;
       this.setSpeed(1);
       this.net = LV.buildNet(this.level, [], {});
+      this.view.setHava(this.level.hava, this.lights); // gece / yağmur / kar / sis: görünüm (trafik etkisi lv-sim'de)
       this.view.buildBase(this.level, this.net);
       this.view.buildRoads(this.level, this.net);
       this.view.clouds();
@@ -969,6 +981,7 @@
       if (kind === 'intro') {
         html = '<p class="lv-kicker">' + this.levelTag(L) + '</p><h2>' + RA.lvYazi(L, 'name') + '</h2><p>' + RA.lvYazi(L, 'intro') + '</p>' +
           '<div class="lv-goalbox"><span>' + t('Hedef') + '</span><b>' + this.goalText(L.goal) + '</b><small>' + this.ruleText() + '</small></div>' +
+          (L.hava && HAVA_YAZI[L.hava] ? '<p class="lv-hava" data-hava="' + L.hava + '">' + t(HAVA_YAZI[L.hava]) + '</p>' : '') +
           '<ul class="lv-res">' + res + '</ul><div class="lv-btns"><button data-act="start" class="primary" type="button">' + t('Kurmaya başla') + '</button></div>';
       } else if (kind === 'win') {
         const s = extra;
@@ -1029,7 +1042,17 @@
         for (const [b, k] of [[hwB, 'highway'], [owB, 'oneway']]) if (b) { b.classList.toggle('yeni', L.yeni === k && !this.yeniKullandi(k)); b.dataset.yeni = RA.t('YENİ'); }
         $('lv').classList.toggle('sik', !!(L.highway || L.oneway));
         $('lv-undo').disabled = !this.undoStack.length;
+        this.yonKontrol();
       }
+    }
+    // tek yönlü yol ters bakıyorsa (evden çıkılamıyor ya da iş yerine girilemiyor) bir kez söyle
+    yonKontrol() {
+      const ip = this.ipucu || (this.ipucu = {});
+      if (ip.ters || !this.net || !this.net.bNodes) return;
+      const bn = this.net.bNodes.find((n) => n.deg > 0 && ((n.bld.kind === 'house' && !n.out) || (n.bld.kind === 'dest' && !n.in)));
+      if (!bn) return;
+      ip.ters = true; bn.bld.pulse = 1;
+      this.toast(this.txt('{yer} yolu ters yönde: Tek yön aracıyla yola dokunup yönünü çevir.', { yer: this.bldName(bn.bld).replace(/^./, (c) => c.toLocaleUpperCase(this.loc())), yerk: this.bldName(bn.bld) }), true);
     }
     toast(msg, err) {
       const el = $('lv-toast'); if (!msg) return;
@@ -1142,6 +1165,7 @@
         const h = (sim.houses || []).find((q) => q.noRoute && q.eksik);
         if (h) { ip.eksik = true; const c = RA.t(LV.COLORS[h.b.color].name); this.toast(this.txt('{c} evden çıkanlar {yer} için de yola çıkmak istiyor: oraya da yol çiz.', { c, cl: c.toLocaleLowerCase(this.loc()), yer: this.yerAdi(h.eksik) })); h.eksik.pulse = 1; }
       }
+      if (!ip.otoyol && this.net.nodes.some((n) => n.otoyol)) { ip.otoyol = true; this.toast(this.txt('Otoyol bağlantısında ışık yok: yan yoldan gelenler otoyoldakilere yol verir. Otoyol çok kalabalıksa yan yola köprü gerekir.')); }
       if (!ip.doner && this.mode === 'road' && this.level.n >= 44) {
         const say = new Map();
         for (const c of sim.cars) { if (c.v > 0.2 || c.seg.kind !== 'lane') continue; const nx = c.segs[c.idx + 1]; if (nx && nx.kind === 'turn' && nx.node.ctl) say.set(nx.node, (say.get(nx.node) || 0) + 1); }
@@ -1152,6 +1176,7 @@
       // trafik dururken (yol çizilirken) bölümün araçları kare başına ~4 ms ile önceden hazırlanır
       if (!this.running && this.sim && this.sim.hazirla && !this.app.manual) this.sim.hazirla(4);
       this.view.frame(this.sim, performance.now() / 1000, this.running);
+      this.view.sisAyarla(this.camera, this.sisHedef || (this.sisHedef = new T.Vector3(this.cam.x, 0, this.cam.z)).set(this.cam.x, 0, this.cam.z));
       const now = performance.now();
       if (!this.lastHud || now - this.lastHud > 200) { this.lastHud = now; this.hud(false); }
     }

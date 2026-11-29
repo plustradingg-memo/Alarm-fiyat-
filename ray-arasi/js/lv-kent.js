@@ -52,7 +52,7 @@
     const evAday = karistir(uclar.map((_, k) => k).filter((k) => (hat[uclar[k].hi].k === 'v' ? uclar[k].ui === 0 : true)));
     const evler = [], isler = [];
     if (o.yer) {
-      for (const [key, v] of Object.entries(o.yer)) { const u = al(ucBul(key)); if (v[0] === 'ev') evler.push(Object.assign({ c: v[1] }, u)); else isler.push(Object.assign({ c: v[1], tur: v[2] }, u)); }
+      for (const [key, v] of Object.entries(o.yer)) { const u = al(ucBul(key)); if (v[0] === 'ev') evler.push(Object.assign({ c: v[1], every: v[2] }, u)); else isler.push(Object.assign({ c: v[1], tur: v[2] }, u)); }
     } else {
       renk.forEach((c, q) => { const k = evAday.find((kk) => bos.has(kk) && !evler.some((e) => e.hi === uclar[kk].hi)) ?? evAday.find((kk) => bos.has(kk)); evler.push(Object.assign({ c }, al(k))); });
       // ikiz evler: ilk renklerin ikinci evi başka bir caddenin ucunda
@@ -77,7 +77,7 @@
     // aynı rengin iş yerleri farklı türde olsun
     for (const c of renk) { const L = isler.filter((b) => b.c === c), g = new Set(); for (const b of L) { if (g.has(b.tur)) b.tur = TUR.find((t) => !g.has(t) && (t !== 'hastane' || !o.amb || !isler.some((x) => x.tur === 'hastane'))) || b.tur; g.add(b.tur); } }
 
-    const houses = evler.map((e) => ({ x: e.u.x, z: e.u.z, dir: e.u.dir, color: e.c }));
+    const houses = evler.map((e) => Object.assign({ x: e.u.x, z: e.u.z, dir: e.u.dir, color: e.c }, e.every ? { every: e.every } : null));
     const dests = isler.map((b) => ({ x: b.u.x, z: b.u.z, dir: b.u.dir, color: b.c, type: b.tur }));
 
     // ---- ızgarada yolculuklar: düğümler kesişimler ve uçlar ----
@@ -220,8 +220,8 @@
     { id: 49, ad: ['Üç durak', 'Three Stops'], spawn: 3.4, board: [26, 42], v: 3, h: 2, n: 4, doner: true, kopru: 1, gecit: 1 },
     { id: 50, ad: ['Banliyö sınavı', 'Suburb Exam'], spawn: 4.9, board: [26, 42], v: 3, h: 2, n: 4, doner: true, kopru: 1, gecit: 1, rush: RUSH(30, 0.65) },
     // ---------- Liman (51–60): tek yönlü yol, sonra nehirle birlikte ----------
-    { id: 51, ad: ['Tek yön', 'One Way'], spawn: 2.5, board: [24, 38], v: 2, h: 1, n: 2, hedef: [2, 2], tekyon: true, yeni: 'oneway',
-      metin: ['Asfalt az. Araçlar hep evden işe, tek yönde gider. Yeni Tek yön aracıyla çizilen yol tek şerittir ve daha az asfalt harcar.', 'Asphalt is short. Cars always go one way, from home to work. A road drawn with the new One-way tool has a single lane and uses less asphalt.'] },
+    { id: 51, ad: ['Okların kasabası', 'Town of Arrows'], spawn: 2.5, board: [24, 38], v: 2, h: 1, n: 2, hedef: [2, 2], tekyon: true,
+      metin: ['Asfalt yine az ve bu kez renklerin ikişer iş yeri var. Hangi caddeler tek yönlü olabilir?', 'Asphalt is short again, and this time each colour has two workplaces. Which avenues can be one-way?'] },
     { id: 52, ad: ['Ok yönünde', 'Follow the Arrows'], spawn: 2.5, board: [24, 40], v: 2, h: 2, n: 3, tekyon: true },
     { id: 53, ad: ['Dar sokaklar', 'Narrow Streets'], spawn: 3.6, board: [26, 42], v: 3, h: 2, n: 4, tekyon: true },
     { id: 54, ad: ['Nehir kıyısı', 'Riverside'], spawn: 3.6, board: [26, 42], v: 2, h: 2, n: 3, tekyon: true, nehir: [0] },
@@ -232,8 +232,9 @@
     { id: 59, ad: ['Gemi saati', 'Ship Time'], spawn: 4.5, board: [28, 46], v: 3, h: 3, n: 5, tekyon: true, kopru: 1, rush: RUSH(30, 0.65) },
     { id: 60, ad: ['Liman sınavı', 'Harbour Exam'], spawn: 4.9, board: [28, 46], v: 3, h: 3, n: 5, tekyon: true, nehir: [1], doner: true, rush: RUSH(32, 0.65) },
     // ---------- Sanayi (61–70): otoyol, sonra dağlarla birlikte ----------
-    { id: 61, ad: ['Otoyol', 'Highway'], spawn: 1.0, board: [20, 40], v: 1, h: 0, n: 1, otoyol: 1, yeni: 'highway', goal: 40, yer: { v0a: ['ev', 'or'], v0u: ['is', 'or', 'fabrika'] },
-      metin: ['Bu evden çok sık araç çıkıyor ve fabrika uzakta. Normal yol bu trafiği taşıyamaz. Yeni Otoyol aracıyla çizilen yolda araçlar çok daha hızlı gider; asfaltı biraz fazla harcar.', 'Cars leave this house very often and the factory is far away. A normal road can’t carry that much traffic. Cars drive much faster on a road drawn with the new Highway tool; it uses a bit more asphalt.'] },
+    { id: 61, ad: ['Otoyol bağlantısı', 'Highway Junction'], spawn: 3.0, board: [20, 36], v: 1, h: 1, n: 2, otoyol: 1, kopru: 1, goal: 40,
+      yer: { v0a: ['ev', 'or', 0.9], v0u: ['is', 'or', 'fabrika'], h0l: ['ev', 'bl'], h0r: ['is', 'bl', 'okul'] },
+      metin: ['Otoyolda ışık yok: yan yoldan gelenler otoyoldakilere yol verir. Bu otoyol çok kalabalık; mavi yol karşıya nasıl geçecek?', 'Highways have no traffic lights: cars from a side road give way to highway traffic. This highway is very busy; how will the blue road get across?'] },
     { id: 62, ad: ['Fabrika yolu', 'Factory Road'], spawn: 3.3, board: [26, 42], v: 3, h: 2, n: 4, otoyol: 1 },
     { id: 63, ad: ['Hızlı hat', 'Fast Lane'], spawn: 3, board: [26, 42], v: 3, h: 2, n: 4, otoyol: 1, tekyon: true },
     { id: 64, ad: ['Dağ yolu', 'Mountain Road'], spawn: 3.3, board: [28, 44], v: 3, h: 2, n: 4, otoyol: 1, dag: [0] },
@@ -285,13 +286,29 @@
   for (const set of LV.SETS) set.levels.forEach((L, k) => { L.mode = set.mode; L.n = k + 1; });
   LV.ALL = [].concat(...LV.SETS.map((s) => s.levels));
   // bölgeler ve yıldız kapıları (önceki bölümlerden gereken toplam yıldız)
+  // Şehir (21–30) tek yönü, Metropol (31–40) otoyolu öğretir (25. ve 31. bölümler)
+  LV.CHAPTERS[2].yeni = 'Tek yön'; LV.CHAPTERS[3].yeni = 'Otoyol';
   LV.CHAPTERS.push(
     { name: 'Banliyö', from: 41, to: 50, color: '#3fb5a3', sky: '#c9f1ea', yeni: 'Çok adres · Döner kavşak' },
-    { name: 'Liman', from: 51, to: 60, color: '#3b7dd8', sky: '#cfe0fb', yeni: 'Tek yön' },
-    { name: 'Sanayi', from: 61, to: 70, color: '#e0843a', sky: '#ffe2c9', yeni: 'Otoyol' },
+    { name: 'Liman', from: 51, to: 60, color: '#3b7dd8', sky: '#cfe0fb', yeni: 'Nehir kenti' },
+    { name: 'Sanayi', from: 61, to: 70, color: '#e0843a', sky: '#ffe2c9', yeni: 'Otoyol bağlantısı' },
     { name: 'Başkent', from: 71, to: 80, color: '#d9534f', sky: '#ffd9d6', yeni: 'Ambulans' },
     { name: 'Megakent', from: 81, to: 90, color: '#5b5fd6', sky: '#dcdcff', yeni: 'İkiz evler' },
     { name: 'Usta', from: 91, to: 100, color: '#c9a227', sky: '#fff0bf', yeni: 'Hepsi bir arada' },
   );
   Object.assign(LV.GATES, { 50: 100, 60: 120, 70: 140, 80: 160, 90: 180, 100: 200 });
+
+  // ---- hava ve gün saati: bölge sınavları (kritik bölümler) ve adı uyan bölümler ----
+  // v: hız, a: hızlanma, T: takip aralığı çarpanı (lv-sim); görünüm lv-view HAVA
+  LV.HAVA_K = { yagmur: { v: 0.88, a: 0.9, T: 1.15 }, kar: { v: 0.76, a: 0.72, T: 1.3 }, sis: { v: 0.9, a: 1, T: 1.1 }, firtina: { v: 0.85, a: 0.88, T: 1.2 } };
+  const HAVA_ATA = {
+    // karayolu (kimlik → hava); sınavlar: 7 (10.), 13 (20.), 34 (30.), 20 (40.), 50, 60, …, 100
+    7: 'aksam', 26: 'aksam', 13: 'yagmur', 31: 'gece', 34: 'gece', 38: 'gece', 20: 'kar',
+    45: 'aksam', 50: 'yagmur', 57: 'yagmur', 60: 'sis', 65: 'sis', 69: 'gece', 70: 'kar', 73: 'aksam', 76: 'yagmur', 79: 'yagmur', 80: 'firtina',
+    85: 'kar', 89: 'gece', 90: 'kar', 95: 'sis', 97: 'yagmur', 99: 'aksam', 100: 'firtina',
+    // demiryolu ve havalimanı sınavları
+    110: 'aksam', 115: 'yagmur', 120: 'kar', 130: 'sis', 135: 'gece', 140: 'gece',
+    210: 'sis', 215: 'aksam', 220: 'gece', 230: 'aksam', 235: 'gece', 240: 'kar',
+  };
+  for (const L of LV.ALL) if (HAVA_ATA[L.id]) L.hava = HAVA_ATA[L.id];
 })();

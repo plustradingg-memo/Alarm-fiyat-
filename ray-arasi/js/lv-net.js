@@ -450,6 +450,8 @@
         // döner kavşak: kesişimde ya da T kavşakta oyuncu seçer (choices[konum] ya da choices['o' + konum])
         const k = posKey(n.x, n.z);
         n.round = LV.mode === 'road' && (choices[k] === 'round' || choices['o' + k] === 'round');
+        // otoyol bağlantısı: otoyolla normal yolun buluştuğu kavşakta ışık yok, yan yoldan gelen otoyoldakine yol verir
+        n.otoyol = LV.mode === 'road' && !n.round && n.arms.some((r) => r.e.st.hw) && n.arms.some((r) => !r.e.st.hw);
         if (n.round) {
           for (let q = 0; q < a.length; q++) { const d = q === a.length - 1 ? a[0] + Math.PI * 2 - a[q] : a[q + 1] - a[q]; if (d < C.RA_MIN) return fail('Döner kavşağa gelen yollar birbirine çok yakın; kolları daha açık bağla.', n.x, n.z); }
         }

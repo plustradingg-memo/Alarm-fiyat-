@@ -461,3 +461,12 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 /* yakınlaştırma düğmeleri yok: tahtanın kenarındaki binaları kapatıyordu; iki parmakla (ve farede tekerlekle)
    yakınlaştırılır, iki parmakla uzaklaştırınca bütün tahta geri gelir */
 .lv-zoom, .ws-zoom { display: none !important; }
+
+/* hava: bölüm düğmesindeki rozet ve bölüm kartındaki satır */
+.lv-node .hv { position: absolute; left: -10px; top: -6px; width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; background: #26324a; box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.lv-node .hv svg { width: 15px; height: 15px; fill: #fff; stroke: #fff; stroke-width: 0; }
+.lv-node .hv svg .l { fill: none; stroke-width: 2; stroke-linecap: round; }
+.lv-node .hv[data-hava="aksam"] { background: #e0718a; } .lv-node .hv[data-hava="yagmur"] { background: #5b7088; }
+.lv-node .hv[data-hava="kar"] { background: #7fa6cf; } .lv-node .hv[data-hava="sis"] { background: #8d98a3; }
+.lv-hava { margin: 8px 0 0; padding: 7px 10px; border-radius: 10px; background: #26324a; color: #fff; font-weight: 800; font-size: 13px; }
+.lv-hava[data-hava="aksam"] { background: #b9506b; } .lv-hava[data-hava="yagmur"] { background: #4d6077; } .lv-hava[data-hava="kar"] { background: #5f86b0; } .lv-hava[data-hava="sis"] { background: #6f7a85; }

@@ -10,6 +10,28 @@
   const GH = 0.6;
 
   let MAT = null;
+  /* ---------- hava ve gün saati (bölümün `hava` alanı) ----------
+     gok: gökyüzü (üst, orta, alt), hemi/gunes: ışık, sis: üstel sis yoğunluğu, zemin: çimen rengi çarpanı,
+     yagis: 'yagmur' | 'kar', gece: sokak lambaları ve pencere ışıkları yanar */
+  const HAVA = {
+    gun: null,
+    aksam: { gok: ['#3b3f7a', '#e0718a', '#ffc27a'], hemi: [0xffc9a8, 0x5a4a6a, 0.62], gunes: [0xff9a55, 1.5, [-24, 10, 8]], zemin: 0xe8c9a8 },
+    gece: { gok: ['#070b1e', '#16244a', '#2b3d6b'], hemi: [0x5a72b8, 0x1b1e2e, 0.34], gunes: [0x9db6ff, 0.42, [10, 24, -8]], zemin: 0x6f84b8, gece: true, pozlama: 1.12 },
+    yagmur: { gok: ['#3f4a57', '#66727e', '#8f9aa5'], hemi: [0xc2ccd8, 0x4a525c, 0.62], gunes: [0xd8e0ea, 0.62, [-12, 26, 10]], zemin: 0x8fa58a, sis: [0x8c97a2, 0.7, 1.9], yagis: 'yagmur', islak: true },
+    kar: { gok: ['#5f7894', '#9bb0c6', '#cfdae5'], hemi: [0xdce8ff, 0x6c7a90, 0.66], gunes: [0xfff1de, 1.25, [-12, 26, 10]], zemin: 0xffffff, kar: true, sis: [0xc9d5e2, 1.15, 3.2], yagis: 'kar', pozlama: 0.84 },
+    sis: { gok: ['#9aa6b2', '#bcc6cf', '#d6dde3'], hemi: [0xe6ebf0, 0x737981, 0.78], gunes: [0xf2f4f6, 0.8, [-12, 26, 10]], zemin: 0xa9bea2, sis: [0xc6cfd7, 0.72, 1.75], pozlama: 0.95 },
+    firtina: { gok: ['#0b1020', '#1c2742', '#33415f'], hemi: [0x6f86c4, 0x22252f, 0.55], gunes: [0xa9bcf0, 0.55, [10, 24, -8]], zemin: 0x7486ad, sis: [0x2a3550, 1.0, 2.6], yagis: 'yagmur', gece: true, islak: true, pozlama: 1.12 },
+  };
+  LV.HAVA = HAVA;
+  const gokDokusu = (r) => canvasTex('gok' + r.join(), 16, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, r[0]); gr.addColorStop(0.55, r[1]); gr.addColorStop(1, r[2]); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const karDokusu = () => RA.tex.clone(canvasTexK('kar', 256, (g, s) => { g.fillStyle = '#dfe7f0'; g.fillRect(0, 0, s, s); const rnd = RA.rng(5); for (let i = 0; i < 2600; i++) { g.fillStyle = ['#cdd8e5', '#f4f7fb', '#c3cfdd', '#e8eef5', '#b8c6d6'][i % 5]; const r = 0.6 + rnd() * 2.6; const x = rnd() * s, y = rnd() * s; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); if (x < r) { g.beginPath(); g.arc(x + s, y, r, 0, Math.PI * 2); g.fill(); } if (y < r) { g.beginPath(); g.arc(x, y + s, r, 0, Math.PI * 2); g.fill(); } } }), 5, 8);
+  // kare dokuyu (yinelenen) çizim katmanında üretir
+  const texK = {};
+  function canvasTexK(key, size, draw) {
+    if (texK[key]) return texK[key];
+    const K = 2, c = document.createElement('canvas'); c.width = c.height = size * K; const g = c.getContext('2d'); g.scale(K, K); draw(g, size);
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding; t.anisotropy = RA.maxAniso || 8; texK[key] = t; return t;
+  }
   function mats() {
     if (MAT) return MAT;
     MAT = {
@@ -114,11 +136,12 @@
   }
 
   const texCache = {};
+  // tabela, rozet, işaret dokuları iki kat çözünürlükte çizilir (yüksek yoğunluklu ekranlarda keskin yazı)
   function canvasTex(key, w, h, draw) {
     if (texCache[key]) return texCache[key];
-    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    const K = 2, c = document.createElement('canvas'); c.width = w * K; c.height = h * K; const g = c.getContext('2d'); g.scale(K, K);
     draw(g, w, h);
-    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; texCache[key] = t; return t;
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = RA.maxAniso || 8; texCache[key] = t; return t;
   }
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   // gökyüzü: yukarıdan aşağı açılan mavi (menü için bulutlu ve tepeli)
@@ -252,6 +275,50 @@
 
   class LvView {
     constructor(scene) { this.scene = scene; this.base = null; this.roads = null; this.prev = null; this.anims = []; this.lastNow = 0; this.pops = 0; }
+    // bölümün havası: gökyüzü, ışıklar, sis, çimen (karda beyaz), ıslak asfalt, yağış; gece lambaları buildRoads/building'de
+    setHava(ad, lights) {
+      const m = mats(), h = HAVA[ad] || null;
+      this.hv = h; this.havaAd = h ? ad : 'gun';
+      if (!this.hv0) this.hv0 = { grassMap: m.grass.map, grassCol: m.grass.color.getHex(), asphRough: m.asphalt.roughness, asphCol: m.asphalt.color.getHex(), hemi: lights && [lights.hemi.color.getHex(), lights.hemi.groundColor.getHex(), lights.hemi.intensity], sun: lights && [lights.sun.color.getHex(), lights.sun.intensity, lights.sun.position.toArray()] };
+      const d = this.hv0;
+      this.scene.background = h ? gokDokusu(h.gok) : RA.skyTexture(false);
+      this.scene.fog = h && h.sis ? new T.Fog(h.sis[0], 50, 200) : null; // uzaklıklar her karede kameraya göre (sisAyarla)
+      if (lights) {
+        const hm = h ? h.hemi : d.hemi, sn = h ? h.gunes : d.sun;
+        lights.hemi.color.setHex(hm[0]); lights.hemi.groundColor.setHex(hm[1]); lights.hemi.intensity = hm[2];
+        lights.sun.color.setHex(sn[0]); lights.sun.intensity = sn[1]; lights.sun.position.fromArray(sn[2]);
+      }
+      m.grass.map = h && h.kar ? (this.karMap || (this.karMap = karDokusu())) : d.grassMap;
+      m.grass.color.setHex(h && h.zemin && !h.kar ? h.zemin : d.grassCol); m.grass.needsUpdate = true;
+      m.asphalt.roughness = h && h.islak ? 0.42 : d.asphRough; m.asphalt.color.setHex(h && h.islak ? 0x9aa2ad : d.asphCol);
+      // yağış parçacıkları
+      if (this.yagis) { this.scene.remove(this.yagis); this.yagis.geometry.dispose(); this.yagis.material.dispose(); this.yagis = null; }
+      if (h && h.yagis) {
+        const W = LV.C.W + 6, D = LV.C.D + 6, H = 16, kar = h.yagis === 'kar', N = Math.round((W * D) * (kar ? 0.9 : 1.4));
+        const pos = new Float32Array(N * (kar ? 3 : 6)), rnd = RA.rng(3);
+        for (let i = 0; i < N; i++) {
+          const x = (rnd() - 0.5) * W, y = rnd() * H, z = (rnd() - 0.5) * D;
+          if (kar) pos.set([x, y, z], i * 3); else pos.set([x, y, z, x + 0.08, y + 0.9, z + 0.04], i * 6);
+        }
+        const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+        const mat = kar ? new T.PointsMaterial({ color: 0xffffff, size: 0.2, transparent: true, opacity: 0.95, depthWrite: false, map: RA.tex.blob(), alphaTest: 0.05 }) : new T.LineBasicMaterial({ color: h.gece ? 0xaec2e6 : 0xe8f0f8, transparent: true, opacity: h.gece ? 0.6 : 0.75, depthWrite: false, fog: false });
+        this.yagis = kar ? new T.Points(geo, mat) : new T.LineSegments(geo, mat);
+        this.yagis.frustumCulled = false; this.yagis.renderOrder = 30; this.yagis.userData = { kar, N, W, D, H, t: 0 };
+        this.scene.add(this.yagis);
+      }
+    }
+    // sis kameranın tahtaya uzaklığına göre: yakın kenar net, uzak kenar puslu (büyük haritada da tahta görünür kalır)
+    sisAyarla(cam, hedef) {
+      const f = this.scene.fog, h = this.hv; if (!f || !h || !h.sis) return;
+      const d = cam.position.distanceTo(hedef); f.near = d * h.sis[1]; f.far = d * h.sis[2];
+    }
+    yagisAkit(dt) {
+      const y = this.yagis; if (!y) return;
+      const u = y.userData, a = y.geometry.attributes.position, p = a.array; u.t += dt;
+      if (u.kar) { for (let i = 0; i < u.N; i++) { const k = i * 3; p[k + 1] -= dt * (1.2 + (i % 7) * 0.12); p[k] += Math.sin(u.t * 1.3 + i) * dt * 0.25; if (p[k + 1] < 0) p[k + 1] += u.H; } }
+      else { const v = dt * 22; for (let i = 0; i < u.N; i++) { const k = i * 6; p[k + 1] -= v; p[k + 4] -= v; if (p[k + 1] < 0) { p[k + 1] += u.H; p[k + 4] += u.H; } } }
+      a.needsUpdate = true;
+    }
 
     /* ---------- şenlik: teslimat parıltısı, kazanınca konfeti ---------- */
     pop(x, z, css) {
@@ -451,6 +518,11 @@
       // tabela hep büyük harf (sözlükteki karşılık başka ekranda küçük harfle tanımlı olabilir: AVM → Mall)
       const sp = new T.Sprite(new T.SpriteMaterial({ map: signTex(label.toLocaleUpperCase(RA.dil === 'tr' ? 'tr-TR' : 'en-US'), col.css, col.sym), depthTest: false, transparent: true }));
       sp.center.set(0.5, 0); sp.scale.set(2.6, 0.98, 1); sp.position.set(b.x - b.ux * 0.6, 2.1, b.z - b.uz * 0.6); sp.renderOrder = 15; g.add(sp);
+      // gece: pencerelerden sıcak ışık ve kapı önünde ışık havuzu
+      if (this.hv && this.hv.gece) {
+        const w = RA.glowSprite(0xffc56a, 3.2, 0.55); w.position.set(b.x, 1.0, b.z); w.renderOrder = 4; g.add(w);
+        const pool = RA.glowDecal(0xffd28a, 2.4, 2.4, 0.5); pool.position.set(b.ex, 0.07, b.ez); g.add(pool);
+      }
       const an = new T.Mesh(new T.PlaneGeometry(1.5, 1.5), new T.MeshBasicMaterial({ map: anchorTex(col.css, col.sym), transparent: true, depthWrite: false }));
       an.rotation.x = -Math.PI / 2; an.position.set(b.ex, 0.05, b.ez); an.renderOrder = 5; g.add(an);
       b.anchor = an; b.sign = sp;
@@ -587,16 +659,17 @@
         }
         // döner kavşağa gelen kolun asfaltı halkanın dış kenarında biter (adanın içine girmez)
         const r0 = e.a.round ? e.ta - 0.75 : 0, r1 = path.length - (e.b.round ? e.tb - 0.75 : 0);
-        if (r0 > 0 || r1 < path.length) { const rp = path.slice(r0, r1); stat.add(new T.Mesh(ribbonY(rp, -0.78, 0.78, (q) => yf(r0 + q), 0.045, 0.2), m.asphalt)); }
-        else stat.add(new T.Mesh(ribbonY(path, -0.78, 0.78, yf, 0.045, 0.2), m.asphalt));
+        const hwd = e.st.ow ? 0.6 : 0.78; // tek yönlü yol tek şerit: daha dar
+        if (r0 > 0 || r1 < path.length) { const rp = path.slice(r0, r1); stat.add(new T.Mesh(ribbonY(rp, -hwd, hwd, (q) => yf(r0 + q), 0.045, 0.2), m.asphalt)); }
+        else stat.add(new T.Mesh(ribbonY(path, -hwd, hwd, yf, 0.045, 0.2), m.asphalt));
         // kaldırım kavşağın içine girmez
         const c0 = e.ta, c1 = path.length - e.tb;
         if (c1 - c0 > 0.2) {
           const cp = path.slice(c0, c1), cy = (s) => yf(c0 + s);
           // otoyol: kaldırım yerine metal bariyer, sarı kenar çizgileri
           if (e.st.hw) for (const x of [-0.88, 0.88]) { stat.add(new T.Mesh(ribbonY(cp, x - 0.04, x + 0.04, (q) => cy(q) + 0.12, 0.06, 0.25), m.railing)); stat.add(new T.Mesh(ribbonY(cp, x - 0.07, x + 0.07, cy, 0.06, 0.25), m.curb)); }
-          else for (const x of [-0.86, 0.86]) stat.add(new T.Mesh(ribbonY(cp, x - 0.09, x + 0.09, cy, 0.06, 0.25), m.curb));
-          for (const x of [-0.64, 0.64]) stat.add(new T.Mesh(ribbonY(cp, x - 0.03, x + 0.03, cy, 0.05, 0.25), e.st.hw ? m.yline : m.line)); // kenar çizgisi
+          else for (const x of e.st.ow ? [-0.68, 0.68] : [-0.86, 0.86]) stat.add(new T.Mesh(ribbonY(cp, x - 0.09, x + 0.09, cy, 0.06, 0.25), m.curb));
+          for (const x of e.st.ow ? [-0.48, 0.48] : [-0.64, 0.64]) stat.add(new T.Mesh(ribbonY(cp, x - 0.03, x + 0.03, cy, 0.05, 0.25), e.st.hw ? m.yline : m.line)); // kenar çizgisi
         }
         // orta çizgi (kavşak ağızlarında kesik); tek yönlü yolda orta çizgi yerine yön okları, otoyolda çift sarı çizgi
         const s0 = e.ta > 0 ? e.ta : 0.3, s1 = path.length - (e.tb > 0 ? e.tb : 0.3);
@@ -682,11 +755,23 @@
       const merged = RA.mergeStatic(stat);
       merged.children.forEach((o) => { o.castShadow = true; o.receiveShadow = true; }); // köprüler alttaki yola gölge düşürür
       root.add(merged);
+      // gece: kavşaklarda ve uzun yolların kenarında sokak lambası (direk + sarı ışık + yerde ışık havuzu)
+      if (this.hv && this.hv.gece && mode === 'road') {
+        const direkM = RA.mat(0x30343b, { roughness: 0.6 }), yer = [];
+        for (const n of net.nodes) if (n.kind === 'j') yer.push({ x: n.x + (n.round ? LV.C.RR + 1.3 : 1.35), z: n.z + (n.round ? 0 : 1.35) });
+        for (const e of net.edges) { if (e.stub) continue; for (let q = e.ta + 3.5; q < e.len - e.tb - 2; q += 7) { const P = LV.geo.at(e.st, e.s0 + q), Tn = LV.geo.tan(e.st, e.s0 + q); yer.push({ x: P.x - Tn.z * 1.15, z: P.z + Tn.x * 1.15, y: e.y(e.s0 + q) }); } }
+        for (const L of yer) {
+          const yy = L.y || 0;
+          root.add(mesh(RA.geo('sdirek', () => new T.CylinderGeometry(0.035, 0.05, 1.5, 8)), direkM, L.x, yy + 0.75, L.z, false));
+          const gl = RA.glowSprite(0xffd27a, 1.5, 0.95); gl.position.set(L.x, yy + 1.55, L.z); gl.renderOrder = 6; root.add(gl);
+          const pool = RA.glowDecal(0xffcf7a, 3.4, 3.4, 0.55); pool.position.set(L.x, yy + 0.075, L.z); root.add(pool);
+        }
+      }
       // trafik ışıkları: her kolda gelen şeridin sağında direk, şeridin üstüne uzanan kol ve üç renkli lamba başlığı
       this.lamps = [];
       const poleM = RA.mat(0x3d4249, { roughness: 0.5 }), headM = RA.mat(0x1c1f24, { roughness: 0.6 });
       for (const n of net.nodes) {
-        if (n.kind !== 'j' || n.deg < 4 || n.round) continue; // 3 kollu kavşaklar ışıksız: önce gelen geçer; döner kavşak ışıksız
+        if (n.kind !== 'j' || n.deg < 4 || n.round || n.otoyol) continue; // 3 kollu kavşak, döner kavşak ve otoyol bağlantısı ışıksız
         for (const arm of n.arms) {
           const dx = Math.cos(arm.ang), dz = Math.sin(arm.ang), rx = -dz, rz = dx;
           const ln = net.lanes.find((l) => l.e === arm.e && l.to === n);
@@ -843,6 +928,12 @@
           zb.rotation.y = -ang; stat.add(zb);
         }
         const ln = net.lanes.find((l) => l.e === arms[k].e && l.to === n);
+        // otoyol bağlantısı: yan yolun ağzında dur çizgisi yerine yol ver üçgenleri
+        if (n.otoyol && ln && !arms[k].e.st.hw && ln.len > 0.6) {
+          const P0 = ln.path.at(ln.len - 0.1), T0 = ln.path.tan(ln.len - 0.1), nx = -T0.z, nz = T0.x;
+          for (let q = -2; q <= 2; q++) { const tri = mesh(RA.geo('yieldtri2', () => { const sh = new T.Shape([new T.Vector2(-0.09, -0.06), new T.Vector2(0.09, -0.06), new T.Vector2(0, 0.09)]); const g = new T.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); return g; }), m.line, P0.x + nx * q * 0.15, 0.06, P0.z + nz * q * 0.15, false); tri.rotation.y = -Math.atan2(T0.z, T0.x) + Math.PI / 2; stat.add(tri); }
+          continue;
+        }
         if (ln && ln.len > 1.2) {
           const S = ln.path.at(Math.max(0, ln.len - 0.68)), Tn = ln.path.tan(Math.max(0, ln.len - 0.68));
           const bar = mesh(RA.geo('stopbar', () => new T.BoxGeometry(0.07, 0.012, 0.66)), m.line, S.x, 0.058, S.z, false); bar.rotation.y = -Math.atan2(Tn.z, Tn.x); stat.add(bar);
@@ -924,6 +1015,7 @@
     frame(sim, now, running) {
       const dt = this.lastNow ? Math.min(0.05, Math.max(0, now - this.lastNow)) : 0.016; this.lastNow = now;
       if (this.anims.length) this.anims = this.anims.filter((a) => a.step(a, dt));
+      this.yagisAkit(dt);
       if (this.lamps) for (const L of this.lamps) {
         const ctl = L.n.ctl; if (!ctl) continue;
         const ph = ctl.n.phases.findIndex((p) => p.includes(L.e));

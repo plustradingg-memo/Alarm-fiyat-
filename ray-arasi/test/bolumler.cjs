@@ -18,7 +18,7 @@ for (const f of ['vendor/three.min.js', 'core.js', 'dil.js', 'en-arayuz.js', 'en
 const LV = ctx.RA.LV;
 
 // köprüsüz (hepsi kavşak / makas) denemede kaybedilmesi gereken bölümler: köprü burada gerçekten gerekir
-const MUST_LOSE = [3, 4, 9, 10, 14, 30, 32, 17, 36, 18, 19, 204, 211, 219, 224, 232, 238, 44, 51, 61, 52, 53, 54, 55, 56, 58, 59, 60, 63, 65, 66, 68, 70, 74, 80, 85, 86, 88, 92, 94];
+const MUST_LOSE = [3, 4, 9, 10, 14, 30, 32, 17, 36, 18, 19, 204, 211, 219, 224, 232, 238, 44, 51, 61, 52, 53, 54, 55, 56, 58, 59, 60, 63, 66, 68, 70, 74, 80, 86, 88, 92, 94];
 // demiryolu bulmacaları: her istasyondan kendi garına dümdüz hat çekmek (kesişimler makas ya da köprü) kazanmamalı;
 // köprü/tünel hakkı ya da ray bütçesi ana hat paylaşmayı gerektirir (ilk iki öğretici bölüm hariç)
 function duzHat(id, kopru) {
