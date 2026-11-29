@@ -130,9 +130,11 @@
           <div class="lv-tools" role="toolbar" aria-label="Araç">
             <button type="button" data-lvtool="road" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 20c4-1 5-6 8-8s7-2 8-8"/><path d="M15 19l5-5" /></svg><span id="lv-drawlbl">Yol çiz</span></button>
             <button type="button" data-lvtool="erase" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 16l9-9 7 7-6 6H8z"/><path d="M9 20h11"/></svg>Sil</button>
+            <button type="button" data-lvtool="highway" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M7 21L10 3M17 21L14 3"/><path d="M12 6v2M12 11v2M12 16v2"/></svg>Otoyol</button>
+            <button type="button" data-lvtool="oneway" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M3 12h15"/><path d="M13 6l6 6-6 6"/></svg>Tek yön</button>
           </div>
           <div class="lv-toks" role="toolbar" aria-label="Köprü ve alt geçit">
-            <button type="button" id="lv-tok-b" class="lv-tok" data-lvtool="bridge" aria-pressed="false" aria-label="Köprü: yapılabilecek yerleri göster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20"/><path d="M5 21v-7a7 7 0 0 1 14 0v7"/></svg>Köprü <b id="lv-nb">0</b></button>
+            <button type="button" id="lv-tok-b" class="lv-tok" data-lvtool="bridge" aria-pressed="false" aria-label="Köprü: yapılabilecek yerleri göster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20"/><path d="M5 21v-7a7 7 0 0 1 14 0v7"/></svg><span class="tl">Köprü</span> <b id="lv-nb">0</b></button>
             <button type="button" id="lv-tok-t" class="lv-tok" data-lvtool="tunnel" aria-pressed="false" aria-label="Alt geçit: yapılabilecek yerleri göster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20"/><path d="M6 21v-6a6 6 0 0 1 12 0v6"/></svg><span id="lv-tunlbl">Alt geçit</span> <b id="lv-nt">0</b></button>
           </div>
           <button id="lv-undo" class="ws-icon" type="button" aria-label="Geri al" disabled><svg viewBox="0 0 24 24"><path d="M9 7H4V2"/><path d="M4.5 7.5A8 8 0 1 1 6 18"/></svg></button>
@@ -149,6 +151,7 @@
           <button type="button" data-pick="junction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span>Kavşak</span><b></b></button>
           <button type="button" data-pick="bridge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20"/><path d="M5 21v-7a7 7 0 0 1 14 0v7"/></svg><span>Köprü</span><b></b></button>
           <button type="button" data-pick="tunnel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20"/><path d="M6 21v-6a6 6 0 0 1 12 0v6"/></svg><span>Alt geçit</span><b></b></button>
+          <button type="button" data-pick="round" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M17 3v4.5h-4.5"/></svg><span>Döner kavşak</span><b></b></button>
         </div>
       </div>
       <div id="lv-card" class="lv-card" hidden></div>
@@ -173,6 +176,7 @@
 <script src="js/ws-city.js"></script>
 <script src="js/lv-data.js"></script>
 <script src="js/lv-net.js"></script>
+<script src="js/lv-kent.js"></script>
 <script src="js/lv-sim.js"></script>
 <script src="js/lv-view.js"></script>
 <script src="js/lv-game.js"></script>

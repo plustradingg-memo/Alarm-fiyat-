@@ -6,8 +6,16 @@
   const T = THREE;
   const $ = (id) => document.getElementById(id);
   const G = LV.geo;
-  const CYCLE = { road: ['junction', 'bridge', 'tunnel'], rail: ['level', 'bridge', 'tunnel'] };
-  const TNAME = { junction: 'kavşak', level: 'hemzemin geçit', bridge: 'köprü', tunnel: 'alt geçit' };
+  // road: iki yolun kesişimi; node: kesişimden doğmayan kavşak (T kavşak) — ışıklı ya da döner kavşak olabilir
+  const CYCLE = { road: ['junction', 'round', 'bridge', 'tunnel'], rail: ['level', 'bridge', 'tunnel'], node: ['junction', 'round'] };
+  // seçim kutusundaki düğmelerin simgeleri (düğmeler sıraya göre türe atanır; simge de türle birlikte değişir)
+  const PICK_SVG = {
+    junction: '<path d="M12 3v18M3 12h18"/>', level: '<path d="M12 3v18M3 12h18"/>',
+    round: '<path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M17 3v4.5h-4.5"/>',
+    bridge: '<path d="M2 8h20"/><path d="M5 21v-7a7 7 0 0 1 14 0v7"/>',
+    tunnel: '<path d="M2 21h20"/><path d="M6 21v-6a6 6 0 0 1 12 0v6"/>',
+  };
+  const TNAME = { junction: 'kavşak', round: 'döner kavşak', level: 'hemzemin geçit', bridge: 'köprü', tunnel: 'alt geçit' };
 
   // kendini kesen ilmekleri at (ilmek kesilip yol düz devam eder)
   function unloop(pts) {
@@ -53,6 +61,7 @@
 
     /* ---------- bölüm aç ---------- */
     open(id) {
+      this.ambBildi = false; this.ipucu = {};
       const def = LV.find(id) || LV.LEVELS[0];
       LV.setMode(def.mode || 'road');
       LV.setBoard(def.board ? def.board[0] : 20, def.board ? def.board[1] : 32);
@@ -460,7 +469,9 @@
       const commit = (ps) => {
         const choices = Object.assign({}, this.choices), used = new Set(), yeniBelirsiz = new Set();
         const planAt = (x) => (crossTool ? null : (this.plans || []).find((pl) => !used.has(pl) && Math.hypot(pl.x - x.x, pl.z - x.z) < 1.5));
-        add = ps.map((pt, i) => ({ id: this.nextId + i, pts: pt.pts }));
+        // otoyol aracıyla çizilen yol otoyol; tek yön aracıyla çizilen yol çizim yönünde tek yönlü
+        const hw = this.tool === 'highway' || !!this.hwAdim, ow = this.tool === 'oneway' || !!this.owAdim;
+        add = ps.map((pt, i) => Object.assign({ id: this.nextId + i, pts: pt.pts }, hw ? { hw: true } : null, ow ? { ow: 1 } : null));
         for (const np of add) {
           const st = G.stroke(np.id, np.pts);
           for (const o of net.S.concat(add.filter((q) => q !== np).map((q) => G.stroke(q.id, q.pts)))) for (const x of G.intersections(st, o)) {
@@ -564,7 +575,7 @@
       const used = add;
       if (!ok) {
         const r = this.lastFail;
-        if (r && RES.test(r.msg)) { this.toast(this.failText(r), true); RA.audio.play('denied'); return false; }
+        if (r && RES.test(r.msg)) { this.toast(this.failText(r) + (this.level.oneway && /Asfalt/.test(r.msg) ? ' ' + this.txt('Tek yön aracıyla çizilen yol daha az asfalt harcar.') : ''), true); RA.audio.play('denied'); return false; }
         // çıkmaz kesişim: kırmızı hata değil, nedenini söyleyen bilgi; yer işaretlenir
         if (r && /kesişim kurulamaz/.test(r.msg)) { if (!quiet) { this.toast(this.failText(r)); RA.audio.play('tap'); if (r.at) this.flash(r.at); } return false; }
         if (!quiet) { this.toast(this.txt('Bu yolu buraya yerleştiremedim; biraz daha açık bir yerden çizmeyi dene.')); RA.audio.play('tap'); }
@@ -614,17 +625,22 @@
       const order = CYCLE[c.kind];
       const left = { bridge: (L.bridges || 0) - u.bridges + (c.type === 'bridge' ? 1 : 0), tunnel: (L.tunnels || 0) - u.tunnels + (c.type === 'tunnel' ? 1 : 0) };
       el.querySelectorAll('[data-pick]').forEach((b, k) => {
-        const t = order[k]; b.dataset.pick = t;
-        b.querySelector('span').textContent = t === 'level' ? RA.t('Hemzemin') : t === 'junction' ? this.wd().Jn : t === 'bridge' ? RA.t('Köprü') : this.tunName(true);
+        const t = order[k]; b.hidden = !t; if (!t) return;
+        b.dataset.pick = t;
+        b.querySelector('svg').innerHTML = PICK_SVG[t] || PICK_SVG.junction;
+        // dört kollu kavşak ışıklıdır; üç kollu T kavşakta ışık yok (önce gelen geçer)
+        const isikli = this.mode === 'road' && (c.kind === 'road' || (c.deg || 0) >= 4);
+        b.querySelector('span').textContent = t === 'level' ? RA.t('Hemzemin') : t === 'junction' ? (isikli ? RA.t('Işıklı kavşak') : this.wd().Jn) : t === 'round' ? RA.t('Döner kavşak') : t === 'bridge' ? RA.t('Köprü') : this.tunName(true);
         const n = t === 'bridge' || t === 'tunnel' ? left[t] : null;
         // bu seçenek burada olur mu? (rampa yeri, yakın kavşak…) olmayan seçenek baştan kapalı
         const fits = t === c.type || !!this.fitChoice(c, t);
         b.querySelector('b').textContent = n != null && n <= 0 ? RA.t('hak yok') : !fits ? RA.t('yer yok') : n == null ? '' : RA.t('{n} hak', { n });
         b.disabled = (n != null && n <= 0) || !fits;
         b.classList.toggle('on', c.type === t);
+        b.classList.toggle('yeni', t === 'round' && this.level.yeni === 'round' && !this.yeniKullandi('round')); b.dataset.yeni = RA.t('YENİ');
         b.dataset.kind = t;
       });
-      el.querySelector('p').textContent = this.txt(c.kind === 'rail' ? 'Yol rayı nasıl geçsin?' : 'Bu kesişim ne olsun?');
+      el.querySelector('p').textContent = this.txt(c.kind === 'rail' ? 'Yol rayı nasıl geçsin?' : c.kind === 'node' ? 'Bu kavşak nasıl olsun?' : 'Bu kesişim ne olsun?');
       el.hidden = false;
       // işaretin yanına yerleştir
       const q = RA.project(new T.Vector3(c.x, 2.0, c.z), this.camera, this.app.w, this.app.h);
@@ -636,8 +652,22 @@
     closePick() { const el = $('lv-pick'); if (el) el.hidden = true; this.pickC = null; }
     choose(t) {
       const c = this.pickC; if (!c) return;
+      if (t === 'round') this.yeniGordu('round');
       const choices = this.fitChoice(c, t) || Object.assign({}, this.choices, { [c.key]: t });
-      if (this.tryCommit(this.strokes, choices, this.txt('Kesişim: {t}.', { t: this.tname(t) }))) { this.closePick(); if (t !== 'junction' && t !== 'level') this.view.kiss(c.x, c.z, 1.4); }
+      if (this.tryCommit(this.strokes, choices, this.txt(c.kind === 'node' ? 'Kavşak: {t}.' : 'Kesişim: {t}.', { t: this.tname(t) }))) { this.closePick(); if (t !== 'junction' && t !== 'level') this.view.kiss(c.x, c.z, 1.4); }
+    }
+    // tek yön aracı: yola dokun → çift yön, bir yön, öbür yön sırayla; yol boyunca sürükle → o yönde tek yön
+    yonAt(p, q) {
+      let best = null, bd = 1.0;
+      for (const st of this.net.S) { const n = G.nearest(st, p.x, p.z); if (n.d < bd) { bd = n.d; best = st; } }
+      if (!best) { this.toast(this.txt('Tek yönlü yol çizmek için sürükle; var olan yolun yönünü değiştirmek için üstüne dokun.')); return; }
+      const sk = this.strokes.find((s) => s.id === best.id); if (!sk) return;
+      let ow;
+      if (q) { const a = G.nearest(best, p.x, p.z).s, b = G.nearest(best, q.x, q.z).s; if (Math.abs(b - a) < 0.4) return; ow = b > a ? 1 : -1; }
+      else ow = !sk.ow ? 1 : sk.ow === 1 ? -1 : 0;
+      const strokes = this.strokes.map((s) => (s === sk ? Object.assign({}, s, { ow }) : s));
+      if (!ow) delete strokes.find((s) => s.id === sk.id).ow;
+      this.tryCommit(strokes, this.choices, this.txt(ow ? 'Tek yön: araçlar ok yönünde gider. Yeniden dokunursan yön değişir.' : 'Yol yeniden çift yönlü.'));
     }
     eraseAt(p) {
       let best = null, bd = 1.0;
@@ -653,7 +683,7 @@
       if (best.s0 > 1.2) parts.push(G.slicePts(S, 0, best.s0));
       if (S.len - best.s1 > 1.2) parts.push(G.slicePts(S, best.s1, S.len));
       const strokes = this.strokes.filter((s) => s !== st);
-      for (const pts of parts) strokes.push({ id: this.nextId++, pts });
+      for (const pts of parts) strokes.push(Object.assign({ id: this.nextId++, pts }, st.ow ? { ow: st.ow } : null, st.hw ? { hw: true } : null));
       this.tryCommit(strokes, this.choices, this.txt('{Way} silindi.'));
     }
 
@@ -685,7 +715,11 @@
       this.speed = v;
       const b = $('lv-speed'); b.textContent = v + '×'; b.dataset.v = v; b.setAttribute('aria-label', RA.t('Hız: {v} kat (değiştirmek için dokun)', { v }));
     }
+    // öğretilen yenilik bir kez kullanıldı mı (vurgu kalkar)
+    yeniKullandi(k) { const v = RA.store.get('yeniGordu', {}) || {}; return !!v[k]; }
+    yeniGordu(k) { const v = RA.store.get('yeniGordu', {}) || {}; if (!v[k]) { v[k] = 1; RA.store.set('yeniGordu', v); } document.querySelectorAll('#lv .yeni').forEach((b) => { if (b.dataset.lvtool === k || b.dataset.pick === k) b.classList.remove('yeni'); }); }
     setTool(t) {
+      if (t === 'highway' || t === 'oneway') this.yeniGordu(t);
       if (t === 'bridge' || t === 'tunnel') { if (this.tool === t || !this.enterSpots(t)) t = 'road'; else this.closePick(); }
       if (t !== 'bridge' && t !== 'tunnel' && this.spotKind) { this.spotKind = null; this.spotList = null; this.view.spots(null); }
       this.tool = t;
@@ -853,12 +887,22 @@
       for (const step of this.level.solution) {
         if (step[0] === 'set') {
           if (naive) continue;
-          const [, [x, z], t] = step, c = this.net.crossings.find((q) => Math.hypot(q.x - x, q.z - z) < 1.2);
+          const [, [x, z], t] = step, c = this.net.crossings.concat(this.net.nodeMarks || []).find((q) => Math.hypot(q.x - x, q.z - z) < 1.2);
           const ch = c && this.fitChoice(c, t); if (ch) this.tryCommit(this.strokes, ch, null, null, true);
           continue;
         }
-        const [tool, raw] = step;
-        this.addStroke(raw.map(([x, z]) => ({ x, z })), naive || tool === 'road' ? 'junction' : tool, true);
+        if (step[0] === 'oneway') {
+          if (naive) continue;
+          const [, [x, z], d] = step; let best = null, bd = 1.2;
+          for (const st of this.net.S) { const n = G.nearest(st, x, z); if (n.d < bd) { bd = n.d; best = st; } }
+          if (best) { const sk = this.strokes.find((s) => s.id === best.id), s0 = G.nearest(best, x, z).s, t = G.tan(best, s0), ow = t.x * d[0] + t.z * d[1] >= 0 ? 1 : -1; this.tryCommit(this.strokes.map((s) => (s === sk ? Object.assign({}, s, { ow }) : s)), this.choices, null, null, true); }
+          continue;
+        }
+        // [araç, noktalar, { hw: otoyol, ow: tek yön (çizim yönünde) }]; düz denemede seçenekler yok sayılır
+        const [tool, raw, opt] = step;
+        this.hwAdim = !naive && (tool === 'highway' || !!(opt && opt.hw)); this.owAdim = !naive && !!(opt && opt.ow);
+        this.addStroke(raw.map(([x, z]) => ({ x, z })), naive || tool === 'road' || tool === 'highway' ? 'junction' : tool, true);
+        this.hwAdim = false; this.owAdim = false;
       }
       return this.strokes.length;
     }
@@ -900,6 +944,11 @@
       if (this.mode === 'rail') return cn + ' ' + RA.t(b.kind === 'house' ? 'istasyon' : ({ liman: 'liman', maden: 'maden' }[b.type] || 'gar'));
       return cn + ' ' + RA.t(b.kind === 'house' ? 'ev' : 'iş yeri');
     }
+    // iş yerinin renkli adı: "mavi okul", "mavi hastane"
+    yerAdi(b) {
+      const cn = RA.t((LV.COLORS[b.color] || { name: '' }).name).toLocaleLowerCase(this.loc());
+      return cn + ' ' + RA.t({ fabrika: 'fabrika', okul: 'okul', avm: 'AVM', ofis: 'ofis', hastane: 'hastane', stadyum: 'stadyum' }[b.type] || 'iş yeri');
+    }
     loseText(h) {
       const cap = LV.Sim.PENDING_CAP;
       if (this.mode === 'air') {
@@ -910,6 +959,7 @@
       }
       const c = RA.t(LV.COLORS[h.b.color].name), v = { c, cl: c.toLocaleLowerCase(this.loc()), n: cap };
       if (this.mode === 'rail') return RA.t(h.noRoute ? '{c} istasyonda {n} sefer birikti: gidecekleri gara hat yok.' : '{c} istasyonda {n} sefer birikti; hatlar trenleri taşıyamadı.', v) + ' ' + RA.t('Sıkışan yeri köprü, tünel ya da ikinci bir hatla rahatlat.');
+      if (h.noRoute && h.eksik) { v.yer = this.yerAdi(h.eksik); return RA.t('{c} evdekiler {n} kişi bekledi: {yer} için yol yok. Aynı renkteki her yere yol gerekir.', v); }
       return RA.t(h.noRoute ? '{c} evdekiler {n} kişi bekledi: gidecekleri iş yerine yol yok.' : '{c} evdekiler {n} kişi bekledi; yollar onları taşıyamadı.', v) + ' ' + RA.t('Sıkışan yeri köprü, alt geçit ya da ikinci bir yolla rahatlat.');
     }
     showCard(kind, extra) {
@@ -923,7 +973,8 @@
       } else if (kind === 'win') {
         const s = extra;
         html = '<p class="lv-kicker">' + t('{tag} tamam', { tag: this.levelTag(L) }) + '</p><h2>' + t('Harika!') + '</h2><div class="lv-stars">' + [1, 2, 3].map((k) => '<i class="' + (k <= s.stars ? 'on' : '') + '">★</i>').join('') + '</div>' +
-          '<ul class="lv-crit"><li class="ok">' + this.doneText(L.goal) + '</li><li class="' + (s.c2 ? 'ok' : '') + '">' + this.txt('En çok {n} m {mat} ({len} m)', { n: L.star2, len: Math.round(s.len) }) + '</li><li class="' + (s.c3 ? 'ok' : '') + '">' + t(this.mode === 'rail' ? 'Hiçbir istasyonda 3 seferden fazla birikmedi (en çok {n})' : this.mode === 'air' ? 'Hiçbir yerde 3 uçaktan fazla beklemedi (en çok {n})' : 'Hiçbir ev 3 kişiden fazla bekletmedi (en çok {n})', { n: s.peak }) + '</li></ul>' +
+          '<ul class="lv-crit"><li class="ok">' + this.doneText(L.goal) + '</li><li class="' + (s.c2 ? 'ok' : '') + '">' + this.txt('En çok {n} m {mat} ({len} m)', { n: L.star2, len: Math.round(s.len) }) + '</li><li class="' + (s.c3 ? 'ok' : '') + '">' + t(this.mode === 'rail' ? 'Hiçbir istasyonda 3 seferden fazla birikmedi (en çok {n})' : this.mode === 'air' ? 'Hiçbir yerde 3 uçaktan fazla beklemedi (en çok {n})' : 'Hiçbir ev 3 kişiden fazla bekletmedi (en çok {n})', { n: s.peak }) + '</li>' +
+          (s.amb ? '<li class="' + (s.amb.gec ? '' : 'ok') + '">' + (s.amb.gec ? t('{n} ambulans geç kaldı (bir yıldız gitti)', { n: s.amb.gec }) : t('Ambulanslar zamanında ulaştı ({n})', { n: s.amb.ok })) + '</li>' : '') + '</ul>' +
           this.gateNote() +
           '<div class="lv-btns">' + (this.nextLevel() && LV.progress.unlocked(this.nextLevel().id) ? '<button data-act="next" class="primary" type="button">' + t('Sonraki bölüm') + '</button>' : this.nextLevel() ? '<button data-act="retry" class="primary" type="button">' + t('Daha çok yıldız al') + '</button>' : '<button data-act="menu" class="primary" type="button">' + t('Bütün bölümler bitti!') + '</button>') + (this.nextLevel() && !LV.progress.unlocked(this.nextLevel().id) ? '' : '<button data-act="retry" type="button">' + t('Daha iyisini dene') + '</button>') + '<button data-act="menu" type="button">' + t('Bölümler') + '</button></div>';
       } else {
@@ -942,15 +993,20 @@
     }
     // bölümün bölge rengi (arayüz vurgusu)
     chColor(L) { return LV.chapterOf(L).color; }
+    // ambulans yola çıktı / vardı
+    onAmb() { if (!this.ambBildi) { this.ambBildi = true; this.toast(this.txt('Ambulans yolda! Işıklar ona yeşil yakar, kavşakta araçlar yol verir. Geç kalırsa bir yıldız gider.')); RA.audio.play('point'); } }
+    onAmbVar(c, gec) { if (gec) { this.toast(this.txt('Ambulans hastaneye geç kaldı: yolu kısalt ya da kavşakları rahatlat.'), true); RA.audio.play('denied'); } else if (this.view.pop && c.seg && c.seg.to) this.view.pop(c.seg.to.x, c.seg.to.z, '#e8453c'); }
     onEnd(kind, h) {
       this.running = false; this.ended = kind; this.updPlay();
       if (kind === 'win') {
         const len = this.net.usage.len, peak = this.sim.stats.peak;
         const c2 = len <= this.level.star2 + 0.01, c3 = peak <= 3;
-        const stars = 1 + (c2 ? 1 : 0) + (c3 ? 1 : 0);
+        // ambulanslı bölüm: geç kalan ambulans bir yıldız götürür
+        const amb = this.level.amb ? { ok: this.sim.stats.ambOk, gec: this.sim.stats.ambLate } : null;
+        const stars = Math.max(1, 1 + (c2 ? 1 : 0) + (c3 ? 1 : 0) - (amb && amb.gec ? 1 : 0));
         LV.progress.set(this.level.id, stars);
         RA.audio.play('record'); this.view.confetti();
-        this.endT = setTimeout(() => this.showCard('win', { stars, c2, c3, len, peak }), 700);
+        this.endT = setTimeout(() => this.showCard('win', { stars, c2, c3, len, peak, amb }), 700);
       } else {
         RA.audio.play('end');
         this.endT = setTimeout(() => this.showCard('lose', h), 700);
@@ -967,6 +1023,11 @@
         $('lv-nb').textContent = Math.max(0, (L.bridges || 0) - u.bridges - this.planCount(this.plans, 'bridge'));
         $('lv-nt').textContent = Math.max(0, (L.tunnels || 0) - u.tunnels - this.planCount(this.plans, 'tunnel'));
         $('lv-tok-b').classList.toggle('none', !L.bridges); $('lv-tok-t').classList.toggle('none', !L.tunnels);
+        // otoyol / tek yön araçları yalnız bu özelliklerin olduğu bölümlerde görünür
+        const hwB = document.querySelector('#lv [data-lvtool="highway"]'), owB = document.querySelector('#lv [data-lvtool="oneway"]');
+        if (hwB) hwB.hidden = !L.highway; if (owB) owB.hidden = !L.oneway;
+        for (const [b, k] of [[hwB, 'highway'], [owB, 'oneway']]) if (b) { b.classList.toggle('yeni', L.yeni === k && !this.yeniKullandi(k)); b.dataset.yeni = RA.t('YENİ'); }
+        $('lv').classList.toggle('sik', !!(L.highway || L.oneway));
         $('lv-undo').disabled = !this.undoStack.length;
       }
     }
@@ -1027,7 +1088,7 @@
         const d = this.drag; if (!d || e.pointerId !== d.id) return;
         const p = local(e);
         if (Math.hypot(p.x - d.x0, p.y - d.y0) > 9) d.moved = true;
-        if (!d.moved || this.tool !== 'road') return;
+        if (!d.moved || (this.tool !== 'road' && this.tool !== 'highway' && this.tool !== 'oneway')) return;
         const g = this.ground(p.x, p.y); if (!g) return;
         const last = d.raw[d.raw.length - 1];
         if (!last || Math.hypot(g.x - last.x, g.z - last.z) > 0.12) d.raw.push({ x: RA.clamp(g.x, -LV.C.BX, LV.C.BX), z: RA.clamp(g.z, -LV.C.BZ, LV.C.BZ) });
@@ -1056,10 +1117,11 @@
           if (this.pickC) { this.closePick(); return; }
           const g = this.ground(p.x, p.y);
           if (g && this.tool === 'erase') this.eraseAt(g);
-          else if (g && this.tool === 'road') this.toast(this.txt('Çizmek için parmağını sürükle: bir evin önünden aynı renkteki binanın önüne.'));
+          else if (g && this.tool === 'oneway') this.yonAt(g, null);
+          else if (g && (this.tool === 'road' || this.tool === 'highway')) this.toast(this.txt('Çizmek için parmağını sürükle: bir evin önünden aynı renkteki binanın önüne.'));
           return;
         }
-        if (this.tool === 'road') this.addStroke(d.raw);
+        if (this.tool === 'road' || this.tool === 'highway' || this.tool === 'oneway') this.addStroke(d.raw);
         else if (this.tool === 'erase') { const g = this.ground(p.x, p.y); if (g) this.eraseAt(g); }
       };
       st.addEventListener('pointerup', end);
@@ -1067,7 +1129,25 @@
     }
 
     /* ---------- döngü ---------- */
-    update(dt) { for (let k = 0; k < this.speed && this.running; k++) this.sim.update(dt); }
+    update(dt) {
+      for (let k = 0; k < this.speed && this.running; k++) this.sim.update(dt);
+      if (this.running) this.ipucuBak(dt);
+    }
+    // oyuncuya gereken anda kısa bir ipucu: yol verilmeyen hedef, ışıkta biriken kuyruk (döner kavşak öğretildiyse)
+    ipucuBak(dt) {
+      if ((this.ipT = (this.ipT || 0) + dt) < 1) return;
+      this.ipT = 0;
+      const sim = this.sim, ip = this.ipucu || (this.ipucu = {});
+      if (!ip.eksik) {
+        const h = (sim.houses || []).find((q) => q.noRoute && q.eksik);
+        if (h) { ip.eksik = true; const c = RA.t(LV.COLORS[h.b.color].name); this.toast(this.txt('{c} evden çıkanlar {yer} için de yola çıkmak istiyor: oraya da yol çiz.', { c, cl: c.toLocaleLowerCase(this.loc()), yer: this.yerAdi(h.eksik) })); h.eksik.pulse = 1; }
+      }
+      if (!ip.doner && this.mode === 'road' && this.level.n >= 44) {
+        const say = new Map();
+        for (const c of sim.cars) { if (c.v > 0.2 || c.seg.kind !== 'lane') continue; const nx = c.segs[c.idx + 1]; if (nx && nx.kind === 'turn' && nx.node.ctl) say.set(nx.node, (say.get(nx.node) || 0) + 1); }
+        for (const [n, k] of say) if (k >= 5) { ip.doner = true; this.toast(this.txt('Işıkta çok araç bekliyor. Kesişimin işaretine dokunup Döner kavşak seçebilirsin.')); this.flash({ x: n.x, z: n.z }); break; }
+      }
+    }
     frame(dt) {
       // trafik dururken (yol çizilirken) bölümün araçları kare başına ~4 ms ile önceden hazırlanır
       if (!this.running && this.sim && this.sim.hazirla && !this.app.manual) this.sim.hazirla(4);

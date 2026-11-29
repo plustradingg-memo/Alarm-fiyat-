@@ -6,7 +6,10 @@
   // H_UP: köprü yüksekliği, RAMP: bir yandaki rampa boyu, FLAT: kesişimde düz kısım (yarısı),
   // H_W / RAMP_W: yalnızca suyun üstünden geçen alçak köprünün yüksekliği ve rampası,
   // JR: kavşak yarıçapı (şeritler buradan başlar), LO: şerit ofseti, SP: çizgi örnek aralığı
-  const C = (LV.C = { H_UP: 1.2, RAMP: 2.4, H_W: 0.55, RAMP_W: 1.4, FLAT: 0.9, JR: 1.05, JJ: 0.45, LO: 0.36, ROAD_W: 1.5, SP: 0.3, BX: 9.5, BZ: 15.5, W: 20, D: 32 });
+  // RR: döner kavşakta halka şeridinin yarıçapı, RT: döner kavşağa gelen kolların kırpıldığı uzaklık (giriş/çıkış kavisleri),
+  // RD: halkada giriş ve çıkış noktalarının kol ekseninden açısı, RA_MIN: döner kavşakta iki kol arasındaki en küçük açı
+  const C = (LV.C = { H_UP: 1.2, RAMP: 2.4, H_W: 0.55, RAMP_W: 1.4, FLAT: 0.9, JR: 1.05, JJ: 0.45, LO: 0.36, ROAD_W: 1.5, SP: 0.3, BX: 9.5, BZ: 15.5, W: 20, D: 32, RR: 1.75, RT: 2.7, RD: 0.42, RA_MIN: 1.05, OW_K: 0.6, HW_K: 1.5, HW_V: 1.75 });
+  // OW_K: tek yönlü yolun asfalt çarpanı, HW_K: otoyolun asfalt çarpanı, HW_V: otoyolda hız çarpanı
   // tahta boyutu (bölümler ilerledikçe büyür): W × D metre; yollar kenardan 0,5 m içeride kalır
   LV.setBoard = function (w, d) { C.W = w || 20; C.D = d || 32; C.BX = C.W / 2 - 0.5; C.BZ = C.D / 2 - 0.5; };
 
@@ -204,7 +207,8 @@
   LV.buildNet = function (level, strokes, choices, opts) {
     opts = opts || {};
     const fail = (msg, x, z, v) => LV.fail(msg, v, x != null ? { x, z } : null);
-    const S = strokes.map((s) => stroke(s.id, s.pts));
+    // ow: tek yön (1: çizim yönünde, -1: tersine), hw: otoyol (hızlı, pahalı)
+    const S = strokes.map((s) => Object.assign(stroke(s.id, s.pts), { ow: s.ow || 0, hw: !!s.hw }));
     const byId = new Map(S.map((s) => [s.id, s]));
     const blds = level.blds || []; // LV.prep ile hazırlanmış binalar (simülasyon aynı nesneleri kullanır)
     const rails = (level.rails || []).map((r, k) => Object.assign(stroke('r' + k, r.pts.map(([x, z]) => ({ x, z }))), { def: r, k }));
@@ -287,7 +291,7 @@
         const type = choices[key] || 'pending';
         crossings.push({ key, x: x.x, z: x.z, type, kind: 'road', ta: tan(A, sa), tb: tan(B, sb) });
         if (type === 'pending') continue; // oyuncu henüz seçmedi: yollar bağlanmaz, köprü de olmaz
-        if (type === 'junction') {
+        if (type === 'junction' || type === 'round') {
           const node = findNode(x.x, x.z, 0.35) || newNode(x.x, x.z, 'p');
           addSplit(A, sa, node, 'x'); addSplit(B, sb, node, 'x');
         } else {
@@ -443,15 +447,22 @@
         const a = n.arms.map((r) => r.ang).sort((p, q) => p - q);
         for (let k = 0; k < a.length; k++) { const d = k === a.length - 1 ? a[0] + Math.PI * 2 - a[k] : a[k + 1] - a[k]; if (d < 0.55) return fail('Yollar çok dar açıyla birleşiyor; daha dik bağla.', n.x, n.z); }
         if (n.deg > 5) return fail('Bir kavşakta en çok 5 yol birleşir.', n.x, n.z);
+        // döner kavşak: kesişimde ya da T kavşakta oyuncu seçer (choices[konum] ya da choices['o' + konum])
+        const k = posKey(n.x, n.z);
+        n.round = LV.mode === 'road' && (choices[k] === 'round' || choices['o' + k] === 'round');
+        if (n.round) {
+          for (let q = 0; q < a.length; q++) { const d = q === a.length - 1 ? a[0] + Math.PI * 2 - a[q] : a[q + 1] - a[q]; if (d < C.RA_MIN) return fail('Döner kavşağa gelen yollar birbirine çok yakın; kolları daha açık bağla.', n.x, n.z); }
+        }
       }
     }
-    const trim = (n) => (n.kind === 'j' ? C.JR : n.kind === 'joint' ? C.JJ : 0);
+    const trim = (n) => (n.kind === 'j' ? (n.round ? C.RT : C.JR) : n.kind === 'joint' ? C.JJ : 0);
     for (const e of edges) {
       e.ta = trim(e.a); e.tb = trim(e.b);
       if (e.stub) { e.ta = 0; e.tb = 0; continue; }
       if (e.len < e.ta + e.tb + 0.6) { const p = at(e.st, (e.s0 + e.s1) / 2); return fail('Kavşaklar birbirine çok yakın.', p.x, p.z); }
     }
-    let len = 0; for (const st of S) len += st.len;
+    // asfalt: tek yönlü yol tek şerittir (daha az asfalt), otoyol daha çok asfalt harcar
+    let len = 0; for (const st of S) len += st.len * (st.ow ? C.OW_K : 1) * (st.hw ? C.HW_K : 1);
     const usage = { len, bridges, tunnels };
     if (!opts.free) {
       if (len > (level.budget || 1e9) + 0.01) return fail('Asfalt yetmiyor: daha kısa yol çiz ya da bir yolu sil.');
@@ -465,27 +476,61 @@
       if (e.stub) continue; // kısa boş uca şerit yok
       const s0 = e.s0 + e.ta, s1 = e.s1 - e.tb;
       const center = new RA.Path(slicePts(e.st, s0, s1));
-      for (const dir of [1, -1]) {
+      for (const dir of e.st.ow ? [e.st.ow] : [1, -1]) {
         const base = dir > 0 ? center : center.reversed();
-        const path = base.offset(C.LO);
+        const path = e.st.ow ? base : base.offset(C.LO); // tek yönlü yolda tek şerit yolun ortasından gider
         const y = dir > 0 ? (s) => e.y(s0 + (s / path.length) * (s1 - s0)) : (s) => e.y(s1 - (s / path.length) * (s1 - s0));
-        const ln = { id: lanes.length, kind: 'lane', e, dir, from: dir > 0 ? e.a : e.b, to: dir > 0 ? e.b : e.a, path, len: path.length, y, gates: [], outs: [] };
+        const ln = { id: lanes.length, kind: 'lane', e, dir, from: dir > 0 ? e.a : e.b, to: dir > 0 ? e.b : e.a, path, len: path.length, y, gates: [], outs: [], vk: e.st.hw ? C.HW_V : 1 };
         lanes.push(ln);
+        if (dir > 0) e.fwd = ln; else e.bwd = ln;
       }
-      e.fwd = lanes[lanes.length - 2]; e.bwd = lanes[lanes.length - 1];
     }
     // hemzemin geçitler şeritlere: geçidin şerit üzerindeki konumu
     for (const g of gates) {
       for (const e of edges) {
         if (e.st !== g.st || g.s < e.s0 || g.s > e.s1) continue;
         const s0 = e.s0 + e.ta, s1 = e.s1 - e.tb, f = (g.s - s0) / (s1 - s0);
-        e.fwd.gates.push({ g, s: f * e.fwd.len }); e.bwd.gates.push({ g, s: (1 - f) * e.bwd.len });
+        if (e.fwd) e.fwd.gates.push({ g, s: f * e.fwd.len }); if (e.bwd) e.bwd.gates.push({ g, s: (1 - f) * e.bwd.len });
       }
+    }
+    // --- döner kavşaklar: tek yönlü halka; her kolda önce çıkış (rx), sonra giriş (re) noktası ---
+    // Sağdan trafik: halkaya sağa dönerek girilir. Halka şeritleri ayrı şeritlerdir; araçlar halkada birbirini izler,
+    // girişteki araç halkadan gelene yol verir (lv-sim canEnter).
+    const rounds = [];
+    for (const n of nodes) {
+      if (!n.round || n.kind !== 'j') continue;
+      const arms = n.arms.map((r) => ({ r, inL: lanes.find((l) => l.e === r.e && l.to === n), outL: lanes.find((l) => l.e === r.e && l.from === n) }));
+      if (arms.every((a) => !a.inL && !a.outL)) continue;
+      const O = { x: n.x, z: n.z }, R = C.RR, D = C.RD, G = 0.12;
+      const ang = (P) => Math.atan2(P.z - O.z, P.x - O.x);
+      // halkanın dönüş yönü: gelen şerit kolun sağında (sağdan trafik) → giriş o yana döner. Tek yönlü kolda
+      // şerit ortadadır; o zaman iki şeritli bir koldan bakılır, hiç yoksa saat yönünün tersi (ekranda) alınır
+      const a0 = arms.find((a) => a.inL && a.outL && !a.r.e.st.ow);
+      const sg = a0 ? Math.sign(RA.wrapAngle(ang(a0.inL.path.at(a0.inL.len)) - ang(a0.outL.path.at(0)))) || 1 : -1;
+      arms.sort((p, q) => sg * (p.r.ang - q.r.ang));
+      const pt = (f) => ({ x: O.x + Math.cos(f) * R, z: O.z + Math.sin(f) * R });
+      const arc = (f0, f1) => { let span = sg * (f1 - f0); while (span <= 0) span += Math.PI * 2; while (span > Math.PI * 2) span -= Math.PI * 2; const k = Math.max(2, Math.ceil(span / 0.1)); const out = []; for (let i = 0; i <= k; i++) out.push(pt(f0 + sg * span * (i / k))); return out; };
+      const ring = { n, sg, X: [], E: [] };
+      arms.forEach((a, i) => {
+        const th = a.r.ang;
+        const X = newNode(pt(th - sg * D).x, pt(th - sg * D).z, 'rx', { ring, k: i }), E = newNode(pt(th + sg * D).x, pt(th + sg * D).z, 're', { ring, k: i });
+        ring.X.push(X); ring.E.push(E);
+        if (a.inL) { a.inL.to = E; E.armIn = a.inL; }
+        if (a.outL) { a.outL.from = X; X.armOut = a.outL; }
+      });
+      const mk = (pts, from, to, k) => { const path = new RA.Path(pts); const ln = { id: lanes.length, kind: 'lane', e: { id: 'R' + n.id + '.' + k, ring: true }, dir: 1, from, to, path, len: path.length, y: () => 0, gates: [], outs: [], ring: true }; lanes.push(ln); return ln; };
+      arms.forEach((a, i) => {
+        const th = a.r.ang, j = (i + 1) % arms.length, thn = arms[j].r.ang;
+        ring.X[i].short = mk(arc(th - sg * (D - G), th + sg * (D - G)), ring.X[i], ring.E[i], 's' + i); // kolun önünden geçen kısa yay
+        ring.E[i].long = mk(arc(th + sg * (D + G), thn - sg * (D + G)), ring.E[i], ring.X[j], 'l' + i); // sonraki kola uzun yay
+      });
+      arms.forEach((a, i) => { const E = ring.E[i], X = ring.X[i]; E.ringIn = X.short; E.prevArc = ring.E[(i - 1 + arms.length) % arms.length].long; E.prevX = X; });
+      rounds.push(ring);
     }
     // --- dönüşler (kavşak içi bağlantılar) ---
     const turns = [];
     for (const n of nodes) {
-      if (n.kind !== 'j' && n.kind !== 'joint') continue;
+      if (n.kind !== 'j' && n.kind !== 'joint' && n.kind !== 'rx' && n.kind !== 're') continue;
       const ins = lanes.filter((l) => l.to === n), outs = lanes.filter((l) => l.from === n);
       n.turns = [];
       for (const a of ins) for (const b of outs) {
@@ -506,7 +551,7 @@
         if (c) { a.conf.push(b); b.conf.push(a); }
       }
       // ışık evreleri: karşılıklı kollar aynı evrede yeşil yanar
-      if (n.kind === 'j') {
+      if (n.kind === 'j' && !n.round) {
         const arms = n.arms.slice();
         const used = new Set(); n.phases = [];
         for (const r of arms) {
@@ -518,13 +563,21 @@
         }
       }
     }
+    // döner kavşak girişi: halkadan gelen ve girişi geçecek araçlar (yol verme denetimi için)
+    for (const ring of rounds) ring.E.forEach((E) => { E.entry = E.turns.find((t) => t.inL === E.armIn) || null; E.prevCont = E.prevX.turns.find((t) => t.outL === E.ringIn) || null; });
+    // T kavşaklar (kesişimden doğmayan 3+ kollu düğümler) için işaret: dokununca döner kavşak / kavşak seçilir
+    const nodeMarks = [];
+    if (LV.mode === 'road') for (const n of nodes) {
+      if (n.kind !== 'j' || crossings.some((c) => Math.hypot(c.x - n.x, c.z - n.z) < 0.6)) continue;
+      nodeMarks.push({ key: 'o' + posKey(n.x, n.z), x: n.x, z: n.z, type: n.round ? 'round' : 'junction', kind: 'node', deg: n.deg });
+    }
     // bina şeritleri
     for (const bn of bNodes) {
       bn.out = lanes.find((l) => l.from === bn) || null;
       bn.in = lanes.find((l) => l.to === bn) || null;
     }
     const pending = crossings.filter((c) => c.type === 'pending').length;
-    return { ok: true, pending, S, byId, nodes, bNodes, edges, lanes, turns, crossings, gates, rails, railY, strokeY, strokeProf, strokeTun, usage, blds };
+    return { ok: true, pending, S, byId, nodes, bNodes, edges, lanes, turns, crossings, nodeMarks, rounds, gates, rails, railY, strokeY, strokeProf, strokeTun, usage, blds };
   };
 
   /* ================= rota (Dijkstra): binadan binaya şerit ve dönüş dizisi ================= */

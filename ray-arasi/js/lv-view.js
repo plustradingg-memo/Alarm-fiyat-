@@ -152,7 +152,7 @@
   }
   function markTex(type) {
     return canvasTex('mk' + type, 128, 128, (g) => {
-      const col = { junction: '#ffc531', level: '#ffc531', bridge: '#3d8bff', tunnel: '#a061f0', pending: '#ff7a1a' }[type];
+      const col = { junction: '#ffc531', round: '#2fbf71', level: '#ffc531', bridge: '#3d8bff', tunnel: '#a061f0', pending: '#ff7a1a' }[type];
       g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.arc(64, 68, 54, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 62, 54, 0, Math.PI * 2); g.fill();
       g.fillStyle = col; g.beginPath(); g.arc(64, 62, 46, 0, Math.PI * 2); g.fill();
@@ -160,6 +160,13 @@
       if (type === 'pending') { g.fillStyle = '#ffffff'; g.font = '900 68px Overpass, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 64, 68); return; }
       g.beginPath();
       if (type === 'junction') { g.moveTo(64, 34); g.lineTo(64, 90); g.moveTo(36, 62); g.lineTo(92, 62); }
+      else if (type === 'round') {
+        // halka ve akış yönünde iki ok ucu
+        g.arc(64, 62, 21, 0.35, Math.PI - 0.35); g.moveTo(64 + 21 * Math.cos(Math.PI + 0.35), 62 + 21 * Math.sin(Math.PI + 0.35)); g.arc(64, 62, 21, Math.PI + 0.35, Math.PI * 2 - 0.35);
+        g.stroke(); g.beginPath(); g.fillStyle = '#ffffff';
+        for (const a of [Math.PI - 0.35, Math.PI * 2 - 0.35]) { const x = 64 + 21 * Math.cos(a), y = 62 + 21 * Math.sin(a), tx = -Math.sin(a), ty = Math.cos(a); g.moveTo(x + tx * 12, y + ty * 12); g.lineTo(x - ty * 10 - tx * 2, y + tx * 10 - ty * 2); g.lineTo(x + ty * 10 - tx * 2, y - tx * 10 - ty * 2); g.closePath(); }
+        g.fill(); return;
+      }
       else if (type === 'level') { g.moveTo(36, 46); g.lineTo(92, 78); g.moveTo(36, 78); g.lineTo(92, 46); }
       else if (type === 'bridge') { g.moveTo(30, 52); g.lineTo(98, 52); g.moveTo(40, 86); g.quadraticCurveTo(64, 46, 88, 86); }
       else { g.moveTo(30, 84); g.lineTo(98, 84); g.moveTo(42, 84); g.lineTo(42, 66); g.quadraticCurveTo(64, 34, 86, 66); g.lineTo(86, 84); }
@@ -578,17 +585,30 @@
           this.elevated(stat, path, yf, HW);
           continue;
         }
-        stat.add(new T.Mesh(ribbonY(path, -0.78, 0.78, yf, 0.045, 0.2), m.asphalt));
+        // döner kavşağa gelen kolun asfaltı halkanın dış kenarında biter (adanın içine girmez)
+        const r0 = e.a.round ? e.ta - 0.75 : 0, r1 = path.length - (e.b.round ? e.tb - 0.75 : 0);
+        if (r0 > 0 || r1 < path.length) { const rp = path.slice(r0, r1); stat.add(new T.Mesh(ribbonY(rp, -0.78, 0.78, (q) => yf(r0 + q), 0.045, 0.2), m.asphalt)); }
+        else stat.add(new T.Mesh(ribbonY(path, -0.78, 0.78, yf, 0.045, 0.2), m.asphalt));
         // kaldırım kavşağın içine girmez
         const c0 = e.ta, c1 = path.length - e.tb;
         if (c1 - c0 > 0.2) {
           const cp = path.slice(c0, c1), cy = (s) => yf(c0 + s);
-          for (const x of [-0.86, 0.86]) stat.add(new T.Mesh(ribbonY(cp, x - 0.09, x + 0.09, cy, 0.06, 0.25), m.curb));
-          for (const x of [-0.64, 0.64]) stat.add(new T.Mesh(ribbonY(cp, x - 0.03, x + 0.03, cy, 0.05, 0.25), m.line)); // kenar çizgisi
+          // otoyol: kaldırım yerine metal bariyer, sarı kenar çizgileri
+          if (e.st.hw) for (const x of [-0.88, 0.88]) { stat.add(new T.Mesh(ribbonY(cp, x - 0.04, x + 0.04, (q) => cy(q) + 0.12, 0.06, 0.25), m.railing)); stat.add(new T.Mesh(ribbonY(cp, x - 0.07, x + 0.07, cy, 0.06, 0.25), m.curb)); }
+          else for (const x of [-0.86, 0.86]) stat.add(new T.Mesh(ribbonY(cp, x - 0.09, x + 0.09, cy, 0.06, 0.25), m.curb));
+          for (const x of [-0.64, 0.64]) stat.add(new T.Mesh(ribbonY(cp, x - 0.03, x + 0.03, cy, 0.05, 0.25), e.st.hw ? m.yline : m.line)); // kenar çizgisi
         }
-        // orta çizgi (kavşak ağızlarında kesik)
+        // orta çizgi (kavşak ağızlarında kesik); tek yönlü yolda orta çizgi yerine yön okları, otoyolda çift sarı çizgi
         const s0 = e.ta > 0 ? e.ta : 0.3, s1 = path.length - (e.tb > 0 ? e.tb : 0.3);
-        if (s1 - s0 > 0.6) { const dm = new T.Mesh(ribbonY(path.slice(s0, s1), -0.045, 0.045, (s) => yf(s0 + s), 0.052, 0.2, 1 / 0.9), m.dash); dm.renderOrder = 3; root.add(dm); }
+        if (e.st.ow) {
+          for (let q = s0 + 1.0; q < s1 - 0.6; q += 2.6) {
+            const P = path.at(q), Tn = path.tan(q), d = e.st.ow;
+            const ar = mesh(RA.geo('owarrow', () => { const sh = new T.Shape([new T.Vector2(-0.34, -0.07), new T.Vector2(0.06, -0.07), new T.Vector2(0.06, -0.2), new T.Vector2(0.34, 0), new T.Vector2(0.06, 0.2), new T.Vector2(0.06, 0.07), new T.Vector2(-0.34, 0.07)]); const g = new T.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); return g; }), m.line, P.x, yf(q) + 0.056, P.z, false);
+            ar.rotation.y = -Math.atan2(Tn.z * d, Tn.x * d); ar.renderOrder = 3; root.add(ar);
+          }
+        } else if (e.st.hw) {
+          if (s1 - s0 > 0.6) for (const x of [-0.06, 0.06]) { const ym = new T.Mesh(ribbonY(path.slice(s0, s1), x - 0.025, x + 0.025, (q) => yf(s0 + q), 0.052, 0.2), m.yline); ym.renderOrder = 3; root.add(ym); }
+        } else if (s1 - s0 > 0.6) { const dm = new T.Mesh(ribbonY(path.slice(s0, s1), -0.045, 0.045, (s) => yf(s0 + s), 0.052, 0.2, 1 / 0.9), m.dash); dm.renderOrder = 3; root.add(dm); }
         this.elevated(stat, path, yf, 0.86);
       }
       // raylar (her şeridin iki rayı ve traversleri) / taksi yolu sarı rehber çizgileri; kavşak içinde dönüş yolları boyunca
@@ -630,7 +650,7 @@
       }
       // kavşak ve birleşme yerleri
       for (const n of net.nodes) {
-        if (mode === 'road' && n.kind === 'j') { this.roadJunction(stat, n, net, m); continue; }
+        if (mode === 'road' && n.kind === 'j') { if (n.round) this.roundJunction(stat, root, n, net, m); else this.roadJunction(stat, n, net, m); continue; }
         if (n.kind === 'j' || n.kind === 'joint') {
           // kavşak zemini: kolların arasını dolduran düz asfalt / balast / beton
           const r = mode === 'rail' ? (n.kind === 'j' ? LV.C.JR + 0.25 : 0.7) : mode === 'air' ? (n.kind === 'j' ? LV.C.JR + 0.35 : 1.15) : n.kind === 'j' ? LV.C.JR + 0.02 : 0.9;
@@ -666,7 +686,7 @@
       this.lamps = [];
       const poleM = RA.mat(0x3d4249, { roughness: 0.5 }), headM = RA.mat(0x1c1f24, { roughness: 0.6 });
       for (const n of net.nodes) {
-        if (n.kind !== 'j' || n.deg < 4) continue; // 3 kollu kavşaklar ışıksız: önce gelen geçer
+        if (n.kind !== 'j' || n.deg < 4 || n.round) continue; // 3 kollu kavşaklar ışıksız: önce gelen geçer; döner kavşak ışıksız
         for (const arm of n.arms) {
           const dx = Math.cos(arm.ang), dz = Math.sin(arm.ang), rx = -dz, rz = dx;
           const ln = net.lanes.find((l) => l.e === arm.e && l.to === n);
@@ -738,10 +758,57 @@
         sp.scale.set(1.25, 1.25, 1); sp.position.set(c.x, 2.0, c.z); sp.renderOrder = 18; root.add(sp);
         this.marks.push({ c, sp });
       }
+      // T kavşak işaretleri (döner kavşağa çevrilebilir): daha küçük
+      for (const c of net.nodeMarks || []) {
+        const sp = new T.Sprite(new T.SpriteMaterial({ map: markTex(c.type), depthTest: false, transparent: true, opacity: 0.92 }));
+        sp.scale.set(0.95, 0.95, 1); sp.position.set(c.x, 1.7, c.z); sp.renderOrder = 18; root.add(sp);
+        this.marks.push({ c, sp });
+      }
       this.scene.add(root);
       this.roads = root;
     }
 
+    // döner kavşak: halka asfalt, ortada çimenli ada (kaldırımlı, çalılı), kollar arasında dış kaldırım,
+    // girişlerde "yol ver" üçgenleri ve halkanın akış yönünü gösteren oklar
+    roundJunction(stat, root, n, net, m) {
+      const R = LV.C.RR, RI = R - 0.66, RO = R + 0.66;
+      // halka: delikli şekil (dokusu yol asfaltıyla aynı ölçekte otursun diye dünya koordinatında)
+      const sh = new T.Shape(), hole = new T.Path(), K = 56;
+      for (let i = 0; i <= K; i++) { const a = (i / K) * Math.PI * 2, x = n.x + Math.cos(a) * (RO + 0.12), y = -(n.z + Math.sin(a) * (RO + 0.12)); if (i) sh.lineTo(x, y); else sh.moveTo(x, y); }
+      for (let i = 0; i <= K; i++) { const a = -(i / K) * Math.PI * 2, x = n.x + Math.cos(a) * (RI - 0.05), y = -(n.z + Math.sin(a) * (RI - 0.05)); if (i) hole.lineTo(x, y); else hole.moveTo(x, y); }
+      sh.holes.push(hole);
+      const rgeo = new T.ShapeGeometry(sh); rgeo.rotateX(-Math.PI / 2);
+      const ring = new T.Mesh(rgeo, m.asphalt); ring.position.y = 0.052; ring.receiveShadow = true; stat.add(ring);
+      const isl = mesh(RA.geo('risl', () => { const g = new T.CircleGeometry(RI - 0.08, 40); g.rotateX(-Math.PI / 2); return g; }), m.grass, n.x, 0.1, n.z, false); stat.add(isl);
+      const circ = (r, a0, a1) => { const pts = [], k = Math.max(4, Math.ceil((a1 - a0) / 0.12)); for (let i = 0; i <= k; i++) { const a = a0 + ((a1 - a0) * i) / k; pts.push({ x: n.x + Math.cos(a) * r, z: n.z + Math.sin(a) * r }); } return new RA.Path(pts); };
+      stat.add(new T.Mesh(ribbonY(circ(RI - 0.04, 0, Math.PI * 2 + 0.05), -0.08, 0.08, () => 0, 0.11, 0.1), m.curb));
+      // dış kaldırım: kolların ağızları açık
+      const angs = n.arms.map((a) => a.ang).sort((p, q) => p - q), w = Math.asin(Math.min(1, 0.9 / (RO + 0.1)));
+      for (let k = 0; k < angs.length; k++) {
+        const a0 = angs[k] + w, a1 = (k === angs.length - 1 ? angs[0] + Math.PI * 2 : angs[k + 1]) - w;
+        if (a1 - a0 > 0.08) stat.add(new T.Mesh(ribbonY(circ(RO + 0.12, a0, a1), -0.09, 0.09, () => 0, 0.06, 0.1), m.curb));
+      }
+      // adada çalılar
+      const rnd = RA.rng(Math.round(n.x * 31 + n.z * 17));
+      for (let k = 0; k < 3; k++) { const b = M.bush(rnd, 0.55); const a = (k / 3) * Math.PI * 2 + rnd(); b.position.set(n.x + Math.cos(a) * 0.4, 0.1, n.z + Math.sin(a) * 0.4); stat.add(b); }
+      // giriş: yol ver üçgenleri (şeridin sonunda)
+      const rg = (net.rounds || []).find((q) => q.n === n);
+      if (rg) for (const E of rg.E) {
+        const ln = E.armIn; if (!ln || ln.len < 0.6) continue;
+        const P = ln.path.at(ln.len - 0.1), Tn = ln.path.tan(ln.len - 0.1), nx = -Tn.z, nz = Tn.x;
+        for (let q = -2; q <= 2; q++) {
+          const tri = mesh(RA.geo('yieldtri', () => { const sh = new T.Shape([new T.Vector2(-0.09, -0.06), new T.Vector2(0.09, -0.06), new T.Vector2(0, 0.09)]); const g = new T.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); return g; }), m.line, P.x + nx * q * 0.15, 0.06, P.z + nz * q * 0.15, false);
+          tri.rotation.y = -Math.atan2(Tn.z, Tn.x) + Math.PI / 2; stat.add(tri);
+        }
+      }
+      // akış okları (halkanın üstünde, her kolun arasında bir tane)
+      if (rg) for (const E of rg.E) {
+        const ln = E.long; if (!ln || ln.len < 1.2) continue;
+        const s = ln.len / 2, P = ln.path.at(s), Tn = ln.path.tan(s);
+        const ar = mesh(RA.geo('rarrow', () => { const sh = new T.Shape([new T.Vector2(-0.22, -0.06), new T.Vector2(0.05, -0.06), new T.Vector2(0.05, -0.15), new T.Vector2(0.24, 0), new T.Vector2(0.05, 0.15), new T.Vector2(0.05, 0.06), new T.Vector2(-0.22, 0.06)]); const g = new T.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); return g; }), m.line, P.x, 0.06, P.z, false);
+        ar.rotation.y = -Math.atan2(Tn.z, Tn.x); stat.add(ar);
+      }
+    }
     // gerçekçi kavşak: kolların ağızlarını kavisli köşelerle birleştiren asfalt, köşe kaldırımları, yaya geçitleri, dur çizgileri
     roadJunction(stat, n, net, m) {
       const R = LV.C.JR, HA = 0.8, HC = 0.86;

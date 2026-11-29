@@ -14,11 +14,11 @@ ctx.localStorage = { getItem: (k) => (k === 'rayarasi.dil' ? '"tr"' : null), set
 ctx.location = { search: '' };
 ctx.matchMedia = () => ({ matches: false, addEventListener() {} });
 vm.createContext(ctx);
-for (const f of ['vendor/three.min.js', 'core.js', 'dil.js', 'en-arayuz.js', 'en-bolum.js', 'en-atolye.js', 'en-bolumler.js', 'models.js', 'lv-data.js', 'lv-net.js', 'lv-sim.js', 'lv-game.js']) vm.runInContext(fs.readFileSync(R + f, 'utf8'), ctx, { filename: f });
+for (const f of ['vendor/three.min.js', 'core.js', 'dil.js', 'en-arayuz.js', 'en-bolum.js', 'en-atolye.js', 'en-bolumler.js', 'models.js', 'lv-data.js', 'lv-net.js', 'lv-kent.js', 'lv-sim.js', 'lv-game.js']) vm.runInContext(fs.readFileSync(R + f, 'utf8'), ctx, { filename: f });
 const LV = ctx.RA.LV;
 
 // köprüsüz (hepsi kavşak / makas) denemede kaybedilmesi gereken bölümler: köprü burada gerçekten gerekir
-const MUST_LOSE = [3, 4, 9, 10, 14, 30, 32, 17, 36, 18, 19, 204, 211, 219, 224, 232, 238];
+const MUST_LOSE = [3, 4, 9, 10, 14, 30, 32, 17, 36, 18, 19, 204, 211, 219, 224, 232, 238, 44, 51, 61, 52, 53, 54, 55, 56, 58, 59, 60, 63, 65, 66, 68, 70, 74, 80, 85, 86, 88, 92, 94];
 // demiryolu bulmacaları: her istasyondan kendi garına dümdüz hat çekmek (kesişimler makas ya da köprü) kazanmamalı;
 // köprü/tünel hakkı ya da ray bütçesi ana hat paylaşmayı gerektirir (ilk iki öğretici bölüm hariç)
 function duzHat(id, kopru) {
@@ -34,9 +34,11 @@ function duzHat(id, kopru) {
   for (let t = 0; t < 600 && !g.sim.ended; t += 1 / 60) g.sim.update(1 / 60);
   return { ended: g.sim.ended, del: g.sim.stats.delivered };
 }
-const KUR = (level, def) => ({ level, mode: def.mode, tx: LV.TXT[def.mode], strokes: [], choices: {}, plans: [], nextId: 1, undoStack: [], running: false, view: { buildRoads() {}, sweep() {}, kiss() {}, spots() {}, plans() {} }, hud() {}, toast() {}, flash() {}, onDeliver() {}, onEnd() {}, scene: { add() {}, remove() {} } });
-function play(id, naive) {
-  const def = LV.find(id);
+const KUR = (level, def) => ({ level, mode: def.mode, tx: LV.TXT[def.mode], onAmb() {}, onAmbVar() {}, strokes: [], choices: {}, plans: [], nextId: 1, undoStack: [], running: false, view: { buildRoads() {}, sweep() {}, kiss() {}, spots() {}, plans() {} }, hud() {}, toast() {}, flash() {}, onDeliver() {}, onEnd() {}, scene: { add() {}, remove() {} } });
+function play(id, naive, sil) {
+  const def = Object.assign({}, LV.find(id));
+  // sil: örnek çözümden bir yeniliği çıkar ('round' → döner kavşaklar ışıklı kalır, 'hw' → otoyol düz yol olur)
+  if (sil) def.solution = def.solution.filter((q) => !(q[0] === 'set' && q[2] === sil)).map((q) => (q[2] && typeof q[2] === 'object' && sil === 'hw' ? [q[0], q[1], Object.assign({}, q[2], { hw: false })] : q));
   LV.setMode(def.mode); LV.setBoard(def.board ? def.board[0] : 20, def.board ? def.board[1] : 32);
   const level = LV.prep(def);
   const g = Object.create(LV.Game.prototype);
@@ -46,7 +48,7 @@ function play(id, naive) {
   g.playSolution(naive); g.sim.setNet(g.net);
   for (let t = 0; t < 600 && !g.sim.ended; t += 1 / 60) g.sim.update(1 / 60);
   const u = g.net.usage, st = g.sim.stats;
-  const stars = g.sim.ended === 'win' ? 1 + (u.len <= def.star2 + 0.01 ? 1 : 0) + (st.peak <= 3 ? 1 : 0) : 0;
+  const stars = g.sim.ended === 'win' ? Math.max(1, 1 + (u.len <= def.star2 + 0.01 ? 1 : 0) + (st.peak <= 3 ? 1 : 0) - (st.ambLate ? 1 : 0)) : 0;
   return { ended: g.sim.ended, del: st.delivered, peak: st.peak, len: Math.round(u.len), rejected, stars };
 }
 
@@ -57,10 +59,11 @@ const ids = new Set();
 for (const set of LV.SETS) {
   if (only && set.mode !== only) continue;
   console.log('\n' + set.name.toLocaleUpperCase('tr-TR') + ' (' + set.levels.length + ' bölüm)');
-  ok(set.levels.length === 40, set.name + ': 40 bölüm');
+  const N = set.mode === 'road' ? 100 : 40;
+  ok(set.levels.length === N, set.name + ': ' + N + ' bölüm');
   const gates = LV.GATES_M[set.mode] || {};
   const chs = LV.CHAPTERS_M[set.mode];
-  ok(chs.length === 4 && chs[0].from === 1 && chs[3].to === 40 && chs.every((c, i) => !i || c.from === chs[i - 1].to + 1), set.name + ': 4 bölge (' + chs.map((c) => c.name).join(', ') + ')');
+  ok(chs.length === N / 10 && chs[0].from === 1 && chs[chs.length - 1].to === N && chs.every((c, i) => !i || c.from === chs[i - 1].to + 1), set.name + ': ' + N / 10 + ' bölge (' + chs.map((c) => c.name).join(', ') + ')');
   let sum = 0;
   for (const L of set.levels) {
     ok(!ids.has(L.id), set.name + ' ' + L.n + ': kimlik ' + L.id + ' eşsiz'); ids.add(L.id);
@@ -69,7 +72,9 @@ for (const set of LV.SETS) {
     const a = play(L.id, false);
     sum += a.stars;
     ok(a.ended === 'win' && !a.rejected, set.name + ' ' + L.n + ' (' + L.name + ', ' + (L.board || [20, 32]).join('×') + '): örnek çözüm kazandı — ' + a.del + '/' + L.goal + ', ' + a.len + '/' + L.budget + ' m, en çok ' + a.peak + ' bekleyen, ' + a.stars + '★');
-    if (MUST_LOSE.includes(L.id)) { const b = play(L.id, true); ok(b.ended === 'lose', set.name + ' ' + L.n + ': köprüsüz denemede kaybedildi (' + b.del + '/' + L.goal + ')'); }
+    if (MUST_LOSE.includes(L.id)) { const b = play(L.id, true); ok(b.ended === 'lose', set.name + ' ' + L.n + ': ' + (L.kent ? 'düz denemede (her kesişim kavşak, tek yön ve otoyol yok)' : 'köprüsüz denemede') + ' kaybedildi (' + b.del + '/' + L.goal + ')'); }
+    // öğretme bölümü: öğrettiği yenilik olmadan kazanılmaz (döner kavşak / otoyol)
+    if (L.yeni === 'round' || L.yeni === 'highway') { const f = L.yeni === 'round' ? 'round' : 'hw', b = play(L.id, false, f); ok(b.ended === 'lose', set.name + ' ' + L.n + ': ' + (f === 'round' ? 'döner kavşak yerine ışıklı kavşakla' : 'otoyol yerine düz yolla') + ' kaybedildi — yenilik gerçekten gerekiyor (' + b.del + '/' + L.goal + ')'); }
     if (set.mode === 'rail' && L.n >= 3) { const c = duzHat(L.id, false), d = duzHat(L.id, true); ok(c.ended !== 'win' && d.ended !== 'win', set.name + ' ' + L.n + ': dümdüz hatlarla kazanılmıyor, ana hat gerekiyor (makaslı ' + c.del + '/' + L.goal + ', köprülü ' + d.del + '/' + L.goal + ')'); }
   }
 }

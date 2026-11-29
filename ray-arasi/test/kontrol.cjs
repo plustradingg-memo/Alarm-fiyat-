@@ -54,7 +54,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
 
   console.log('ANA EKRAN');
   ok(await page.locator('#menu').isVisible(), 'ana ekran görünür');
-  ok((await page.locator('#lv-grid .lv-btn').count()) === 40, 'ana ekranda 40 karayolu bölümü var');
+  ok((await page.locator('#lv-grid .lv-btn').count()) === 100, 'ana ekranda 100 karayolu bölümü var');
   ok(!(await page.locator('.lv-btn[data-lv="1"]').getAttribute('class')).includes('locked') && (await page.locator('.lv-btn[data-lv="2"]').getAttribute('class')).includes('locked'), 'ilk bölüm açık, sonrakiler kilitli');
   const oyna0 = await page.evaluate(() => ({ t: document.getElementById('oyna-t').textContent, d: document.getElementById('oyna-d').textContent, ilk: document.getElementById('btn-oyna').classList.contains('ilk'), at: document.querySelectorAll('#menu #btn-atolye').length, eski: document.querySelectorAll('#menu .free-btn').length }));
   ok(oyna0.t === 'Oyna' && oyna0.d === 'Bölüm 1: İlk yol' && oyna0.ilk, 'büyük Oyna düğmesi ilk bölümü gösteriyor: "' + oyna0.t + ' · ' + oyna0.d + '"');
@@ -292,13 +292,13 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     const high = { unlocked: P.unlocked(g10), have: P.before(g10) };
     RA.store.set('lv.stars', saved);
     const sizes = L.map((l) => (l.board || [20, 32])[0]);
-    return { n: L.length, low, high, gates: Object.entries(RA.LV.GATES).map(([k, v]) => k + ':' + v).join(' '), grows: sizes.every((w, i) => !i || w >= sizes[i - 1]), first: sizes[0], last: sizes[39], rush: L.filter((l) => l.rush).length };
+    return { n: L.length, low, high, gates: Object.entries(RA.LV.GATES).map(([k, v]) => k + ':' + v).join(' '), grows: sizes.slice(0, 40).every((w, i) => !i || w >= sizes[i - 1]), first: sizes[0], last: sizes[39], kent: L.slice(40).every((l) => l.kent), rush: L.filter((l) => l.rush).length };
   });
-  ok(sg.n === 40 && sg.grows && sg.first === 20 && sg.last === 32, 'karayolu 40 bölüm; harita bölüm bölüm büyüyor (20 m → 32 m genişlik)');
+  ok(sg.n === 100 && sg.grows && sg.first === 20 && sg.last === 32 && sg.kent, 'karayolu 100 bölüm; ilk 40\'ta harita bölüm bölüm büyüyor (20 m → 32 m), 41–100 çok adresli şehirler');
   ok(!sg.low.unlocked && sg.low.need === 20 && sg.high.unlocked, 'yıldız kapısı: 10. bölüm için 20 yıldız gerekiyor; ilk 9 bölüm 1 yıldızla bitince kilitli (' + sg.low.have + '), 3 yıldızla açık (' + sg.high.have + ') · kapılar ' + sg.gates);
   await page.evaluate(() => { RA.store.set('lv.set', 'road'); RA.app.showMenu(); });
   const mp = await page.evaluate(() => ({ ch: document.querySelectorAll('#lv-grid .lv-ch').length, gates: document.querySelectorAll('#lv-grid .lv-node .g').length, roads: document.querySelectorAll('#lv-grid .lv-road').length, next: !!document.querySelector('#lv-grid .lv-node.next') || RA.LV.LEVELS.every((l) => RA.LV.progress.stars(l.id) > 0), stars: document.getElementById('menu-stars').textContent }));
-  ok(mp.ch === 4 && mp.gates === 4 && mp.roads === 4 && mp.next && /\/ 120/.test(mp.stars), 'ana ekran bölüm haritası: 4 bölge (Köy, Kasaba, Şehir, Metropol), kıvrılan yollar, 4 yıldız kapısı rozeti, sıradaki bölüm işaretli, toplam yıldız ' + mp.stars.trim());
+  ok(mp.ch === 10 && mp.gates === 10 && mp.roads === 10 && mp.next && /\/ 300/.test(mp.stars), 'ana ekran bölüm haritası: 10 bölge (Köy … Usta), kıvrılan yollar, 10 yıldız kapısı rozeti, sıradaki bölüm işaretli, toplam yıldız ' + mp.stars.trim());
   await page.waitForTimeout(400); await shot('19-bolum-haritasi');
   // kazanma kartı: sonraki bölüm yıldız kapısıyla kilitliyse not düşer
   const gc = await page.evaluate(() => {
@@ -399,6 +399,49 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.waitForTimeout(1500); await page.evaluate(() => { const v = RA.app.lv.view; v.anims.forEach((a) => a.step(a, 10)); v.anims = []; }); await page.waitForTimeout(300);
   await shot('21-havalimani-kopru');
   await page.evaluate(() => { RA.store.set('lv.set', 'road'); RA.app.showMenu(); });
+
+  console.log('\nYENİ ÖZELLİKLER (KARAYOLU 41–100)');
+  // 44 Dörtyol: kesişime dokununca dört seçenek, Döner kavşak YENİ rozetli; seçince halka kurulur ve bölüm kazanılır
+  const dn = await page.evaluate(() => {
+    RA.store.set('yeniGordu', {}); RA.app.openLevel(44); const g = RA.app.lv; g.hideCard(); RA.app.manual = true;
+    for (const st of g.level.solution) if (st[0] === 'road') g.addStroke(st[1].map(([x, z]) => ({ x, z })), null, true);
+    const c = g.net.crossings[0]; g.openPick(c);
+    const btn = [...document.querySelectorAll('#lv-pick [data-pick]')].filter((b) => !b.hidden);
+    const r = { n: btn.length, yeni: btn.some((b) => b.dataset.pick === 'round' && b.classList.contains('yeni')), lab: btn.map((b) => b.querySelector('span').textContent).join(', ') };
+    g.choose('round');
+    r.round = g.net.nodes.some((q) => q.round) && g.net.lanes.filter((l) => l.ring).length >= 6;
+    g.togglePlay(); for (let k = 0; k < 900 && !g.ended; k++) RA.app.advance(0.1);
+    r.end = g.ended; return r;
+  });
+  ok(dn.n === 4 && dn.yeni && dn.round && dn.end === 'win', 'Dörtyol: seçim kutusunda ' + dn.lab + ' (Döner kavşak YENİ), döner kavşak kuruldu, bölüm kazanıldı');
+  // 51 Tek yön: araç görünür ve parlar; tek yön aracıyla çizilen yol çizim yönünde tek yönlü ve daha ucuz
+  const ow = await page.evaluate(() => {
+    RA.app.openLevel(51); const g = RA.app.lv; g.hideCard();
+    const b = document.querySelector('#lv [data-lvtool="oneway"]'), r = { gorunur: !b.hidden, yeni: b.classList.contains('yeni') };
+    const st = g.level.solution.find((q) => q[0] === 'road');
+    g.setTool('oneway'); g.addStroke(st[1].map(([x, z]) => ({ x, z })), null, true);
+    r.ow = g.strokes[0] && g.strokes[0].ow === 1; r.tek = g.net.lanes.length === g.net.edges.length; r.ucuz = g.net.usage.len < G_len(st[1]) * 0.7;
+    r.sondu = !b.classList.contains('yeni'); g.setTool('road'); return r;
+    function G_len(p) { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; }
+  });
+  ok(ow.gorunur && ow.yeni && ow.ow && ow.tek && ow.ucuz && ow.sondu, 'Tek yön: düğme YENİ rozetiyle parladı, çizilen yol tek şerit ve %40 daha ucuz, kullanınca rozet söndü');
+  // 61 Otoyol: örnek çözüm otoyol şeritleri kurar ve kazanır
+  const hw = await page.evaluate(() => {
+    RA.app.openLevel(61); const g = RA.app.lv; g.hideCard(); g.playSolution();
+    const r = { hw: g.net.lanes.some((l) => l.vk > 1), gorunur: !document.querySelector('#lv [data-lvtool="highway"]').hidden };
+    g.togglePlay(); for (let k = 0; k < 900 && !g.ended; k++) RA.app.advance(0.1);
+    r.end = g.ended; return r;
+  });
+  ok(hw.hw && hw.gorunur && hw.end === 'win', 'Otoyol: otoyol aracı görünür, otoyol şeritleri hızlı, bölüm kazanıldı');
+  // 71 Ambulans: ambulans çıkar, ışıklar yol verir, zamanında varır
+  const am = await page.evaluate(() => {
+    RA.app.openLevel(71); const g = RA.app.lv; g.hideCard(); g.playSolution(); g.togglePlay();
+    let goruldu = false; for (let k = 0; k < 900 && !g.ended; k++) { RA.app.advance(0.1); if (g.sim.cars.some((c) => c.amb)) goruldu = true; }
+    return { goruldu, ok: g.sim.stats.ambOk, gec: g.sim.stats.ambLate, end: g.ended, kart: (document.getElementById('lv-card').textContent || '').includes('Ambulans') };
+  });
+  ok(am.goruldu && am.ok > 0 && am.gec === 0 && am.end === 'win', 'Ambulans: ' + am.ok + ' ambulans zamanında vardı, bölüm kazanıldı');
+  await page.evaluate(() => { RA.app.manual = false; RA.app.showMenu(); });
+  await page.waitForTimeout(300);
 
   console.log('\nKARAYOLU — ŞEHİR 4 DÜZ YOLLA BAŞLAR');
   await atolye('road');

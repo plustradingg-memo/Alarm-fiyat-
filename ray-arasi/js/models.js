@@ -291,6 +291,22 @@
     g.add(mesh(rb(1.2, 0.05, 0.69, 0.01), mat(0x222222), 0.02, 0.32, 0, false));
     return g;
   };
+  // ambulans: beyaz gövde, kırmızı şerit, tavanda kırmızı-mavi tepe lambası (yanıp söner: userData.isik)
+  M.ambulance = function () {
+    const L = 1.6, W = 0.72;
+    const g = vehicleBase(L, W, 0.3, 0.3, 0.13);
+    const body = mat(0xf6f6f2, { roughness: 0.4 });
+    g.add(mesh(rb(L, 0.5, W, 0.08), body, 0, 0.42, 0));
+    g.add(mesh(rb(0.42, 0.2, W - 0.06, 0.05), GLASS, L / 2 - 0.25, 0.55, 0, false));
+    g.add(mesh(rb(L + 0.01, 0.07, W + 0.01, 0.01), mat(0xd8262c), 0, 0.4, 0, false));
+    g.add(mesh(rb(0.26, 0.3, 0.02, 0.01), mat(0xd8262c), -0.15, 0.5, W / 2 + 0.005, false));
+    g.add(mesh(rb(0.3, 0.06, 0.02, 0.01), mat(0xd8262c), -0.15, 0.5, W / 2 + 0.006, false));
+    const red = new T.Mesh(rb(0.12, 0.08, 0.18, 0.02), RA.glow(0xff2a2a, 2.0)); red.position.set(0.2, 0.71, -0.12); g.add(red);
+    const blue = new T.Mesh(rb(0.12, 0.08, 0.18, 0.02), RA.glow(0x2f7bff, 2.0)); blue.position.set(0.2, 0.71, 0.12); g.add(blue);
+    g.userData.isik = [red, blue];
+    addLights(g, L, W, 0.3, 0.07);
+    return g;
+  };
   M.bus = function (color) {
     const L = 3.3, W = 0.8;
     const g = vehicleBase(L, W, 0.62, 0.78, 0.16);

@@ -23,6 +23,7 @@
     loco: (hex) => ['loco' + hex, () => tavan(golgesiz(RA.compact(M.loco(hex, 0xf6e7b8, 1.2))), hex, 0.44, -0.3, 0.877)],
     coach: (hex) => ['coach' + hex, () => tavan(golgesiz(RA.compact(M.coach(hex, 1.0))), hex, 0.5, 0, 1.042)],
     hopper: () => ['hopper', () => golgesiz(RA.compact(M.hopper(0x5a5048, 1.0)))],
+    amb: () => ['amb', () => golgesiz(M.ambulance())],
     plane: (hex) => ['plane' + hex, () => M.plane(hex)],
     // bölüm uçağı: kapı renginde, üstünde rengin şekliyle rozet (küçük uçak uzaktan da seçilsin; renk körü dostu)
     lplane: (key) => {
@@ -64,7 +65,11 @@
       this.clear();
       this.level = level; this.t = 0; this.rnd = RA.rng(level.id * 101 + 7);
       this.mode = level.mode || 'road';
-      this.stats = { delivered: 0, giveUp: 0, peak: 0, launched: 0 };
+      this.stats = { delivered: 0, giveUp: 0, peak: 0, launched: 0, ambOk: 0, ambLate: 0 };
+      // ambulans: hastaneli bölümlerde (level.amb) ara sıra hastanenin rengindeki evden hastaneye
+      this.hastane = this.mode === 'road' && level.amb ? level.blds.filter((b) => b.kind === 'dest' && b.type === 'hastane') : [];
+      this.ambT = this.hastane.length ? (level.amb.first || 14) : Infinity; this.ambK = 0;
+      this._hedef = null;
       this.ended = null;
       // üreten yerler: evler / istasyonlar / iniş noktaları; havalimanında kapılar da kalkış için uçak çıkarır
       this.houses = level.blds.filter((b) => b.kind === 'house' || b.role === 'gate').map((b, k) => ({ b, pending: 0, timer: b.role === 'gate' ? Infinity : 1.2 + k * 0.9, warnNoRoute: 0, k: 0, queue: [], dep: b.role === 'gate', landing: 0 }));
@@ -87,6 +92,7 @@
         else ekle(KUR.lplane(Object.keys(LV.COLORS).find((k) => LV.COLORS[k].hex === hex) || null), Math.min(12, 4 * n));
       }
       if (this.mode === 'rail' && level.blds.some((b) => b.kind === 'dest' && b.type === 'maden')) ekle(KUR.hopper(), 30);
+      if (this.hastane && this.hastane.length) ekle(KUR.amb(), 3);
       (level.rails || []).forEach((r, k) => { if (!r.runway) ekle(KUR.tren(r.kind || 'passenger', r.cars || 3, k * 31), 2); });
       if ((level.rails || []).some((r) => r.runway)) for (const pc of [0xd8432f, 0x2f7fe0, 0x22a45a, 0x9050d8, 0x34495e]) ekle(KUR.plane(pc), 1);
       this.hazirlik = L;
@@ -115,7 +121,7 @@
       this.net = net;
       this.ctl = new Map();
       for (const n of net.nodes) n.resv = new Map(); // kavşağa girmiş ya da girmeye karar vermiş araçlar → dönüşleri
-      for (const n of net.nodes) if (n.kind === 'j' && n.deg >= 4) {
+      for (const n of net.nodes) if (n.kind === 'j' && n.deg >= 4 && !n.round) {
         const key = Math.round(n.x * 4) + ',' + Math.round(n.z * 4);
         const o = old.get(key);
         this.ctl.set(key, { key, n, cur: o && o.cur < n.phases.length ? o.cur : 0, tg: 0, amber: 0, clearing: false, next: 0, dem: [] });
@@ -135,14 +141,17 @@
           if (t2.x * Tn.x + t2.z * Tn.z < 0.6) continue;
           bd = q.d; best = { l, s: q.s };
         }
-        const r = best && this.routeFor(best.l, c.color, c.dep);
+        const r = best && this.routeFor(best.l, c.color, c.dep, c.target);
         if (!r) { this.dropCar(c, true); continue; }
         c.segs = r.segs; c.idx = 0; c.seg = best.l; c.s = Math.min(best.s, best.l.len - 0.05);
       }
     }
     destNodes(color, dep) { return this.net.bNodes.filter((n) => n.in && (dep ? n.bld.role === 'dep' : n.bld.kind === 'dest' && n.bld.color === color)); }
-    routeFor(lane, color, dep) {
-      const goals = this.destNodes(color, dep);
+    // aynı renkte birden çok iş yeri varsa evden çıkanlar onlara sırayla gider (her birine yol gerekir)
+    hedefler(color) { const H = this._hedef || (this._hedef = {}); return H[color] || (H[color] = this.level.blds.filter((b) => b.kind === 'dest' && b.color === color)); }
+    hedefSec(h, color) { if (this.mode !== 'road' || h.dep) return null; const T = this.hedefler(color); return T.length > 1 ? T[(h.dk || 0) % T.length] : null; }
+    routeFor(lane, color, dep, target) {
+      const goals = target ? this.net.bNodes.filter((n) => n.in && n.bld === target) : this.destNodes(color, dep);
       if (!goals.length) return null;
       const load = (l) => (this.load && this.load.get(l)) || 0;
       return LV.route(this.net, lane, goals, (l) => load(l) * 0.9);
@@ -159,6 +168,7 @@
       this.updateTrains(dt);
       this.updateFx(dt);
       this.spawn(dt);
+      this.ambulans(dt);
       this.updateCars(dt);
       this.checkEnd();
     }
@@ -189,25 +199,44 @@
         h.noRoute = false;
         if (h.pending > 0 && bn && bn.out) {
           const lane = bn.out;
-          const free = !this.cars.some((c) => c.seg === lane && (this.mode === 'road' ? c.s < CARP.L + 0.7 : c.s - c.L < 0.7));
+          const free = !this.cars.some((c) => c.seg === lane && (this.mode === 'road' ? c.s < CARP.L + (lane.vk > 1 ? 0.35 : 0.7) : c.s - c.L < 0.7));
           if (free) {
             const color = h.b.colors ? h.b.colors[h.k % h.b.colors.length] : h.b.color;
-            const r = this.routeFor(lane, color, h.dep);
-            if (r) { h.pending--; h.k++; if (this.mode === 'road') this.makeCar(h, r); else this.makeVeh(h, r, color); }
-            else h.noRoute = true;
+            const tgt = this.hedefSec(h, color);
+            const r = this.routeFor(lane, color, h.dep, tgt);
+            if (r) { h.pending--; h.k++; h.eksik = null; if (tgt) h.dk = (h.dk || 0) + 1; if (this.mode === 'road') this.makeCar(h, r, tgt); else this.makeVeh(h, r, color); }
+            else { h.noRoute = true; h.eksik = tgt; }
           }
         } else if (h.pending > 0) h.noRoute = true;
         this.stats.peak = Math.max(this.stats.peak, h.pending);
       }
     }
-    makeCar(h, r) {
+    // ambulans çıkışı: evin kuyruğunu tüketmez, hedefe varınca teslim sayılmaz; süre sınırı en kısa yolun ~2 katı
+    ambulans(dt) {
+      if ((this.ambT -= dt) > 0) return;
+      this.ambT = 3; // yol yoksa ya da çıkış doluysa kısa süre sonra yeniden dener
+      const hs = this.hastane[this.ambK % this.hastane.length];
+      const evler = this.houses.filter((h) => !h.dep && h.b.color === hs.color), ev = evler.length ? evler[this.ambK % evler.length] : this.houses[this.ambK % this.houses.length];
+      const bn = ev && this.net.bNodes.find((n) => n.bld === ev.b);
+      if (!bn || !bn.out || this.cars.some((c) => c.seg === bn.out && c.s < CARP.L + 0.8)) return;
+      const r = this.routeFor(bn.out, hs.color, false, hs);
+      if (!r) return;
+      this.ambT = this.level.amb.every || 26; this.ambK++;
+      const g = arac(KUR.amb()); this.scene.add(g);
+      let yol = 0; for (const sg of r.segs) yol += sg.len;
+      const c = { id: uid++, color: hs.color, house: null, target: hs, amb: true, t0: this.t, limit: (yol / (CARP.v0 * 1.15)) * 2.0 + 8, g, segs: r.segs, idx: 0, seg: r.segs[0], s: 0, v: 0.8, L: 1.6 * SC, P: CARP, still: 0, appear: 0.0001, fade: 0 };
+      g.scale.setScalar(SC * 0.3);
+      this.cars.push(c); this.place(c);
+      if (this.game.onAmb) this.game.onAmb(c);
+    }
+    makeCar(h, r, tgt) {
       const col = LV.COLORS[h.b.color];
       const bus = this.rnd() < 0.12;
       const g = arac(bus ? KUR.bus(col.hex) : KUR.car(col.hex));
       const isBus = g.userData.L > 2;
       g.scale.setScalar(SC);
       this.scene.add(g);
-      const c = { id: uid++, color: h.b.color, house: h, g, segs: r.segs, idx: 0, seg: r.segs[0], s: 0, v: 0.6, L: isBus ? 3.3 * SC : CARP.L, P: isBus ? Object.assign({}, CARP, { v0: 2.3, a: 1.8 }) : CARP, still: 0, appear: 0.0001, fade: 0 };
+      const c = { id: uid++, color: h.b.color, house: h, target: tgt || null, g, segs: r.segs, idx: 0, seg: r.segs[0], s: 0, v: 0.6, L: isBus ? 3.3 * SC : CARP.L, P: isBus ? Object.assign({}, CARP, { v0: 2.3, a: 1.8 }) : CARP, still: 0, appear: 0.0001, fade: 0 };
       g.scale.setScalar(SC * 0.3);
       this.cars.push(c); this.stats.launched++;
       this.place(c);
@@ -249,6 +278,7 @@
     }
     dropCar(c, back) {
       if (back && c.house) c.house.pending++;
+      if (c.amb) this.stats.ambLate++; // yolda kalan ambulans geç kalmış sayılır
       this.release(c);
       this.vehOut(c);
       const i = this.cars.indexOf(c); if (i >= 0) this.cars.splice(i, 1);
@@ -269,10 +299,24 @@
         near.get(ctl)[ph] = (near.get(ctl)[ph] || 0) + 1;
         if (rem < 4.5) close.get(ctl)[ph] = (close.get(ctl)[ph] || 0) + 1;
       }
+      // ambulans yaklaşınca ışık onun yönüne yeşil yakar (başka yöne geçmez)
+      const ambPh = new Map();
+      for (const c of this.cars) {
+        if (!c.amb || c.fade || c.seg.kind !== 'lane') continue;
+        const nx = c.segs[c.idx + 1];
+        if (nx && nx.kind === 'turn' && nx.node.ctl && c.seg.len - c.s < 9) ambPh.set(nx.node.ctl, this.phaseOf(nx.node.ctl, nx));
+      }
       for (const ctl of this.ctl.values()) {
         const dem = near.get(ctl) || [], cl = close.get(ctl) || [];
         ctl.dem = dem;
         const P = ctl.n.phases.length;
+        if (ambPh.has(ctl)) {
+          const ph = ambPh.get(ctl);
+          if (ctl.clearing) { ctl.next = ph; ctl.amber -= dt; if (ctl.amber <= 0 && !this.cars.some((c) => c.seg.kind === 'turn' && c.seg.node === ctl.n && this.phaseOf(ctl, c.seg) === ctl.cur)) { ctl.cur = ph; ctl.clearing = false; ctl.tg = 0; } }
+          else if (ctl.cur !== ph) { ctl.next = ph; ctl.clearing = true; ctl.amber = 0.5; }
+          else ctl.tg += dt;
+          continue;
+        }
         if (ctl.clearing) {
           // önceki evrenin araçları kavşaktan çıkınca yeni evre yeşil
           const busy = this.cars.some((c) => c.seg.kind === 'turn' && c.seg.node === ctl.n && this.phaseOf(ctl, c.seg) === ctl.cur);
@@ -414,13 +458,17 @@
     canEnter(c, t, bk) {
       const n = t.node;
       if (n.ctl && !this.green(n.ctl, t)) return false;
+      // döner kavşak girişi: halkada girişe yaklaşan araç varsa yol ver (halkadaki önceliklidir)
+      if (n.kind === 're' && t === n.entry && !c.amb && this.ringBusy(n, c, bk)) return false;
       for (const [o, ot] of n.resv) if (o !== c && t.conf.includes(ot)) return false;
-      if (n.kind === 'j') {
+      if (n.kind === 'j' || n.kind === 're') {
         for (const o of this.waitAt.get(n) || []) {
           if (o === c || !o.arrive) continue;
           const ot = o.segs[o.idx + 1];
           if (!t.conf.includes(ot)) continue;
           if (n.ctl && !this.green(n.ctl, ot)) continue;
+          if (o.amb && !c.amb) return false; // ambulansa yol ver
+          if (c.amb || n.kind === 're') continue;
           const ca = c.arrive != null ? c.arrive : this.t;
           if (o.arrive < ca - 0.01 || (Math.abs(o.arrive - ca) <= 0.01 && o.id < c.id)) return false;
         }
@@ -428,6 +476,13 @@
       const out = bk.get(t.outL) || [];
       for (const o of out) if (o.s - o.L < c.L + 0.4) return false;
       return true;
+    }
+    // halkada bu girişin önüne gelmek üzere olan araç var mı? (kısa yayda, önceki çıkıştan geçen ya da ona yaklaşan)
+    ringBusy(n, c, bk) {
+      for (const o of bk.get(n.ringIn) || []) if (o !== c && !o.fade) return true;
+      if (n.prevCont) for (const o of bk.get(n.prevCont) || []) if (o !== c && !o.fade) return true;
+      for (const o of bk.get(n.prevArc) || []) if (o !== c && !o.fade && n.prevArc.len - o.s < 1.1 && o.segs[o.idx + 1] === n.prevCont) return true;
+      return false;
     }
     release(c) {
       if (c.resNode) { c.resNode.resv.delete(c); c.resNode = null; }
@@ -476,8 +531,11 @@
           if (!block) { for (const o of bk.get(c.seg) || []) if (o !== c && o.s > gt.s && o.s - o.L < gt.s + hold + 0.2 + c.L) block = true; }
           if (block && d > -0.05) { const g2 = Math.max(0.001, d); if (g2 < gap) { gap = g2; dv = c.v; } }
         }
-        const sStar = P.s0 + Math.max(0, c.v * P.T + (c.v * dv) / (2 * Math.sqrt(P.a * P.b)));
-        let a = P.a * (1 - Math.pow(c.v / P.v0, 4) - Math.pow(sStar / Math.max(gap, 0.01), 2));
+        // otoyol: daha hızlı, daha çabuk hızlanır ve araçlar birbirini daha yakından izler (aynı yol daha çok araç taşır)
+        const hk = c.seg.vk > 1, T = hk ? P.T * 0.55 : P.T, ac = hk ? P.a * 1.6 : P.a;
+        const sStar = P.s0 + Math.max(0, c.v * T + (c.v * dv) / (2 * Math.sqrt(ac * P.b)));
+        const v0 = P.v0 * (c.seg.vk || 1) * (c.amb ? 1.15 : 1); // ambulans biraz daha hızlı
+        let a = ac * (1 - Math.pow(c.v / v0, 4) - Math.pow(sStar / Math.max(gap, 0.01), 2));
         a = Math.max(a, -9);
         c.v = Math.max(0, c.v + a * dt);
         if (gap < 0.02) c.v = 0;
@@ -501,6 +559,7 @@
           // vardı: iş yerine girip kaybolur (havalimanında: kapıya yanaşır ya da kalkar)
           c.fade = 0.0001; this.release(c);
           const dn = c.seg.to; if (dn && dn.bld) dn.bld.pulse = 1;
+          if (c.amb) { const gec = this.t - c.t0 > c.limit; if (gec) this.stats.ambLate++; else this.stats.ambOk++; if (this.game.onAmbVar) this.game.onAmbVar(c, gec); continue; }
           if (this.mode !== 'air' || c.dep) this.stats.delivered++;
           if (this.mode === 'air') {
             if (c.dep) this.takeoffFx(dn, c.color);
@@ -529,6 +588,7 @@
       const yb = seg.y(Math.max(0, s - 0.5)), yf = seg.y(Math.min(seg.len, s + 0.5));
       c.g.position.set(P.x, y + 0.02 + (c.yOff || 0), P.z);
       c.g.rotation.set(0, -Math.atan2(Tn.z, Tn.x), Math.atan2(yf - yb, 1));
+      if (c.amb && c.g.userData.isik) { const on = (this.t * 5) % 2 < 1; c.g.userData.isik[0].visible = on; c.g.userData.isik[1].visible = !on; }
     }
 
     checkEnd() {

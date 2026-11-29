@@ -15,9 +15,9 @@ yaya geçidi ve dur çizgisi, ışıklı kavşaklarda direk, şeridin üstüne u
 Köprülerde alçak bordür, sık dikmeli metal korkuluk, iki sütunlu başlıklı ayaklar ve uzun köprülerde lamba direkleri
 bulunur. Araç iş yerine varınca "+1" parıltısı çıkar, bölüm kazanılınca konfeti yağar.
 
-Ana ekranda üç bölüm seti var, her birinde **40 bölüm**: **Karayolu** (evler → iş yerleri), **Demiryolu**
-(istasyonlar → garlar, uzun trenler, makaslar, dağdan tünel) ve **Havalimanı** (uçaklar iner, kapıya yanaşır,
-kalkar; pist geçişleri).
+Ana ekranda üç bölüm seti var: **Karayolu** (100 bölüm, evler → iş yerleri), **Demiryolu** (40 bölüm)
+(istasyonlar → garlar, uzun trenler, makaslar, dağdan tünel) ve **Havalimanı** (40 bölüm; uçaklar iner, kapıya
+yanaşır, kalkar; pist geçişleri).
 Hepsi aynı serbest çizim, kesişim seçimi ve köprü / alt geçit düğmeleriyle oynanır.
 
 ## Nasıl oynanır?
@@ -117,8 +117,9 @@ bekletmemek. Bir bölümü bitirince sonraki açılır.
 
 ### Bölümler
 
-Karayolunda **40 bölüm** var; dört bölgeye ayrılır: **Köy** (1–10), **Kasaba** (11–20), **Şehir** (21–30),
-**Metropol** (31–40). Ana ekranda bölümler kıvrılan bir yol üstünde yuvarlak düğmeler olarak dizilir; her bölgenin
+Karayolunda **100 bölüm** var; on bölgeye ayrılır: **Köy** (1–10), **Kasaba** (11–20), **Şehir** (21–30),
+**Metropol** (31–40), **Banliyö** (41–50), **Liman** (51–60), **Sanayi** (61–70), **Başkent** (71–80),
+**Megakent** (81–90), **Usta** (91–100). 41–100 aşağıdaki "Karayolu 41–100" bölümünde anlatılır. Ana ekranda bölümler kıvrılan bir yol üstünde yuvarlak düğmeler olarak dizilir; her bölgenin
 başlığında o bölgede topladığın yıldızlar, bölüm düğmelerinin üstünde kazandığın yıldızlar yazar. Sıradaki bölümün
 çevresinde bir halka atar.
 
@@ -186,6 +187,39 @@ geçen yol tünel olur (bir alt geçit hakkı kullanır).
 
 Her bölüm, kontrol betiğinde çözüm yoluyla baştan sona oynanıp kazanıldığı doğrulanmıştır; köprüsüz (hepsi kavşak)
 denemede 5, 6, 12, 13, 22, 25, 28, 32, 33, 34 ve 36. bölümler kaybedilir.
+
+## Karayolu 41–100: çok adresli şehirler ve yeni araçlar
+
+Bu bölümlerde bir rengin **birden çok iş yeri** olabilir (ör. mavi okul, mavi hastane, mavi ofis). Evden çıkan
+araçlar o rengin iş yerlerine **sırayla** gider; birine yol yoksa oraya gidecekler evde bekler (oyun bunu bir kez
+"oraya da yol çiz" diye hatırlatır, kaybedilirse eksik yeri adıyla söyler). Dört yeni araç gelir:
+
+- **Döner kavşak**: kesişime (ya da T kavşağın işaretine) dokunup *Döner kavşak* seçilir. Halka tek yönlüdür;
+  halkadaki araç önceliklidir, giren araç yol verir, ışık beklenmez. Dönen trafiği hızlandırır ama geniş yer ister
+  (kolları arası en az ~60°, komşu kavşaklardan uzak). Işıklı kavşakta çok araç birikince oyun bunu bir kez önerir.
+- **Tek yönlü yol**: *Tek yön* aracıyla çizilen yol çizim yönünde tek yönlüdür; var olan yola dokununca yönü
+  değişir (çift → bir yön → öbür yön). Tek şerittir, ortasında oklar vardır ve **%40 daha az asfalt** harcar.
+  Araçlar hep evden işe tek yönde gittiğinden bütçesi dar bölümlerde gerekir.
+- **Otoyol**: *Otoyol* aracıyla çizilen yolda araçlar ~1,75 kat hızlı gider, daha çabuk hızlanır ve daha sık
+  dizilir (aynı yol daha çok araç taşır); yol **1,5 kat asfalt** harcar. Sarı çizgiler ve metal bariyerle görünür.
+- **Ambulans**: hastaneli bazı bölümlerde hastanenin rengindeki evden ara sıra ambulans çıkar (tepe lambası yanıp
+  söner). Işıklar ona yeşil yakar, kavşakta öbür araçlar yol verir, döner kavşağa beklemeden girer. Süresinde
+  (en kısa yolun ~2 katı) varamazsa bir yıldız gider; kart sonunda kaç ambulansın zamanında vardığını yazar.
+- **İkiz evler** (Megakent): aynı renkten iki ev, aynı iş yerlerine araç gönderir.
+
+**Öğret → pekiştir → birleştir.** Her yenilik önce sade bir bölümde gelir (41 Üç adres, 44 Dörtyol, 51 Tek yön,
+61 Otoyol, 71 Ambulans, 81 İkiz evler): ilgili düğme hafifçe parlar ve "YENİ" rozeti taşır (bir kez kullanınca söner),
+bölge kartı yeniliği kilitliyken de "Yeni: …" diye haber verir. Öğretme bölümü o yenilik olmadan kazanılmaz
+(44'te ışıklı kavşakla, 61'de düz yolla kaybedilir; `test/bolumler.cjs` doğrular). Sonraki 2–3 bölüm aynı yeniliği
+farklı durumlarda ister, ancak ondan sonra öbürleriyle karışık kullanılır; bölge sonları (50, 60, …, 100) sınavdır.
+
+Bölümler `js/lv-kent.js` içindeki üreteçle kurulur: dikey ve yatay caddelerden bir ızgara, caddelerin uçlarında
+evler ve iş yerleri. Üreteç her ev → iş yeri yolculuğunu ızgarada izler; araçların döndüğü kesişimleri kavşak / döner
+kavşak, yalnızca düz geçilenleri köprü / alt geçit, tek yöne akan caddeleri tek yönlü, en kalabalık caddeyi otoyol
+yapan örnek çözümü (ipucu) ve Türkçe/İngilizce metinleri üretir. Trafik yoğunluğu `test/kent-ayar.cjs` ile
+simülasyonla ayarlandı: örnek çözüm 3 yıldız alır; öğretme bölümünde yenilik olmadan kaybedilir, pekiştirme
+bölümlerinde mümkün olduğunda yenilik olmadan 3. yıldız alınmaz. Her şeyi düz çizen deneme (hepsi kavşak, tek yön
+ve otoyol yok) 22 bölümde kaybeder.
 
 ## Demiryolu bölümleri
 
@@ -492,6 +526,7 @@ ray-arasi/
 ├── js/ws-sim.js            Araç yolculukları ve otoparklar, trenler, uçaklar, yapay zekâ denetleyicileri
 ├── js/ws-city.js           Şehir: talepler, bina modelleri, memnuniyet, nüfus, sıkışma ölçümü
 ├── js/lv-data.js           Bölümler: 10 bölümün evleri, iş yerleri, nehirleri, demiryolları, hedefleri, çözüm yolları
+├── js/lv-kent.js           Karayolu 41–100: ızgara şehir üreteci (çok adres, döner kavşak, tek yön, otoyol, ambulans)
 ├── js/lv-net.js            Bölümler: serbest çizilen yollardan ağ (kesişim, köprü/alt geçit yükseklikleri, şeritler, rota)
 ├── js/lv-sim.js            Bölümler: araçlar, ışıklı ve ışıksız kavşaklar, trenler ve hemzemin geçitler, evler, kazanma/kaybetme
 ├── js/lv-view.js           Bölümler: 3B maket, yollar, köprüler, ışıklar, bariyerler, kesişim işaretleri, önizleme
@@ -504,7 +539,8 @@ ray-arasi/
 ├── ekran-goruntuleri/      Ana ekran (bölüm haritası, demiryolu ve havalimanı sekmeleri), bölüm kartı, serbest çizim, kesişim seçimi, köprü yerleri, önceden kurulan köprü, gerçekçi kavşak, köprü, büyük haritalar (14 Dağ yolu, 20 Megakent), demiryolu (nehir ve dağ, büyük gar, hızlı tren ağı), havalimanı (taksi köprüsü, mega havalimanı, ayrı pistler), nehir, alt geçit, büyük kavşak, kazanma, masaüstü
 ├── manifest.webmanifest    "Ana ekrana ekle" bilgileri
 ├── test/kontrol.cjs        İsteğe bağlı uçtan uca kontrol betiği (tarayıcıda)
-├── test/bolumler.cjs       120 bölümün hepsini tarayıcısız oynayan bölüm denetimi
+├── test/bolumler.cjs       180 bölümün hepsini tarayıcısız oynayan bölüm denetimi
+├── test/kent-ayar.cjs      karayolu 41–100'ün trafik yoğunluğunu simülasyonla ayarlayan betik
 └── test/dil-kontrol.cjs    Oyunu İngilizce açıp Türkçe kalan metinleri bulan denetim
 ```
 

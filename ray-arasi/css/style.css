@@ -285,6 +285,12 @@ button:focus-visible { outline: 3px solid var(--sign-yellow); outline-offset: 3p
 #lv-tok-b.on { background: #2a6ad0; border-color: #2a6ad0; color: #fff; box-shadow: 0 0 0 3px rgba(42,106,208,0.25); }
 #lv-tok-t.on { background: #7d43c9; border-color: #7d43c9; color: #fff; box-shadow: 0 0 0 3px rgba(125,67,201,0.25); }
 .lv-tok.none { opacity: 0.35; }
+/* otoyol ve tek yön araçları olan bölümlerde çubuk sıkışır: araç düğmeleri daralır, köprü/alt geçit yalnız simge + sayı */
+#lv.sik .lv-tools button { width: 50px; font-size: 11px; }
+#lv.sik .lv-tok { padding: 0 7px; }
+#lv.sik .lv-tok .tl, #lv.sik .lv-tok #lv-tunlbl { display: none; }
+.lv-tools button[data-lvtool="highway"].on { background: #2f6fd6; border-color: #2f6fd6; }
+.lv-tools button[data-lvtool="oneway"].on { background: #13906a; border-color: #13906a; }
 /* kesişim seçim kutusu */
 .lv-pick { position: absolute; z-index: 4; background: var(--paper); color: var(--ink); border-radius: 16px; padding: 9px 9px 8px; box-shadow: 0 6px 0 rgba(0,0,0,0.28), 0 0 0 3px #ff7a1a; animation: toastin 0.18s ease-out; }
 .lv-pick p { margin: 0 0 7px; font-weight: 900; font-size: 14px; text-align: center; }
@@ -295,6 +301,10 @@ button:focus-visible { outline: 3px solid var(--sign-yellow); outline-offset: 3p
 .lv-pick button:disabled { opacity: 0.35; }
 .lv-pick button.on { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
 .lv-pick button[data-kind="junction"], .lv-pick button[data-kind="level"] { background: #fff3c4; }
+.lv-pick button[data-kind="round"] { background: #dcf5e6; }
+.lv-pick button span { line-height: 1.05; text-align: center; }
+.lv-pick button[hidden] { display: none; }
+@media (max-width: 380px) { .lv-pick button { width: 70px; font-size: 12px; } }
 .lv-pick button[data-kind="bridge"] { background: #dce9ff; }
 .lv-pick button[data-kind="tunnel"] { background: #ecdfff; }
 
@@ -323,6 +333,14 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 .lv-ch-head .cn { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .lv-ch-head .cn b { font-size: 19px; font-weight: 900; line-height: 1.1; text-shadow: 0 2px 0 rgba(0,0,0,0.15); }
 .lv-ch-head .cn em { font-style: normal; font-size: 12px; font-weight: 800; opacity: 0.92; }
+/* bölgenin getirdiği yenilik: kilitli bölgede de görünür (merak uyandırır) */
+.lv-ch-head .cn .yeni { font-style: normal; align-self: flex-start; margin-top: 3px; font-size: 11px; font-weight: 900; background: #fff; color: var(--ch); border-radius: 999px; padding: 2px 8px 1px; letter-spacing: 0.02em; }
+.lv-ch.off .lv-ch-head .cn .yeni { opacity: 1; }
+/* bölümün öğrettiği yeni araç: hafif nabız ve YENİ rozeti (oyuncu bir kez kullanınca kalkar) */
+#lv [data-lvtool].yeni, .lv-pick button.yeni { position: relative; animation: yeniNabiz 1.4s ease-in-out infinite; }
+#lv [data-lvtool].yeni::after, .lv-pick button.yeni::after { content: attr(data-yeni); position: absolute; top: -8px; right: -6px; background: #ff3d6e; color: #fff; font-size: 9.5px; font-weight: 900; border-radius: 999px; padding: 2px 5px 1px; letter-spacing: 0.04em; box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
+@keyframes yeniNabiz { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 61, 110, 0.55); } 50% { box-shadow: 0 0 0 6px rgba(255, 61, 110, 0); } }
+@media (prefers-reduced-motion: reduce) { #lv [data-lvtool].yeni, .lv-pick button.yeni { animation: none; } }
 .lv-ch-head .cs { display: flex; align-items: center; gap: 3px; background: #fff; color: var(--ink); border-radius: 999px; padding: 4px 10px 3px 6px; font-weight: 900; font-size: 14px; }
 .lv-ch-head .cs small { font-size: 11px; opacity: 0.55; }
 .lv-ch-head .cs .star { width: 16px; height: 16px; }

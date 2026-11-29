@@ -144,6 +144,13 @@
     1: '<svg viewBox="0 0 24 24"><path d="M2 12l5-4 5 4v8H2z"/><path d="M12 10l5-4 5 4v10H12z"/></svg>',
     2: '<svg viewBox="0 0 24 24"><rect x="3" y="9" width="6" height="12"/><rect x="10" y="4" width="6" height="17"/><rect x="17" y="12" width="4" height="9"/></svg>',
     3: '<svg viewBox="0 0 24 24"><rect x="2" y="11" width="5" height="10"/><rect x="8" y="2" width="5" height="19"/><rect x="14" y="6" width="4" height="15"/><rect x="19" y="13" width="3" height="8"/></svg>',
+    // karayolu 41–100 bölgeleri: banliyö evleri, liman, fabrika, başkent kubbesi, gökdelenler, taç
+    4: '<svg viewBox="0 0 24 24"><path d="M2 21v-8l5-4 5 4v8z"/><path d="M13 21v-6l4.5-3.5L22 15v6z"/><rect x="1" y="20.5" width="22" height="1.5"/></svg>',
+    5: '<svg viewBox="0 0 24 24"><path d="M2 15h20l-3.5 6h-13z"/><rect x="7" y="9" width="7" height="5"/><rect x="10" y="4" width="2" height="5"/></svg>',
+    6: '<svg viewBox="0 0 24 24"><path d="M2 21V11l5 3v-3l5 3v-3l5 3V4h3.5v17z"/></svg>',
+    7: '<svg viewBox="0 0 24 24"><rect x="3" y="19" width="18" height="2.5"/><rect x="5" y="11" width="14" height="8"/><path d="M5 10.5a7 6 0 0 1 14 0z"/><rect x="11.2" y="2" width="1.6" height="3"/></svg>',
+    8: '<svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="5.5" height="14"/><rect x="9.3" y="2" width="5.5" height="20"/><rect x="16" y="11" width="5.5" height="11"/></svg>',
+    9: '<svg viewBox="0 0 24 24"><path d="M2.5 8l5 4.5L12 4l4.5 8.5 5-4.5-2 12h-15z"/></svg>',
     rail: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="13" r="1.3"/><circle cx="15" cy="13" r="1.3"/></svg>',
     air: '<svg viewBox="0 0 24 24"><path d="M2 13l8-2 3-8h2l-1 8 7 1v2l-7 1 1 6h-2l-3-6-8-1z"/></svg>',
     // demiryolu bölgeleri: tramvay, bölge treni, lokomotif, hızlı tren
@@ -224,7 +231,7 @@
         }
         const last = pos[pos.length - 1]; d += ' L' + last.x + ' ' + (last.y + 46);
         const locked0 = items.length && !LV.progress.unlocked(items[0].id);
-        html += '<section class="lv-ch' + (locked0 ? ' off' : '') + '" style="--ch:' + ch.color + '"><header class="lv-ch-head"><span class="ci">' + (ICONS[set.mode === 'road' ? ci : set.mode + ci] || ICONS[set.mode] || '') + '</span><span class="cn"><b>' + RA.t(ch.name) + '</b><em>' + RA.t('Bölüm {a}–{b}', { a: ch.from, b: ch.to }) + '</em></span><span class="cs">' + STAR + got + '<small>/' + items.length * 3 + '</small></span></header>' +
+        html += '<section class="lv-ch' + (locked0 ? ' off' : '') + '" style="--ch:' + ch.color + '"><header class="lv-ch-head"><span class="ci">' + (ICONS[set.mode === 'road' ? ci : set.mode + ci] || ICONS[set.mode] || '') + '</span><span class="cn"><b>' + RA.t(ch.name) + '</b><em>' + RA.t('Bölüm {a}–{b}', { a: ch.from, b: ch.to }) + '</em>' + (ch.yeni ? '<i class="yeni">' + RA.t('Yeni: {x}', { x: RA.t(ch.yeni) }) + '</i>' : '') + '</span><span class="cs">' + STAR + got + '<small>/' + items.length * 3 + '</small></span></header>' +
           '<div class="lv-chmap" style="height:' + H + 'px"><svg class="lv-road" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><path class="r0" d="' + d + '"/><path class="r1" d="' + d + '"/><path class="r2" d="' + d + '"/></svg>' +
           items.map((L, i) => {
             const st = LV.progress.stars(L.id), open = LV.progress.unlocked(L.id), need = LV.progress.need(L.id), p = pos[i];
