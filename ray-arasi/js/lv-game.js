@@ -487,7 +487,8 @@
           const strokes2 = this.strokes.concat(add), res = LV.buildNet(this.level, strokes2, choices, { check: add.map((q) => q.id) });
           if (res.ok) {
             const olu = res.crossings.find((c) => c.type === 'pending' && yeniBelirsiz.has(c.key) && !this.cozulur(c, strokes2, choices, res.usage));
-            if (olu) { this.lastFail = LV.fail('Bu kesişim kurulamaz: burada {jn} için yer yok, köprü ya da geçit hakkın da kalmadı. {Way} biraz kaydırarak yeniden çiz.', null, { x: olu.x, z: olu.z }); return false; }
+            if (olu) { const L = this.level, pl = this.plans || [], hak = L.free || res.usage.bridges + this.planCount(pl, 'bridge') < (L.bridges || 0) || res.usage.tunnels + this.planCount(pl, 'tunnel') < (L.tunnels || 0);
+              this.lastFail = LV.fail(hak ? 'Bu kesişim kurulamaz: buraya ne {jn} ne köprü sığıyor. {Way} biraz kaydırarak yeniden çiz.' : 'Bu kesişim kurulamaz: burada {jn} için yer yok, köprü ya da geçit de kalmadı. {Way} biraz kaydırarak yeniden çiz.', null, { x: olu.x, z: olu.z }); return false; }
           }
         }
         this.usedPlans = used;
@@ -521,7 +522,32 @@
         }
         return false;
       };
-      let ok = fix(parts);
+      // 3) bağlanacağı yolu (ya da aynı bina girişine giden yolu) bağlanmadan hemen önce kesen yol, kesiştiği yerde o yola
+      //    bağlanır: kesişim (?) ve S kıvrımı değil düz bir birleşme olur (iki taksi yolu aynı kapıya, iki hat aynı gara gider)
+      const ayniHedef = (pt) => {
+        const S0 = G.stroke(0, pt.pts), P0 = pt.pts[0], P1 = pt.pts[pt.pts.length - 1];
+        // uç o yola varıyor mu: yolun üstünde (birleşme noktası) ya da yolun ucuyla aynı yerde (aynı bina girişi)
+        const varir = (P, o) => G.nearest(o, P.x, P.z).d < 0.6 || Math.hypot(P.x - G.at(o, 0).x, P.z - G.at(o, 0).z) < 1.5 || Math.hypot(P.x - G.at(o, o.len).x, P.z - G.at(o, o.len).z) < 1.5;
+        let c0 = 0, c1 = S0.len;
+        for (const o of net.S) {
+          const v1 = varir(P1, o), v0 = varir(P0, o);
+          if (!v0 && !v1) continue;
+          for (const x of G.intersections(S0, o)) {
+            const kalan = S0.len - x.sa;
+            if (v1 && kalan > 0.6 && kalan < 5 && x.sa > 2) c1 = Math.min(c1, x.sa);
+            if (v0 && x.sa > 0.6 && x.sa < 5 && kalan > 2) c0 = Math.max(c0, x.sa);
+          }
+        }
+        if (c0 === 0 && c1 === S0.len) return null;
+        let pts = G.slicePts(S0, c0, c1), hd = pt.hd, td = pt.td;
+        if (c1 < S0.len) { td = null; const r = snapRoad(pts[pts.length - 1], 2.4, pts[Math.max(0, pts.length - 6)]); if (r) { pts = pts.filter((q) => Math.hypot(q.x - r.x, q.z - r.z) > 0.9).concat([r]); td = r.dir; } }
+        if (c0 > 0) { hd = null; const r = snapRoad(pts[0], 2.4, pts[Math.min(5, pts.length - 1)]); if (r) { pts = [r].concat(pts.filter((q) => Math.hypot(q.x - r.x, q.z - r.z) > 0.9)); hd = r.dir; } }
+        if (pts.length < 2 || G.stroke(0, pts).len < 1.5) return null;
+        return { pts: smooth(pts, hd, td), hd, td, ha: c0 > 0 || pt.ha, ta: c1 < S0.len || pt.ta };
+      };
+      const birlesik = parts.map((pt) => ayniHedef(pt) || pt);
+      let ok = birlesik.some((pt, k) => pt !== parts[k]) && fix(birlesik);
+      if (ok) parts = birlesik; else ok = fix(parts);
       // parçalar birlikte sığmadıysa sığanları tek tek ekle
       if (!ok && parts.length > 1) { let any = false; const base = this.nextId; for (const pt of parts) { if (fix([pt])) { any = true; this.nextId += 1; } } if (any) { this.nextId = base; ok = true; add = this.strokes.filter((q) => q.id >= base); } }
       // hâlâ olmadıysa: her parçanın en sade hâli (iki ucu düz bağlayan yol; gerekirse uçları yoldan biraz önce biter)
@@ -538,7 +564,9 @@
       const used = add;
       if (!ok) {
         const r = this.lastFail;
-        if (r && (RES.test(r.msg) || /kesişim kurulamaz/.test(r.msg))) { this.toast(this.failText(r), true); RA.audio.play('denied'); if (r.at) this.flash(r.at); return false; }
+        if (r && RES.test(r.msg)) { this.toast(this.failText(r), true); RA.audio.play('denied'); return false; }
+        // çıkmaz kesişim: kırmızı hata değil, nedenini söyleyen bilgi; yer işaretlenir
+        if (r && /kesişim kurulamaz/.test(r.msg)) { if (!quiet) { this.toast(this.failText(r)); RA.audio.play('tap'); if (r.at) this.flash(r.at); } return false; }
         if (!quiet) { this.toast(this.txt('Bu yolu buraya yerleştiremedim; biraz daha açık bir yerden çizmeyi dene.')); RA.audio.play('tap'); }
         return false;
       }

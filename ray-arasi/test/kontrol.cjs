@@ -16,15 +16,26 @@ let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if (!cond) fails++; };
 
 (async () => {
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+  // oyun küçük bir yerel sunucudan (http) açılır: file:// altında Chromium'un yerel deposu güvenilir değil (yenileyince
+  // kayıt ara sıra boş geliyordu); telefondaki uygulama da oyunu gerçek bir adresle açar.
+  const TUR = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.woff2': 'font/woff2' };
+  const sunucu = require('http').createServer((q, r) => {
+    const f = path.join(ROOT, path.normalize(decodeURIComponent(q.url.split('?')[0])));
+    if (!f.startsWith(ROOT + path.sep)) { r.writeHead(403); r.end(); return; }
+    fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TUR[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
+  });
+  await new Promise((bitti) => sunucu.listen(0, '127.0.0.1', bitti));
+  const ADRES = 'http://127.0.0.1:' + sunucu.address().port + '/index.html';
+  const tarayici = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-proxy-server'] });
+  const browser = { close: async () => { await tarayici.close(); sunucu.close(); } };
+  const ctx = await tarayici.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   // testler Türkçe metinleri denetler: dil Türkçeye sabitlenir (tarayıcının dili İngilizce olsa da)
   await page.addInitScript(() => { try { if (!localStorage.getItem('rayarasi.dil')) localStorage.setItem('rayarasi.dil', '"tr"'); } catch (e) {} });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/WebGL|GPU|swiftshader/i.test(m.text())) errors.push(m.text()); });
-  await page.goto('file://' + path.join(ROOT, 'index.html'));
+  await page.goto(ADRES);
   await page.waitForFunction(() => window.RA && RA.app);
   await page.evaluate(() => { localStorage.clear(); RA.WS.City.seed = 7; });
   const shot = (n) => page.screenshot({ path: path.join(OUT, n + '.png') });
@@ -558,8 +569,6 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   console.log('\nKAYIT');
   const saved = await page.evaluate(() => JSON.stringify([RA.app.ws.grid.serialize(), RA.app.ws.city.places.map((p) => [p.type, p.i, p.j, p.conn])]));
   const kayitOnce = await page.evaluate(() => { const g = RA.store.get('ws.road', null); return { esit: !!g && JSON.stringify(g) === JSON.stringify(RA.app.ws.grid.serialize()), durum: RA.app.state, alan: RA.app.ws.domain, anahtar: Object.keys(localStorage).length, toplam: Object.keys(localStorage).reduce((t, k) => t + (localStorage.getItem(k) || '').length, 0) }; });
-  // yerel depo yazımı tarayıcıda biraz gecikmeli işlenir: hemen yenilenirse (file://) son yazım kaybolabiliyordu
-  await page.waitForTimeout(600);
   await page.reload(); await page.waitForFunction(() => window.RA && RA.app);
   const kayitSonra = await page.evaluate(() => { const g = RA.store.get('ws.road', null); let err = null; try { RA.WS.Grid.load(g); } catch (e) { err = e.message; } const ham = localStorage.getItem('rayarasi.ws.road'); return { var: !!g, v: g && g.v, err, set: RA.app.menu.set, ham: ham == null ? 'YOK' : ham.slice(0, 40) + '… (' + ham.length + ')', anahtar: Object.keys(localStorage).length, toplam: Object.keys(localStorage).reduce((t, k) => t + (localStorage.getItem(k) || '').length, 0) }; });
   await atolye('road');
