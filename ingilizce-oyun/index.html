@@ -775,7 +775,7 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 }
 
 /* ---------- yol haritası ve duraklar ---------- */
-.road{display:flex;align-items:center;gap:0;overflow-x:auto;padding:14px 6px 20px;margin:0 -6px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.road{position:relative;display:flex;align-items:center;gap:0;overflow-x:auto;padding:14px 6px 20px;margin:0 -6px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .road::-webkit-scrollbar{display:none}
 .road-line{flex:none;width:22px;height:8px;background:var(--paper);border-block:2px solid var(--edge)}
 .stop{position:relative;flex:none;width:76px;height:76px;border-radius:50%;background:var(--paper);border:2px solid var(--edge);box-shadow:0 5px 0 var(--lip);display:grid;place-items:center;padding:0;font-size:38px;line-height:1;transition:transform .08s,box-shadow .08s}
@@ -1615,6 +1615,9 @@ function viewHome(){
       <span class="fan">${recent.map((k, i) => `<span style="--r:${(i - 1) * 9}deg">${k ? pic(WORD[k], true) : '?'}</span>`).join('')}</span>
       <span class="ab-text"><b>Çıkartma Albümüm</b><small>${stickerCount()} / ${STICKER_TOTAL} çıkartma · Hazineye ${Math.max(0, CHEST_EVERY - S.chest)} yıldız kaldı</small></span>
     </button>`;
+  // Yol, sıradaki durağa kaydırılmış açılır.
+  const road = $('#road'), cur = $('#road .stop.now') || $('#road .stop:last-child');
+  if (road && cur) road.scrollLeft = Math.max(0, cur.offsetLeft - road.clientWidth / 2 + cur.offsetWidth / 2);
 }
 
 /* ---------- bölüm (keşfet) ---------- */
