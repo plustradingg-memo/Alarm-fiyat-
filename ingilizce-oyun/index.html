@@ -1005,7 +1005,9 @@ const DIGIT_COLORS = ['var(--c-red)','var(--c-orange)','var(--c-yellow)','var(--
 const STORE_KEY = 'bubu-english-v1';
 const fresh = () => ({ stars:0, chest:0, seen:{}, best:{}, specials:[],
   story:{}, market:{ visits:0, bought:{} }, pet:{}, path:{ done:0 }, know:{},
-  settings:{ slow:false, accent:'us', showTr:true, sfx:true, trVoice:true, onlineVoice:false } });
+  settings:{ slow:false, accent:'us', showTr:true, sfx:true, trVoice:true, onlineVoice:false, openAll:true } });
+// Deneme için: bütün duraklar açık (ebeveyn ayarından kapatılır).
+const openAll = () => S.settings.openAll !== false;
 let S = load();
 function load(){
   const d = fresh();
@@ -1470,6 +1472,7 @@ function renderSettings(){
       <div class="set-row"><span>Türkçe anlamı</span>${seg('showTr', [['true','Göster'], ['false','Gizle']])}</div>
       <div class="set-row"><span>Oyun sesleri</span>${seg('sfx', [['true','Açık'], ['false','Kapalı']])}</div>
       <div class="set-row"><span>Çevrim içi ses</span>${seg('onlineVoice', [['false','Kapalı'], ['true','Açık']])}</div>
+      <div class="set-row"><span>Bütün duraklar açık</span>${seg('openAll', [['false','Sırayla'], ['true','Hepsi açık']])}</div>
     </div>
     <div class="voice-box"><p>İngilizce ses: <b>${v ? v.name + ' (' + v.lang + (v.localService === false ? ', çevrim içi' : '') + ')' + (uk() && vlang(v) !== 'en-gb' ? ' — bu cihazda İngiliz aksanlı ses yok' : '') : (!synth ? 'bu tarayıcı sesli okumayı desteklemiyor' : voices.length ? 'cihazda yerel İngilizce ses yok' : 'cihazın varsayılan sesi')}</b></p><button class="btn small" data-act="testvoice">${ICON.speaker} İngilizce dene</button></div>
     <p class="note">${v && v.localService === false ? 'İngilizce ses çevrim içi bir hizmetten geliyor (söylenen kelimeler o hizmete gider); istemezseniz “Çevrim içi ses”i kapatın.' : 'Sesleri cihazın kendisi üretir; çevrim içi (bulut) sesler yalnızca “Çevrim içi ses” açıksa kullanılır.'} Uygulama yalnızca İngilizce konuşur. Daha doğal bir ses için cihaza yüksek kaliteli İngilizce ses indirin: iPhone’da Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler › İngilizce (ör. “Ava (Premium)”, “Zoe (Premium)”); Android’de Ayarlar › Metin okuma çıkışı › Google › Dil verilerini yükle › İngilizce (ABD) ve yüksek kaliteli sesi seçin.</p>
@@ -3004,7 +3007,7 @@ function reviewWords(n, exclude){
 function roadHTML(){
   const done = pathRec().done;
   return `<div class="road" id="road">${PATH.map((s, i) => {
-    const st = i < done ? 'done' : i === done ? 'now' : 'locked';
+    const st = i < done ? 'done' : i === done ? 'now' : openAll() ? 'open' : 'locked';
     return `<button class="stop ${st} t-${s.type}" data-act="stop" data-i="${i}" aria-label="${i + 1}. durak: ${s.tr}${st === 'locked' ? ' (kilitli)' : ''}">
       <span class="stop-ico emo" aria-hidden="true">${s.icon}</span>${st === 'done' ? `<span class="stop-ok">${ICON.check}</span>` : ''}<span class="stop-n">${i + 1}</span></button>`;
   }).join('<span class="road-line" aria-hidden="true"></span>')}</div>`;
@@ -3021,7 +3024,7 @@ function stopDoneHTML(i, words, rw){
 }
 function viewStop(i){
   const stop = PATH[i];
-  if (!stop || i > pathRec().done){ go('home'); return; }
+  if (!stop || (i > pathRec().done && !openAll())){ go('home'); return; }
   if (stop.type === 'story'){ go('story'); return; }
   if (stop.type === 'market'){ go('market'); return; }
   const T = makeTask();
@@ -3401,7 +3404,7 @@ const ACT = {
   pet(){ go('pet'); },
   stop(t){
     const i = +t.dataset.i;
-    if (i > pathRec().done){ sfx.hmm(); retrigger(t, 'soft'); const cur = $('#road .stop.now'); if (cur){ retrigger(cur, 'hop'); pointHand(cur); } return; }
+    if (i > pathRec().done && !openAll()){ sfx.hmm(); retrigger(t, 'soft'); const cur = $('#road .stop.now'); if (cur){ retrigger(cur, 'hop'); pointHand(cur); } return; }
     go('stop', i);
   },
   nextstop(t){ sfx.tap(); go('stop', +t.dataset.i); },
@@ -3412,6 +3415,7 @@ const ACT = {
     const k = t.dataset.k; let v = t.dataset.v;
     if (v === 'true') v = true; else if (v === 'false') v = false;
     S.settings[k] = v; save(); renderSettings();
+    if (k === 'openAll'){ const r = $('#road'); if (r) r.outerHTML = roadHTML(); }
     if (k === 'sfx' && v) sfx.tap();
     if (k === 'accent') loadManifest();
     if (k === 'accent') speak(v === 'uk' ? 'Hello! This is British English.' : 'Hello! This is American English.');

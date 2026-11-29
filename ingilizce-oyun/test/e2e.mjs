@@ -427,7 +427,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '' } = {}){
 
   console.log('Yol haritası ve akıllı tekrar');
   if (want('path')){
-    const rp = await openPage(browser, { save: { ...OLD_SAVE, path: { done: 0 } } });
+    const rp = await openPage(browser, { save: { ...OLD_SAVE, path: { done: 0 }, settings: { ...(OLD_SAVE.settings || {}), openAll: false } } });
     await step('yol: ilk durak açık, kilitli durak açılmaz, öğren durağı tamamlanır', async () => {
       assert.equal(await rp.locator('#road .stop').count(), 53);
       assert.equal(await rp.locator('#road .stop.now').getAttribute('data-i'), '0');
