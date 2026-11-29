@@ -1597,9 +1597,10 @@ function makePlacer(root, o){
     target.setAttribute('aria-label', selected ? `Sepete koy: ${selected.dataset.name || ''}` : 'Sepet');
   }
   function near(x, y){
-    const r = target.getBoundingClientRect(), pad = 30;
+    const r = target.getBoundingClientRect(), pad = 48;
     return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad;
   }
+  const over = (x, y) => near(x, y) || near(x, y - LIFT);
   function sendBack(d){
     const g = d.ghost, el = d.el;
     if (!g){ el.classList.remove('dragging'); return; }
@@ -1613,20 +1614,19 @@ function makePlacer(root, o){
     if (!drag) return;
     const d = drag; drag = null; target.classList.remove('hover');
     if (d.onLost) d.el.removeEventListener('lostpointercapture', d.onLost);
-    if (d.moved){ suppress = Date.now(); suppressEl = d.el; sendBack(d); if (!locked()) setSel(d.el); }
+    if (d.moved){ suppress = Date.now(); suppressEl = d.el; if (over(d.x, d.y)) drop(d, d.x, d.y); else { sendBack(d); if (!locked()) setSel(d.el); } }
   }
   function down(e){
     if (e.target.closest('[data-drop]') === target) dropDownAt = performance.now();
     if (e.button > 0 || drag || !e.isPrimary) return;
-    if (e.pointerType === 'touch' && (e.width >= 60 || e.height >= 60)) return;   // avuç / dayanan el
     const el = e.target.closest('[data-item]');
     if (!el || !root.contains(el) || el.disabled || locked()) return;
-    drag = { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, ghost: null };
+    drag = { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, ghost: null };
   }
   function move(e){
     if (!drag || e.pointerId !== drag.id) return;
     if (!drag.moved){
-      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < (e.pointerType === 'mouse' ? 5 : 9)) return;
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < (e.pointerType === 'mouse' ? 4 : 6)) return;
       if (locked()){ drag = null; return; }
       drag.moved = true;
       const r = drag.el.getBoundingClientRect(), g = drag.el.cloneNode(true);
@@ -1645,8 +1645,9 @@ function makePlacer(root, o){
       if (o.onDragStart) o.onDragStart(drag.el);
     }
     if (e.cancelable) e.preventDefault();
+    drag.x = e.clientX; drag.y = e.clientY;
     drag.ghost.style.transform = `translate(${e.clientX - drag.gx}px,${e.clientY - drag.gy}px) scale(1.1)`;
-    target.classList.toggle('hover', near(e.clientX, e.clientY - LIFT));
+    target.classList.toggle('hover', over(e.clientX, e.clientY));
   }
   function up(e){
     if (!drag || e.pointerId !== drag.id) return;
@@ -1655,7 +1656,10 @@ function makePlacer(root, o){
     if (!d.moved) return;                 // kısa dokunuş: click olayı seçimi yapar
     suppress = Date.now(); suppressEl = d.el;
     target.classList.remove('hover');
-    if (!locked() && near(e.clientX, e.clientY - LIFT)){
+    drop(d, e.clientX, e.clientY);
+  }
+  function drop(d, x, y){
+    if (!locked() && over(x, y)){
       const from = d.ghost.getBoundingClientRect();
       // onPlace false dönerse (yanlış nesne) nesne yerine geri süzülür; doğruysa sepete girer.
       if (o.onPlace(d.el, from) === false) sendBack(d);
@@ -1666,7 +1670,7 @@ function makePlacer(root, o){
     }
   }
   function cancel(e){ if (drag && e.pointerId === drag.id) cancelDrag(); }
-  function touchBlock(e){ if (drag && drag.moved && e.cancelable) e.preventDefault(); }
+  function touchBlock(e){ if (drag && e.cancelable) e.preventDefault(); }
   function click(e){
     // Sürüklemeden hemen sonra gelen hayalet tıklama yalnızca sürüklenen nesnede ya da hedefte yutulur;
     // çocuk hemen başka bir düğmeye (ör. duş) dokunursa o dokunuş kaybolmaz.
