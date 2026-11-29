@@ -19,9 +19,9 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 
 ## Yapım sırası (4–6 yaş)
 
-1. ✅ Yol haritası + akıllı tekrar motoru + ilk 7 durak (öğren, tekerleme, hikâye)
-2. Ödüllerin evcil hayvana bağlanması (mama, kıyafet, oda eşyası); rastgele sandığın kaldırılması
-3. Hikâye ve şarkı durakları
+1. ✅ Yol haritası + akıllı tekrar motoru; 24 durak (öğren, tekerleme, hikâye, market)
+2. ✅ Ödüller evcil hayvana gider (mama, oda eşyası); rastgele sandık, yıldız, albüm ve eski 15 dünya/oyunlar kaldırıldı
+3. ✅ Durak oyun türleri: dinle-dokun, evet/hayır, kutuya koy (sürükle), eşleştirme. Sırada: yeni hikâyeler
 4. Telaffuz (cihazda, ebeveyn onaylı)
 5. Çocuk profilleri + ebeveyn paneli + yaş grubu seçimi
 6. Uygulama olarak paketleme ve mağaza hazırlığı
