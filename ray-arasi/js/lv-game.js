@@ -1034,7 +1034,10 @@
       const tilt = T.MathUtils.degToRad(w / h > 0.75 ? 52 : 57);
       const dir = new T.Vector3(0, Math.sin(tilt), Math.cos(tilt));
       const hx = LV.C.W / 2 + 0.4, hz = LV.C.D / 2 + 0.4;
-      const r = RA.fitCamera(this.camera, { dir, target: new T.Vector3(0, 0, 0), points: [[-hx, 0, -hz], [hx, 0, -hz], [-hx, 0, hz], [hx, 0, hz], [0, 2.2, -hz + 0.4]], margin: { top: tb / h, bottom: bb / h, left: 0.0, right: 0.0 } });
+      // tahtanın tamamı ve kenardaki binaların havadaki tabelaları da sığsın (perspektifte yüksek tabela kenara taşar)
+      const pts = [[-hx, 0, -hz], [hx, 0, -hz], [-hx, 0, hz], [hx, 0, hz], [0, 2.2, -hz + 0.4]];
+      for (const b of (this.level && this.level.blds) || []) { const sx = b.x - b.ux * 0.6, sz = b.z - b.uz * 0.6; pts.push([sx - 1.4, 3.1, sz], [sx + 1.4, 3.1, sz], [b.x - b.ux * 1.2, 1.2, b.z - b.uz * 1.2]); }
+      const r = RA.fitCamera(this.camera, { dir, target: new T.Vector3(0, 0, 0), points: pts, margin: { top: tb / h, bottom: bb / h, left: 0.015, right: 0.015 } });
       this.camBase = { target: r.target.clone(), dist: r.dist, dir };
       this.applyCam();
       const sun = this.lights.sun, k = Math.max(1, LV.C.D / 32); sun.target.position.set(0, 0, 0); sun.position.set(-12 * k, 26 * k, 10 * k);
@@ -1044,7 +1047,7 @@
     applyCam() {
       const b = this.camBase; if (!b) return;
       const c = this.cam || (this.cam = { zoom: 1, x: 0, z: 0 });
-      const mx = (LV.C.W / 2) * (1 - 1 / c.zoom), mz = (LV.C.D / 2) * (1 - 1 / c.zoom);
+      const mx = Math.max(0, (LV.C.W / 2) * (1 - 1 / c.zoom)), mz = Math.max(0, (LV.C.D / 2) * (1 - 1 / c.zoom)); // tam görünümün altında kaydırma yok
       c.x = RA.clamp(c.x, -mx, mx); c.z = RA.clamp(c.z, -mz, mz);
       const t = b.target.clone().add(new T.Vector3(c.x, 0, c.z));
       this.camera.position.copy(t).addScaledVector(b.dir, b.dist / c.zoom); this.camera.lookAt(t); this.camera.updateMatrixWorld(true);
@@ -1052,7 +1055,7 @@
     maxZoom() { return Math.max(2.2, LV.C.W / 9); }
     zoomAt(sx, sy, f) {
       const before = this.ground(sx, sy);
-      this.cam.zoom = RA.clamp(this.cam.zoom / f, 1, this.maxZoom());
+      this.cam.zoom = RA.clamp(this.cam.zoom / f, 0.8, this.maxZoom()); // iki parmakla tam görünümün biraz ötesine de uzaklaşılır
       this.applyCam();
       const after = this.ground(sx, sy);
       if (before && after) { this.cam.x += before.x - after.x; this.cam.z += before.z - after.z; this.applyCam(); }

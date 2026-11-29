@@ -268,7 +268,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.mouse.move(120, 300); await page.mouse.wheel(0, 300); await page.waitForTimeout(50);
   const zw = await page.evaluate(() => RA.app.lv.cam.zoom);
   const zf = await iki(60, 330, -16);
-  ok(zm.z > 1.9 && zw < zm.z && zf === 1, 'iki parmakla açınca yakınlaşıyor (' + zm.z.toFixed(2) + '×), fare tekerleğiyle uzaklaşıyor (' + zw.toFixed(2) + '×), iki parmakla kapatınca tüm tahta geri geliyor');
+  ok(zm.z > 1.9 && zw < zm.z && zf <= 1, 'iki parmakla açınca yakınlaşıyor (' + zm.z.toFixed(2) + '×), fare tekerleğiyle uzaklaşıyor (' + zw.toFixed(2) + '×), iki parmakla kapatınca tüm tahta geri geliyor');
   await page.evaluate(() => RA.app.showMenu());
 
   console.log('\n40 BÖLÜM, YILDIZ KAPILARI, YOĞUN SAAT, ÖNCEDEN KÖPRÜ');
