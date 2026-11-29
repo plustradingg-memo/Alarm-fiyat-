@@ -828,6 +828,23 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .treat-btn .emo{font-size:32px}
 .treat-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--lip)}
 
+/* ---------- gardırop, oda düzenleme, hikâye durakları ---------- */
+.room-tools{position:absolute;z-index:3;left:5%;bottom:5%;display:flex;gap:8px}
+.tool-round{width:56px;height:56px;border-radius:50%;background:var(--paper);border:2px solid var(--edge);box-shadow:0 4px 0 var(--lip);display:grid;place-items:center;padding:0;font-size:28px;line-height:1}
+.tool-round:active{transform:translateY(3px);box-shadow:0 1px 0 var(--lip)}
+.field.closet .item{touch-action:manipulation}
+.item.worn{background:var(--good-soft);box-shadow:0 5px 0 var(--lip),0 0 0 5px var(--go)}
+.pet-tap.ghosted{opacity:.45;pointer-events:none}
+.decor-btn{background:none;border:0;padding:6px;border-radius:16px;font-size:clamp(34px,10vw,48px);touch-action:none;z-index:2;animation:none}
+.decor-btn.selected{background:rgba(255,255,255,.5);box-shadow:0 0 0 4px var(--sun)}
+.decor-btn.moving{transform:translate(-50%,-50%) scale(1.2);z-index:4}
+.pet-scene.decorating{outline:3px dashed var(--edge);outline-offset:-10px}
+.tale-stage{align-items:center}
+.tale-ico{position:relative;z-index:1;font-size:clamp(90px,30vw,150px);line-height:1;animation:hop 1.4s ease-in-out 2}
+.bush.boxed .leaves{display:grid;place-items:center;height:100%}
+.bush.boxed .cover{font-size:calc(var(--item) * 1.05);line-height:1}
+.bush.boxed.open .leaves{transform:translateY(40%) scale(.7);opacity:.35}
+
 /* ---------- son rötuşlar ---------- */
 .cat-tile,.feature,.wod,.ph-icon,.next-btn,.say-btn,.act-btn.replay,.btn.primary,.pet-do.now,.sun-btn,.big-round.go{border-color:rgba(0,0,0,.08)}
 @supports (color:color-mix(in srgb,red,blue)){
@@ -1095,7 +1112,7 @@ function shapeSVG(s, fill){
 /* ---------- resimler: her cihazda aynı görünen 3B çizimler ----------
    Emojiler art/ klasöründeki atlaslardan (Microsoft Fluent Emoji 3D, MIT) çizilir. Atlas yüklenemezse
    (ör. sayfa tek dosya olarak açıldıysa) cihazın kendi emojisi görünür. Harita: tools/make-art.py */
-const ART = {"⏰":[0,0,0],"☀":[0,1,0],"☁":[0,2,0],"☕":[0,3,0],"⚡":[0,4,0],"⚽":[0,5,0],"⛰":[0,6,0],"⛵":[0,7,0],"✈":[0,0,1],"✋":[0,1,1],"❄":[0,2,1],"⭐":[0,3,1],"🃏":[0,4,1],"🌈":[0,5,1],"🌊":[0,6,1],"🌋":[0,7,1],"🌙":[0,0,2],"🌧":[0,1,2],"🌳":[0,2,2],"🌶":[0,3,2],"🌸":[0,4,2],"🌻":[0,5,2],"🌼":[0,6,2],"🌽":[0,7,2],"🍁":[0,0,3],"🍄":[0,1,3],"🍅":[0,2,3],"🍆":[0,3,3],"🍇":[0,4,3],"🍉":[0,5,3],"🍊":[0,6,3],"🍋":[0,7,3],"🍌":[0,0,4],"🍍":[0,1,4],"🍎":[0,2,4],"🍐":[0,3,4],"🍑":[0,4,4],"🍒":[0,5,4],"🍓":[0,6,4],"🍕":[0,7,4],"🍚":[0,0,5],"🍞":[0,1,5],"🍦":[0,2,5],"🍪":[0,3,5],"🍫":[0,4,5],"🍯":[0,5,5],"🍰":[0,6,5],"🍲":[0,7,5],"🍽":[0,0,6],"🎁":[0,1,6],"🎈":[0,2,6],"🎒":[0,3,6],"🎨":[0,4,6],"🎲":[0,5,6],"🎸":[0,6,6],"🎹":[0,7,6],"🎺":[0,0,7],"🏆":[0,1,7],"🏍":[0,2,7],"🏠":[0,3,7],"🏰":[0,4,7],"🐉":[0,5,7],"🐑":[0,6,7],"🐔":[0,7,7],"🐘":[1,0,0],"🐙":[1,1,0],"🐞":[1,2,0],"🐟":[1,3,0],"🐢":[1,4,0],"🐦":[1,5,0],"🐧":[1,6,0],"🐬":[1,7,0],"🐮":[1,0,1],"🐰":[1,1,1],"🐱":[1,2,1],"🐳":[1,3,1],"🐴":[1,4,1],"🐵":[1,5,1],"🐶":[1,6,1],"🐸":[1,7,1],"🐻":[1,0,2],"🐼":[1,1,2],"🐾":[1,2,2],"👁":[1,3,2],"👂":[1,4,2],"👃":[1,5,2],"👄":[1,6,2],"👅":[1,7,2],"👆":[1,0,3],"👑":[1,1,3],"👒":[1,2,3],"👓":[1,3,3],"👕":[1,4,3],"👖":[1,5,3],"👗":[1,6,3],"👟":[1,7,3],"👢":[1,0,4],"👦":[1,1,4],"👧":[1,2,4],"👨":[1,3,4],"👨‍👩‍👧":[1,4,4],"👩":[1,5,4],"👮":[1,6,4],"👴":[1,7,4],"👵":[1,0,5],"👶":[1,1,5],"👻":[1,2,5],"👽":[1,3,5],"💎":[1,4,5],"💡":[1,5,5],"💧":[1,6,5],"💪":[1,7,5],"📕":[1,0,6],"📚":[1,1,6],"📦":[1,2,6],"📱":[1,3,6],"📺":[1,4,6],"🔎":[1,5,6],"🔑":[1,6,6],"🔢":[1,7,6],"🔥":[1,0,7],"🔺":[1,1,7],"🖍":[1,2,7],"🖼":[1,3,7],"😀":[1,4,7],"😊":[1,5,7],"😠":[1,6,7],"😢":[1,7,7],"😨":[2,0,0],"😲":[2,1,0],"😴":[2,2,0],"🙂":[2,3,0],"🚀":[2,4,0],"🚁":[2,5,0],"🚂":[2,6,0],"🚌":[2,7,0],"🚑":[2,0,1],"🚒":[2,1,1],"🚓":[2,2,1],"🚕":[2,3,1],"🚗":[2,4,1],"🚚":[2,5,1],"🚜":[2,6,1],"🚢":[2,7,1],"🚪":[2,0,2],"🚲":[2,1,2],"🚿":[2,2,2],"🛁":[2,3,2],"🛋":[2,4,2],"🛏":[2,5,2],"🛒":[2,6,2],"🤒":[2,7,2],"🤖":[2,0,3],"🤪":[2,1,3],"🥁":[2,2,3],"🥄":[2,3,3],"🥒":[2,4,3],"🥔":[2,5,3],"🥕":[2,6,3],"🥚":[2,7,3],"🥛":[2,0,4],"🥝":[2,1,4],"🥣":[2,2,4],"🥦":[2,3,4],"🥪":[2,4,4],"🥬":[2,5,4],"🥵":[2,6,4],"🥶":[2,7,4],"🦁":[2,0,5],"🦄":[2,1,5],"🦆":[2,2,5],"🦈":[2,3,5],"🦉":[2,4,5],"🦋":[2,5,5],"🦒":[2,6,5],"🦖":[2,7,5],"🦚":[2,0,6],"🦩":[2,1,6],"🦴":[2,2,6],"🦵":[2,3,6],"🦶":[2,4,6],"🦷":[2,5,6],"🧀":[2,6,6],"🧃":[2,7,6],"🧄":[2,0,7],"🧅":[2,1,7],"🧑‍⚕":[2,2,7],"🧑‍🏫":[2,3,7],"🧑‍🤝‍🧑":[2,4,7],"🧠":[2,5,7],"🧢":[2,6,7],"🧣":[2,7,7],"🧤":[3,0,0],"🧥":[3,1,0],"🧦":[3,2,0],"🧩":[3,3,0],"🧸":[3,4,0],"🧺":[3,5,0],"🧼":[3,6,0],"🪀":[3,7,0],"🪁":[3,0,1],"🪐":[3,1,1],"🪑":[3,2,1],"🪟":[3,3,1],"🪥":[3,4,1],"🪴":[3,5,1]};/*END-ART*/
+const ART = {"⏰":[0,0,0],"☀":[0,1,0],"☁":[0,2,0],"☕":[0,3,0],"⚡":[0,4,0],"⚽":[0,5,0],"⛰":[0,6,0],"⛵":[0,7,0],"✈":[0,0,1],"✋":[0,1,1],"❄":[0,2,1],"⭐":[0,3,1],"🃏":[0,4,1],"🌈":[0,5,1],"🌊":[0,6,1],"🌋":[0,7,1],"🌙":[0,0,2],"🌧":[0,1,2],"🌳":[0,2,2],"🌶":[0,3,2],"🌸":[0,4,2],"🌻":[0,5,2],"🌼":[0,6,2],"🌽":[0,7,2],"🍁":[0,0,3],"🍄":[0,1,3],"🍅":[0,2,3],"🍆":[0,3,3],"🍇":[0,4,3],"🍉":[0,5,3],"🍊":[0,6,3],"🍋":[0,7,3],"🍌":[0,0,4],"🍍":[0,1,4],"🍎":[0,2,4],"🍐":[0,3,4],"🍑":[0,4,4],"🍒":[0,5,4],"🍓":[0,6,4],"🍕":[0,7,4],"🍚":[0,0,5],"🍞":[0,1,5],"🍦":[0,2,5],"🍪":[0,3,5],"🍫":[0,4,5],"🍯":[0,5,5],"🍰":[0,6,5],"🍲":[0,7,5],"🍽":[0,0,6],"🎁":[0,1,6],"🎂":[0,2,6],"🎈":[0,3,6],"🎒":[0,4,6],"🎨":[0,5,6],"🎲":[0,6,6],"🎸":[0,7,6],"🎹":[0,0,7],"🎺":[0,1,7],"🏆":[0,2,7],"🏍":[0,3,7],"🏠":[0,4,7],"🏰":[0,5,7],"🐉":[0,6,7],"🐑":[0,7,7],"🐔":[1,0,0],"🐘":[1,1,0],"🐙":[1,2,0],"🐞":[1,3,0],"🐟":[1,4,0],"🐢":[1,5,0],"🐦":[1,6,0],"🐧":[1,7,0],"🐬":[1,0,1],"🐮":[1,1,1],"🐰":[1,2,1],"🐱":[1,3,1],"🐳":[1,4,1],"🐴":[1,5,1],"🐵":[1,6,1],"🐶":[1,7,1],"🐸":[1,0,2],"🐻":[1,1,2],"🐼":[1,2,2],"🐾":[1,3,2],"👁":[1,4,2],"👂":[1,5,2],"👃":[1,6,2],"👄":[1,7,2],"👅":[1,0,3],"👆":[1,1,3],"👑":[1,2,3],"👒":[1,3,3],"👓":[1,4,3],"👕":[1,5,3],"👖":[1,6,3],"👗":[1,7,3],"👚":[1,0,4],"👟":[1,1,4],"👢":[1,2,4],"👦":[1,3,4],"👧":[1,4,4],"👨":[1,5,4],"👨‍👩‍👧":[1,6,4],"👩":[1,7,4],"👮":[1,0,5],"👴":[1,1,5],"👵":[1,2,5],"👶":[1,3,5],"👻":[1,4,5],"👽":[1,5,5],"💎":[1,6,5],"💡":[1,7,5],"💧":[1,0,6],"💪":[1,1,6],"📕":[1,2,6],"📚":[1,3,6],"📦":[1,4,6],"📱":[1,5,6],"📺":[1,6,6],"🔎":[1,7,6],"🔑":[1,0,7],"🔢":[1,1,7],"🔥":[1,2,7],"🔺":[1,3,7],"🖍":[1,4,7],"🖼":[1,5,7],"😀":[1,6,7],"😊":[1,7,7],"😠":[2,0,0],"😢":[2,1,0],"😨":[2,2,0],"😲":[2,3,0],"😴":[2,4,0],"🙂":[2,5,0],"🚀":[2,6,0],"🚁":[2,7,0],"🚂":[2,0,1],"🚌":[2,1,1],"🚑":[2,2,1],"🚒":[2,3,1],"🚓":[2,4,1],"🚕":[2,5,1],"🚗":[2,6,1],"🚚":[2,7,1],"🚜":[2,0,2],"🚢":[2,1,2],"🚪":[2,2,2],"🚲":[2,3,2],"🚿":[2,4,2],"🛁":[2,5,2],"🛋":[2,6,2],"🛏":[2,7,2],"🛒":[2,0,3],"🤒":[2,1,3],"🤖":[2,2,3],"🤪":[2,3,3],"🥁":[2,4,3],"🥄":[2,5,3],"🥒":[2,6,3],"🥔":[2,7,3],"🥕":[2,0,4],"🥚":[2,1,4],"🥛":[2,2,4],"🥝":[2,3,4],"🥣":[2,4,4],"🥦":[2,5,4],"🥪":[2,6,4],"🥬":[2,7,4],"🥵":[2,0,5],"🥶":[2,1,5],"🦁":[2,2,5],"🦄":[2,3,5],"🦆":[2,4,5],"🦈":[2,5,5],"🦉":[2,6,5],"🦋":[2,7,5],"🦒":[2,0,6],"🦖":[2,1,6],"🦚":[2,2,6],"🦩":[2,3,6],"🦴":[2,4,6],"🦵":[2,5,6],"🦶":[2,6,6],"🦷":[2,7,6],"🧀":[2,0,7],"🧃":[2,1,7],"🧄":[2,2,7],"🧅":[2,3,7],"🧑‍⚕":[2,4,7],"🧑‍🏫":[2,5,7],"🧑‍🤝‍🧑":[2,6,7],"🧠":[2,7,7],"🧢":[3,0,0],"🧣":[3,1,0],"🧤":[3,2,0],"🧥":[3,3,0],"🧦":[3,4,0],"🧩":[3,5,0],"🧸":[3,6,0],"🧺":[3,7,0],"🧼":[3,0,1],"🪀":[3,1,1],"🪁":[3,2,1],"🪄":[3,3,1],"🪐":[3,4,1],"🪑":[3,5,1],"🪟":[3,6,1],"🪥":[3,7,1],"🪴":[3,0,2]};/*END-ART*/
 function artify(el){
   if (el.classList.contains('art')) return;
   const m = ART[el.textContent.trim().replace(/\uFE0F/g, '')];
@@ -2331,6 +2348,10 @@ function petRec(){
   r.treats = num(r.treats, 0);
   if (!Array.isArray(r.items)) r.items = [];
   r.items = r.items.filter((x, i, a) => DECOR.indexOf(x) > -1 && a.indexOf(x) === i);
+  const wearable = a => (Array.isArray(a) ? a : []).filter((k, i, arr) => typeof k === 'string' && WEAR_AT[k] && arr.indexOf(k) === i);
+  r.closet = wearable(r.closet);                              // duraklardan kazanılan kıyafetler
+  r.style = wearable(r.style).filter(k => r.closet.indexOf(k) > -1);   // çocuğun giydirdikleri
+  if (!r.place || typeof r.place !== 'object' || Array.isArray(r.place)) r.place = {};   // eşyaların odadaki yeri
   if (r.kind) r.name = PET_KINDS[r.kind].name;
   return r;
 }
@@ -2371,8 +2392,10 @@ ${whiskers}${nose}
 <text class="zzz" x="140" y="44" style="fill:var(--text);font-family:var(--font-display);font-weight:800" font-size="28">z</text>
 </svg>`;
 }
+let wearAll = true;      // oda ve gardıropta çocuğun giydirdikleri de görünür; rutin sahnelerinde yalnızca o günün kıyafeti
 function wearHTML(r){
-  return r.outfit.map(k => (WEAR_AT[k] || []).map(([x, y, sc]) => `<span class="wear-item emo" style="left:${x}%;top:${y}%;--sc:${sc || 1}">${WORD[k].e}</span>`).join('')).join('');
+  const keys = wearAll ? r.outfit.concat(r.style.filter(k => r.outfit.indexOf(k) < 0)) : r.outfit;
+  return keys.map(k => (WEAR_AT[k] || []).map(([x, y, sc]) => `<span class="wear-item emo" style="left:${x}%;top:${y}%;--sc:${sc || 1}">${WORD[k].e}</span>`).join('')).join('');
 }
 function petHTML(r, extra){
   return `<span class="pet-box stage-${petStage(r)}${r.muddy ? ' muddy' : ''} ${extra || ''}" id="pet" data-kind="${r.kind}">${petSVG(r.kind)}<span class="wear" id="wear">${wearHTML(r)}</span></span>`;
@@ -2407,11 +2430,14 @@ function viewPet(){
     app.innerHTML = `<div class="act pet-act" id="act">${bar(name === 'room' || name === 'adopt')}<div class="act-body" id="pb" tabindex="-1"></div></div>`;
     T.guard(name === 'adopt' ? 700 : 500);
     T.checkPic();
+    wearAll = ['room', 'closet', 'decor', 'night', 'adopt'].indexOf(name) > -1;
     SCREEN[name]($('#pb'));
     try { $('#pb').focus({ preventScroll: true }); } catch (e) {}
   }
   function nextStep(){ R.step = Math.min(6, R.step + 1); save(); T.later(() => render(R.step >= 6 ? 'night' : 'room'), 900); }
   const doneThen = (p, fn) => p.then(ok => ok ? null : T.quiet()).then(() => T.whenActive()).then(() => { if (T.alive) fn(); });
+  const decorAt = it => { const pl = R.place[it]; return (Array.isArray(pl) && pl.length === 2) ? pl : DECOR_AT[DECOR.indexOf(it)]; };
+  viewActs.petgo = el => { if (!T.ready()) return; sfx.tap(); render(el.dataset.to); };
   viewActs.petroom = () => { sfx.tap(); render(R.step >= 6 ? 'night' : 'room'); };
   viewActs.pettap = el => {
     if (!T.ready()) return;
@@ -2458,7 +2484,8 @@ function viewPet(){
       if (R.step >= 6){ render('night'); return; }
       const st = PET_ROUTINE[R.step], wx = petWeather(R);
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="${st.time}"><span class="window"><span class="emo">${st.time === 'night' ? '🌙' : wx.icon}</span></span><span class="rug"></span>
-        ${R.items.map(it => { const at = DECOR_AT[DECOR.indexOf(it)]; return `<span class="decor emo" style="left:${at[0]}%;top:${at[1]}%" aria-hidden="true">${it}</span>`; }).join('')}
+        ${R.items.map(it => { const at = decorAt(it); return `<span class="decor emo" style="left:${at[0]}%;top:${at[1]}%" aria-hidden="true">${it}</span>`; }).join('')}
+        <span class="room-tools">${R.closet.length ? `<button class="tool-round" data-act="petgo" data-to="closet" aria-label="Gardırop"><span class="emo">👚</span></button>` : ''}${R.items.length ? `<button class="tool-round" data-act="petgo" data-to="decor" aria-label="Odayı düzenle"><span class="emo">🪄</span></button>` : ''}</span>
         <button class="treat-btn" data-act="treat" id="treat"${R.treats ? '' : ' hidden'} aria-label="Mama ver"><span class="emo">🦴</span><b id="treat-n">${R.treats}</b></button>
         <button class="pet-tap" data-act="pettap" aria-label="${R.name}">${petHTML(R)}</button></div></div>
         <div class="go-row pet-actions" id="acts">${PET_ACTS.map(a => `<button class="pet-do${a.id === st.act ? ' now' : ''}" data-act="petdo" data-do="${a.id}" aria-label="${a.label}"><span class="emo">${a.icon}</span></button>`).join('')}</div>`;
@@ -2750,6 +2777,66 @@ function viewPet(){
         if (t) glow(t);
       }]);
     },
+    // Gardırop: kazanılan kıyafetlere dokununca hayvan giyer ya da çıkarır; kıyafetin adı söylenir.
+    closet(b){
+      const items = R.closet.map(k => WORD[k]);
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="morning"><span class="rug"></span><span class="pet-tap">${petHTML(R)}</span></div></div>
+        <div class="basket-row"><div class="field four closet" id="field">${items.map(w => `<button class="item${R.style.indexOf(w.key) > -1 ? ' worn' : ''}" data-act="wear" data-key="${w.key}" aria-pressed="${R.style.indexOf(w.key) > -1}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`).join('')}</div></div>`;
+      T.bubble('<b lang="en">Dress up</b>');
+      T.talk([['en', "Let's dress up!"]]);
+      T.demo = () => hopSeq($('#field'));
+      viewActs.wear = el => {
+        const k = el.dataset.key, on = R.style.indexOf(k) < 0;
+        if (on) R.style.push(k); else R.style = R.style.filter(x => x !== k);
+        save(); el.classList.toggle('worn', on); el.setAttribute('aria-pressed', on);
+        const wr = $('#wear'); if (wr) wr.innerHTML = wearHTML(R);
+        sfx.pop(); if (on){ petClass('happy', 700); confettiAt(pet(), 10); }
+        T.say(on ? [['en', A(say(WORD[k]))], ['en', 'So pretty!']] : [['en', A(say(WORD[k]))]]);
+      };
+      T.setIdle([() => { T.talk([['en', "Let's dress up!"]]); hopSeq($('#field')); }]);
+    },
+    // Odayı düzenle: eşyayı sürükle ya da önce eşyaya, sonra odada bir yere dokun.
+    decor(b){
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room decorating" id="droom" data-time="noon"><span class="rug"></span><span class="pet-tap ghosted">${petHTML(R)}</span>
+        ${R.items.map(it => { const at = decorAt(it); return `<button class="decor decor-btn" data-it="${it}" style="left:${at[0]}%;top:${at[1]}%" aria-label="Eşya" aria-pressed="false"><span class="emo">${it}</span></button>`; }).join('')}</div></div>` + emptyRow;
+      T.bubble('<b lang="en">My room</b>');
+      T.talk([['en', "Let's decorate!"]]);
+      const room = $('#droom');
+      let sel = null, drag = null;
+      const setSel = el => { if (sel){ sel.classList.remove('selected'); sel.setAttribute('aria-pressed', 'false'); } sel = el; if (sel){ sel.classList.add('selected'); sel.setAttribute('aria-pressed', 'true'); } };
+      const moveTo = (el, x, y) => {
+        const r = room.getBoundingClientRect();
+        const px = Math.max(8, Math.min(92, (x - r.left) / r.width * 100)), py = Math.max(8, Math.min(92, (y - r.top) / r.height * 100));
+        el.style.left = px + '%'; el.style.top = py + '%';
+        return [Math.round(px), Math.round(py)];
+      };
+      const down = e => { const el = e.target.closest('.decor-btn'); if (!el || !e.isPrimary) return; drag = { el, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }; };
+      const move = e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 9) return;
+        drag.moved = true; drag.el.classList.add('moving'); if (e.cancelable) e.preventDefault();
+        drag.pos = moveTo(drag.el, e.clientX, e.clientY);
+      };
+      const up = e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const d = drag; drag = null; d.el.classList.remove('moving');
+        if (d.moved && d.pos){ R.place[d.el.dataset.it] = d.pos; save(); sfx.pop(); setSel(null); d.el.dataset.dragged = Date.now(); }
+      };
+      room.addEventListener('pointerdown', down);
+      window.addEventListener('pointermove', move, { passive: false });
+      window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+      T.timers.push(0);
+      const off = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+      const prevClear = T.clearStep; T.clearStep = () => { off(); T.clearStep = prevClear; prevClear(); };
+      room.addEventListener('click', e => {
+        const el = e.target.closest('.decor-btn');
+        if (el){ if (Date.now() - (+el.dataset.dragged || 0) < 450) return; sfx.tap(); setSel(sel === el ? null : el); return; }
+        if (sel){ R.place[sel.dataset.it] = moveTo(sel, e.clientX, e.clientY); save(); sfx.pop(); confettiAt(sel, 8); setSel(null); }
+      });
+      T.demo = () => { const f = $('.decor-btn'); if (f) pointHand(f); };
+      T.later(T.demo, 1200);
+      T.setIdle([() => { T.talk([['en', "Let's decorate!"]]); T.demo(); }]);
+    },
     night(b){
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene bedroom dark" data-time="night"><span class="window"><span class="emo">🌙</span></span>
         <span class="sky-stars lit-all">${[0, 1, 2, 3, 4].map(() => `<span class="star-btn lit">${star()}</span>`).join('')}</span>
@@ -2781,6 +2868,7 @@ function viewPet(){
    story (hikâye), market. Öğren duraklarının ek oyunu (extra): yesno | drag | match. */
 const L = (id, tr, icon, extra, lines) => ({ id, type: 'learn', tr, icon, extra, lines });
 const CH = (id, title, lines) => ({ id, type: 'chant', tr: 'Tekerleme', icon: '🥁', title, lines });
+const TALE = (id, icon, intro, scenes, outro) => ({ id, type: 'tale', tr: 'Hikâye', icon, tale: { intro, scenes, outro }, lines: scenes.map(sc => [sc.w, sc.done]) });
 const PATH = [
   L('animals1', 'Hayvanlar', '🐱', 'yesno', [['animals:cat', "It's a cat."], ['animals:dog', "It's a dog."], ['animals:bird', "It's a bird."], ['animals:fish', "It's a fish."]]),
   L('colors1', 'Renkler', '🎨', 'drag', [['colors:red', "It's red."], ['colors:blue', "It's blue."], ['colors:yellow', "It's yellow."], ['colors:green', "It's green."]]),
@@ -2799,21 +2887,37 @@ const PATH = [
   CH('chant4', 'Wheels chant', [['vehicles:car', 'Car, car, beep, beep, beep!'], ['vehicles:bus', 'Bus, bus, vroom, vroom, vroom!'], ['vehicles:train', 'Train, train, choo, choo, choo!'], ['vehicles:bicycle', 'Bicycle, bicycle, ring, ring, ring!']]),
   L('numbers2', 'Sayılar 2', '🔢', 'drag', [['numbers:five', "It's number five."], ['numbers:six', "It's number six."], ['numbers:seven', "It's number seven."], ['numbers:eight', "It's number eight."]]),
   L('toys1', 'Oyuncaklar', '🧸', 'match', [['toys:ball', 'I have a ball.'], ['toys:teddy bear', 'I have a teddy bear.'], ['toys:kite', 'I have a kite.'], ['toys:balloon', 'I have a balloon.']]),
+  TALE('birthday', '🎂', ["It's Bubu's birthday!", "Let's have a party!"], [
+    { w: 'food:cake', type: 'choose', opts: ['food:cake', 'food:bread', 'food:pizza'], ask: 'Find the cake!', done: 'Yummy cake!' },
+    { w: 'toys:balloon', type: 'place', give: 'toys:balloon', opts: ['toys:balloon', 'toys:ball', 'toys:kite'], target: '🦉', ask: 'Give Bubu a balloon!', done: 'Thank you!' },
+    { w: 'toys:gift', type: 'find', cover: '📦', opts: ['toys:gift', 'toys:ball', 'toys:drum'], ask: 'Where is the gift?', done: 'A gift for Bubu!' }
+  ], ['Happy birthday, Bubu!', 'Hooray!']),
   L('nature1', 'Gökyüzü', '☀️', 'drag', [['nature:sun', 'I see the sun.'], ['nature:moon', 'I see the moon.'], ['nature:star', 'I see a star.'], ['nature:tree', 'I see a tree.']]),
   L('feelings1', 'Duygular', '😀', 'yesno', [['feelings:happy', "I'm happy."], ['feelings:sad', "I'm sad."], ['feelings:angry', "I'm angry."], ['feelings:sleepy', "I'm sleepy."]]),
   CH('chant5', 'Feelings chant', [['feelings:happy', 'Happy, happy, ha, ha, ha!'], ['feelings:sad', 'Sad, sad, boo, hoo, hoo!'], ['feelings:sleepy', 'Sleepy, sleepy, yawn, yawn, yawn!'], ['feelings:angry', 'Angry, angry, grr, grr, grr!']]),
   L('clothes1', 'Kıyafetler', '👕', 'drag', [['clothes:hat', 'Put on your hat.'], ['clothes:shoes', 'Put on your shoes.'], ['clothes:socks', 'Put on your socks.'], ['clothes:coat', 'Put on your coat.']]),
   L('home1', 'Evim', '🏠', 'yesno', [['home:house', "It's a house."], ['home:door', "It's a door."], ['home:bed', "It's a bed."], ['home:chair', "It's a chair."]]),
   L('animals3', 'Orman', '🦁', 'match', [['animals:lion', "It's a lion."], ['animals:elephant', "It's an elephant."], ['animals:monkey', "It's a monkey."], ['animals:giraffe', "It's a giraffe."]]),
-  CH('chant6', 'Jungle chant', [['animals:lion', 'Lion, lion, roar, roar, roar!'], ['animals:monkey', 'Monkey, monkey, ooh, ooh, ah!'], ['animals:elephant', 'Elephant, elephant, stomp, stomp, stomp!'], ['animals:giraffe', 'Giraffe, giraffe, tall, tall, tall!']])
+  CH('chant6', 'Jungle chant', [['animals:lion', 'Lion, lion, roar, roar, roar!'], ['animals:monkey', 'Monkey, monkey, ooh, ooh, ah!'], ['animals:elephant', 'Elephant, elephant, stomp, stomp, stomp!'], ['animals:giraffe', 'Giraffe, giraffe, tall, tall, tall!']]),
+  TALE('zoo', '🦁', ['Bubu is at the zoo!', "Let's find the animals!"], [
+    { w: 'animals:lion', type: 'find', opts: ['animals:lion', 'animals:bird', 'animals:frog'], ask: 'Where is the lion?', done: 'You found the lion!' },
+    { w: 'animals:monkey', type: 'place', give: 'fruits:banana', opts: ['fruits:banana', 'fruits:apple', 'vegetables:carrot'], target: '🐵', ask: 'The monkey is hungry! Give the monkey a banana!', done: 'Yum! Thank you!' },
+    { w: 'animals:elephant', type: 'choose', opts: ['animals:elephant', 'animals:fish', 'animals:duck'], ask: 'Who is big? Find the elephant!', done: 'Yes! The elephant is big!' }
+  ], ['Bye-bye, animals!', 'What a fun day!'])
 ];
 PATH.forEach(s => (s.lines || []).forEach(l => { if (!WORD[l[0]]) throw new Error('Yol: bilinmeyen kelime ' + l[0]); }));
 const STOP_LINES = ['New words!', "Let's play!", 'Listen and tap!', 'You did it!', 'Next stop!', "Let's chant!", 'Now you! Tap the pictures!', 'Say it!',
-  'Put it in the box!', 'Now tap the box!', 'Yes or no?', 'No!', 'Find the pairs!', 'A treat for your pet!', 'A gift for your pet!'];
+  'Put it in the box!', 'Now tap the box!', 'Yes or no?', 'No!', 'Find the pairs!', 'A treat for your pet!', 'A gift for your pet!', "Let's dress up!", "Let's decorate!", 'So pretty!'];
 // Durak ödülleri evcil hayvana gider: sırayla mama (2 adet) ve oda eşyası. Rastgelelik yok.
 const DECOR = ['🖼️', '🪴', '🧸', '📚', '🎈', '⚽', '🏆', '🪁', '🎸', '🌈', '🪀', '👑', '🎁'];
 const DECOR_AT = [[72, 14], [90, 62], [8, 78], [84, 84], [52, 8], [16, 92], [34, 14], [92, 30], [6, 44], [62, 26], [74, 94], [24, 30], [44, 92]];
-const rewardOf = i => i % 2 === 0 ? { treat: 2, icon: '🦴' } : { item: DECOR[((i - 1) / 2) % DECOR.length], icon: DECOR[((i - 1) / 2) % DECOR.length] };
+const WEARS = Object.keys(WEAR_AT);
+function rewardOf(i){
+  const n = Math.floor(i / 3);
+  if (i % 3 === 1) return { item: DECOR[n % DECOR.length], icon: DECOR[n % DECOR.length] };
+  if (i % 3 === 2 && n < WEARS.length) return { wear: WEARS[n], icon: WORD[WEARS[n]].e };
+  return { treat: 2, icon: '🦴' };
+}
 function pathRec(){
   let r = S.path;
   if (!r || typeof r !== 'object' || Array.isArray(r)) r = S.path = {};
@@ -2827,7 +2931,9 @@ function pathFinish(id){
   if (i !== r.done) return null;
   r.done = i + 1;
   const rw = rewardOf(i), P = petRec();
-  if (rw.treat) P.treats += rw.treat; else if (P.items.indexOf(rw.item) < 0) P.items.push(rw.item);
+  if (rw.treat) P.treats += rw.treat;
+  else if (rw.item){ if (P.items.indexOf(rw.item) < 0) P.items.push(rw.item); }
+  else if (P.closet.indexOf(rw.wear) < 0) P.closet.push(rw.wear);
   save();
   return rw;
 }
@@ -3042,7 +3148,9 @@ function viewStop(i){
     T.line = [['en', "Let's chant!"]];
     play();
   }
+  let finished = false;
   function finish(){
+    if (finished) return; finished = true;
     const rw = pathFinish(stop.id);
     const b = frame(bar(99, 0));
     b.innerHTML = tellHTML() + stopDoneHTML(i, words, rw);
@@ -3053,7 +3161,110 @@ function viewStop(i){
     T.talk(line, line);
     T.demo = () => pointHand($('.big-round.go'));
   }
-  if (stop.type === 'chant') chant(); else teach();
+  // Hikâye durağı: giriş → her sahnede kelime öğretilir ve bir görev yapılır (bul / seç / ver) → kapanış.
+  function tale(){
+    const TL = stop.tale, N = TL.scenes.length;
+    let k = 0;
+    const en = t => ['en', t];
+    function intro(){
+      const b = frame(bar(0, N));
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="stage tale-stage">${ORB}<span class="tale-ico emo">${stop.icon}</span></div></div>` + goRow('Başla');
+      T.bubble(`<span lang="tr">${stop.tr}</span>`);
+      const go = [en('Tap the green button!')];
+      T.talk(TL.intro.map(en).concat(go));
+      T.demo = () => pointHand($('.next-btn'));
+      viewActs.next = () => { if (!T.ready()) return; sfx.tap(); teachScene(); };
+      T.setIdle([() => { T.talk(go); const n = $('.next-btn'); if (n) retrigger(n, 'hop'); }]);
+    }
+    function teachScene(){
+      const sc = TL.scenes[k], w = WORD[sc.w], b = frame(bar(k, N));
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="teach"><button class="teach-pic" data-act="teachhear" aria-label="${say(w)}: tekrar dinle">${pic(w)}</button>
+        <span class="teach-word" lang="en">${say(w)}</span>${S.settings.showTr ? `<span class="teach-tr">${w.tr}</span>` : ''}</div></div>` + goRow('Devam', true);
+      T.bubble(word(w));
+      const segs = [en('Look!'), en(A(say(w))), en('Say it!'), ['pause', 1500], en(A(say(w)))];
+      let shown = false;
+      const showNext = () => { const n = $('.next-btn', b); if (!n || shown) return; shown = true; n.hidden = false; T.demo = () => pointHand(n); if (T.pic) T.later(T.demo, 400); };
+      T.talk(segs).then(showNext); T.later(showNext, 8000);
+      viewActs.teachhear = el => { retrigger(el, 'bounce'); sfx.tap(); if (!T.speaking) T.say([en(A(say(w)))]); };
+      viewActs.next = () => { if (!T.ready()) return; sfx.tap(); task(); };
+      T.setIdle([() => { T.talk([en('Tap the green button!')], segs); const n = $('.next-btn', b); if (n) retrigger(n, 'hop'); }]);
+    }
+    function task(){
+      const sc = TL.scenes[k], w = WORD[sc.w], opts = shuffle(sc.opts.map(x => WORD[x])), target = WORD[sc.give || sc.w];
+      const b = frame(bar(k, N)), prompt = [en(sc.ask)];
+      let miss = 0, done = false;
+      const tried = {};
+      const tEl = () => $(`#field [data-key="${CSS.escape(target.key)}"]`);
+      const ok = el => {
+        done = true; sfx.good(); confettiAt(el, 30); cheerBubu(); know(w.key, miss === 0); k++;
+        after(T.talk([en(A(say(target))), en(sc.done)]), () => { if (k < N) teachScene(); else outro(); }, 500);
+      };
+      const wrong = (el, x) => {
+        sfx.hmm(); if (el) retrigger(el, 'soft');
+        if (tried[x.key]){ if (!T.speaking) T.say([en(A(say(x)))]); return; }
+        tried[x.key] = 1; miss++;
+        if (miss === 1 && !T.pic) T.talkSoon([en(A(say(x)))].concat(prompt), prompt);
+        else { glow(tEl()); T.talkSoon([en('Look!'), en(A(say(target)))], prompt); }
+      };
+      T.bubble(word(target));
+      if (sc.type === 'find'){
+        b.innerHTML = tellHTML() + `<div class="act-main"><div class="stage scene-bushes"><div class="bushes" id="field" data-kind="find" data-want="${target.key}">${opts.map((x, n) => `<button class="bush${sc.cover ? ' boxed' : ''}" data-act="tbush" data-key="${x.key}" aria-label="${n + 1}"><span class="behind">${pic(x)}</span><span class="leaves">${sc.cover ? `<span class="emo cover">${sc.cover}</span>` : bushSVG()}</span></button>`).join('')}</div></div></div>` + emptyRow;
+        T.talk(prompt); hopSeq($('#field'));
+        T.demo = () => hopSeq($('#field'));
+        viewActs.tbush = el => {
+          if (done || !T.ready()) return;
+          const x = WORD[el.dataset.key];
+          if (el.classList.contains('open')){ if (!T.speaking) T.say([en(A(say(x)))]); return; }
+          el.classList.add('open'); el.classList.remove('hint-glow');
+          if (x === target){ ok(el); return; }
+          sfx.pop(); miss++;
+          if (miss >= 2) glow(tEl());
+          T.talkSoon([en(A(say(x)))].concat(prompt), prompt);
+        };
+        T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }, () => glow(tEl())]);
+        return;
+      }
+      if (sc.type === 'place'){
+        b.innerHTML = tellHTML() + `<div class="act-main"><div class="field" id="field" data-kind="drag" data-want="${target.key}">${opts.map(x => itemBtn(x)).join('')}</div></div>
+          <div class="basket-row"><button class="dropbox" data-drop id="dropbox" aria-label="Hedef"><span class="emo">${sc.target}</span></button></div>`;
+        T.talk(prompt);
+        T.demo = () => demoRow($('#field'), $('#dropbox'));
+        T.placer = makePlacer(b, {
+          target: $('#dropbox'), locked: () => done || !T.ready(),
+          onSelect: el => { sfx.tap(); if (!T.speaking) T.say([en(A(say(WORD[el.dataset.key])))]); },
+          onSelectIdle: el => { demoMove(el, $('#dropbox')); T.talk(prompt, prompt); },
+          onEmptyTarget: () => { hopSeq($('#field')); T.talk([en('Tap a picture first!')].concat(prompt), prompt); },
+          onPlace: (el, from) => {
+            const x = WORD[el.dataset.key];
+            if (x !== target){ wrong(el, x); return false; }
+            el.classList.add('gone'); T.fly(from, $('#dropbox'), x, null); ok($('#dropbox'));
+            return true;
+          }
+        });
+        T.setIdle([() => { T.talk(prompt); demoRow($('#field'), $('#dropbox')); }, () => glow(tEl())]);
+        return;
+      }
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="field quiz" id="field" data-kind="tap" data-want="${target.key}">${opts.map(x => `<button class="item big" data-act="pickw" data-key="${x.key}"><span class="ipic" aria-hidden="true">${pic(x)}</span><span class="sr-only" lang="en">${say(x)}</span></button>`).join('')}</div></div>` + emptyRow;
+      T.talk(prompt);
+      T.demo = () => hopSeq($('#field'));
+      viewActs.pickw = el => {
+        if (done || !T.ready()) return;
+        const x = WORD[el.dataset.key];
+        if (x === target){ el.classList.add('chosen'); ok(el); } else wrong(el, x);
+      };
+      T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }, () => glow(tEl())]);
+    }
+    function outro(){
+      const b = frame(bar(N, N));
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="stage tale-stage">${ORB}<span class="tale-ico emo">${stop.icon}</span></div></div>` + emptyRow;
+      T.bubble(`<b lang="en">${TL.outro[0]}</b>`);
+      sfx.win(); confettiBig();
+      after(T.talk(TL.outro.map(en)), finish, 600);
+      T.later(finish, 12000);
+    }
+    intro();
+  }
+  if (stop.type === 'chant') chant(); else if (stop.type === 'tale') tale(); else teach();
 }
 
 /* ---------- kayıtlı ses için cümle listesi ----------
@@ -3076,6 +3287,7 @@ function allLines(){
   SPECIALS.concat(STORY_STICKERS).forEach(w => { add(say(w), 'core'); add(A(say(w)), 'core'); });
   STOP_LINES.forEach(t => add(t, 'core'));
   PATH.forEach(st => (st.lines || []).forEach(l => add(l[1], 'core')));
+  PATH.forEach(st => { if (st.tale) st.tale.intro.concat(st.tale.outro, st.tale.scenes.map(sc => sc.ask)).forEach(t => add(t, 'core')); });
   const PLEASE = { fruits: 1, vegetables: 1, food: 1 }, THAT = { fruits: 1, vegetables: 1, food: 1, clothes: 1, colors: 1 };
   const AN = ['animals:bird', 'animals:frog', 'animals:butterfly', 'nature:flower', 'nature:tree'];
   CATS.forEach(c => c.words.forEach(w => {

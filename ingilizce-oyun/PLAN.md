@@ -12,7 +12,8 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 | Platform | Telefon uygulaması (mevcut web kodu uygulama olarak paketlenecek) |
 | İlerleme | Yol haritası (duraklar) + her zaman açık serbest oyun alanı (evcil hayvan, market, albüm) |
 | Tekrar | Akıllı tekrar: her kelimenin ne kadar bilindiği izlenir, zorlanılanlar oyunlara daha sık girer |
-| Konuşma | Telaffuz değerlendirme: cihazda, hoşgörülü (asla "yanlış" demez), ebeveyn onayıyla açılır |
+| Konuşma | Şimdilik mikrofon yok ("Say it!" + bekleme). Telaffuz değerlendirme ertelendi. |
+| Ses | Kayıtlı doğal ses, A adayı (af_heart) |
 | Ödül | Evcil hayvan merkezli: kazanılanlar mama, kıyafet, oda eşyası olur. Rastgele ödül yok. |
 | İçerik (4–6) | Şarkı ve hikâye ağırlıklı + kelime ve kalıp cümleler ("I like apples") |
 | Günlük sınır | Yok; süreyi aile yönetir |
@@ -21,9 +22,10 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 
 1. ✅ Yol haritası + akıllı tekrar motoru; 24 durak (öğren, tekerleme, hikâye, market)
 2. ✅ Ödüller evcil hayvana gider (mama, oda eşyası); rastgele sandık, yıldız, albüm ve eski 15 dünya/oyunlar kaldırıldı
-3. ✅ Durak oyun türleri: dinle-dokun, evet/hayır, kutuya koy (sürükle), eşleştirme. Sırada: yeni hikâyeler
-4. Telaffuz (cihazda, ebeveyn onaylı)
-5. Çocuk profilleri + ebeveyn paneli + yaş grubu seçimi
+3. ✅ Durak oyun türleri: dinle-dokun, evet/hayır, kutuya koy (sürükle), eşleştirme. 
+4. ✅ Yeni hikâye durakları (Bubu'nun doğum günü, hayvanat bahçesi); evcil hayvanda gardırop ve oda düzenleme; ödüller mama → eşya → kıyafet
+- (Ertelendi) Telaffuz: şimdilik istenmiyor
+5. Çocuk profilleri + ebeveyn paneli + yaş grubu seçimi (henüz değil)
 6. Uygulama olarak paketleme ve mağaza hazırlığı
 7. Sıradaki yaş grubu
 
