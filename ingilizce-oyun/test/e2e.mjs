@@ -212,6 +212,30 @@ async function playPetDay(page, { mode = 'tap', shots = '' } = {}){
   await roomReady('sabah');
 }
 
+// Yol haritasındaki bir "öğren" durağını oynatır. wrongFirst: ilk soruda önce yanlış seç.
+async function playLearnStop(page, { wrongFirst = false, shots = '' } = {}){
+  for (let k = 0; k < 4; k++){
+    await waitFor(page, '.teach'); await page.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 }); await page.waitForTimeout(550);
+    if (shots && k === 0) await page.screenshot({ path: path.join(SHOTS, shots + '-teach.png') });
+    await tap(page, '.next-btn');
+  }
+  for (let r = 0; r < 12; r++){
+    await page.waitForSelector('#field[data-want], .stop-done', { timeout: 20000 });
+    if (await page.locator('.stop-done').count()) break;
+    await page.waitForTimeout(550);
+    const key = await page.$eval('#field', e => e.dataset.want);
+    if (r === 0 && wrongFirst){
+      const wr = await page.$$eval('#field .item', (els, k) => els.find(e => e.dataset.key !== k).dataset.key, key);
+      await tap(page, `#field [data-key="${wr}"]`); await page.waitForTimeout(400);
+      if (shots) await page.screenshot({ path: path.join(SHOTS, shots + '-quiz.png') });
+    }
+    await tap(page, `#field [data-key="${key}"]`);
+    await page.waitForFunction(k => !document.querySelector('#field') || document.querySelector('#field').dataset.want !== k || document.querySelector('.stop-done'), key, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(300);
+  }
+  await waitFor(page, '.stop-done', 20000); await page.waitForTimeout(500);
+}
+
 (async () => {
   const browser = await chromium.launch();
 
@@ -444,6 +468,64 @@ async function playPetDay(page, { mode = 'tap', shots = '' } = {}){
   });
   await page.context().close();
 
+  console.log('Yol haritası ve akıllı tekrar');
+  if (want('path')){
+    const rp = await openPage(browser, { save: { ...OLD_SAVE } });
+    await step('yol: ilk durak açık, kilitli durak açılmaz, öğren durağı tamamlanır', async () => {
+      assert.equal(await rp.locator('#road .stop').count(), 7);
+      assert.equal(await rp.locator('#road .stop.now').getAttribute('data-i'), '0');
+      await rp.screenshot({ path: path.join(SHOTS, 'path-home.png') });
+      await tap(rp, '#road .stop[data-i="3"]'); await rp.waitForTimeout(400);
+      assert.equal(await rp.locator('#road').count(), 1, 'kilitli durak açılmamalı');
+      await tap(rp, '#road .stop.now');
+      assert.equal(await rp.isVisible('.topbar'), false);
+      await playLearnStop(rp, { wrongFirst: true, shots: 'path' });
+      await rp.screenshot({ path: path.join(SHOTS, 'path-done.png') });
+      const st = await store(rp);
+      assert.equal(st.path.done, 1);
+      assert.ok(['animals:cat', 'animals:dog', 'animals:bird', 'animals:fish'].every(k => st.know[k] && st.know[k].n >= 1), 'kelimeler izlenmeli');
+      assert.ok(Object.values(st.know).some(e => e.s === 0) && Object.values(st.know).some(e => e.s === 1), 'yanlışla başlayan kelimenin gücü artmamalı');
+      assert.equal(st.stars, OLD_SAVE.stars);
+      const sp = (await spoken(rp)).map(x => x.text).join(' | ');
+      assert.match(sp, /It's a (cat|dog|bird|fish)\./); assert.match(sp, /That's a /);
+      assert.deepEqual(rp.__errors, []);
+    }, 'path');
+    await step('sıradaki durak, tekrar kelimeleri, tekerleme ve hikâye durağı', async () => {
+      await tap(rp, '[data-act="nextstop"]');
+      await playLearnStop(rp);
+      let st = await store(rp);
+      assert.equal(st.path.done, 2);
+      assert.ok(Object.keys(st.know).some(k => k.startsWith('animals:') && st.know[k].n >= 2), 'önceki duraktan tekrar kelimesi sorulmalı');
+      await tap(rp, '[data-act="nextstop"]');                       // tekerleme
+      await waitFor(rp, '#chant'); await rp.waitForTimeout(600);
+      await rp.screenshot({ path: path.join(SHOTS, 'path-chant.png') });
+      await tap(rp, '.chant-row >> nth=1');
+      await waitFor(rp, '.stop-done', 40000);
+      assert.equal((await store(rp)).path.done, 3);
+      assert.ok((await spoken(rp)).some(x => /meow, meow, meow/.test(x.text)));
+      await tap(rp, '[data-act="exit"]'); await rp.waitForSelector('#road');
+      assert.equal(await rp.isVisible('.topbar'), true);
+      assert.equal(await rp.locator('#road .stop.done').count(), 3);
+      await rp.evaluate(() => { const s = JSON.parse(localStorage.getItem('bubu-english-v1')); s.path.done = 4; localStorage.setItem('bubu-english-v1', JSON.stringify(s)); });
+      await rp.reload(); await rp.waitForTimeout(400);
+      await tap(rp, '#road .stop.now');                              // hikâye durağı
+      await waitFor(rp, '.scene-intro');
+      assert.deepEqual(rp.__errors, []);
+    }, 'path');
+    await rp.context().close();
+    const sp3 = await openPage(browser, { viewport: { width: 375, height: 548 }, dark: true, save: { ...OLD_SAVE, path: { done: 2 } } });
+    await step('375×548 koyu: durak ekranları sığar', async () => {
+      await tap(sp3, '#road .stop[data-i="0"]'); await waitFor(sp3, '.teach'); await sp3.waitForTimeout(600);
+      let f = await fits(sp3); assert.ok(f.docOverflow <= 0 && f.bodyOverflow <= 2 && f.wide <= 0, 'öğret ' + JSON.stringify(f));
+      await tap(sp3, '[data-act="exit"]'); await sp3.waitForSelector('#road');
+      await tap(sp3, '#road .stop[data-i="2"]'); await waitFor(sp3, '#chant'); await sp3.waitForTimeout(600);
+      f = await fits(sp3); assert.ok(f.bodyOverflow <= 2 && f.wide <= 0, 'tekerleme ' + JSON.stringify(f));
+      await sp3.screenshot({ path: path.join(SHOTS, 'path-chant-dark.png') });
+      assert.deepEqual(sp3.__errors, []);
+    }, 'path');
+    await sp3.context().close();
+  }
+
   console.log('Minik Dostum (evcil hayvan)');
   if (want('pet')){
     const pp = await openPage(browser, { save: { ...OLD_SAVE } });
@@ -645,6 +727,17 @@ async function playPetDay(page, { mode = 'tap', shots = '' } = {}){
       });
       await vp.context().close();
     }
+    const sv = await openPage(browser, { url, save: { ...OLD_SAVE } });
+    await step('yol durakları: öğren ve tekerleme cümlelerinin klibi var', async () => {
+      await sv.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 8000 });
+      await tap(sv, '#road .stop.now'); await playLearnStop(sv, { wrongFirst: true });
+      await sv.evaluate(() => { const s = JSON.parse(localStorage.getItem('bubu-english-v1')); s.path.done = 6; localStorage.setItem('bubu-english-v1', JSON.stringify(s)); });
+      await sv.reload(); await sv.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 8000 });
+      await tap(sv, '#road .stop[data-i="5"]'); await waitFor(sv, '.stop-done', 60000);
+      const r = await sv.evaluate(() => ({ miss: window.__bubu.clip.miss, tts: window.__spoken.map(x => x.text) }));
+      assert.deepEqual(r.miss, []); assert.deepEqual(r.tts, []);
+    });
+    await sv.context().close();
     const pv = await openPage(browser, { url, save: { ...OLD_SAVE, pet: { kind: 'puppy', day: 1, step: 0, days: 0 } } });
     await step('hayvanın günü: bütün cümlelerin klibi var', async () => {
       await pv.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 8000 });

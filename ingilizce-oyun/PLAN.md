@@ -19,7 +19,7 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 
 ## Yapım sırası (4–6 yaş)
 
-1. Yol haritası + akıllı tekrar motoru + ilk duraklar (öğret → oyna → pekiştir; kalıp cümleli)
+1. ✅ Yol haritası + akıllı tekrar motoru + ilk 7 durak (öğren, tekerleme, hikâye)
 2. Ödüllerin evcil hayvana bağlanması (mama, kıyafet, oda eşyası); rastgele sandığın kaldırılması
 3. Hikâye ve şarkı durakları
 4. Telaffuz (cihazda, ebeveyn onaylı)
@@ -29,5 +29,5 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 
 ## Açık sorular
 
-- Şarkılar nasıl üretilecek (ritimli tekerleme / hazır telifsiz çocuk şarkıları / sizin sağlayacağınız kayıtlar)?
+- (Karar verildi) Şarkılar: ritimli tekerleme + hikâye durakları.
 - Sıradaki yaş grubu hangisi?

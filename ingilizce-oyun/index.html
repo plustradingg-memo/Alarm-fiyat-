@@ -774,6 +774,35 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
   .cloud{display:none}
 }
 
+/* ---------- yol haritası ve duraklar ---------- */
+.road{display:flex;align-items:center;gap:0;overflow-x:auto;padding:14px 6px 20px;margin:0 -6px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.road::-webkit-scrollbar{display:none}
+.road-line{flex:none;width:22px;height:8px;background:var(--paper);border-block:2px solid var(--edge)}
+.stop{position:relative;flex:none;width:76px;height:76px;border-radius:50%;background:var(--paper);border:2px solid var(--edge);box-shadow:0 5px 0 var(--lip);display:grid;place-items:center;padding:0;font-size:38px;line-height:1;transition:transform .08s,box-shadow .08s}
+.stop:active{transform:translateY(3px);box-shadow:0 1px 0 var(--lip)}
+.stop.done{background:var(--good-soft)}
+.stop.now{width:92px;height:92px;font-size:46px;background:var(--sun);box-shadow:0 5px 0 var(--lip),0 0 0 6px var(--hl);animation:breathe 1.8s ease-in-out infinite}
+.stop.locked{opacity:.55}
+.stop.locked .stop-ico{filter:grayscale(1)}
+.stop.soft{animation:boing .5s}
+.stop-n{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);min-width:24px;padding:0 6px;border-radius:99px;background:var(--paper);border:2px solid var(--edge);font-family:var(--font-display);font-weight:800;font-size:13px;line-height:1.5;color:var(--text)}
+.stop-ok{position:absolute;top:-6px;right:-4px;width:26px;height:26px;border-radius:50%;background:var(--go);color:var(--on-candy);display:grid;place-items:center;border:2px solid var(--paper)}
+.stop-ok svg{width:15px;height:15px}
+.teach-line{margin-top:6px;font-family:var(--font-display);font-weight:700;font-size:clamp(18px,5.4vw,24px);color:var(--text-soft)}
+.field.quiz{gap:14px;flex-wrap:nowrap}
+.item.big{--big:min(calc(var(--item) * 1.12),calc((100vw - 64px) / 3));width:var(--big);height:var(--big);font-size:calc(var(--big) * .6);touch-action:manipulation}
+.item.chosen{background:var(--good-soft);box-shadow:0 5px 0 var(--lip),0 0 0 6px var(--go);transform:scale(1.06)}
+.chant{display:grid;gap:10px;width:100%;max-width:440px}
+.chant-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;text-align:left;padding:8px 14px 8px 10px;background:var(--paper);border:2px solid var(--edge);border-radius:20px;box-shadow:0 4px 0 var(--lip);transition:transform .15s,background .15s}
+.chant-pic{font-size:clamp(40px,min(12vw,7svh),56px);line-height:1}
+.chant-text{font-family:var(--font-display);font-weight:800;font-size:clamp(16px,4.8vw,22px);line-height:1.15}
+.chant-row.on{background:var(--sun);color:var(--on-candy);transform:scale(1.04)}
+.chant-row.bounce .chant-pic{animation:boing .55s}
+.stop-done{display:grid;justify-items:center;gap:10px}
+.stop-done-ico{font-size:clamp(64px,20vw,96px);line-height:1;animation:hop 1.2s ease-in-out 2}
+.learned-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+@media (prefers-reduced-motion:reduce){ .stop.now{box-shadow:0 5px 0 var(--lip),0 0 0 8px var(--sun)} }
+
 /* ---------- son rötuşlar ---------- */
 .cat-tile,.feature,.wod,.ph-icon,.next-btn,.say-btn,.act-btn.replay,.btn.primary,.pet-do.now,.sun-btn,.big-round.go{border-color:rgba(0,0,0,.08)}
 @supports (color:color-mix(in srgb,red,blue)){
@@ -933,7 +962,7 @@ const DIGIT_COLORS = ['var(--c-red)','var(--c-orange)','var(--c-yellow)','var(--
 /* ================= kayıt ================= */
 const STORE_KEY = 'bubu-english-v1';
 const fresh = () => ({ stars:0, chest:0, seen:{}, best:{}, specials:[],
-  story:{}, market:{ visits:0, bought:{} }, pet:{},
+  story:{}, market:{ visits:0, bought:{} }, pet:{}, path:{ done:0 }, know:{},
   settings:{ slow:false, accent:'us', showTr:true, sfx:true, trVoice:true, onlineVoice:false } });
 let S = load();
 function load(){
@@ -951,7 +980,7 @@ function load(){
       return Object.assign(d, o, {
         stars: num(o.stars), chest: num(o.chest),
         seen: obj(o.seen) || {}, best: obj(o.best) || {}, specials: Array.isArray(o.specials) ? o.specials : [],
-        story: obj(o.story) || {}, market, pet: obj(o.pet) || {},
+        story: obj(o.story) || {}, market, pet: obj(o.pet) || {}, path: obj(o.path) || { done: 0 }, know: obj(o.know) || {},
         settings: Object.assign(d.settings, obj(o.settings) || {})
       });
     }
@@ -1290,6 +1319,7 @@ const sfx = {
   chew(){ [0, .18, .36].forEach(t => tone(180, t, .1, { type:'triangle', vol:.12, to:120 })); },
   scrub(){ noise(0, .18, .12); noise(.2, .18, .1); },
   splash(){ noise(0, .45, .28); tone(700, 0, .3, { vol:.05, to:200 }); },
+  beat(strong){ tone(strong ? 150 : 220, 0, .09, { type:'triangle', vol: strong ? .16 : .09, to: strong ? 70 : 160 }); },
   hmm(){ tone(440, 0, .1, { type:'triangle', vol:.07 }); tone(554, .1, .14, { type:'triangle', vol:.07 }); },
   pop(){ noise(0, .12, .3); tone(900, 0, .1, { type:'square', vol:.05, to:200 }); },
   star(){ tone(1568, 0, .09, { vol:.09 }); tone(2093, .07, .15, { vol:.09 }); },
@@ -1558,7 +1588,9 @@ function viewHome(){
         </button>
       </div>
     </section>
-    <div class="section-head"><h2>Hikâye ve oyun</h2><span class="en" lang="en">Story &amp; play</span></div>
+    <div class="section-head"><h2>Yolum</h2><span class="en" lang="en">My path</span><span class="learned">${pathRec().done} / ${PATH.length} durak</span></div>
+    ${roadHTML()}
+    <div class="section-head"><h2>Serbest oyun</h2><span class="en" lang="en">Story &amp; play</span></div>
     <div class="features">
       <button class="feature" data-act="story" style="--cat:var(--c-green)" aria-label="Bubu’nun Pikniği hikâyesini başlat">
         ${storyStickers().length ? `<span class="f-badge emo" aria-hidden="true">${WORD[picnicRec().last].e}</span>` : ''}
@@ -1735,6 +1767,7 @@ function viewFind(id){
       el.classList.add('right');
       el.insertAdjacentHTML('beforeend', `<span class="ok">${ICON.check}</span><span class="tag" lang="en">${say(w)}</span>`);
       sfx.good(); confettiAt(el, 34); cheerOwl();
+      know(w.key, first);
       if (first){
         earned++; award(1, el); streak++;
         if (streak >= 3 && streak % 3 === 0) later(() => toast(`${streak} doğru üst üste!`, true), 300);
@@ -2470,7 +2503,7 @@ function viewStory(){
       T.setIdle([() => { T.talk(prompt); T.demo(); }, () => { const r = rabbitEl(); if (r) r.classList.add('peek'); }]);
     },
     finale(b){
-      rec.plays += 1; save();
+      rec.plays += 1; save(); pathFinish('picnic');
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="stage scene-finale">${ORB}<span class="fin-blanket r1" style="--b:${RED.color}" aria-hidden="true"></span>
           <span class="fin-basket r0">${basketSVG()}<span class="basket-in">${pic(APPLE, true)}</span></span>
           <span class="fin-rabbit r2">${pic(RABBIT)}</span></div></div>` + emptyRow;
@@ -3165,10 +3198,187 @@ function viewPet(){
   render(R.kind ? (R.step >= 6 ? 'night' : 'room') : 'adopt');
 }
 
+/* ================= yol haritası + akıllı tekrar (4–6 yaş) =================
+   Her durak: birkaç yeni kelime + bir kalıp cümle öğretir, sonra oyunla dener. Önceki duraklardan
+   zorlanılan kelimeler araya karışır. Durak türleri: learn (öğren + oyna), chant (ritimli tekerleme), story. */
+const PATH = [
+  { id: 'animals1', type: 'learn', tr: 'Hayvanlar', icon: '🐱', lines: [
+    ['animals:cat', "It's a cat."], ['animals:dog', "It's a dog."], ['animals:bird', "It's a bird."], ['animals:fish', "It's a fish."]] },
+  { id: 'colors1', type: 'learn', tr: 'Renkler', icon: '🎨', lines: [
+    ['colors:red', "It's red."], ['colors:blue', "It's blue."], ['colors:yellow', "It's yellow."], ['colors:green', "It's green."]] },
+  { id: 'chant1', type: 'chant', tr: 'Tekerleme', icon: '🥁', title: 'Animal chant', lines: [
+    ['animals:cat', 'Cat, cat, meow, meow, meow!'], ['animals:dog', 'Dog, dog, woof, woof, woof!'],
+    ['animals:bird', 'Bird, bird, tweet, tweet, tweet!'], ['animals:fish', 'Fish, fish, swim, swim, swim!']] },
+  { id: 'fruits1', type: 'learn', tr: 'Meyveler', icon: '🍎', lines: [
+    ['fruits:apple', 'I like apples!'], ['fruits:banana', 'I like bananas!'], ['fruits:orange', 'I like oranges!'], ['fruits:strawberry', 'I like strawberries!']] },
+  { id: 'picnic', type: 'story', tr: 'Hikâye', icon: '🧺' },
+  { id: 'chant2', type: 'chant', tr: 'Tekerleme', icon: '🥁', title: 'Colour chant', lines: [
+    ['colors:red', 'Red, red, the apple is red!'], ['colors:yellow', 'Yellow, yellow, the banana is yellow!'],
+    ['colors:blue', 'Blue, blue, the sea is blue!'], ['colors:green', 'Green, green, the frog is green!']] },
+  { id: 'food1', type: 'learn', tr: 'Yiyecekler', icon: '🥛', lines: [
+    ['food:milk', 'Milk, please!'], ['food:bread', 'Bread, please!'], ['food:egg', 'An egg, please!'], ['food:water', 'Water, please!']] }
+];
+const STOP_LINES = ['New words!', "Let's play!", 'Listen and tap!', 'Which one?', 'You did it!', 'Next stop!', "Let's chant!", 'Listen!', 'Now you! Tap the pictures!', 'Say it!'];
+function pathRec(){
+  let r = S.path;
+  if (!r || typeof r !== 'object' || Array.isArray(r)) r = S.path = {};
+  const n = typeof r.done === 'string' ? Number(r.done) : r.done;
+  r.done = (typeof n === 'number' && isFinite(n) && n >= 0) ? Math.min(PATH.length, Math.floor(n)) : 0;
+  return r;
+}
+function pathFinish(id){
+  const r = pathRec(), i = PATH.findIndex(s => s.id === id);
+  if (i === r.done){ r.done = i + 1; save(); return true; }
+  return false;
+}
+// Akıllı tekrar: her kelime için güç (0–5). İlk denemede doğru: +1; yanlış: −1. Düşük güçlüler daha sık sorulur.
+function knowRec(){ if (!S.know || typeof S.know !== 'object' || Array.isArray(S.know)) S.know = {}; return S.know; }
+function know(key, ok){
+  const K = knowRec(), e = (K[key] && typeof K[key] === 'object') ? K[key] : (K[key] = { s: 0, n: 0 });
+  e.s = Math.max(0, Math.min(5, (Number(e.s) || 0) + (ok ? 1 : -1))); e.n = (Number(e.n) || 0) + 1; e.t = Date.now();
+  save();
+}
+// Tekrar için kelime seç: öğrenilmiş ama gücü düşük ya da uzun süredir sorulmamış olanlar önce.
+function reviewWords(n, exclude){
+  const K = knowRec(), now = Date.now();
+  return Object.keys(K).filter(k => WORD[k] && exclude.indexOf(k) < 0)
+    .map(k => ({ k, score: (Number(K[k].s) || 0) - Math.min(3, (now - (K[k].t || 0)) / 864e5) + Math.random() * .5 }))
+    .sort((a, b) => a.score - b.score).slice(0, n).map(x => WORD[x.k]);
+}
+function roadHTML(){
+  const done = pathRec().done;
+  return `<div class="road" id="road">${PATH.map((s, i) => {
+    const st = i < done ? 'done' : i === done ? 'now' : 'locked';
+    return `<button class="stop ${st} t-${s.type}" data-act="stop" data-i="${i}" aria-label="${i + 1}. durak: ${s.tr}${st === 'locked' ? ' (kilitli)' : ''}">
+      <span class="stop-ico emo" aria-hidden="true">${s.icon}</span>${st === 'done' ? `<span class="stop-ok">${ICON.check}</span>` : ''}<span class="stop-n">${i + 1}</span></button>`;
+  }).join('<span class="road-line" aria-hidden="true"></span>')}</div>`;
+}
+function viewStop(i){
+  const stop = PATH[i];
+  if (!stop || i > pathRec().done){ go('home'); return; }
+  if (stop.type === 'story'){ go('story'); return; }
+  const T = makeTask();
+  cleanup = T.end;
+  const words = stop.lines.map(l => WORD[l[0]]), lineOf = w => stop.lines.find(l => l[0] === w.key)[1];
+  let phase = 0;                                   // öğretilen kelime sırası
+  const bar = (cur, total) => actBar(`<div class="slots">${Array.from({ length: total }, (_, k) => `<span class="slot${k < cur ? ' full' : ''}${k === cur ? ' now' : ''}">${k < cur ? star() : ''}</span>`).join('')}</div>`);
+  function frame(barHTML){
+    T.clearStep();
+    app.innerHTML = `<div class="act" id="act">${barHTML}<div class="act-body" id="sb" tabindex="-1"></div></div>`;
+    T.guard(500); T.checkPic();
+    try { $('#sb').focus({ preventScroll: true }); } catch (e) {}
+    return $('#sb');
+  }
+  const word = w => `<b lang="en">${A(say(w)).slice(0, -1)}</b>`;
+  function teach(){
+    const w = words[phase], b = frame(bar(phase, words.length));
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="teach"><button class="teach-pic" data-act="teachhear" aria-label="${say(w)}: tekrar dinle">${pic(w)}</button>
+      <span class="teach-word" lang="en">${say(w)}</span>${S.settings.showTr ? `<span class="teach-tr">${w.tr}</span>` : ''}<span class="teach-line" lang="en">${lineOf(w)}</span></div></div>` + goRow('Devam', true);
+    T.bubble(word(w));
+    const segs = [['en', phase === 0 ? 'New words!' : 'Look!'], ['en', A(say(w))], ['en', 'Say it!'], ['pause', 1500], ['en', A(say(w))], ['en', lineOf(w)]];
+    let shown = false;
+    const showNext = () => { const n = $('.next-btn', b); if (!n || shown) return; shown = true; n.hidden = false; T.demo = () => pointHand(n); if (T.pic) T.later(T.demo, 400); };
+    T.talk(segs).then(showNext); T.later(showNext, 9000);
+    viewActs.teachhear = el => { retrigger(el, 'bounce'); sfx.tap(); if (!T.speaking) T.say([['en', A(say(w))], ['en', lineOf(w)]]); };
+    viewActs.next = () => { if (!T.ready()) return; sfx.tap(); phase++; if (phase < words.length) teach(); else quiz(); };
+    T.setIdle([() => { T.talk([['en', 'Tap the green button!']], segs); const n = $('.next-btn', b); if (n) retrigger(n, 'hop'); }]);
+  }
+  function quiz(){
+    // Sorular: durağın kelimeleri (yarısı kalıp cümleyle) + akıllı tekrardan 2 eski kelime
+    const rev = reviewWords(2, words.map(w => w.key));
+    const rounds = shuffle(words.map((w, k) => ({ w, line: k % 2 === 1 }))).concat(rev.map(w => ({ w, line: false })));
+    let r = 0;
+    function round(first){
+      if (r >= rounds.length){ finish(); return; }
+      const q = rounds[r], target = q.w;
+      const pool = shuffle(words.concat(rev).filter(w => w !== target)).slice(0, 2);
+      const opts = shuffle([target].concat(pool));
+      const b = frame(bar(r, rounds.length));
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="field quiz" id="field">${opts.map(w => `<button class="item big" data-act="pickw" data-key="${w.key}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`).join('')}</div></div>` + emptyRow;
+      $('#field').dataset.want = target.key;
+      const own = stop.lines.find(l => l[0] === target.key);
+      const prompt = [['en', (q.line && own) ? own[1] : askText(target.cat, target)]];
+      T.bubble(word(target));
+      T.talk((first ? [['en', "Let's play!"], ['en', 'Listen and tap!']] : []).concat(prompt), prompt);
+      let miss = 0, done = false;
+      const tried = {};
+      const tEl = () => $(`#field [data-key="${CSS.escape(target.key)}"]`);
+      T.demo = () => hopSeq($('#field'));
+      viewActs.pickw = el => {
+        if (done || !T.ready()) return;
+        const w = WORD[el.dataset.key];
+        if (w === target){
+          done = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 26); cheerBubu();
+          know(target.key, miss === 0);
+          r++;
+          T.talk([['en', A(say(w))], ['en', praise()]]).then(ok => ok ? null : T.quiet()).then(() => T.whenActive()).then(() => { if (T.alive) T.later(() => round(false), 350); });
+          return;
+        }
+        sfx.hmm(); retrigger(el, 'soft');
+        if (tried[w.key]){ if (!T.speaking) T.say([['en', A(say(w))]]); return; }
+        tried[w.key] = 1; miss++;
+        if (miss === 1 && !T.pic) T.talkSoon([['en', thatIs(w)]].concat(prompt), prompt);
+        else { glow(tEl()); T.talkSoon([['en', 'Look!'], ['en', A(say(target))]], prompt); }
+      };
+      T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }, () => glow(tEl())]);
+    }
+    round(true);
+  }
+  function chant(){
+    const b = frame(bar(0, 2));
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="chant" id="chant">${words.map((w, k) => `<button class="chant-row" data-act="chanttap" data-k="${k}"><span class="chant-pic">${pic(w)}</span><span class="chant-text" lang="en">${stop.lines[k][1]}</span></button>`).join('')}</div></div>` + emptyRow;
+    T.bubble(`<b lang="en">${stop.title}</b>`);
+    let pass = 0, playing = false, taps = 0, beatT = 0;
+    const rows = () => $$('#chant .chant-row');
+    const beat = on => { clearInterval(beatT); if (on){ let n = 0; beatT = setInterval(() => { if (!T.alive){ clearInterval(beatT); return; } sfx.beat(n++ % 2 === 0); }, 430); T.timers.push(beatT); } };
+    async function play(){
+      const tok = T.step, live = () => T.alive && tok === T.step;
+      playing = true; taps = 0;
+      await T.beat([['en', pass === 0 ? "Let's chant!" : 'Now you! Tap the pictures!']], 300);
+      if (!live()) return;
+      beat(true);
+      for (let k = 0; k < rows().length; k++){
+        if (!live()) return;
+        const row = rows()[k]; row.classList.add('on'); retrigger(row, 'bounce');
+        await T.beat([['en', stop.lines[k][1]]], 500);
+        row.classList.remove('on');
+      }
+      beat(false); playing = false;
+      if (!live()) return;
+      pass++;
+      const slots = $('.act-mid'); if (slots) slots.innerHTML = bar(pass, 2).match(/<div class="slots">.*?<\/div>/)[0];
+      if (pass < 2){ T.later(play, 500); return; }
+      words.forEach(w => know(w.key, true));
+      finish();
+    }
+    viewActs.chanttap = el => {
+      sfx.pop(); retrigger(el, 'bounce'); confettiAt(el, 6); taps++;
+      if (!playing && !T.speaking) T.say([['en', stop.lines[+el.dataset.k][1]]]);
+    };
+    T.line = [['en', "Let's chant!"]];
+    play();
+  }
+  function finish(){
+    const first = pathFinish(stop.id), nextStop = PATH[i + 1];
+    const b = frame(bar(99, 0));
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="stop-done"><span class="stop-done-ico emo">${stop.icon}</span><div class="rating">${[0, 1, 2].map(k => `<span class="on" style="animation-delay:${.2 + k * .2}s">${star()}</span>`).join('')}</div>
+      <div class="learned-row">${words.map(w => `<button class="r-item" data-act="rhear" data-key="${w.key}"><span class="pic" aria-hidden="true">${pic(w)}</span><b lang="en">${say(w)}</b></button>`).join('')}</div></div></div>
+      <div class="go-row end-row"><div class="end-actions"><button class="big-act" data-act="exit"><span class="big-round">${ICON.home}</span><span>Ana sayfa</span></button>
+      ${nextStop ? `<button class="big-act" data-act="nextstop"><span class="big-round go">${ICON.play}</span><span>Sıradaki</span></button>` : `<button class="big-act" data-act="again"><span class="big-round go">${ICON.again}</span><span>Tekrar</span></button>`}</div></div>`;
+    T.bubble('<b lang="en">You did it!</b>');
+    sfx.win(); confettiBig(); cheerBubu();
+    viewActs.rhear = el => { const w = WORD[el.dataset.key]; sfx.tap(); retrigger(el, 'bounce'); T.say([['en', A(say(w))]]); };
+    viewActs.nextstop = () => { sfx.tap(); go('stop', i + 1); };
+    T.talk([['en', 'You did it!']].concat(nextStop && first ? [['en', 'Next stop!']] : []), [['en', 'You did it!']]);
+    T.demo = () => pointHand($('.big-round.go'));
+  }
+  if (stop.type === 'chant') chant(); else teach();
+}
+
 /* ---------- kayıtlı ses için cümle listesi ----------
    tools/make-voice.py bu listeyi okur; buradaki her metin için bir klip üretir. Yeni cümle eklenince
    aracı yeniden çalıştırmak yeterli (listede olmayan cümle cihaz sesiyle okunur). */
-const PACKS_FOR = { home: ['core'], album: ['core'], story: ['core', 'fruits', 'colors', 'animals', 'vegetables', 'food'], market: ['core', 'fruits', 'vegetables'],
+const PACKS_FOR = { stop: ['core', 'animals', 'colors', 'fruits', 'food', 'vegetables'], home: ['core'], album: ['core'], story: ['core', 'fruits', 'colors', 'animals', 'vegetables', 'food'], market: ['core', 'fruits', 'vegetables'],
   pet: ['core', 'food', 'fruits', 'vegetables', 'animals', 'clothes', 'nature', 'toys'] };
 function allLines(){
   const L = {}, add = (t, pack) => { if (t && !L[t]) L[t] = pack; };
@@ -3183,6 +3393,8 @@ function allLines(){
     [K.good, `A ${K.en}!`, `Hi! I'm ${K.name}!`, `Now tap ${K.name}!`, `Tap ${K.name} first!`, `Good night, ${K.name}!`].forEach(t => add(t, 'core')); });
   WEATHERS.forEach(x => { add(`It's ${x.id}!`, 'core'); x.clothes.forEach(k => add(`Put on the ${say(WORD[k])}!`, 'core')); });
   SPECIALS.concat(STORY_STICKERS).forEach(w => { add(say(w), 'core'); add(A(say(w)), 'core'); });
+  STOP_LINES.forEach(t => add(t, 'core'));
+  PATH.forEach(st => (st.lines || []).forEach(l => add(l[1], 'core')));
   const PLEASE = { fruits: 1, vegetables: 1, food: 1 }, THAT = { fruits: 1, vegetables: 1, food: 1, clothes: 1, colors: 1 };
   const AN = ['animals:bird', 'animals:frog', 'animals:butterfly', 'nature:flower', 'nature:tree'];
   CATS.forEach(c => c.words.forEach(w => {
@@ -3196,7 +3408,7 @@ function allLines(){
 window.__bubu = { lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
-const ACT_VIEWS = ['story', 'market', 'pet'];
+const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];
 const inAct = () => ACT_VIEWS.indexOf(current.name) > -1;
 let pendingRoute = null;
 function actHistoryState(){ try { return !!(history.state && history.state.bubuAct); } catch (e) { return false; } }
@@ -3224,7 +3436,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-const VIEWS = { home: viewHome, cat: viewCat, find: viewFind, memory: viewMemory, balloon: viewBalloon, album: viewAlbum, story: viewStory, market: viewMarket, pet: viewPet };
+const VIEWS = { home: viewHome, cat: viewCat, find: viewFind, memory: viewMemory, balloon: viewBalloon, album: viewAlbum, story: viewStory, market: viewMarket, pet: viewPet, stop: viewStop };
 
 /* ================= tıklama eylemleri ================= */
 const ACT = {
@@ -3233,6 +3445,11 @@ const ACT = {
   story(){ go('story'); },
   market(){ go('market'); },
   pet(){ go('pet'); },
+  stop(t){
+    const i = +t.dataset.i;
+    if (i > pathRec().done){ sfx.hmm(); retrigger(t, 'soft'); const cur = $('#road .stop.now'); if (cur){ retrigger(cur, 'hop'); pointHand(cur); } return; }
+    go('stop', i);
+  },
   cat(t){ go('cat', t.dataset.id); },
   album(){ if (inAct()) leaveTo('album'); else go('album'); },
   close(){ closeModal(); },

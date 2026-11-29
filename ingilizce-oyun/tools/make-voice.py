@@ -35,17 +35,30 @@ def main(lines_path, model_dir, out_dir):
         by_pack = {}
         for text, pack in lines[acc].items(): by_pack.setdefault(pack, []).append(text)
         packs = ['core'] + sorted(k for k in by_pack if k != 'core')
-        clips, t0, n = {}, time.time(), 0
+        # Daha önce üretilmiş klipler yeniden kullanılır; yalnızca yeni cümleler seslendirilir.
+        old = {}
+        mpath = os.path.join(out_dir, acc + '.json')
+        if os.path.exists(mpath):
+            m = json.load(open(mpath, encoding='utf-8'))
+            if m.get('voice') == voice:
+                blobs = {}
+                for text, (pi, off, ln) in m['clips'].items():
+                    f = os.path.join(out_dir, f"{acc}-{m['packs'][pi]}.mp3")
+                    if f not in blobs: blobs[f] = open(f, 'rb').read() if os.path.exists(f) else b''
+                    if blobs[f]: old[text] = blobs[f][off:off + ln]
+        clips, t0, n, made = {}, time.time(), 0, 0
         for pi, pack in enumerate(packs):
             blob = bytearray()
             for text in sorted(by_pack.get(pack, [])):
-                mp3 = encode(synth(sess, tok, styles, lang, text))
+                mp3 = old.get(text)
+                if mp3 is None: mp3 = encode(synth(sess, tok, styles, lang, text)); made += 1
                 clips[text] = [pi, len(blob), len(mp3)]
                 blob += mp3; n += 1
                 if n % 100 == 0: print(f'{acc}: {n}/{len(lines[acc])}  {time.time() - t0:.0f}s', flush=True)
             open(os.path.join(out_dir, f'{acc}-{pack}.mp3'), 'wb').write(blob)
         json.dump({'voice': voice, 'packs': packs, 'clips': clips}, open(os.path.join(out_dir, acc + '.json'), 'w', encoding='utf-8'),
                   ensure_ascii=False, separators=(',', ':'))
+        print(f'{acc}: {made} yeni klip üretildi')
         print(f'{acc}: {n} klip, {sum(os.path.getsize(os.path.join(out_dir, f"{acc}-{p}.mp3")) for p in packs) / 1e6:.1f} MB', flush=True)
 
 def synth(sess, tok, styles, lang, text):
