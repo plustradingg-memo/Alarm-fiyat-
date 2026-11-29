@@ -1,0 +1,25 @@
+// Yol haritasını MUFREDAT.md için Markdown tablo satırları olarak yazar: node dump-path.mjs
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'index.html');
+const b = await chromium.launch(), p = await b.newPage();
+await p.goto(pathToFileURL(file).href);
+const rows = await p.evaluate(() => {
+  const EXTRA = { yesno: 'evet/hayır', drag: 'kutuya koy', match: 'eşleştirme' }, en = k => k.split(':')[1];
+  const uniq = a => a.filter((x, i) => a.indexOf(x) === i);
+  return window.__bubu.path.map((s, i) => {
+    let kind, words = uniq((s.lines || []).map(l => en(l[0]))).join(', '), pat = s.lines && s.lines[0] ? s.lines[0][1] : '—', name = s.tr;
+    if (s.type === 'learn') kind = 'Öğren + ' + EXTRA[s.extra];
+    else if (s.type === 'chant'){ kind = 'Tekerleme'; name = s.title; }
+    else if (s.type === 'tale'){ kind = 'Hikâye'; name = s.tale.intro[0]; pat = s.tale.scenes.map(x => x.ask).join(' / '); }
+    else if (s.type === 'qa'){ kind = 'Soru-cevap'; pat = uniq([s.model.q + ' ' + s.model.ans].concat(s.qa.map(r => r.q.replace(/ (the|a|an) \w+\?$/, ' …?').replace(/How many \w+\?/, 'How many …?').replace(/says \w+\?/, 'says …?')))).slice(0, 4).join(' / '); }
+    else if (s.type === 'review'){ kind = 'Tekrar'; words = 'en zayıf 6 kelime'; name = '**Tekrar**'; }
+    else if (s.type === 'story'){ kind = 'Hikâye'; name = "Bubu'nun Pikniği"; words = 'apple, red, rabbit'; pat = 'Put the apple in the basket!'; }
+    else if (s.type === 'market'){ kind = 'Oyun'; name = 'Minik Market'; words = 'meyve ve sebzeler'; pat = 'Banana, please! / Thank you!'; }
+    return `| ${i + 1} | ${name} | ${kind} | ${words} | ${pat} |`;
+  });
+});
+await b.close();
+console.log(rows.join('\n'));
