@@ -25,6 +25,7 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 3. ✅ Durak oyun türleri: dinle-dokun, evet/hayır, kutuya koy (sürükle), eşleştirme. 
 4. ✅ Yeni hikâye durakları (Bubu'nun doğum günü, hayvanat bahçesi); evcil hayvanda gardırop ve oda düzenleme; ödüller mama → eşya → kıyafet
 - (Ertelendi) Telaffuz: şimdilik istenmiyor
+4b. ✅ Müfredat 53 durağa çıktı (MUFREDAT.md): tekrar durakları, hareketler ("I can ..."), 5 hikâye, 11 tekerleme
 5. Çocuk profilleri + ebeveyn paneli + yaş grubu seçimi (henüz değil)
 6. Uygulama olarak paketleme ve mağaza hazırlığı
 7. Sıradaki yaş grubu

@@ -53,7 +53,7 @@ const OLD_SAVE = { // önceki sürümün kaydı: story/market/trVoice alanları 
   stars: 12, chest: 12, seen: { 'animals:cat': 1, 'animals:dog': 1, 'fruits:banana': 1, 'fruits:apple': 1 },
   best: { 'animals:find': 3 }, specials: ['special:dragon'],
   settings: { slow: false, accent: 'us', showTr: true, sfx: false },
-  path: { done: 26 }
+  path: { done: 53 }
 };
 
 const ONLY = (process.env.E2E_ONLY || '').split(',').filter(Boolean);
@@ -267,7 +267,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '' } = {}){
   await step('eski kayıt bozulmaz; ana sayfada yalnızca yol ve evcil dost var', async () => {
     const st = await store(page);
     assert.equal(st.stars, 12); assert.deepEqual(st.specials, ['special:dragon']); assert.equal(st.seen['animals:cat'], 1);
-    assert.equal(await page.locator('#road .stop').count(), 26);
+    assert.equal(await page.locator('#road .stop').count(), 53);
     assert.equal(await page.locator('.feature').count(), 1);
     assert.equal(await page.locator('.cat-tile, #stat-stars, #stat-stickers, #chest-pill, .wod, .album-banner').count(), 0, 'eski bölümler kaldırılmış olmalı');
     assert.equal(await page.isVisible('.topbar'), true);
@@ -429,7 +429,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '' } = {}){
   if (want('path')){
     const rp = await openPage(browser, { save: { ...OLD_SAVE, path: { done: 0 } } });
     await step('yol: ilk durak açık, kilitli durak açılmaz, öğren durağı tamamlanır', async () => {
-      assert.equal(await rp.locator('#road .stop').count(), 26);
+      assert.equal(await rp.locator('#road .stop').count(), 53);
       assert.equal(await rp.locator('#road .stop.now').getAttribute('data-i'), '0');
       await rp.screenshot({ path: path.join(SHOTS, 'path-home.png') });
       await tap(rp, '#road .stop[data-i="3"]'); await rp.waitForTimeout(400);
@@ -543,6 +543,35 @@ async function playLearnStop(page, { wrongFirst = false, shots = '' } = {}){
       assert.deepEqual(cp.__errors, []);
     }, 'path');
     await cp.context().close();
+    const vp2 = await openPage(browser, { save: { ...OLD_SAVE, path: { done: 28 }, know: { 'animals:cat': { s: 0, n: 3 }, 'animals:dog': { s: 4, n: 4 }, 'colors:red': { s: 1, n: 2 }, 'fruits:apple': { s: 0, n: 2 }, 'food:milk': { s: 2, n: 2 } } } });
+    await step('tekrar durağı zayıf kelimeleri sorar; hareketler durağı ("I can run.") oynanır', async () => {
+      assert.equal(await vp2.locator('#road .stop.now').getAttribute('data-i'), '28');
+      await tap(vp2, '#road .stop.now');
+      const asked = [];
+      for (let n = 0; n < 12; n++){
+        await vp2.waitForSelector('#field[data-kind], .stop-done', { timeout: 20000 });
+        if (await vp2.locator('.stop-done').count()) break;
+        await vp2.waitForTimeout(550);
+        const want = await vp2.$eval('#field', e => e.dataset.want); asked.push(want);
+        const full = await vp2.locator('.act-mid .slot.full').count();
+        await tap(vp2, `#field [data-key="${want}"]`);
+        await vp2.waitForFunction(k => document.querySelector('.stop-done') || document.querySelectorAll('.act-mid .slot.full').length > k, full, { timeout: 20000 });
+      }
+      await waitFor(vp2, '.stop-done', 20000);
+      assert.ok(asked.includes('animals:cat') && asked.includes('fruits:apple'), 'zayıf kelimeler sorulmalı: ' + asked.join(','));
+      assert.equal((await store(vp2)).path.done, 29);
+      assert.ok((await spoken(vp2)).some(x => x.text === "Let's remember!"));
+      await tap(vp2, '.end-actions [data-act="exit"]'); await vp2.waitForSelector('#road'); await vp2.waitForTimeout(300);
+      await vp2.evaluate(() => { const s = JSON.parse(localStorage.getItem('bubu-english-v1')); s.path.done = 36; localStorage.setItem('bubu-english-v1', JSON.stringify(s)); });
+      await vp2.waitForTimeout(700); await vp2.reload(); await vp2.waitForSelector('#road .stop.now[data-i="36"]');
+      await tap(vp2, '#road .stop.now');
+      await playLearnStop(vp2, { wrongFirst: true });
+      const sp = (await spoken(vp2)).map(x => x.text).join(' | ');
+      assert.match(sp, /I can (run|swim|dance|sing)\./); assert.match(sp, /Who can /);
+      assert.doesNotMatch(sp, /That's a (run|swim|dance|sing)/);
+      assert.deepEqual(vp2.__errors, []);
+    }, 'path');
+    await vp2.context().close();
     const sp3 = await openPage(browser, { viewport: { width: 375, height: 548 }, dark: true, save: { ...OLD_SAVE, path: { done: 2 } } });
     await step('375×548 koyu: durak ekranları sığar', async () => {
       await tap(sp3, '#road .stop[data-i="0"]'); await waitFor(sp3, '.teach'); await sp3.waitForTimeout(600);
@@ -762,6 +791,17 @@ async function playLearnStop(page, { wrongFirst = false, shots = '' } = {}){
       assert.deepEqual(r.miss, []); assert.deepEqual(r.tts, []);
     });
     await sv.context().close();
+    for (const acc of ['us', 'uk']){
+      const mp2 = await openPage(browser, { url, save: { ...OLD_SAVE, settings: { ...OLD_SAVE.settings, accent: acc } } });
+      await step(`${acc}: uygulamanın söyleyebildiği her cümlenin kayıtlı klibi var`, async () => {
+        await mp2.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 8000 });
+        const missing = await mp2.evaluate(a => Object.keys(window.__bubu.lines(a)).filter(t => !window.__bubu.clip.man.clips[t]), acc);
+        assert.deepEqual(missing, []);
+        const n = await mp2.evaluate(() => window.__bubu.path.length);
+        assert.equal(n, 53);
+      });
+      await mp2.context().close();
+    }
     const pv = await openPage(browser, { url, save: { ...OLD_SAVE, pet: { kind: 'puppy', day: 1, step: 0, days: 0 } } });
     await step('hayvanın günü: bütün cümlelerin klibi var', async () => {
       await pv.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 8000 });
