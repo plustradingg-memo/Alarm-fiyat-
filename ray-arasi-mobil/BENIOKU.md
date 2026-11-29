@@ -57,6 +57,13 @@ npm start
 Oyunda bir değişiklik yaptıktan sonra `npm run paketle` uygulamadaki kopyayı yeniler (`npm start` bunu kendisi de yapar).
 Paket eklerken her zaman `npx expo install <paket>` kullan; SDK ile uyumlu sürümü seçer.
 
+## Derlemesiz önizleme
+
+Yeni derleme (ücretli) beklemeden değişikliği telefonda denemek için `node scripts/paketle.cjs && node scripts/onizleme.cjs <çıktı.html>`
+oyunun web önizlemesini üretir (bütün bölümler açık). Bu dosya claude.ai'de sahibine özel bir sayfa olarak yayımlanır
+(https://claude.ai/artifact/VuCQsznKKRtKNjijBmh4j7); sahibi bağlantıyı telefonda tarayıcıda açar. Her düzeltmeden sonra aynı
+sayfa yeniden yayımlanır.
+
 ## Derleme ve mağazaya gönderme
 
 **Kurallar** (sahibinin isteği, 28 Kasım 2026):
