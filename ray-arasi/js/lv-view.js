@@ -245,6 +245,17 @@
       if (sym) { g.fillStyle = ustRenk(css); sekil(g, sym, 64, 63, 28); }
     });
   }
+  // otobüs durağı tabelası: mavi yuvarlak köşeli kare, beyaz otobüs
+  function durakTex() {
+    return canvasTex('durak', 128, 128, (g) => {
+      g.fillStyle = 'rgba(0,0,0,0.25)'; rr(g, 10, 14, 108, 108, 24); g.fill();
+      g.fillStyle = '#ffffff'; rr(g, 8, 8, 108, 108, 24); g.fill();
+      g.fillStyle = '#2f6fd6'; rr(g, 16, 16, 92, 92, 18); g.fill();
+      g.fillStyle = '#ffffff'; rr(g, 36, 32, 52, 50, 10); g.fill();
+      g.fillStyle = '#2f6fd6'; g.fillRect(42, 40, 40, 16); g.fillRect(36, 64, 52, 4);
+      g.fillStyle = '#ffffff'; g.fillRect(42, 82, 8, 12); g.fillRect(74, 82, 8, 12);
+    });
+  }
   // araç tavanı işareti (arabalar, otobüsler, trenler): ince koyu çerçeveli beyaz halka, içinde renkli yuvarlakta şekil.
   // Yukarıdan bakılınca tavanda bir çıkartma gibi durur; renk körü oyuncu aracı evle şekilden eşleştirir.
   function tavanTex(css, sym) {
@@ -420,6 +431,7 @@
     /* ---------- bölüm sahnesi (değişmeyen kısım) ---------- */
     buildBase(level, net) {
       this.dispose(this.base);
+      this.aksamBolum = !!level.aksam;
       const m = mats();
       const root = new T.Group(), stat = new T.Group();
       const BW = LV.C.W, BD = LV.C.D;
@@ -540,7 +552,7 @@
       const an = new T.Mesh(new T.PlaneGeometry(1.5, 1.5), new T.MeshBasicMaterial({ map: anchorTex(col.css, col.sym), transparent: true, depthWrite: false }));
       an.rotation.x = -Math.PI / 2; an.position.set(b.ex, 0.05, b.ez); an.renderOrder = 5; g.add(an);
       b.anchor = an; b.sign = sp;
-      if (b.kind === 'house') {
+      if (b.kind === 'house' || (b.kind === 'dest' && this.aksamBolum)) { // akşamlı bölümde iş yerlerinde de bekleyen sayısı
         const pd = new T.Sprite(new T.SpriteMaterial({ map: pendTex(0, LV.Sim.PENDING_CAP), depthTest: false, transparent: true }));
         pd.center.set(0.5, 1); pd.scale.set(2.6, 0.65, 1); pd.position.set(b.x - b.ux * 0.6, 2.05, b.z - b.uz * 0.6); pd.renderOrder = 16; g.add(pd);
         b.pend = pd; b.pendN = -1;
@@ -850,6 +862,12 @@
       root.add(RA.mergeStatic(tg));
       // bağlanan binaların giriş işareti kaybolur
       for (const bn of net.bNodes) if (bn.bld.anchor) bn.bld.anchor.visible = bn.deg === 0;
+      // otobüs hattı açık evler: önünde mavi durak tabelası
+      for (const key of net.hatlar || []) {
+        const b = level.blds.find((q) => q.key === key); if (!b) continue;
+        const sp = new T.Sprite(new T.SpriteMaterial({ map: durakTex(), depthTest: false, transparent: true }));
+        sp.center.set(0.5, 0); sp.scale.set(1.1, 1.1, 1); sp.position.set(b.ex + b.uz * 1.1, 0.4, b.ez - b.ux * 1.1); sp.renderOrder = 15; root.add(sp);
+      }
       // kesişim işaretleri (dokununca türü değişir)
       this.marks = [];
       for (const c of net.crossings) {

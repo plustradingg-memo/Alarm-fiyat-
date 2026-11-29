@@ -114,7 +114,10 @@
       return null;
     };
     const don = new Map(), duz = new Map(), hatYon = hat.map(() => new Set()), hatYuk = hat.map(() => 0);
-    for (const ev of evler) for (const is of isler.filter((b) => b.c === ev.c)) {
+    // yolculuklar: sabah evden işe; akşamlı bölümde ayrıca işten eve (cadde iki yöne akar → çift yönlü kalır)
+    const yolculuk = [];
+    for (const ev of evler) for (const is of isler.filter((b) => b.c === ev.c)) { yolculuk.push([ev, is]); if (o.aksam) yolculuk.push([is, ev]); }
+    for (const [ev, is] of yolculuk) {
       const yol = yolBul(ucAd(ev.hi, ev.ui), ucAd(is.hi, is.ui));
       if (!yol) continue;
       yol.forEach((e, q) => { hatYon[e.hi].add(e.yon); hatYuk[e.hi]++; if (q > 0) { const k = e.from; if (yol[q - 1].hi !== e.hi) don.set(k, (don.get(k) || 0) + 1); else duz.set(k, (duz.get(k) || new Set()).add(e.hi)); } });
@@ -151,6 +154,11 @@
         else if (nt < gecitli) { solution.push(['set', [q.x, q.z], 'tunnel']); nt++; }
       }
     }
+    // otobüs hattı: en kalabalık evler (kendi araç sıklığı yüksek ya da çok iş yeri olan)
+    if (o.otobus) {
+      const puan = (e) => (e.every ? 10 / e.every : 0) + isler.filter((b) => b.c === e.c).length;
+      evler.slice().sort((a, b) => puan(b) - puan(a)).slice(0, o.otobus).forEach((e) => solution.push(['otobus', [e.u.x, e.u.z]]));
+    }
     // engeller: nehir / dağ iki yatay cadde arasında (yoksa tahtanın ortasında) — her dikey caddeyi keser
     const ara = (q) => { const zz = zs.slice().sort((a, b) => a - b); if (zz.length < 2) return r1(q < 0 ? (zT + zz[0]) / 2 + 1 : (zz[0] + zB) / 2 - 1); const k = Math.min(zz.length - 2, Math.max(0, q)); return r1((zz[k] + zz[k + 1]) / 2); };
     const water = (o.nehir || []).map((q) => nehir(W, ara(q))), hills = (o.dag || []).map((q) => dag(W, ara(q)));
@@ -171,6 +179,9 @@
     if (hills.length) { tr.push('Dağın içinden geçen yol tünel olur (bir alt geçit hakkı).'); en.push('A road through the mountain becomes a tunnel (uses an underpass).'); }
     if (o.tekyon && !o.metin) { tr.push('Asfalt az: tek yöne akan caddeleri tek yönlü yap.'); en.push('Asphalt is short: make the avenues that carry traffic one way into one-way roads.'); }
     if (o.otoyol && !o.metin) { tr.push('En kalabalık caddeyi otoyol yaparsan araçlar daha hızlı akar.'); en.push('Turn the busiest avenue into a highway and traffic flows faster.'); }
+    if (o.para && !o.metin) { tr.push('Paran sınırlı: önce birkaç evi bağla, kazandıkça şehri büyüt.'); en.push('Money is limited: connect a few houses first and grow the city as you earn.'); }
+    if (o.aksam && !o.metin) { tr.push('Akşam herkes eve döner: yollar iki yön için de çalışmalı.'); en.push('In the evening everyone heads home: roads must work both ways.'); }
+    if (o.otobus && !o.metin) { tr.push('Bir otobüs hattı açabilirsin: en kalabalık eve koy.'); en.push('You can open a bus line: put it at the busiest house.'); }
     if (o.amb && !o.metin) { tr.push('Hastaneye ara sıra ambulans gider; geç kalmasın.'); en.push('Ambulances head to the hospital now and then; don’t let them be late.'); }
     if (o.rush) { tr.push('Yoğun saatlerde evlerden daha sık araç çıkar.'); en.push('Cars leave home more often at rush hour.'); }
     trT.push('Bütün caddeleri binadan binaya dümdüz çiz.');
@@ -180,6 +191,7 @@
     if (nb + nt) { trT.push('Araçların yalnızca düz geçtiği kesişimleri ' + (nb && nt ? 'köprü ve alt geçit' : nb ? 'köprü' : 'alt geçit') + ' yap.'); enT.push('Turn the crossings that cars only go straight through into ' + (nb && nt ? 'bridges and underpasses' : nb ? 'bridges' : 'underpasses') + '.'); }
     if (hat.some((h) => h.ow)) { trT.push('Trafiğin tek yöne aktığı caddeleri Tek yön aracıyla, araçların gideceği yöne doğru çiz.'); enT.push('Draw the avenues where traffic flows only one way with the One-way tool, in the direction the cars travel.'); }
     if (otoyol.size) { trT.push('En kalabalık caddeyi Otoyol aracıyla çiz.'); enT.push('Draw the busiest avenue with the Highway tool.'); }
+    if (o.otobus) { trT.push('Otobüs aracıyla en kalabalık eve dokunup hat aç.'); enT.push('Open a bus line by tapping the busiest house with the Bus tool.'); }
 
     const L = {
       id: o.id, name: o.ad[0], board: o.board, goal: o.goal || 10 * n, spawn: o.spawn || 3.2,
@@ -194,6 +206,14 @@
     if (o.tekyon) L.oneway = true;
     if (o.otoyol) L.highway = true;
     if (o.amb) L.amb = { every: o.amb.every || 24, first: o.amb.first || 10 };
+    if (o.aksam) L.aksam = { at: 0.5 };
+    if (o.otobus) L.otobus = o.otobus;
+    if (o.para) {
+      const F = LV.FIYAT, maliyet = len * F.m + (nb + nbW) * F.kopru + (nt + ntH) * F.gecit + nr * F.doner + (o.otobus || 0) * F.hat;
+      const bas = Math.ceil((maliyet * (o.paraOran || 0.9)) / 5) * 5;
+      L.para = { bas, gelir: Math.max(1, Math.ceil((maliyet - bas) / (L.goal * 0.15))) };
+      L.star2 = Math.ceil(maliyet * 1.06); L.bridges = 99; L.tunnels = 99; delete L.budget;
+    }
     if (water.length) L.water = water;
     if (hills.length) L.hills = hills;
     if (o.rush) L.rush = o.rush;
@@ -225,28 +245,30 @@
     // ---------- Liman (51–60): tek yönlü yol, sonra nehirle birlikte ----------
     { id: 51, ad: ['Okların kasabası', 'Town of Arrows'], spawn: 2.5, board: [24, 38], v: 2, h: 1, n: 2, hedef: [2, 2], tekyon: true,
       metin: ['Asfalt yine az ve bu kez renklerin ikişer iş yeri var. Hangi caddeler tek yönlü olabilir?', 'Asphalt is short again, and this time each colour has two workplaces. Which avenues can be one-way?'] },
-    { id: 52, ad: ['Ok yönünde', 'Follow the Arrows'], spawn: 2.5, board: [24, 40], v: 2, h: 2, n: 3, tekyon: true },
-    { id: 53, ad: ['Dar sokaklar', 'Narrow Streets'], spawn: 3.6, board: [26, 42], v: 3, h: 2, n: 4, tekyon: true },
-    { id: 54, ad: ['Nehir kıyısı', 'Riverside'], spawn: 3.6, board: [26, 42], v: 2, h: 2, n: 3, tekyon: true, nehir: [0] },
-    { id: 55, ad: ['Rıhtım', 'Quay'], spawn: 4.2, board: [28, 44], v: 3, h: 2, n: 4, tekyon: true, nehir: [0] },
+    { id: 52, ad: ['Akşam dönüşü', 'Evening Return'], spawn: 2, board: [24, 38], v: 2, h: 1, n: 2, hedef: [2, 2], aksam: true, yeni: 'aksam',
+      metin: ['Sabah herkes işe gider, akşam eve döner. Hedefin yarısında akşam olur: iş yerlerinden evlere de yol gerekir.', 'In the morning everyone goes to work, in the evening they come home. Halfway to the goal evening comes: the workplaces need roads back to the houses too.'] },
+    { id: 53, ad: ['Dar sokaklar', 'Narrow Streets'], spawn: 2, board: [26, 42], v: 3, h: 2, aksam: true, n: 4, tekyon: true },
+    { id: 54, ad: ['Nehir kıyısı', 'Riverside'], spawn: 2.8, board: [26, 42], v: 2, h: 2, aksam: true, n: 3, tekyon: true, nehir: [0] },
+    { id: 55, ad: ['Rıhtım', 'Quay'], spawn: 3.5, board: [28, 44], v: 3, h: 2, aksam: true, n: 4, tekyon: true, nehir: [0] },
     { id: 56, ad: ['Liman meydanı', 'Harbour Square'], spawn: 3.4, board: [28, 44], v: 3, h: 2, n: 4, tekyon: true, doner: true },
     { id: 57, ad: ['İki yaka', 'Two Shores'], spawn: 3.5, board: [28, 46], v: 3, h: 3, n: 5, nehir: [0], doner: true, kopru: 1 },
     { id: 58, ad: ['Tek yönlü halka', 'One-way Ring'], spawn: 2, board: [28, 46], v: 3, h: 3, n: 4, tekyon: true, doner: true },
-    { id: 59, ad: ['Gemi saati', 'Ship Time'], spawn: 4.5, board: [28, 46], v: 3, h: 3, n: 5, tekyon: true, kopru: 1, rush: RUSH(30, 0.65) },
-    { id: 60, ad: ['Liman sınavı', 'Harbour Exam'], spawn: 4.9, board: [28, 46], v: 3, h: 3, n: 5, tekyon: true, nehir: [1], doner: true, rush: RUSH(32, 0.65) },
+    { id: 59, ad: ['Gemi saati', 'Ship Time'], spawn: 3.4, board: [28, 46], v: 3, h: 3, aksam: true, n: 5, tekyon: true, kopru: 1, rush: RUSH(30, 0.65) },
+    { id: 60, ad: ['Liman sınavı', 'Harbour Exam'], spawn: 4, board: [28, 46], v: 3, h: 3, aksam: true, n: 5, tekyon: true, nehir: [1], doner: true, rush: RUSH(32, 0.65) },
     // ---------- Sanayi (61–70): otoyol, sonra dağlarla birlikte ----------
     { id: 61, ad: ['Otoyol bağlantısı', 'Highway Junction'], spawn: 3.0, board: [20, 36], v: 1, h: 1, n: 2, otoyol: 1, kopru: 1, goal: 40,
       yer: { v0a: ['ev', 'or', 0.9], v0u: ['is', 'or', 'fabrika'], h0l: ['ev', 'bl'], h0r: ['is', 'bl', 'okul'] },
       metin: ['Otoyolda ışık yok: yan yoldan gelenler otoyoldakilere yol verir. Bu otoyol çok kalabalık; mavi yol karşıya nasıl geçecek?', 'Highways have no traffic lights: cars from a side road give way to highway traffic. This highway is very busy; how will the blue road get across?'] },
     { id: 62, ad: ['Fabrika yolu', 'Factory Road'], spawn: 3.3, board: [26, 42], v: 3, h: 2, n: 4, otoyol: 1 },
     { id: 63, ad: ['Hızlı hat', 'Fast Lane'], spawn: 3, board: [26, 42], v: 3, h: 2, n: 4, otoyol: 1, tekyon: true },
-    { id: 64, ad: ['Dağ yolu', 'Mountain Road'], spawn: 3.3, board: [28, 44], v: 3, h: 2, n: 4, otoyol: 1, dag: [0] },
-    { id: 65, ad: ['Vardiya', 'Shift Change'], spawn: 2.9, board: [28, 46], v: 3, h: 3, n: 5, otoyol: 1, doner: true },
+    { id: 64, ad: ['Otobüs hattı', 'Bus Line'], spawn: 3.0, board: [20, 40], v: 1, h: 0, n: 1, otobus: 1, yeni: 'otobus', goal: 48, yer: { v0a: ['ev', 'or', 1.03], v0u: ['is', 'or', 'fabrika'] },
+      metin: ['Bu evden arabaların taşıyamayacağı kadar çok kişi çıkıyor. Yeni Otobüs aracıyla eve dokun: otobüs bekleyenlerden 6 kişiyi birden götürür.', 'More people leave this house than cars can carry. Tap the house with the new Bus tool: a bus takes 6 waiting people at once.'] },
+    { id: 65, ad: ['Vardiya', 'Shift Change'], spawn: 2.7, board: [28, 46], v: 3, h: 3, otobus: 1, n: 5, otoyol: 1, doner: true },
     { id: 66, ad: ['Maden ocağı', 'The Quarry'], spawn: 3.1, board: [28, 46], v: 3, h: 3, n: 5, dag: [0], doner: true, tekyon: true },
-    { id: 67, ad: ['Dört cadde', 'Four Avenues'], spawn: 4.2, board: [32, 46], v: 4, h: 2, n: 5, otoyol: 1, kopru: 1 },
+    { id: 67, ad: ['Dört cadde', 'Four Avenues'], spawn: 3.7, board: [32, 46], v: 4, h: 2, otobus: 1, n: 5, otoyol: 1, kopru: 1 },
     { id: 68, ad: ['Sanayi sitesi', 'Industrial Park'], spawn: 3.6, board: [32, 48], v: 4, h: 3, n: 5, otoyol: 1, tekyon: true },
     { id: 69, ad: ['Gece vardiyası', 'Night Shift'], spawn: 4.5, board: [32, 48], v: 4, h: 3, n: 6, otoyol: 1, dag: [1], rush: RUSH(30, 0.65) },
-    { id: 70, ad: ['Sanayi sınavı', 'Industry Exam'], spawn: 4.2, board: [32, 48], v: 4, h: 3, n: 6, otoyol: 1, tekyon: true, doner: true, kopru: 1, rush: RUSH(32, 0.65) },
+    { id: 70, ad: ['Sanayi sınavı', 'Industry Exam'], spawn: 4.5, board: [32, 48], v: 4, h: 3, otobus: 1, n: 6, otoyol: 1, tekyon: true, doner: true, kopru: 1, rush: RUSH(32, 0.65) },
     // ---------- Başkent (71–80): ambulans, sonra hepsiyle birlikte ----------
     { id: 71, ad: ['Ambulans', 'Ambulance'], spawn: 2.5, board: [24, 40], v: 2, h: 2, n: 3, amb: { every: 20, first: 8 }, yeni: 'amb',
       metin: ['Şehre hastane açıldı. Hastane rengindeki evden ara sıra ambulans çıkar: ışıklar ona yeşil yakar, araçlar yol verir. Geç kalmasın.', 'A hospital has opened. Now and then an ambulance leaves a house of the hospital’s colour: lights turn green for it and cars give way. Don’t let it be late.'] },
@@ -258,7 +280,7 @@
     { id: 77, ad: ['Dağdaki hastane', 'Hospital on the Hill'], spawn: 3.7, board: [32, 48], v: 4, h: 3, n: 6, amb: { every: 22 }, dag: [1], doner: true },
     { id: 78, ad: ['Bakanlıklar', 'Ministries'], spawn: 3.4, board: [32, 50], v: 4, h: 4, n: 6, amb: { every: 22 }, kopru: 1, gecit: 1 },
     { id: 79, ad: ['Mesai çıkışı', 'Rush Out'], spawn: 4.1, board: [32, 50], v: 4, h: 4, n: 6, amb: { every: 22 }, doner: true, rush: RUSH(30, 0.65) },
-    { id: 80, ad: ['Başkent sınavı', 'Capital Exam'], spawn: 5.3, board: [32, 50], v: 4, h: 4, n: 7, amb: { every: 22 }, otoyol: 1, tekyon: true, doner: true, rush: RUSH(32, 0.65) },
+    { id: 80, ad: ['Başkent sınavı', 'Capital Exam'], spawn: 4.3, board: [32, 50], v: 4, h: 4, aksam: true, n: 7, amb: { every: 22 }, otoyol: 1, tekyon: true, doner: true, rush: RUSH(32, 0.65) },
     // ---------- Megakent (81–90): ikiz evler, sonra hepsi bir arada ----------
     { id: 81, ad: ['İkiz evler', 'Twin Houses'], spawn: 4.3, board: [32, 50], v: 4, h: 3, n: 5, ev2: 1, yeni: 'ikiz', doner: true },
     { id: 82, ad: ['Gökdelenler', 'Skyscrapers'], spawn: 3.5, board: [32, 50], v: 4, h: 4, n: 6, ev2: 1, doner: true, kopru: 2 },
@@ -269,18 +291,19 @@
     { id: 87, ad: ['Ekspres', 'Express'], spawn: 3.7, board: [32, 50], v: 4, h: 4, n: 7, otoyol: 2, amb: { every: 22 } },
     { id: 88, ad: ['Kıyı şeridi', 'Coastline'], spawn: 3.3, board: [32, 50], v: 4, h: 4, n: 6, ev2: 1, nehir: [0], kopru: 2, tekyon: true },
     { id: 89, ad: ['Gece yarısı', 'Midnight'], spawn: 5.2, board: [32, 50], v: 4, h: 4, n: 7, amb: { every: 20 }, doner: true, kopru: 1, rush: RUSH(28, 0.6) },
-    { id: 90, ad: ['Megakent sınavı', 'Megacity Exam'], spawn: 5, board: [32, 50], v: 4, h: 4, n: 6, ev2: 1, otoyol: 1, tekyon: true, doner: true, amb: { every: 22 }, rush: RUSH(30, 0.6) },
+    { id: 90, ad: ['Megakent sınavı', 'Megacity Exam'], spawn: 3.1, board: [32, 50], v: 4, h: 4, aksam: true, n: 6, ev2: 1, otoyol: 1, tekyon: true, doner: true, amb: { every: 22 }, rush: RUSH(30, 0.6) },
     // ---------- Usta (91–100): en büyük şehirler, her şey birlikte ----------
-    { id: 91, ad: ['Beş cadde', 'Five Streets'], spawn: 4.2, board: [32, 50], v: 4, h: 5, n: 7, doner: true },
-    { id: 92, ad: ['Ağ', 'The Web'], spawn: 3.4, board: [32, 50], v: 4, h: 5, n: 7, tekyon: true, kopru: 2 },
-    { id: 93, ad: ['Hızlı şehir', 'Fast City'], spawn: 4, board: [32, 50], v: 4, h: 5, n: 7, otoyol: 2, doner: true },
-    { id: 94, ad: ['Kırmızı alarm', 'Red Alert'], spawn: 4.3, board: [32, 50], v: 4, h: 5, n: 7, amb: { every: 18 }, tekyon: true },
-    { id: 95, ad: ['Takımadalar', 'Archipelago'], spawn: 3.5, board: [32, 50], v: 4, h: 5, n: 7, nehir: [0, 3], doner: true },
-    { id: 96, ad: ['Dağ geçidi', 'Mountain Pass'], spawn: 3.5, board: [32, 50], v: 4, h: 5, n: 7, dag: [1], otoyol: 1, gecit: 1 },
-    { id: 97, ad: ['Sonsuz trafik', 'Endless Traffic'], spawn: 4.8, board: [32, 50], v: 4, h: 5, n: 7, doner: true, kopru: 2, gecit: 1, rush: RUSH(28, 0.6) },
-    { id: 98, ad: ['Kriz masası', 'Crisis Desk'], spawn: 3.7, board: [32, 50], v: 4, h: 5, n: 6, ev2: 1, amb: { every: 18 }, otoyol: 1, doner: true },
-    { id: 99, ad: ['Son prova', 'Final Rehearsal'], spawn: 5.6, board: [32, 50], v: 4, h: 5, n: 7, tekyon: true, otoyol: 1, doner: true, kopru: 1, rush: RUSH(30, 0.6) },
-    { id: 100, ad: ['Trafik ustası', 'Traffic Maestro'], spawn: 5.6, board: [32, 50], v: 4, h: 5, n: 6, ev2: 1, tekyon: true, otoyol: 2, doner: true, kopru: 1, gecit: 1, amb: { every: 20 }, nehir: [2], rush: RUSH(28, 0.6) },
+    { id: 91, ad: ['Bütçe', 'Budget'], spawn: 3, board: [24, 40], v: 2, h: 2, n: 3, para: true, yeni: 'para',
+      metin: ['Yeni: para. Asfalt yerine paran var ve başlangıçta her yola yetmiyor. Önce birkaç evi bağla: ulaşan her kişi para kazandırır, sonra şehri büyüt.', 'New: money. Instead of asphalt you have money, and at first it is not enough for every road. Connect a few houses first: everyone who arrives earns money, then grow the city.'] },
+    { id: 92, ad: ['Ağ', 'The Web'], spawn: 3.7, board: [32, 50], v: 4, h: 5, para: true, n: 7, tekyon: true, kopru: 2 },
+    { id: 93, ad: ['Hızlı şehir', 'Fast City'], spawn: 3.5, board: [32, 50], v: 4, h: 5, para: true, n: 7, otoyol: 2, doner: true },
+    { id: 94, ad: ['Kırmızı alarm', 'Red Alert'], spawn: 4.3, board: [32, 50], v: 4, h: 5, para: true, n: 7, amb: { every: 18 }, tekyon: true },
+    { id: 95, ad: ['Takımadalar', 'Archipelago'], spawn: 3.7, board: [32, 50], v: 4, h: 5, para: true, n: 7, nehir: [0, 3], doner: true },
+    { id: 96, ad: ['Dağ geçidi', 'Mountain Pass'], spawn: 3.4, board: [32, 50], v: 4, h: 5, para: true, n: 7, dag: [1], otoyol: 1, gecit: 1 },
+    { id: 97, ad: ['Sonsuz trafik', 'Endless Traffic'], spawn: 5.4, board: [32, 50], v: 4, h: 5, para: true, n: 7, doner: true, kopru: 2, gecit: 1, rush: RUSH(28, 0.6) },
+    { id: 98, ad: ['Kriz masası', 'Crisis Desk'], spawn: 4.6, board: [32, 50], v: 4, h: 5, para: true, n: 6, ev2: 1, amb: { every: 18 }, otoyol: 1, doner: true },
+    { id: 99, ad: ['Son prova', 'Final Rehearsal'], spawn: 6.6, board: [32, 50], v: 4, h: 5, para: true, n: 7, tekyon: true, otoyol: 1, doner: true, kopru: 1, rush: RUSH(30, 0.6) },
+    { id: 100, ad: ['Trafik ustası', 'Traffic Maestro'], spawn: 3.9, board: [32, 50], v: 4, h: 5, aksam: true, para: true, n: 6, ev2: 1, tekyon: true, otoyol: 2, doner: true, kopru: 1, gecit: 1, amb: { every: 20 }, nehir: [2], rush: RUSH(28, 0.6) },
   ];
   LV.KENT = KENT;
   const yeni = KENT.map(kent);
@@ -293,11 +316,11 @@
   LV.CHAPTERS[2].yeni = 'Tek yön'; LV.CHAPTERS[3].yeni = 'Otoyol';
   LV.CHAPTERS.push(
     { name: 'Banliyö', from: 41, to: 50, color: '#3fb5a3', sky: '#c9f1ea', yeni: 'Çok adres · Döner kavşak' },
-    { name: 'Liman', from: 51, to: 60, color: '#3b7dd8', sky: '#cfe0fb', yeni: 'Nehir kenti' },
-    { name: 'Sanayi', from: 61, to: 70, color: '#e0843a', sky: '#ffe2c9', yeni: 'Otoyol bağlantısı' },
+    { name: 'Liman', from: 51, to: 60, color: '#3b7dd8', sky: '#cfe0fb', yeni: 'Akşam dönüşü' },
+    { name: 'Sanayi', from: 61, to: 70, color: '#e0843a', sky: '#ffe2c9', yeni: 'Otoyol bağlantısı · Otobüs' },
     { name: 'Başkent', from: 71, to: 80, color: '#d9534f', sky: '#ffd9d6', yeni: 'Ambulans' },
     { name: 'Megakent', from: 81, to: 90, color: '#5b5fd6', sky: '#dcdcff', yeni: 'İkiz evler' },
-    { name: 'Usta', from: 91, to: 100, color: '#c9a227', sky: '#fff0bf', yeni: 'Hepsi bir arada' },
+    { name: 'Usta', from: 91, to: 100, color: '#c9a227', sky: '#fff0bf', yeni: 'Bütçe' },
   );
   Object.assign(LV.GATES, { 50: 100, 60: 120, 70: 140, 80: 160, 90: 180, 100: 200 });
 

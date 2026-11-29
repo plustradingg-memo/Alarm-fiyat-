@@ -18,7 +18,7 @@ for (const f of ['vendor/three.min.js', 'core.js', 'dil.js', 'en-arayuz.js', 'en
 const LV = ctx.RA.LV;
 
 // köprüsüz (hepsi kavşak / makas) denemede kaybedilmesi gereken bölümler: köprü burada gerçekten gerekir
-const MUST_LOSE = [3, 4, 9, 10, 14, 30, 32, 17, 36, 18, 19, 204, 211, 219, 224, 232, 238, 44, 51, 61, 52, 53, 54, 55, 56, 58, 59, 60, 63, 66, 68, 70, 74, 80, 86, 88, 92, 94];
+const MUST_LOSE = [3, 4, 9, 10, 14, 30, 32, 17, 36, 18, 19, 204, 211, 219, 224, 232, 238, 44, 51, 61, 56, 58, 63, 66, 68, 70, 74, 86, 88, 64];
 // demiryolu bulmacaları: her istasyondan kendi garına dümdüz hat çekmek (kesişimler makas ya da köprü) kazanmamalı;
 // köprü/tünel hakkı ya da ray bütçesi ana hat paylaşmayı gerektirir (ilk iki öğretici bölüm hariç)
 function duzHat(id, kopru) {
@@ -38,13 +38,13 @@ const KUR = (level, def) => ({ level, mode: def.mode, tx: LV.TXT[def.mode], onAm
 function play(id, naive, sil) {
   const def = Object.assign({}, LV.find(id));
   // sil: örnek çözümden bir yeniliği çıkar ('round' → döner kavşaklar ışıklı kalır, 'hw' → otoyol düz yol olur)
-  if (sil) def.solution = def.solution.filter((q) => !(q[0] === 'set' && q[2] === sil)).map((q) => (q[2] && typeof q[2] === 'object' && sil === 'hw' ? [q[0], q[1], Object.assign({}, q[2], { hw: false })] : q));
+  if (sil) def.solution = def.solution.filter((q) => !(q[0] === 'set' && q[2] === sil) && !(sil === 'otobus' && q[0] === 'otobus')).map((q) => (q[2] && typeof q[2] === 'object' && sil === 'hw' ? [q[0], q[1], Object.assign({}, q[2], { hw: false })] : q));
   LV.setMode(def.mode); LV.setBoard(def.board ? def.board[0] : 20, def.board ? def.board[1] : 32);
   const level = LV.prep(def);
   const g = Object.create(LV.Game.prototype);
   Object.assign(g, KUR(level, def));
   g.sim = new LV.Sim(g); g.net = LV.buildNet(level, [], {}); g.sim.setup(level, g.net);
-  let rejected = 0; const add = g.addStroke.bind(g); g.addStroke = (...q) => { const r = add(...q); if (!r) rejected++; return r; };
+  let rejected = 0; const add = g.addStroke.bind(g); g.addStroke = (...q) => { const r = add(...q); if (!r && !/Para yetmiyor/.test((g.lastFail && g.lastFail.msg) || '')) rejected++; return r; }; // para bölümünde kazanç beklemek red sayılmaz
   g.playSolution(naive); g.sim.setNet(g.net);
   for (let t = 0; t < 600 && !g.sim.ended; t += 1 / 60) g.sim.update(1 / 60);
   const u = g.net.usage, st = g.sim.stats;
@@ -76,7 +76,7 @@ for (const set of LV.SETS) {
     if (LV.GOREV && LV.GOREV[L.id]) ok(a.gorev, set.name + ' ' + L.n + ': örnek çözüm iki görevi de yapıyor (' + LV.GOREV[L.id].map((q) => q.join(' ')).join(', ') + ')');
     if (MUST_LOSE.includes(L.id)) { const b = play(L.id, true); ok(b.ended === 'lose', set.name + ' ' + L.n + ': ' + (L.kent ? 'düz denemede (her kesişim kavşak, tek yön ve otoyol yok)' : 'köprüsüz denemede') + ' kaybedildi (' + b.del + '/' + L.goal + ')'); }
     // öğretme bölümü: öğrettiği yenilik olmadan kazanılmaz (döner kavşak / otoyol)
-    if (L.yeni === 'round' || L.yeni === 'highway') { const f = L.yeni === 'round' ? 'round' : 'hw', b = play(L.id, false, f); ok(b.ended === 'lose', set.name + ' ' + L.n + ': ' + (f === 'round' ? 'döner kavşak yerine ışıklı kavşakla' : 'otoyol yerine düz yolla') + ' kaybedildi — yenilik gerçekten gerekiyor (' + b.del + '/' + L.goal + ')'); }
+    if (L.yeni === 'round' || L.yeni === 'highway' || L.yeni === 'otobus') { const f = { round: 'round', highway: 'hw', otobus: 'otobus' }[L.yeni], b = play(L.id, false, f); ok(b.ended === 'lose', set.name + ' ' + L.n + ': ' + ({ round: 'döner kavşak yerine ışıklı kavşakla', hw: 'otoyol yerine düz yolla', otobus: 'otobüs hattı olmadan' }[f]) + ' kaybedildi — yenilik gerçekten gerekiyor (' + b.del + '/' + L.goal + ')'); }
     if (set.mode === 'rail' && L.n >= 3) { const c = duzHat(L.id, false), d = duzHat(L.id, true); ok(c.ended !== 'win' && d.ended !== 'win', set.name + ' ' + L.n + ': dümdüz hatlarla kazanılmıyor, ana hat gerekiyor (makaslı ' + c.del + '/' + L.goal + ', köprülü ' + d.del + '/' + L.goal + ')'); }
   }
 }

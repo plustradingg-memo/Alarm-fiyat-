@@ -225,6 +225,30 @@ simülasyonla ayarlandı: örnek çözüm 3 yıldız alır; öğretme bölümün
 bölümlerinde mümkün olduğunda yenilik olmadan 3. yıldız alınmaz. Her şeyi düz çizen deneme (hepsi kavşak, tek yön
 ve otoyol yok) 22 bölümde kaybeder.
 
+## Strateji araçları
+
+- **Trafik haritası** (üstteki harita düğmesi; kaybedince kartta "Trafik haritasını gör"): her şeritte araçların
+  ne kadar beklediği ölçülür, yollar yeşilden kırmızıya boyanır. Kırmızı yer darboğazdır.
+- **Akıllı ışık ayarı**: ışıklı kavşağa dokununca seçim kutusunda *Işık önceliği* — dengeli, dikey (↕) ya da yatay
+  (↔). Öncelikli yön en çok 22 sn, öbürü en çok 6 sn yeşil alır; öncelikli yönde bekleyen varsa öbür yön 3 sn'den
+  sonra ona bırakır. Bir yönde uzun kuyruk olunca oyun bunu önerir.
+- **Sınırlı parça**: döner kavşak (44. bölümden sonra; öncesinde seçenek görünmez) ve otoyol da köprü gibi sayılıdır;
+  bölüm kartında, seçim kutusunda ve Otoyol düğmesinde kalan hak yazar.
+- **Bölüm görevleri**: her bölümde iki isteğe bağlı görev (süre, en çok kavşak, en çok köprü/alt geçit, bekleme,
+  asfalt). `test/gorev-uret.cjs` örnek çözümü oynatıp ölçer ve görevleri `js/gorevler.js`'e yazar; bölüm testi örnek
+  çözümün görevleri yaptığını doğrular. Görevler kartta listelenir, her görev bir kez yapılınca kalır; hepsi yapılan
+  bölümün menü düğmesinde madalya çıkar.
+- **Sabah ve akşam** (52. bölümde öğretilir; 53–55, 59, 60, 80, 90, 100): hedefin yarısında akşam olur, gün batımı
+  ışığı gelir; evler yeni araç çıkarmaz, iş yerleri o rengin evlerine araç gönderir. Ters yöne bakan tek yönlü yol eve
+  dönüşü keser; iş yerinde 8 kişi birikirse kaybedilir. Üreteç akşam yolculuklarını da hesaba katar.
+- **Otobüs hattı** (64. bölümde öğretilir; 65, 67, 70): Otobüs aracıyla eve dokununca hat açılır (sayılı). 5 sn'de
+  bir, evde bekleyen en çok 6 kişi tek otobüsle gider; sefer zamanı arabalar kısa süre bekler. 64'te otobüssüz
+  kaybedilir.
+- **Para** (91. bölümde öğretilir; Usta 91–100): asfalt yerine para. Fiyatlar `LV.FIYAT`: yol 1/m (tek yön, otoyol
+  çarpanları uzunlukta), köprü 12, alt geçit 15, döner kavşak 8, otobüs hattı 20. Başlangıç parası örnek çözümün
+  ~%90'ı; ulaşan her kişi para kazandırır, silmek parayı geri verir. Para bölümünde ev, yalnızca yolla ulaşabildiği
+  iş yerlerine araç gönderir; hiçbir yere ulaşamayan evde kimse birikmez (önce bir kısmı bağlanıp kazanılır).
+
 ## Hava ve gün saati
 
 Kritik bölümler (bölge sınavları) ve adı uyan bazı bölümler **akşam**, **gece**, **yağmur**, **kar**, **sis** ya da

@@ -440,7 +440,32 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     return { goruldu, ok: g.sim.stats.ambOk, gec: g.sim.stats.ambLate, end: g.ended, kart: (document.getElementById('lv-card').textContent || '').includes('Ambulans') };
   });
   ok(am.goruldu && am.ok > 0 && am.gec === 0 && am.end === 'win', 'Ambulans: ' + am.ok + ' ambulans zamanında vardı, bölüm kazanıldı');
-  await page.evaluate(() => { RA.app.manual = false; RA.app.showMenu(); });
+  // strateji araçları
+  const st = await page.evaluate(() => {
+    const r = {};
+    // ışık önceliği (3. bölüm): seçim kutusunda satır görünür, dikey öncelik evreyi seçer
+    RA.app.openLevel(2); let g = RA.app.lv; g.hideCard(); g.playSolution(); const c = g.net.crossings[0]; g.openPick(c);
+    r.isikSatir = !document.querySelector('.lv-pick-isik').hidden; r.donerYok = !document.querySelector('#lv-pick [data-pick="round"]') || document.querySelector('#lv-pick [data-pick="round"]').hidden;
+    g.isikSec(1); r.oncelik = g.net.nodes.some((n) => n.kind === 'j' && n.oncelik >= 0); g.closePick();
+    // trafik haritası (30. bölüm): şeritler boyanır
+    RA.app.openLevel(34); g = RA.app.lv; g.hideCard(); g.playSolution(); g.togglePlay(); for (let k = 0; k < 200; k++) RA.app.advance(0.1); g.haritaAc(true);
+    r.harita = !!(g.view.haritaG && g.view.haritaG.children.length > 0 && g.view.haritaG.children.length === g.net.lanes.filter((l) => l.len >= 0.3).length) && document.getElementById('lv-harita').getAttribute('aria-pressed') === 'true'; g.haritaAc(false);
+    // otobüs (64. bölüm): hat açılır, bölüm kazanılır
+    RA.app.openLevel(64); g = RA.app.lv; g.hideCard(); r.otobusDugme = !document.querySelector('#lv [data-lvtool="bus"]').hidden; g.playSolution(); r.hat = (g.net.hatlar || []).length === 1;
+    g.togglePlay(); for (let k = 0; k < 1500 && !g.ended; k++) RA.app.advance(0.1); r.otobus = g.ended;
+    // akşam dönüşü (52. bölüm): yarıda akşam olur, araçlar eve döner, bölüm kazanılır
+    RA.app.openLevel(52); g = RA.app.lv; g.hideCard(); g.playSolution(); g.togglePlay(); for (let k = 0; k < 1500 && !g.ended; k++) RA.app.advance(0.1);
+    r.aksam = g.sim.aksamOldu; r.aksamSon = g.ended; r.gorev = !!document.querySelector('#lv-card .lv-gorev') || !!(RA.store.get('lv.gorev', {}) || {})[52];
+    // para (91. bölüm): göstergede para, örnek çözüm kazançla tamamlanır
+    RA.app.openLevel(91); g = RA.app.lv; g.hideCard(); g.hud(true); r.paraEtiket = document.getElementById('lv-matlbl').textContent;
+    g.playSolution(); g.sim.setNet(g.net); g.running = true; g.started = true; for (let k = 0; k < 1500 && !g.ended; k++) RA.app.advance(0.1); r.para = g.ended;
+    RA.app.manual = false; RA.app.showMenu(); return r;
+  });
+  ok(st.isikSatir && st.oncelik && st.donerYok, 'Işık önceliği: seçim kutusunda satır var, dikey öncelik seçildi; 44. bölümden önce döner kavşak seçeneği yok');
+  ok(st.harita, 'Trafik haritası: düğmeyle açıldı, şeritler beklemeye göre boyandı');
+  ok(st.otobusDugme && st.hat && st.otobus === 'win', 'Otobüs (64): düğme görünür, hat açıldı, bölüm kazanıldı');
+  ok(st.aksam && st.aksamSon === 'win', 'Akşam dönüşü (52): yarıda akşam oldu, araçlar eve döndü, bölüm kazanıldı');
+  ok(st.paraEtiket === 'Para' && st.para === 'win', 'Para (91): göstergede para, örnek çözüm kazançla tamamlandı ve kazandı');
   await page.waitForTimeout(300);
 
   console.log('\nKARAYOLU — ŞEHİR 4 DÜZ YOLLA BAŞLAR');

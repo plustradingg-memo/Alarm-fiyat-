@@ -11,6 +11,8 @@
   const C = (LV.C = { H_UP: 1.2, RAMP: 2.4, H_W: 0.55, RAMP_W: 1.4, FLAT: 0.9, JR: 1.05, JJ: 0.45, LO: 0.36, ROAD_W: 1.5, SP: 0.3, BX: 9.5, BZ: 15.5, W: 20, D: 32, RR: 1.75, RT: 2.7, RD: 0.42, RA_MIN: 1.05, OW_K: 0.6, HW_K: 1.5, HW_V: 1.75 });
   // OW_K: tek yönlü yolun asfalt çarpanı, HW_K: otoyolun asfalt çarpanı, HW_V: otoyolda hız çarpanı
   // tahta boyutu (bölümler ilerledikçe büyür): W × D metre; yollar kenardan 0,5 m içeride kalır
+  // para bölümlerinde fiyatlar: yol metresi (tek yön / otoyol çarpanı uzunlukta), köprü, alt geçit, döner kavşak, otobüs hattı
+  LV.FIYAT = { m: 1, kopru: 12, gecit: 15, doner: 8, hat: 20 };
   LV.setBoard = function (w, d) { C.W = w || 20; C.D = d || 32; C.BX = C.W / 2 - 0.5; C.BZ = C.D / 2 - 0.5; };
 
   /* ================= çizgi yardımcıları ================= */
@@ -467,13 +469,19 @@
     let len = 0; for (const st of S) len += st.len * (st.ow ? C.OW_K : 1) * (st.hw ? C.HW_K : 1);
     // sayılı parçalar: döner kavşak ve otoyol (bölümde donerHak / otoyolHak tanımlıysa)
     const donerSay = nodes.filter((n) => n.round).length, otoyollar = S.filter((st) => st.hw).length;
+    // otobüs hatları: hattı olan evlerin anahtarları
+    const hatlar = Object.keys(choices).filter((k) => k.startsWith('bus:') && choices[k]).map((k) => k.slice(4)).filter((k) => blds.some((b) => b.key === k && b.kind === 'house'));
     const usage = { len, bridges, tunnels, rounds: donerSay, otoyollar };
+    // para: her yapının fiyatı (LV.FIYAT); harcanan, eldeki paradan (başlangıç + kazanç) fazla olamaz
+    if (level.para) usage.para = Math.round(len * LV.FIYAT.m + bridges * LV.FIYAT.kopru + tunnels * LV.FIYAT.gecit + donerSay * LV.FIYAT.doner + hatlar.length * LV.FIYAT.hat);
+    if (!opts.free && level.para && usage.para > (level.paraButce != null ? level.paraButce : level.para.bas) + 0.01) return fail('Para yetmiyor: biraz bekle, ulaşan her kişi para kazandırır.');
     if (!opts.free) {
       if (level.donerHak != null && donerSay > level.donerHak) return level.donerHak ? fail('Döner kavşak hakkın bitti ({n}).', null, null, { n: level.donerHak }) : fail('Bu bölümde döner kavşak hakkın yok.');
       if (level.otoyolHak != null && otoyollar > level.otoyolHak) return fail('Otoyol hakkın bitti ({n}).', null, null, { n: level.otoyolHak });
-      if (len > (level.budget || 1e9) + 0.01) return fail('Asfalt yetmiyor: daha kısa yol çiz ya da bir yolu sil.');
-      if (bridges > (level.bridges || 0)) return level.bridges ? fail('Köprü hakkın bitti ({n}).', null, null, { n: level.bridges }) : fail('Bu bölümde köprü hakkın yok.');
-      if (tunnels > (level.tunnels || 0)) return level.tunnels ? fail('Alt geçit hakkın bitti ({n}).', null, null, { n: level.tunnels }) : fail('Bu bölümde alt geçit hakkın yok.');
+      if (hatlar.length > (level.otobus || 0)) return level.otobus ? fail('Otobüs hattı hakkın bitti ({n}).', null, null, { n: level.otobus }) : fail('Bu bölümde otobüs hattı yok.');
+      if (!level.para && len > (level.budget || 1e9) + 0.01) return fail('Asfalt yetmiyor: daha kısa yol çiz ya da bir yolu sil.');
+      if (!level.para && bridges > (level.bridges || 0)) return level.bridges ? fail('Köprü hakkın bitti ({n}).', null, null, { n: level.bridges }) : fail('Bu bölümde köprü hakkın yok.');
+      if (!level.para && tunnels > (level.tunnels || 0)) return level.tunnels ? fail('Alt geçit hakkın bitti ({n}).', null, null, { n: level.tunnels }) : fail('Bu bölümde alt geçit hakkın yok.');
     }
 
     // --- şeritler (sağdan gidilir) ---
@@ -591,7 +599,7 @@
       bn.in = lanes.find((l) => l.to === bn) || null;
     }
     const pending = crossings.filter((c) => c.type === 'pending').length;
-    return { ok: true, pending, S, byId, nodes, bNodes, edges, lanes, turns, crossings, nodeMarks, rounds, gates, rails, railY, strokeY, strokeProf, strokeTun, usage, blds };
+    return { ok: true, hatlar, pending, S, byId, nodes, bNodes, edges, lanes, turns, crossings, nodeMarks, rounds, gates, rails, railY, strokeY, strokeProf, strokeTun, usage, blds };
   };
 
   /* ================= rota (Dijkstra): binadan binaya şerit ve dönüş dizisi ================= */

@@ -17,12 +17,12 @@ for (const f of ['vendor/three.min.js', 'core.js', 'dil.js', 'en-arayuz.js', 'en
 const LV = ctx.RA.LV;
 
 // köprüsüz (hepsi kavşak / makas) denemede kaybedilmesi gereken bölümler: köprü burada gerçekten gerekir
-const KUR = (level, def) => ({ level, mode: def.mode, tx: LV.TXT[def.mode], strokes: [], choices: {}, plans: [], nextId: 1, undoStack: [], running: false, view: { buildRoads() {}, sweep() {}, kiss() {}, spots() {}, plans() {}, hint() {}, preview() {}, pop() {} }, hud() {}, toast() {}, flash() {}, onDeliver() {}, onEnd() {}, onAmb() {}, onAmbVar() {}, scene: { add() {}, remove() {} } });
+const KUR = (level, def) => ({ level, mode: def.mode, tx: LV.TXT[def.mode], strokes: [], choices: {}, plans: [], nextId: 1, undoStack: [], running: false, view: { buildRoads() {}, sweep() {}, kiss() {}, spots() {}, plans() {}, hint() {}, preview() {}, pop() {} }, hud() {}, toast() {}, flash() {}, onDeliver() {}, onEnd() {}, onAmb() {}, onAmbVar() {}, onAksam() {}, scene: { add() {}, remove() {} } });
 function play(id, opt) {
   opt = opt || {};
   const def = Object.assign({}, LV.find(id), opt.spawn ? { spawn: opt.spawn } : null, opt.budget ? { budget: opt.budget } : null);
   // opt.sil: çözümden çıkarılacak öğe (ör. 'round' → döner kavşaklar ışıklı kalır, 'ow' / 'hw' → tek yön / otoyol yok)
-  if (opt.sil) def.solution = def.solution.filter((q) => !(q[0] === 'set' && q[2] === opt.sil)).map((q) => (q[2] && typeof q[2] === 'object' && (opt.sil === 'ow' || opt.sil === 'hw') ? [q[0], q[1], Object.assign({}, q[2], { [opt.sil]: false })] : q));
+  if (opt.sil) def.solution = def.solution.filter((q) => !(q[0] === 'set' && q[2] === opt.sil) && !(opt.sil === 'otobus' && q[0] === 'otobus')).map((q) => (q[2] && typeof q[2] === 'object' && (opt.sil === 'ow' || opt.sil === 'hw') ? [q[0], q[1], Object.assign({}, q[2], { [opt.sil]: false })] : q));
   LV.setMode(def.mode); LV.setBoard(def.board ? def.board[0] : 20, def.board ? def.board[1] : 32);
   const level = LV.prep(def);
   const g = Object.create(LV.Game.prototype);
@@ -44,6 +44,23 @@ for (const id of ids) {
   if (mod === 'bak') {
     const a = play(id), b = play(id, { naive: true });
     console.log(id, L.name, JSON.stringify(a), '| düz:', b.ended, b.del + '/' + b.goal, 'rej', b.rejected);
+  } else if (mod === 'sik') {
+    // tek evin araç sıklığını tara: otobüslü / otobüssüz sonuç
+    const def = LV.find(id);
+    for (const ev of (process.argv[4] || '0.7,0.8,0.9,1.0,1.1,1.2,1.35').split(',').map(Number)) { def.houses[0].every = ev; const a = play(id), b = play(id, { sil: 'otobus' }); console.log(id, 'every', ev, 'otobüslü:', a.ended, a.stars + '★ peak ' + a.peak, '| otobüssüz:', b.ended, b.del + '/' + b.goal, b.stars + '★'); }
+  } else if (mod === 'para') {
+    const def = LV.find(id); LV.setMode('road'); LV.setBoard(def.board[0], def.board[1]); const level = LV.prep(def); const g = Object.create(LV.Game.prototype); Object.assign(g, KUR(level, def));
+    g.sim = new LV.Sim(g); g.net = LV.buildNet(level, [], {}); g.sim.setup(level, g.net);
+    console.log('para', JSON.stringify(level.para), 'adım', level.solution.length);
+    const add = g.addStroke.bind(g); let n = 0; g.addStroke = (...q) => { const r = add(...q); n++; if (!r || n < 4) console.log('adım', n, r ? 'tamam' : 'red: ' + (g.lastFail && g.lastFail.msg), 'harcanan', g.net.usage.para, 'bütçe', level.paraButce, 'kazanç', g.sim.stats.kazanc, 't', g.sim.t.toFixed(1), 'bekleyen', g.sim.houses.map((h) => h.pending).join(','), 'araç', g.sim.cars.length); return r; };
+    g.playSolution(false);
+    for (const c of g.sim.cars) console.log('araç', c.seg.kind, c.seg.kind === 'turn' ? 'düğüm ' + c.seg.node.kind + ' ctl ' + !!c.seg.node.ctl : 'şerit', 's', c.s.toFixed(2), '/', c.seg.len.toFixed(2), 'v', c.v.toFixed(2), 'idx', c.idx, '/', c.segs.length, 'sonraki', c.segs[c.idx + 1] && c.segs[c.idx + 1].kind, c.segs[c.idx + 1] && c.segs[c.idx + 1].node && c.segs[c.idx + 1].node.kind, 'cleared', c.cleared);
+    console.log('ctl', [...g.sim.ctl.values()].map((q) => q.cur + '/' + q.n.phases.length + ' clearing ' + q.clearing).join(' | '), 'crossings', JSON.stringify(g.net.crossings.map((c) => c.type)));
+  } else if (mod === 'hat') {
+    const def = LV.find(id); console.log(JSON.stringify(def.solution), def.otobus, JSON.stringify(def.houses));
+    LV.setMode('road'); LV.setBoard(def.board[0], def.board[1]); const level = LV.prep(def); const g = Object.create(LV.Game.prototype); Object.assign(g, KUR(level, def));
+    g.sim = new LV.Sim(g); g.net = LV.buildNet(level, [], {}); g.sim.setup(level, g.net); g.playSolution(false);
+    console.log('hatlar', JSON.stringify(g.net.hatlar), 'choices', JSON.stringify(g.choices), 'keys', JSON.stringify(level.blds.map((b) => b.key + ':' + b.kind)));
   } else if (mod === 'tekyon') {
     // tek yönlü ve çift yönlü çözümün en kalabalık evi (aynı trafik)
     const a = play(id), b = play(id, { sil: 'ow', budget: 9999 });
@@ -58,11 +75,12 @@ for (const id of ids) {
     // öğretme bölümünde kazanılamasın (vw), pekiştirmede 3. yıldız alınamasın (v3). Küçük spawn = yoğun trafik.
     const lim = (o, kosul) => { let lo = 0.8, hi = 8; if (!kosul(play(id, Object.assign({ spawn: hi }, o)))) return 99; for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (kosul(play(id, Object.assign({ spawn: m }, o)))) hi = m; else lo = m; } return hi; };
     const yildiz3 = (r) => r.stars >= 3, kazan = (r) => r.ended === 'win';
-    const K = LV.KENT.find((q) => q.id === id), oz = [].concat(K.doner ? ['round'] : [], K.otoyol ? ['hw'] : []);
-    const ogret = K.yeni === 'round' || K.yeni === 'highway';
+    const K = LV.KENT.find((q) => q.id === id), oz = [].concat(K.doner ? ['round'] : [], K.otoyol ? ['hw'] : [], K.otobus ? ['otobus'] : []);
+    const ogret = K.yeni === 'round' || K.yeni === 'highway' || K.yeni === 'otobus';
     const s3 = lim({}, yildiz3);
     let U = 99, not = '';
-    for (const f of oz) { const v = ogret && (K.yeni === 'round') === (f === 'round') ? lim({ sil: f }, kazan) : lim({ sil: f }, yildiz3); not += f + ':' + Math.round(v * 100) / 100 + ' '; U = Math.min(U, v); }
+    const yeniOz = { round: 'round', highway: 'hw', otobus: 'otobus' }[K.yeni];
+    for (const f of oz) { const v = ogret && f === yeniOz ? lim({ sil: f }, kazan) : lim({ sil: f }, yildiz3); not += f + ':' + Math.round(v * 100) / 100 + ' '; U = Math.min(U, v); }
     let sp, etki = U < 90 && U - 0.12 > s3 * 1.05;
     if (etki) sp = Math.max(s3 * 1.05, Math.min(s3 * 1.12, U - 0.12)); else sp = s3 * 1.12;
     sp = Math.round(sp * 10) / 10;

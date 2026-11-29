@@ -497,3 +497,6 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 .lv-gorev li.ok::after { content: ''; position: absolute; left: 6px; top: 4px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 .lv-node .md { position: absolute; right: -10px; bottom: 26px; width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; background: #f5b83d; box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
 .lv-node .md svg { width: 16px; height: 16px; fill: #fff; }
+
+.lv-tools button[data-lvtool="bus"] { position: relative; }
+.lv-tools button[data-lvtool="bus"].on { background: #2f6fd6; border-color: #2f6fd6; }

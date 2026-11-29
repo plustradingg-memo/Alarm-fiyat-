@@ -70,7 +70,7 @@
       // ambulans: hastaneli bölümlerde (level.amb) ara sıra hastanenin rengindeki evden hastaneye
       this.hastane = this.mode === 'road' && level.amb ? level.blds.filter((b) => b.kind === 'dest' && b.type === 'hastane') : [];
       this.ambT = this.hastane.length ? (level.amb.first || 14) : Infinity; this.ambK = 0;
-      this._hedef = null;
+      this._hedef = null; this.aksamOldu = false;
       this.bekle = new Map(); // trafik haritası: şerit → araçların orada beklediği toplam süre (sn)
       this.ended = null;
       // üreten yerler: evler / istasyonlar / iniş noktaları; havalimanında kapılar da kalkış için uçak çıkarır
@@ -119,6 +119,7 @@
     }
     // ağ değişti (çizim/silme): ışıklar yeniden kurulur, yoldaki araçlar en yakın şeride taşınır
     setNet(net) {
+      this.ulas = null;
       const old = this.ctl || new Map();
       this.net = net;
       this.ctl = new Map();
@@ -151,7 +152,27 @@
     destNodes(color, dep) { return this.net.bNodes.filter((n) => n.in && (dep ? n.bld.role === 'dep' : n.bld.kind === 'dest' && n.bld.color === color)); }
     // aynı renkte birden çok iş yeri varsa evden çıkanlar onlara sırayla gider (her birine yol gerekir)
     hedefler(color) { const H = this._hedef || (this._hedef = {}); return H[color] || (H[color] = this.level.blds.filter((b) => b.kind === 'dest' && b.color === color)); }
-    hedefSec(h, color) { if (this.mode !== 'road' || h.dep) return null; const T = this.hedefler(color); return T.length > 1 ? T[(h.dk || 0) % T.length] : null; }
+    hedefSec(h, color) {
+      if (this.mode !== 'road' || h.dep) return null;
+      if (h.aksam) { const E = this.level.blds.filter((b) => b.kind === 'house' && b.color === color); return E[(h.dk || 0) % E.length] || null; } // akşam: iş yerinden eve
+      let T = this.hedefler(color);
+      if (this.level.para) { T = T.filter((b) => this.ulasir(h, b)); if (!T.length) return null; return T[(h.dk || 0) % T.length]; }
+      return T.length > 1 ? T[(h.dk || 0) % T.length] : null;
+    }
+    // para bölümü: evden bu iş yerine yol var mı? (ağ değişene kadar önbellekte)
+    ulasir(h, b) {
+      const U = this.ulas || (this.ulas = new Map()), k = h.b.key + '>' + b.key;
+      if (!U.has(k)) { const bn = this.net.bNodes.find((n) => n.bld === h.b); U.set(k, !!(bn && bn.out && this.routeFor(bn.out, b.color, false, b))); }
+      return U.get(k);
+    }
+    // akşam: sabah hedefin yarısı (level.aksam.at) dolunca evler yeni araç çıkarmaz, iş yerleri o rengin evlerine gönderir
+    aksamBasla() {
+      this.aksamOldu = true;
+      const L = this.level, evSay = this.houses.length, isler = L.blds.filter((b) => b.kind === 'dest');
+      for (const h of this.houses) h.timer = Infinity;
+      isler.forEach((b, k) => this.houses.push({ b, pending: 0, timer: 0.6 + k * 0.7, warnNoRoute: 0, k: 0, queue: [], dep: false, landing: 0, aksam: true, aralik: L.spawn * Math.max(1, isler.length / Math.max(1, evSay)) }));
+      if (this.game.onAksam) this.game.onAksam();
+    }
     routeFor(lane, color, dep, target) {
       const goals = target ? this.net.bNodes.filter((n) => n.in && n.bld === target) : this.destNodes(color, dep);
       if (!goals.length) return null;
@@ -178,6 +199,7 @@
     /* ---------- evler ---------- */
     spawn(dt) {
       const L = this.level;
+      if (L.aksam && !this.aksamOldu && this.stats.delivered >= Math.ceil(L.goal * (L.aksam.at || 0.5))) this.aksamBasla();
       const prog = RA.clamp(this.stats.delivered / L.goal, 0, 1);
       // yoğun saat: belli aralıklarla bir süre evlerden daha sık araç çıkar
       let rushK = 1;
@@ -189,9 +211,11 @@
       for (const h of this.houses) {
         if (h.dep) { while (h.queue.length && h.queue[0] <= this.t) { h.queue.shift(); h.pending++; } } // kapıda işi biten uçak kalkışa hazır
         else {
-          const iv = (h.b.every || L.spawn) * RA.lerp(1.2, 0.85, prog) * rushK;
+          const iv = (h.aralik || h.b.every || L.spawn) * RA.lerp(1.2, 0.85, prog) * rushK;
           h.timer -= dt;
-          if (h.timer <= 0) {
+          const bagli = !this.level.para || this.hedefler(h.b.color).some((b) => this.ulasir(h, b)); // para: ulaşabildiği iş yeri yoksa evden kimse çıkmaz
+          if (h.timer <= 0 && !bagli) h.timer += iv; // para bölümü: yolu olmayan evden kimse yola çıkmaz
+          else if (h.timer <= 0) {
             h.timer += iv;
             if (h.b.role === 'arr') { h.landing++; this.landFx(h); } // uçak iniyor: piste değince sıraya girer
             else h.pending++;
@@ -199,7 +223,17 @@
         }
         const bn = this.net.bNodes.find((n) => n.bld === h.b);
         h.noRoute = false;
-        if (h.pending > 0 && bn && bn.out) {
+        // otobüs hattı: 5 sn'de bir, bekleyen en az 2 kişi varsa en çok 6'sını tek araçta götürür
+        if (!h.aksam && !h.dep && this.mode === 'road' && this.net.hatlar && this.net.hatlar.includes(h.b.key)) {
+          h.busT = (h.busT == null ? 2 : h.busT) - dt;
+          // sefer zamanı: arabalar kısa süre bekler, otobüs için şeridin başı boşalınca otobüs kalkar
+          h.busBekle = h.busT <= 0 && h.pending >= 2;
+          if (h.busBekle && bn && bn.out && !this.cars.some((c) => c.seg === bn.out && c.s < 3.3 * SC + 0.6)) {
+            const color = h.b.color, tgt = this.hedefSec(h, color), r = this.routeFor(bn.out, color, false, tgt);
+            if (r) { const k = Math.min(6, h.pending); h.pending -= k; if (tgt) h.dk = (h.dk || 0) + 1; this.makeCar(h, r, tgt, k); h.busT = 5; h.busBekle = false; }
+          }
+        } else h.busBekle = false;
+        if (h.pending > 0 && bn && bn.out && !h.busBekle) {
           const lane = bn.out;
           const free = !this.cars.some((c) => c.seg === lane && (this.mode === 'road' ? c.s < CARP.L + (lane.vk > 1 ? 0.35 : 0.7) : c.s - c.L < 0.7));
           if (free) {
@@ -231,14 +265,14 @@
       this.cars.push(c); this.place(c);
       if (this.game.onAmb) this.game.onAmb(c);
     }
-    makeCar(h, r, tgt) {
+    makeCar(h, r, tgt, yolcu) {
       const col = LV.COLORS[h.b.color];
-      const bus = this.rnd() < 0.12;
+      const bus = yolcu ? true : this.rnd() < 0.12;
       const g = arac(bus ? KUR.bus(col.hex) : KUR.car(col.hex));
       const isBus = g.userData.L > 2;
       g.scale.setScalar(SC);
       this.scene.add(g);
-      const c = { id: uid++, color: h.b.color, house: h, target: tgt || null, g, segs: r.segs, idx: 0, seg: r.segs[0], s: 0, v: 0.6, L: isBus ? 3.3 * SC : CARP.L, P: isBus ? Object.assign({}, CARP, { v0: 2.3, a: 1.8 }) : CARP, still: 0, appear: 0.0001, fade: 0 };
+      const c = { id: uid++, color: h.b.color, house: h, target: tgt || null, yolcu: yolcu || 1, g, segs: r.segs, idx: 0, seg: r.segs[0], s: 0, v: 0.6, L: isBus ? 3.3 * SC : CARP.L, P: isBus ? Object.assign({}, CARP, { v0: 2.3, a: 1.8 }) : CARP, still: 0, appear: 0.0001, fade: 0 };
       g.scale.setScalar(SC * 0.3);
       this.cars.push(c); this.stats.launched++;
       this.place(c);
@@ -279,7 +313,7 @@
       s = Math.min(s, sg.len); sg.path.at(s, out); out.y = sg.y(s); return out;
     }
     dropCar(c, back) {
-      if (back && c.house) c.house.pending++;
+      if (back && c.house) c.house.pending += c.yolcu || 1;
       if (c.amb) this.stats.ambLate++; // yolda kalan ambulans geç kalmış sayılır
       this.release(c);
       this.vehOut(c);
@@ -578,7 +612,7 @@
           c.fade = 0.0001; this.release(c);
           const dn = c.seg.to; if (dn && dn.bld) dn.bld.pulse = 1;
           if (c.amb) { const gec = this.t - c.t0 > c.limit; if (gec) this.stats.ambLate++; else this.stats.ambOk++; if (this.game.onAmbVar) this.game.onAmbVar(c, gec); continue; }
-          if (this.mode !== 'air' || c.dep) this.stats.delivered++;
+          if (this.mode !== 'air' || c.dep) { this.stats.delivered += c.yolcu || 1; if (this.level.para) this.stats.kazanc = (this.stats.kazanc || 0) + this.level.para.gelir * (c.yolcu || 1); } // otobüs birden çok kişi taşır; para bölümünde kazanç
           if (this.mode === 'air') {
             if (c.dep) this.takeoffFx(dn, c.color);
             else { const gh = this.houses.find((q) => q.b === (dn && dn.bld)); if (gh) gh.queue.push(this.t + (this.level.dwell || 2.5)); }
