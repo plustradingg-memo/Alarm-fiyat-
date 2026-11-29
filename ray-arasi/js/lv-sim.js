@@ -17,10 +17,11 @@
   // araç modelleri (havuz anahtarı + kurucu); kurulan model havuza girer, yoldan çıkınca geri döner
   const golgesiz = (m) => { m.traverse((o) => { if (o.isMesh) o.castShadow = false; }); return m; };
   const KUR = {
-    car: (hex) => ['car' + hex, () => golgesiz(RA.compact(M.car(hex)))],
-    bus: (hex) => ['bus' + hex, () => golgesiz(RA.compact(M.bus(hex)))],
-    loco: (hex) => ['loco' + hex, () => golgesiz(RA.compact(M.loco(hex, 0xf6e7b8, 1.2)))],
-    coach: (hex) => ['coach' + hex, () => golgesiz(RA.compact(M.coach(hex, 1.0)))],
+    // tavanda rengin şekli (renk körü dostu): araba tavanı, otobüs çatısı, lokomotif kaputu, vagon çatısı
+    car: (hex) => ['car' + hex, () => tavan(golgesiz(RA.compact(M.car(hex))), hex, 0.52, -0.1, 0.662)],
+    bus: (hex) => ['bus' + hex, () => tavan(golgesiz(RA.compact(M.bus(hex))), hex, 0.66, 0.65, 0.987)],
+    loco: (hex) => ['loco' + hex, () => tavan(golgesiz(RA.compact(M.loco(hex, 0xf6e7b8, 1.2))), hex, 0.44, -0.3, 0.877)],
+    coach: (hex) => ['coach' + hex, () => tavan(golgesiz(RA.compact(M.coach(hex, 1.0))), hex, 0.5, 0, 1.042)],
     hopper: () => ['hopper', () => golgesiz(RA.compact(M.hopper(0x5a5048, 1.0)))],
     plane: (hex) => ['plane' + hex, () => M.plane(hex)],
     // bölüm uçağı: kapı renginde, üstünde rengin şekliyle rozet (küçük uçak uzaktan da seçilsin; renk körü dostu)
@@ -40,6 +41,17 @@
   const ROZET = {};
   // rozet dokusu çizim katmanından gelir (lv-view.js); tarayıcısız testlerde yoktur, o zaman rozet eklenmez
   const rozetMat = (css, sym) => (!LV.tex ? null : ROZET[css + sym] || (ROZET[css + sym] = new T.SpriteMaterial({ map: LV.tex.rozetTex(css, sym), depthTest: false, transparent: true })));
+  // tavan işareti: yatay düzlem, aracın renginin şekliyle (doku çizim katmanından; tarayıcısız testlerde eklenmez)
+  const TAVAN = {};
+  let TAVAN_GEO = null;
+  const tavan = (m, hex, s, x, y) => {
+    const c = Object.values(LV.COLORS).find((q) => q.hex === hex);
+    if (!c || !LV.tex || !LV.tex.tavanTex) return m;
+    const mt = TAVAN[c.css] || (TAVAN[c.css] = new T.MeshBasicMaterial({ map: LV.tex.tavanTex(c.css, c.sym), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    if (!TAVAN_GEO) TAVAN_GEO = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2); // şeklin tepesi aracın önüne bakar
+    const d = new T.Mesh(TAVAN_GEO, mt); d.scale.set(s, 1, s); d.position.set(x, y, 0); d.renderOrder = 2; m.add(d);
+    return m;
+  };
   const PV = 1.2; // uçaklar ekranda biraz büyük çizilir (çarpışma uzunluğu aynı kalır)
 
   class LvSim {

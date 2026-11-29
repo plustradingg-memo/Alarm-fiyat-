@@ -178,14 +178,21 @@
     else g.arc(cx, cy, r * 0.82, 0, Math.PI * 2); // daire
     g.fill('nonzero');
   }
+  // rengin üstünde okunur yazı/şekil rengi: açık renklerde (turkuaz) koyu, ötekilerde beyaz
+  function ustRenk(css) {
+    const v = parseInt(css.slice(1), 16), lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const Y = 0.2126 * lin(v >> 16) + 0.7152 * lin((v >> 8) & 255) + 0.0722 * lin(v & 255);
+    return Y > 0.42 ? '#14202a' : '#ffffff';
+  }
   function signTex(text, css, sym) {
     return canvasTex('sg' + text + css + (sym || ''), 256, 96, (g) => {
       g.fillStyle = '#ffffff'; rr(g, 0, 0, 256, 96, 22); g.fill();
       g.fillStyle = css; rr(g, 7, 7, 242, 82, 16); g.fill();
       // solda beyaz yuvarlak içinde rengin şekli (renk körü oyuncular eşleştirmeyi şekilden yapar)
       let x0 = 128, wMax = 220;
-      if (sym) { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(52, 48, 32, 0, Math.PI * 2); g.fill(); g.fillStyle = css; sekil(g, sym, 52, 49, 21); x0 = 162; wMax = 150; }
-      g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const on = ustRenk(css);
+      if (sym) { g.fillStyle = on; g.beginPath(); g.arc(52, 48, 32, 0, Math.PI * 2); g.fill(); g.fillStyle = css; sekil(g, sym, 52, 49, 21); x0 = 162; wMax = 150; }
+      g.fillStyle = on; g.textAlign = 'center'; g.textBaseline = 'middle';
       let fs = 50; g.font = '900 ' + fs + 'px Overpass, Arial, sans-serif';
       while (g.measureText(text).width > wMax && fs > 20) { fs -= 2; g.font = '900 ' + fs + 'px Overpass, Arial, sans-serif'; }
       g.fillText(text, x0, 54);
@@ -195,7 +202,7 @@
     return canvasTex('an' + css + (sym || ''), 128, 128, (g) => {
       g.strokeStyle = css; g.lineWidth = 12; g.setLineDash([16, 10]); g.beginPath(); g.arc(64, 64, 50, 0, Math.PI * 2); g.stroke();
       if (!sym) { g.fillStyle = css; g.beginPath(); g.arc(64, 64, 18, 0, Math.PI * 2); g.fill(); return; }
-      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 64, 30, 0, Math.PI * 2); g.fill();
+      g.fillStyle = ustRenk(css); g.beginPath(); g.arc(64, 64, 30, 0, Math.PI * 2); g.fill();
       g.fillStyle = css; sekil(g, sym, 64, 65, 21);
     });
   }
@@ -205,7 +212,17 @@
       g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.arc(64, 69, 56, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 62, 56, 0, Math.PI * 2); g.fill();
       g.fillStyle = css; g.beginPath(); g.arc(64, 62, 46, 0, Math.PI * 2); g.fill();
-      if (sym) { g.fillStyle = '#ffffff'; sekil(g, sym, 64, 63, 28); }
+      if (sym) { g.fillStyle = ustRenk(css); sekil(g, sym, 64, 63, 28); }
+    });
+  }
+  // araç tavanı işareti (arabalar, otobüsler, trenler): ince koyu çerçeveli beyaz halka, içinde renkli yuvarlakta şekil.
+  // Yukarıdan bakılınca tavanda bir çıkartma gibi durur; renk körü oyuncu aracı evle şekilden eşleştirir.
+  function tavanTex(css, sym) {
+    return canvasTex('tv' + css + (sym || ''), 128, 128, (g) => {
+      g.fillStyle = 'rgba(16,24,32,0.45)'; g.beginPath(); g.arc(64, 64, 63, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 64, 58, 0, Math.PI * 2); g.fill();
+      g.fillStyle = css; g.beginPath(); g.arc(64, 64, 47, 0, Math.PI * 2); g.fill();
+      if (sym) { g.fillStyle = ustRenk(css); sekil(g, sym, 64, 65, 31); }
     });
   }
   // evde bekleyenler: 8 nokta
@@ -224,7 +241,7 @@
       g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.ellipse(44, 44, 9, 6, -0.6, 0, Math.PI * 2); g.fill();
     });
   }
-  LV.tex = { markTex, signTex, pendTex, heartTex, rozetTex, anchorTex };
+  LV.tex = { markTex, signTex, pendTex, heartTex, rozetTex, anchorTex, tavanTex };
 
   class LvView {
     constructor(scene) { this.scene = scene; this.base = null; this.roads = null; this.prev = null; this.anims = []; this.lastNow = 0; this.pops = 0; }

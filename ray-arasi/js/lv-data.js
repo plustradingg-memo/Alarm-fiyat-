@@ -6,14 +6,18 @@
 
   // Renkler birbirinden ayrık seçildi; renk körü oyuncular için her rengin bir de şekli var (sym): tabelalarda, giriş
   // işaretlerinde ve uçakların üstündeki rozetlerde görünür. Eşleştirme renge ek olarak şekille de yapılabilir.
+  // renk körü dostu renkler: kırmızı-yeşil (protan, deutan) ve mavi-sarı (tritan) renk körlüğü benzetimlerinde de her
+  // çift ayrışsın diye açıklıkları farklı seçildi (CIEDE2000 farkı her türde en az ~10; eski takımda mavi-mor 1,2 idi).
+  // Renk tek ipucu değil: her rengin bir şekli var (sym) ve tabelada, evin önündeki halkada, arabaların, otobüslerin,
+  // trenlerin tavanında ve uçakların rozetinde aynı şekil çizilir.
   LV.COLORS = {
-    or: { name: 'Turuncu', hex: 0xff8a1f, css: '#ff8a1f', roof: 0xe2661a, sym: 'ucgen' },
-    bl: { name: 'Mavi', hex: 0x2563d9, css: '#2563d9', roof: 0x1e4fae, sym: 'daire' },
-    gr: { name: 'Yeşil', hex: 0x1f9e4f, css: '#1f9e4f', roof: 0x187d3e, sym: 'kare' },
-    pu: { name: 'Mor', hex: 0x8a4fe0, css: '#8a4fe0', roof: 0x6c3cb8, sym: 'elmas' },
-    rd: { name: 'Kırmızı', hex: 0xe0342f, css: '#e0342f', roof: 0xb52a26, sym: 'yildiz' },
-    tq: { name: 'Turkuaz', hex: 0x17bfd4, css: '#17bfd4', roof: 0x1099ab, sym: 'arti' },
-    pk: { name: 'Pembe', hex: 0xf062b8, css: '#f062b8', roof: 0xc94a97, sym: 'kalp' },
+    or: { name: 'Turuncu', hex: 0xd68300, css: '#d68300', roof: 0xab6900, sym: 'ucgen' },
+    bl: { name: 'Mavi', hex: 0x4c7ce9, css: '#4c7ce9', roof: 0x3d63ba, sym: 'daire' },
+    gr: { name: 'Yeşil', hex: 0x1d895b, css: '#1d895b', roof: 0x176e49, sym: 'kare' },
+    pu: { name: 'Mor', hex: 0x67469b, css: '#67469b', roof: 0x52387c, sym: 'elmas' },
+    rd: { name: 'Kırmızı', hex: 0xc52225, css: '#c52225', roof: 0x9e1b1e, sym: 'yildiz' },
+    tq: { name: 'Turkuaz', hex: 0x73e0f7, css: '#73e0f7', roof: 0x5cb3c6, sym: 'arti' },
+    pk: { name: 'Pembe', hex: 0xbc759e, css: '#bc759e', roof: 0x965e7e, sym: 'kalp' },
   };
   const DIR = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
 
