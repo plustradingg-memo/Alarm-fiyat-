@@ -95,12 +95,21 @@ async function drag(page, fromSel, toSel){
   for (let k = 1; k <= 12; k++) await page.mouse.move(x0 + (x1 - x0) * k / 12, y0 + (y1 - y0) * k / 12);
   await page.mouse.up();
 }
+// Durağı kimliğiyle açar: gerekirse önce konu kartına girer.
+async function tapStop(page, id){
+  if (!(await page.locator(`#road .stop[data-id="${id}"]`).count())){
+    if (!(await page.locator('#groups').count())){ await tap(page, '.back-btn'); await page.waitForSelector('#groups'); }
+    const g = await page.evaluate(k => { const st = window.__bubu.path.find(s => s.id === k); return window.__bubu.groups[st.g].id; }, id);
+    await tap(page, `.gcard[data-g="${g}"]`); await page.waitForSelector(`#road .stop[data-id="${id}"]`);
+  }
+  await tap(page, `#road .stop[data-id="${id}"]`);
+}
 const waitFor = (page, sel, timeout = 12000) => page.waitForSelector(sel, { timeout, state: 'attached' });
 async function nextVisible(page){ await page.waitForSelector('.next-btn:not([hidden])', { timeout: 12000 }); await page.waitForTimeout(550); await tap(page, '.next-btn'); }
 
 // Hikâyeyi baştan sona oynatır. mode: 'tap' | 'drag'. wrong: yanlış denemeler de yapılsın mı.
 async function playStory(page, { mode = 'tap', wrong = true, shots = '' } = {}){
-  await tap(page, '#road .stop[data-i="4"]');
+  await tapStop(page, 'picnic');
   await waitFor(page, '.scene-intro');
   if (shots) await page.screenshot({ path: path.join(SHOTS, shots + '-1-intro.png') });
   await page.waitForTimeout(550); await tap(page, '.next-btn');                       // intro
@@ -267,7 +276,8 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
   await step('eski kayıt bozulmaz; ana sayfada yalnızca yol ve evcil dost var', async () => {
     const st = await store(page);
     assert.equal(st.stars, 12); assert.deepEqual(st.specials, ['special:dragon']); assert.equal(st.seen['animals:cat'], 1);
-    assert.equal(await page.locator('#road .stop').count(), 65);
+    assert.equal(await page.locator('#groups .gcard').count(), 9);
+    assert.equal(await page.locator('#groups .gcard.complete').count(), 9, 'eski kayıtta bütün duraklar bitmişti');
     assert.equal(await page.locator('.feature').count(), 1);
     assert.equal(await page.locator('.cat-tile, #stat-stars, #stat-stickers, #chest-pill, .wod, .album-banner').count(), 0, 'eski bölümler kaldırılmış olmalı');
     assert.equal(await page.isVisible('.topbar'), true);
@@ -277,7 +287,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
   console.log('Bubu’nun Pikniği (ilk oyun, dokun-seç / dokun-bırak, yanlışlarla)');
   await clearSpoken(page);
   await step('ilk oyun: "önce ben yapayım" gösterimi ekmeği sepete koyar', async () => {
-    await tap(page, '#road .stop[data-i="4"]');
+    await tapStop(page, 'picnic');
     assert.equal(await page.isVisible('.topbar'), false);        // odak modu
     await page.waitForTimeout(550); await tap(page, '.next-btn');
     await nextVisible(page);
@@ -314,7 +324,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
   }, 'story');
   await step('ikinci oynayış: sürükle-bırak, gösterim yok, sahip olunan çıkartmada ✓', async () => {
     await tap(page, '.end-actions [data-act="exit"]'); await page.waitForSelector('#road');
-    await tap(page, '#road .stop[data-i="4"]');
+    await tapStop(page, 'picnic');
     await waitFor(page, '.scene-intro');
     await page.waitForTimeout(550); await tap(page, '.next-btn');
     await nextVisible(page);
@@ -330,7 +340,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
   if (want('story')){
     const tp = await openPage(browser, { save: { ...OLD_SAVE, story: { picnic: { plays: 2, stickers: [] } } } });
     await step('parmakla sürükleme (dokunmatik) elmayı sepete koyar', async () => {
-      await tap(tp, '#road .stop[data-i="4"]'); await tp.waitForTimeout(550); await tap(tp, '.next-btn');
+      await tapStop(tp, 'picnic'); await tp.waitForTimeout(550); await tap(tp, '.next-btn');
       await nextVisible(tp); await waitFor(tp, '#field'); await tp.waitForTimeout(650);
       const a = await tp.locator('#field [data-key="fruits:apple"]').boundingBox(), b = await tp.locator('#basket').boundingBox();
       const cdp = await tp.context().newCDPSession(tp);
@@ -347,7 +357,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
   console.log('Minik Market');
   await clearSpoken(page);
   await step('market: tanıtım, ısınma, ipuçları, sürükle + dokun, sepet', async () => { try {
-    await tap(page, '#road .stop[data-i="7"]');
+    await tapStop(page, 'market');
     await page.waitForFunction(() => document.querySelectorAll('#shelf .item.waiting').length === 0, null, { timeout: 20000 });
     await page.screenshot({ path: path.join(SHOTS, 'market-light-1.png') });
     for (let r = 0; r < 4; r++){
@@ -401,7 +411,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
   if (want('market')){
     const bp = await openPage(browser, { save: { ...OLD_SAVE, market: { visits: 3, bought: {} } } });
     await step('arka plana gidince market durur, dönünce konuşmadan bekler, dokununca sürer', async () => {
-      await tap(bp, '#road .stop[data-i="7"]');
+      await tapStop(bp, 'market');
       await bp.waitForFunction(() => document.querySelectorAll('#shelf .item:not(.waiting)').length >= 2, null, { timeout: 10000 });
       const setHidden = h => bp.evaluate(h => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => h ? 'hidden' : 'visible' }); document.dispatchEvent(new Event('visibilitychange')); }, h);
       await setHidden(true);
@@ -429,11 +439,17 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
   if (want('path')){
     const rp = await openPage(browser, { save: { ...OLD_SAVE, path: { done: 0 }, settings: { ...(OLD_SAVE.settings || {}), openAll: false } } });
     await step('yol: ilk durak açık, kilitli durak açılmaz, öğren durağı tamamlanır', async () => {
-      assert.equal(await rp.locator('#road .stop').count(), 65);
-      assert.equal(await rp.locator('#road .stop.now').getAttribute('data-i'), '0');
+      assert.equal(await rp.locator('#groups .gcard').count(), 9);
+      assert.equal(await rp.locator('#road').count(), 0, 'ana sayfada yalnızca konu kartları');
       await rp.screenshot({ path: path.join(SHOTS, 'path-home.png') });
-      await tap(rp, '#road .stop[data-i="3"]'); await rp.waitForTimeout(400);
+      await tap(rp, '.gcard[data-g="animals"]'); await rp.waitForSelector('#road');
+      assert.equal(await rp.locator('#road .stop').count(), 14);
+      assert.equal(await rp.locator('#road .stop.now').getAttribute('data-id'), 'animals1');
+      await rp.screenshot({ path: path.join(SHOTS, 'path-group.png') });
+      await tap(rp, '#road .stop[data-id="chant3"]'); await rp.waitForTimeout(400);
       assert.equal(await rp.locator('#road').count(), 1, 'kilitli durak açılmamalı');
+      await tap(rp, '.back-btn'); await rp.waitForSelector('#groups');
+      await tap(rp, '.gcard[data-g="animals"]'); await rp.waitForSelector('#road');
       await tap(rp, '#road .stop.now');
       assert.equal(await rp.isVisible('.topbar'), false);
       await playLearnStop(rp, { wrongFirst: true, shots: 'path' });
@@ -450,27 +466,33 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       assert.deepEqual(rp.__errors, []);
     }, 'path');
     await step('sıradaki durak, tekrar kelimeleri, tekerleme ve hikâye durağı', async () => {
-      await tap(rp, '[data-act="nextstop"]');
-      await playLearnStop(rp);
-      let st = await store(rp);
-      assert.equal(st.path.done, 2);
-      assert.deepEqual(st.pet.items, ['🖼️'], 'ikinci durak oda eşyası kazandırır');
-      assert.ok(Object.keys(st.know).some(k => k.startsWith('animals:') && st.know[k].n >= 2), 'önceki duraktan tekrar kelimesi sorulmalı');
-      await tap(rp, '[data-act="nextstop"]');                       // tekerleme
+      await tap(rp, '[data-act="nextstop"]');                       // gruptaki sıradaki durak: tekerleme
       await waitFor(rp, '#chant'); await rp.waitForTimeout(600);
       await rp.screenshot({ path: path.join(SHOTS, 'path-chant.png') });
       await tap(rp, '.chant-row >> nth=1');
       await waitFor(rp, '.stop-done', 40000);
-      assert.equal((await store(rp)).path.done, 3);
+      let st = await store(rp);
+      assert.equal(st.path.done, 2); assert.ok(st.path.ok.animals1 && st.path.ok.chant1);
+      assert.deepEqual(st.pet.items, ['🖼️'], 'ikinci durak oda eşyası kazandırır');
       assert.ok((await spoken(rp)).some(x => /meow, meow, meow/.test(x.text)));
+      await tap(rp, '[data-act="nextstop"]');                       // çiftlik hayvanları
+      await playLearnStop(rp);
+      st = await store(rp);
+      assert.equal(st.path.done, 3); assert.ok(st.path.ok.animals2);
+      assert.ok(['animals:cat', 'animals:dog', 'animals:bird', 'animals:fish'].some(k => st.know[k].n >= 3), 'önceki duraktan tekrar kelimesi sorulmalı');
       await tap(rp, '[data-act="exit"]'); await rp.waitForSelector('#road');
       assert.equal(await rp.isVisible('.topbar'), true);
-      assert.equal(await rp.locator('#road .stop.done').count(), 3);
-      await rp.evaluate(() => { const s = JSON.parse(localStorage.getItem('bubu-english-v1')); s.path.done = 4; localStorage.setItem('bubu-english-v1', JSON.stringify(s)); });
-      await rp.waitForTimeout(700); await rp.reload(); await rp.waitForTimeout(400);
-      await rp.waitForSelector('#road .stop.now[data-i="4"]');
-      await tap(rp, '#road .stop.now');                              // hikâye durağı
-      await waitFor(rp, '.scene-intro').catch(async e => { throw new Error('hikâye açılmadı: ' + JSON.stringify(await rp.evaluate(() => ({ now: (document.querySelector('#road .stop.now') || {}).dataset, act: !!document.querySelector('.act'), body: document.querySelector('#app').innerText.slice(0, 80), st: JSON.parse(localStorage.getItem('bubu-english-v1')).path })))); });
+      assert.equal(await rp.locator('#road .stop.done').count(), 3, 'duraktan çıkınca konu sayfasına dönülür');
+      assert.equal(await rp.locator('#road .stop.now').getAttribute('data-id'), 'chant3');
+      await tap(rp, '.back-btn'); await rp.waitForSelector('#groups');
+      assert.match(await rp.locator('.gcard[data-g="animals"] .g-n').innerText(), /3\s*\/\s*14/);
+      await tap(rp, '.gcard[data-g="food"]'); await rp.waitForSelector('#road');
+      await tap(rp, '#road .stop[data-id="picnic"]'); await rp.waitForTimeout(400);
+      assert.equal(await rp.locator('#road').count(), 1, 'başka grupta da sıra korunur');
+      await rp.evaluate(() => { const s = JSON.parse(localStorage.getItem('bubu-english-v1')); s.path.ok.fruits1 = 1; localStorage.setItem('bubu-english-v1', JSON.stringify(s)); });
+      await rp.waitForTimeout(700); await rp.reload(); await rp.waitForSelector('#groups');
+      await tapStop(rp, 'picnic');                                   // hikâye durağı
+      await waitFor(rp, '.scene-intro');
       assert.deepEqual(rp.__errors, []);
     }, 'path');
     await rp.context().close();
@@ -494,7 +516,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
         }
         throw new Error('hikâye bitmedi');
       };
-      await tap(tp2, '#road .stop.now'); await waitFor(tp2, '.tale-stage');
+      await tapStop(tp2, 'birthday'); await waitFor(tp2, '.tale-stage');
       await tp2.screenshot({ path: path.join(SHOTS, 'tale-intro.png') });
       await playTale('tale');
       let st = await store(tp2);
@@ -504,20 +526,16 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       const sp = (await spoken(tp2)).map(x => x.text).join(' | ');
       assert.match(sp, /It's Bubu's birthday!/); assert.match(sp, /Happy birthday, Bubu!/);
       await tap(tp2, '.end-actions [data-act="exit"]'); await tp2.waitForSelector('#road'); await tp2.waitForTimeout(300);
-      await tp2.evaluate(() => { const s = JSON.parse(localStorage.getItem('bubu-english-v1')); s.path.done = 30; localStorage.setItem('bubu-english-v1', JSON.stringify(s)); });
-      await tp2.waitForTimeout(700); await tp2.reload();
-      await tp2.waitForSelector('#road .stop.now[data-i="30"]', { timeout: 8000 }).catch(async e => { throw new Error('yol 25 değil: ' + JSON.stringify(await tp2.evaluate(() => ({ now: [...document.querySelectorAll('#road .stop.now')].map(x => x.dataset.i), road: !!document.querySelector('#road'), act: !!document.querySelector('.act'), st: JSON.parse(localStorage.getItem('bubu-english-v1')).path, url: location.href.slice(-30) })))); });
-      await tap(tp2, '#road .stop.now'); await waitFor(tp2, '.tale-stage');
+      await tapStop(tp2, 'zoo'); await waitFor(tp2, '.tale-stage');
       await playTale('');
       st = await store(tp2);
-      assert.equal(st.path.done, 31);
+      assert.ok(st.path.ok.zoo && st.path.ok.birthday);
       assert.deepEqual(tp2.__errors, []);
     }, 'path');
     await tp2.context().close();
     const qp = await openPage(browser, { save: { ...OLD_SAVE, path: { done: 11 } } });
     await step('soru-cevap durağı: "Is it a dog?" / "Where is the horse?" oynanır, yanlışta ceza yok', async () => {
-      assert.equal(await qp.locator('#road .stop.now').getAttribute('data-i'), '11');
-      await tap(qp, '#road .stop.now');
+      await tapStop(qp, 'q_what');
       await playLearnStop(qp, { wrongFirst: true, shots: 'qa', teach: 1 });
       await waitFor(qp, '.stop-done', 20000);
       const st = await store(qp);
@@ -528,10 +546,10 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       assert.deepEqual(qp.__errors, []);
     }, 'path');
     await qp.context().close();
-    for (const [vw, vh] of [[375, 548], [667, 320], [320, 480]]){
+    for (const [vw, vh, qid] of [[375, 548, 'q_howmany'], [667, 320, 'q_howmany'], [320, 480, 'q_howmany'], [375, 548, 'q_howmany2'], [667, 320, 'q_howmany2'], [320, 480, 'q_howmany2']]){
       const hp = await openPage(browser, { viewport: { width: vw, height: vh }, save: { ...OLD_SAVE, path: { done: 18 } } });
-      await step(`${vw}×${vh}: "How many ...?" durağı sığar, her tur oynanır`, async () => {
-        await tap(hp, '#road .stop.now');
+      await step(`${vw}×${vh}: "How many ...?" durağı (${qid}) sığar, her tur oynanır`, async () => {
+        await tapStop(hp, qid);
         await waitFor(hp, '.teach'); await hp.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 }); await hp.waitForTimeout(550);
         let f = await fits(hp); assert.ok(f.bodyOverflow <= 2 && f.wide <= 0, 'model: ' + JSON.stringify(f));
         await hp.screenshot({ path: path.join(SHOTS, `qa-model-${vw}x${vh}.png`) });
@@ -545,13 +563,14 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
           const box = await hp.locator('.qa-wrap').boundingBox();
           assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= vw + 1 && box.y + box.height <= vh + 1, `tur ${r} taşıyor: ` + JSON.stringify(box));
           if (d.n >= 5) await hp.screenshot({ path: path.join(SHOTS, `qa-many${d.n}-${vw}x${vh}.png`) });
+          if (d.n > 1){ const sh = await hp.locator('.qa-show').boundingBox(); assert.ok(sh.x >= 0 && sh.x + sh.width <= vw + 1, `tur ${r} resimler taşıyor: ` + JSON.stringify(sh)); }
           const full = await hp.locator('.act-mid .slot.full').count();
           await tap(hp, `#field [data-key="${d.want}"]`);
           await hp.waitForFunction(n => document.querySelector('.stop-done') || document.querySelectorAll('.act-mid .slot.full').length > n, full, { timeout: 20000 });
           await hp.waitForTimeout(250);
         }
         await waitFor(hp, '.stop-done', 20000);
-        assert.equal((await store(hp)).path.done, 19);
+        assert.ok((await store(hp)).path.ok[qid]);
         assert.deepEqual(hp.__errors, []);
       }, 'path');
       await hp.context().close();
@@ -587,8 +606,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
     await cp.context().close();
     const vp2 = await openPage(browser, { save: { ...OLD_SAVE, path: { done: 34 }, know: { 'animals:cat': { s: 0, n: 3 }, 'animals:dog': { s: 4, n: 4 }, 'colors:red': { s: 1, n: 2 }, 'fruits:apple': { s: 0, n: 2 }, 'food:milk': { s: 2, n: 2 } } } });
     await step('tekrar durağı zayıf kelimeleri sorar; hareketler durağı ("I can run.") oynanır', async () => {
-      assert.equal(await vp2.locator('#road .stop.now').getAttribute('data-i'), '34');
-      await tap(vp2, '#road .stop.now');
+      await tapStop(vp2, 'rv_animals');
       const asked = [];
       for (let n = 0; n < 12; n++){
         await vp2.waitForSelector('#field[data-kind], .stop-done', { timeout: 20000 });
@@ -600,13 +618,12 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
         await vp2.waitForFunction(k => document.querySelector('.stop-done') || document.querySelectorAll('.act-mid .slot.full').length > k, full, { timeout: 20000 });
       }
       await waitFor(vp2, '.stop-done', 20000);
-      assert.ok(asked.includes('animals:cat') && asked.includes('fruits:apple'), 'zayıf kelimeler sorulmalı: ' + asked.join(','));
+      assert.ok(asked.includes('animals:cat') && !asked.includes('animals:dog'), 'grubun zayıf kelimeleri sorulmalı: ' + asked.join(','));
+      assert.ok(asked.every(k => k.startsWith('animals:')), 'yalnızca grubun kelimeleri: ' + asked.join(','));
       assert.equal((await store(vp2)).path.done, 35);
       assert.ok((await spoken(vp2)).some(x => x.text === "Let's remember!"));
       await tap(vp2, '.end-actions [data-act="exit"]'); await vp2.waitForSelector('#road'); await vp2.waitForTimeout(300);
-      await vp2.evaluate(() => { const s = JSON.parse(localStorage.getItem('bubu-english-v1')); s.path.done = 43; localStorage.setItem('bubu-english-v1', JSON.stringify(s)); });
-      await vp2.waitForTimeout(700); await vp2.reload(); await vp2.waitForSelector('#road .stop.now[data-i="43"]');
-      await tap(vp2, '#road .stop.now');
+      await tapStop(vp2, 'actions1');
       await playLearnStop(vp2, { wrongFirst: true });
       const sp = (await spoken(vp2)).map(x => x.text).join(' | ');
       assert.match(sp, /I can (run|swim|dance|sing)\./); assert.match(sp, /Who can /);
@@ -616,10 +633,10 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
     await vp2.context().close();
     const sp3 = await openPage(browser, { viewport: { width: 375, height: 548 }, dark: true, save: { ...OLD_SAVE, path: { done: 2 } } });
     await step('375×548 koyu: durak ekranları sığar', async () => {
-      await tap(sp3, '#road .stop[data-i="0"]'); await waitFor(sp3, '.teach'); await sp3.waitForTimeout(600);
+      await tapStop(sp3, 'animals1'); await waitFor(sp3, '.teach'); await sp3.waitForTimeout(600);
       let f = await fits(sp3); assert.ok(f.docOverflow <= 0 && f.bodyOverflow <= 2 && f.wide <= 0, 'öğret ' + JSON.stringify(f));
       await tap(sp3, '[data-act="exit"]'); await sp3.waitForSelector('#road');
-      await tap(sp3, '#road .stop[data-i="2"]'); await waitFor(sp3, '#chant'); await sp3.waitForTimeout(600);
+      await tapStop(sp3, 'chant1'); await waitFor(sp3, '#chant'); await sp3.waitForTimeout(600);
       f = await fits(sp3); assert.ok(f.bodyOverflow <= 2 && f.wide <= 0, 'tekerleme ' + JSON.stringify(f));
       await sp3.screenshot({ path: path.join(SHOTS, 'path-chant-dark.png') });
       assert.deepEqual(sp3.__errors, []);
@@ -690,7 +707,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       const tag = `${label}-${dark ? 'dark' : 'light'}`;
       const p = await openPage(browser, { viewport: { width: w, height: h }, dark, save: { ...OLD_SAVE, story: { picnic: { plays: 1, stickers: ['story:sunflower'] } }, market: { visits: 1, bought: {} } } });
       await step(`${tag}: hikâye ve market ekranları kaydırmasız sığar`, async () => {
-        await tap(p, '#road .stop[data-i="4"]'); await p.waitForTimeout(600);
+        await tapStop(p, 'picnic'); await p.waitForTimeout(600);
         const allow = label === 'tiny' ? 400 : 2;
         let f = await fits(p); assert.ok(f.docOverflow <= 0 && f.bodyOverflow <= allow && f.wide <= 0, 'intro ' + JSON.stringify(f));
         await tap(p, '.next-btn'); await nextVisible(p); await waitFor(p, '#field'); await p.waitForTimeout(700);
@@ -700,7 +717,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
         await nextVisible(p); await waitFor(p, '#blankets'); await p.waitForTimeout(500);
         f = await fits(p); assert.ok(f.bodyOverflow <= allow, 'red ' + JSON.stringify(f));
         await tap(p, '[data-act="exit"]'); await p.waitForSelector('.feature');
-        await tap(p, '#road .stop[data-i="7"]');
+        await tapStop(p, 'market');
         await p.waitForFunction(() => document.querySelectorAll('#shelf .item.waiting').length === 0, null, { timeout: 20000 });
         await p.waitForTimeout(400);
         f = await fits(p); assert.ok(f.bodyOverflow <= allow && f.wide <= 0, 'market ' + JSON.stringify(f));
@@ -720,7 +737,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
     const overlap = (a, b) => a && b && !(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y);
     const mp = await openPage(browser, { viewport: { width: 375, height: 548 }, save: { ...OLD_SAVE, market: { visits: 2, bought: {} } } });
     await step('375×548 market bitişi: düğmeler sepeti örtmez, hepsi ekranda', async () => {
-      await tap(mp, '#road .stop[data-i="7"]');
+      await tapStop(mp, 'market');
       for (let r = 0; r < 4; r++){
         await mp.waitForSelector('#mk[data-turn="child"]', { timeout: 20000 }); await mp.waitForTimeout(450);
         const key = await mp.$eval('#shelf', e => e.dataset.want);
@@ -774,7 +791,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
     for (const allow of [false, true]){
       const op = await openPage(browser, { en: 'remote', save: { ...OLD_SAVE, settings: { ...OLD_SAVE.settings, onlineVoice: allow } } });
       await step(`yalnızca bulut İngilizce sesi var, çevrim içi ses ${allow ? 'açık: kullanılır' : 'kapalı: hiçbir söz gönderilmez'}`, async () => {
-        await tap(op, '#road .stop[data-i="4"]'); await op.waitForTimeout(800);
+        await tapStop(op, 'picnic'); await op.waitForTimeout(800);
         const en = (await spoken(op)).filter(x => x.lang.startsWith('en'));
         if (allow) assert.ok(en.length > 0, 'izin varken İngilizce okunmalı');
         else assert.equal(en.length, 0, 'izin yokken bulut sesine söz gitmemeli: ' + en.map(x => x.text).join(','));
@@ -804,7 +821,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
         await playStory(vp, { mode: 'tap', wrong: true });
         await vp.waitForSelector('.end-actions');
         await tap(vp, '.end-actions [data-act="exit"]'); await vp.waitForSelector('.feature');
-        await tap(vp, '#road .stop[data-i="7"]');
+        await tapStop(vp, 'market');
         for (let r = 0; r < 4; r++){
           await vp.waitForSelector('#mk[data-turn="child"]', { timeout: 40000 }); await vp.waitForTimeout(500);
           const key = await vp.$eval('#shelf', e => e.dataset.want);
@@ -825,10 +842,10 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
     const sv = await openPage(browser, { url, save: { ...OLD_SAVE, path: { done: 0 } } });
     await step('yol durakları: öğren ve tekerleme cümlelerinin klibi var', async () => {
       await sv.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 8000 });
-      await tap(sv, '#road .stop.now'); await playLearnStop(sv, { wrongFirst: true });
+      await tapStop(sv, 'animals1'); await playLearnStop(sv, { wrongFirst: true });
       await sv.evaluate(() => { const s = JSON.parse(localStorage.getItem('bubu-english-v1')); s.path.done = 6; localStorage.setItem('bubu-english-v1', JSON.stringify(s)); });
       await sv.reload(); await sv.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 8000 });
-      await tap(sv, '#road .stop[data-i="5"]'); await waitFor(sv, '.stop-done', 60000);
+      await tapStop(sv, 'chant2'); await waitFor(sv, '.stop-done', 60000);
       const r = await sv.evaluate(() => ({ miss: window.__bubu.clip.miss, tts: window.__spoken.map(x => x.text) }));
       assert.deepEqual(r.miss, []); assert.deepEqual(r.tts, []);
     });
@@ -840,7 +857,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
         const missing = await mp2.evaluate(a => Object.keys(window.__bubu.lines(a)).filter(t => !window.__bubu.clip.man.clips[t]), acc);
         assert.deepEqual(missing, []);
         const n = await mp2.evaluate(() => window.__bubu.path.length);
-        assert.equal(n, 65);
+        assert.equal(n, 85);
       });
       await mp2.context().close();
     }
@@ -860,7 +877,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
   if (want('a11y')) {
   page = await openPage(browser, { reducedMotion: true, save: { ...OLD_SAVE, story: { picnic: { plays: 2, stickers: [] } } } });
   await step('azaltılmış harekette ikinci yanlışta durağan halka ipucu', async () => {
-    await tap(page, '#road .stop[data-i="4"]'); await page.waitForTimeout(550); await tap(page, '.next-btn');
+    await tapStop(page, 'picnic'); await page.waitForTimeout(550); await tap(page, '.next-btn');
     await nextVisible(page); await waitFor(page, '#field'); await page.waitForTimeout(600);
     for (const k of ['vegetables:carrot', 'fruits:banana']){ await tap(page, `#field [data-key="${k}"]`); await tap(page, '#basket'); await page.waitForTimeout(200); }
     const sh = await page.$eval('#field [data-key="fruits:apple"]', e => getComputedStyle(e).boxShadow);

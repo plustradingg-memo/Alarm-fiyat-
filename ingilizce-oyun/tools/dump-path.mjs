@@ -15,10 +15,11 @@ const rows = await p.evaluate(() => {
     else if (s.type === 'chant'){ kind = 'Tekerleme'; name = s.title; }
     else if (s.type === 'tale'){ kind = 'Hikâye'; name = s.tale.intro[0]; pat = s.tale.scenes.map(x => x.ask).join(' / '); }
     else if (s.type === 'qa'){ kind = 'Soru-cevap'; pat = uniq([s.model.q + ' ' + s.model.ans].concat(s.qa.map(r => r.q.replace(/ (the|a|an) \w+\?$/, ' …?').replace(/How many \w+\?/, 'How many …?').replace(/says \w+\?/, 'says …?')))).slice(0, 4).join(' / '); }
-    else if (s.type === 'review'){ kind = 'Tekrar'; words = 'en zayıf 6 kelime'; name = '**Tekrar**'; }
+    else if (s.type === 'review'){ kind = 'Tekrar'; words = 'grubun en zayıf 6 kelimesi'; name = '**Tekrar**'; }
     else if (s.type === 'story'){ kind = 'Hikâye'; name = "Bubu'nun Pikniği"; words = 'apple, red, rabbit'; pat = 'Put the apple in the basket!'; }
     else if (s.type === 'market'){ kind = 'Oyun'; name = 'Minik Market'; words = 'meyve ve sebzeler'; pat = 'Banana, please! / Thank you!'; }
-    return `| ${i + 1} | ${name} | ${kind} | ${words} | ${pat} |`;
+    const G = window.__bubu.groups[s.g];
+    return (s.gn === 0 ? `\n### ${G.tr} (${G.en}) — ${G.stops.length} durak\n\n| # | Durak | Tür | Kelimeler | Kalıp |\n|---|---|---|---|---|\n` : '') + `| ${s.gn + 1} | ${name} | ${kind} | ${words} | ${pat} |`;
   });
 });
 await b.close();

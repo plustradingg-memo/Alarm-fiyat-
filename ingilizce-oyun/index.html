@@ -804,16 +804,38 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 @media (prefers-reduced-motion:reduce){ .stop.now{box-shadow:0 5px 0 var(--lip),0 0 0 8px var(--sun)} }
 
 /* ---------- durak oyunları ve hediyeler ---------- */
+/* konu grupları */
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px 12px;margin-bottom:26px}
+.gcard{position:relative;display:grid;justify-items:center;gap:3px;padding:14px 10px 12px;border-radius:26px;border:2px solid var(--edge);background:var(--cat);color:var(--on-candy);box-shadow:0 6px 0 var(--lip);text-align:center;transition:transform .08s,box-shadow .08s}
+.gcard:active{transform:translateY(3px);box-shadow:0 2px 0 var(--lip)}
+.gcard .g-ico{font-size:54px;line-height:1.05}
+.gcard b{font-family:var(--font-display);font-size:18px;line-height:1.15}
+.gcard small{font-weight:700;font-size:13px;opacity:.85}
+.g-bar{width:100%;height:10px;border-radius:6px;background:rgba(255,255,255,.5);overflow:hidden;margin-top:6px}
+.g-bar i{display:block;height:100%;background:#FFFFFF;border-radius:6px}
+.g-n{font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
+.gcard.complete::after{content:"";position:absolute;top:-10px;right:-8px;width:34px;height:34px;border-radius:50%;background:var(--go);border:3px solid var(--paper);box-shadow:0 2px 0 var(--lip)}
+.group-head{display:flex;align-items:center;gap:12px;margin-block:4px 10px;padding:10px 14px;border-radius:24px;border:2px solid var(--edge);background:var(--cat);color:var(--on-candy);box-shadow:0 5px 0 var(--lip)}
+.group-head .g-ico{font-size:44px;line-height:1}
+.group-head h2{font-size:24px;line-height:1.1;color:inherit}
+.group-head .en{font-family:var(--font-display);font-weight:700;font-size:15px;opacity:.85}
+.group-head .g-title{min-width:0;flex:1}
+.group-head .learned{font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.back-btn{flex:none;width:52px;height:52px;border-radius:18px;border:2px solid var(--edge);background:var(--paper);color:var(--text);box-shadow:0 3px 0 var(--lip);display:grid;place-items:center;padding:0}
+.back-btn svg{width:28px;height:28px}
+.road.wrap{flex-wrap:wrap;overflow:visible;row-gap:22px;padding:18px 6px 26px;margin:0}
 /* soru-cevap durağı */
 .qa-wrap{display:grid;justify-items:center;gap:min(16px,2svh)}
 .qa-show{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;max-width:min(92vw,440px);background:var(--paper);border:2px solid var(--edge);border-radius:24px;box-shadow:0 5px 0 var(--lip);padding:8px 16px;font-size:min(22vw,13svh,110px);line-height:1.05}
 .qa-show.many{font-size:min(12vw,7.5svh,62px)}
+.qa-show.lots{font-size:min(10.5vw,6svh,52px);gap:2px 6px}
 .qa-pic{display:grid;place-items:center}
 .qa-model .qa-show{background:none;border:0;box-shadow:none;padding:4px}
 @media (orientation:landscape) and (max-height:540px){
   .qa-wrap{gap:6px}
   .qa-show{max-width:100%;flex-wrap:nowrap;padding:3px 12px;border-radius:16px;font-size:min(12vw,14svh,70px)}
   .qa-show.many{font-size:min(6vw,11svh,44px)}
+  .qa-show.lots{flex-wrap:wrap;font-size:min(4.2vw,8svh,30px);gap:0 6px}
   .qa-model{grid-auto-flow:column;align-items:center;gap:14px}
 }
 .yn{display:grid;place-items:center}
@@ -1129,7 +1151,7 @@ function shapeSVG(s, fill){
 /* ---------- resimler: her cihazda aynı görünen 3B çizimler ----------
    Emojiler art/ klasöründeki atlaslardan (Microsoft Fluent Emoji 3D, MIT) çizilir. Atlas yüklenemezse
    (ör. sayfa tek dosya olarak açıldıysa) cihazın kendi emojisi görünür. Harita: tools/make-art.py */
-const ART = {"⏰":[0,0,0],"☀":[0,1,0],"☁":[0,2,0],"☔":[0,3,0],"☕":[0,4,0],"⚡":[0,5,0],"⚽":[0,6,0],"⛰":[0,7,0],"⛵":[0,0,1],"✈":[0,1,1],"✋":[0,2,1],"❄":[0,3,1],"❓":[0,4,1],"⭐":[0,5,1],"🃏":[0,6,1],"🌈":[0,7,1],"🌊":[0,0,2],"🌋":[0,1,2],"🌙":[0,2,2],"🌧":[0,3,2],"🌳":[0,4,2],"🌶":[0,5,2],"🌸":[0,6,2],"🌻":[0,7,2],"🌼":[0,0,3],"🌽":[0,1,3],"🍁":[0,2,3],"🍄":[0,3,3],"🍅":[0,4,3],"🍆":[0,5,3],"🍇":[0,6,3],"🍉":[0,7,3],"🍊":[0,0,4],"🍋":[0,1,4],"🍌":[0,2,4],"🍍":[0,3,4],"🍎":[0,4,4],"🍐":[0,5,4],"🍑":[0,6,4],"🍒":[0,7,4],"🍓":[0,0,5],"🍕":[0,1,5],"🍚":[0,2,5],"🍞":[0,3,5],"🍦":[0,4,5],"🍪":[0,5,5],"🍫":[0,6,5],"🍯":[0,7,5],"🍰":[0,0,6],"🍲":[0,1,6],"🍽":[0,2,6],"🎁":[0,3,6],"🎂":[0,4,6],"🎈":[0,5,6],"🎒":[0,6,6],"🎤":[0,7,6],"🎨":[0,0,7],"🎲":[0,1,7],"🎸":[0,2,7],"🎹":[0,3,7],"🎺":[0,4,7],"🏃":[0,5,7],"🏆":[0,6,7],"🏊":[0,7,7],"🏍":[1,0,0],"🏠":[1,1,0],"🏰":[1,2,0],"🐉":[1,3,0],"🐑":[1,4,0],"🐔":[1,5,0],"🐘":[1,6,0],"🐙":[1,7,0],"🐞":[1,0,1],"🐟":[1,1,1],"🐢":[1,2,1],"🐦":[1,3,1],"🐧":[1,4,1],"🐬":[1,5,1],"🐮":[1,6,1],"🐰":[1,7,1],"🐱":[1,0,2],"🐳":[1,1,2],"🐴":[1,2,2],"🐵":[1,3,2],"🐶":[1,4,2],"🐸":[1,5,2],"🐻":[1,6,2],"🐼":[1,7,2],"🐾":[1,0,3],"👁":[1,1,3],"👂":[1,2,3],"👃":[1,3,3],"👄":[1,4,3],"👅":[1,5,3],"👆":[1,6,3],"👑":[1,7,3],"👒":[1,0,4],"👓":[1,1,4],"👕":[1,2,4],"👖":[1,3,4],"👗":[1,4,4],"👚":[1,5,4],"👟":[1,6,4],"👢":[1,7,4],"👦":[1,0,5],"👧":[1,1,5],"👨":[1,2,5],"👨‍👩‍👧":[1,3,5],"👩":[1,4,5],"👮":[1,5,5],"👴":[1,6,5],"👵":[1,7,5],"👶":[1,0,6],"👻":[1,1,6],"👽":[1,2,6],"💃":[1,3,6],"💎":[1,4,6],"💡":[1,5,6],"💧":[1,6,6],"💪":[1,7,6],"📕":[1,0,7],"📖":[1,1,7],"📚":[1,2,7],"📦":[1,3,7],"📱":[1,4,7],"📺":[1,5,7],"🔍":[1,6,7],"🔎":[1,7,7],"🔑":[2,0,0],"🔢":[2,1,0],"🔥":[2,2,0],"🔺":[2,3,0],"🖍":[2,4,0],"🖼":[2,5,0],"😀":[2,6,0],"😊":[2,7,0],"😠":[2,0,1],"😢":[2,1,1],"😨":[2,2,1],"😲":[2,3,1],"😴":[2,4,1],"🙂":[2,5,1],"🚀":[2,6,1],"🚁":[2,7,1],"🚂":[2,0,2],"🚌":[2,1,2],"🚑":[2,2,2],"🚒":[2,3,2],"🚓":[2,4,2],"🚕":[2,5,2],"🚗":[2,6,2],"🚚":[2,7,2],"🚜":[2,0,3],"🚢":[2,1,3],"🚪":[2,2,3],"🚲":[2,3,3],"🚿":[2,4,3],"🛁":[2,5,3],"🛋":[2,6,3],"🛌":[2,7,3],"🛏":[2,0,4],"🛒":[2,1,4],"🤒":[2,2,4],"🤖":[2,3,4],"🤪":[2,4,4],"🥁":[2,5,4],"🥄":[2,6,4],"🥒":[2,7,4],"🥔":[2,0,5],"🥕":[2,1,5],"🥚":[2,2,5],"🥛":[2,3,5],"🥝":[2,4,5],"🥣":[2,5,5],"🥤":[2,6,5],"🥦":[2,7,5],"🥪":[2,0,6],"🥬":[2,1,6],"🥵":[2,2,6],"🥶":[2,3,6],"🦁":[2,4,6],"🦄":[2,5,6],"🦆":[2,6,6],"🦈":[2,7,6],"🦉":[2,0,7],"🦋":[2,1,7],"🦒":[2,2,7],"🦖":[2,3,7],"🦚":[2,4,7],"🦩":[2,5,7],"🦴":[2,6,7],"🦵":[2,7,7],"🦶":[3,0,0],"🦷":[3,1,0],"🧀":[3,2,0],"🧃":[3,3,0],"🧄":[3,4,0],"🧅":[3,5,0],"🧑‍⚕":[3,6,0],"🧑‍🏫":[3,7,0],"🧑‍🤝‍🧑":[3,0,1],"🧠":[3,1,1],"🧢":[3,2,1],"🧣":[3,3,1],"🧤":[3,4,1],"🧥":[3,5,1],"🧦":[3,6,1],"🧩":[3,7,1],"🧸":[3,0,2],"🧺":[3,1,2],"🧼":[3,2,2],"🪀":[3,3,2],"🪁":[3,4,2],"🪄":[3,5,2],"🪐":[3,6,2],"🪑":[3,7,2],"🪟":[3,0,3],"🪥":[3,1,3],"🪴":[3,2,3]};/*END-ART*/
+const ART = {"⏰":[0,0,0],"☀":[0,1,0],"☁":[0,2,0],"☔":[0,3,0],"☕":[0,4,0],"⚡":[0,5,0],"⚽":[0,6,0],"⛅":[0,7,0],"⛰":[0,0,1],"⛵":[0,1,1],"✈":[0,2,1],"✋":[0,3,1],"❄":[0,4,1],"⭐":[0,5,1],"🃏":[0,6,1],"🌈":[0,7,1],"🌊":[0,0,2],"🌋":[0,1,2],"🌙":[0,2,2],"🌧":[0,3,2],"🌳":[0,4,2],"🌶":[0,5,2],"🌸":[0,6,2],"🌻":[0,7,2],"🌼":[0,0,3],"🌽":[0,1,3],"🍁":[0,2,3],"🍄":[0,3,3],"🍅":[0,4,3],"🍆":[0,5,3],"🍇":[0,6,3],"🍉":[0,7,3],"🍊":[0,0,4],"🍋":[0,1,4],"🍌":[0,2,4],"🍍":[0,3,4],"🍎":[0,4,4],"🍐":[0,5,4],"🍑":[0,6,4],"🍒":[0,7,4],"🍓":[0,0,5],"🍕":[0,1,5],"🍚":[0,2,5],"🍞":[0,3,5],"🍦":[0,4,5],"🍪":[0,5,5],"🍫":[0,6,5],"🍯":[0,7,5],"🍰":[0,0,6],"🍲":[0,1,6],"🍽":[0,2,6],"🎁":[0,3,6],"🎂":[0,4,6],"🎈":[0,5,6],"🎒":[0,6,6],"🎤":[0,7,6],"🎨":[0,0,7],"🎲":[0,1,7],"🎸":[0,2,7],"🎹":[0,3,7],"🎺":[0,4,7],"🏃":[0,5,7],"🏆":[0,6,7],"🏊":[0,7,7],"🏍":[1,0,0],"🏠":[1,1,0],"🏰":[1,2,0],"🐉":[1,3,0],"🐑":[1,4,0],"🐔":[1,5,0],"🐘":[1,6,0],"🐙":[1,7,0],"🐞":[1,0,1],"🐟":[1,1,1],"🐢":[1,2,1],"🐦":[1,3,1],"🐧":[1,4,1],"🐬":[1,5,1],"🐮":[1,6,1],"🐰":[1,7,1],"🐱":[1,0,2],"🐳":[1,1,2],"🐴":[1,2,2],"🐵":[1,3,2],"🐶":[1,4,2],"🐸":[1,5,2],"🐻":[1,6,2],"🐼":[1,7,2],"🐾":[1,0,3],"👁":[1,1,3],"👂":[1,2,3],"👃":[1,3,3],"👄":[1,4,3],"👅":[1,5,3],"👆":[1,6,3],"👑":[1,7,3],"👒":[1,0,4],"👓":[1,1,4],"👕":[1,2,4],"👖":[1,3,4],"👗":[1,4,4],"👚":[1,5,4],"👟":[1,6,4],"👢":[1,7,4],"👦":[1,0,5],"👧":[1,1,5],"👨":[1,2,5],"👨‍👩‍👧":[1,3,5],"👩":[1,4,5],"👮":[1,5,5],"👴":[1,6,5],"👵":[1,7,5],"👶":[1,0,6],"👻":[1,1,6],"👽":[1,2,6],"💃":[1,3,6],"💎":[1,4,6],"💡":[1,5,6],"💧":[1,6,6],"💪":[1,7,6],"📕":[1,0,7],"📖":[1,1,7],"📚":[1,2,7],"📦":[1,3,7],"📱":[1,4,7],"📺":[1,5,7],"🔍":[1,6,7],"🔎":[1,7,7],"🔑":[2,0,0],"🔟":[2,1,0],"🔢":[2,2,0],"🔥":[2,3,0],"🔺":[2,4,0],"🖍":[2,5,0],"🖼":[2,6,0],"😀":[2,7,0],"😊":[2,0,1],"😠":[2,1,1],"😢":[2,2,1],"😨":[2,3,1],"😲":[2,4,1],"😴":[2,5,1],"🙂":[2,6,1],"🚀":[2,7,1],"🚁":[2,0,2],"🚂":[2,1,2],"🚌":[2,2,2],"🚑":[2,3,2],"🚒":[2,4,2],"🚓":[2,5,2],"🚕":[2,6,2],"🚗":[2,7,2],"🚚":[2,0,3],"🚜":[2,1,3],"🚢":[2,2,3],"🚦":[2,3,3],"🚪":[2,4,3],"🚲":[2,5,3],"🚿":[2,6,3],"🛁":[2,7,3],"🛋":[2,0,4],"🛌":[2,1,4],"🛏":[2,2,4],"🛒":[2,3,4],"🤒":[2,4,4],"🤖":[2,5,4],"🤪":[2,6,4],"🥁":[2,7,4],"🥄":[2,0,5],"🥒":[2,1,5],"🥔":[2,2,5],"🥕":[2,3,5],"🥚":[2,4,5],"🥛":[2,5,5],"🥝":[2,6,5],"🥣":[2,7,5],"🥤":[2,0,6],"🥦":[2,1,6],"🥪":[2,2,6],"🥬":[2,3,6],"🥵":[2,4,6],"🥶":[2,5,6],"🦁":[2,6,6],"🦄":[2,7,6],"🦆":[2,0,7],"🦈":[2,1,7],"🦉":[2,2,7],"🦋":[2,3,7],"🦒":[2,4,7],"🦖":[2,5,7],"🦚":[2,6,7],"🦩":[2,7,7],"🦴":[3,0,0],"🦵":[3,1,0],"🦶":[3,2,0],"🦷":[3,3,0],"🧀":[3,4,0],"🧃":[3,5,0],"🧄":[3,6,0],"🧅":[3,7,0],"🧑‍⚕":[3,0,1],"🧑‍🏫":[3,1,1],"🧑‍🤝‍🧑":[3,2,1],"🧠":[3,3,1],"🧢":[3,4,1],"🧣":[3,5,1],"🧤":[3,6,1],"🧥":[3,7,1],"🧦":[3,0,2],"🧩":[3,1,2],"🧸":[3,2,2],"🧺":[3,3,2],"🧼":[3,4,2],"🪀":[3,5,2],"🪁":[3,6,2],"🪄":[3,7,2],"🪐":[3,0,3],"🪑":[3,1,3],"🪟":[3,2,3],"🪥":[3,3,3],"🪴":[3,4,3]};/*END-ART*/
 function artify(el){
   if (el.classList.contains('art')) return;
   const m = ART[el.textContent.trim().replace(/\uFE0F/g, '')];
@@ -1521,6 +1543,8 @@ let current = { name:'home' };
 let cleanup = null;
 let viewActs = {};
 function go(name, arg){
+  // Bir duraktan çıkınca ana sayfa yerine o durağın konu sayfasına dönülür.
+  if (name === 'home' && lastGroup && ['stop', 'story', 'market'].indexOf(current.name) > -1){ name = 'group'; arg = lastGroup; }
   if (cleanup){ try { cleanup(); } catch (e) {} cleanup = null; }
   viewActs = {};
   stopSpeech();
@@ -1539,19 +1563,20 @@ function go(name, arg){
 /* ---------- ana sayfa: yol + evcil dost ---------- */
 function greet(){
   const d = pathRec().done;
-  if (d === 0) return 'Merhaba! Ben Bubu. Parlayan durağa dokun, birlikte İngilizce öğrenelim!';
-  if (d >= PATH.length) return 'Bütün durakları bitirdin! İstediğin durağı yeniden oynayabilirsin.';
-  return `Harika gidiyorsun! ${d} durak bitti. Sıradaki durak seni bekliyor.`;
+  if (d === 0) return 'Merhaba! Ben Bubu. Bir konu seç, birlikte İngilizce öğrenelim!';
+  if (d >= PATH.length) return 'Bütün durakları bitirdin! İstediğin konuyu yeniden oynayabilirsin.';
+  return `Harika gidiyorsun! ${d} durak bitti. Bugün hangi konuyu seçiyorsun?`;
 }
 function viewHome(){
   const P = petRec();
+  lastGroup = null;
   app.innerHTML = `
     <section class="hero">
       <button class="owl-btn" data-act="owl" aria-label="Bubu'ya dokun">${owlSVG()}</button>
       <div class="bubble"><p class="bubble-text" id="greet">${greet()}</p></div>
     </section>
-    <div class="section-head"><h2>Yolum</h2><span class="en" lang="en">My path</span><span class="learned">${pathRec().done} / ${PATH.length} durak</span></div>
-    ${roadHTML()}
+    <div class="section-head"><h2>Konular</h2><span class="en" lang="en">Topics</span><span class="learned">${pathRec().done} / ${PATH.length} durak</span></div>
+    ${groupsHTML()}
     <div class="section-head"><h2>Dostum</h2><span class="en" lang="en">My pet</span></div>
     <div class="features">
       <button class="feature" data-act="pet" style="--cat:var(--c-pink)" aria-label="Minik Dostum: evcil hayvanına bak">
@@ -1560,9 +1585,6 @@ function viewHome(){
         <span class="f-play" aria-hidden="true">${ICON.play}</span>
       </button>
     </div>`;
-  // Yol, sıradaki durağa kaydırılmış açılır.
-  const road = $('#road'), cur = $('#road .stop.now') || $('#road .stop:last-child');
-  if (road && cur) road.scrollLeft = Math.max(0, cur.offsetLeft - road.clientWidth / 2 + cur.offsetWidth / 2);
 }
 
 /* ---------- oyun ortak ---------- */
@@ -2263,7 +2285,7 @@ function viewMarket(){
     S.market.visits = (S.market.visits || 0) + 1; save();
     const rw = pathFinish('market'), mi = PATH.findIndex(x => x.id === 'market');
     T.clearStep(); slots();
-    $('#mk').innerHTML = tellHTML() + `<div class="act-main"><div class="full-basket"><div class="fb-items" id="fb-items">${bought.map(w => `<button class="r-item" data-act="rhear" data-key="${w.key}"><span class="pic" aria-hidden="true">${pic(w)}</span><b lang="en">${say(w)}</b>${S.settings.showTr ? `<small>${w.tr}</small>` : ''}</button>`).join('')}</div><div class="fb-basket">${basketSVG()}</div></div></div><div class="go-row end-row">${pathRec().done > mi ? endActions(false).replace(/<\/div>\s*$/, `<button class="big-act" data-act="nextstop" data-i="${mi + 1}"><span class="big-round go">${ICON.play}</span><span>Sıradaki</span></button></div>`).replace('big-round go">' + ICON.again, 'big-round">' + ICON.again) : endActions(false)}</div>`;
+    $('#mk').innerHTML = tellHTML() + `<div class="act-main"><div class="full-basket"><div class="fb-items" id="fb-items">${bought.map(w => `<button class="r-item" data-act="rhear" data-key="${w.key}"><span class="pic" aria-hidden="true">${pic(w)}</span><b lang="en">${say(w)}</b>${S.settings.showTr ? `<small>${w.tr}</small>` : ''}</button>`).join('')}</div><div class="fb-basket">${basketSVG()}</div></div></div><div class="go-row end-row">${nextIdx(mi) > -1 ? endActions(false).replace(/<\/div>\s*$/, `<button class="big-act" data-act="nextstop" data-i="${mi + 1}"><span class="big-round go">${ICON.play}</span><span>Sıradaki</span></button></div>`).replace('big-round go">' + ICON.again, 'big-round">' + ICON.again) : endActions(false)}</div>`;
     try { $('#mk').focus({ preventScroll: true }); } catch (e) {}
     T.bubble('<b lang="en">Thank you!</b>');
     sfx.win(); confettiBig(); cheerBubu();
@@ -2916,8 +2938,8 @@ const PATH = [
     YN('animals:fish', 'Is it a bird?', false, "It's a fish."),
     { q: 'Where is the horse?', opts: ['animals:horse', 'animals:cow', 'animals:sheep'], a: 'animals:horse', ans: 'Here it is! A horse!' },
     YN('animals:cow', 'Is it a cow?', true, "It's a cow."),
-    YN('fruits:banana', 'Is it an orange?', false, "It's a banana."),
-    { q: 'Where is the apple?', opts: ['fruits:apple', 'fruits:orange', 'fruits:strawberry'], a: 'fruits:apple', ans: 'Here it is! An apple!' }
+    YN('animals:sheep', 'Is it a duck?', false, "It's a sheep."),
+    { q: 'Where is the duck?', opts: ['animals:duck', 'animals:bird', 'animals:fish'], a: 'animals:duck', ans: 'Here it is! A duck!' }
   ]),
   L('body1', 'Yüzüm', '👃', 'drag', [['body:eye', 'This is my eye.'], ['body:ear', 'This is my ear.'], ['body:nose', 'This is my nose.'], ['body:mouth', 'This is my mouth.']]),
   L('family1', 'Ailem', '👶', 'match', [['people:mother', 'This is my mother.'], ['people:father', 'This is my father.'], ['people:baby', 'This is the baby.'], ['people:grandmother', 'This is my grandmother.']]),
@@ -2982,7 +3004,6 @@ const PATH = [
   // ---- Ünite 9: Vücudum ----
   L('body2', 'Vücudum', '✋', 'drag', [['body:hand', 'This is my hand.'], ['body:foot', 'This is my foot.'], ['body:arm', 'This is my arm.'], ['body:leg', 'This is my leg.']]),
   CH('chant7', 'Body chant', [['body:hand', 'Hand, hand, clap, clap, clap!'], ['body:foot', 'Foot, foot, stomp, stomp, stomp!'], ['body:arm', 'Arm, arm, wave, wave, wave!'], ['body:leg', 'Leg, leg, jump, jump, jump!']]),
-  RV('review1'),
   // ---- Ünite 10: Sayılar 1–10 ----
   L('numbers3', 'Sayılar 3', '🔢', 'yesno', [['numbers:nine', "It's number nine."], ['numbers:ten', "It's number ten."], ['numbers:one', "It's number one."], ['numbers:five', "It's number five."]]),
   CH('chant8', 'Counting chant', [['numbers:five', 'One, two, three, four, five!'], ['numbers:ten', 'Six, seven, eight, nine, ten!']]),
@@ -3001,7 +3022,6 @@ const PATH = [
     { w: 'clothes:coat', type: 'place', give: 'clothes:coat', opts: ['clothes:coat', 'clothes:dress', 'clothes:T-shirt'], target: '🦉', ask: 'Give Bubu the coat!', done: 'Nice and dry!' },
     { w: 'nature:rainbow', type: 'find', cover: '☁️', opts: ['nature:rainbow', 'nature:sun', 'nature:moon'], ask: 'Where is the rainbow?', done: 'Wow! A rainbow!' }
   ], ['The rain is gone!', 'What a pretty day!']),
-  RV('review2'),
   // ---- Ünite 13: Hareketler ("I can ...") ----
   L('actions1', 'Hareketler', '🏃', 'yesno', [['actions:run', 'I can run.'], ['actions:swim', 'I can swim.'], ['actions:dance', 'I can dance.'], ['actions:sing', 'I can sing.']]),
   L('actions2', 'Hareketler 2', '📖', 'drag', [['actions:read', 'I can read.'], ['actions:sleep', 'I can sleep.'], ['actions:eat', 'I can eat.'], ['actions:drink', 'I can drink.']]),
@@ -3025,7 +3045,6 @@ const PATH = [
   // ---- Ünite 15: Evim ve ailem 2 ----
   L('home2', 'Evim 2', '🔑', 'drag', [['home:window', "It's a window."], ['home:clock', "It's a clock."], ['home:key', "It's a key."], ['home:book', "It's a book."]]),
   L('family2', 'Ailem 2', '👧', 'yesno', [['people:girl', 'This is a girl.'], ['people:boy', 'This is a boy.'], ['people:grandfather', 'This is my grandfather.'], ['people:teacher', 'This is my teacher.']]),
-  RV('review3'),
   // ---- Ünite 16: Orman ve göl hayvanları ----
   L('animals4', 'Hayvanlar 4', '🐰', 'match', [['animals:rabbit', "It's a rabbit."], ['animals:frog', "It's a frog."], ['animals:bear', "It's a bear."], ['animals:turtle', "It's a turtle."]]),
   CH('chant11', 'Forest chant', [['animals:rabbit', 'Rabbit, rabbit, hop, hop, hop!'], ['animals:frog', 'Frog, frog, jump, jump, jump!'], ['animals:bear', 'Bear, bear, growl, growl, growl!'], ['animals:turtle', 'Turtle, turtle, slow, slow, slow!']]),
@@ -3049,21 +3068,118 @@ const PATH = [
     { w: 'nature:star', type: 'find', cover: '☁️', opts: ['nature:star', 'nature:sun', 'nature:rainbow'], ask: 'Where is the star?', done: 'A shiny star!' },
     { w: 'nature:moon', type: 'choose', opts: ['nature:moon', 'nature:sun', 'nature:star'], ask: 'Find the moon!', done: 'Hello, moon!' }
   ], ['Bubu is on the moon!', 'Hooray!']),
-  RV('review4'),
   L('shapes1', 'Şekiller', '🔺', 'drag', [['shapes:circle', "It's a circle."], ['shapes:square', "It's a square."], ['shapes:triangle', "It's a triangle."], ['shapes:heart', "It's a heart."]]),
   L('colors2', 'Renkler 2', '🎨', 'yesno', [['colors:orange', "It's orange."], ['colors:purple', "It's purple."], ['colors:pink', "It's pink."], ['colors:black', "It's black."]]),
-  // ---- Soru-cevap: karışık sorular ----
-  QA('q_mix', 'Sorular', '❓', { show: 'toys:balloon', n: 3, q: 'How many balloons?', ans: 'Three balloons!' }, [
-    { show: 'nature:star', n: 4, q: 'How many stars?', opts: ['numbers:four', 'numbers:three', 'numbers:five'], a: 'numbers:four', ans: 'Four stars!' },
-    { show: 'vegetables:carrot', q: 'What colour is it?', opts: ['colors:orange', 'colors:purple', 'colors:pink'], a: 'colors:orange', ans: "It's orange." },
-    YN('vehicles:rocket', 'Is it a boat?', false, "It's a rocket."),
-    { q: 'Who can jump?', opts: ['animals:frog', 'animals:turtle', 'animals:fish'], a: 'animals:frog', ans: 'The frog can jump!' },
+  // ---- Gruplara eklenen duraklar ----
+  CH('chant12', 'Colour chant 2', [['colors:orange', 'Orange, orange, the carrot is orange!'], ['colors:purple', 'Purple, purple, the grapes are purple!'], ['colors:pink', 'Pink, pink, the flower is pink!'], ['colors:black', 'Black, black, the night is black!']]),
+  CH('chant13', 'Shape chant', [['shapes:circle', 'Circle, circle, round and round!'], ['shapes:square', 'Square, square, one, two, three, four!'], ['shapes:triangle', 'Triangle, triangle, one, two, three!'], ['shapes:heart', 'Heart, heart, I love you!']]),
+  QA('q_shape', 'Ne şekil?', '🔺', { show: 'toys:ball', q: 'What shape is it?', ans: "It's a circle." }, [
+    { show: 'food:pizza', q: 'What shape is it?', opts: ['shapes:triangle', 'shapes:circle', 'shapes:square'], a: 'shapes:triangle', ans: "It's a triangle." },
+    { show: 'home:window', q: 'What shape is it?', opts: ['shapes:square', 'shapes:circle', 'shapes:heart'], a: 'shapes:square', ans: "It's a square." },
     YN('shapes:heart', 'Is it a heart?', true, "It's a heart."),
-    { show: 'fruits:grapes', q: 'What colour is it?', opts: ['colors:purple', 'colors:black', 'colors:pink'], a: 'colors:purple', ans: "It's purple." },
-    { q: 'Where is the key?', opts: ['home:key', 'home:clock', 'home:book'], a: 'home:key', ans: 'Here it is! A key!' }
+    { show: 'home:clock', q: 'What shape is it?', opts: ['shapes:circle', 'shapes:triangle', 'shapes:square'], a: 'shapes:circle', ans: "It's a circle." },
+    YN('shapes:square', 'Is it a circle?', false, "It's a square."),
+    { show: 'food:cookie', q: 'What shape is it?', opts: ['shapes:circle', 'shapes:heart', 'shapes:triangle'], a: 'shapes:circle', ans: "It's a circle." }
   ]),
-  RV('review5')
+  CH('chant14', 'Yummy chant', [['fruits:apple', 'Apple, apple, crunch, crunch, crunch!'], ['food:milk', 'Milk, milk, drink, drink, drink!'], ['food:soup', 'Soup, soup, hot, hot, hot!'], ['food:ice cream', 'Ice cream, ice cream, cold, cold, cold!']]),
+  QA('q_food', 'Bu ne? (yiyecek)', '🍽️', { show: 'fruits:apple', q: 'What is it?', ans: "It's an apple." }, [
+    YN('fruits:banana', 'Is it an orange?', false, "It's a banana."),
+    { q: 'Where is the milk?', opts: ['food:milk', 'food:water', 'food:egg'], a: 'food:milk', ans: 'Here it is! Milk!' },
+    YN('vegetables:carrot', 'Is it a carrot?', true, "It's a carrot."),
+    { q: 'Where is the tomato?', opts: ['vegetables:tomato', 'fruits:apple', 'fruits:strawberry'], a: 'vegetables:tomato', ans: 'Here it is! A tomato!' },
+    YN('food:egg', 'Is it bread?', false, "It's an egg."),
+    { q: 'Where is the cake?', opts: ['food:cake', 'food:bread', 'food:cheese'], a: 'food:cake', ans: 'Here it is! A cake!' }
+  ]),
+  QA('q_howmany2', 'Kaç tane? 2', '🔟', { show: 'nature:star', n: 7, q: 'How many stars?', ans: 'Seven stars!' }, [
+    { show: 'toys:balloon', n: 8, q: 'How many balloons?', opts: ['numbers:eight', 'numbers:seven', 'numbers:nine'], a: 'numbers:eight', ans: 'Eight balloons!' },
+    { show: 'animals:fish', n: 10, q: 'How many fish?', opts: ['numbers:ten', 'numbers:nine', 'numbers:eight'], a: 'numbers:ten', ans: 'Ten fish!' },
+    { show: 'toys:ball', n: 3, q: 'How many balls?', opts: ['numbers:three', 'numbers:four', 'numbers:two'], a: 'numbers:three', ans: 'Three balls!' },
+    { show: 'fruits:strawberry', n: 9, q: 'How many strawberries?', opts: ['numbers:nine', 'numbers:ten', 'numbers:seven'], a: 'numbers:nine', ans: 'Nine strawberries!' },
+    { show: 'animals:bird', n: 7, q: 'How many birds?', opts: ['numbers:seven', 'numbers:six', 'numbers:eight'], a: 'numbers:seven', ans: 'Seven birds!' },
+    { show: 'vehicles:bus', n: 1, q: 'How many buses?', opts: ['numbers:one', 'numbers:two', 'numbers:ten'], a: 'numbers:one', ans: 'One bus!' }
+  ]),
+  QA('q_body', 'Nerede?', '👃', { show: 'body:nose', q: 'Where is your nose?', ans: 'Here is my nose!' }, [
+    { q: 'Where is your eye?', opts: ['body:eye', 'body:ear', 'body:mouth'], a: 'body:eye', ans: 'Here is my eye!' },
+    { q: 'Where is your hand?', opts: ['body:hand', 'body:foot', 'body:nose'], a: 'body:hand', ans: 'Here is my hand!' },
+    { q: 'Where is your ear?', opts: ['body:ear', 'body:eye', 'body:leg'], a: 'body:ear', ans: 'Here is my ear!' },
+    { q: 'Where is your foot?', opts: ['body:foot', 'body:hand', 'body:arm'], a: 'body:foot', ans: 'Here is my foot!' },
+    { q: 'Where is your mouth?', opts: ['body:mouth', 'body:nose', 'body:ear'], a: 'body:mouth', ans: 'Here is my mouth!' },
+    { q: 'Where is your leg?', opts: ['body:leg', 'body:arm', 'body:hand'], a: 'body:leg', ans: 'Here is my leg!' }
+  ]),
+  CH('chant15', 'Family chant', [['people:mother', 'Mother, mother, I love you!'], ['people:father', 'Father, father, I love you!'], ['people:baby', 'Baby, baby, peekaboo!'], ['people:grandmother', 'Grandmother, grandmother, hug, hug, hug!']]),
+  QA('q_family', 'Kim bu?', '👨‍👩‍👧', { show: 'people:mother', q: 'Who is it?', ans: "It's my mother." }, [
+    YN('people:father', 'Is it my father?', true, "It's my father."),
+    YN('people:baby', 'Is it my grandmother?', false, "It's the baby."),
+    { q: 'Where is the teacher?', opts: ['people:teacher', 'people:boy', 'people:grandfather'], a: 'people:teacher', ans: 'Here! The teacher!' },
+    YN('people:grandmother', 'Is it my grandmother?', true, "It's my grandmother."),
+    YN('people:girl', 'Is it a boy?', false, "It's a girl."),
+    { q: 'Where is the baby?', opts: ['people:baby', 'people:mother', 'people:girl'], a: 'people:baby', ans: 'Here! The baby!' }
+  ]),
+  QA('q_vehicle', 'Bu ne? (taşıt)', '🚦', { show: 'vehicles:car', q: 'What is it?', ans: "It's a car." }, [
+    YN('vehicles:train', 'Is it a train?', true, "It's a train."),
+    YN('vehicles:car', 'Is it a bus?', false, "It's a car."),
+    { q: 'Where is the rocket?', opts: ['vehicles:rocket', 'vehicles:helicopter', 'vehicles:boat'], a: 'vehicles:rocket', ans: 'Here it is! A rocket!' },
+    YN('vehicles:helicopter', 'Is it a ship?', false, "It's a helicopter."),
+    { q: 'Where is the bicycle?', opts: ['vehicles:bicycle', 'vehicles:bus', 'vehicles:train'], a: 'vehicles:bicycle', ans: 'Here it is! A bicycle!' },
+    { q: 'Where is the boat?', opts: ['vehicles:boat', 'vehicles:ship', 'vehicles:car'], a: 'vehicles:boat', ans: 'Here it is! A boat!' }
+  ]),
+  CH('chant16', 'Sky and sea chant', [['vehicles:rocket', 'Rocket, rocket, zoom, zoom, zoom!'], ['vehicles:boat', 'Boat, boat, row, row, row!'], ['vehicles:helicopter', 'Helicopter, helicopter, round and round!'], ['vehicles:ship', 'Ship, ship, toot, toot, toot!']]),
+  QA('q_home', 'Nerede? (ev)', '🏠', { show: 'home:door', q: 'What is it?', ans: "It's a door." }, [
+    { q: 'Where is the key?', opts: ['home:key', 'home:clock', 'home:book'], a: 'home:key', ans: 'Here it is! A key!' },
+    YN('home:bed', 'Is it a bed?', true, "It's a bed."),
+    { q: 'Where is the chair?', opts: ['home:chair', 'home:bed', 'home:door'], a: 'home:chair', ans: 'Here it is! A chair!' },
+    YN('home:window', 'Is it a door?', false, "It's a window."),
+    { q: 'Where is the book?', opts: ['home:book', 'home:key', 'home:window'], a: 'home:book', ans: 'Here it is! A book!' },
+    YN('home:clock', 'Is it a clock?', true, "It's a clock.")
+  ]),
+  CH('chant17', 'Getting dressed chant', [['clothes:hat', 'Hat, hat, on my head!'], ['clothes:shoes', 'Shoes, shoes, on my feet!'], ['clothes:gloves', 'Gloves, gloves, on my hands!'], ['clothes:coat', 'Coat, coat, zip, zip, zip!']]),
+  L('nature2', 'Doğa', '🌸', 'match', [['nature:flower', 'I see a flower.'], ['nature:leaf', 'I see a leaf.'], ['nature:sea', 'I see the sea.'], ['nature:mountain', 'I see a mountain.']]),
+  QA('q_weather', 'Hava nasıl?', '⛅', { show: 'nature:sun', q: "What's the weather like?", ans: "It's sunny." }, [
+    YN('nature:rain', 'Is it rainy?', true, "It's rainy."),
+    YN('nature:snow', 'Is it sunny?', false, "It's snowy."),
+    { q: 'Where is the rainbow?', opts: ['nature:rainbow', 'nature:cloud', 'nature:sun'], a: 'nature:rainbow', ans: 'Here it is! A rainbow!' },
+    YN('nature:cloud', 'Is it cloudy?', true, "It's cloudy."),
+    YN('nature:sun', 'Is it snowy?', false, "It's sunny."),
+    { q: 'Where is the moon?', opts: ['nature:moon', 'nature:star', 'nature:sun'], a: 'nature:moon', ans: 'Here it is! The moon!' }
+  ]),
+  L('feelings2', 'Duygular 2', '😲', 'yesno', [['feelings:scared', "I'm scared."], ['feelings:surprised', "I'm surprised."], ['feelings:hot', "I'm hot."], ['feelings:cold', "I'm cold."]]),
+  QA('q_feel', 'Nasılsın?', '😊', { show: 'feelings:happy', q: 'How are you?', ans: "I'm happy." }, [
+    YN('feelings:sad', 'Are you sad?', true, "I'm sad.", 'Yes, I am!'),
+    YN('feelings:happy', 'Are you angry?', false, "I'm happy.", "No, I'm not!"),
+    { q: 'Who is sleepy?', opts: ['feelings:sleepy', 'feelings:happy', 'feelings:angry'], a: 'feelings:sleepy', ans: "I'm sleepy." },
+    YN('feelings:angry', 'Are you angry?', true, "I'm angry.", 'Yes, I am!'),
+    YN('feelings:cold', 'Are you hot?', false, "I'm cold.", "No, I'm not!"),
+    { q: 'Who is happy?', opts: ['feelings:happy', 'feelings:sad', 'feelings:scared'], a: 'feelings:happy', ans: "I'm happy." }
+  ]),
+  // Her grubun sonunda bir tekrar durağı: o grubun en zayıf kelimeleri sorulur.
+  RV('rv_animals'), RV('rv_colors'), RV('rv_food'), RV('rv_numbers'), RV('rv_body'), RV('rv_vehicles'), RV('rv_home'), RV('rv_nature'), RV('rv_play')
 ];
+// Konu grupları: çocuk istediği gruba girer; grup içinde duraklar sıralıdır.
+const GROUPS = [
+  { id: 'animals', tr: 'Hayvanlar', en: 'Animals', icon: '🐱', color: '--c-orange',
+    stops: ['animals1', 'chant1', 'animals2', 'chant3', 'q_what', 'farm', 'animals3', 'chant6', 'zoo', 'q_who', 'animals4', 'chant11', 'pond', 'rv_animals'] },
+  { id: 'colors', tr: 'Renkler ve şekiller', en: 'Colours and shapes', icon: '🎨', color: '--c-yellow',
+    stops: ['colors1', 'chant2', 'q_colour', 'colors2', 'chant12', 'shapes1', 'chant13', 'q_shape', 'rv_colors'] },
+  { id: 'food', tr: 'Yiyecekler', en: 'Food', icon: '🍎', color: '--c-red',
+    stops: ['fruits1', 'picnic', 'food1', 'market', 'veg1', 'chant14', 'q_food', 'fruits2', 'food2', 'lunch', 'rv_food'] },
+  { id: 'numbers', tr: 'Sayılar', en: 'Numbers', icon: '🔢', color: '--c-blue',
+    stops: ['numbers1', 'numbers2', 'q_howmany', 'numbers3', 'chant8', 'q_howmany2', 'rv_numbers'] },
+  { id: 'body', tr: 'Vücudum ve ailem', en: 'My body and family', icon: '👃', color: '--c-pink',
+    stops: ['body1', 'body2', 'chant7', 'q_body', 'family1', 'chant15', 'family2', 'q_family', 'rv_body'] },
+  { id: 'vehicles', tr: 'Taşıtlar', en: 'Vehicles', icon: '🚗', color: '--c-teal',
+    stops: ['vehicles1', 'chant4', 'bustrip', 'vehicles2', 'chant16', 'q_vehicle', 'space', 'rv_vehicles'] },
+  { id: 'home', tr: 'Evim ve kıyafetler', en: 'My home and clothes', icon: '🏠', color: '--c-violet',
+    stops: ['home1', 'bedtime', 'home2', 'q_home', 'clothes1', 'chant17', 'clothes2', 'dressup', 'rv_home'] },
+  { id: 'nature', tr: 'Doğa ve hava', en: 'Nature and weather', icon: '🌈', color: '--c-green',
+    stops: ['nature1', 'nature2', 'weather1', 'chant9', 'q_weather', 'rainy', 'rv_nature'] },
+  { id: 'play', tr: 'Oyun ve duygular', en: 'Play and feelings', icon: '🧸', color: '--c-lime',
+    stops: ['toys1', 'birthday', 'actions1', 'actions2', 'chant10', 'q_can', 'feelings1', 'chant5', 'feelings2', 'q_feel', 'rv_play'] }
+];
+GROUPS.forEach((G, k) => { G.k = k; G.stops.forEach((id, n) => { const st = PATH.find(x => x.id === id); if (!st) throw new Error('Grup: bilinmeyen durak ' + id); if (st.g != null) throw new Error('Grup: durak iki grupta ' + id); st.g = k; st.gn = n; }); });
+PATH.forEach(st => { if (st.g == null) throw new Error('Grup: gruba girmemiş durak ' + st.id); });
+PATH.sort((x, y) => x.g - y.g || x.gn - y.gn);
+// Gruplardan önceki tek sıralı yol; eski kayıttaki "done" sayısı bu sıraya göre aktarılır.
+const LEGACY_PATH = ["animals1", "colors1", "chant1", "fruits1", "picnic", "chant2", "food1", "market", "numbers1", "animals2", "chant3", "q_what", "body1", "family1", "vehicles1", "chant4", "bustrip", "numbers2", "q_howmany", "toys1", "birthday", "nature1", "q_colour", "feelings1", "chant5", "clothes1", "home1", "bedtime", "animals3", "chant6", "zoo", "q_who", "body2", "chant7", "review1", "numbers3", "chant8", "veg1", "farm", "weather1", "chant9", "rainy", "review2", "actions1", "actions2", "chant10", "q_can", "clothes2", "dressup", "home2", "family2", "review3", "animals4", "chant11", "pond", "fruits2", "food2", "lunch", "vehicles2", "space", "review4", "shapes1", "colors2", "q_mix", "review5"];
 PATH.forEach(s => (s.lines || []).forEach(l => { if (!WORD[l[0]]) throw new Error('Yol: bilinmeyen kelime ' + l[0]); }));
 PATH.forEach(s => [].concat(s.model ? [s.model.show] : [], (s.qa || []).reduce((a, r) => a.concat(r.show || [], r.opts || []), []), s.tale ? s.tale.scenes.reduce((a, sc) => a.concat(sc.opts, sc.give || []), []) : [])
   .forEach(k => { if (!WORD[k]) throw new Error('Yol: bilinmeyen kelime ' + k + ' (' + s.id + ')'); }));
@@ -3082,16 +3198,26 @@ function rewardOf(i){
 function pathRec(){
   let r = S.path;
   if (!r || typeof r !== 'object' || Array.isArray(r)) r = S.path = {};
-  const n = typeof r.done === 'string' ? Number(r.done) : r.done;
-  r.done = (typeof n === 'number' && isFinite(n) && n >= 0) ? Math.min(PATH.length, Math.floor(n)) : 0;
+  if (!r.ok || typeof r.ok !== 'object' || Array.isArray(r.ok)){
+    // Eski kayıt: yalnızca "kaç durak bitti" sayısı vardı.
+    const n = Math.floor(Number(r.done)) || 0;
+    r.ok = {};
+    if (n >= LEGACY_PATH.length) PATH.forEach(st => { r.ok[st.id] = 1; });
+    else LEGACY_PATH.slice(0, Math.max(0, n)).forEach(id => { r.ok[id] = 1; });
+  }
+  r.done = PATH.reduce((a, st) => a + (r.ok[st.id] ? 1 : 0), 0);
   return r;
 }
-// Durağı tamamlar; ilk kez tamamlandıysa ödülü evcil hayvana ekler ve ödülü döndürür.
+const isDone = i => !!pathRec().ok[PATH[i].id];
+const groupNow = g => PATH.findIndex(st => st.g === g && !pathRec().ok[st.id]);      // gruptaki sıradaki durak; -1: grup bitti
+const stopLocked = i => !openAll() && !isDone(i) && groupNow(PATH[i].g) !== i;
+const nextIdx = i => (PATH[i + 1] && PATH[i + 1].g === PATH[i].g) ? i + 1 : -1;      // aynı gruptaki sonraki durak
+// Durağı tamamlar; ilk kez tamamlandıysa ödülü evcil hayvana ekler ve ödülü döndürür. Ödül sırası biten durak sayısına göredir.
 function pathFinish(id){
-  const r = pathRec(), i = PATH.findIndex(s => s.id === id);
-  if (i !== r.done) return null;
-  r.done = i + 1;
-  const rw = rewardOf(i), P = petRec();
+  const r = pathRec(), i = PATH.findIndex(st => st.id === id);
+  if (i < 0 || r.ok[id]) return null;
+  const rw = rewardOf(r.done), P = petRec();
+  r.ok[id] = 1; r.done++;
   if (rw.treat) P.treats += rw.treat;
   else if (rw.item){ if (P.items.indexOf(rw.item) < 0) P.items.push(rw.item); }
   else if (P.closet.indexOf(rw.wear) < 0) P.closet.push(rw.wear);
@@ -3111,17 +3237,37 @@ function reviewWords(n, exclude){
     .map(k => ({ k, score: (Number(K[k].s) || 0) - Math.min(3, (now - (K[k].t || 0)) / 864e5) + Math.random() * .5 }))
     .sort((a, b) => a.score - b.score).slice(0, n).map(x => WORD[x.k]);
 }
-function roadHTML(){
-  const done = pathRec().done;
-  return `<div class="road" id="road">${PATH.map((s, i) => {
-    const st = i < done ? 'done' : i === done ? 'now' : openAll() ? 'open' : 'locked';
-    return `<button class="stop ${st} t-${s.type}" data-act="stop" data-i="${i}" aria-label="${i + 1}. durak: ${s.tr}${st === 'locked' ? ' (kilitli)' : ''}">
-      <span class="stop-ico emo" aria-hidden="true">${s.icon}</span>${st === 'done' ? `<span class="stop-ok">${ICON.check}</span>` : ''}<span class="stop-n">${i + 1}</span></button>`;
-  }).join('<span class="road-line" aria-hidden="true"></span>')}</div>`;
+function roadHTML(g){
+  const now = groupNow(g);
+  return `<div class="road wrap" id="road">${PATH.map((st, i) => {
+    if (st.g !== g) return '';
+    const c = isDone(i) ? 'done' : i === now ? 'now' : openAll() ? 'open' : 'locked';
+    return `<button class="stop ${c} t-${st.type}" data-act="stop" data-i="${i}" data-id="${st.id}" aria-label="${st.gn + 1}. durak: ${st.tr}${c === 'locked' ? ' (kilitli)' : ''}">
+      <span class="stop-ico emo" aria-hidden="true">${st.icon}</span>${c === 'done' ? `<span class="stop-ok">${ICON.check}</span>` : ''}<span class="stop-n">${st.gn + 1}</span></button>`;
+  }).filter(Boolean).join('<span class="road-line" aria-hidden="true"></span>')}</div>`;
+}
+function groupsHTML(){
+  return `<div class="groups" id="groups">${GROUPS.map(G => {
+    const n = G.stops.length, d = G.stops.filter(id => pathRec().ok[id]).length;
+    return `<button class="gcard${d >= n ? ' complete' : ''}" data-act="group" data-g="${G.id}" style="--cat:var(${G.color})" aria-label="${G.tr}: ${d} / ${n} durak">
+      <span class="g-ico emo" aria-hidden="true">${G.icon}</span><b>${G.tr}</b><small lang="en">${G.en}</small>
+      <span class="g-bar" aria-hidden="true"><i style="width:${Math.round(d / n * 100)}%"></i></span><span class="g-n">${d} / ${n}</span></button>`;
+  }).join('')}</div>`;
+}
+// Grup sayfası: o konunun durakları sırayla.
+let lastGroup = null;
+function viewGroup(gid){
+  const G = GROUPS.find(x => x.id === gid);
+  if (!G){ go('home'); return; }
+  lastGroup = gid;
+  const d = G.stops.filter(id => pathRec().ok[id]).length;
+  app.innerHTML = `<div class="group-head" style="--cat:var(${G.color})"><button class="back-btn" data-act="home" aria-label="Konulara dön">${ICON.back}</button>
+    <span class="g-ico emo" aria-hidden="true">${G.icon}</span><div class="g-title"><h2>${G.tr}</h2><span class="en" lang="en">${G.en}</span></div><span class="learned">${d} / ${G.stops.length}</span></div>
+    ${roadHTML(G.k)}`;
 }
 // Durak bitiş ekranı (öğren, tekerleme, hikâye ve market durakları ortak kullanır).
 function stopDoneHTML(i, words, rw){
-  const stop = PATH[i], nextStop = PATH[i + 1];
+  const stop = PATH[i], nextStop = nextIdx(i) > -1;
   return `<div class="act-main"><div class="stop-done"><span class="stop-done-ico emo">${stop.icon}</span><div class="rating">${[0, 1, 2].map(k => `<span class="on" style="animation-delay:${.2 + k * .2}s">${star()}</span>`).join('')}</div>
     ${rw ? `<div class="gift" id="gift"><span class="gift-ico emo">${rw.icon}</span>${rw.treat ? `<b>×${rw.treat}</b>` : ''}<span class="gift-to emo">${petRec().kind ? PET_KINDS[petRec().kind].icon : '🐾'}</span></div>` : ''}
     <div class="learned-row">${(words || []).map(w => `<button class="r-item" data-act="rhear" data-key="${w.key}"><span class="pic" aria-hidden="true">${pic(w)}</span><b lang="en">${say(w)}</b></button>`).join('')}</div></div></div>
@@ -3131,7 +3277,8 @@ function stopDoneHTML(i, words, rw){
 }
 function viewStop(i){
   const stop = PATH[i];
-  if (!stop || (i > pathRec().done && !openAll())){ go('home'); return; }
+  if (!stop || stopLocked(i)){ go('home'); return; }
+  lastGroup = GROUPS[stop.g].id;
   if (stop.type === 'story'){ go('story'); return; }
   if (stop.type === 'market'){ go('market'); return; }
   const T = makeTask();
@@ -3139,8 +3286,8 @@ function viewStop(i){
   let words = stop.lines.map(l => WORD[l[0]]).filter((w, k, a) => a.indexOf(w) === k);
   if (stop.type === 'review'){
     // En zayıf 6 kelime; hiç kayıt yoksa önceki durakların kelimeleri.
-    words = reviewWords(6, []);
-    if (words.length < 3) words = PATH.slice(0, i).reduce((a, st) => a.concat((st.lines || []).map(l => WORD[l[0]])), []).filter((w, k, a) => a.indexOf(w) === k).slice(-6);
+    const K = knowRec(), keys = PATH.filter(st => st.g === stop.g).reduce((a, st) => a.concat((st.lines || []).map(l => l[0])), []).filter((k, n, a) => a.indexOf(k) === n);
+    words = keys.map(k => ({ k, s: K[k] ? (Number(K[k].s) || 0) : 2.5, r: Math.random() })).sort((x, y) => x.s - y.s || x.r - y.r).slice(0, 6).map(x => WORD[x.k]);
   }
   const lineOf = w => stop.lines.find(l => l[0] === w.key)[1];
   preloadPacks(words.concat((stop.qa || []).reduce((a, r) => a.concat(r.show || [], r.opts || []), []).map(k => WORD[k])).map(w => w.cat && w.cat.id).filter(Boolean));
@@ -3322,7 +3469,7 @@ function viewStop(i){
   // Soru-cevap durağı: önce Bubu soruyu sorup kendisi cevaplar (model), sonra çocuk cevaplar.
   function qa(){
     const R = stop.qa, total = R.length, kinds = {};
-    const showHTML = (key, n) => key ? `<div class="qa-show${(n || 1) > 1 ? ' many' : ''}" data-n="${n || 1}">${Array.from({ length: n || 1 }, () => `<span class="qa-pic">${pic(WORD[key])}</span>`).join('')}</div>` : '';
+    const showHTML = (key, n) => key ? `<div class="qa-show${(n || 1) > 1 ? ' many' : ''}${(n || 1) > 6 ? ' lots' : ''}" data-n="${n || 1}">${Array.from({ length: n || 1 }, () => `<span class="qa-pic">${pic(WORD[key])}</span>`).join('')}</div>` : '';
     let r = 0;
     function model(){
       const m = stop.model, b = frame(bar(0, total));
@@ -3532,7 +3679,7 @@ function allLines(){
   }));
   return L;
 }
-window.__bubu = { path: PATH, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
+window.__bubu = { path: PATH, groups: GROUPS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];
@@ -3563,7 +3710,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-const VIEWS = { home: viewHome, story: viewStory, market: viewMarket, pet: viewPet, stop: viewStop };
+const VIEWS = { home: viewHome, group: viewGroup, story: viewStory, market: viewMarket, pet: viewPet, stop: viewStop };
 
 /* ================= tıklama eylemleri ================= */
 const ACT = {
@@ -3574,10 +3721,11 @@ const ACT = {
   pet(){ go('pet'); },
   stop(t){
     const i = +t.dataset.i;
-    if (i > pathRec().done && !openAll()){ sfx.hmm(); retrigger(t, 'soft'); const cur = $('#road .stop.now'); if (cur){ retrigger(cur, 'hop'); pointHand(cur); } return; }
+    if (stopLocked(i)){ sfx.hmm(); retrigger(t, 'soft'); const cur = $('#road .stop.now'); if (cur){ retrigger(cur, 'hop'); pointHand(cur); } return; }
     go('stop', i);
   },
   nextstop(t){ sfx.tap(); go('stop', +t.dataset.i); },
+  group(t){ sfx.tap(); go('group', t.dataset.g); },
   close(){ closeModal(); },
   again(){ go(current.name, current.arg); },
   owl(t){ const o = t.querySelector('.owl'); retrigger(o, 'cheer'); sfx.flip(); speak(pickOne(HELLOS)); const g = $('#greet'); if (g) g.textContent = greet(); },
@@ -3585,7 +3733,7 @@ const ACT = {
     const k = t.dataset.k; let v = t.dataset.v;
     if (v === 'true') v = true; else if (v === 'false') v = false;
     S.settings[k] = v; save(); renderSettings();
-    if (k === 'openAll'){ const r = $('#road'); if (r) r.outerHTML = roadHTML(); }
+    if (k === 'openAll' && current.name === 'group'){ const r = $('#road'); if (r) r.outerHTML = roadHTML(GROUPS.find(x => x.id === current.arg).k); }
     if (k === 'sfx' && v) sfx.tap();
     if (k === 'accent') loadManifest();
     if (k === 'accent') speak(v === 'uk' ? 'Hello! This is British English.' : 'Hello! This is American English.');
