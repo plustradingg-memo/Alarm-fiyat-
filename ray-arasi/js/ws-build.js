@@ -150,10 +150,8 @@
       const rnd = RA.rng(97);
       const hEdge = (i, j, k, d) => net.edgeH(i, j, k, d);
 
-      // --- masa ve maket tahtası çerçevesi ---
-      const BW = g.cols * S, BD = g.rows * S;
-      const table = mesh(new T.BoxGeometry(BW + 40, 0.4, BD + 40), m.table, 0, -GH - 0.5, 0); table.castShadow = false; root.add(table);
-      for (const [x, z, w, d] of [[0, -BD / 2 - 0.3, BW + 1.2, 0.6], [0, BD / 2 + 0.3, BW + 1.2, 0.6], [-BW / 2 - 0.3, 0, 0.6, BD], [BW / 2 + 0.3, 0, 0.6, BD]]) stat.add(mesh(rb(w, GH + 0.3, d, 0.08), m.wood, x, -GH / 2 + 0.05, z));
+      // masa ya da tahta yok: zemini, suyu ve manzarayı ws-world çizer
+      this.delik = new Set(); // alt geçit kareleri: zeminde delik açılır
 
       // --- hücre bilgisi: yarma (alt geçit) ---
       const cellInfo = (i, j) => {
@@ -181,8 +179,9 @@
         const inf = cellInfo(i, j);
         const gate = inf.use === 'air' && c.pieces.some((q) => q.type === 'taxi' && WS.portCount(q.m) === 1);
         const top = inf.use === 'road' ? m.pave : gate ? m.apron : m.grass;
-        if (!inf.trench) { const t = mesh(new T.BoxGeometry(S, GH, S), top, x, -GH / 2, z); t.castShadow = false; stat.add(t); }
+        if (!inf.trench) { if (inf.use === 'road' || gate) { const t = mesh(RA.geo('wsZust', () => { const q = new T.PlaneGeometry(S, S); q.rotateX(-Math.PI / 2); return q; }), top, x, 0.006, z, false); t.castShadow = false; t.receiveShadow = true; stat.add(t); } }
         else {
+          this.delik.add(i + ',' + j);
           const sw = (S - TW) / 2;
           for (const sgn of [-1, 1]) {
             const geo = inf.trench.ax === 'NS' ? new T.BoxGeometry(sw, GH, S) : new T.BoxGeometry(S, GH, sw);
@@ -390,6 +389,22 @@
           dyn.crossings.push({ key: cx.key, kind: cx.kind, i, j, gates, rax });
         }
       });
+      // haritanın kenarından dışarı çıkan yol ve rayların manzaradaki devamı (ufka doğru)
+      const PAYm = (WS.PAY || 0) * S;
+      if (PAYm) for (const e of net.entries) {
+        if (e.fam !== 'road' && e.fam !== 'rail') continue;
+        const t = DV[e.d], x0 = net.cx(e.i) + t.x * S / 2, z0 = net.cz(e.j) + t.z * S / 2;
+        const cxm = x0 + t.x * PAYm / 2, czm = z0 + t.z * PAYm / 2, ry = t.x ? Math.PI / 2 : 0;
+        const serit = (w, y, mat) => { const q = mesh(new T.PlaneGeometry(w, PAYm), mat, cxm, y, czm, false); q.rotation.set(-Math.PI / 2, 0, ry); q.receiveShadow = true; stat.add(q); };
+        if (e.fam === 'road') {
+          serit(W.road + 0.5, 0.008, m.pave); serit(W.road, 0.026, m.asphalt);
+          for (let s2 = 0.25; s2 < PAYm; s2 += 0.5) { const d2 = mesh(RA.geo('wsdash', () => new T.BoxGeometry(0.26, 0.01, 0.05)), m.white, x0 + t.x * s2, 0.035, z0 + t.z * s2, false); d2.rotation.y = t.x ? 0 : Math.PI / 2; stat.add(d2); }
+        } else {
+          serit(1.0, 0.02, m.gravel);
+          for (const sgn of [-1, 1]) { const r2 = mesh(new T.BoxGeometry(t.x ? PAYm : 0.05, 0.06, t.x ? 0.05 : PAYm), m.steel, cxm + (t.x ? 0 : sgn * GAUGE), 0.16, czm + (t.x ? sgn * GAUGE : 0), false); stat.add(r2); }
+          for (let s2 = 0.16; s2 < PAYm; s2 += 0.3) sleepers.push([x0 + t.x * s2, 0.11, z0 + t.z * s2, t.x ? 0 : Math.PI / 2]);
+        }
+      }
       // ray sinyalleri
       for (const sg of net.railSignals) {
         const t = DV[sg.d]; const rI = { x: t.z, z: -t.x };

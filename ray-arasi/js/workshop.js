@@ -140,7 +140,7 @@
       const dyn = this.builder.build(this.net);
       this.sim.setNet(this.net, dyn);
       this.city.rebuildVisuals(this.net);
-      this.world.refresh(this.grid, this.builder.reserved);
+      this.world.refresh(this.grid, this.builder.reserved, this.net, this.builder.delik);
       if (this.builder.gridLines) this.builder.gridLines.visible = this.tool !== 'look';
       if (ev.length) this.onConnect(ev);
     }
@@ -295,6 +295,7 @@
       sun.target.position.set(v.t.x, 0, v.t.z); sun.position.set(v.t.x - 14, 26, v.t.z + 12);
       const sc = sun.shadow.camera; sc.left = -half; sc.right = half; sc.top = half; sc.bottom = -half; sc.far = 140; sc.updateProjectionMatrix();
       sun.target.updateMatrixWorld();
+      if (this.world) this.world.sis(v.d);
     }
     clampView() {
       const v = this.view, f = this.fit, fa = this.fitAll || f;

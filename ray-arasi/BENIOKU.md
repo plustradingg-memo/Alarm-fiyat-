@@ -425,11 +425,18 @@ Ana ekranın altındaki **Serbest atölye** düğmesi, dikdörtgen bir tahta de�
 dağlardan doğup ilk mahallenin kuzeyinden denize dökülen bir **nehir**, **ormanlar**, güneybatıda **tarlalar** ve
 havalimanı için düz bir **ova** var. Harita her oyunda aynıdır; liman, gar ve havalimanı yerleri hep vardır.
 
+Harita bir tahta ya da masa üstünde durmaz: zemin tek parça bir yükselti yüzeyidir. Kıyılar suya eğimle iner,
+suyun dibi derinleştikçe koyulaşır, dağlar sıradağ gibi yükselir ve tepeleri karlıdır. Haritanın dışında da her yönde
+14 karelik manzara (ufka uzanan deniz, ormanlar, köyler, dağların devamı) sürer; kenarlardan çıkan yollar ve raylar
+ufka doğru devam eder. Uzak yerler sise, harita dışı kenardan uzaklaştıkça pusa karışır; oyun alanı keskin bir
+dikdörtgen olarak görünmez. Yollar düzleşen zemine oturur; alt geçitte zeminde yarma açılır.
+
 **İlk mahalle:** Oyun haritanın ortasındaki dört bölgeyle (16 × 16 kare) başlar. Dört ışıklı kavşağı olan küçük bir
 sokak ağı, batıdan gelen **şehirlerarası yol**, güneye inen **çevre yolu**, kuzeye nehri köprüyle geçen yol ve
 kuzeyden güneye uzanan **şehirlerarası demiryolu** hazırdır; trenler baştan çalışır.
 
-**Bulutlar dağılır:** Harita 8 × 8 karelik 35 bölgeye ayrılır. Açılmamış bölgeler bulutların altındadır; ilk
+**Bulutlar dağılır:** Harita 8 × 8 karelik 35 bölgeye ayrılır. Açılmamış bölgeler bulutların altındadır (örtü açık
+bölgeye yakın kenarlarda incelir ve dağınıklaşır, altındaki arazi seçilir; dağların zirveleri bulutun üstüne çıkar); ilk
 mahalleye komşu olanların üstünde adı yazar (Sahil, Nehir yakası, Dağ eteği, Ova, Orman, Tarlalar, Yeni mahalle).
 **Talepler geldikçe harita açılır:** her üç talepten biri (ve açık bölgede yeri olmayan liman, plaj, havalimanı,
 otel talepleri) bulutlu bir komşu bölgeye düşer; bulutlar dağılır, kamera yeni bölgeyi de sığdırır ve
