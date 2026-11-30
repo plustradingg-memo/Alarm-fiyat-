@@ -75,12 +75,20 @@
         <button id="ws-saat" class="ws-saat" type="button" data-dl="sabah" aria-label="Saat ve trafik durumu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><b>07:00</b></button>
         <button id="ws-dem" class="ws-dem" type="button" data-st="none" aria-label="Sıradaki talebe git"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><path d="M12 7v3.5M12 13h.01"/></svg><b>0</b><span>talep</span></button>
       </div>
+      <button id="ws-gorev" class="ws-gorev" type="button" aria-label="Şehir görevleri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span class="say">0/14</span><span class="ad"></span></button>
+      <div id="ws-gpanel" class="ws-gpanel" hidden></div>
+      <div id="ws-spanel" class="ws-gpanel ws-spanel" hidden></div>
       <div id="ws-pop" class="ws-pop" hidden>
+        <button id="ws-sehirler" type="button">Şehirlerim</button>
         <button id="ws-new" type="button">Yeni şehir</button>
         <button id="ws-sample" type="button" hidden>Örnek düzeni yükle</button>
         <button id="ws-clear" type="button" hidden>Tahtayı temizle</button>
       </div>
       <div id="ws-toast" class="ws-toast" hidden role="status"></div>
+      <div class="ws-yan" role="group" aria-label="Harita ve hız">
+        <button id="ws-harita" class="round-btn" type="button" aria-label="Trafik haritası" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="M3 6.5l6-2.5 6 2.5 6-2.5v13l-6 2.5-6-2.5-6 2.5z"/><path class="ln" d="M9 4v13M15 6.5v13"/><circle class="sicak" cx="12" cy="11" r="2.6"/></svg></button>
+        <button id="ws-hiz" class="round-btn" type="button" aria-label="Zamanın hızı"><b>1×</b></button>
+      </div>
       <div class="ws-zoom" role="group" aria-label="Görünüm">
         <button id="ws-zin" class="round-btn" type="button" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="M12 5v14M5 12h14"/></svg></button>
         <button id="ws-zout" class="round-btn" type="button" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="M5 12h14"/></svg></button>

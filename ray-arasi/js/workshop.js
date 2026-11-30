@@ -26,6 +26,8 @@
       this.city = new WS.City(this);
       this.tool = 'look'; this.style = 'grade'; this.domain = 'sehir';
       this.paused = false; this.undoStack = [];
+      this.hiz = 1; this.bekle = new Map(); this.haritaAcik = false; this.haritaT = 0;
+      this.haritaIm = null;
       // çizim önizlemesi
       this.prev = new T.InstancedMesh(new T.BoxGeometry(WS.S * 0.92, 0.06, WS.S * 0.92), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, depthWrite: false, depthTest: false }), 200);
       this.prev.count = 0; this.prev.renderOrder = 6; this.prev.frustumCulled = false; this.scene.add(this.prev);
@@ -46,6 +48,13 @@
       $('ws-menu').addEventListener('click', (e) => { e.stopPropagation(); $('ws-pop').hidden = !$('ws-pop').hidden; });
       $('ws-new').addEventListener('click', () => { $('ws-pop').hidden = true; this.pushUndo(); this.grid = WS.start('sehir'); this.city.reset(); this.sim.clearAll(); this.commit(RA.t('Yeni şehir: ilk mahalle, şehirlerarası yol ve demiryolu. Talepler birazdan gelir. Eski çizim ↶ ile geri gelir.')); this.resize(this.app.w, this.app.h); this.fitView(); });
       $('ws-saat').addEventListener('click', () => this.toast(this.city.saatText()));
+      $('ws-sehirler').addEventListener('click', (e) => { e.stopPropagation(); $('ws-pop').hidden = true; this.sehirlerPanel(true); });
+      document.addEventListener('pointerdown', (e) => { if (this.sehirlerAcik && !e.target.closest('#ws-spanel') && !e.target.closest('#ws-sehirler')) this.sehirlerPanel(false); });
+      $('ws-spanel').addEventListener('click', (e) => { const b = e.target.closest('[data-yuva]'); if (b) this.yuvaAc(Number(b.dataset.yuva)); });
+      $('ws-gorev').addEventListener('click', (e) => { e.stopPropagation(); this.gorevPanel(!this.gorevPanelAcik); });
+      document.addEventListener('pointerdown', (e) => { if (this.gorevPanelAcik && !e.target.closest('#ws-gpanel') && !e.target.closest('#ws-gorev')) this.gorevPanel(false); });
+      $('ws-hiz').addEventListener('click', () => this.setHiz(this.hiz === 1 ? 2 : this.hiz === 2 ? 4 : 1, true));
+      $('ws-harita').addEventListener('click', () => this.haritaAc(!this.haritaAcik));
       $('ws-sample').addEventListener('click', () => { $('ws-pop').hidden = true; this.pushUndo(); this.grid = WS.template(this.domain); this.commit(RA.t('Örnek düzen yüklendi.')); });
       $('ws-clear').addEventListener('click', () => { $('ws-pop').hidden = true; this.pushUndo(); this.grid = new WS.Grid(); this.city.reset(); this.commit(RA.t('Tahta temizlendi. Geri almak için ↶')); });
       $('ws-dem').addEventListener('click', () => this.focusNext());
@@ -59,6 +68,7 @@
     }
     setTool(t) {
       this.tool = t;
+      if (this.rehber === 2 && t === 'road') this.rehberIlerle(3);
       document.querySelectorAll('#ws [data-tool]').forEach((b) => { const on = b.dataset.tool === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       $('ws-styles').classList.toggle('dim', !(t === 'road' || t === 'rail' || t === 'taxi'));
       if (this.builder.gridLines) this.builder.gridLines.visible = t !== 'look';
@@ -91,6 +101,95 @@
       $('ws-play').classList.toggle('paused', p);
       $('ws-play').setAttribute('aria-label', RA.t(p ? 'Trafiği başlat' : 'Trafiği durdur'));
     }
+    // zamanın hızı: 1×, 2×, 4× (gün, trafik ve şehir aynı oranda hızlanır)
+    setHiz(h, soyle) {
+      this.hiz = [1, 2, 4].includes(h) ? h : 1;
+      const b = $('ws-hiz'); b.dataset.hiz = this.hiz; b.querySelector('b').textContent = this.hiz + '×';
+      b.setAttribute('aria-label', RA.t('Zamanın hızı: {n}×', { n: this.hiz }));
+      RA.store.set('ws.hiz', this.hiz);
+      if (soyle) this.toast(RA.t(this.hiz === 1 ? 'Hız 1×: zaman normal akıyor.' : 'Hız {n}×: gün, trafik ve şehir {n} kat hızlı.', { n: this.hiz }));
+    }
+    // trafik haritası: yollar araçların son bir dakikada ne kadar beklediğine göre yeşil, sarı, kırmızı boyanır
+    haritaAc(on, sessiz) {
+      this.haritaAcik = !!on; const b = $('ws-harita'); b.setAttribute('aria-pressed', this.haritaAcik ? 'true' : 'false'); b.classList.remove('yeni');
+      if (on) this.balonKapat();
+      this.haritaCiz();
+      if (sessiz) return;
+      if (on) { if (!RA.store.get('ws.haritaGordu', false)) { RA.store.set('ws.haritaGordu', true); this.toast(RA.t('Trafik haritası: kırmızı yollar araçların en çok beklediği yerler. Oraya köprü, alt geçit ya da ikinci bir yol düşün.')); } else this.toast(RA.t('Trafik haritası açık: kırmızı yollar sıkışan yerler.')); }
+      else this.toast(RA.t('Trafik haritası kapandı.'));
+    }
+    haritaCiz() {
+      if (!this.haritaAcik || !this.net) { if (this.haritaIm) this.haritaIm.visible = false; return; }
+      const yollar = this.net.list.filter((x) => x.fam === 'road');
+      if (!this.haritaIm || this.haritaIm.userData.n < yollar.length) {
+        if (this.haritaIm) { this.scene.remove(this.haritaIm); this.haritaIm.dispose(); }
+        const q = new T.PlaneGeometry(WS.S * 0.84, WS.S * 0.84); q.rotateX(-Math.PI / 2);
+        this.haritaIm = new T.InstancedMesh(q, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.62, depthWrite: false }), yollar.length + 32);
+        this.haritaIm.userData.n = yollar.length + 32; this.haritaIm.renderOrder = 15; this.haritaIm.frustumCulled = false; this.scene.add(this.haritaIm);
+      }
+      const o = new T.Object3D(), c = new T.Color(), yesil = new T.Color(0x2fbf71), sari = new T.Color(0xffc531), kirmizi = new T.Color(0xe8453c);
+      let n = 0;
+      for (const x of yollar) {
+        const v = RA.clamp((this.bekle.get(x.i + ',' + x.j) || 0) / 6, 0, 1);
+        o.position.set(this.net.cx(x.i), (x.p.lv > 0 ? WS.H_UP : x.p.lv < 0 ? WS.H_DN : 0) + 0.07, this.net.cz(x.j)); o.updateMatrix();
+        this.haritaIm.setMatrixAt(n, o.matrix);
+        this.haritaIm.setColorAt(n, v < 0.5 ? c.copy(yesil).lerp(sari, v * 2) : c.copy(sari).lerp(kirmizi, (v - 0.5) * 2)); n++;
+      }
+      this.haritaIm.count = n; this.haritaIm.visible = true;
+      this.haritaIm.instanceMatrix.needsUpdate = true; if (this.haritaIm.instanceColor) this.haritaIm.instanceColor.needsUpdate = true;
+    }
+    // durmuş araçların bekleme süresi kare başına birikir, yaklaşık bir dakikada söner
+    bekleOlc(dt) {
+      const k = Math.exp(-dt / 45);
+      for (const [key, v] of this.bekle) { const nv = v * k; if (nv < 0.01) this.bekle.delete(key); else this.bekle.set(key, nv); }
+      for (const c of this.sim.cars) { if (c.fade || c.v > 0.25 || !c.mv || c.mv.i == null) continue; const key = c.mv.i + ',' + c.mv.j; this.bekle.set(key, (this.bekle.get(key) || 0) + dt); }
+    }
+    /* ---------- yeni başlayana rehber: mavi balonlar adım adım gösterir (oyuncu başına bir kez) ----------
+     * 1 talep düğmesi → 2 Yol aracı → 3 yolu talebe çiz → 4 görevler → 5 ilk açılan bölge → 9 bitti */
+    rehberIlerle(n) {
+      this.rehber = n; RA.store.set('ws.rehber', n);
+      if (this.balonHedef && this.balonHedef.dataset.rehber) { delete this.balonHedef.dataset.rehber; this.balonKapat(); }
+      this.rehberT = 0.4;
+    }
+    rehberBak(dt) {
+      const r = this.rehber; if (r == null || r >= 9) return;
+      if ((this.rehberT = (this.rehberT || 0) - dt) > 0 || this.balonAcik() || this.gorevPanelAcik) return;
+      this.rehberT = 0.4;
+      const goster = (el, metin, yon, tap) => { if (this.balon(el, RA.t('Rehber'), metin, yon, { mavi: true, sure: 0, tap })) el.dataset.rehber = '1'; };
+      if (r === 0 && this.city.waiting().length) { this.rehber = 1; RA.store.set('ws.rehber', 1); }
+      if (this.rehber === 1 && this.city.waiting().length) goster($('ws-dem'), RA.t('Yeni talep geldi! Bu düğmeye dokun: kamera talebe gider.'), 'ust', () => this.focusNext());
+      else if (this.rehber === 2) goster(document.querySelector('#ws [data-tool="road"]'), RA.t('Şimdi Yol aracını seç.'), 'alt', () => this.setTool('road'));
+      else if (this.rehber === 3 && !this.rehber3) { this.rehber3 = true; this.toast(RA.t('Parmağını bir yoldan turuncu işaretli kareye kadar sürükle: yol talebe ulaşınca bağlanır.')); }
+      else if (this.rehber === 4) goster($('ws-gorev'), RA.t('Harika, ilk bağlantın tamam! Şehir görevleri burada: dokun, hedeflerini gör.'), 'ust', () => this.gorevPanel(true));
+    }
+    // kılavuz balonu: bir düğmeyi gösterir (yon: 'ust' hedefin altında, 'alt' hedefin üstünde, 'sag' hedefin solunda)
+    balon(el, baslik, metin, yon, ops) {
+      ops = ops || {};
+      const kok = $('ws'); if (!el || !kok || el.offsetParent === null) return false;
+      let b = $('ws-balon');
+      if (!b) { b = document.createElement('button'); b.id = 'ws-balon'; b.type = 'button'; b.className = 'balon'; kok.appendChild(b); b.addEventListener('click', () => { const f = this.balonTap; this.balonKapat(); if (f) f(); }); }
+      b.className = 'balon' + (ops.mavi ? ' mavi' : ''); b.dataset.yon = yon;
+      b.innerHTML = '<b>' + baslik + '</b><span>' + metin + '</span>';
+      b.hidden = false; b.style.left = b.style.top = b.style.right = b.style.bottom = '';
+      const r = el.getBoundingClientRect(), R = kok.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight;
+      if (yon === 'sag') {
+        const top = RA.clamp(r.top - R.top + r.height / 2 - h / 2, 70, R.height - h - 10);
+        b.style.right = Math.round(R.right - r.left + 14) + 'px'; b.style.top = Math.round(top) + 'px';
+        b.style.setProperty('--ok', Math.round(r.top - R.top + r.height / 2 - top - 9) + 'px');
+      } else {
+        const left = RA.clamp(r.left - R.left + r.width / 2 - w / 2, 10, R.width - w - 10);
+        b.style.left = Math.round(left) + 'px';
+        if (yon === 'ust') b.style.top = Math.round(r.bottom - R.top + 14) + 'px'; else b.style.bottom = Math.round(R.bottom - r.top + 14) + 'px';
+        b.style.setProperty('--ok', Math.round(r.left - R.left + r.width / 2 - left - 9) + 'px');
+      }
+      b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+      if (this.balonHedef && this.balonHedef !== el) this.balonHedef.classList.remove('yeni');
+      el.classList.add('yeni'); this.balonHedef = el; this.balonTap = ops.tap || null;
+      clearTimeout(this.balonT); if (ops.sure !== 0) this.balonT = setTimeout(() => this.balonKapat(), ops.sure || 9000);
+      return true;
+    }
+    balonAcik() { const b = $('ws-balon'); return !!(b && !b.hidden); }
+    balonKapat() { const b = $('ws-balon'); if (b) b.hidden = true; clearTimeout(this.balonT); if (this.balonHedef) this.balonHedef.classList.remove('yeni'); this.balonHedef = null; this.balonTap = null; }
     setDensity(d) {
       this.sim.density = RA.clamp(d, 1, 5);
       document.querySelectorAll('#ws-dens i').forEach((el, n) => el.classList.toggle('on', n < this.sim.density));
@@ -108,18 +207,24 @@
     open(domain) {
       // üç sekme de aynı şehre açılır: deniz, liman, demiryolu, havalimanı hepsi tek haritada
       this.domain = 'sehir'; this.giris = domain;
-      $('ws-title').textContent = RA.t('Şehir');
-      const saved = RA.store.get('ws.sehir', null);
+      this.yuva = RA.clamp(Number(RA.store.get('ws.yuva', 1)) || 1, 1, 3);
+      $('ws-title').textContent = this.yuva > 1 ? RA.t('Şehir {n}', { n: this.yuva }) : RA.t('Şehir');
+      this.yuva = RA.clamp(Number(RA.store.get('ws.yuva', 1)) || 1, 1, 3);
+      const saved = RA.store.get(this.gk(), null);
       let g = null;
       try { if (saved && saved.v === WS.SAVE_V && saved.cols === WS.COLS && saved.rows === WS.ROWS) g = WS.Grid.load(saved); } catch (e) { g = null; }
       const fresh = !g;
       this.grid = fresh ? WS.start('sehir') : g;
-      this.city.load(fresh ? null : RA.store.get('ws.city.sehir', null)); // bölgelerin açıklığı da şehirle gelir
+      this.city.load(fresh ? null : RA.store.get(this.ck(), null)); // bölgelerin açıklığı da şehirle gelir
       this.undoStack = []; $('ws-undo').disabled = true;
       this.sim.clearAll();
       this.sim.stats = { cars: 0, waitSum: 0, waitN: 0, trains: 0, land: 0, takeoff: 0 };
       this.sim.ai = RA.store.get('ws.ai', true) !== false; this.setAI(this.sim.ai);
       this.setDensity(RA.store.get('ws.density', 3));
+      this.setHiz(RA.store.get('ws.hiz', 1));
+      this.bekle = new Map(); this.haritaAc(false, true); this.balonKapat(); this.haritaBalon = false; this.gorevPanel(false); this.sehirlerPanel(false);
+      this.rehber = RA.store.get('ws.rehber', 0) || 0; this.rehber3 = false;
+      if (this.rehber < 9 && this.city.places.some((p) => p.conn)) this.rehberIlerle(9);
       this.setPaused(false);
       this.rebuild();
       if (fresh) this.save();
@@ -141,20 +246,77 @@
       this.sim.setNet(this.net, dyn);
       this.city.rebuildVisuals(this.net);
       this.world.refresh(this.grid, this.builder.reserved, this.net, this.builder.delik);
+      if (this.haritaAcik) this.haritaCiz();
       if (this.builder.gridLines) this.builder.gridLines.visible = this.tool !== 'look';
       if (ev.length) this.onConnect(ev);
     }
-    save() { RA.store.set('ws.sehir', this.grid.serialize()); this.saveCity(); }
-    saveCity() { RA.store.set('ws.city.sehir', this.city.serialize()); }
+    // üç şehir yuvası: 1. yuva eski kayıt anahtarlarını kullanır
+    gk(n) { n = n || this.yuva || 1; return 'ws.sehir' + (n > 1 ? '.' + n : ''); }
+    ck(n) { n = n || this.yuva || 1; return 'ws.city.sehir' + (n > 1 ? '.' + n : ''); }
+    save() { RA.store.set(this.gk(), this.grid.serialize()); this.saveCity(); }
+    saveCity() { RA.store.set(this.ck(), this.city.serialize()); }
+    sehirlerPanel(ac) {
+      this.sehirlerAcik = !!ac; const p = $('ws-spanel');
+      if (!ac) { p.hidden = true; return; }
+      const L = WS.City.LEVELS;
+      let html = '<h3>' + RA.t('Şehirlerim') + '</h3>';
+      for (let n = 1; n <= 3; n++) {
+        const d = n === this.yuva ? this.city.serialize() : RA.store.get(this.ck(n), null);
+        const oz = d && d.v >= 3 && d.ozet;
+        const alt = oz ? RA.t(L[RA.clamp(oz.lvl || 0, 0, L.length - 1)].name) + ' · ' + RA.t('{n} kişi', { n: num(oz.nufus || 0) }) + ' · ' + RA.t('{n} görev', { n: oz.gorev || 0 }) : RA.t('Boş: dokun, yeni bir şehir kur');
+        html += '<button type="button" class="yuva' + (n === this.yuva ? ' su-an' : '') + '" data-yuva="' + n + '"><span><b>' + RA.t('Şehir {n}', { n }) + '</b><small>' + alt + '</small></span>' + (n === this.yuva ? '<i>' + RA.t('Şu an') + '</i>' : '') + '</button>';
+      }
+      p.innerHTML = html; p.hidden = false;
+    }
+    yuvaAc(n) {
+      this.sehirlerPanel(false);
+      if (n === this.yuva) return;
+      this.save();
+      const bos = !RA.store.get(this.ck(n), null);
+      RA.store.set('ws.yuva', n);
+      this.open(this.giris || 'road');
+      this.toast(bos ? RA.t('Şehir {n}: yeni bir şehir kuruldu. Öbür şehirlerin olduğu gibi duruyor.', { n }) : RA.t('Şehir {n} açıldı.', { n }));
+    }
 
     /* ---------- talepler ---------- */
     // talep bulutlu bir bölgeye düştü: bulutlar dağılır, kamera yeni bölgeyi de sığdırır
     onOpen(bolge, p, why) {
       const t = WS.City.TYPES[p.type];
+      if (this.rehber === 5) setTimeout(() => this.balon($('ws-dem'), RA.t('Rehber'), RA.t('Bulutlar dağıldı, yeni bir bölge açıldı! Talep orada: dokun, kamera oraya gitsin.'), 'ust', { mavi: true, sure: 0, tap: () => this.focusNext() }), 1200);
       this.resize(this.app.w, this.app.h);
       this.toast(RA.t('Yeni bölge açıldı: {bolge}! {why}: {ask}.', { bolge: RA.t(bolge), why: RA.t(why || t.why), ask: RA.t(t.ask) }));
       RA.audio.play('record');
       const b = $('ws-dem'); b.classList.remove('ping'); void b.offsetWidth; b.classList.add('ping');
+    }
+    // görev bitti: kutla, sıradakini söyle
+    onGorev(g, sonraki) {
+      const say = this.city.gorevSay();
+      this.toast(RA.t('Görev tamam: {ad}!', { ad: RA.t(g.ad) }) + (sonraki ? ' ' + RA.t('Sıradaki: {ad}.', { ad: RA.t(sonraki.ad) }) : say.bitti >= say.hepsi ? ' ' + RA.t('Bütün görevleri bitirdin; şehir artık senin!') : ''));
+      RA.audio.play('record');
+      const b = $('ws-gorev'); b.classList.remove('ping'); void b.offsetWidth; b.classList.add('ping');
+      this.gorevUI(); if (this.gorevPanelAcik) this.gorevPanel(true);
+    }
+    gorevYazi(g) {
+      const p = this.city.gorevIlerleme(g);
+      if (g.kisi) return RA.t('{n} / {h} kişi', { n: num(p.n), h: num(p.h) });
+      if (g.sure) return RA.t('{n} / {h} dk', { n: Math.floor(p.n / 60), h: Math.round(p.h / 60) });
+      return p.n + ' / ' + p.h;
+    }
+    gorevUI() {
+      const c = this.city, say = c.gorevSay(), ak = c.gorevler(), b = $('ws-gorev');
+      b.querySelector('.say').textContent = say.bitti + '/' + say.hepsi;
+      b.querySelector('.ad').textContent = ak.length ? RA.t(ak[0].ad) : RA.t('Bütün görevler tamam');
+      b.classList.toggle('bitti', !ak.length);
+    }
+    gorevPanel(ac) {
+      this.gorevPanelAcik = !!ac; const p = $('ws-gpanel');
+      if (ac && this.rehber === 4) this.rehberIlerle(5);
+      if (!ac) { p.hidden = true; return; }
+      const c = this.city, say = c.gorevSay(), ak = c.gorevler();
+      p.innerHTML = '<h3>' + RA.t('Şehir görevleri ({b}/{h} tamam)', { b: say.bitti, h: say.hepsi }) + '</h3>' +
+        (ak.length ? '<ul>' + ak.map((g) => { const q = c.gorevIlerleme(g); return '<li><span class="ilerle">' + this.gorevYazi(g) + '</span><b>' + RA.t(g.ad) + '</b><small>' + RA.t(g.ipucu) + '</small><span class="bar"><i style="width:' + Math.round(q.oran * 100) + '%"></i></span></li>'; }).join('') + '</ul><p>' + RA.t('Aynı anda üç görev açık; biri bitince sıradaki gelir.') + '</p>'
+          : '<p>' + RA.t('Bütün görevleri bitirdin; şehir artık senin!') + '</p>');
+      p.hidden = false;
     }
     onDilim(dl, msg) {
       if (this.tool === 'look') this.toast(msg);
@@ -173,6 +335,7 @@
       this.saveCity();
     }
     onConnect(list) {
+      if (this.rehber >= 1 && this.rehber <= 3) this.rehberIlerle(4);
       const p = list[list.length - 1], t = WS.City.TYPES[p.type];
       const msg = RA.t({ road: '{ad} bağlandı! Araçlar gelip gitmeye başladı.', rail: 'İstasyon bağlandı! Daha çok tren sefer yapacak.', taxi: 'Yeni kapı açıldı! Daha çok uçak gelecek.' }[t.need], { ad: RA.t(t.name) });
       this.pendingMsg = msg; // çizim mesajının yerine geçsin
@@ -181,6 +344,8 @@
     }
     // Talep düğmesi: sıradaki bekleyen talebe (yoksa sıkışan kavşağa) yakınlaş
     focusNext() {
+      if (this.rehber === 1) this.rehberIlerle(2);
+      else if (this.rehber === 5) this.rehberIlerle(9);
       const w = this.city.waiting();
       const items = w.map((p) => ({ i: p.i, j: p.j, msg: RA.t(WS.City.TYPES[p.type].ask) + '. ' + RA.t(WS.City.HOW[WS.City.TYPES[p.type].need]) }));
       for (const e of this.city.jams) items.push({ i: e.i, j: e.j, msg: RA.t('Burası sıkışık ({n} araç bekliyor). Köprü, alt geçit ya da yeni bir yol dene.', { n: e.n }) });
@@ -403,7 +568,10 @@
         if (a === A.DAG && !tek) return red('Dağın içinden yalnızca tünel geçer: dağda kavşak ya da çıkmaz yol olmaz.');
       }
       this.grid.cells = g2.cells; // ızgara nesnesi aynı kalır (başka yerler ona bakıyor olabilir)
-      if (!r.info) { const su = seq.some((c) => W0.tur(c.i, c.j) === A.NEHIR), dag = seq.some((c) => W0.tur(c.i, c.j) === A.DAG); if (su || dag) r.info = RA.t(su && dag ? 'Nehrin üstüne köprü, dağın içine tünel yapıldı.' : su ? 'Nehrin üstüne köprü yapıldı.' : 'Dağın içine tünel açıldı.'); }
+      const suK = seq.some((c) => W0.tur(c.i, c.j) === A.NEHIR), dagK = seq.some((c) => W0.tur(c.i, c.j) === A.DAG);
+      if (suK) this.city.gorev.ozel.kopru = true;
+      if (dagK) this.city.gorev.ozel.tunel = true;
+      if (!r.info && (suK || dagK)) r.info = RA.t(suK && dagK ? 'Nehrin üstüne köprü, dağın içine tünel yapıldı.' : suK ? 'Nehrin üstüne köprü yapıldı.' : 'Dağın içine tünel açıldı.');
       this.undoStack.push(before); if (this.undoStack.length > 30) this.undoStack.shift(); $('ws-undo').disabled = false;
       this.commit(r.info);
     }
@@ -440,12 +608,21 @@
     }
 
     /* ---------- döngü ---------- */
-    update(dt) { if (!this.paused) { this.sim.update(dt); this.city.update(dt); this.world.update(dt); } }
+    update(dt) {
+      if (this.paused) return;
+      for (let k = 0; k < this.hiz; k++) { this.sim.update(dt); this.city.update(dt); this.world.update(dt); this.bekleOlc(dt); }
+    }
     frame(dt) {
       this.sim.visuals();
       this.city.visuals(performance.now() / 1000, this.view ? this.view.d : 60);
       this.world.frame(dt, performance.now() / 1000, this.view ? this.view.d : 60);
       this.world.gun(this.city.saat());
+      if (this.haritaAcik && (this.haritaT += dt) > 0.5) { this.haritaT = 0; this.haritaCiz(); }
+      this.rehberBak(dt || 0.016);
+      // trafik haritasını hiç açmamış oyuncuya ilk sıkışmada düğmeyi göster
+      if (this.city.jams.length && !this.haritaAcik && !this.haritaBalon && !this.balonAcik() && !RA.store.get('ws.haritaGordu', false)) {
+        this.haritaBalon = this.balon($('ws-harita'), RA.t('Trafik haritası'), RA.t('Araçlar sıkışmaya başladı. Bu düğmeye dokun: araçların en çok beklediği yollar kırmızı yanar.'), 'sag', { tap: () => this.haritaAc(true) });
+      }
       const now = performance.now();
       if (now - this.lastStats > 500) {
         this.lastStats = now;
@@ -474,6 +651,7 @@
       pb.querySelector('.lv > span:not(.meter)').textContent = num(pop);
       pb.querySelector('.meter i').style.width = (li.next ? RA.clamp((pop - li.cur.min) / (li.next.min - li.cur.min), 0, 1) * 100 : 100) + '%';
       pb.title = li.next ? RA.t('{ad} için {n} kişi', { ad: RA.t(li.next.name), n: num(li.next.min) }) : RA.t('En büyük aşama');
+      this.gorevUI(); if (this.gorevPanelAcik) this.gorevPanel(true);
       const sb = $('ws-saat'), dl = c.dilim();
       sb.querySelector('b').textContent = c.saatYazi(); sb.dataset.dl = dl;
       const n = c.waiting().length, jam = c.jams.length;
@@ -484,7 +662,7 @@
     }
     resize(w, h) {
       this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
-      const top = $('ws-city') && $('ws-city').offsetHeight ? $('ws-city') : $('ws').querySelector('.ws-top'), bar = $('ws').querySelector('.ws-bar');
+      const top = $('ws-gorev') && $('ws-gorev').offsetHeight ? $('ws-gorev') : $('ws-city') && $('ws-city').offsetHeight ? $('ws-city') : $('ws').querySelector('.ws-top'), bar = $('ws').querySelector('.ws-bar');
       const tb = top && top.offsetHeight ? top.getBoundingClientRect().bottom - this.app.stage.getBoundingClientRect().top + 6 : 70;
       const zm = $('ws').querySelector('.ws-zoom');
       const lowTop = zm && zm.offsetHeight ? zm.getBoundingClientRect().top : bar && bar.offsetHeight ? bar.getBoundingClientRect().top : 0;

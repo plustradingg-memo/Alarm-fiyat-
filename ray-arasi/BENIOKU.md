@@ -461,6 +461,26 @@ Büyükşehir hepsi. Bulutlu bölgeye çizim yapılmaz.
 
 **Gemiler:** Liman bağlanınca bir kargo gemisi denizden gelir, limana yanaşır, yük boşaltır ve açık denize döner.
 
+**Hız ve trafik haritası:** Sağ alttaki **1×** düğmesi zamanı 1×, 2× ve 4× akıtır (gün, trafik, şehir birlikte
+hızlanır). Harita düğmesi **trafik haritasını** açar: her yol karesi araçların son bir dakikada orada ne kadar
+beklediğine göre yeşil, sarı ya da kırmızı boyanır. Haritayı hiç açmamış oyuncuya ilk sıkışmada düğmeyi gösteren bir
+balon çıkar; balona dokununca harita açılır.
+
+**Şehir görevleri:** Üstteki bayraklı şeritte görev sayısı (örneğin 3/14) ve sıradaki görev yazar; dokununca açık
+görevler ilerleme çubukları ve ipuçlarıyla görünür. 14 görev: ilk mahalleyi bağla, 3 yer bağla, Kasaba ol, limanı
+bağla, nehre köprü kur, istasyonu raya bağla, İlçe ol, havalimanı terminalini bağla, 5 uçak indir, dağdan tünel
+geç, Şehir ol, bir gün boyunca memnuniyeti %70'in üstünde tut, 20 yer bağla, Büyükşehir ol. Aynı anda ilk üç bitmemiş
+görev açıktır, böylece henüz yapılamayan bir görev (örneğin nehir bölgesi açılmadan köprü) öbürlerini bekletmez.
+Biten görev kutlanır ve sıradaki söylenir.
+
+**Rehber:** Atölyeyi ilk kez açan oyuncuya mavi balonlar adım adım yol gösterir: ilk talep gelince talep düğmesi,
+sonra Yol aracı, "yolu turuncu işaretli kareye kadar sürükle", ilk bağlantıdan sonra görev şeridi, ilk bölge açılınca
+"talep orada" balonu. Rehber oyuncu başına bir kez çıkar; zaten bağlı yeri olan bir şehirde hiç çıkmaz.
+
+**Şehirlerim:** ⋯ menüsündeki **Şehirlerim** üç ayrı şehir yuvasını aşaması, nüfusu ve biten görev sayısıyla
+gösterir. Bir yuvaya dokununca şu anki şehir kaydedilir ve o şehir açılır; boş yuvada yeni bir şehir kurulur.
+**Yeni şehir** yalnızca şu anki yuvayı sıfırlar.
+
 ### Şehir nasıl büyür?
 
 Şehir **Köy** olarak başlar; nüfus arttıkça **Kasaba** (1.500), **İlçe** (4.000), **Şehir** (8.000) ve
@@ -646,8 +666,9 @@ Gerçek dokunuş ve sürüklemelerle şunları dener:
   sıkışınca büyümenin durması, U dönüşü ve kalıcı kilitlenme olmaması, sıkışma halkası, memnuniyet ve nüfus; saat,
   sabah/akşam trafiği ve gece lambaları; talepler geldikçe bölgelerin açılması, kıyıda liman ve gemi, demiryolunda
   istasyon, kumsalda plaj, ovada havalimanı; nehirde düz köprü, dağda tünel, denize yol yapılamaması; ovaya pist
-  çizince uçakların inmesi; yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ ışıkları, elle yönetim,
-  kayıt (açılan bölgeler dahil), Yeni şehir ve eski sürüm kaydı.
+  çizince uçakların inmesi; hız düğmesi (4× zaman), trafik haritası ve onu gösteren balon; şehir görevleri ve
+  paneli; üç şehir yuvası; rehberin bütün adımları; yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ
+  ışıkları, elle yönetim, kayıt (açılan bölgeler dahil), Yeni şehir ve eski sürüm kaydı.
 
 ```bash
 npm i -D playwright

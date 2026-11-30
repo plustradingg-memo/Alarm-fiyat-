@@ -530,7 +530,8 @@
       this.M.pencere.emissiveIntensity = n * 1.4;
       if (this.ims.pencere) this.ims.pencere.visible = n > 0.25;
       this.M.su.color.setHex(0xffffff).lerp(new T.Color(0x5a6a94), n);
-      if (this.ortuMat) this.ortuMat.color.setHex(0xf4f7fb).lerp(new T.Color(0x47506e), n);
+      if (this.ortuMat) this.ortuMat.color.setHex(0xf4f7fb).lerp(new T.Color(0x263048), n);
+      this.M.bulut.color.setHex(0xffffff).lerp(new T.Color(0x66708e), n); this.M.bulut.emissiveIntensity = 0.25 * (1 - n * 0.6);
     }
     // sis kameranın uzaklığına göre: yakındaki şehir net, ufuk sise karışır
     sis(d) { const f = this.scene.fog; if (!f) return; f.near = d * 1.25; f.far = d * 3.2; }

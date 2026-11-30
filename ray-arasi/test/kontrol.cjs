@@ -37,7 +37,8 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   page.on('console', (m) => { if (m.type() === 'error' && !/WebGL|GPU|swiftshader/i.test(m.text())) errors.push(m.text()); });
   await page.goto(ADRES);
   await page.waitForFunction(() => window.RA && RA.app);
-  await page.evaluate(() => { localStorage.clear(); RA.WS.City.seed = 7; });
+  // atölye rehberi ve harita balonu en sonda ayrıca denenir; ana akışta balonlar sürüklemeyi kesmesin
+  await page.evaluate(() => { localStorage.clear(); RA.WS.City.seed = 7; RA.store.set('ws.rehber', 9); RA.store.set('ws.haritaGordu', true); });
   const shot = (n) => page.screenshot({ path: path.join(OUT, n + '.png') });
   const state = () => page.evaluate(() => RA.app.state);
   const cellXY = (i, j) => page.evaluate(([i, j]) => { const ws = RA.app.ws; const q = RA.project(new THREE.Vector3(ws.net.cx(i), 0, ws.net.cz(j)), ws.camera, RA.app.w, RA.app.h); const r = RA.app.stage.getBoundingClientRect(); return { x: q.x + r.left, y: q.y + r.top }; }, [i, j]);
@@ -614,6 +615,20 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.locator('#ws-saat').tap();
   ok(/^Saat \d\d:\d\d · /.test((await toastTxt()).txt), 'saate dokununca trafiğin durumu yazıyor: "' + (await toastTxt()).txt + '"');
 
+  console.log('\nHIZ VE TRAFİK HARİTASI');
+  const hiz = await page.evaluate(() => { const ws = RA.app.ws; ws.setHiz(1); const t0 = ws.sim.t; RA.app.advance(2); const a = ws.sim.t - t0; ws.setHiz(4); const t1 = ws.sim.t, c1 = ws.city.t; RA.app.advance(2); const b = ws.sim.t - t1, c = ws.city.t - c1; ws.setHiz(1); return { a, b, c }; });
+  ok(Math.abs(hiz.b - hiz.a * 4) < 0.05 && Math.abs(hiz.c - hiz.b) < 0.05, 'hız 4× iken trafik ve şehir saati 4 kat hızlı akıyor (2 sn → ' + hiz.b.toFixed(1) + ' sn)');
+  const etiket = []; for (let k = 0; k < 3; k++) { await page.locator('#ws-hiz').tap(); etiket.push(await page.locator('#ws-hiz b').textContent()); }
+  ok(etiket.join(' ') === '2× 4× 1×', 'hız düğmesi 1× → 2× → 4× → 1× diye dönüyor (' + etiket.join(' → ') + ')');
+  await page.locator('#ws-harita').tap();
+  const har = await page.evaluate(() => { const ws = RA.app.ws, yol = ws.net.list.filter((x) => x.fam === 'road'); ws.bekle.set(yol[0].i + ',' + yol[0].j, 20); ws.haritaCiz(); const c = new THREE.Color(); ws.haritaIm.getColorAt(0, c); return { acik: ws.haritaAcik, n: ws.haritaIm.count, yol: yol.length, kirmizi: c.r > 0.8 && c.g < 0.4, basili: document.getElementById('ws-harita').getAttribute('aria-pressed'), toast: document.getElementById('ws-toast').textContent }; });
+  ok(har.acik && har.n === har.yol && har.kirmizi && har.basili === 'true', 'trafik haritası açıldı: ' + har.n + ' yol karesi bekleme süresine göre boyandı, çok bekleyen kare kırmızı');
+  ok(/kırmızı yollar/.test(har.toast), 'haritayı açınca ne gösterdiği yazıyor: "' + har.toast + '"');
+  await page.locator('#ws-harita').tap();
+  ok(await page.evaluate(() => !RA.app.ws.haritaAcik && !RA.app.ws.haritaIm.visible), 'harita düğmesine yeniden dokununca kapandı');
+  const hb = await page.evaluate(() => { const ws = RA.app.ws; RA.store.set('ws.haritaGordu', false); ws.haritaBalon = false; ws.balonKapat(); ws.city.jams = [{ n: 6, w: 20, i: 16, j: 28 }]; ws.frame(0.016); const b = document.getElementById('ws-balon'); const r = { var: !!b && !b.hidden, yon: b && b.dataset.yon, txt: b && b.textContent }; b.click(); r.acildi = ws.haritaAcik; ws.haritaAc(false, true); return r; });
+  ok(hb.var && hb.yon === 'sag' && /sıkışmaya başladı/.test(hb.txt) && hb.acildi, 'haritayı hiç açmamış oyuncuya ilk sıkışmada düğmeyi gösteren balon çıktı; balona dokununca harita açıldı');
+
   console.log('\nBULUTLAR DAĞILIR: YENİ BÖLGELER, LİMAN, GAR, HAVALİMANI');
   await page.evaluate(require('fs').readFileSync(path.join(__dirname, 'baglan.js'), 'utf8'));
   const buyu = await page.evaluate(() => {
@@ -665,6 +680,16 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(kural.tunelVar && /tünel/.test(kural.tunel), 'dağın içinden geçen yol tünel oldu: "' + kural.tunel + '"');
   ok(kural.dagTek && /tünel geçer/.test(kural.dagKavsak), 'dağın içinde kavşak kurulamadı: "' + kural.dagKavsak + '"');
   ok(kural.denizBos && /Denize/.test(kural.deniz), 'denize yol yapılamadı: "' + kural.deniz + '"');
+  console.log('\nŞEHİR GÖREVLERİ');
+  const gv = await page.evaluate(() => { const ws = RA.app.ws, c = ws.city; for (let k = 0; k < 6; k++) c.gorevBak(); ws.cityUI(); return { tamam: c.gorev.tamam.slice(), ozel: c.gorev.ozel, cip: document.getElementById('ws-gorev').textContent, acik: c.gorevler().map((g) => g.id) }; });
+  ok(['ilk', 'uc', 'kasaba', 'liman', 'istasyon'].every((g) => gv.tamam.includes(g)), 'şehir büyürken görevler kendiliğinden tamamlandı (' + gv.tamam.join(', ') + ')');
+  ok(gv.ozel.kopru && gv.ozel.tunel && gv.tamam.includes('kopru') && gv.tamam.includes('tunel'), 'nehre köprü ve dağa tünel çizilince o görevler de tamamlandı');
+  ok(/^\d+\/14/.test(gv.cip) && gv.acik.length === 3, 'üstte görev şeridi: "' + gv.cip + '"; aynı anda üç görev açık (' + gv.acik.join(', ') + ')');
+  await page.locator('#ws-gorev').tap();
+  const gp = await page.evaluate(() => { const p = document.getElementById('ws-gpanel'); return { acik: !p.hidden, li: p.querySelectorAll('li').length, bar: p.querySelectorAll('.bar i').length, h: p.querySelector('h3').textContent }; });
+  ok(gp.acik && gp.li === 3 && gp.bar === 3 && /Şehir görevleri/.test(gp.h), 'göreve dokununca panel açıldı: üç görev, ilerleme çubukları ve ipuçları (' + gp.h + ')');
+  await page.mouse.click(60, 600); await page.waitForTimeout(100);
+  ok(await page.evaluate(() => document.getElementById('ws-gpanel').hidden), 'panelin dışına dokununca kapandı');
   // havalimanı: ovaya pist ve taksi yolu çizilince uçaklar iner, kalkar
   const ucak = await page.evaluate(() => {
     const ws = RA.app.ws, w = ws.world; w.ac(1, 5); w.ac(0, 5); ws.rebuild();
@@ -725,6 +750,17 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.evaluate(() => RA.app.showMenu());
   await atolye('rail');
   ok(await page.evaluate((acik) => RA.app.state === 'workshop' && JSON.stringify(RA.app.ws.world.serialize().sort()) === JSON.stringify(acik), JSON.parse(saved)[2]), 'demiryolu sekmesinden de aynı şehir açılıyor');
+  console.log('\nŞEHİRLERİM: ÜÇ AYRI ŞEHİR');
+  const s1 = await page.evaluate(() => ({ yer: RA.app.ws.city.places.length, acik: RA.app.ws.world.acikSayi() }));
+  await page.locator('#ws-menu').tap(); await page.locator('#ws-sehirler').tap();
+  const yuvalar = await page.evaluate(() => [...document.querySelectorAll('#ws-spanel .yuva')].map((b) => b.textContent));
+  ok(yuvalar.length === 3 && /Şu an/.test(yuvalar[0]) && /Boş/.test(yuvalar[1]) && /Boş/.test(yuvalar[2]), 'Şehirlerim: üç yuva; şu anki şehrin aşaması ve nüfusu yazıyor ("' + yuvalar[0] + '")');
+  await page.locator('#ws-spanel [data-yuva="2"]').tap();
+  const s2 = await page.evaluate(() => ({ yuva: RA.app.ws.yuva, yer: RA.app.ws.city.places.length, acik: RA.app.ws.world.acikSayi(), baslik: document.getElementById('ws-title').textContent }));
+  ok(s2.yuva === 2 && s2.yer === 0 && s2.acik === 4 && s2.baslik === 'Şehir 2', '2. yuvada yeni bir şehir kuruldu (başlık "' + s2.baslik + '")');
+  await page.locator('#ws-menu').tap(); await page.locator('#ws-sehirler').tap(); await page.locator('#ws-spanel [data-yuva="1"]').tap();
+  const s1b = await page.evaluate(() => ({ yuva: RA.app.ws.yuva, yer: RA.app.ws.city.places.length, acik: RA.app.ws.world.acikSayi() }));
+  ok(s1b.yuva === 1 && s1b.yer === s1.yer && s1b.acik === s1.acik, '1. yuvaya dönünce eski şehir olduğu gibi geldi (' + s1b.yer + ' yer, ' + s1b.acik + ' bölge)');
   await page.locator('#ws-menu').tap(); await page.locator('#ws-new').tap();
   const fresh = await page.evaluate(() => { const ws = RA.app.ws; let n = 0; ws.grid.each((c) => (n += c.pieces.length)); return { n, places: ws.city.places.length, acik: ws.world.acikSayi(), undo: !document.getElementById('ws-undo').disabled }; });
   ok(fresh.n === start.n + start.rail && fresh.places === 0 && fresh.acik === 4 && fresh.undo, '⋯ › Yeni şehir: ilk mahalleye döndü, talepler sıfırlandı, bölgeler yeniden bulutlandı, eski çizim ↶ ile geri alınabilir');
@@ -733,6 +769,26 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await atolye('road');
   const mig = await page.evaluate(() => { const ws = RA.app.ws; let n = 0; ws.grid.each((c) => (n += c.pieces.length)); return { n, toast: document.getElementById('ws-toast').textContent }; });
   ok(mig.n === start.n + start.rail && /İlk mahallen/.test(mig.toast), 'önceki sürümün kaydı varsa şehir ilk mahalleyle baştan başlar');
+  console.log('\nREHBER: YENİ BAŞLAYANA ADIM ADIM');
+  await page.evaluate(() => { RA.store.set('ws.rehber', 0); RA.store.set('ws.yuva', 3); RA.app.showMenu(); });
+  await atolye('road');
+  await page.evaluate(require('fs').readFileSync(path.join(__dirname, 'baglan.js'), 'utf8')); // sayfa yenilendiği için yardımcı yeniden yüklenir
+  const rh = async () => page.evaluate(() => { const ws = RA.app.ws; ws.rehberT = 0; ws.frame(0.5); const b = document.getElementById('ws-balon'); return { r: ws.rehber, b: b && !b.hidden ? b.textContent : '', yon: b && b.dataset.yon, toast: document.getElementById('ws-toast').textContent }; });
+  await page.evaluate(() => { RA.app.manual = true; RA.app.advance(9); });
+  let rhD = await rh();
+  ok(rhD.r === 1 && rhD.yon === 'ust' && /Yeni talep geldi/.test(rhD.b), 'ilk talep gelince rehber talep düğmesini gösterdi: "' + rhD.b.replace(/^Rehber/, '') + '"');
+  await page.locator('#ws-dem').tap(); rhD = await rh();
+  ok(rhD.r === 2 && rhD.yon === 'alt' && /Yol aracını seç/.test(rhD.b), 'talebe gidince Yol aracını gösterdi');
+  await page.locator('#ws [data-tool="road"]').tap(); rhD = await rh();
+  ok(rhD.r === 3 && /sürükle/.test(rhD.toast), 'Yol seçilince ne yapacağını yazdı: "' + rhD.toast + '"');
+  await page.evaluate(() => { window.__baglan(); RA.app.ws.setTool('look'); }); rhD = await rh();
+  ok(rhD.r === 4 && /Şehir görevleri burada/.test(rhD.b), 'ilk bağlantıdan sonra görevleri gösterdi');
+  await page.locator('#ws-gorev').tap(); rhD = await rh();
+  ok(rhD.r === 5 && !rhD.b, 'görevlere bakınca rehber ilk bölge açılmasını bekliyor');
+  await page.evaluate(() => { const ws = RA.app.ws; ws.gorevPanel(false); for (let k = 0; k < 600 && ws.world.acikSayi() === 4; k++) { RA.app.advance(0.5); if (k % 10 === 0) window.__baglan(); } ws.balon(document.getElementById('ws-dem'), 'x', 'x', 'ust'); ws.balonKapat(); ws.focusNext(); });
+  rhD = await rh();
+  ok(rhD.r === 9, 'ilk bölge açılıp oraya gidince rehber bitti; bir daha çıkmaz');
+  await page.evaluate(() => { RA.store.set('ws.yuva', 1); RA.app.manual = false; });
   await page.locator('#ws-back').tap();
   ok((await state()) === 'menu', 'geri düğmesi ana ekrana döndü');
 

@@ -86,6 +86,17 @@ const IZINLI = new Set(['TR', 'EN']);
       ws.setTool('road'); ws.applyStroke([{ i: 10, j: 26 }, { i: 10, j: 25 }, { i: 10, j: 24 }, { i: 10, j: 23 }, { i: 10, j: 22 }]); window.__tara();
       for (const b of ['Sahil', 'Ova', 'Dağ eteği', 'Nehir yakası', 'Orman', 'Tarlalar', 'Yeni mahalle']) { ws.onOpen(b, { type: 'liman' }, null); window.__tara(); }
       for (const t of ['liman', 'plaj', 'terminal', 'otel']) { ws.onDemand({ type: t }, RA.WS.City.TYPES[t].why); window.__tara(); }
+      // görevler, şehir yuvaları, hız, trafik haritası, balonlar, rehber
+      ws.gorevPanel(true); window.__tara(); ws.gorevPanel(false);
+      for (const g of RA.WS.City.GOREV) { ws.toast(RA.t(g.ad) + ' ' + RA.t(g.ipucu)); window.__tara(); }
+      ws.onGorev(RA.WS.City.GOREV[0], RA.WS.City.GOREV[1]); window.__tara();
+      ws.sehirlerPanel(true); window.__tara(); ws.sehirlerPanel(false);
+      for (const n of [2, 3]) { ws.toast(RA.t('Şehir {n}: yeni bir şehir kuruldu. Öbür şehirlerin olduğu gibi duruyor.', { n }) + RA.t('Şehir {n} açıldı.', { n })); window.__tara(); }
+      for (const h of [2, 4, 1]) { ws.setHiz(h, true); window.__tara(); }
+      ws.haritaAc(true); window.__tara(); RA.store.set('ws.haritaGordu', false); ws.haritaAc(false); ws.haritaAc(true); window.__tara(); ws.haritaAc(false); window.__tara();
+      ws.balon(document.getElementById('ws-harita'), RA.t('Trafik haritası'), RA.t('Araçlar sıkışmaya başladı. Bu düğmeye dokun: araçların en çok beklediği yollar kırmızı yanar.'), 'sag'); window.__tara(); ws.balonKapat();
+      for (const n of [1, 2, 3, 4]) { ws.balonKapat(); ws.rehber = n; ws.rehber3 = false; ws.rehberT = 0; ws.rehberBak(1); window.__tara(); }
+      ws.rehber = 5; ws.onOpen('Sahil', { type: 'liman' }, null); ws.balon(document.getElementById('ws-dem'), RA.t('Rehber'), RA.t('Bulutlar dağıldı, yeni bir bölge açıldı! Talep orada: dokun, kamera oraya gitsin.'), 'ust'); window.__tara(); ws.balonKapat(); ws.rehber = 9;
       ws.setTool('look'); RA.app.showMenu();
     });
     // atölye menüleri

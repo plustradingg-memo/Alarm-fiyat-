@@ -46,6 +46,25 @@
   const GUN = 300, SAAT0 = 7;
   const DILIM = { sabah: 'Sabah trafiği: herkes evden işe ve okula gidiyor.', gunduz: 'Gündüz: alışveriş, iş ve gezme.', aksam: 'Akşam trafiği: herkes işten eve dönüyor.', gece: 'Gece: yollar sakin, sokak lambaları yanıyor.' };
   const GROW_MOOD = 45, SPAWN_MOOD = 50; // memnuniyet bunların altındaysa nüfus artmaz / yeni talep gelmez
+  // Şehir görevleri: aynı anda ilk üç bitmemiş görev açıktır (hiçbiri ötekini beklemez); biri bitince sıradaki gelir.
+  // olc(c) → [şimdiki, hedef]; ipucu oyuncuya ne yapacağını söyler.
+  const bagli = (c, t) => c.places.filter((p) => p.conn && (!t || p.type === t)).length;
+  const GOREV = [
+    { id: 'ilk', ad: 'İlk mahalleyi yola bağla', ipucu: 'Turuncu işaretli mahalleye yolu sürükleyerek götür.', olc: (c) => [bagli(c, 'mahalle'), 1] },
+    { id: 'uc', ad: '3 yeri yola bağla', ipucu: 'Gelen talepleri yola bağladıkça şehir büyür.', olc: (c) => [bagli(c), 3] },
+    { id: 'kasaba', ad: 'Kasaba ol', ipucu: 'Mahalleleri bağla, iş ve okul taleplerini karşıla; trafik sıkışmasın.', olc: (c) => [c.population(), 1500], kisi: true },
+    { id: 'liman', ad: 'Limanı yola bağla', ipucu: 'Kasaba olunca kıyıya liman talebi gelir. Yolu kıyıya götür; gemiler gelmeye başlar.', olc: (c) => [bagli(c, 'liman'), 1] },
+    { id: 'kopru', ad: 'Nehrin üstüne köprü kur', ipucu: 'Yolu nehrin üstünden düz ve dik geçir: kendiliğinden köprü olur.', olc: (c) => [c.gorev.ozel.kopru ? 1 : 0, 1] },
+    { id: 'istasyon', ad: 'Bir istasyonu raya bağla', ipucu: 'İstasyon talebi gelince şehirlerarası raydan istasyona bir kol çek.', olc: (c) => [bagli(c, 'istasyon'), 1] },
+    { id: 'ilce', ad: 'İlçe ol', ipucu: 'Şehir büyüdükçe nüfus artar. Sıkışan kavşakları köprü ya da alt geçitle ayır.', olc: (c) => [c.population(), 4000], kisi: true },
+    { id: 'terminal', ad: 'Havalimanı terminalini yola bağla', ipucu: 'İlçe olunca ovada havalimanı terminali talebi gelir.', olc: (c) => [bagli(c, 'terminal'), 1] },
+    { id: 'ucak', ad: '5 uçak indir', ipucu: 'Ovaya en az üç karelik düz bir pist çiz, pisti taksi yoluyla kapılara bağla.', olc: (c) => [c.gorev.ucak, 5] },
+    { id: 'tunel', ad: 'Dağın içinden tünel aç', ipucu: 'Yolu dağın bir yanından öbür yanına çiz: dağın içinden tünel geçer.', olc: (c) => [c.gorev.ozel.tunel ? 1 : 0, 1] },
+    { id: 'sehir', ad: 'Şehir ol', ipucu: 'Talepleri karşılamaya ve trafiği akıcı tutmaya devam et.', olc: (c) => [c.population(), 8000], kisi: true },
+    { id: 'memnun', ad: 'Bir gün boyunca memnuniyeti %70\'in üstünde tut', ipucu: 'Bir gün 5 dakika sürer. Trafik haritasında kırmızı yolları rahatlat.', olc: (c) => [Math.floor(c.gorev.mem), GUN], sure: true },
+    { id: 'yirmi', ad: '20 yeri yola bağla', ipucu: 'Yeni bölgeler açıldıkça daha çok yer gelir.', olc: (c) => [bagli(c), 20] },
+    { id: 'buyuk', ad: 'Büyükşehir ol', ipucu: 'Şehrin son aşaması.', olc: (c) => [c.population(), 14000], kisi: true },
+  ];
   // tabela yazısı: o anki dilde ve o dilin büyük harf kuralıyla (tr: i → İ)
   const upName = (s) => RA.t(s).toLocaleUpperCase(RA.dil === 'en' ? 'en-US' : 'tr-TR');
   const num = (n) => n.toLocaleString(RA.dil === 'en' ? 'en-US' : 'tr-TR');
@@ -174,6 +193,7 @@
     }
     reset() {
       this.places = []; this.t = 0; this.nextT = 5; this.mood = 85; this.ema = 0; this.uid = 1; this.lvl = 0; this.genis = 0; this.dilimSon = null;
+      this.gorev = { tamam: [], ozel: {}, ucak: 0, mem: 0 }; this.gorevT = 0; this.sonInis = null;
       if (this.ws.world) this.ws.world.reset();
       this.jams = []; this.jt = 0; this.saveT = 0; this.jamHintT = 0; this.gateHintT = 0; this.focusN = 0;
       this.rnd = RA.rng(City.seed != null ? City.seed : (Date.now() % 100000) + 17); // testler sabit tohum verebilir
@@ -184,13 +204,14 @@
       if (!data || !data.places || !data.v || data.v < 3) return; // önceki sürümün (dikdörtgen tahta) şehri yeni dünyaya taşınmaz
       if (this.ws.world) this.ws.world.load(data.acik);
       this.genis = data.genis || 0;
+      if (data.gorev) this.gorev = { tamam: data.gorev.tamam || [], ozel: data.gorev.ozel || {}, ucak: data.gorev.ucak || 0, mem: data.gorev.mem || 0 };
       this.t = data.t || 0; this.nextT = data.nextT != null ? data.nextT : 5;
       this.mood = data.mood != null ? data.mood : 85; this.ema = data.ema || 0;
       this.places = data.places.filter((p) => TYPES[p.type]).map((p) => ({ id: this.uid++, i: p.i, j: p.j, type: p.type, age: p.age || 0, cAge: p.cAge || 0, conn: !!p.conn, face: p.face || 'S', grow: p.grow != null ? p.grow : p.conn ? Math.min(1, (p.cAge || 0) / 90) : 0 }));
       this.lvl = this.levelOf(this.residents());
     }
     serialize() {
-      return { v: 3, acik: this.ws.world ? this.ws.world.serialize() : [], genis: this.genis, t: Math.round(this.t), nextT: Math.round(this.nextT * 10) / 10, mood: Math.round(this.mood), ema: Math.round(this.ema * 100) / 100, places: this.places.map((p) => ({ i: p.i, j: p.j, type: p.type, age: Math.round(p.age), cAge: Math.round(p.cAge), conn: p.conn, face: p.face, grow: Math.round(p.grow * 1000) / 1000 })) };
+      return { v: 3, ozet: { lvl: this.lvl, nufus: this.population(), gorev: this.gorev.tamam.length }, acik: this.ws.world ? this.ws.world.serialize() : [], genis: this.genis, gorev: { tamam: this.gorev.tamam, ozel: this.gorev.ozel, ucak: this.gorev.ucak, mem: Math.round(this.gorev.mem) }, t: Math.round(this.t), nextT: Math.round(this.nextT * 10) / 10, mood: Math.round(this.mood), ema: Math.round(this.ema * 100) / 100, places: this.places.map((p) => ({ i: p.i, j: p.j, type: p.type, age: Math.round(p.age), cAge: Math.round(p.cAge), conn: p.conn, face: p.face, grow: Math.round(p.grow * 1000) / 1000 })) };
     }
     type(p) { return TYPES[p.type]; }
     placeAt(i, j) { return this.places.find((p) => p.i === i && p.j === j) || null; }
@@ -391,6 +412,11 @@
         } else if (this.trySpawn()) this.nextT = 22 + this.rnd() * 12 + waiting * 8;
         else this.nextT = 8;
       }
+      // görevler: inen uçaklar ve memnun geçen süre sayılır; saniyede bir bakılır
+      const st = this.ws.sim && this.ws.sim.stats;
+      if (st) { if (this.sonInis != null && st.land > this.sonInis) this.gorev.ucak += st.land - this.sonInis; this.sonInis = st.land; }
+      this.gorev.mem = this.mood >= 70 ? this.gorev.mem + dt : 0;
+      if ((this.gorevT += dt) >= 1) { this.gorevT = 0; this.gorevBak(); }
       // sabah ve akşam trafiği başlarken bir kez söyle
       const dl = this.dilim();
       if (dl !== this.dilimSon) { const ilk = this.dilimSon == null; this.dilimSon = dl; if (!ilk && (dl === 'sabah' || dl === 'aksam')) this.ws.onDilim(dl, RA.t(DILIM[dl])); }
@@ -417,6 +443,16 @@
       if (p.stuck >= 2) bits.push(RA.t('kımıldayamayan araçlar (−{p})', { p: Math.round(p.stuck) }));
       if (p.demand >= 2) bits.push(RA.t('uzun bekleyen talep (−{p})', { p: Math.round(p.demand) }));
       return RA.t('Memnuniyet %{n}', { n: m }) + (bits.length ? ': ' + bits.join(', ') + '.' : RA.t(': trafik akıyor, herkes memnun.')) + (m < SPAWN_MOOD ? RA.t(' %{n} altında şehir büyümez.', { n: SPAWN_MOOD }) : '');
+    }
+    // görevler: açık olanlar (ilk üç bitmemiş), ilerleme ve tamamlanma
+    gorevler() { return GOREV.filter((g) => !this.gorev.tamam.includes(g.id)).slice(0, 3); }
+    gorevSay() { return { bitti: this.gorev.tamam.length, hepsi: GOREV.length }; }
+    gorevIlerleme(g) { const [n, h] = g.olc(this); return { n: Math.min(n, h), h, oran: RA.clamp(n / h, 0, 1) }; }
+    gorevBak() {
+      for (const g of this.gorevler()) {
+        const p = this.gorevIlerleme(g);
+        if (p.n >= p.h) { this.gorev.tamam.push(g.id); this.ws.onGorev && this.ws.onGorev(g, this.gorevler()[0] || null); this.ws.saveCity(); return; }
+      }
     }
     levelText() {
       const { cur, next } = this.levelInfo(), n = num(this.population());
@@ -506,5 +542,6 @@
   City.HOW = HOW;
   City.LEVELS = LEVELS;
   City.ROLE_W = ROLE_W;
+  City.GOREV = GOREV;
   WS.City = City;
 })();
