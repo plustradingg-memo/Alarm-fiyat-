@@ -634,6 +634,35 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(/Kar yağıyor/.test(hv.toast) && hv.cip === 'kar' && /kar/.test(hv.katman), 'kar başlayınca söylendi, saatte kar simgesi ve ekranda kar taneleri var: "' + hv.toast + '"');
   ok(/Yağmur başladı/.test(hv.yagmur), 'yağmur başlayınca söylendi: "' + hv.yagmur + '"');
 
+  console.log('\nMEVSİMLER');
+  const mv = await page.evaluate(async () => {
+    const ws = RA.app.ws, c = ws.city, W = ws.world, t0 = c.t, r = {};
+    const gun = (d) => { c.t = d * 300 + 60; return c.mevsim().id; };
+    r.sira = [0, 3, 6, 9, 12].map(gun).join(',');
+    const say = { yaz: {}, kis: {} };
+    for (let d = 1; d < 240; d++) { c.t = d * 300 + 10; const m = c.mevsim().id; if (say[m]) { const h = c.hava(); say[m][h] = (say[m][h] || 0) + 1; } }
+    r.yazKar = say.yaz.kar || 0; r.kisKar = say.kis.kar || 0; r.yazAcik = say.yaz.acik || 0; r.kisAcik = say.kis.acik || 0;
+    const okul = { type: 'okul', grow: 1 }, plaj = { type: 'plaj', grow: 1 };
+    gun(4); r.yaz = [c.weight(okul), c.weight(plaj)]; gun(10); r.kis = [c.weight(okul), c.weight(plaj)];
+    r.gunYaz = RA.WS.World.gecelik(19.6, 'yaz'); r.gunKis = RA.WS.World.gecelik(19.6, 'kis'); r.sabahKis = RA.WS.World.gecelik(6.8, 'kis'); r.sabahYaz = RA.WS.World.gecelik(6.8, 'yaz');
+    // görünüş: sonbaharda yapraklar sarı-turuncu
+    const im = W.ims.yuvarlak, n = Math.min(im.count, 200), ort = (m) => { W.mevsimAyarla(m); let rr = 0, gg = 0; for (let k = 0; k < n; k++) { rr += im.instanceColor.array[k * 3]; gg += im.instanceColor.array[k * 3 + 1]; } return [rr / n, gg / n]; };
+    r.yazR = ort('yaz'); r.guzR = ort('sonbahar'); r.kisR = ort('kis');
+    // mevsim değişince söylenir
+    const eski = ws.onMevsim; let yeni = null; ws.onMevsim = (m) => { yeni = m.id; eski.call(ws, m); };
+    c.t = 2 * 300 + 280; c.update(0.05); c.t = 3 * 300 + 5; c.update(0.05); ws.onMevsim = eski;
+    await new Promise((s) => setTimeout(s, 60)); r.yeni = yeni; r.toast = document.getElementById('ws-toast').textContent;
+    ws.toast(c.saatText()); r.saat = document.getElementById('ws-toast').textContent;
+    c.t = t0; c.mevsimSon = null; c.update(0.01); W.mevsimAyarla(c.mevsim().id);
+    return r;
+  });
+  ok(mv.sira === 'ilkbahar,yaz,sonbahar,kis,ilkbahar', 'mevsimler üçer günde bir değişiyor: ' + mv.sira.replace(/,/g, ' → '));
+  ok(mv.yazKar === 0 && mv.kisKar > 0 && mv.yazAcik > mv.kisAcik, 'yazın kar yok, açık hava çok; kışın kar yağıyor (yaz açık ' + mv.yazAcik + ', kış kar ' + mv.kisKar + ' gün)');
+  ok(mv.yaz[0] < mv.kis[0] && mv.yaz[1] > mv.kis[1] * 5, 'yazın okul tatil (trafik ' + mv.yaz[0].toFixed(2) + '), plaj dolu (' + mv.yaz[1].toFixed(2) + '); kışın plaj boş');
+  ok(mv.gunYaz < 0.3 && mv.gunKis > 0.9 && mv.sabahKis > 0.3 && mv.sabahYaz === 0, 'yazın günler uzun, kışın kısa (19.36\'da yaz ışığı ' + mv.gunYaz.toFixed(2) + ', kış ' + mv.gunKis.toFixed(2) + ')');
+  ok(mv.guzR[0] > mv.yazR[0] + 0.15 && mv.guzR[0] > mv.guzR[1] && Math.abs(mv.kisR[0] - mv.kisR[1]) < 0.12, 'ağaçlar sonbaharda sarı-turuncu, kışın yapraksız (gri-kahve)');
+  ok(mv.yeni === 'yaz' && /Yaz geldi/.test(mv.toast) && /^Yaz, \d+\. gün/.test(mv.saat), 'mevsim değişince söylendi ("' + mv.toast + '"); saatte mevsim ve gün yazıyor');
+
   console.log('\nHIZ VE TRAFİK HARİTASI');
   const hiz = await page.evaluate(() => { const ws = RA.app.ws; ws.setHiz(1); const t0 = ws.sim.t; RA.app.advance(2); const a = ws.sim.t - t0; ws.setHiz(4); const t1 = ws.sim.t, c1 = ws.city.t; RA.app.advance(2); const b = ws.sim.t - t1, c = ws.city.t - c1; ws.setHiz(1); return { a, b, c }; });
   ok(Math.abs(hiz.b - hiz.a * 4) < 0.05 && Math.abs(hiz.c - hiz.b) < 0.05, 'hız 4× iken trafik ve şehir saati 4 kat hızlı akıyor (2 sn → ' + hiz.b.toFixed(1) + ' sn)');
@@ -721,6 +750,25 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   const ma = await page.evaluate(() => !document.getElementById('ws-mini').classList.contains('kucuk'));
   ok(miniK.kucuk && miniK.kayit === false && ma, 'köşedeki düğmeyle mini harita küçülüp yeniden açıldı; seçim hatırlanıyor');
   await page.evaluate(() => RA.app.ws.fitView());
+
+  console.log('\nBÜYÜYEN BİNALAR');
+  const bb = await page.evaluate(() => {
+    const ws = RA.app.ws, c = ws.city, r = {};
+    const ev = c.places.filter((p) => p.conn && p.type === 'mahalle').sort((a, b) => a.id - b.id)[0];
+    const sayEv = () => [...c.ekVar.keys()].filter((k) => k.endsWith(':' + ev.id)).length;
+    ev.grow = 0.2; c.ekGuncelle(ws.net, false); r.s0 = sayEv();
+    ev.grow = 0.5; c.ekT = 0; c.update(0.01); r.s1 = sayEv(); r.dogan = !!c.ekDogan;
+    ev.grow = 1; c.ekT = 0; c.update(0.01); r.s3 = sayEv();
+    r.parca = c.ekIm ? c.ekIm.duvar.count + c.ekIm.cati.count : 0; r.pencere = c.ekIm ? c.ekIm.pencere.count : 0;
+    r.bos = [...c.ekVar.values()].every((e) => !ws.grid.cell(e.i, e.j).pieces.length && !c.placeAt(e.i, e.j));
+    // yol çizilen kare boşalır: ek binalardan birinin karesine Otopark koymak yerine o kareyi dolu say
+    r.toplam = c.ekVar.size;
+    return r;
+  });
+  ok(bb.s0 === 0 && bb.s1 === 1 && bb.s3 >= 2 && bb.dogan, 'mahalle büyüdükçe yanına yeni evler yükseldi (aşama 0 → ' + bb.s1 + ' → ' + bb.s3 + ' kare)');
+  ok(bb.parca > 0 && bb.pencere > 0 && bb.bos, 'ek binalar yalnızca boş karelerde; duvar, çatı ve gece yanan pencereleri çizildi (' + bb.toplam + ' kare)');
+  const bbK = await page.evaluate(() => { const c = RA.app.ws.city, a = JSON.stringify([...c.ekVar.keys()].sort()); const d = JSON.parse(JSON.stringify(c.serialize())); const yeniden = d.places.filter((p) => p.conn).map((p) => p.grow).join(','), simdi = c.places.filter((p) => p.conn).map((p) => p.grow).join(','); return { ayni: a === JSON.stringify(c.ekHucreler().map((e) => e.i + ',' + e.j + ':' + e.p.id).sort()), kayit: yeniden === simdi }; });
+  ok(bbK.ayni && bbK.kayit, 'ek binalar kayıttaki büyüme değerlerinden hesaplanıyor: şehir yeniden açılınca aynı yerlerde');
 
   console.log('\nACİL DURUMLAR: AMBULANS, KAZA, YOL ÇALIŞMASI, YANGIN');
   const ac = await page.evaluate(() => {

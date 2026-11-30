@@ -251,6 +251,13 @@
       else this.toast(RA.t('Yakınlaştırmak için iki parmağını aç. İzle aracıyla tek parmakla kaydır, diğer araçlarla sürükleyerek çiz.'));
       this.lastStats = 0;
     }
+    // dünyanın zemini ve süsleri: yol, bekleyen talep ve büyüyen binaların kareleri düzleşir, ağaçlar kalkar
+    dunyaYenile() {
+      const rez = new Set(this.builder.reserved || []);
+      for (const e of (this.city.ekVar || new Map()).values()) rez.add(e.i + ',' + e.j);
+      this.world.refresh(this.grid, rez, this.net, this.builder.delik);
+      this.miniKirli = true;
+    }
     rebuild() {
       // talepler: hangisi bağlandı? Bağlananlar kendi binasıyla, bekleyenler işaretle çizilir
       const ev = this.city.sync(this.grid);
@@ -261,7 +268,7 @@
       const dyn = this.builder.build(this.net);
       this.sim.setNet(this.net, dyn);
       this.city.rebuildVisuals(this.net);
-      this.world.refresh(this.grid, this.builder.reserved, this.net, this.builder.delik);
+      this.dunyaYenile();
       if (this.haritaAcik) this.haritaCiz();
       if (this.builder.gridLines) this.builder.gridLines.visible = this.tool !== 'look';
       if (ev.length) this.onConnect(ev);
@@ -306,6 +313,10 @@
       const b = $('ws-dem'); b.classList.remove('ping'); void b.offsetWidth; b.classList.add('ping');
     }
     // görev bitti: kutla, sıradakini söyle
+    onMevsim(m) {
+      setTimeout(() => this.toast(RA.t(m.olay)), 0); RA.audio.play('point'); // aynı adımdaki hava notunun üstüne çıksın
+      const b = $('ws-saat'); if (b) { b.classList.remove('ping'); void b.offsetWidth; b.classList.add('ping'); }
+    }
     onGorev(g, sonraki) {
       const say = this.city.gorevSay();
       this.toast(RA.t('Görev tamam: {ad}!', { ad: RA.t(g.ad) }) + (sonraki ? ' ' + RA.t('Sıradaki: {ad}.', { ad: RA.t(sonraki.ad) }) : say.bitti >= say.hepsi ? ' ' + RA.t('Bütün görevleri bitirdin; şehir artık senin!') : ''));
@@ -361,6 +372,7 @@
           for (const d of ps) kol(i, j, d, w, renk);
         }
       });
+      for (const e of (this.city.ekVar || new Map()).values()) { z.fillStyle = '#e9dccb'; z.fillRect(e.i * K + 0.8, e.j * K + 0.8, K - 1.6, K - 1.6); }
       for (const p of this.city.places) if (p.conn) { z.fillStyle = '#fbf7ee'; z.fillRect(p.i * K + 0.6, p.j * K + 0.6, K - 1.2, K - 1.2); z.fillStyle = 'rgba(0,0,0,0.25)'; z.fillRect(p.i * K + 0.6, p.j * K + K - 1.4, K - 1.2, 0.8); }
       // bulutlu bölgeler
       for (let cz = 0; cz < W.CH; cz++) for (let cx = 0; cx < W.CW; cx++) {
@@ -839,6 +851,7 @@
       this.sim.visuals();
       this.city.visuals(performance.now() / 1000, this.view ? this.view.d : 60);
       this.world.havaAyarla(this.city.hava());
+      this.world.mevsimAyarla(this.city.mevsim().id);
       this.yagisKatman(this.city.hava());
       this.world.frame(dt, performance.now() / 1000, this.view ? this.view.d : 60, this.view ? this.view.t : null);
       this.world.gun(this.city.saat());
@@ -877,7 +890,8 @@
       const sehir = RA.clamp(n / 12, 0, 1) * (0.45 + 0.55 * yakin);
       const hw = W.havaW || {}, gece = W.night || 0, islak = RA.clamp((hw.yagmur || 0) + (hw.kar || 0) * 0.6, 0, 1);
       const dl = this.city.dilim ? this.city.dilim() : 'gunduz';
-      return { deniz, sehir, ruzgar: RA.clamp((d - 55) / 90, 0, 0.8) + (hw.kar || 0) * 0.4 + (hw.sis || 0) * 0.15, yagmur: hw.yagmur || 0, gece: gece * (1 - islak) * 0.9, kus: (1 - gece) * (1 - islak) * (dl === 'sabah' ? 1 : 0.4) * (0.45 + 0.55 * yakin) };
+      const mv = this.city.mevsim ? this.city.mevsim().id : 'yaz', cir = { kis: 0, ilkbahar: 0.6, sonbahar: 0.7 }[mv], kusK = { kis: 0.2, sonbahar: 0.6, ilkbahar: 1.2 }[mv];
+      return { deniz, sehir, ruzgar: RA.clamp((d - 55) / 90, 0, 0.8) + (hw.kar || 0) * 0.4 + (hw.sis || 0) * 0.15 + (mv === 'kis' ? 0.12 : 0), yagmur: hw.yagmur || 0, gece: gece * (1 - islak) * 0.9 * (cir == null ? 1 : cir), kus: RA.clamp((1 - gece) * (1 - islak) * (dl === 'sabah' ? 1 : 0.4) * (0.45 + 0.55 * yakin) * (kusK == null ? 1 : kusK), 0, 1) };
     }
     // bir sesin kameraya göre gücü (0–1)
     sesGuc(x, z) { const v = this.view; if (!v || !v.t) return 0; return RA.clamp(1 - Math.hypot(x - v.t.x, z - v.t.z) / (16 + v.d * 0.45), 0, 1); }

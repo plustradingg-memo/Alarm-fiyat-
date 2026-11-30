@@ -52,6 +52,15 @@
     sis: { k: 0.8, p: 0.11, yazi: 'Sisli: görüş az, araçlar yavaş.', olay: 'Sis bastı: görüş az, araçlar yavaşladı.' },
     kar: { k: 0.68, p: 0.15, yazi: 'Karlı: yollar kaygan, araçlar çok yavaş.', olay: 'Kar yağıyor: yollar kaygan, araçlar çok yavaş gider.' },
   };
+  // Mevsimler: her biri 3 oyun günü (15 dakika). Havanın olasılığı, trafik (yazın okul tatil, plaj dolu;
+  // kışın kayak) ve görünüş (ağaç renkleri, zemin, gün uzunluğu) mevsime göre değişir.
+  const MEVSIM_GUN = 3;
+  const MEVSIM = [
+    { id: 'ilkbahar', ad: 'İlkbahar', p: { acik: 0.55, yagmur: 0.3, sis: 0.15, kar: 0 }, k: { plaj: 0.6, otel: 0.7 }, olay: 'İlkbahar geldi: ağaçlar yeşerdi, çiçekler açtı. Yağmur sık yağar.' },
+    { id: 'yaz', ad: 'Yaz', p: { acik: 0.82, yagmur: 0.13, sis: 0.05, kar: 0 }, k: { okul: 0.3, plaj: 2.2, otel: 0.6 }, olay: 'Yaz geldi: okullar tatilde, herkes plaja gidiyor. Günler uzun.' },
+    { id: 'sonbahar', ad: 'Sonbahar', p: { acik: 0.45, yagmur: 0.32, sis: 0.23, kar: 0 }, k: { okul: 1.15, plaj: 0.4 }, olay: 'Sonbahar geldi: yapraklar sarardı, okullar açıldı. Sis ve yağmur artar.' },
+    { id: 'kis', ad: 'Kış', p: { acik: 0.36, yagmur: 0.12, sis: 0.17, kar: 0.35 }, k: { plaj: 0.15, otel: 2.0 }, olay: 'Kış geldi: günler kısa, kar yağabilir. Dağ otelinde kayak sezonu açıldı.' },
+  ];
   const DILIM = { sabah: 'Sabah trafiği: herkes evden işe ve okula gidiyor.', gunduz: 'Gündüz: alışveriş, iş ve gezme.', aksam: 'Akşam trafiği: herkes işten eve dönüyor.', gece: 'Gece: yollar sakin, sokak lambaları yanıyor.' };
   const GROW_MOOD = 45, SPAWN_MOOD = 50; // memnuniyet bunların altındaysa nüfus artmaz / yeni talep gelmez
   // Şehir görevleri: aynı anda ilk üç bitmemiş görev açıktır (hiçbiri ötekini beklemez); biri bitince sıradaki gelir.
@@ -223,6 +232,7 @@
     constructor(ws) {
       this.ws = ws;
       this.g = new T.Group(); ws.scene.add(this.g);
+      this.ekG = new T.Group(); ws.scene.add(this.ekG); this.ekVar = new Map(); this.ekImza = null;
       this.ghostMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false });
       this.ringMat = new T.MeshBasicMaterial({ color: 0xff8a1f, transparent: true, opacity: 0.9, depthWrite: false });
       this.jamMat = new T.MeshBasicMaterial({ color: 0xff2a1f, transparent: true, opacity: 0.6, depthWrite: false });
@@ -232,7 +242,8 @@
     reset() {
       this.places = []; this.t = 0; this.nextT = 5; this.mood = 85; this.ema = 0; this.uid = 1; this.lvl = 0; this.genis = 0; this.dilimSon = null;
       this.gorev = { tamam: [], ozel: {}, ucak: 0, mem: 0 }; this.gorevT = 0; this.sonInis = null;
-      this.havaSon = null; this.havaZorla = null;
+      this.havaSon = null; this.havaZorla = null; this.mevsimSon = null; this.mevsimZorla = null;
+      if (this.ekVar) { this.ekVar = new Map(); this.ekImza = null; this.ekIlk = false; if (this.ekIm) for (const k in this.ekIm) this.ekIm[k].count = 0; }
       this.yanginT = 240; this.yanginSay = 0; this.hatlar = []; this.metrolar = []; this.metroYolcu = 0; this.trenler = [];
       if (this.ws.world) this.ws.world.reset();
       this.jams = []; this.jt = 0; this.saveT = 0; this.jamHintT = 0; this.gateHintT = 0; this.focusN = 0;
@@ -276,20 +287,24 @@
     saat() { return (SAAT0 + (this.t / GUN) * 24) % 24; }
     dilim() { const h = this.saat(); return h >= 6.5 && h < 9.5 ? 'sabah' : h >= 16.5 && h < 20 ? 'aksam' : h >= 20 || h < 6.5 ? 'gece' : 'gunduz'; }
     saatYazi() { const h = this.saat(), sa = Math.floor(h), dk = Math.floor((h - sa) * 4) * 15; return (sa < 10 ? '0' : '') + sa + ':' + (dk < 10 ? '0' : '') + dk; }
-    saatText() { return RA.t('Saat {s}', { s: this.saatYazi() }) + ' · ' + RA.t(DILIM[this.dilim()]) + ' ' + RA.t(HAVA[this.hava()].yazi); }
+    saatText() { return RA.t('{m}, {g}. gün', { m: RA.t(this.mevsim().ad), g: Math.max(1, this.gunNo() + 1) }) + ' · ' + RA.t('Saat {s}', { s: this.saatYazi() }) + ' · ' + RA.t(DILIM[this.dilim()]) + ' ' + RA.t(HAVA[this.hava()].yazi); }
+    mevsim() { if (this.mevsimZorla) return MEVSIM.find((m) => m.id === this.mevsimZorla) || MEVSIM[0]; return MEVSIM[Math.floor(Math.max(0, this.gunNo()) / MEVSIM_GUN) % 4]; }
+    // yer türünün mevsimdeki trafik çarpanı (yazın okul tatil, plaj dolu; kışın plaj boş, kayak oteli dolu)
+    mevsimK(type) { const k = this.mevsim().k[type]; return k == null ? 1 : k; }
     // gün numarası 06.00'da artar; havası tohumla belirlenir (ilk gün açık)
     gunNo() { return Math.floor(this.t / GUN + (SAAT0 - 6) / 24); }
     hava() {
       if (this.havaZorla) return this.havaZorla;
       const d = this.gunNo(); if (d <= 0) return 'acik';
       let r = RA.rng(this.havaTohum * 31 + d * 7919)(); r = RA.rng(Math.floor(r * 1e9) + d)();
-      for (const k in HAVA) { r -= HAVA[k].p; if (r <= 0) return k; }
+      const P = (this.mevsimZorla ? this.mevsim() : MEVSIM[Math.floor(d / MEVSIM_GUN) % 4]).p;
+      for (const k in HAVA) { r -= P[k]; if (r <= 0) return k; }
       return 'acik';
     }
     havaK() { return HAVA[this.hava()].k; }
     maxPlaces() { return 12 + 3 * (this.ws.world ? this.ws.world.acikSayi() : 4); }
     // trafiğe katkı (yer büyüdükçe artar)
-    weight(p) { return (TYPES[p.type].w || 0) * (0.3 + 0.7 * p.grow); }
+    weight(p) { return (TYPES[p.type].w || 0) * (0.3 + 0.7 * p.grow) * this.mevsimK(p.type); }
 
     /* ---------- ızgara ile eşitleme: bağlandı mı? ---------- */
     sync(grid) {
@@ -452,6 +467,8 @@
     update(dt) {
       this.t += dt;
       this.metroAdim(dt);
+      const mv = this.mevsim().id; if (this.mevsimSon && mv !== this.mevsimSon && this.ws.onMevsim) this.ws.onMevsim(this.mevsim()); this.mevsimSon = mv;
+      if ((this.ekT = (this.ekT || 0) - dt) <= 0) { this.ekT = 1; if (this.ekGuncelle(this.ws.net, false) && this.ws.dunyaYenile) this.ws.dunyaYenile(); }
       const happy = this.mood >= GROW_MOOD;
       for (const p of this.places) {
         p.age += dt;
@@ -575,6 +592,96 @@
     }
 
     /* ---------- görseller ---------- */
+    /* ---------- büyüyen binalar: bağlı yer büyüdükçe yanındaki boş karelere ev ya da ek bina yükselir ---------- */
+    asama(p) { return !p.conn ? -1 : p.grow >= 0.995 ? 3 : p.grow >= 0.66 ? 2 : p.grow >= 0.33 ? 1 : 0; }
+    ekSay(p, s) { const r = TYPES[p.type].role; if (s <= 0) return 0; if (r === 'home') return s; if (r === 'work' || r === 'shop') return s - 1; if (r === 'service') return s >= 3 ? 1 : 0; return 0; }
+    // her yerin büyüyünce kullandığı komşu kareler: boş, açık, düz kara; sırası yere göre hep aynı
+    ekHucreler() {
+      const g = this.ws.grid, W = this.ws.world, A = WS.A, al = new Set(), out = [];
+      if (!g || !W) return out;
+      const bekleyen = new Set(this.places.filter((p) => !p.conn).map((p) => p.i + ',' + p.j));
+      const uygun = (i, j) => {
+        const k = i + ',' + j, c = g.cell(i, j);
+        if (!c || c.pieces.length || bekleyen.has(k) || al.has(k) || this.placeAt(i, j) || !W.acikMi(i, j)) return false;
+        const a = W.tur(i, j); return a === A.CIM || a === A.TARLA || a === A.OVA || a === A.ORMAN || a === A.KUM;
+      };
+      for (const p of this.places.filter((q) => q.conn).sort((a, b) => a.id - b.id)) {
+        const n = this.ekSay(p, this.asama(p)); if (!n) continue;
+        const rnd = RA.rng(p.i * 131 + p.j * 17 + 5);
+        const kom = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].map(([a, b]) => ({ i: p.i + a, j: p.j + b, k: rnd() + (a && b ? 0.7 : 0) })).sort((x, y) => x.k - y.k);
+        let k = 0;
+        for (const q of kom) { if (k >= n || out.length >= 160) break; if (!uygun(q.i, q.j)) continue; al.add(q.i + ',' + q.j); out.push({ p, i: q.i, j: q.j }); k++; }
+      }
+      return out;
+    }
+    // bir ek karenin parçaları: [geometri, x, y, z, sx, sy, sz, dönüş, renk] (karenin ortasına göre)
+    ekParca(p, i, j) {
+      const r = TYPES[p.type].role, rnd = RA.rng(i * 7919 + j * 31 + 3), L = [], ry = Math.floor(rnd() * 2) * Math.PI / 2;
+      const add = (k, x, y, z, sx, sy, sz, col, d) => { const c = Math.cos(ry), s = Math.sin(ry); L.push([k, x * c + z * s, y, -x * s + z * c, sx, sy, sz, ry + (d || 0), col]); };
+      if (r === 'home') {
+        for (const [x, z] of [[-0.42, -0.26], [0.4, 0.3]]) {
+          const w = 0.62 + rnd() * 0.16, d = 0.5 + rnd() * 0.1, h = 0.42 + rnd() * 0.16;
+          add('duvar', x, 0, z, w, h, d, RA.pick([0xf2d7b6, 0xe9e3d3, 0xf5e6c4, 0xdfe7ea, 0xf1c9b5], rnd));
+          add('cati', x, h, z, w + 0.12, w * 0.42, d + 0.12, RA.pick([0xc0573c, 0x8e4a3a, 0xb5482f, 0x5c6f7d], rnd));
+          add('pencere', x, h * 0.55, z, w * 0.72, 0.13, d + 0.03, 0xffffff);
+        }
+        add('cit', 0.62, 0, -0.6, 0.7, 0.16, 0.05, 0xf4f1ea); add('cit', -0.62, 0, 0.62, 0.7, 0.16, 0.05, 0xf4f1ea);
+      } else {
+        const is = r === 'work' || r === 'shop', h = is ? 0.75 + rnd() * 0.45 + (r === 'work' ? 0.25 : 0) : 0.5, w = is ? 1.15 : 1.25, d = is ? 0.95 : 0.75;
+        add('duvar', 0, 0, 0, w, h, d, RA.pick(is ? [0xc9ccd1, 0xb7c4cf, 0xd8cfc0, 0xa9b5bf, 0xd7d2c8] : [0xeee6d6, 0xe6ddd0], rnd));
+        add('duvar', 0, h, 0, w + 0.06, 0.06, d + 0.06, 0x8f949b);
+        for (let f = 0; 0.3 + f * 0.38 < h - 0.12; f++) add('pencere', 0, 0.3 + f * 0.38, 0, w + 0.02, 0.12, d + 0.02, 0xffffff);
+        if (r === 'shop') add('duvar', 0, 0.2, 0, w + 0.12, 0.07, d + 0.12, RA.pick([0xd8432f, 0x2f6fd6, 0x1f9d61, 0xe0a21f], rnd));
+      }
+      return L;
+    }
+    // ek binaları güncelle; kareler değiştiyse true (dünyanın süsleri ve zemini yenilensin)
+    ekGuncelle(net, zorla) {
+      if (!net || !this.ws.world || !this.ws.world.M) return false;
+      const imza = this.places.filter((p) => p.conn).map((p) => p.id + ':' + this.asama(p)).join('|');
+      if (!zorla && imza === this.ekImza) return false;
+      this.ekImza = imza;
+      if (!this.ekIm) {
+        const kutu = () => { const q = new T.BoxGeometry(1, 1, 1); q.translate(0, 0.5, 0); return q; };
+        const cati = (() => { const sh = new T.Shape(); sh.moveTo(-0.5, 0); sh.lineTo(0.5, 0); sh.lineTo(0, 1); sh.lineTo(-0.5, 0); const q = new T.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false }); q.translate(0, 0, -0.5); return q; })();
+        const Wm = this.ws.world.M;
+        this.ekIm = {};
+        for (const [k, geo, mat, golge] of [['duvar', kutu(), Wm.duz, true], ['cati', cati, Wm.duz, true], ['pencere', new T.BoxGeometry(1, 1, 1), Wm.pencere, false], ['cit', kutu(), Wm.duz, false]]) {
+          const im = new T.InstancedMesh(geo, mat, 900); im.count = 0; im.castShadow = golge; im.receiveShadow = true; im.frustumCulled = false; this.ekIm[k] = im; this.ekG.add(im);
+        }
+      }
+      const eski = this.ekVar, yeni = new Map(), now = performance.now() / 1000;
+      let degisti = false;
+      for (const e of this.ekHucreler()) {
+        const k = e.i + ',' + e.j + ':' + e.p.id;
+        let o = eski.get(k);
+        if (!o) { o = { i: e.i, j: e.j, L: this.ekParca(e.p, e.i, e.j), t0: zorla && !this.ekIlk ? now - 9 : now }; degisti = true; }
+        yeni.set(k, o);
+      }
+      if (eski.size !== yeni.size || [...eski.keys()].some((k) => !yeni.has(k))) degisti = true;
+      this.ekVar = yeni; this.ekIlk = true;
+      this.ekCiz(now);
+      return degisti;
+    }
+    // örnekleri yerleştir; yeni çıkanlar yerden yükselerek büyür
+    ekCiz(now) {
+      if (!this.ekIm) return;
+      const net = this.ws.net, o = this.ekO || (this.ekO = new T.Object3D()), col = new T.Color(), say = {};
+      for (const k in this.ekIm) say[k] = 0;
+      let dogan = false;
+      for (const e of this.ekVar.values()) {
+        const t = RA.clamp((now - e.t0) / 0.9, 0, 1); if (t < 1) dogan = true;
+        const f = t >= 1 ? 1 : 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2), yan = 0.55 + 0.45 * Math.min(1, t * 1.6);
+        const x0 = net.cx(e.i), z0 = net.cz(e.j);
+        for (const [k, x, y, z, sx, sy, sz, ry, c] of e.L) {
+          const im = this.ekIm[k]; if (!im || say[k] >= 900) continue;
+          o.position.set(x0 + x, y * f, z0 + z); o.rotation.set(0, ry, 0); o.scale.set(sx * yan, Math.max(0.001, sy * f), sz * yan); o.updateMatrix();
+          im.setMatrixAt(say[k], o.matrix); im.setColorAt(say[k], col.setHex(c)); say[k]++;
+        }
+      }
+      for (const k in this.ekIm) { const im = this.ekIm[k]; im.count = say[k]; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
+      this.ekDogan = dogan;
+    }
     clearVisuals() { while (this.g.children.length) this.g.remove(this.g.children[0]); this.pins = []; this.jamRings = []; }
     /* ---------- metro: istasyonlar arası yeraltı hattı; haritada yarı saydam çizgi ve üstünde giden tren ---------- */
     metroYol(net, h) {
@@ -667,6 +774,7 @@
         sp.center.set(0.5, 0); sp.scale.set(0.75, 0.75, 1); sp.renderOrder = 19; sp.position.set(net.cx(i) + 0.55, 1.1, net.cz(j) + 0.55); this.g.add(sp);
       }));
       this.metroGorsel(net);
+      this.ekGuncelle(net, true);
       if (this.ws.hatDuzen) for (const k of this.ws.hatDuzen.duraklar) {
         const [i, j] = k.split(',').map(Number);
         const sp = new T.Sprite(new T.SpriteMaterial({ map: durakTex(this.ws.hatDuzen.renk), transparent: true, depthTest: false, opacity: 0.85 }));
@@ -685,6 +793,7 @@
     }
     visuals(now, viewD) {
       const s = RA.clamp(viewD / 50, 0.8, 2.3);
+      if (this.ekDogan) this.ekCiz(performance.now() / 1000);
       for (const pin of this.pins) {
         const urgent = pin.p.age > 45;
         if (urgent !== pin.urgent) { pin.urgent = urgent; pin.sp.material.map = pinTex(pin.p.type, urgent); pin.sp.material.needsUpdate = true; }
@@ -723,6 +832,7 @@
   City.TYPES = TYPES;
   City.HOW = HOW;
   City.LEVELS = LEVELS;
+  City.MEVSIM = MEVSIM;
   City.ROLE_W = ROLE_W;
   City.GOREV = GOREV;
   City.HAVA = HAVA;

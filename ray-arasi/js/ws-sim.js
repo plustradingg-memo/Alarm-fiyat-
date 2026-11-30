@@ -515,6 +515,7 @@
       return Math.min(44, Math.round(w * dens));
     }
     spawnCars(dt) {
+      const city = this.ws.city;
       const net = this.net;
       const target = this.carTarget();
       // yoldaki araç hedefin altındaysa girişler ve otoparklar daha sık araç gönderir (şehir büyüdükçe trafik gerçekten artar)
@@ -546,7 +547,7 @@
         }
         L.emitT -= dt;
         if (L.emitT > 0 || L.count <= 0 || this.cars.length >= target) continue;
-        L.emitT = (interval * (0.7 + this.rnd() * 0.9)) / Math.max(0.55, L.count / (L.cap * 0.42)) / L.emit * (this.hatliYer && this.hatliYer.has(L.key) ? 1.45 : 1) * (this.metroluYer && this.metroluYer.has(L.key) ? 1.9 : 1); // dolu otopark daha sık, azalan otopark daha seyrek araç gönderir
+        L.emitT = (interval * (0.7 + this.rnd() * 0.9)) / Math.max(0.55, L.count / (L.cap * 0.42)) / L.emit * (this.hatliYer && this.hatliYer.has(L.key) ? 1.45 : 1) * (this.metroluYer && this.metroluYer.has(L.key) ? 1.9 : 1) / (city && L.place ? Math.max(0.12, city.mevsimK(L.place.type)) : 1); // dolu otopark daha sık, azalan otopark daha seyrek araç gönderir
         const trip = this.findTrip({ i: L.i, j: L.j, k: L.k, din: 'C' }, L.key, null, L.role);
         if (!trip || !free(trip.route[0])) { L.emitT = 1.2; continue; }
         L.count--; L.lift = 1;

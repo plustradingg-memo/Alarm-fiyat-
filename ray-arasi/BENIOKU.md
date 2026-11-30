@@ -502,6 +502,22 @@ hızlanır). Harita düğmesi **trafik haritasını** açar: her yol karesi ara�
 beklediğine göre yeşil, sarı ya da kırmızı boyanır. Haritayı hiç açmamış oyuncuya ilk sıkışmada düğmeyi gösteren bir
 balon çıkar; balona dokununca harita açılır.
 
+**Mevsimler:** İlkbahar, yaz, sonbahar ve kış üçer oyun günü sürer (bir yıl 12 gün, yaklaşık bir saat). Mevsim
+değişince söylenir; saate dokununca mevsim ve gün yazar.
+- **Görünüş:** ilkbaharda ağaçlar açık yeşil, bazıları pembe-beyaz çiçekli; sonbaharda sarı, turuncu, kızıl; kışın
+  yapraklı ağaçlar çıplak (gri-kahve), çamlar karlı, zemin soğuk ve hafif beyaz. Yazın günler uzun (güneş geç batar),
+  kışın kısa.
+- **Hava:** yazın çoğunlukla açık, kar yok; ilkbahar ve sonbaharda yağmur ve sis sık; karlı günler yalnızca kışın.
+- **Trafik:** yazın okullar tatil (okul trafiği %30), plaj dolu (2,2 kat); kışın plaj boş, dağ otelinde kayak sezonu
+  (2 kat); sonbaharda okullar açılır.
+- **Ses:** kışın cırcır böceği yok, kuş az; ilkbaharda kuşlar daha çok.
+
+**Büyüyen binalar:** Bağlı yerler memnuniyet yüksekken büyür (nüfus ve iş artar) ve bu görünür: büyüme üç aşamada
+(%33, %66, %100) yanındaki boş, düz karelere yeni yapılar yükselir. Mahallenin yanına ikişer ev ve bahçe çiti (aşama
+başına bir kare), fabrika, ofis, liman ve AVM'nin yanına pencere sıralı ek bloklar (AVM'ninkiler renkli tenteli), okul,
+hastane ve itfaiyenin yanına tam büyüyünce alçak bir ek bina gelir. Yeni yapı yerden yükselerek belirir, ağaçlar
+kalkar, zemin düzleşir; gece pencereleri yanar. O kareye yol çizilirse ek bina kalkar, yer başka boş kareye büyür.
+
 **Mini harita:** Harita açılmaya başlayınca (ilk yeni bölgede) sağ üstte bütün şehrin küçük haritası çıkar: arazi
 (deniz, nehir, dağ, orman), yollar, raylar, bağlı yerler, bulutlu bölgeler; turuncu noktalar bekleyen talep, kırmızılar
 sıkışma, beyaz çerçeve ekranda görünen yer. Dokunulan ya da parmakla gezilen yere kamera gider. Köşedeki düğme haritayı
@@ -730,7 +746,9 @@ Gerçek dokunuş ve sürüklemelerle şunları dener:
   sabah/akşam trafiği ve gece lambaları; talepler geldikçe bölgelerin açılması, kıyıda liman ve gemi, demiryolunda
   istasyon, kumsalda plaj, ovada havalimanı; nehirde düz köprü, dağda tünel, denize yol yapılamaması; ovaya pist
   çizince uçakların inmesi; hız düğmesi (4× zaman), trafik haritası ve onu gösteren balon; şehir görevleri ve
-  paneli; mini harita (görünme, renkler, dokununca kamera, küçültme); üç şehir yuvası; rehberin bütün adımları; günlük hava (dağılım, karda yavaşlama, kar/yağmur katmanı);
+  paneli; mevsimler (sıra, mevsime göre hava, okul/plaj trafiği, gün uzunluğu, ağaç renkleri, bildirim); mini harita
+  (görünme, renkler, dokununca kamera, küçültme); büyüyen binalar (aşamalar, boş karede durma,
+  kayıt); üç şehir yuvası; rehberin bütün adımları; günlük hava (dağılım, karda yavaşlama, kar/yağmur katmanı);
   ambulans (kırmızıda beklemeden varış), kaza (yol kapanır, işaret, memnuniyet), yol çalışması (yarı hız), yangın
   ve itfaiye; tek yön (ters giden araç yok), döner kavşak (kilitlenmeden geçiş), otoyol (1,6 kat hız), otobüs
   hattı, metro (İlçe kilidi, tren, yolcu), feribot iskelesi (yanaşma, araç indirme/bindirme, feribot yokken rampada

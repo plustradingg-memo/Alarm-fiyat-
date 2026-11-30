@@ -437,6 +437,7 @@
         }
       }
       for (const k in this.ims) { const im = this.ims[k]; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
+      this.yaprakTaban = null; if (this.mevsimId && this.mevsimId !== 'yaz') this.mevsimUygula(); // süsler yeniden dizildi: mevsim rengi yeniden
       if (this.dirty) this.bulutlar();
     }
 
@@ -535,14 +536,39 @@
 
     /* ---------- gün / gece ---------- */
     // gecelik: 0 gündüz, 1 gece (gün doğumu/batımında yumuşak geçiş)
-    static gecelik(h) {
-      if (h >= 7 && h <= 18) return 0;
-      if (h >= 20.5 || h <= 4.5) return 1;
-      if (h > 18) return RA.smooth((h - 18) / 2.5);
-      return 1 - RA.smooth((h - 4.5) / 2.5);
+    // mevsime göre gün uzunluğu: yazın güneş erken doğup geç batar, kışın geç doğup erken batar
+    static gecelik(h, mevsim) {
+      const ak = { yaz: 1, kis: -1.5, sonbahar: -0.5 }[mevsim] || 0, sa = { yaz: -1, kis: 1, sonbahar: 0.3 }[mevsim] || 0;
+      if (h >= 7 + sa && h <= 18 + ak) return 0;
+      if (h >= 20.5 + ak || h <= 4.5 + sa) return 1;
+      if (h > 18 + ak) return RA.smooth((h - 18 - ak) / 2.5);
+      return 1 - RA.smooth((h - 4.5 - sa) / 2.5);
+    }
+    // ağaç ve zemin renkleri mevsime göre (yaz: olduğu gibi)
+    mevsimAyarla(id) { if (id === this.mevsimId) return; this.mevsimId = id; this.mevsimRenk = new T.Color({ ilkbahar: 0xf3fff0, yaz: 0xffffff, sonbahar: 0xfff0d2, kis: 0xe2e8e6 }[id] || 0xffffff); this.mevsimUygula(); }
+    mevsimUygula() {
+      const id = this.mevsimId || 'yaz', c = new T.Color(), t = new T.Color();
+      const GUZ = [0xd9822b, 0xc94f2a, 0xe0b23a, 0xb86a2a, 0x9aa83a, 0xe39a3a];
+      this.yaprakTaban = this.yaprakTaban || {};
+      for (const k of ['yuvarlak', 'cali', 'koni']) {
+        const im = this.ims[k]; if (!im || !im.instanceColor) continue;
+        const a = im.instanceColor.array;
+        if (!this.yaprakTaban[k]) this.yaprakTaban[k] = Float32Array.from(a.subarray(0, im.count * 3));
+        const b = this.yaprakTaban[k];
+        for (let n = 0; n < im.count; n++) {
+          c.setRGB(b[n * 3], b[n * 3 + 1], b[n * 3 + 2]);
+          const hs = ((n * 2654435761) >>> 0) / 4294967296;
+          if (k === 'koni') { if (id === 'kis') c.lerp(t.setHex(0xf4f7fb), 0.3); }
+          else if (id === 'ilkbahar') { if (k === 'yuvarlak' && hs < 0.16) c.setHex(hs < 0.08 ? 0xf4a7c0 : 0xfbe3ea); else c.lerp(t.setHex(0x9fd86a), 0.3); }
+          else if (id === 'sonbahar') c.lerp(t.setHex(GUZ[Math.floor(hs * GUZ.length)]), 0.82);
+          else if (id === 'kis') c.lerp(t.setHex(k === 'yuvarlak' ? 0x6e5a48 : 0x7d6f5c), 0.8).lerp(t.setHex(0xf2f5f9), hs < 0.5 ? 0.14 : 0.04);
+          a[n * 3] = c.r; a[n * 3 + 1] = c.g; a[n * 3 + 2] = c.b;
+        }
+        im.instanceColor.needsUpdate = true;
+      }
     }
     gun(h) {
-      const n = World.gecelik(h); this.night = n;
+      const n = World.gecelik(h, this.mevsimId); this.night = n;
       const L = this.ws.lights, alaca = 1 - Math.abs(n - 0.5) * 2; // gün doğumu/batımı turuncusu
       L.sun.intensity = RA.lerp(2.0, 0.25, n);
       L.sun.color.setHex(0xffe2b8).lerp(new T.Color(0xff9a5a), alaca * 0.7).lerp(new T.Color(0x9fb4ff), n * 0.8);
@@ -559,9 +585,10 @@
       L.sun.intensity *= 1 - (W.yagmur * 0.5 + W.kar * 0.22 + W.sis * 0.32);
       L.hemi.intensity *= 1 - (W.yagmur * 0.28 + W.sis * 0.12);
       this.M.zemin.color.setHex(0xffffff).lerp(new T.Color(0xb4bcc4), W.yagmur * 0.55); // ıslak zemin koyulaşır
+      if (this.mevsimRenk) this.M.zemin.color.multiply(this.mevsimRenk);
       this.scene.background.lerp(new T.Color(0x8e9aa5), W.yagmur * 0.6 * gun).lerp(new T.Color(0xdde4ec), W.kar * 0.55 * gun).lerp(new T.Color(0xc9cfd4), W.sis * 0.75 * gun);
       if (this.scene.fog) this.scene.fog.color.copy(this.scene.background);
-      this.M.zemin.emissive.setHex(0xe8eef6); this.M.zemin.emissiveIntensity = W.kar * 0.34 * (1 - n * 0.7);
+      this.M.zemin.emissive.setHex(0xe8eef6); this.M.zemin.emissiveIntensity = Math.max(W.kar, this.mevsimId === 'kis' ? 0.5 : 0) * 0.34 * (1 - n * 0.7);
       this.M.su.color.lerp(new T.Color(0x7d8c99), W.yagmur * 0.4);
       if (this.ortuMat) this.ortuMat.color.setHex(0xf4f7fb).lerp(new T.Color(0x263048), n);
       this.M.bulut.color.setHex(0xffffff).lerp(new T.Color(0x66708e), n); this.M.bulut.emissiveIntensity = 0.25 * (1 - n * 0.6);

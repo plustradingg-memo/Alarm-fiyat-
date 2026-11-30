@@ -111,6 +111,9 @@ const IZINLI = new Set(['TR', 'EN']);
       ws.setTool('oneway'); ws.applyStroke([29, 30, 31].map((j) => ({ i: 12, j }))); window.__tara();
       ws.setTool('doner'); ws.donerYap({ i: 16, j: 28 }); window.__tara();
       ws.setTool('otoyol'); ws.applyStroke([35, 36, 37].map((j) => ({ i: 20, j }))); window.__tara();
+      // mevsimler
+      for (const m of RA.WS.City.MEVSIM) { ws.city.mevsimZorla = m.id; ws.toast(RA.t(m.olay)); window.__tara(); ws.toast(ws.city.saatText()); window.__tara(); }
+      ws.city.mevsimZorla = null;
       // mini harita
       RA.store.set('ws.miniGordu', false); ws.world.ac(3, 3); ws.miniT = 0; ws.balonKapat(); ws.frame(0.05); window.__tara(); ws.balonKapat();
       // metro ve feribot
