@@ -805,7 +805,8 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await atolye('rail');
   ok(await page.evaluate((acik) => RA.app.state === 'workshop' && JSON.stringify(RA.app.ws.world.serialize().sort()) === JSON.stringify(acik), JSON.parse(saved)[2]), 'demiryolu sekmesinden de aynı şehir açılıyor');
   console.log('\nŞEHİRLERİM: ÜÇ AYRI ŞEHİR');
-  const s1 = await page.evaluate(() => ({ yer: RA.app.ws.city.places.length, acik: RA.app.ws.world.acikSayi() }));
+  // ölçümle kayıt arasında yeni talep gelmesin diye zaman durur
+  const s1 = await page.evaluate(() => { RA.app.manual = true; return { yer: RA.app.ws.city.places.length, acik: RA.app.ws.world.acikSayi() }; });
   await page.locator('#ws-menu').tap(); await page.locator('#ws-sehirler').tap();
   const yuvalar = await page.evaluate(() => [...document.querySelectorAll('#ws-spanel .yuva')].map((b) => b.textContent));
   ok(yuvalar.length === 3 && /Şu an/.test(yuvalar[0]) && /Boş/.test(yuvalar[1]) && /Boş/.test(yuvalar[2]), 'Şehirlerim: üç yuva; şu anki şehrin aşaması ve nüfusu yazıyor ("' + yuvalar[0] + '")');
@@ -813,7 +814,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   const s2 = await page.evaluate(() => ({ yuva: RA.app.ws.yuva, yer: RA.app.ws.city.places.length, acik: RA.app.ws.world.acikSayi(), baslik: document.getElementById('ws-title').textContent }));
   ok(s2.yuva === 2 && s2.yer === 0 && s2.acik === 4 && s2.baslik === 'Şehir 2', '2. yuvada yeni bir şehir kuruldu (başlık "' + s2.baslik + '")');
   await page.locator('#ws-menu').tap(); await page.locator('#ws-sehirler').tap(); await page.locator('#ws-spanel [data-yuva="1"]').tap();
-  const s1b = await page.evaluate(() => ({ yuva: RA.app.ws.yuva, yer: RA.app.ws.city.places.length, acik: RA.app.ws.world.acikSayi() }));
+  const s1b = await page.evaluate(() => { RA.app.manual = false; return { yuva: RA.app.ws.yuva, yer: RA.app.ws.city.places.length, acik: RA.app.ws.world.acikSayi() }; });
   ok(s1b.yuva === 1 && s1b.yer === s1.yer && s1b.acik === s1.acik, '1. yuvaya dönünce eski şehir olduğu gibi geldi (' + s1b.yer + ' yer, ' + s1b.acik + ' bölge)');
   await page.locator('#ws-menu').tap(); await page.locator('#ws-new').tap();
   const fresh = await page.evaluate(() => { const ws = RA.app.ws; let n = 0; ws.grid.each((c) => (n += c.pieces.length)); return { n, places: ws.city.places.length, acik: ws.world.acikSayi(), undo: !document.getElementById('ws-undo').disabled }; });
