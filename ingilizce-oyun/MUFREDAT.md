@@ -1,4 +1,4 @@
-# 4–6 yaş müfredatı (9 konu, 85 durak)
+# 4–6 yaş müfredatı (12 konu, 111 durak)
 
 ## Öğretim yaklaşımı
 
@@ -7,15 +7,29 @@
 - **Sarmal tekrar.** Her kelimenin ne kadar bilindiği izlenir (güç 0–5). Her durağın oyununa önceki duraklardan en zayıf 2 kelime karışır; her konunun sonundaki tekrar durağı o konunun en zayıf 6 kelimesini sorar.
 - **Dört beceri türü.** Dinle-dokun (anlama), evet/hayır (cümle anlama), kutuya koy (dinle ve yap), eşleştirme (hafıza).
 - **Soru-cevap.** Bubu önce soruyu sorup kendisi cevaplar (model), sonra çocuk resme ya da evet/hayır düğmesine dokunarak cevaplar; Bubu cevabı tam cümleyle söyler: "Is it a dog?" → "Yes, it is! It's a dog."
+- **Hareketle öğrenme ("Bubu says").** Bubu "Bubu says: jump!" derse çocuk hareketin resmine dokunur ve kendisi de yapar; "Bubu says" demeden söylerse el düğmesine dokunur. Dikkatli dinlemeyi ve komut anlamayı geliştirir.
+- **Tekrarlı resimli kitap.** Her sayfada aynı kalıp tekrarlanır ("Cat, cat, what do you see? I see a dog looking at me."); çocuk sayfayı kendisi çevirir.
+- **Konu hediyesi.** Bir konunun bütün durakları bitince evcil hayvana o konuya özel büyük bir hediye gider.
 - **Ritim ve hikâye.** Tekerlemeler kelimeleri sesle ve hareketle pekiştirir; hikâyeler kelimeleri bir bağlamda kullandırır.
 - **Ceza yok.** Yanlışta ne seçildiği söylenir, ipucu adım adım artar; hiçbir şey kaybedilmez.
 - **Ödül.** Her durak evcil hayvana mama, oda eşyası ya da kıyafet kazandırır (sırayla, rastgele değil).
 
 ## Konu grupları
 
-Ana sayfada 9 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
+Ana sayfada 12 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
 
-### Hayvanlar (Animals) — 14 durak
+### Selamlaşma (Hello!) — 6 durak
+
+| # | Durak | Tür | Kelimeler | Kalıp |
+|---|---|---|---|---|
+| 1 | Selamlaşma | Öğren + evet/hayır | hello, goodbye, good morning, good night | Hello! How are you? |
+| 2 | Hello chant | Tekerleme | hello, good morning, good night, goodbye | Hello, hello, how are you? |
+| 3 | Nezaket | Öğren + eşleştirme | please, thank you, sorry, you're welcome | Milk, please! |
+| 4 | Ne dersin? | Soru-cevap | good night, thank you, hello, please, goodbye, sorry | It is morning. What do you say? Good morning! / It is night. What do you say? / You get a gift. What do you say? / Your friend is here. What do you say? |
+| 5 | Hello, friends! | Resimli kitap | cat, dog, duck, cow, goodbye | Hello, cat! Meow! Hello, Bubu! |
+| 6 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+
+### Hayvanlar (Animals) — 15 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
@@ -31,8 +45,9 @@ Ana sayfada 9 konu kartı vardır; çocuk istediği konuya girer. Konunun içind
 | 10 | Kim? | Soru-cevap | cow, dog, cat, duck, lion, sheep | Who says tweet? The bird says tweet! / Who says …? |
 | 11 | Hayvanlar 4 | Öğren + eşleştirme | rabbit, frog, bear, turtle | It's a rabbit. |
 | 12 | Forest chant | Tekerleme | rabbit, frog, bear, turtle | Rabbit, rabbit, hop, hop, hop! |
-| 13 | Bubu is at the pond! | Hikâye | frog, rabbit, turtle | Where is the frog? / The rabbit is hungry! Give the rabbit a carrot! / Who is slow? Find the turtle! |
-| 14 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+| 13 | What do you see? | Resimli kitap | cat, dog, duck, frog, rabbit | Bubu, Bubu, what do you see? I see a cat looking at me. |
+| 14 | Bubu is at the pond! | Hikâye | frog, rabbit, turtle | Where is the frog? / The rabbit is hungry! Give the rabbit a carrot! / Who is slow? Find the turtle! |
+| 15 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Renkler ve şekiller (Colours and shapes) — 9 durak
 
@@ -48,7 +63,7 @@ Ana sayfada 9 konu kartı vardır; çocuk istediği konuya girer. Konunun içind
 | 8 | Ne şekil? | Soru-cevap | triangle, square, heart, circle | What shape is it? It's a circle. / What shape is it? / Is it …? |
 | 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Yiyecekler (Food) — 11 durak
+### Yiyecekler (Food) — 12 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
@@ -59,10 +74,11 @@ Ana sayfada 9 konu kartı vardır; çocuk istediği konuya girer. Konunun içind
 | 5 | Sebzeler | Öğren + eşleştirme | carrot, tomato, potato, corn | I eat carrots. |
 | 6 | Yummy chant | Tekerleme | apple, milk, soup, ice cream | Apple, apple, crunch, crunch, crunch! |
 | 7 | Bu ne? (yiyecek) | Soru-cevap | banana, milk, carrot, tomato, egg, cake | What is it? It's an apple. / Is it …? / Where is …? / Is it bread? |
-| 8 | Meyveler 2 | Öğren + kutuya koy | grapes, watermelon, pear, lemon | I like grapes! |
-| 9 | Yiyecekler 2 | Öğren + eşleştirme | cheese, soup, cake, ice cream | I want cheese. |
-| 10 | Bubu is hungry! | Hikâye | soup, cheese, ice cream | Find the soup! / Give Bubu the cheese! / Where is the ice cream? |
-| 11 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+| 8 | Bubu is hungry | Resimli kitap | apple, banana, strawberry, cookie | Bubu is hungry. Bubu eats one apple. |
+| 9 | Meyveler 2 | Öğren + kutuya koy | grapes, watermelon, pear, lemon | I like grapes! |
+| 10 | Yiyecekler 2 | Öğren + eşleştirme | cheese, soup, cake, ice cream | I want cheese. |
+| 11 | Bubu is hungry! | Hikâye | soup, cheese, ice cream | Find the soup! / Give Bubu the cheese! / Where is the ice cream? |
+| 12 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Sayılar (Numbers) — 7 durak
 
@@ -76,7 +92,7 @@ Ana sayfada 9 konu kartı vardır; çocuk istediği konuya girer. Konunun içind
 | 6 | Kaç tane? 2 | Soru-cevap | eight, ten, three, nine, seven, one | How many stars? Seven stars! / How many …? |
 | 7 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Vücudum ve ailem (My body and family) — 9 durak
+### Vücudum ve ailem (My body and family) — 10 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
@@ -84,11 +100,12 @@ Ana sayfada 9 konu kartı vardır; çocuk istediği konuya girer. Konunun içind
 | 2 | Vücudum | Öğren + kutuya koy | hand, foot, arm, leg | This is my hand. |
 | 3 | Body chant | Tekerleme | hand, foot, arm, leg | Hand, hand, clap, clap, clap! |
 | 4 | Nerede? | Soru-cevap | eye, hand, ear, foot, mouth, leg | Where is your nose? Here is my nose! / Where is your eye? / Where is your hand? / Where is your ear? |
-| 5 | Ailem | Öğren + eşleştirme | mother, father, baby, grandmother | This is my mother. |
-| 6 | Family chant | Tekerleme | mother, father, baby, grandmother | Mother, mother, I love you! |
-| 7 | Ailem 2 | Öğren + evet/hayır | girl, boy, grandfather, teacher | This is a girl. |
-| 8 | Kim bu? | Soru-cevap | father, baby, teacher, grandmother, girl | Who is it? It's my mother. / Is it my father? / Is it my grandmother? / Where is …? |
-| 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+| 5 | Bubu says | Bubu says | nose, ear, hand, foot, eye, mouth | Bubu says: touch your nose! / Bubu says: touch your ear! / Bubu says: clap your hands! |
+| 6 | Ailem | Öğren + eşleştirme | mother, father, baby, grandmother | This is my mother. |
+| 7 | Family chant | Tekerleme | mother, father, baby, grandmother | Mother, mother, I love you! |
+| 8 | Ailem 2 | Öğren + evet/hayır | girl, boy, grandfather, teacher | This is a girl. |
+| 9 | Kim bu? | Soru-cevap | father, baby, teacher, grandmother, girl | Who is it? It's my mother. / Is it my father? / Is it my grandmother? / Where is …? |
+| 10 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Taşıtlar (Vehicles) — 8 durak
 
@@ -129,7 +146,7 @@ Ana sayfada 9 konu kartı vardır; çocuk istediği konuya girer. Konunun içind
 | 6 | It's rainy today! | Hikâye | boots, coat, rainbow | Find the boots! / Give Bubu the coat! / Where is the rainbow? |
 | 7 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Oyun ve duygular (Play and feelings) — 11 durak
+### Oyun ve duygular (Play and feelings) — 14 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
@@ -139,14 +156,41 @@ Ana sayfada 9 konu kartı vardır; çocuk istediği konuya girer. Konunun içind
 | 4 | Hareketler 2 | Öğren + kutuya koy | read, sleep, eat, drink | I can read. |
 | 5 | Action chant | Tekerleme | run, dance, sing, swim | Run, run, run with me! |
 | 6 | Yapabilir mi? | Soru-cevap | duck, fish, horse, bird, cat | Can a fish swim? Yes, it can! / Can a duck swim? / Can a fish run? / Who can run? |
-| 7 | Duygular | Öğren + evet/hayır | happy, sad, angry, sleepy | I'm happy. |
-| 8 | Feelings chant | Tekerleme | happy, sad, sleepy, angry | Happy, happy, ha, ha, ha! |
-| 9 | Duygular 2 | Öğren + evet/hayır | scared, surprised, hot, cold | I'm scared. |
-| 10 | Nasılsın? | Soru-cevap | sad, happy, sleepy, angry, cold | How are you? I'm happy. / Are you sad? / Are you angry? / Who is sleepy? |
-| 11 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+| 7 | Hareketler 3 | Öğren + evet/hayır | jump, clap, walk, climb | I can jump. |
+| 8 | Bubu says | Bubu says | jump, run, clap, dance, sing, swim | Bubu says: jump! / Bubu says: run! / Bubu says: clap! |
+| 9 | Bubu says | Bubu says | walk, eat, sleep, climb, drink, read | Bubu says: walk! / Bubu says: eat! / Bubu says: sleep! |
+| 10 | Duygular | Öğren + evet/hayır | happy, sad, angry, sleepy | I'm happy. |
+| 11 | Feelings chant | Tekerleme | happy, sad, sleepy, angry | Happy, happy, ha, ha, ha! |
+| 12 | Duygular 2 | Öğren + evet/hayır | scared, surprised, hot, cold | I'm scared. |
+| 13 | Nasılsın? | Soru-cevap | sad, happy, sleepy, angry, cold | How are you? I'm happy. / Are you sad? / Are you angry? / Who is sleepy? |
+| 14 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-Toplam: 9 konu, 85 durak; yaklaşık 130 kelime, 15 soru-cevap durağı, 17 tekerleme, 11 hikâye, 1 market oyunu, 9 tekrar durağı.
+### Zıtlıklar ve yerler (Opposites and places) — 8 durak
+
+| # | Durak | Tür | Kelimeler | Kalıp |
+|---|---|---|---|---|
+| 1 | Büyük-küçük | Öğren + evet/hayır | big, small, long, short | It's big. |
+| 2 | Hızlı-yavaş | Öğren + kutuya koy | fast, slow, up, down | It's fast. |
+| 3 | Opposites chant | Tekerleme | big, long, fast, up | Big and small, big and small! |
+| 4 | Hangisi? | Soru-cevap | small, slow, fast, long, up | Is it big? Yes, it is! / Is it big? / Is it slow? / Which one is fast? |
+| 5 | Nerede? | Öğren + evet/hayır | in, on, under, next to | The cat is in the box. |
+| 6 | Kedi nerede? | Soru-cevap | on, under, next to, in | Where is the cat? It's in the box. / Is the cat on …? / Is the cat in …? / Where is the cat? Next to the box! |
+| 7 | Where is my teddy bear? | Resimli kitap | bed, chair, teddy bear | Where is my teddy bear? |
+| 8 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+
+### Günüm (My day) — 6 durak
+
+| # | Durak | Tür | Kelimeler | Kalıp |
+|---|---|---|---|---|
+| 1 | Sabah | Öğren + evet/hayır | wake up, wash my hands, brush my teeth, eat breakfast | I wake up. |
+| 2 | Morning chant | Tekerleme | wake up, wash my hands, brush my teeth, eat breakfast | Wake up, wake up, good morning! |
+| 3 | Günüm | Öğren + eşleştirme | get dressed, go to school, take a shower, read a story | I get dressed. |
+| 4 | Ne yaparım? | Soru-cevap | wash my hands, eat breakfast, take a shower, get dressed, read a story, brush my teeth | It is morning. What do I do? I wake up. / My hands are dirty. What do I do? / I am hungry. What do I do? / I am dirty. What do I do? |
+| 5 | My day | Resimli kitap | wake up, wash my hands, eat breakfast, brush my teeth, go to school, read a story | In the morning, I wake up. |
+| 6 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+
+Toplam: 12 konu, 111 durak; yaklaşık 165 kelime ve kalıp, 18 soru-cevap durağı, 20 tekerleme, 11 hikâye, 5 resimli kitap, 3 "Bubu says" oyunu, 1 market oyunu, 12 tekrar durağı.
 
 ## Yeni durak eklemek
 
-`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `TALE` hikâye, `QA` soru-cevap, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.
+`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `TALE` hikâye, `QA` soru-cevap, `SAYS` Bubu says, `BOOK` resimli kitap, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.

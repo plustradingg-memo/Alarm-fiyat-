@@ -28,6 +28,7 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 4b. ✅ Müfredat 53 durağa çıktı (MUFREDAT.md): tekrar durakları, hareketler ("I can ..."), 5 hikâye, 11 tekerleme
 4c. ✅ Soru-cevap durakları (6) ve 6 yeni hikâye: 65 durak; deneme için bütün duraklar açık (ebeveyn ayarı)
 4d. ✅ Konu grupları: ana sayfada 9 konu kartı, konu içinde sıralı duraklar; 20 yeni durak (85); ilerleme durak kimliğine göre tutulur
+4e. ✅ 3 yeni konu (selamlaşma, zıtlıklar ve yerler, günüm), "Bubu says" oyunu, tekrarlı resimli kitaplar, konu bitirme hediyesi: 12 konu, 111 durak
 5. Çocuk profilleri + ebeveyn paneli + yaş grubu seçimi (henüz değil)
 6. Uygulama olarak paketleme ve mağaza hazırlığı
 7. Sıradaki yaş grubu

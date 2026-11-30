@@ -276,8 +276,8 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
   await step('eski kayıt bozulmaz; ana sayfada yalnızca yol ve evcil dost var', async () => {
     const st = await store(page);
     assert.equal(st.stars, 12); assert.deepEqual(st.specials, ['special:dragon']); assert.equal(st.seen['animals:cat'], 1);
-    assert.equal(await page.locator('#groups .gcard').count(), 9);
-    assert.equal(await page.locator('#groups .gcard.complete').count(), 9, 'eski kayıtta bütün duraklar bitmişti');
+    assert.equal(await page.locator('#groups .gcard').count(), 12);
+    assert.equal(await page.locator('#groups .gcard.complete').count(), 12, 'eski kayıtta bütün duraklar bitmişti');
     assert.equal(await page.locator('.feature').count(), 1);
     assert.equal(await page.locator('.cat-tile, #stat-stars, #stat-stickers, #chest-pill, .wod, .album-banner').count(), 0, 'eski bölümler kaldırılmış olmalı');
     assert.equal(await page.isVisible('.topbar'), true);
@@ -298,7 +298,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
     assert.ok(sp.some(s => /Watch me!/.test(s.text)), 'gösterim anlatılmalı');
     assert.equal(sp.filter(s => s.lang.startsWith('tr')).length, 0, 'uygulama Türkçe konuşmamalı');
     await tap(page, '[data-act="exit"]');
-    await page.waitForSelector('.feature');
+    await page.waitForSelector('.feature, #road');
     assert.equal(await page.isVisible('.topbar'), true);          // çıkışta üst çubuk geri gelir
     assert.equal(await page.locator('.hand, .drag-ghost, .fly-item').count(), 0);
   }, 'story');
@@ -334,7 +334,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
     await drag(page, '#field [data-key="fruits:apple"]', '#basket');
     await waitFor(page, '.teach .blob');
     await page.goBack();                                          // telefonun "geri" hareketi = çıkış
-    await page.waitForSelector('.feature', { timeout: 5000 });
+    await page.waitForSelector('.feature, #road', { timeout: 5000 });
     assert.equal(await page.isVisible('.topbar'), true);
   }, 'story');
   if (want('story')){
@@ -405,7 +405,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
     assert.ok(sp.some(s => /^That's|^Those are/.test(s.text)), '1. yanlışta açıklayıcı ipucu');
     assert.ok(sp.every(s => s.lang.startsWith('en')), 'markette yalnızca İngilizce');
     await tap(page, '.end-actions [data-act="exit"]');
-    await page.waitForSelector('.feature');
+    await page.waitForSelector('.feature, #road');
   } catch (e){ const ev = await page.evaluate(() => window.__ev.slice(-14)).catch(() => []); e.message += ' | olaylar: ' + ev.join(' '); throw e; } }, 'market');
   await step('hiç konsol hatası yok', async () => { assert.deepEqual(page.__errors, []); });
   if (want('market')){
@@ -439,11 +439,11 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
   if (want('path')){
     const rp = await openPage(browser, { save: { ...OLD_SAVE, path: { done: 0 }, settings: { ...(OLD_SAVE.settings || {}), openAll: false } } });
     await step('yol: ilk durak açık, kilitli durak açılmaz, öğren durağı tamamlanır', async () => {
-      assert.equal(await rp.locator('#groups .gcard').count(), 9);
+      assert.equal(await rp.locator('#groups .gcard').count(), 12);
       assert.equal(await rp.locator('#road').count(), 0, 'ana sayfada yalnızca konu kartları');
       await rp.screenshot({ path: path.join(SHOTS, 'path-home.png') });
       await tap(rp, '.gcard[data-g="animals"]'); await rp.waitForSelector('#road');
-      assert.equal(await rp.locator('#road .stop').count(), 14);
+      assert.equal(await rp.locator('#road .stop').count(), 15);
       assert.equal(await rp.locator('#road .stop.now').getAttribute('data-id'), 'animals1');
       await rp.screenshot({ path: path.join(SHOTS, 'path-group.png') });
       await tap(rp, '#road .stop[data-id="chant3"]'); await rp.waitForTimeout(400);
@@ -485,7 +485,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       assert.equal(await rp.locator('#road .stop.done').count(), 3, 'duraktan çıkınca konu sayfasına dönülür');
       assert.equal(await rp.locator('#road .stop.now').getAttribute('data-id'), 'chant3');
       await tap(rp, '.back-btn'); await rp.waitForSelector('#groups');
-      assert.match(await rp.locator('.gcard[data-g="animals"] .g-n').innerText(), /3\s*\/\s*14/);
+      assert.match(await rp.locator('.gcard[data-g="animals"] .g-n').innerText(), /3\s*\/\s*15/);
       await tap(rp, '.gcard[data-g="food"]'); await rp.waitForSelector('#road');
       await tap(rp, '#road .stop[data-id="picnic"]'); await rp.waitForTimeout(400);
       assert.equal(await rp.locator('#road').count(), 1, 'başka grupta da sıra korunur');
@@ -575,6 +575,96 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       }, 'path');
       await hp.context().close();
     }
+    const bs = await openPage(browser, { save: { ...OLD_SAVE, path: { ok: {} } } });
+    await step('"Bubu says": söylenen harekete dokunulur; "Bubu says" yoksa ele dokunulur, yanlışta ceza yok', async () => {
+      await tapStop(bs, 'says1');
+      await bs.waitForSelector('.next-btn:not([hidden])'); await bs.waitForTimeout(550); await tap(bs, '.next-btn');
+      let tricks = 0;
+      for (let r = 0; r < 8; r++){
+        await bs.waitForSelector('#field[data-kind="says"], .stop-done', { timeout: 20000 });
+        if (await bs.locator('.stop-done').count()) break;
+        await bs.waitForTimeout(550);
+        const d = await bs.$eval('#field', e => ({ want: e.dataset.want, answer: e.dataset.answer }));
+        const full = await bs.locator('.act-mid .slot.full').count();
+        if (d.answer === 'freeze'){
+          tricks++;
+          if (tricks === 1){ await tap(bs, `#field [data-key="${d.want}"]`); await bs.waitForTimeout(500); await bs.screenshot({ path: path.join(SHOTS, 'says-trick.png') }); }
+          await tap(bs, '.yn-btn.freeze');
+        } else await tap(bs, `#field [data-key="${d.want}"]`);
+        await bs.waitForFunction(n => document.querySelector('.stop-done') || document.querySelectorAll('.act-mid .slot.full').length > n, full, { timeout: 25000 });
+        await bs.waitForTimeout(250);
+      }
+      await waitFor(bs, '.stop-done', 20000);
+      assert.equal(tricks, 2);
+      const st = await store(bs);
+      assert.ok(st.path.ok.says1); assert.equal(st.path.done, 1);
+      const sp = (await spoken(bs)).map(x => x.text).join(' | ');
+      assert.match(sp, /Let's play Bubu says!/); assert.match(sp, /Bubu says: jump!/); assert.match(sp, /Bubu didn't say!/); assert.match(sp, /Tap the hand!/);
+      assert.deepEqual(bs.__errors, []);
+    }, 'path');
+    await bs.context().close();
+    for (const [vw, vh] of [[375, 548], [667, 320]]){
+      const bk = await openPage(browser, { viewport: { width: vw, height: vh }, save: { ...OLD_SAVE, path: { ok: {} } } });
+      await step(`${vw}×${vh}: resimli kitap sayfa sayfa okunur ve sığar; yer bildirme resimleri`, async () => {
+        await tapStop(bk, 'book_see');
+        await bk.waitForSelector('.book-cover'); await bk.waitForSelector('.next-btn:not([hidden])'); await bk.waitForTimeout(550); await tap(bk, '.next-btn');
+        for (let n = 0; n < 6; n++){
+          await bk.waitForSelector(`.book-page[data-p="${n}"]`, { timeout: 20000 });
+          await bk.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 }); await bk.waitForTimeout(550);
+          const f = await fits(bk); assert.ok(f.bodyOverflow <= 2 && f.wide <= 0, `sayfa ${n}: ` + JSON.stringify(f));
+          const box = await bk.locator('.book-page').boundingBox();
+          assert.ok(box.x >= 0 && box.x + box.width <= vw + 1 && box.y + box.height <= vh + 1, `sayfa ${n} taşıyor: ` + JSON.stringify(box));
+          if (n === 1) await bk.screenshot({ path: path.join(SHOTS, `book-${vw}x${vh}.png`) });
+          await tap(bk, '.next-btn');
+        }
+        await waitFor(bk, '.stop-done', 20000);
+        const st = await store(bk);
+        assert.ok(st.path.ok.book_see && st.know['animals:cat']);
+        const sp = (await spoken(bk)).map(x => x.text).join(' | ');
+        assert.match(sp, /Let's read!/); assert.match(sp, /I see a cat looking at me\./); assert.match(sp, /Frog, frog, what do you see\?/); assert.match(sp, /The end!/);
+        await tap(bk, '.end-actions [data-act="exit"]'); await bk.waitForSelector('#road');
+        await tapStop(bk, 'prep1'); await waitFor(bk, '.teach'); await bk.waitForSelector('.teach .prep'); await bk.waitForTimeout(700);
+        let f = await fits(bk); assert.ok(f.bodyOverflow <= 2 && f.wide <= 0, 'yer bildirme: ' + JSON.stringify(f));
+        await bk.screenshot({ path: path.join(SHOTS, `prep-${vw}x${vh}.png`) });
+        await tap(bk, '[data-act="exit"]'); await bk.waitForSelector('#road');
+        await tapStop(bk, 'q_opp'); await waitFor(bk, '.teach'); await bk.waitForTimeout(700);
+        await bk.screenshot({ path: path.join(SHOTS, `opp-${vw}x${vh}.png`) });
+        assert.deepEqual(bk.__errors, []);
+      }, 'path');
+      await bk.context().close();
+    }
+    const gp = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'puppy', day: 1, step: 0, days: 0 }, path: { ok: { greet1: 1, chant18: 1, greet2: 1, q_greet: 1, book_hello: 1 } } } });
+    await step('konu bitince evcil hayvana konuya özel büyük hediye gider', async () => {
+      assert.equal(await gp.locator('.gcard[data-g="greetings"] .g-gift').count(), 0);
+      await tapStop(gp, 'rv_greet');
+      const asked = [];
+      for (let n = 0; n < 12; n++){
+        await gp.waitForSelector('#field[data-kind], .stop-done', { timeout: 20000 });
+        if (await gp.locator('.stop-done').count()) break;
+        await gp.waitForTimeout(550);
+        const want = await gp.$eval('#field', e => e.dataset.want); asked.push(want);
+        const full = await gp.locator('.act-mid .slot.full').count();
+        await tap(gp, `#field [data-key="${want}"]`);
+        await gp.waitForFunction(k => document.querySelector('.stop-done') || document.querySelectorAll('.act-mid .slot.full').length > k, full, { timeout: 20000 });
+      }
+      await waitFor(gp, '.stop-done', 20000);
+      assert.ok(asked.length === 6 && asked.every(k => k.startsWith('greetings:')), 'selamlaşma kelimeleri: ' + asked.join(','));
+      assert.equal(await gp.locator('#gift.big .gift-big').count(), 1);
+      await gp.screenshot({ path: path.join(SHOTS, 'group-gift.png') });
+      const st = await store(gp);
+      assert.ok(st.pet.items.includes('💌'), JSON.stringify(st.pet.items));
+      await gp.waitForFunction(() => window.__spoken.some(x => x.text === 'A big gift for your pet!'), null, { timeout: 15000 });
+      const sp = (await spoken(gp)).map(x => x.text).join(' | ');
+      assert.match(sp, /You finished it all!/); assert.match(sp, /A big gift for your pet!/); assert.match(sp, /Who says (hello|goodbye|good morning|good night|please|thank you|sorry|you're welcome)\?|Hello! How are you\?|Milk, please!/);
+      await tap(gp, '.end-actions [data-act="exit"]'); await gp.waitForSelector('#road');
+      await tap(gp, '.back-btn'); await gp.waitForSelector('#groups');
+      assert.equal(await gp.locator('.gcard[data-g="greetings"] .g-gift').count(), 1);
+      await gp.screenshot({ path: path.join(SHOTS, 'groups-home.png'), fullPage: true });
+      await tap(gp, '[data-act="pet"]'); await waitFor(gp, '.pet-scene.room'); await gp.waitForTimeout(600);
+      assert.equal(await gp.locator('.pet-scene .decor').count(), 1, 'hediye odada görünür');
+      assert.deepEqual(gp.__errors, []);
+    }, 'path');
+    await gp.context().close();
     const cp = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'kitten', day: 1, step: 0, days: 0, closet: ['clothes:hat', 'clothes:scarf'], items: ['🖼️', '🧸'] } } });
     await step('gardırop: kıyafet giydirilir ve kalır; oda: eşya dokunarak ve sürükleyerek taşınır', async () => {
       await tap(cp, '[data-act="pet"]'); await waitFor(cp, '.pet-scene.room'); await cp.waitForTimeout(600);
@@ -673,7 +763,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       assert.match(sp, /No, thank you!/);
       assert.equal(await pp.$$eval('#field .item.gone', e => e.length), 0, 'yanlış yiyecek yenmemeli, yerine dönmeli');
       await tap(pp, '[data-act="petroom"]'); await waitFor(pp, '.pet-scene.room');
-      await tap(pp, '[data-act="exit"]'); await pp.waitForSelector('.feature');
+      await tap(pp, '[data-act="exit"]'); await pp.waitForSelector('.feature, #road');
       assert.equal(await pp.isVisible('.topbar'), true);
       assert.match(await pp.textContent('[data-act="pet"] small'), /2\. gün/);
       await tap(pp, '[data-act="pet"]');
@@ -716,7 +806,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
         await tap(p, '#field [data-key="fruits:apple"]'); await tap(p, '#basket');
         await nextVisible(p); await waitFor(p, '#blankets'); await p.waitForTimeout(500);
         f = await fits(p); assert.ok(f.bodyOverflow <= allow, 'red ' + JSON.stringify(f));
-        await tap(p, '[data-act="exit"]'); await p.waitForSelector('.feature');
+        await tap(p, '[data-act="exit"]'); await p.waitForSelector('.feature, #road');
         await tapStop(p, 'market');
         await p.waitForFunction(() => document.querySelectorAll('#shelf .item.waiting').length === 0, null, { timeout: 20000 });
         await p.waitForTimeout(400);
@@ -820,7 +910,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
         await vp.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 8000 });
         await playStory(vp, { mode: 'tap', wrong: true });
         await vp.waitForSelector('.end-actions');
-        await tap(vp, '.end-actions [data-act="exit"]'); await vp.waitForSelector('.feature');
+        await tap(vp, '.end-actions [data-act="exit"]'); await vp.waitForSelector('.feature, #road');
         await tapStop(vp, 'market');
         for (let r = 0; r < 4; r++){
           await vp.waitForSelector('#mk[data-turn="child"]', { timeout: 40000 }); await vp.waitForTimeout(500);
@@ -830,7 +920,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
           await vp.waitForFunction(n => document.querySelectorAll('#slots .slot.full').length >= n, r + 1, { timeout: 8000 });
         }
         await waitFor(vp, '.full-basket', 20000); await vp.waitForTimeout(6000);
-        await tap(vp, '.end-actions [data-act="exit"]'); await vp.waitForSelector('.feature');
+        await tap(vp, '.end-actions [data-act="exit"]'); await vp.waitForSelector('.feature, #road');
         const r = await vp.evaluate(() => ({ starts: window.__clipStarts, miss: window.__bubu.clip.miss, tts: window.__spoken.map(x => x.text) }));
         assert.ok(r.starts > 40, 'klip çalınmadı: ' + r.starts);
         assert.deepEqual(r.miss, [], 'klibi olmayan cümleler');
@@ -857,7 +947,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
         const missing = await mp2.evaluate(a => Object.keys(window.__bubu.lines(a)).filter(t => !window.__bubu.clip.man.clips[t]), acc);
         assert.deepEqual(missing, []);
         const n = await mp2.evaluate(() => window.__bubu.path.length);
-        assert.equal(n, 85);
+        assert.equal(n, 111);
       });
       await mp2.context().close();
     }
@@ -890,7 +980,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
   });
   await step('Escape ile ana sayfaya çıkılır', async () => {
     await page.keyboard.press('Escape');
-    await page.waitForSelector('.feature', { timeout: 5000 });
+    await page.waitForSelector('.feature, #road', { timeout: 5000 });
   });
   await page.context().close();
   }
