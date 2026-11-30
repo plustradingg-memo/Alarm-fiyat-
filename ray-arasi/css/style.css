@@ -221,7 +221,7 @@ button:focus-visible { outline: 3px solid var(--sign-yellow); outline-offset: 3p
 .ws-gorev .ad { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ws-gorev.ping { animation: demping 0.9s ease-out 2; }
 .ws-gorev.bitti .say { color: #1f9d61; } .ws-gorev.bitti svg { stroke: #1f9d61; }
-#ws .ws-gpanel { pointer-events: auto; }
+#ws .ws-gpanel, #ws .ws-mini, #ws .ws-mini canvas { pointer-events: auto; }
 .ws-gpanel { position: absolute; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 134px); z-index: 6; background: #fff; color: var(--ink); border-radius: 16px; padding: 12px 14px 10px; box-shadow: 0 6px 0 rgba(0,0,0,0.14), 0 10px 24px rgba(0,0,0,0.16); max-height: 60vh; overflow: auto; }
 .ws-gpanel[hidden] { display: none; }
 .ws-gpanel h3 { margin: 0 0 8px; font-size: 13px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: #e0662a; }

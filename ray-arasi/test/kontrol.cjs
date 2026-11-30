@@ -711,7 +711,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     return { deniz, yol, bulut };
   });
   ok(renk.deniz && renk.deniz[2] > renk.deniz[0] + 60 && renk.yol && renk.yol[0] < 90 && renk.bulut && renk.bulut[0] > 200, 'mini haritada deniz mavi, yollar koyu, açılmamış bölgeler bulutlu (beyaz) çizildi');
-  const mc = await page.evaluate(() => { const r = document.querySelector('#ws-mini canvas').getBoundingClientRect(); return { x: r.left + r.width * (12.5 / 40), y: r.top + r.height * (30.5 / 56) }; });
+  const mc = await page.evaluate(() => { const ws = RA.app.ws; ws.view.d = 20; ws.clampView(); ws.applyCam(); const r = document.querySelector('#ws-mini canvas').getBoundingClientRect(); return { x: r.left + r.width * (12.5 / 40), y: r.top + r.height * (30.5 / 56) }; });
   await page.mouse.click(mc.x, mc.y);
   const mt = await page.evaluate(() => { const ws = RA.app.ws; return { i: (ws.view.t.x - ws.net.ox) / RA.WS.S, j: (ws.view.t.z - ws.net.oz) / RA.WS.S }; });
   ok(Math.abs(mt.i - 12) < 2.5 && Math.abs(mt.j - 30) < 2.5, 'mini haritada dokunulan yere kamera gitti (kare ' + mt.i.toFixed(1) + ', ' + mt.j.toFixed(1) + ')');
