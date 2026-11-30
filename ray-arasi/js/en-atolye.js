@@ -232,6 +232,8 @@
     'Metro: istasyon olacak yerlere sırayla dokun (otopark ya da bağlı yerler). Hat yerin altından gider; başka bir araca geçince kurulur.': 'Metro: tap the places that will be stations in order (car parks or connected places). The line runs underground; it opens when you switch to another tool.',
     'Metro, şehir İlçe olunca açılır ({n} kişi).': 'The metro unlocks when your city becomes a District ({n} people).',
     'İskele kaldırıldı.': 'Pier removed.',
+    'Mini harita': 'Mini map',
+    'Bütün şehir burada: turuncu noktalar talep, kırmızılar sıkışma, beyaz çerçeve gördüğün yer. Dokun ya da parmağını gezdir, kamera oraya gider.': 'Your whole city is here: orange dots are requests, red ones are jams, the white frame is what you see. Tap or slide your finger and the camera goes there.',
     'Burası henüz bulutların altında. Şehir büyüyünce açılır.': 'This area is still under the clouds. It opens as the city grows.',
     'İskele, açık denize bakan kıyıdaki bir yol karesine kurulur.': 'A pier goes on a road square on the shore facing the open sea.',
     'Önce yolu kıyıdaki bu kareye kadar çiz, sonra yeniden dokun.': 'First draw the road to this square on the shore, then tap again.',

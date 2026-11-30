@@ -583,3 +583,16 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 #ws [data-tool].kilit::after { content: ''; position: absolute; top: 5px; right: 6px; width: 9px; height: 7px; border-radius: 2px; background: currentColor;
   box-shadow: 0 -4px 0 -1px transparent; }
 #ws [data-tool].kilit::before { content: ''; position: absolute; top: 0; right: 7px; width: 5px; height: 6px; border: 2px solid currentColor; border-bottom: 0; border-radius: 4px 4px 0 0; }
+
+/* mini harita: sağ üstte bütün şehir; dokunulan yere kamera gider */
+.ws-mini { position: absolute; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 98px); padding: 3px; background: #fff; border-radius: 12px; box-shadow: 0 4px 0 rgba(0,0,0,0.18); }
+.ws-mini canvas { display: block; width: 74px; height: 104px; border-radius: 9px; touch-action: none; cursor: pointer; }
+.ws-mini button { position: absolute; left: -9px; top: -9px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
+.ws-mini button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ws-mini button .ac { display: none; }
+.ws-mini.kucuk { padding: 0; background: none; box-shadow: none; }
+.ws-mini.kucuk canvas { display: none; }
+.ws-mini.kucuk button { position: static; width: 44px; height: 44px; border: 0; background: #fff; color: var(--ink); box-shadow: 0 4px 0 rgba(0,0,0,0.18); }
+.ws-mini.kucuk button svg { width: 21px; height: 21px; stroke-width: 2.2; }
+.ws-mini.kucuk button .ac { display: block; }
+.ws-mini.kucuk button .kapa { display: none; }

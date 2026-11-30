@@ -502,6 +502,11 @@ hızlanır). Harita düğmesi **trafik haritasını** açar: her yol karesi ara�
 beklediğine göre yeşil, sarı ya da kırmızı boyanır. Haritayı hiç açmamış oyuncuya ilk sıkışmada düğmeyi gösteren bir
 balon çıkar; balona dokununca harita açılır.
 
+**Mini harita:** Harita açılmaya başlayınca (ilk yeni bölgede) sağ üstte bütün şehrin küçük haritası çıkar: arazi
+(deniz, nehir, dağ, orman), yollar, raylar, bağlı yerler, bulutlu bölgeler; turuncu noktalar bekleyen talep, kırmızılar
+sıkışma, beyaz çerçeve ekranda görünen yer. Dokunulan ya da parmakla gezilen yere kamera gider. Köşedeki düğme haritayı
+küçültür ya da açar (seçim hatırlanır). İlk çıktığında mavi bir balon ne işe yaradığını söyler.
+
 **Şehir görevleri:** Üstteki bayraklı şeritte görev sayısı (örneğin 3/16) ve sıradaki görev yazar; dokununca açık
 görevler ilerleme çubukları ve ipuçlarıyla görünür. 16 görev: ilk mahalleyi bağla, 3 yer bağla, Kasaba ol, limanı
 bağla, feribot iskelesi kur, nehre köprü kur, istasyonu raya bağla, İlçe ol, havalimanı terminalini bağla, metro hattı aç, 5 uçak indir, dağdan tünel
@@ -725,7 +730,7 @@ Gerçek dokunuş ve sürüklemelerle şunları dener:
   sabah/akşam trafiği ve gece lambaları; talepler geldikçe bölgelerin açılması, kıyıda liman ve gemi, demiryolunda
   istasyon, kumsalda plaj, ovada havalimanı; nehirde düz köprü, dağda tünel, denize yol yapılamaması; ovaya pist
   çizince uçakların inmesi; hız düğmesi (4× zaman), trafik haritası ve onu gösteren balon; şehir görevleri ve
-  paneli; üç şehir yuvası; rehberin bütün adımları; günlük hava (dağılım, karda yavaşlama, kar/yağmur katmanı);
+  paneli; mini harita (görünme, renkler, dokununca kamera, küçültme); üç şehir yuvası; rehberin bütün adımları; günlük hava (dağılım, karda yavaşlama, kar/yağmur katmanı);
   ambulans (kırmızıda beklemeden varış), kaza (yol kapanır, işaret, memnuniyet), yol çalışması (yarı hız), yangın
   ve itfaiye; tek yön (ters giden araç yok), döner kavşak (kilitlenmeden geçiş), otoyol (1,6 kat hız), otobüs
   hattı, metro (İlçe kilidi, tren, yolcu), feribot iskelesi (yanaşma, araç indirme/bindirme, feribot yokken rampada

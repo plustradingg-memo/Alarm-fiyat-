@@ -61,6 +61,7 @@
       $('ws-sample').addEventListener('click', () => { $('ws-pop').hidden = true; this.pushUndo(); this.grid = WS.template(this.domain); this.commit(RA.t('Örnek düzen yüklendi.')); });
       $('ws-clear').addEventListener('click', () => { $('ws-pop').hidden = true; this.pushUndo(); this.grid = new WS.Grid(); this.city.reset(); this.commit(RA.t('Tahta temizlendi. Geri almak için ↶')); });
       $('ws-dem').addEventListener('click', () => this.focusNext());
+      this.miniKur();
       $('ws-mood').addEventListener('click', () => this.toast(this.city.moodText()));
       $('ws-popn').addEventListener('click', () => this.toast(this.city.levelText()));
       const mid = () => ({ x: this.app.w / 2, y: this.app.h * 0.45 });
@@ -256,6 +257,7 @@
       this.builder.places = this.city.map();
       this.builder.reserved = new Set(this.city.waiting().map((p) => p.i + ',' + p.j));
       this.net = new WS.Net(this.grid);
+      this.miniKirli = true;
       const dyn = this.builder.build(this.net);
       this.sim.setNet(this.net, dyn);
       this.city.rebuildVisuals(this.net);
@@ -295,6 +297,7 @@
     /* ---------- talepler ---------- */
     // talep bulutlu bir bölgeye düştü: bulutlar dağılır, kamera yeni bölgeyi de sığdırır
     onOpen(bolge, p, why) {
+      this.miniKirli = true;
       const t = WS.City.TYPES[p.type];
       if (this.rehber === 5) setTimeout(() => this.balon($('ws-dem'), RA.t('Rehber'), RA.t('Bulutlar dağıldı, yeni bir bölge açıldı! Talep orada: dokun, kamera oraya gitsin.'), 'ust', { mavi: true, sure: 0, tap: () => this.focusNext() }), 1200);
       this.resize(this.app.w, this.app.h);
@@ -309,6 +312,81 @@
       RA.audio.play('record');
       const b = $('ws-gorev'); b.classList.remove('ping'); void b.offsetWidth; b.classList.add('ping');
       this.gorevUI(); if (this.gorevPanelAcik) this.gorevPanel(true);
+    }
+    /* ---------- mini harita: sağ üstte bütün şehir; dokunulan ya da parmakla gezilen yere kamera gider ---------- */
+    miniKur() {
+      const kap = $('ws-mini'); if (!kap) return;
+      const c = kap.querySelector('canvas'), K = 4;
+      c.width = WS.COLS * K; c.height = WS.ROWS * K;
+      const zemin = document.createElement('canvas'); zemin.width = c.width; zemin.height = c.height;
+      this.mini = { kap, c, g: c.getContext('2d'), K, zemin };
+      this.miniAcik = RA.store.get('ws.mini', true) !== false; this.miniKirli = true;
+      const git = (e) => {
+        if (!this.view || !this.net) return;
+        const r = c.getBoundingClientRect();
+        const i = RA.clamp(((e.clientX - r.left) / r.width) * WS.COLS - 0.5, 0, WS.COLS - 1), j = RA.clamp(((e.clientY - r.top) / r.height) * WS.ROWS - 0.5, 0, WS.ROWS - 1);
+        this.view.t.set(this.net.ox + i * WS.S, 0, this.net.oz + j * WS.S); this.clampView(); this.applyCam(); this.userView = true;
+        this.miniCiz();
+      };
+      let basili = false;
+      c.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); basili = true; try { c.setPointerCapture(e.pointerId); } catch (x) { /* yok */ } RA.audio.unlock(); git(e); if (this.balonHedef === kap) this.balonKapat(); });
+      c.addEventListener('pointermove', (e) => { if (basili) { e.preventDefault(); git(e); } });
+      const birak = () => { basili = false; };
+      c.addEventListener('pointerup', birak); c.addEventListener('pointercancel', birak);
+      kap.querySelector('button').addEventListener('click', () => { this.miniAcik = !this.miniAcik; RA.store.set('ws.mini', this.miniAcik); this.miniGoster(); this.miniCiz(); RA.audio.play('tap'); });
+    }
+    // harita açılmaya başlayınca (ilk yeni bölge) ve rehber bitince görünür
+    miniGoster() {
+      const M = this.mini; if (!M) return;
+      const goster = this.app.state === 'workshop' && this.world.acikSayi() > 4 && !(this.rehber >= 1 && this.rehber < 9);
+      if (M.kap.hidden === goster) M.kap.hidden = !goster;
+      M.kap.classList.toggle('kucuk', !this.miniAcik);
+      if (goster && this.miniAcik && !RA.store.get('ws.miniGordu', false) && !this.balonAcik()) {
+        RA.store.set('ws.miniGordu', true);
+        this.balon(M.kap, RA.t('Mini harita'), RA.t('Bütün şehir burada: turuncu noktalar talep, kırmızılar sıkışma, beyaz çerçeve gördüğün yer. Dokun ya da parmağını gezdir, kamera oraya gider.'), 'ust', { mavi: true, sure: 14000 });
+      }
+    }
+    // arazi, bulutlu bölgeler, yollar ve raylar (çizim değişince yeniden)
+    miniZemin() {
+      const M = this.mini, z = M.zemin.getContext('2d'), K = M.K, W = this.world, A = WS.A;
+      const RENK = { [A.CIM]: '#86b85e', [A.KUM]: '#e3d197', [A.DENIZ]: '#3f86c6', [A.NEHIR]: '#5aa3de', [A.DAG]: '#9d9284', [A.ORMAN]: '#4a8441', [A.TARLA]: '#cdb45e', [A.OVA]: '#a8c66c' };
+      for (let j = 0; j < WS.ROWS; j++) for (let i = 0; i < WS.COLS; i++) { z.fillStyle = RENK[W.tur(i, j)] || '#86b85e'; z.fillRect(i * K, j * K, K, K); }
+      const kol = (i, j, d, w, renk) => { const v = WS.DV[d], cx = (i + 0.5) * K, cz = (j + 0.5) * K; z.fillStyle = renk; if (v.x) z.fillRect(Math.min(cx, cx + v.x * K / 2), cz - w / 2, K / 2, w); else z.fillRect(cx - w / 2, Math.min(cz, cz + v.z * K / 2), w, K / 2); };
+      this.grid.each((cl, i, j) => {
+        for (const p of cl.pieces) {
+          const fam = WS.FAMILY[p.type], ps = WS.ports(p.m);
+          if (p.type === 'runway') { z.fillStyle = '#2c2f36'; z.fillRect(i * K, j * K, K, K); continue; }
+          const w = fam === 'rail' ? 1.2 : p.type === 'taxi' ? 1.4 : p.hw ? 2.6 : 2.2, renk = fam === 'rail' ? '#7a4b2c' : p.type === 'taxi' ? '#d9b23a' : p.hw ? '#23262c' : '#3b3f46';
+          z.fillStyle = renk; z.fillRect((i + 0.5) * K - w / 2, (j + 0.5) * K - w / 2, w, w);
+          for (const d of ps) kol(i, j, d, w, renk);
+        }
+      });
+      for (const p of this.city.places) if (p.conn) { z.fillStyle = '#fbf7ee'; z.fillRect(p.i * K + 0.6, p.j * K + 0.6, K - 1.2, K - 1.2); z.fillStyle = 'rgba(0,0,0,0.25)'; z.fillRect(p.i * K + 0.6, p.j * K + K - 1.4, K - 1.2, 0.8); }
+      // bulutlu bölgeler
+      for (let cz = 0; cz < W.CH; cz++) for (let cx = 0; cx < W.CW; cx++) {
+        if (W.open.has(cx + ',' + cz)) continue;
+        z.fillStyle = 'rgba(236,240,245,0.78)'; z.fillRect(cx * WS.K * K, cz * WS.K * K, WS.K * K, WS.K * K);
+      }
+    }
+    miniCiz() {
+      const M = this.mini; if (!M || M.kap.hidden || !this.miniAcik || !this.net) return;
+      const g = M.g, K = M.K, W = this.world, net = this.net;
+      if (this.miniKirli) { this.miniKirli = false; this.miniZemin(); }
+      g.drawImage(M.zemin, 0, 0);
+      const nab = 0.5 + 0.5 * Math.sin(performance.now() / 180);
+      for (const e of this.city.jams) { g.fillStyle = '#e5372d'; g.beginPath(); g.arc((e.i + 0.5) * K, (e.j + 0.5) * K, K * 0.95, 0, 7); g.fill(); }
+      for (const p of this.city.places) {
+        if (p.conn || !W.acikMi(p.i, p.j)) continue;
+        g.fillStyle = p.yangin > 0 ? '#e5372d' : '#ff8a1f'; g.beginPath(); g.arc((p.i + 0.5) * K, (p.j + 0.5) * K, K * (0.85 + 0.45 * nab), 0, 7); g.fill();
+        g.strokeStyle = '#ffffff'; g.lineWidth = 1.2; g.stroke();
+      }
+      // kameranın gördüğü yer: ekranın dört köşesinin yerdeki izi
+      const w = this.app.w, h = this.app.h, P = [];
+      for (const [x, y] of [[0, h * 0.14], [w, h * 0.14], [w, h * 0.8], [0, h * 0.8]]) { const q = RA.screenToGround(x, y, this.camera, w, h, 0); if (q) P.push([((q.x - net.ox) / WS.S + 0.5) * K, ((q.z - net.oz) / WS.S + 0.5) * K]); }
+      if (P.length === 4) {
+        g.beginPath(); P.forEach(([x, y], n) => (n ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath();
+        g.lineWidth = 3.2; g.strokeStyle = 'rgba(16,24,32,0.55)'; g.stroke(); g.lineWidth = 1.6; g.strokeStyle = '#ffffff'; g.stroke();
+      }
     }
     gorevYazi(g) {
       const p = this.city.gorevIlerleme(g);
@@ -430,7 +508,7 @@
       const local = (e) => { const r = st.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
       const two = () => { const [a, b] = [...this.ptrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }; };
       st.addEventListener('pointerdown', (e) => {
-        if (this.app.state !== 'workshop' || e.target.closest('button, .ws-bar, .ws-top, .ws-city, #ws-pop, .ws-zoom')) return;
+        if (this.app.state !== 'workshop' || e.target.closest('button, .ws-bar, .ws-top, .ws-city, #ws-pop, .ws-zoom, .ws-mini')) return;
         RA.audio.unlock();
         e.preventDefault();
         const p = local(e);
@@ -766,6 +844,7 @@
       this.world.gun(this.city.saat());
       if (this.haritaAcik && (this.haritaT += dt) > 0.5) { this.haritaT = 0; this.haritaCiz(); }
       this.rehberBak(dt || 0.016);
+      if ((this.miniT = (this.miniT || 0) - (dt || 0.016)) <= 0) { this.miniT = 0.25; this.miniGoster(); this.miniCiz(); }
       // trafik haritasını hiç açmamış oyuncuya ilk sıkışmada düğmeyi göster
       if (this.city.jams.length && !this.haritaAcik && !this.haritaBalon && !this.balonAcik() && !RA.store.get('ws.haritaGordu', false)) {
         this.haritaBalon = this.balon($('ws-harita'), RA.t('Trafik haritası'), RA.t('Araçlar sıkışmaya başladı. Bu düğmeye dokun: araçların en çok beklediği yollar kırmızı yanar.'), 'sag', { tap: () => this.haritaAc(true) });

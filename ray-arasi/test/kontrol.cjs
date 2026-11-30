@@ -38,7 +38,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.goto(ADRES);
   await page.waitForFunction(() => window.RA && RA.app);
   // atölye rehberi ve harita balonu en sonda ayrıca denenir; ana akışta balonlar sürüklemeyi kesmesin
-  await page.evaluate(() => { localStorage.clear(); RA.WS.City.seed = 7; RA.store.set('ws.rehber', 9); RA.store.set('ws.haritaGordu', true); });
+  await page.evaluate(() => { localStorage.clear(); RA.WS.City.seed = 7; RA.store.set('ws.rehber', 9); RA.store.set('ws.haritaGordu', true); RA.store.set('ws.miniGordu', true); });
   const shot = (n) => page.screenshot({ path: path.join(OUT, n + '.png') });
   const state = () => page.evaluate(() => RA.app.state);
   const cellXY = (i, j) => page.evaluate(([i, j]) => { const ws = RA.app.ws; const q = RA.project(new THREE.Vector3(ws.net.cx(i), 0, ws.net.cz(j)), ws.camera, RA.app.w, RA.app.h); const r = RA.app.stage.getBoundingClientRect(); return { x: q.x + r.left, y: q.y + r.top }; }, [i, j]);
@@ -699,6 +699,29 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(kural.tunelVar && /tünel/.test(kural.tunel), 'dağın içinden geçen yol tünel oldu: "' + kural.tunel + '"');
   ok(kural.dagTek && /tünel geçer/.test(kural.dagKavsak), 'dağın içinde kavşak kurulamadı: "' + kural.dagKavsak + '"');
   ok(kural.denizBos && /Denize/.test(kural.deniz), 'denize yol yapılamadı: "' + kural.deniz + '"');
+  console.log('\nMİNİ HARİTA');
+  const mh = await page.evaluate(() => { const ws = RA.app.ws; ws.miniT = 0; ws.frame(0.05); const k = document.getElementById('ws-mini'); return { acik: ws.world.acikSayi(), gorunur: !k.hidden && k.offsetParent !== null, kucuk: k.classList.contains('kucuk') }; });
+  ok(mh.acik > 4 && mh.gorunur && !mh.kucuk, 'harita açılmaya başlayınca sağ üstte mini harita göründü (' + mh.acik + ' bölge açık)');
+  const renk = await page.evaluate(() => {
+    const ws = RA.app.ws, M = ws.mini, W = ws.world, A = RA.WS.A, z = M.zemin.getContext('2d'), px = (i, j) => [...z.getImageData(i * M.K + 1, j * M.K + 1, 1, 1).data];
+    let deniz = null, yol = null, bulut = null;
+    for (let j = 0; j < RA.WS.ROWS && !deniz; j++) for (let i = 0; i < RA.WS.COLS && !deniz; i++) if (W.tur(i, j) === A.DENIZ && W.acikMi(i, j)) deniz = px(i, j);
+    ws.grid.each((c, i, j) => { if (!yol && c.pieces.length === 1 && c.pieces[0].type === 'road' && c.pieces[0].m === (RA.WS.BIT.E | RA.WS.BIT.W) && !ws.city.placeAt(i, j)) yol = [...z.getImageData((i + 0.5) * M.K, (j + 0.5) * M.K, 1, 1).data]; });
+    for (let cz = 0; cz < W.CH && !bulut; cz++) for (let cx = 0; cx < W.CW && !bulut; cx++) if (!W.open.has(cx + ',' + cz)) bulut = px(cx * RA.WS.K + 3, cz * RA.WS.K + 3);
+    return { deniz, yol, bulut };
+  });
+  ok(renk.deniz && renk.deniz[2] > renk.deniz[0] + 60 && renk.yol && renk.yol[0] < 90 && renk.bulut && renk.bulut[0] > 200, 'mini haritada deniz mavi, yollar koyu, açılmamış bölgeler bulutlu (beyaz) çizildi');
+  const mc = await page.evaluate(() => { const r = document.querySelector('#ws-mini canvas').getBoundingClientRect(); return { x: r.left + r.width * (12.5 / 40), y: r.top + r.height * (30.5 / 56) }; });
+  await page.mouse.click(mc.x, mc.y);
+  const mt = await page.evaluate(() => { const ws = RA.app.ws; return { i: (ws.view.t.x - ws.net.ox) / RA.WS.S, j: (ws.view.t.z - ws.net.oz) / RA.WS.S }; });
+  ok(Math.abs(mt.i - 12) < 2.5 && Math.abs(mt.j - 30) < 2.5, 'mini haritada dokunulan yere kamera gitti (kare ' + mt.i.toFixed(1) + ', ' + mt.j.toFixed(1) + ')');
+  await page.locator('#ws-mini button').tap();
+  const miniK = await page.evaluate(() => ({ kucuk: document.getElementById("ws-mini").classList.contains("kucuk"), kayit: RA.store.get("ws.mini", true) }));
+  await page.locator('#ws-mini button').tap();
+  const ma = await page.evaluate(() => !document.getElementById('ws-mini').classList.contains('kucuk'));
+  ok(miniK.kucuk && miniK.kayit === false && ma, 'köşedeki düğmeyle mini harita küçülüp yeniden açıldı; seçim hatırlanıyor');
+  await page.evaluate(() => RA.app.ws.fitView());
+
   console.log('\nACİL DURUMLAR: AMBULANS, KAZA, YOL ÇALIŞMASI, YANGIN');
   const ac = await page.evaluate(() => {
     const ws = RA.app.ws, sim = ws.sim, c = ws.city, r = {}, toast = () => document.getElementById('ws-toast').textContent;
