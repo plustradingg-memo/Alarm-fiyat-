@@ -171,6 +171,18 @@
     const tx = new T.CanvasTexture(c); tx.encoding = T.sRGBEncoding; texCache[key] = tx; return tx;
   }
   WS.placeSignTex = signTex;
+  // Otobüs durağı levhası: hat renginde kare, beyaz otobüs
+  function durakTex(renk) {
+    const key = 'durak' + renk;
+    if (texCache[key]) return texCache[key];
+    const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; roundRect(g, 4, 4, 88, 88, 18); g.fill();
+    g.fillStyle = '#' + (renk || 0x2f6fd6).toString(16).padStart(6, '0'); roundRect(g, 10, 10, 76, 76, 14); g.fill();
+    g.fillStyle = '#ffffff'; roundRect(g, 26, 22, 44, 46, 8); g.fill();
+    g.fillStyle = '#' + (renk || 0x2f6fd6).toString(16).padStart(6, '0'); g.fillRect(31, 28, 34, 16);
+    g.fillStyle = '#ffffff'; g.fillRect(30, 66, 8, 10); g.fillRect(58, 66, 8, 10);
+    const tx = new T.CanvasTexture(c); tx.encoding = T.sRGBEncoding; texCache[key] = tx; return tx;
+  }
   // Bekleyen talep işareti: ünlemli ad levhası ve aşağı bakan uç
   function pinTex(type, urgent) {
     const key = 'pin' + type + (urgent ? 1 : 0) + '|' + RA.dil;
@@ -208,7 +220,7 @@
       this.places = []; this.t = 0; this.nextT = 5; this.mood = 85; this.ema = 0; this.uid = 1; this.lvl = 0; this.genis = 0; this.dilimSon = null;
       this.gorev = { tamam: [], ozel: {}, ucak: 0, mem: 0 }; this.gorevT = 0; this.sonInis = null;
       this.havaSon = null; this.havaZorla = null;
-      this.yanginT = 240; this.yanginSay = 0;
+      this.yanginT = 240; this.yanginSay = 0; this.hatlar = [];
       if (this.ws.world) this.ws.world.reset();
       this.jams = []; this.jt = 0; this.saveT = 0; this.jamHintT = 0; this.gateHintT = 0; this.focusN = 0;
       this.rnd = RA.rng(City.seed != null ? City.seed : (Date.now() % 100000) + 17); // testler sabit tohum verebilir
@@ -222,6 +234,7 @@
       this.genis = data.genis || 0;
       if (data.havaTohum != null) this.havaTohum = data.havaTohum;
       this.yanginSay = data.yanginSay || 0;
+      this.hatlar = Array.isArray(data.hatlar) ? data.hatlar.filter((h) => h && Array.isArray(h.duraklar)) : [];
       if (data.gorev) this.gorev = { tamam: data.gorev.tamam || [], ozel: data.gorev.ozel || {}, ucak: data.gorev.ucak || 0, mem: data.gorev.mem || 0 };
       this.t = data.t || 0; this.nextT = data.nextT != null ? data.nextT : 5;
       this.mood = data.mood != null ? data.mood : 85; this.ema = data.ema || 0;
@@ -229,7 +242,7 @@
       this.lvl = this.levelOf(this.residents());
     }
     serialize() {
-      return { v: 3, havaTohum: this.havaTohum, yanginSay: this.yanginSay, ozet: { lvl: this.lvl, nufus: this.population(), gorev: this.gorev.tamam.length }, acik: this.ws.world ? this.ws.world.serialize() : [], genis: this.genis, gorev: { tamam: this.gorev.tamam, ozel: this.gorev.ozel, ucak: this.gorev.ucak, mem: Math.round(this.gorev.mem) }, t: Math.round(this.t), nextT: Math.round(this.nextT * 10) / 10, mood: Math.round(this.mood), ema: Math.round(this.ema * 100) / 100, places: this.places.map((p) => ({ i: p.i, j: p.j, type: p.type, age: Math.round(p.age), cAge: Math.round(p.cAge), conn: p.conn, face: p.face, grow: Math.round(p.grow * 1000) / 1000 })) };
+      return { v: 3, havaTohum: this.havaTohum, yanginSay: this.yanginSay, hatlar: this.hatlar, ozet: { lvl: this.lvl, nufus: this.population(), gorev: this.gorev.tamam.length }, acik: this.ws.world ? this.ws.world.serialize() : [], genis: this.genis, gorev: { tamam: this.gorev.tamam, ozel: this.gorev.ozel, ucak: this.gorev.ucak, mem: Math.round(this.gorev.mem) }, t: Math.round(this.t), nextT: Math.round(this.nextT * 10) / 10, mood: Math.round(this.mood), ema: Math.round(this.ema * 100) / 100, places: this.places.map((p) => ({ i: p.i, j: p.j, type: p.type, age: Math.round(p.age), cAge: Math.round(p.cAge), conn: p.conn, face: p.face, grow: Math.round(p.grow * 1000) / 1000 })) };
     }
     type(p) { return TYPES[p.type]; }
     placeAt(i, j) { return this.places.find((p) => p.i === i && p.j === j) || null; }
@@ -485,9 +498,11 @@
       const stuck = Math.min(15, st * 1.5);
       let demand = 0; for (const p of this.places) if (!p.conn) demand += RA.clamp((p.age - 60) / 8, 0, 6);
       demand = Math.min(15, demand);
+      // otobüs hatları memnuniyeti biraz artırır (hat başına +2, en çok +6)
+      const hat = Math.min(6, (this.hatlar || []).filter((h) => h.duraklar.length >= 2).length * 2);
       let acil = 0; for (const p of this.places) if (p.yangin > 0) acil += 5;
       acil = Math.min(15, acil + (this.ws.sim.acil ? this.ws.sim.acil.kaza.size * 3 : 0));
-      return { traffic, jam, stuck, demand, acil, total: RA.clamp(96 - traffic - jam - stuck - demand - acil, 0, 100) };
+      return { traffic, jam, stuck, demand, acil, hat, total: RA.clamp(96 + hat - traffic - jam - stuck - demand - acil, 0, 100) };
     }
     moodText() {
       const p = this.parts || this.moodParts(), m = Math.round(this.mood), bits = [];
@@ -562,6 +577,17 @@
         sp.center.set(0.5, 0); sp.renderOrder = 20; sp.position.y = 1.5; grp.add(sp);
         this.g.add(grp);
         this.pins.push({ p, sp, grp, urgent: false });
+      }
+      // otobüs durakları: hattın rengiyle levha
+      (this.hatlar || []).forEach((h, n) => h.duraklar.forEach((k) => {
+        const [i, j] = k.split(',').map(Number);
+        const sp = new T.Sprite(new T.SpriteMaterial({ map: durakTex(h.renk), transparent: true, depthTest: false }));
+        sp.center.set(0.5, 0); sp.scale.set(0.75, 0.75, 1); sp.renderOrder = 19; sp.position.set(net.cx(i) + 0.55, 1.1, net.cz(j) + 0.55); this.g.add(sp);
+      }));
+      if (this.ws.hatDuzen) for (const k of this.ws.hatDuzen.duraklar) {
+        const [i, j] = k.split(',').map(Number);
+        const sp = new T.Sprite(new T.SpriteMaterial({ map: durakTex(this.ws.hatDuzen.renk), transparent: true, depthTest: false, opacity: 0.85 }));
+        sp.center.set(0.5, 0); sp.scale.set(0.9, 0.9, 1); sp.renderOrder = 19; sp.position.set(net.cx(i) + 0.55, 1.1, net.cz(j) + 0.55); this.g.add(sp);
       }
       // bağlı istasyon/kapı levhaları
       for (const p of this.places) {

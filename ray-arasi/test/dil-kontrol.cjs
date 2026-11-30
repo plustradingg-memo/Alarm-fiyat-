@@ -102,6 +102,15 @@ const IZINLI = new Set(['TR', 'EN']);
       const pl = ws.city.places.find((q) => q.type) || { type: 'mahalle', i: 1, j: 1 };
       for (const [t, b] of [['ambulans', {}], ['kaza', { i: 1, j: 1, hastane: true }], ['kaza', { i: 1, j: 1 }], ['calisma', {}], ['yangin', { p: pl, arac: 1 }], ['yangin', { p: pl, ist: true }], ['yangin', { p: pl }], ['sondu', { p: pl }], ['hasar', { p: pl, ist: true }], ['hasar', { p: pl }]]) { ws.ambBildi = false; ws.onAcil(t, b); window.__tara(); }
       ws.onAcil('ambulans', { kaza: '1,1' }); window.__tara();
+      // bölüm araçları: tek yön, otoyol, döner kavşak, otobüs hattı (ipuçları ve uyarılar)
+      for (const t of ['oneway', 'otoyol', 'doner', 'bus']) { ws.setTool(t); window.__tara(); }
+      ws.setTool('look'); window.__tara();
+      for (const m of ['Tek yön için iki kollu bir yolun üstünde sürükle.', 'Döner kavşak için ışıklı bir kavşağa dokun.', 'Durak bir otopark ya da yola bağlı bir yer olmalı.', 'Durak kaldırıldı.', 'Bir hatta en çok 6 durak olur.', 'Hat için en az iki durak gerekir.']) { ws.toast(RA.t(m)); window.__tara(); }
+      ws.toast(RA.t('Durak {n} eklendi. Bir durak daha seç ya da hattı bitirmek için başka bir araca geç.', { n: 2 })); window.__tara();
+      ws.toast(RA.t('Otobüs hattı kuruldu: {n} durak. Otobüsler duraklar arasında gidip gelir; bu yerlerden daha az araba çıkar.', { n: 3 })); window.__tara();
+      ws.setTool('oneway'); ws.applyStroke([29, 30, 31].map((j) => ({ i: 12, j }))); window.__tara();
+      ws.setTool('doner'); ws.donerYap({ i: 16, j: 28 }); window.__tara();
+      ws.setTool('otoyol'); ws.applyStroke([35, 36, 37].map((j) => ({ i: 20, j }))); window.__tara();
       ws.rehber = 5; ws.onOpen('Sahil', { type: 'liman' }, null); ws.balon(document.getElementById('ws-dem'), RA.t('Rehber'), RA.t('Bulutlar dağıldı, yeni bir bölge açıldı! Talep orada: dokun, kamera oraya gitsin.'), 'ust'); window.__tara(); ws.balonKapat(); ws.rehber = 9;
       ws.setTool('look'); RA.app.showMenu();
     });

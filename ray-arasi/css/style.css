@@ -209,6 +209,10 @@ button:focus-visible { outline: 3px solid var(--sign-yellow); outline-offset: 3p
 @keyframes yagis190 { from { transform: translateY(0); } to { transform: translateY(190px); } }
 @keyframes yagis260 { from { transform: translateY(0); } to { transform: translateY(260px); } }
 @media (prefers-reduced-motion: reduce) { .ws-yagis i { animation: none !important; } }
+/* araç çubuğu yana kayar (yeni araçlar sığsın); kaydırma çubuğu gizli */
+#ws .ws-tools { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+#ws .ws-tools::-webkit-scrollbar { display: none; }
+#ws .ws-tools > button { flex: 0 0 auto; min-width: 54px; }
 .ws-saat .hv { display: flex; } .ws-saat .hv svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .ws-saat[data-hava="acik"] .hv { display: none; }
 .ws-gorev { position: absolute; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 98px); max-width: calc(100% - 80px); height: 30px; display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.95); color: var(--ink); border: 0; border-radius: 15px; padding: 1px 12px 0 8px; font: inherit; font-weight: 800; font-size: 12.5px; box-shadow: 0 3px 0 rgba(0,0,0,0.16); cursor: pointer; }

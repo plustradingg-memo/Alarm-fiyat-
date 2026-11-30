@@ -7,7 +7,8 @@
   const $ = (id) => document.getElementById(id);
   const TITLES = { road: 'Karayolu', rail: 'Demiryolu', air: 'Havalimanı' };
   const DEF_TOOL = { road: 'road', rail: 'rail', air: 'taxi' };
-  const TOOL_COL = { road: 0x5b6270, rail: 0x9a6b43, taxi: 0xf2c230, runway: 0x2c2f36, erase: 0xe5372d, lot: 0x1f5fc8 };
+  const TOOL_COL = { road: 0x5b6270, rail: 0x9a6b43, taxi: 0xf2c230, runway: 0x2c2f36, erase: 0xe5372d, lot: 0x1f5fc8, oneway: 0xffffff, otoyol: 0x3a3f4a, doner: 0x2fbf71, bus: 0x2f6fd6 };
+  const HAT_RENK = [0x2f6fd6, 0xe0662a, 0x1f9d61, 0x7a4fc2];
   const num = (n) => n.toLocaleString(RA.dil === 'en' ? 'en-US' : 'tr-TR');
   // cümle içindeki yer adı: İngilizcede küçük harfle ("the station"), Türkçede olduğu gibi
   const icAd = (s) => (RA.dil === 'en' ? RA.t(s).toLowerCase() : RA.t(s));
@@ -67,10 +68,12 @@
       document.addEventListener('pointerdown', (e) => { if (!$('ws-pop').hidden && !e.target.closest('#ws-pop') && !e.target.closest('#ws-menu')) $('ws-pop').hidden = true; });
     }
     setTool(t) {
+      const hatMesaj = this.tool === 'bus' && t !== 'bus' ? this.hatBitir() : false;
       this.tool = t;
+      if (t === 'bus' && !this.hatDuzen) this.hatDuzen = { duraklar: [], renk: HAT_RENK[(this.city.hatlar || []).length % HAT_RENK.length] };
       if (this.rehber === 2 && t === 'road') this.rehberIlerle(3);
       document.querySelectorAll('#ws [data-tool]').forEach((b) => { const on = b.dataset.tool === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-      $('ws-styles').classList.toggle('dim', !(t === 'road' || t === 'rail' || t === 'taxi'));
+      $('ws-styles').classList.toggle('dim', !(t === 'road' || t === 'rail' || t === 'taxi' || t === 'otoyol'));
       if (this.builder.gridLines) this.builder.gridLines.visible = t !== 'look';
       const tips = {
         look: this.sim.ai ? 'İzle: tek parmakla kaydır, iki parmakla yakınlaştır. Işıkları, makasları ve kuleyi yapay zekâ yönetiyor.' : 'Elle yönet: kavşağa, makasa ya da bekleyen uçağa dokun. Tek parmakla kaydır.',
@@ -80,8 +83,12 @@
         taxi: 'Taksi yolu: pisti kapılara bağla. Çıkmaz uçlar uçak park yeridir.',
         runway: 'Pist: en az üç karelik düz bir çizgi çiz.',
         erase: 'Sil: üzerinden geçtiğin kareler temizlenir.',
+        oneway: 'Tek yön: yolun üstünde gitmesini istediğin yöne sürükle. Tek yönlü yola dokununca yönü değişir, bir daha dokununca iki yönlü olur.',
+        otoyol: 'Otoyol: sürükleyerek hızlı yol çiz ya da var olan yolu otoyola çevir. Araçlar otoyolda çok daha hızlı gider.',
+        doner: 'Döner kavşak: bir kavşağa dokun. Işıklar kalkar, araçlar adanın çevresinden döner ve boşluk bulunca girer.',
+        bus: 'Otobüs hattı: duraklara sırayla dokun (otopark ya da bağlı yerler). Başka bir araç seçince hat kurulur.',
       };
-      this.toast(RA.t(tips[t]));
+      if (!hatMesaj) this.toast(RA.t(tips[t])); // hat kurulduysa onun notu kalsın
     }
     setStyle(s) {
       this.style = s;
@@ -209,7 +216,6 @@
       this.domain = 'sehir'; this.giris = domain;
       this.yuva = RA.clamp(Number(RA.store.get('ws.yuva', 1)) || 1, 1, 3);
       $('ws-title').textContent = this.yuva > 1 ? RA.t('Şehir {n}', { n: this.yuva }) : RA.t('Şehir');
-      this.yuva = RA.clamp(Number(RA.store.get('ws.yuva', 1)) || 1, 1, 3);
       const saved = RA.store.get(this.gk(), null);
       let g = null;
       try { if (saved && saved.v === WS.SAVE_V && saved.cols === WS.COLS && saved.rows === WS.ROWS) g = WS.Grid.load(saved); } catch (e) { g = null; }
@@ -569,6 +575,8 @@
     applyStroke(cells) {
       let seq = WS.strokeCells(cells.map((c) => ({ i: c.i, j: c.j })));
       this.prev.count = 0;
+      if (this.tool === 'oneway') { this.tekYon(seq); return; }
+      if (this.tool === 'doner' || this.tool === 'bus') return; // dokunma araçları
       if (this.tool === 'erase') {
         const before = JSON.stringify(this.grid.serialize());
         if (WS.eraseStroke(this.grid, seq.filter((c) => this.world.acikMi(c.i, c.j)))) { this.undoStack.push(before); $('ws-undo').disabled = false; this.commit(); }
@@ -589,13 +597,14 @@
         const pl = this.city.placeAt(seq[k].i, seq[k].j); if (!pl) continue;
         const t = WS.City.TYPES[pl.type];
         if (pl.conn) { this.toast(RA.t('{ad} zaten bağlı; tek girişi var. Yolu yanından geçir.', { ad: icAd(t.name) }), true); RA.audio.play('denied'); return; }
-        if (t.need !== this.tool) { this.toast(RA.t('Bu kare {ad} için ayrıldı: {nasil}', { ad: icAd(t.name), nasil: RA.t(WS.City.HOW[t.need]) }), true); RA.audio.play('denied'); return; }
+        if (t.need !== (this.tool === 'otoyol' ? 'road' : this.tool)) { this.toast(RA.t('Bu kare {ad} için ayrıldı: {nasil}', { ad: icAd(t.name), nasil: RA.t(WS.City.HOW[t.need]) }), true); RA.audio.play('denied'); return; }
         if (k > 0) { cut = seq.slice(0, k + 1); break; }
       }
       seq = cut;
       const before = JSON.stringify(this.grid.serialize());
       const g2 = this.grid.clone();
-      const r = WS.applyStroke(g2, seq, this.tool, this.style);
+      const r = WS.applyStroke(g2, seq, this.tool === 'otoyol' ? 'road' : this.tool, this.style);
+      if (r.ok && this.tool === 'otoyol') { for (const c of seq) { const cl = g2.cell(c.i, c.j); if (cl) for (const p of cl.pieces) if (p.type === 'road') p.hw = 1; } if (!r.info) r.info = RA.t('Otoyol çizildi: araçlar burada çok daha hızlı gider.'); }
       if (!r.ok) { if (r.msg) { this.toast(r.msg, true); RA.audio.play('denied'); RA.vibrate([20, 40, 20]); } return; }
       // nehrin üstünde yalnızca düz köprü, dağın içinde yalnızca tünel (kavşak ve çıkmaz yok)
       for (const c of seq) {
@@ -614,8 +623,58 @@
       this.undoStack.push(before); if (this.undoStack.length > 30) this.undoStack.shift(); $('ws-undo').disabled = false;
       this.commit(r.info);
     }
+    // tek yön: sürüklenen yönde; tek kareye dokununca yön döner (iki yönlü → bir yön → öbür yön → iki yönlü)
+    tekYon(seq) {
+      const yon = (a, b) => (b.i > a.i ? 'E' : b.i < a.i ? 'W' : b.j > a.j ? 'S' : 'N');
+      const before = JSON.stringify(this.grid.serialize()); let n = 0;
+      seq.forEach((c, k) => {
+        const cl = this.grid.cell(c.i, c.j); if (!cl || !this.world.acikMi(c.i, c.j)) return;
+        const p = cl.pieces.find((q) => q.type === 'road'); if (!p || WS.portCount(p.m) !== 2) return;
+        const ps = WS.ports(p.m);
+        let ow = null;
+        if (seq.length === 1) ow = !p.ow ? ps[0] : p.ow === ps[0] ? ps[1] : null;
+        else if (k > 0) { const din = yon(c, seq[k - 1]); ow = ps.includes(din) ? ps.find((d) => d !== din) : null; }
+        if (seq.length > 1 && !ow && k < seq.length - 1) { const d = yon(c, seq[k + 1]); ow = ps.includes(d) ? d : null; }
+        if (seq.length > 1 && !ow) return;
+        if (ow) p.ow = ow; else delete p.ow; n++;
+      });
+      if (!n) { this.toast(RA.t('Tek yön için iki kollu bir yolun üstünde sürükle.'), true); RA.audio.play('denied'); return; }
+      this.undoStack.push(before); if (this.undoStack.length > 30) this.undoStack.shift(); $('ws-undo').disabled = false;
+      this.commit(RA.t('Tek yön: araçlar yalnızca ok yönünde gider. Yola yeniden dokununca yön değişir.'));
+    }
+    donerYap(c) {
+      const cl = this.grid.cell(c.i, c.j), p = cl && cl.pieces.length === 1 ? cl.pieces[0] : null;
+      if (!p || p.type !== 'road' || p.lv !== 0 || WS.portCount(p.m) < 3) { this.toast(RA.t('Döner kavşak için ışıklı bir kavşağa dokun.'), true); RA.audio.play('denied'); return; }
+      this.pushUndo();
+      if (p.rd) delete p.rd; else p.rd = 1;
+      this.commit(RA.t(p.rd ? 'Döner kavşak: ışıklar kalktı, araçlar adanın çevresinden döner ve boşluk bulunca girer.' : 'Kavşak yeniden ışıklı.'));
+    }
+    // otobüs hattı: durakları sırayla seç; başka araç seçince hat kurulur
+    durakEkle(c) {
+      const key = c.i + ',' + c.j;
+      if (!this.sim.lots.has(key)) { this.toast(RA.t('Durak bir otopark ya da yola bağlı bir yer olmalı.'), true); RA.audio.play('denied'); return; }
+      const H = this.hatDuzen; if (!H) return;
+      if (H.duraklar.includes(key)) { H.duraklar.splice(H.duraklar.indexOf(key), 1); this.toast(RA.t('Durak kaldırıldı.')); }
+      else { if (H.duraklar.length >= 6) { this.toast(RA.t('Bir hatta en çok 6 durak olur.'), true); return; } H.duraklar.push(key); this.toast(RA.t('Durak {n} eklendi. Bir durak daha seç ya da hattı bitirmek için başka bir araca geç.', { n: H.duraklar.length })); }
+      RA.audio.play('tap'); this.city.rebuildVisuals(this.net);
+    }
+    hatBitir() {
+      const H = this.hatDuzen; this.hatDuzen = null;
+      if (!H || !H.duraklar.length) { this.city.rebuildVisuals(this.net); return false; }
+      if (H.duraklar.length < 2) { this.toast(RA.t('Hat için en az iki durak gerekir.'), true); this.city.rebuildVisuals(this.net); return true; }
+      this.city.hatlar = (this.city.hatlar || []).concat([{ duraklar: H.duraklar, renk: H.renk }]).slice(-4);
+      this.city.rebuildVisuals(this.net); this.saveCity();
+      this.toast(RA.t('Otobüs hattı kuruldu: {n} durak. Otobüsler duraklar arasında gidip gelir; bu yerlerden daha az araba çıkar.', { n: H.duraklar.length }));
+      RA.audio.play('clear');
+      return true;
+    }
     tapAt(x, y) {
       const sim = this.sim, w = this.app.w, h = this.app.h;
+      if (this.tool === 'doner' || this.tool === 'bus' || this.tool === 'oneway') {
+        const c0 = this.cellAt(x, y); if (!c0 || !this.grid.inside(c0.i, c0.j)) return;
+        if (this.tool === 'doner') this.donerYap(c0); else if (this.tool === 'bus') this.durakEkle(c0); else this.tekYon([c0]);
+        return;
+      }
       // uçak
       let best = null, bd = 46;
       for (const p of sim.planes) {

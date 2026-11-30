@@ -566,6 +566,17 @@ kenarından dışarı doğru çizersen araçlar ve trenler oradan girip çıkar 
 **Otopark** aracıyla bir yolun yanındaki boş kareye dokun: oraya katlı otopark kurulur ve yola bağlanır. Tahtanın
 içinde biten her yol ucu da otomatik olarak otopark olur.
 
+**Bölüm araçları atölyede:** Araç çubuğu sağa kaydırılınca bölümlerdeki dört araç da çıkar.
+- **Tek yön:** Yolun üstünde gitmesini istediğin yöne sürükle; yola ok işaretleri çizilir, araçlar yalnızca o yönde
+  gider (rota ararken de ters yöne girmez). Tek yönlü yola dokununca yön değişir, bir daha dokununca iki yönlü olur.
+- **Otoyol:** Sürükleyerek hızlı yol çiz ya da var olan yolu otoyola çevir. Sarı kenar çizgili, kesik şeritli olur;
+  araçlar otoyolda 1,6 kat hızlı gider.
+- **Döner kavşak:** Işıklı bir kavşağa dokun: ışıklar kalkar, ortaya ağaçlı bir ada gelir; araçlar adanın çevresinden
+  saat yönünün tersine döner, içerideki araca yol verip boşluk bulunca girer. Bir daha dokununca ışıklı kavşağa döner.
+- **Otobüs hattı:** Duraklara sırayla dokun (otopark ya da yola bağlı yer, en çok 6). Başka bir araca geçince hat
+  kurulur: duraklarda renkli otobüs tabelası çıkar, otobüsler duraklar arasında gidip gelir, hattaki yerlerden daha
+  az araba çıkar ve memnuniyet artar.
+
 **Kesişim türü** (ikinci sıra), çizdiğin hat başka bir hattın üstünden geçtiğinde ne olacağını seçer:
 
 | Seçim | Yol | Ray | Havalimanı |
@@ -687,7 +698,8 @@ Gerçek dokunuş ve sürüklemelerle şunları dener:
   çizince uçakların inmesi; hız düğmesi (4× zaman), trafik haritası ve onu gösteren balon; şehir görevleri ve
   paneli; üç şehir yuvası; rehberin bütün adımları; günlük hava (dağılım, karda yavaşlama, kar/yağmur katmanı);
   ambulans (kırmızıda beklemeden varış), kaza (yol kapanır, işaret, memnuniyet), yol çalışması (yarı hız), yangın
-  ve itfaiye; yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ
+  ve itfaiye; tek yön (ters giden araç yok), döner kavşak (kilitlenmeden geçiş), otoyol (1,6 kat hız), otobüs
+  hattı ve bunların kaydı; yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ
   ışıkları, elle yönetim, kayıt (açılan bölgeler dahil), Yeni şehir ve eski sürüm kaydı.
 
 ```bash

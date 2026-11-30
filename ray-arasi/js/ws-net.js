@@ -54,7 +54,7 @@
     analyze() {
       const g = this.g;
       this.list = []; this.junctions = []; this.crossings = []; this.entries = [];
-      this.gates = []; this.stations = []; this.parkings = []; this.railSignals = [];
+      this.gates = []; this.stations = []; this.parkings = []; this.railSignals = []; this.rounds = [];
       g.each((c, i, j) => {
         const lv0 = c.pieces.filter((p) => p.lv === 0);
         c.pieces.forEach((p, k) => {
@@ -63,7 +63,7 @@
           const info = { i, j, k, p, fam, ports, key: this.pieceKey(i, j, k) };
           this.list.push(info);
           for (const d of ports) if (!g.inside(i + DV[d].x, j + DV[d].z) && p.lv === 0) this.entries.push({ i, j, k, d, fam });
-          if (fam === 'road' && ports.length >= 3 && p.lv === 0 && c.pieces.length === 1) this.junctions.push(info);
+          if (fam === 'road' && ports.length >= 3 && p.lv === 0 && c.pieces.length === 1) (p.rd ? this.rounds : this.junctions).push(info);
           if (ports.length === 1 && p.lv === 0) {
             if (p.type === 'taxi') this.gates.push(info);
             if (fam === 'rail') this.stations.push(info);
@@ -110,6 +110,7 @@
       });
       this.crossAt = new Map(); this.crossings.forEach((x) => this.crossAt.set(x.i + ',' + x.j, x));
       this.juncAt = new Map(); this.junctions.forEach((x) => this.juncAt.set(x.i + ',' + x.j + ',' + x.k, x));
+      this.roundAt = new Map(); this.rounds.forEach((x) => this.roundAt.set(x.i + ',' + x.j + ',' + x.k, x));
     }
 
     /* ---------- hareket (bir parçadan din kapısından girip dout'tan çıkış) ---------- */
@@ -136,6 +137,19 @@
         // otopark: şeritten bina kapısına gir / kapıdan şeride çık
         if (dout === 'C') { const h = neg(DV[din]), rI = right(h); pts = [edge(din, { x: rI.x * LO, z: rI.z * LO }), { x: C.x + rI.x * LO * 0.7 - h.x * 0.05, z: C.z + rI.z * LO * 0.7 - h.z * 0.05 }]; kind = 'park'; }
         else { const h = DV[dout], ro = right(h); pts = [{ x: C.x + ro.x * LO * 0.7 + h.x * 0.05, z: C.z + ro.z * LO * 0.7 + h.z * 0.05 }, edge(dout, { x: ro.x * LO, z: ro.z * LO })]; kind = 'unpark'; }
+      } else if (fam === 'road' && p.rd && din !== dout) {
+        // döner kavşak: sağ şeritten girip adanın çevresinden saat yönünün tersine dönerek çıkış
+        const ri = right(neg(DV[din])), ro = right(DV[dout]);
+        const E = edge(din, { x: ri.x * LO, z: ri.z * LO }), X = edge(dout, { x: ro.x * LO, z: ro.z * LO });
+        const R = 0.66, aE = Math.atan2(E.z - C.z, E.x - C.x) - 0.25;
+        let aX = Math.atan2(X.z - C.z, X.x - C.x) + 0.25;
+        while (aX > aE) aX -= Math.PI * 2;
+        while (aX < aE - Math.PI * 2) aX += Math.PI * 2;
+        pts = [E];
+        const n = Math.max(6, Math.ceil(((aE - aX) / (Math.PI * 2)) * 24));
+        for (let t = 0; t <= n; t++) { const a = aE + (aX - aE) * (t / n); pts.push({ x: C.x + Math.cos(a) * R, z: C.z + Math.sin(a) * R }); }
+        pts.push(X);
+        kind = 'round';
       } else if (fam === 'road') {
         if (din === dout) {
           kind = 'uturn';
@@ -176,7 +190,7 @@
       }
       const path = new RA.Path(pts);
       const h0 = this.edgeH(i, j, k, din), h1 = this.edgeH(i, j, k, dout);
-      m = { key, i, j, k, din, dout, fam, type: p.type, path, len: path.length, h0, h1, kind, res: this.resKey(i, j, k), cell: i + ',' + j, pk: this.pieceKey(i, j, k) };
+      m = { key, i, j, k, din, dout, fam, type: p.type, path, len: path.length, h0, h1, kind, res: this.resKey(i, j, k), cell: i + ',' + j, pk: this.pieceKey(i, j, k), hw: !!p.hw };
       this.mv.set(key, m);
       return m;
     }

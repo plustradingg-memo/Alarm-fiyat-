@@ -230,11 +230,11 @@
     toast(msg) { this.ws.toast(msg); }
 
     /* ================= ARABALAR: yolculuk (şehir dışı ↔ otopark ↔ otopark) ================= */
-    makeCar(trip, s, v, tur) {
+    makeCar(trip, s, v, tur, renk) {
       const r = this.rnd();
       const type = tur || (r < 0.1 ? 'bus' : r < 0.32 ? 'taxi' : 'car');
       // model havuzdan gelir (her çıkışta yeniden kurmak telefonda takılma yapıyordu); rastgele sayı sırası aynı kalır
-      const col = type === 'bus' ? this.pick([0x2a7fb8, 0x1c9a6a, 0xe0662a]) : type === 'taxi' ? 0 : this.pick(CAR_COLORS);
+      const col = renk != null ? renk : type === 'bus' ? this.pick([0x2a7fb8, 0x1c9a6a, 0xe0662a]) : type === 'taxi' ? 0 : this.pick(CAR_COLORS);
       const g = RA.havuz.al('ws-' + type + col, () => { const m = type === 'amb' ? M.ambulance() : type === 'itfaiye' ? M.itfaiye() : type === 'bus' ? M.bus(col) : type === 'taxi' ? M.taxi() : M.car(col); RA.compact(m); m.traverse((o) => { if (o.isMesh) o.castShadow = false; }); return m; });
       g.scale.setScalar(SC);
       this.scene.add(g);
@@ -275,6 +275,7 @@
         }
         for (const dout of ports) {
           if (dout === st.din) continue;
+          if (p.ow && dout !== p.ow) continue; // tek yön: yalnızca ok yönünde
           const m = net.movement(st.i, st.j, st.k, st.din, dout); if (!m) continue;
           const a = net.after(m); if (!a) continue;
           if (a.out) { const key = 'x' + st.i + ',' + st.j + ',' + dout; if (key !== originKey) dests.push({ kind: 'exit', key, st, dout }); continue; }
@@ -321,6 +322,7 @@
       const jk = nx.i + ',' + nx.j + ',' + nx.k;
       const J = this.jc.get(jk);
       const Y = net.yieldAt.get(jk);
+      const Rd = net.roundAt && net.roundAt.get(jk);
       const x = this.xc.get('c' + nx.i + ',' + nx.j);
       const nx2 = c.plan[1];
       const spaceAfter = () => {
@@ -332,7 +334,7 @@
       const boxFree = () => { for (const o of buckets.get(nx.pk) || []) if (o !== c && net.conflicts(o.mv, nx)) return false; return true; };
       // kavşağı tıkama: araç, arka arkaya gelen kavşak karelerinin hepsi boş, ışıkları yeşil ve çıkışta yer
       // yoksa ilk kareye girmez (kutunun içinde ya da rayların üstünde beklenmez)
-      const isBox = (m) => this.jc.has(m.i + ',' + m.j + ',' + m.k) || net.yieldAt.has(m.i + ',' + m.j + ',' + m.k);
+      const isBox = (m) => this.jc.has(m.i + ',' + m.j + ',' + m.k) || net.yieldAt.has(m.i + ',' + m.j + ',' + m.k) || (net.roundAt && net.roundAt.has(m.i + ',' + m.j + ',' + m.k));
       const chainBlocked = () => {
         for (let q = 1; q < c.plan.length && q < 6; q++) {
           const m = c.plan[q];
@@ -352,6 +354,11 @@
         const go = J.flash || J.green === ax || c.commit === J.key;
         if (!go) return { ok: false, red: true };
         if (!boxFree() || (c.commit === J.key ? !spaceAfter() : chainBlocked())) return { ok: false };
+        return { ok: true };
+      }
+      if (Rd) {
+        // döner kavşak: ışık yok; içerideki araçla çakışmıyorsa ve çıkışta yer varsa girilir
+        if (!boxFree() || chainBlocked() || !spaceAfter()) return { ok: false };
         return { ok: true };
       }
       if (Y) {
@@ -425,7 +432,7 @@
         // yol çalışması: o kareye yaklaşırken de yavaşlanır
         const sonraki = c.plan[0] && !c.plan[0].exit && rem < 1.6 ? c.plan[0].i + ',' + c.plan[0].j : null;
         const calis = this.acil.calisma.size && ((kare && this.acil.calisma.has(kare)) || (sonraki && this.acil.calisma.has(sonraki)));
-        const v0 = (parking ? Math.min(P.v0, 1.2) : P.v0) * (c.ozel ? Math.max(hk, 0.9) : hk) * (calis ? 0.45 : 1);
+        const v0 = (parking ? Math.min(P.v0, 1.2) : P.v0) * (c.ozel ? Math.max(hk, 0.9) : hk) * (calis ? 0.45 : 1) * (c.mv.hw ? 1.6 : 1);
         const sStar = P.s0 + Math.max(0, c.v * P.T + (c.v * dv) / (2 * Math.sqrt(P.a * P.b)));
         let a = P.a * (1 - Math.pow(c.v / v0, 4) - Math.pow(sStar / Math.max(gap, 0.01), 2));
         a = Math.max(a, -8); c.acc = a;
@@ -443,6 +450,7 @@
           if (L && rem < 1.2) L.lift = Math.max(L.lift, 0.7);
           if (c.s >= c.mv.len - 0.2) {
             if (c.ozel) this.ozelVardi(c);
+            else if (c.hat) this.hatVardi(c);
             else if (L) { L.count = Math.min(L.cap, L.count + 1); L.lift = 1; }
             this.setDest(c, null); c.parked = true;
             this.finishTrip(c); c.fade = 0.0001; this.placeCar(c); continue;
@@ -526,7 +534,7 @@
         }
         L.emitT -= dt;
         if (L.emitT > 0 || L.count <= 0 || this.cars.length >= target) continue;
-        L.emitT = (interval * (0.7 + this.rnd() * 0.9)) / Math.max(0.55, L.count / (L.cap * 0.42)) / L.emit; // dolu otopark daha sık, azalan otopark daha seyrek araç gönderir
+        L.emitT = (interval * (0.7 + this.rnd() * 0.9)) / Math.max(0.55, L.count / (L.cap * 0.42)) / L.emit * (this.hatliYer && this.hatliYer.has(L.key) ? 1.45 : 1); // dolu otopark daha sık, azalan otopark daha seyrek araç gönderir
         const trip = this.findTrip({ i: L.i, j: L.j, k: L.k, din: 'C' }, L.key, null, L.role);
         if (!trip || !free(trip.route[0])) { L.emitT = 1.2; continue; }
         L.count--; L.lift = 1;
@@ -1065,6 +1073,38 @@
       p.s = 0; p.x = start.x; p.z = start.z;
     }
 
+    /* ================= OTOBÜS HATLARI ================= */
+    // her hatta bir otobüs duraklar arasında sırayla gider (4+ durakta iki otobüs); durakta 3 sn bekler
+    hatlar() { const c = this.ws.city; return (c && c.hatlar) || []; }
+    otobusAdim(dt) {
+      const H = this.hatlar();
+      this.hatliYer = new Set(); for (const h of H) for (const d of h.duraklar) if (this.lots.has(d)) this.hatliYer.add(d);
+      this.hatBekle = (this.hatBekle || []).filter((b) => H[b.h]);
+      for (const b of this.hatBekle) b.t -= dt;
+      for (const b of this.hatBekle.filter((q) => q.t <= 0)) { this.hatBekle.splice(this.hatBekle.indexOf(b), 1); this.otobusGonder(b.h, b.n); }
+      H.forEach((h, n) => {
+        const gecerli = h.duraklar.filter((d) => this.lots.has(d));
+        if (gecerli.length < 2) return;
+        const istenen = gecerli.length >= 4 ? 2 : 1;
+        const var_ = this.cars.filter((c) => c.hat && c.hat.h === n && !c.fade).length + this.hatBekle.filter((b) => b.h === n).length;
+        if (var_ < istenen) this.otobusGonder(n, var_ === 0 ? 1 : Math.floor(gecerli.length / 2));
+      });
+    }
+    otobusGonder(h, n) {
+      const hat = this.hatlar()[h]; if (!hat) return null;
+      const d = hat.duraklar.filter((k) => this.lots.has(k)); if (d.length < 2) return null;
+      const hedef = ((n % d.length) + d.length) % d.length, from = d[(hedef - 1 + d.length) % d.length];
+      const L = this.lots.get(from), trip = this.findTrip({ i: L.i, j: L.j, k: L.k, din: 'C' }, L.key, d[hedef], 'park', d[hedef]);
+      if (!trip || trip.dest.key !== d[hedef]) { (this.hatBekle = this.hatBekle || []).push({ h, n: hedef + 1, t: 6 }); return null; }
+      const c = this.makeCar(trip, 0, 0.3, 'bus', hat.renk); c.appear = 0.0001; c.g.scale.setScalar(SC * 0.25);
+      c.hat = { h, n: hedef };
+      return c;
+    }
+    hatVardi(c) {
+      this.stats.otobus = (this.stats.otobus || 0) + 1;
+      (this.hatBekle = this.hatBekle || []).push({ h: c.hat.h, n: c.hat.n + 1, t: 3 });
+    }
+
     /* ================= ACİL DURUMLAR ================= */
     // özel araç (ambulans, itfaiye): bir yerden ötekine, varış yeri dolu olsa da
     ozelArac(tur, fromKey, toKey, bilgi) {
@@ -1185,6 +1225,7 @@
       this.t += dt;
       this.spawnCars(dt); this.spawnTrains(dt); this.spawnPlanes(dt);
       this.acilAdim(dt);
+      this.otobusAdim(dt);
       this.updateJunctions(dt);
       this.updateCrossings(dt);
       this.updateCars(dt);

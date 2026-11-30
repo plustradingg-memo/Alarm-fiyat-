@@ -842,6 +842,40 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.evaluate(() => { const ws = RA.app.ws; ws.gorevPanel(false); for (let k = 0; k < 600 && ws.world.acikSayi() === 4; k++) { RA.app.advance(0.5); if (k % 10 === 0) window.__baglan(); } ws.balon(document.getElementById('ws-dem'), 'x', 'x', 'ust'); ws.balonKapat(); ws.focusNext(); });
   rhD = await rh();
   ok(rhD.r === 9, 'ilk bölge açılıp oraya gidince rehber bitti; bir daha çıkmaz');
+  console.log('\nBÖLÜM ARAÇLARI ATÖLYEDE: TEK YÖN, DÖNER KAVŞAK, OTOYOL, OTOBÜS HATTI');
+  // üçüncü yuvada temiz bir şehir: araçlar ilk mahallenin yollarında denenir
+  await page.evaluate(() => { RA.app.showMenu(); RA.WS.City.seed = 7; RA.store.set('ws.sehir.3', null); RA.store.set('ws.city.sehir.3', null); });
+  await atolye('road');
+  const ar = await page.evaluate(() => {
+    const ws = RA.app.ws, g = ws.grid, sim = ws.sim, r = {}, toast = () => document.getElementById('ws-toast').textContent;
+    RA.app.manual = true; ws.acilKapali = true;
+    r.butonlar = ['oneway', 'otoyol', 'doner', 'bus'].every((t) => document.querySelector('#ws [data-tool="' + t + '"]'));
+    ws.setTool('oneway'); ws.applyStroke([29, 30, 31, 32, 33].map((j) => ({ i: 12, j })));
+    r.ow = [29, 30, 31, 32, 33].map((j) => g.cell(12, j).pieces[0].ow).join(''); r.owToast = toast();
+    ws.setTool('doner'); ws.donerYap({ i: 16, j: 28 }); r.rd = !!g.cell(16, 28).pieces[0].rd && ws.net.roundAt.has('16,28,0') && !sim.jc.has('16,28,0'); r.rdToast = toast();
+    ws.setTool('otoyol'); ws.applyStroke([35, 36, 37, 38, 39].map((j) => ({ i: 20, j }))); r.hw = [35, 37, 39].every((j) => g.cell(20, j).pieces[0].hw); r.hwToast = toast();
+    ws.setTool('lot'); ws.placeLots([{ i: 13, j: 29 }]); ws.placeLots([{ i: 21, j: 37 }]);
+    ws.setTool('look');
+    let ters = 0, maxStill = 0, hwHiz = 0; const doner = new Set();
+    for (let k = 0; k < 240; k++) { RA.app.advance(0.5); for (const c of sim.cars) { if (c.mv && c.mv.i === 12 && c.mv.j >= 29 && c.mv.j <= 33 && c.mv.dout !== 'S' && c.mv.dout !== 'C') ters++; if (c.mv && c.mv.i === 16 && c.mv.j === 28) doner.add(c.id); if (c.mv && c.mv.hw) hwHiz = Math.max(hwHiz, c.v / c.P.v0); maxStill = Math.max(maxStill, c.still); } }
+    Object.assign(r, { ters, doner: doner.size, hwHiz, maxStill });
+    const lots = [...sim.lots.keys()]; r.lots = lots.length;
+    ws.setTool('bus'); const [i1, j1] = lots[0].split(',').map(Number), [i2, j2] = lots[lots.length - 1].split(',').map(Number);
+    ws.durakEkle({ i: i1, j: j1 }); ws.durakEkle({ i: i2, j: j2 }); ws.setTool('look'); r.hat = ws.city.hatlar.length; r.hatToast = toast();
+    for (let k = 0; k < 200; k++) RA.app.advance(0.5);
+    r.otobus = sim.stats.otobus || 0;
+    ws.save(); r.kayit = JSON.stringify(g.serialize()); r.hatKayit = JSON.stringify(ws.city.hatlar);
+    return r;
+  });
+  ok(ar.butonlar, 'araç çubuğunda Tek yön, Otoyol, Döner kavşak ve Otobüs hattı düğmeleri var');
+  ok(ar.ow === 'SSSSS' && ar.ters === 0, 'tek yön: yol boyunca yön oku kondu, hiçbir araç ters yöne girmedi ("' + ar.owToast + '")');
+  ok(ar.rd && ar.doner >= 5 && ar.maxStill < 60, 'döner kavşak: ışıklı kavşak göbekli kavşağa döndü, ' + ar.doner + ' araç kilitlenmeden geçti ("' + ar.rdToast + '")');
+  ok(ar.hw && ar.hwHiz > 1.4, 'otoyol: araçlar otoyolda normal hızın ' + ar.hwHiz.toFixed(2) + ' katına çıktı ("' + ar.hwToast + '")');
+  ok(ar.lots >= 2 && ar.hat === 1 && ar.otobus >= 2 && /Hat|hat/.test(ar.hatToast), 'otobüs hattı: iki durak arasında hat kuruldu, otobüs ' + ar.otobus + ' kez sefere çıktı; araç değişince hat notu ekranda kaldı ("' + ar.hatToast + '")');
+  await page.reload(); await page.waitForFunction(() => window.RA && RA.app);
+  await page.evaluate(() => RA.store.set('ws.yuva', 3)); await atolye('road');
+  const arK = await page.evaluate(() => ({ kayit: JSON.stringify(RA.app.ws.grid.serialize()), hat: JSON.stringify(RA.app.ws.city.hatlar), rd: RA.app.ws.net.roundAt.has('16,28,0') }));
+  ok(arK.kayit === ar.kayit && arK.hat === ar.hatKayit && arK.rd, 'tek yön, döner kavşak, otoyol ve otobüs hattı kaydedildi: yenileyince aynen geldi');
   await page.evaluate(() => { RA.store.set('ws.yuva', 1); RA.app.manual = false; });
   await page.locator('#ws-back').tap();
   ok((await state()) === 'menu', 'geri düğmesi ana ekrana döndü');

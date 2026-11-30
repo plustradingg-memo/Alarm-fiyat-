@@ -43,6 +43,7 @@
     if (MAT) return MAT;
     MAT = {
       grass: new T.MeshStandardMaterial({ map: RA.tex.clone(RA.tex.grass(), 1, 1), roughness: 0.95 }),
+      otoyol: new T.MeshStandardMaterial({ map: RA.tex.clone(RA.tex.asphalt(), 1, 1), color: 0x9a9ea8, roughness: 0.9 }),
       pave: new T.MeshStandardMaterial({ map: RA.tex.clone(RA.tex.sidewalk(), 3, 3), roughness: 0.9 }),
       apron: RA.mat(0xc9c6bd, { roughness: 0.9 }),
       soil: RA.mat(0x8f7a5e, { roughness: 1 }),
@@ -247,8 +248,13 @@
             }
             // yüzeyler
             if (fam === 'road') {
-              stat.add(new T.Mesh(ext(path, 0, L, 0.15, (s) => { const y = yy(s) + 0.025; return [[-w / 2, y], [w / 2, y]]; }), m.asphalt));
-              if (ps.length <= 2) for (let s = 0.25; s < L - 0.15; s += 0.5) { const P = path.at(s), Tn = path.tan(s); const d = mesh(RA.geo('wsdash', () => new T.BoxGeometry(0.26, 0.01, 0.05)), m.white, P.x, yy(s) + 0.035, P.z, false); d.rotation.y = -Math.atan2(Tn.z, Tn.x); stat.add(d); }
+              stat.add(new T.Mesh(ext(path, 0, L, 0.15, (s) => { const y = yy(s) + 0.025; return [[-w / 2, y], [w / 2, y]]; }), p.hw ? m.otoyol : m.asphalt));
+              if (p.hw) for (const sgn of [-1, 1]) stat.add(new T.Mesh(ext(path, 0, L, 0.15, (s) => { const y = yy(s) + 0.031; return [[sgn * (w / 2 - 0.1) - 0.025, y], [sgn * (w / 2 - 0.1) + 0.025, y]]; }), m.yellow));
+              if (ps.length <= 2 && p.ow) {
+                // tek yön: yol boyunca beyaz oklar (gidiş yönüne bakar)
+                const ters = p.ow === a;
+                for (let s = 0.5; s < L - 0.2; s += 0.9) { const P = path.at(s), Tn = path.tan(s); const ok = mesh(RA.geo('wsOk', () => { const sh = new T.Shape(); sh.moveTo(0.2, 0); sh.lineTo(0.02, 0.14); sh.lineTo(0.02, 0.05); sh.lineTo(-0.2, 0.05); sh.lineTo(-0.2, -0.05); sh.lineTo(0.02, -0.05); sh.lineTo(0.02, -0.14); sh.lineTo(0.2, 0); const g2 = new T.ShapeGeometry(sh); g2.rotateX(-Math.PI / 2); return g2; }), m.white, P.x, yy(s) + 0.036, P.z, false); ok.rotation.y = -Math.atan2(Tn.z, Tn.x) + (ters ? Math.PI : 0); stat.add(ok); }
+              } else if (ps.length <= 2) for (let s = 0.25; s < L - 0.15; s += 0.5) { const P = path.at(s), Tn = path.tan(s); const d = mesh(RA.geo('wsdash', () => new T.BoxGeometry(0.26, 0.01, 0.05)), p.hw ? m.yellow : m.white, P.x, yy(s) + 0.035, P.z, false); d.rotation.y = -Math.atan2(Tn.z, Tn.x); stat.add(d); }
             } else if (fam === 'rail') {
               const onDeck = p.lv > 0 || (inf.trench && inf.trench.k !== k);
               if (!onDeck) stat.add(new T.Mesh(ext(path, 0, L, 0.2, (s) => { const y = yy(s); return [[-0.5, y], [-0.36, y + 0.1], [0.36, y + 0.1], [0.5, y]]; }), m.gravel));
@@ -279,6 +285,12 @@
           const yC = p.lv > 0 ? WS.H_UP : p.lv < 0 ? WS.H_DN : 0;
           if (fam === 'road' && ps.length === 1 && p.lv === 0) {
             this.buildLot(root, stat, dyn, net, i, j, k, ps[0], m);
+          } else if (fam === 'road' && p.rd) {
+            // döner kavşak: yuvarlak asfalt, çimli orta ada, beyaz bordür ve ortada bir ağaç
+            stat.add(mesh(RA.geo('wsRdAsf', () => new T.CylinderGeometry(1.0, 1.0, 0.02, 32)), m.asphalt, x, 0.027, z, false));
+            stat.add(mesh(RA.geo('wsRdBor', () => new T.CylinderGeometry(0.44, 0.46, 0.09, 28)), m.white, x, 0.05, z, false));
+            stat.add(mesh(RA.geo('wsRdAda', () => new T.CylinderGeometry(0.4, 0.4, 0.1, 28)), m.grass, x, 0.06, z, false));
+            const ag = M.tree(RA.rng(i * 7 + j), 'round', 0.55); ag.position.set(x, 0.1, z); stat.add(ag);
           } else if ((fam === 'road' || p.type === 'taxi') && ps.length !== 2) {
             const pad = ps.length === 1 ? new T.BoxGeometry(1.75, 0.02, 1.75) : new T.BoxGeometry(w, 0.02, w);
             stat.add(mesh(pad, fam === 'road' ? m.asphalt : m.concrete, x, yC + 0.027, z, false));
