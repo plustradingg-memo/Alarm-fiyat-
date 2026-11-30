@@ -238,6 +238,8 @@
     'Nehir kenti': 'River town',
     'Trafik haritası': 'Traffic map',
     'Trafik haritasını gör': 'See the traffic map',
+    'Trafik haritası açık: kırmızı yollar sıkışan yerler.': 'Traffic map on: red roads are the jammed spots.',
+    'Trafik haritası kapandı.': 'Traffic map off.',
     'Trafik haritası: kırmızı yollar araçların en çok beklediği yerler. Oraya köprü, döner kavşak ya da ikinci bir yol düşün.': 'Traffic map: red roads are where cars wait the most. Think about a bridge, a roundabout or a second road there.',
     'Döner kavşak hakkın bitti ({n}).': 'You\'re out of roundabouts ({n}).',
     'Bu bölümde döner kavşak hakkın yok.': 'This level has no roundabouts.',

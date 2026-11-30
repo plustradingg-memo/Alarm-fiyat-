@@ -377,6 +377,7 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 .lv-top .round-btn { background: #fff; border: 0; box-shadow: 0 4px 0 rgba(0,0,0,0.18); }
 .lv-top .round-btn svg { fill: var(--ink); }
 .lv-top .round-btn svg path { stroke: var(--ink); }
+#lv-harita svg .sicak { fill: #e8453c; stroke: none; }
 #lv-hint { background: #ffc531; }
 #lv-hint svg .ln { stroke: #5a3d00; }
 .lv-head { background: #fff; color: var(--ink); border: 0; border-left: 7px solid var(--ch); box-shadow: 0 4px 0 rgba(0,0,0,0.16); }
@@ -474,6 +475,7 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 /* trafik haritası düğmesi: açıkken dolu */
 #lv-harita[aria-pressed="true"] { background: #e8453c; color: #fff; }
 #lv-harita[aria-pressed="true"] svg .ln { stroke: #fff; }
+#lv-harita[aria-pressed="true"] svg .sicak { fill: #ffd23f; }
 #lv-harita.yeni { animation: yeniNabiz 1.4s ease-in-out infinite; }
 
 /* otoyol düğmesinde kalan hak */

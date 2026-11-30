@@ -70,7 +70,7 @@
 
     /* ---------- bölüm aç ---------- */
     open(id) {
-      this.ambBildi = false; this.ipucu = {}; if (this.haritaAcik) this.haritaAc(false);
+      this.ambBildi = false; this.ipucu = {}; if (this.haritaAcik) this.haritaAc(false, true);
       const def = LV.find(id) || LV.LEVELS[0];
       LV.setMode(def.mode || 'road');
       LV.setBoard(def.board ? def.board[0] : 20, def.board ? def.board[1] : 32);
@@ -1111,10 +1111,10 @@
       }
     }
     // trafik haritası: açıkken yarım saniyede bir yenilenir; ilk açılışta ne anlattığını söyler
-    haritaAc(on) {
+    haritaAc(on, sessiz) {
       this.haritaAcik = !!on; const b = $('lv-harita'); b.setAttribute('aria-pressed', this.haritaAcik); b.classList.remove('yeni');
-      if (this.haritaAcik) { this.view.harita(this.net, this.sim); this.haritaT = 0; if (!RA.store.get('haritaGordu', false)) { RA.store.set('haritaGordu', true); this.toast(this.txt('Trafik haritası: kırmızı yollar araçların en çok beklediği yerler. Oraya köprü, döner kavşak ya da ikinci bir yol düşün.')); } }
-      else this.view.harita(null);
+      if (this.haritaAcik) { this.view.harita(this.net, this.sim); this.haritaT = 0; if (!RA.store.get('haritaGordu', false)) { RA.store.set('haritaGordu', true); this.toast(this.txt('Trafik haritası: kırmızı yollar araçların en çok beklediği yerler. Oraya köprü, döner kavşak ya da ikinci bir yol düşün.')); } else this.toast(RA.t('Trafik haritası açık: kırmızı yollar sıkışan yerler.')); }
+      else { this.view.harita(null); if (!sessiz && !this.ended) this.toast(RA.t('Trafik haritası kapandı.')); }
     }
     hud(force) {
       const L = this.level, u = this.net.usage, st = this.sim.stats || { delivered: 0 };
