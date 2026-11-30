@@ -468,8 +468,8 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 .lv-node .hv svg .l { fill: none; stroke-width: 2; stroke-linecap: round; }
 .lv-node .hv[data-hava="aksam"] { background: #e0718a; } .lv-node .hv[data-hava="yagmur"] { background: #5b7088; }
 .lv-node .hv[data-hava="kar"] { background: #7fa6cf; } .lv-node .hv[data-hava="sis"] { background: #8d98a3; }
-.lv-hava { margin: 8px 0 0; padding: 7px 10px; border-radius: 10px; background: #26324a; color: #fff; font-weight: 800; font-size: 13px; }
-.lv-hava[data-hava="aksam"] { background: #b9506b; } .lv-hava[data-hava="yagmur"] { background: #4d6077; } .lv-hava[data-hava="kar"] { background: #5f86b0; } .lv-hava[data-hava="sis"] { background: #6f7a85; }
+.lv-cardbox .lv-hava { margin: 8px 0 0; padding: 9px 12px; border-radius: 12px; background: #26324a; color: #fff; font-weight: 800; font-size: 14px; line-height: 1.35; }
+.lv-cardbox .lv-hava[data-hava="aksam"] { background: #a8435d; } .lv-cardbox .lv-hava[data-hava="yagmur"] { background: #465a70; } .lv-cardbox .lv-hava[data-hava="kar"] { background: #3f5d82; } .lv-cardbox .lv-hava[data-hava="sis"] { background: #5a6570; }
 
 /* trafik haritası düğmesi: açıkken dolu */
 #lv-harita[aria-pressed="true"] { background: #e8453c; color: #fff; }
