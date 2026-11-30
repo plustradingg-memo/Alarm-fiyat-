@@ -416,20 +416,43 @@ Her setin ilk bölümü açıktır; sonrakiler bir öncekini bitirince açılır
 tarayıcısız olarak örnek çözümle oynanıp kazanılır; köprünün gerçekten gerektiği bölümler (örneğin Demiryolu 7, 10,
 15, 20, 26, 37 ve Havalimanı 7, 11, 19, 24, 32, 38) köprüsüz denemede kaybedilir.
 
-## Serbest atölye (ızgaralı kurma)
+## Serbest atölye: gerçek bir şehir
 
-Ana ekranın altındaki **Serbest atölye** düğmesi, üstte seçili sekmenin (Karayolu, Demiryolu ya da Havalimanı) ızgaralı kurma modunu açar. Her biri sade, düz dört hatla açılır ve çizdiğin her şey o kart için ayrı kaydedilir:
+Ana ekranın altındaki **Serbest atölye** düğmesi, dikdörtgen bir tahta değil **gerçek bir şehir haritası** açar.
+Üç sekmenin (Karayolu, Demiryolu, Havalimanı) üçü de aynı şehre açılır; şehir tek bir kayıttır.
 
-| Kart | Başlangıç (4 düz hat) | Bu kartın özel talebi |
-|---|---|---|
-| **Karayolu** | İki dikey, iki yatay düz yol; dört ışıklı kavşak | Mahalle, okul, AVM, ofis, hastane, fabrika, stadyum |
-| **Demiryolu** | İki düz ray hattı, onları kesen iki düz yol; dört bariyerli hemzemin geçit | İstasyon (raydan kol çek) |
-| **Havalimanı** | Bir pist, pistten çıkan tek kapılı düz taksi yolu, iki düz yol | Yolcu kapısı (taksi yolunu uzat) |
+**Harita:** 40 × 56 kare (80 m × 112 m). Doğuda **deniz** ve **kumsal**, kuzeybatıda karla kaplı **dağlar**,
+dağlardan doğup ilk mahallenin kuzeyinden denize dökülen bir **nehir**, **ormanlar**, güneybatıda **tarlalar** ve
+havalimanı için düz bir **ova** var. Harita her oyunda aynıdır; liman, gar ve havalimanı yerleri hep vardır.
 
-Hazır, dolu bir düzen görmek istersen sağ üstteki **⋯** menüsünden **Örnek düzeni yükle**; baştan başlamak için
-**Yeni şehir (4 düz yol)**.
+**İlk mahalle:** Oyun haritanın ortasındaki dört bölgeyle (16 × 16 kare) başlar. Dört ışıklı kavşağı olan küçük bir
+sokak ağı, batıdan gelen **şehirlerarası yol**, güneye inen **çevre yolu**, kuzeye nehri köprüyle geçen yol ve
+kuzeyden güneye uzanan **şehirlerarası demiryolu** hazırdır; trenler baştan çalışır.
 
-Tahta 12 × 20 karedir. Hepsinde aynı araçlar vardır, yani yolu, rayı ve havalimanını tek tahtada birlikte kurabilirsin.
+**Bulutlar dağılır:** Harita 8 × 8 karelik 35 bölgeye ayrılır. Açılmamış bölgeler bulutların altındadır; ilk
+mahalleye komşu olanların üstünde adı yazar (Sahil, Nehir yakası, Dağ eteği, Ova, Orman, Tarlalar, Yeni mahalle).
+**Talepler geldikçe harita açılır:** her üç talepten biri (ve açık bölgede yeri olmayan liman, plaj, havalimanı,
+otel talepleri) bulutlu bir komşu bölgeye düşer; bulutlar dağılır, kamera yeni bölgeyi de sığdırır ve
+"Yeni bölge açıldı: Sahil!" diye duyurulur. Aşamaya göre en çok açık bölge: Köy 6, Kasaba 10, İlçe 15, Şehir 22,
+Büyükşehir hepsi. Bulutlu bölgeye çizim yapılmaz.
+
+**Araziye göre kurmak:**
+
+| Arazi | Kural |
+|---|---|
+| Deniz | Yol, ray, pist yapılmaz. Liman kıyıya kurulur, gemiler kendisi gelir. |
+| Nehir | Yalnızca nehri düz geçen yol ya da ray: kendiliğinden **köprü** olur (tabliye, korkuluk, ayaklar). Nehrin üstünde dönüş, kavşak ya da çıkmaz yok. |
+| Dağ | Yalnızca içinden geçen yol ya da ray: kendiliğinden **tünel** olur (iki ucunda tünel ağzı; araçlar dağın içinde görünmez). Dağda kavşak ya da çıkmaz yok. |
+| Ova | Pist ve havalimanı için ayrılır; konut ve iş yeri buraya gelmez. |
+| Kumsal | Plaj ve liman yeri; şemsiyeler. |
+
+**Gün ve gece:** Bir gün 5 dakika sürer, şehir 07.00'de uyanır. Üst şeritteki saat **sabah (06.30–09.30)** ve
+**akşam (16.30–19.30)** trafiğinde turuncu, gece lacivert olur; dokununca trafiğin durumu yazar.
+- Sabah evlerden işe ve okula, akşam işten eve (ve akşam gezmesine) akış artar; yoğun saatlerde trafik %25 fazla,
+  gece yarı yarıya azdır. Sabah ve akşam trafiği başlarken ekranda söylenir.
+- Gece hava kararır, düz yolların kenarındaki **sokak lambaları** ve evlerin pencereleri yanar.
+
+**Gemiler:** Liman bağlanınca bir kargo gemisi denizden gelir, limana yanaşır, yük boşaltır ve açık denize döner.
 
 ### Şehir nasıl büyür?
 
@@ -447,16 +470,22 @@ Tahta 12 × 20 karedir. Hepsinde aynı araçlar vardır, yani yolu, rayı ve hav
 | Ofis | İlçe olunca, iş arayan çoğalınca |
 | Hastane | İlçe olunca, nüfus 3.500'ü geçince |
 | Stadyum | Şehir olunca |
-| İstasyon / Kapı | Demiryolu / Havalimanı kartında, nüfus 1.000'i geçince, sonra her 2.000 kişide bir |
+| Liman | Kasaba olunca, kıyıda (denize değen karede); şehir büyüdükçe ikincisi |
+| Plaj | Kasaba olunca, kumsalda |
+| İstasyon | Kasaba olunca, şehirlerarası demiryolunun yanında (raydan kol çek); sonra her 2.500 kişide bir |
+| Havalimanı | İlçe olunca, ovada (terminal yol ister). Sonra ovaya pist ve taksi yolu çizersin; uçaklar gelir |
+| Kapı | Terminal bağlandıktan sonra, taksi yolunun yanında (taksi yolunu uzat) |
+| Dağ oteli | Şehir olunca, dağın eteğinde: oraya çoğu zaman nehri köprüyle, dağı tünelle geçerek ulaşırsın |
 
-- Talep **yolun hemen yanına ya da bir kare içerisine** gelir, tahtanın kenarına ya da rayın, pistin dibine gelmez.
+- Açık bölgedeki talep **yolun hemen yanına ya da bir kare içerisine** gelir, haritanın kenarına ya da rayın,
+  pistin dibine gelmez. Bulutlu bölgeye düşen talep ağa en çok 12 kare uzaklıkta olur; yolu sen götürürsün.
   Türüne uygun yere çıkar: mahalle mahallelerin yanına ve sakin yerlere, fabrika şehir girişine ve evlerden uzağa,
   AVM ve ofis kavşak yakınına, okul ve hastane mahallelerin yanına.
 - Üstteki turuncu **talep** düğmesine dokununca kamera talebe gider ve ne yapacağın yazılır.
 - **Bağlamak için** yolu o kareye kadar çiz; yol binada biter. Yanında yol varsa **Otopark** aracıyla o kareye
   dokunmak da yeter. İstasyon talebine ray, kapı talebine taksi yolu çekilir.
 - Bağlanan yer kendi binasıyla görünür ve **zamanla dolar**: mahallenin nüfusu, iş yerinin çalışanı artar.
-- Aynı anda en çok 2 talep bekler.
+- Aynı anda en çok 2 talep bekler. Şehirdeki yer sayısı açık bölge sayısıyla artar (12 + 3 × bölge).
 
 ### Trafik sıkışınca büyüme durur
 
@@ -477,7 +506,7 @@ Tahta 12 × 20 karedir. Hepsinde aynı araçlar vardır, yani yolu, rayı ve hav
 Arabalar amaçsızca dolaşmaz. Her araç bir yolculuğa çıkar ve gideceği yeri baştan bilir:
 
 - **Evden çıkar** (mahalle) ve işe, okula, alışverişe, otoparka ya da şehir dışına gider; oradan **eve döner**.
-- **Şehir dışından gelir** (tahtanın kenarındaki yol ucu) ve bir iş yerine, AVM'ye ya da başka bir çıkışa gider.
+- **Şehir dışından gelir** (şehirlerarası yollar, haritanın kenarı) ve bir iş yerine, AVM'ye ya da başka bir çıkışa gider.
 - **Otoparka ya da binaya varınca** bariyer kalkar, araç içeri girip kaybolur (otoparkta çatıda bir yer dolar).
 - **Bir süre sonra otoparktan başka bir araç çıkar** ve başka bir otoparka ya da şehir dışına gider. Dolu otopark
   daha sık araç gönderir; dolu otoparkın ışığı kırmızı yanar ve oraya yeni araç yönlendirilmez.
@@ -486,7 +515,7 @@ Arabalar amaçsızca dolaşmaz. Her araç bir yolculuğa çıkar ve gideceği ye
 
 ### Kurmak
 
-Alttaki çubuktan bir araç seç (Yol, Ray, Taksi yolu, Pist) ve parmağını kareler üzerinde sürükle. Tahtanın
+Alttaki çubuktan bir araç seç (Yol, Ray, Taksi yolu, Pist) ve parmağını kareler üzerinde sürükle. Haritanın
 kenarından dışarı doğru çizersen araçlar ve trenler oradan girip çıkar (şehir dışı).
 
 **Otopark** aracıyla bir yolun yanındaki boş kareye dokun: oraya katlı otopark kurulur ve yola bağlanır. Tahtanın
@@ -505,11 +534,12 @@ içinde biten her yol ucu da otomatik olarak otopark olur.
 - Köprü ve alt geçidin iki yanında rampa için düz birer kare gerekir.
 - Kurala uymayan çizim yapılmaz; nedeni ekranda kırmızı bir notla yazılır.
 - **Sil** aracı üzerinden geçtiğin kareleri temizler, **↶** son değişikliği geri alır.
-- Sağ üstteki **⋯** menüsünden örnek düzen yüklenir ya da tahta temizlenir. **−/+** trafik yoğunluğunu ayarlar.
+- Sağ üstteki **⋯** menüsünden **Yeni şehir** ilk mahalleye döner (eski çizim ↶ ile geri gelir). **−/+** trafik
+  yoğunluğunu ayarlar.
 
 ### Görünüm
 
-- Açılışta tahtanın tamamı görünür.
+- Açılışta açık bölgelerin tamamı görünür; uzaklaşınca bütün harita (bulutlu bölgeler, deniz, dağlar) görülür.
 - **İki parmakla** açıp kapatarak yakınlaşıp uzaklaşırsın; iki parmağı birlikte sürükleyince harita kayar.
 - **İzle** aracıyla tek parmakla sürükleyince harita kayar. Diğer araçlarla tek parmak çizer.
 - **İki parmakla** açıp kapatarak yakınlaştırır ve uzaklaştırırsın (ekranda yakınlaştırma düğmesi yok).
@@ -532,9 +562,9 @@ içinde biten her yol ucu da otomatik olarak otopark olur.
 Bekleyen bir uçağa dokunarak iniş ya da kalkış izni verirsin. Güvenlik kilitleri (bariyerler, blok sinyalleri,
 pist doluluğu) elle yönetimde de çalışmaya devam eder.
 
-Çizimler ve talepler tarayıcının yerel depolamasında saklanır; sayfayı yenileyince şehir olduğu gibi gelir.
-Önceki bir sürümde kalmış bir çizim varsa şehir 4 düz yolla baştan başlar; **↶** ile eski çizim geri gelir
-(eski büyük tahtadan geliyorsa ortaya yerleşir, sığmayan kenarlar kesilir).
+Çizimler, talepler ve açılan bölgeler tarayıcının yerel depolamasında saklanır; sayfayı yenileyince şehir olduğu
+gibi gelir. Önceki sürümün dikdörtgen tahtasında kalmış bir şehir yeni haritaya taşınmaz; şehir ilk mahalleyle
+baştan başlar.
 
 ## Çalıştırma
 
@@ -576,7 +606,8 @@ ray-arasi/
 ├── js/lv-sim.js            Bölümler: araçlar, ışıklı ve ışıksız kavşaklar, trenler ve hemzemin geçitler, evler, kazanma/kaybetme
 ├── js/lv-view.js           Bölümler: 3B maket, yollar, köprüler, ışıklar, bariyerler, kesişim işaretleri, önizleme
 ├── js/lv-game.js           Bölümler: oyun ekranı, parmakla çizim ve yapışma, sil, geri al, ipucu, kartlar, yıldızlar
-├── js/workshop.js          Serbest atölye ekranı: araç çubuğu, ızgarada çizim, yakınlaştırma/kaydırma, geri al
+├── js/workshop.js          Serbest atölye ekranı: araç çubuğu, ızgarada çizim, arazi kuralları, yakınlaştırma/kaydırma, geri al
+├── js/ws-world.js          Serbest atölye dünyası: deniz, nehir, dağ, orman, ova; bulutlu bölgeler; gün/gece; gemiler
 ├── js/menu.js              Ana ekran: bölüm kartları, yıldızlar, canlı maket sahnesi
 ├── js/app.js               Oluşturucu, ekranlar ve döngü
 ├── js/vendor/three.min.js  three.js r149 (MIT lisansı: js/vendor/three.LICENSE)
@@ -586,6 +617,7 @@ ray-arasi/
 ├── test/kontrol.cjs        İsteğe bağlı uçtan uca kontrol betiği (tarayıcıda)
 ├── test/bolumler.cjs       180 bölümün hepsini tarayıcısız oynayan bölüm denetimi
 ├── test/kent-ayar.cjs      karayolu 41–100'ün trafik yoğunluğunu simülasyonla ayarlayan betik
+├── test/baglan.js          Kontrol betiğinin yardımcısı: bekleyen talepleri yolla bağlar
 └── test/dil-kontrol.cjs    Oyunu İngilizce açıp Türkçe kalan metinleri bulan denetim
 ```
 
@@ -601,11 +633,14 @@ Gerçek dokunuş ve sürüklemelerle şunları dener:
   kazanmak, yolu olmayan evin taşıp bölümün kaybedilmesi ve "yollarımla tekrar dene"; demiryolu ve havalimanı
   sekmelerinde 40'ar bölüm, dört bölge ve yıldız kapıları, büyüyen haritalar, örnek bölümlerin çözümle kazanılması,
   havalimanında A–G kapı harfleri.
-- **Serbest atölye:** 4 düz yolla başlayan şehir, ızgarada yol çizme, kavşak, köprü, alt geçit, hatalı çizimin
-  reddi, silme, geri alma, Otopark aracı, talepler ve gerekçeleri, talebi yolla bağlama, evden işe giden yolculuklar,
-  aşama atlama, trafik sıkışınca büyümenin durması, U dönüşü ve kalıcı kilitlenme olmaması, sıkışma halkası,
-  memnuniyet ve nüfus, yakınlaştırma ve kaydırma, yapay zekâ ışıkları, elle yönetim, kayıt, trenler, istasyon ve
-  kapı talepleri, uçak iniş-kalkışları.
+- **Serbest atölye:** 40 × 56 karelik dünya ve araziler, dört bölgelik ilk mahalle, bulutlar ve bölge levhaları,
+  ızgarada yol çizme, kavşak, köprü, alt geçit, hatalı çizimin ve bulutlu bölgeye çizimin reddi, silme, geri alma,
+  Otopark aracı, talepler ve gerekçeleri, talebi yolla bağlama, evden işe giden yolculuklar, aşama atlama, trafik
+  sıkışınca büyümenin durması, U dönüşü ve kalıcı kilitlenme olmaması, sıkışma halkası, memnuniyet ve nüfus; saat,
+  sabah/akşam trafiği ve gece lambaları; talepler geldikçe bölgelerin açılması, kıyıda liman ve gemi, demiryolunda
+  istasyon, kumsalda plaj, ovada havalimanı; nehirde düz köprü, dağda tünel, denize yol yapılamaması; ovaya pist
+  çizince uçakların inmesi; yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ ışıkları, elle yönetim,
+  kayıt (açılan bölgeler dahil), Yeni şehir ve eski sürüm kaydı.
 
 ```bash
 npm i -D playwright

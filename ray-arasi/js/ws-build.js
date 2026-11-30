@@ -169,8 +169,14 @@
         return { c, trench, use };
       };
 
-      // --- zemin karoları ---
+      // --- zemin karoları: yalnızca üzerinde yol/ray olan kareler (boş kareleri, süsleri, suyu ve dağları ws-world çizer) ---
+      const A = WS.A || {}, ar = this.world && this.world.ar;
+      const terr = (i, j) => (ar ? ar.t[j * g.cols + i] : 0);
+      const lamps = [];
       g.each((c, i, j) => {
+        if (!c.pieces.length) return;
+        const tr = terr(i, j);
+        if (tr === A.NEHIR || tr === A.DAG) return; // nehirde köprü tabliyesi, dağda tünel
         const x = net.cx(i), z = net.cz(j);
         const inf = cellInfo(i, j);
         const gate = inf.use === 'air' && c.pieces.some((q) => q.type === 'taxi' && WS.portCount(q.m) === 1);
@@ -184,13 +190,11 @@
             const side = new T.Mesh(geo, [m.wall, m.wall, top, m.wall, m.wall, m.wall]); side.position.set(x + ox, -GH / 2, z + oz); side.receiveShadow = true; root.add(side);
           }
         }
-        // boş karelere süs
-        if (!c.pieces.length && !(this.reserved && this.reserved.has(i + ',' + j))) {
-          const r = RA.rng(i * 131 + j * 977 + 7)();
-          const r2 = RA.rng(i * 71 + j * 53 + 3);
-          if (r < 0.5) { const n = 1 + Math.floor(r2() * 3); for (let a = 0; a < n; a++) { const t = M.tree(r2, r2() < 0.6 ? 'round' : 'cone', 0.6 + r2() * 0.3); t.position.set(x + (r2() - 0.5) * 1.3, 0, z + (r2() - 0.5) * 1.3); stat.add(t); } }
-          else if (r < 0.66) { const h = M.house(1.0, 0.85, 0.62, RA.pick([0xf2d7b6, 0xe9e3d3, 0xf5e6c4, 0xdfe7ea], r2), RA.pick([0xc0573c, 0x8e4a3a, 0xb5482f, 0x5c6f7d], r2), r2); h.position.set(x, 0, z); h.rotation.y = Math.floor(r2() * 4) * Math.PI / 2; stat.add(h); }
-          else if (r < 0.78) { for (let a = 0; a < 3; a++) { const b = M.bush(r2, 0.7); b.position.set(x + (r2() - 0.5) * 1.4, 0, z + (r2() - 0.5) * 1.4); stat.add(b); } }
+        // sokak lambası: düz yolda her iki karede bir, yolun kenarında (gece yanar)
+        const rp = c.pieces.length === 1 && c.pieces[0];
+        if (rp && rp.type === 'road' && rp.lv === 0 && WS.isStraight(rp.m) && (i + j) % 2 === 0) {
+          const ns = WS.axisOf(rp.m) === 'NS';
+          lamps.push([x + (ns ? 0.9 : 0), z + (ns ? 0 : 0.9)]);
         }
       });
 
@@ -211,10 +215,18 @@
           else if (fam === 'rail') { for (let a = 0; a < ps.length; a++) for (let b = a + 1; b < ps.length; b++) paths.push([ps[a], ps[b]]); }
           else ps.forEach((d) => paths.push([d, 'C']));
           const elev = p.lv !== 0 || ps.some((d) => hEdge(i, j, k, d) !== 0);
+          const tr = terr(i, j);
           for (const [a, b] of paths) {
             const path = this.centerPath(net, i, j, a, b);
             const L = path.length, yf = yOf(a, b);
             const yy = (s) => yf(s, L);
+            // nehrin üstü: tabliye, korkuluk ve suya inen ayaklar
+            if (tr === A.NEHIR && p.lv === 0) {
+              stat.add(new T.Mesh(ext(path, 0, L, 0.25, () => [[-w / 2 - 0.14, -0.3], [-w / 2 - 0.14, 0.012], [w / 2 + 0.14, 0.012], [w / 2 + 0.14, -0.3]]), m.deck));
+              for (const sgn of [-1, 1]) stat.add(new T.Mesh(ext(path, 0, L, 0.25, () => [[sgn * (w / 2 + 0.08) - 0.03, 0], [sgn * (w / 2 + 0.08) - 0.03, 0.2], [sgn * (w / 2 + 0.08) + 0.03, 0.2], [sgn * (w / 2 + 0.08) + 0.03, 0]]), m.white));
+              const P = path.at(L / 2), Tn = path.tan(L / 2);
+              for (const sgn of [-1, 1]) stat.add(mesh(rb(0.2, GH - 0.3, 0.2, 0.03), m.deck, P.x - Tn.z * sgn * (w / 2 - 0.1), -0.3 - (GH - 0.3) / 2, P.z + Tn.x * sgn * (w / 2 - 0.1)));
+            }
             // köprü tabliyesi / dolgu / yarma tabanı
             if (p.lv > 0) {
               stat.add(new T.Mesh(ext(path, 0, L, 0.25, (s) => { const y = yy(s); return [[-w / 2 - 0.12, y - 0.28], [-w / 2 - 0.12, y + 0.01], [w / 2 + 0.12, y + 0.01], [w / 2 + 0.12, y - 0.28]]; }), m.deck));
@@ -250,6 +262,18 @@
             } else if (p.type === 'runway') {
               stat.add(new T.Mesh(ext(path, 0, L, 0.2, (s) => { const y = yy(s) + 0.022; return [[-w / 2, y], [w / 2, y]]; }), m.runway));
               for (let s = 0.3; s < L; s += 0.66) { const P = path.at(s), Tn = path.tan(s); const d = mesh(RA.geo('rwdash', () => new T.BoxGeometry(0.34, 0.01, 0.06)), m.white, P.x, 0.03, P.z, false); d.rotation.y = -Math.atan2(Tn.z, Tn.x); stat.add(d); for (const sgn of [-1, 1]) edgeLights.push([P.x - Tn.z * sgn * 0.88, 0.07, P.z + Tn.x * sgn * 0.88]); }
+            }
+          }
+          // dağın içinden geçen tünel: dağ olmayan komşuya açılan kenarda tünel ağzı
+          if (tr === A.DAG && p.lv === 0) {
+            for (const d of ps) {
+              if (terr(i + DV[d].x, j + DV[d].z) === A.DAG || !g.inside(i + DV[d].x, j + DV[d].z)) continue;
+              const t = DV[d], side = { x: -t.z, z: t.x }, ex = x + t.x * (S / 2 - 0.05), ez = z + t.z * (S / 2 - 0.05);
+              const wd = w + 0.5, ht = fam === 'rail' ? 1.05 : 0.95;
+              for (const sgn of [-1, 1]) stat.add(mesh(rb(Math.abs(side.x) ? 0.22 : 0.3, ht, Math.abs(side.z) ? 0.22 : 0.3, 0.03), m.concrete, ex + side.x * sgn * wd / 2, ht / 2, ez + side.z * sgn * wd / 2));
+              stat.add(mesh(rb(Math.abs(side.x) ? wd + 0.22 : 0.34, 0.26, Math.abs(side.z) ? wd + 0.22 : 0.34, 0.03), m.concrete, ex, ht + 0.1, ez));
+              const ic = mesh(new T.BoxGeometry(Math.abs(side.x) ? wd - 0.2 : 0.05, ht - 0.05, Math.abs(side.z) ? wd - 0.2 : 0.05), RA.mat(0x16191d, { roughness: 1 }), ex - t.x * 0.08, (ht - 0.05) / 2, ez - t.z * 0.08, false);
+              stat.add(ic);
             }
           }
           // kavşak/çıkmaz ortası
@@ -386,10 +410,20 @@
       }
       const inst = (list, mat, size) => { if (!list.length) return; const im = new T.InstancedMesh(RA.geo('wsl' + size, () => new T.BoxGeometry(size, size * 0.7, size)), mat, list.length); const o = new T.Object3D(); list.forEach((q, a) => { o.position.set(q[0], q[1], q[2]); o.updateMatrix(); im.setMatrixAt(a, o.matrix); }); root.add(im); };
       inst(edgeLights, m.whiteL, 0.07); inst(blueLights, m.blueL, 0.06);
-      // kılavuz ızgara çizgileri
+      // sokak lambaları (direk + gece yanan baş)
+      if (lamps.length) {
+        const pole = new T.InstancedMesh(RA.geo('wslp', () => { const q = new T.CylinderGeometry(0.022, 0.03, 0.95, 6); q.translate(0, 0.475, 0); return q; }), m.rail, lamps.length);
+        const head = new T.InstancedMesh(RA.geo('wslh', () => new T.SphereGeometry(0.075, 10, 8)), WS.LAMBA, lamps.length);
+        const o = new T.Object3D();
+        lamps.forEach((q, a) => { o.position.set(q[0], 0, q[1]); o.updateMatrix(); pole.setMatrixAt(a, o.matrix); o.position.set(q[0], 0.98, q[1]); o.updateMatrix(); head.setMatrixAt(a, o.matrix); });
+        pole.castShadow = false; head.castShadow = false; root.add(pole); root.add(head);
+      }
+      // kılavuz ızgara çizgileri (yalnızca açık bölgelerin kutusunda)
       const gl = [];
-      for (let a = 0; a <= g.cols; a++) { const xx = net.ox - S / 2 + a * S; gl.push(xx, 0.06, net.oz - S / 2, xx, 0.06, net.oz - S / 2 + g.rows * S); }
-      for (let b = 0; b <= g.rows; b++) { const zz = net.oz - S / 2 + b * S; gl.push(net.ox - S / 2, 0.06, zz, net.ox - S / 2 + g.cols * S, 0.06, zz); }
+      const bx = this.world ? this.world.kutu() : { i0: 0, j0: 0, i1: g.cols - 1, j1: g.rows - 1 };
+      const X0 = net.ox - S / 2 + bx.i0 * S, X1 = net.ox + S / 2 + bx.i1 * S, Z0 = net.oz - S / 2 + bx.j0 * S, Z1 = net.oz + S / 2 + bx.j1 * S;
+      for (let a = bx.i0; a <= bx.i1 + 1; a++) { const xx = net.ox - S / 2 + a * S; gl.push(xx, 0.06, Z0, xx, 0.06, Z1); }
+      for (let b = bx.j0; b <= bx.j1 + 1; b++) { const zz = net.oz - S / 2 + b * S; gl.push(X0, 0.06, zz, X1, 0.06, zz); }
       const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.Float32BufferAttribute(gl, 3));
       this.gridLines = new T.LineSegments(gg, new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false }));
       this.gridLines.renderOrder = 5; root.add(this.gridLines);

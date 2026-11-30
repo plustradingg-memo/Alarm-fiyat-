@@ -19,8 +19,13 @@
     ofis: { name: 'Ofis', need: 'road', role: 'work', cap: 8, w: 1.8, emit: 1.0, start: 0, res: 0, jobs: 650, unlock: 2, col: '#2f6fd6', why: 'İş arayan çok', ask: 'Ofis binası yol istiyor' },
     hastane: { name: 'Hastane', need: 'road', role: 'service', cap: 6, w: 1.4, emit: 0.9, start: 0, res: 0, jobs: 250, unlock: 2, col: '#d8432f', why: 'Nüfus büyüdü', ask: 'Hastane yol istiyor' },
     stadyum: { name: 'Stadyum', need: 'road', role: 'event', cap: 12, w: 2.4, emit: 1.2, start: 0, res: 0, jobs: 100, unlock: 3, col: '#1f9d61', why: 'Şehrin bir takımı olsun', ask: 'Stadyum yol istiyor' },
-    istasyon: { name: 'İstasyon', need: 'rail', role: 'station', trains: 1, res: 0, jobs: 100, unlock: 0, col: '#d9861a', why: 'Banliyö yolcuları çoğaldı', ask: 'İstasyon ray istiyor' },
-    kapi: { name: 'Kapı', need: 'taxi', role: 'gate', planes: 1, res: 0, jobs: 150, unlock: 0, col: '#4d7cff', why: 'Uçuşlar doldu', ask: 'Yeni yolcu kapısı taksi yolu istiyor' },
+    istasyon: { name: 'İstasyon', need: 'rail', role: 'station', trains: 1, res: 0, jobs: 100, unlock: 1, col: '#d9861a', why: 'Banliyö yolcuları çoğaldı', ask: 'İstasyon ray istiyor' },
+    kapi: { name: 'Kapı', need: 'taxi', role: 'gate', planes: 1, res: 0, jobs: 150, unlock: 2, col: '#4d7cff', why: 'Uçuşlar doldu', ask: 'Yeni yolcu kapısı taksi yolu istiyor', zone: 'ova' },
+    // gerçek şehir: kıyıda liman, kumsalda plaj, ovada havalimanı, dağın eteğinde otel
+    liman: { name: 'Liman', need: 'road', role: 'work', cap: 10, w: 2.2, emit: 1.1, start: 0, res: 0, jobs: 500, unlock: 1, col: '#1f6f9c', why: 'Gemiler yük getirecek', ask: 'Liman yol istiyor', zone: 'kiyi' },
+    plaj: { name: 'Plaj', need: 'road', role: 'park', cap: 8, w: 1.4, emit: 0.9, start: 0, res: 0, jobs: 60, unlock: 1, col: '#e0a21f', why: 'Yaz geldi, herkes denize', ask: 'Plaj yol istiyor', zone: 'kum' },
+    terminal: { name: 'Havalimanı', need: 'road', role: 'event', cap: 12, w: 2.4, emit: 1.2, start: 0, res: 0, jobs: 300, unlock: 2, col: '#3f6fe0', why: 'Şehir dünyaya açılıyor', ask: 'Havalimanı terminali yol istiyor', zone: 'ova' },
+    otel: { name: 'Dağ oteli', need: 'road', role: 'event', cap: 8, w: 1.6, emit: 0.9, start: 0, res: 0, jobs: 120, unlock: 3, col: '#7b5a3c', why: 'Kayak sezonu açıldı', ask: 'Dağ oteli yol istiyor', zone: 'dag' },
   };
   const HOW = { road: 'Yolu bu kareye kadar çiz; yol binada bitsin. Yanında yol varsa Otopark aracıyla bu kareye dokunmak da yeter.', rail: 'Hattan bu kareye bir ray kolu çek; ray burada bitsin.', taxi: 'Taksi yolunu bu kareye uzat; burada bitsin.' };
   // Şehrin aşamaları (nüfusa göre)
@@ -36,7 +41,10 @@
     edge: { work: 1.0, shop: 0.8, event: 0.5, service: 0.3, park: 0.5, home: 0.4, exit: 0.7 },
   };
   const BASE_RES = 300, BASE_JOBS = 200;
-  const MAX_PLACES = 24, MAX_WAITING = 2;
+  const MAX_WAITING = 2;
+  // gün 5 dakika sürer; şehir sabah 07.00'de uyanır
+  const GUN = 300, SAAT0 = 7;
+  const DILIM = { sabah: 'Sabah trafiği: herkes evden işe ve okula gidiyor.', gunduz: 'Gündüz: alışveriş, iş ve gezme.', aksam: 'Akşam trafiği: herkes işten eve dönüyor.', gece: 'Gece: yollar sakin, sokak lambaları yanıyor.' };
   const GROW_MOOD = 45, SPAWN_MOOD = 50; // memnuniyet bunların altındaysa nüfus artmaz / yeni talep gelmez
   // tabela yazısı: o anki dilde ve o dilin büyük harf kuralıyla (tr: i → İ)
   const upName = (s) => RA.t(s).toLocaleUpperCase(RA.dil === 'en' ? 'en-US' : 'tr-TR');
@@ -81,6 +89,32 @@
       for (const x of [-0.78, 0.78]) g.add(mesh(RA.geo('mast', () => new T.CylinderGeometry(0.02, 0.02, 0.9, 6)), mat(0x9aa1aa), x, 0.45, -0.12));
     } else if (type === 'istasyon') {
       const h = M.house(1.0, 0.42, 0.4, 0xf1dfc0, 0xb5482f, rnd); g.add(h);
+    } else if (type === 'liman') {
+      g.add(mesh(rb(1.0, 0.55, 0.7, 0.03), mat(0x8fa3b3), -0.45, 0.28, -0.12));
+      g.add(mesh(rb(1.02, 0.06, 0.72, 0.02), mat(0x5c6f7d), -0.45, 0.58, -0.12));
+      const cc = [0xd8432f, 0x2f6fd6, 0xf2c230, 0x1f9d61];
+      for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) g.add(mesh(rb(0.36, 0.2, 0.22, 0.01), mat(RA.pick(cc, rnd)), 0.42 + (b ? 0.0 : 0.0), 0.1 + b * 0.21, -0.38 + a * 0.26));
+      // vinç
+      g.add(mesh(rb(0.08, 1.2, 0.08, 0.01), mat(0xf2a516), 0.78, 0.6, 0.18));
+      g.add(mesh(rb(0.9, 0.07, 0.07, 0.01), mat(0xf2a516), 0.5, 1.2, 0.18));
+      g.add(mesh(rb(0.02, 0.4, 0.02, 0.005), mat(0x333333), 0.15, 1.0, 0.18));
+    } else if (type === 'plaj') {
+      g.add(mesh(rb(0.55, 0.42, 0.45, 0.03), mat(0xf6f1e6), -0.55, 0.21, -0.15));
+      g.add(mesh(rb(0.66, 0.06, 0.56, 0.02), mat(0xe5372d), -0.55, 0.45, -0.15));
+      for (const [x, z, c] of [[0.1, -0.2, 0xe5372d], [0.5, 0.05, 0x2f6fd6], [0.75, -0.3, 0xf2c230]]) {
+        g.add(mesh(RA.geo('pjpole', () => new T.CylinderGeometry(0.015, 0.015, 0.5, 5)), mat(0xf2f2ec), x, 0.25, z));
+        g.add(mesh(RA.geo('pjtop', () => new T.ConeGeometry(0.28, 0.12, 8)), mat(c), x, 0.52, z));
+      }
+    } else if (type === 'terminal') {
+      g.add(mesh(rb(1.9, 0.5, 0.8, 0.04), mat(0xe9edf0), 0, 0.25, -0.12));
+      g.add(mesh(rb(1.82, 0.22, 0.02, 0.005), RA.glow(0x8fd3ff, 0.55), 0, 0.3, 0.29, false));
+      g.add(mesh(rb(2.0, 0.06, 0.9, 0.02), mat(0x3f6fe0), 0, 0.53, -0.12));
+      g.add(mesh(RA.geo('ttow', () => new T.CylinderGeometry(0.08, 0.1, 1.3, 8)), mat(0xdfe5ea), 0.82, 0.65, -0.4));
+      g.add(mesh(RA.geo('ttop', () => new T.CylinderGeometry(0.2, 0.16, 0.2, 8)), RA.glow(0x8fd3ff, 0.4), 0.82, 1.38, -0.4));
+    } else if (type === 'otel') {
+      const b = M.house(1.3, 0.8, 0.62, 0xe8d8bc, 0x7b5a3c, rnd); b.position.set(-0.15, 0, -0.1); g.add(b);
+      g.add(mesh(rb(1.36, 0.08, 0.1, 0.02), mat(0x6a4a34), -0.15, 0.5, 0.33));
+      g.add(mesh(RA.geo('chim', () => new T.CylinderGeometry(0.08, 0.1, 1.5, 10)), mat(0x9a8f84), 0.35, 0.75, -0.3));
     } else if (type === 'kapi') {
       g.add(mesh(rb(1.5, 0.42, 0.3, 0.03), mat(0xdfe5ea), 0, 0.21, 0));
       g.add(mesh(rb(1.4, 0.16, 0.02, 0.005), RA.glow(0x8fd3ff, 0.5), 0, 0.27, 0.16, false));
@@ -139,23 +173,24 @@
       this.reset();
     }
     reset() {
-      this.places = []; this.t = 0; this.nextT = 5; this.mood = 85; this.ema = 0; this.uid = 1; this.lvl = 0;
+      this.places = []; this.t = 0; this.nextT = 5; this.mood = 85; this.ema = 0; this.uid = 1; this.lvl = 0; this.genis = 0; this.dilimSon = null;
+      if (this.ws.world) this.ws.world.reset();
       this.jams = []; this.jt = 0; this.saveT = 0; this.jamHintT = 0; this.gateHintT = 0; this.focusN = 0;
       this.rnd = RA.rng(City.seed != null ? City.seed : (Date.now() % 100000) + 17); // testler sabit tohum verebilir
       this.clearVisuals();
     }
     load(data) {
       this.reset();
-      if (!data || !data.places) return;
+      if (!data || !data.places || !data.v || data.v < 3) return; // önceki sürümün (dikdörtgen tahta) şehri yeni dünyaya taşınmaz
+      if (this.ws.world) this.ws.world.load(data.acik);
+      this.genis = data.genis || 0;
       this.t = data.t || 0; this.nextT = data.nextT != null ? data.nextT : 5;
       this.mood = data.mood != null ? data.mood : 85; this.ema = data.ema || 0;
       this.places = data.places.filter((p) => TYPES[p.type]).map((p) => ({ id: this.uid++, i: p.i, j: p.j, type: p.type, age: p.age || 0, cAge: p.cAge || 0, conn: !!p.conn, face: p.face || 'S', grow: p.grow != null ? p.grow : p.conn ? Math.min(1, (p.cAge || 0) / 90) : 0 }));
-      // eski kurallarla kaydedilmiş şehir: bağlı yerler kalır, rastgele açılmış bekleyen talepler silinir, memnuniyet yeniden hesaplanır
-      if (!data.v || data.v < 2) { this.places = this.places.filter((p) => p.conn); this.mood = 85; this.ema = 0; this.nextT = 8; }
       this.lvl = this.levelOf(this.residents());
     }
     serialize() {
-      return { v: 2, t: Math.round(this.t), nextT: Math.round(this.nextT * 10) / 10, mood: Math.round(this.mood), ema: Math.round(this.ema * 100) / 100, places: this.places.map((p) => ({ i: p.i, j: p.j, type: p.type, age: Math.round(p.age), cAge: Math.round(p.cAge), conn: p.conn, face: p.face, grow: Math.round(p.grow * 1000) / 1000 })) };
+      return { v: 3, acik: this.ws.world ? this.ws.world.serialize() : [], genis: this.genis, t: Math.round(this.t), nextT: Math.round(this.nextT * 10) / 10, mood: Math.round(this.mood), ema: Math.round(this.ema * 100) / 100, places: this.places.map((p) => ({ i: p.i, j: p.j, type: p.type, age: Math.round(p.age), cAge: Math.round(p.cAge), conn: p.conn, face: p.face, grow: Math.round(p.grow * 1000) / 1000 })) };
     }
     type(p) { return TYPES[p.type]; }
     placeAt(i, j) { return this.places.find((p) => p.i === i && p.j === j) || null; }
@@ -170,6 +205,12 @@
     levelOf(n) { let l = 0; LEVELS.forEach((L, k) => { if (n >= L.min) l = k; }); return l; }
     level() { return this.lvl; }
     levelInfo() { return { cur: LEVELS[this.lvl], next: LEVELS[this.lvl + 1] || null, idx: this.lvl }; }
+    // saat (0–24) ve günün dilimi: sabah ve akşam trafiği yoğun, gece sakin
+    saat() { return (SAAT0 + (this.t / GUN) * 24) % 24; }
+    dilim() { const h = this.saat(); return h >= 6.5 && h < 9.5 ? 'sabah' : h >= 16.5 && h < 20 ? 'aksam' : h >= 20 || h < 6.5 ? 'gece' : 'gunduz'; }
+    saatYazi() { const h = this.saat(), sa = Math.floor(h), dk = Math.floor((h - sa) * 4) * 15; return (sa < 10 ? '0' : '') + sa + ':' + (dk < 10 ? '0' : '') + dk; }
+    saatText() { return RA.t('Saat {s}', { s: this.saatYazi() }) + ' · ' + RA.t(DILIM[this.dilim()]); }
+    maxPlaces() { return 12 + 3 * (this.ws.world ? this.ws.world.acikSayi() : 4); }
     // trafiğe katkı (yer büyüdükçe artar)
     weight(p) { return (TYPES[p.type].w || 0) * (0.3 + 0.7 * p.grow); }
 
@@ -192,7 +233,7 @@
     /* ---------- yeni talep: şehrin ihtiyacından doğar ---------- */
     hasFamily(fam) { let n = 0; this.ws.grid.each((c) => { if (c.pieces.some((q) => q.type === fam)) n++; }); return n > 0; }
     needs() {
-      const R = this.residents(), J = this.jobs(), n = this.counts(), lvl = this.lvl, dom = this.ws.domain;
+      const R = this.residents(), J = this.jobs(), n = this.counts(), lvl = this.lvl;
       const ok = (t) => TYPES[t].unlock <= lvl && (TYPES[t].need === 'road' || this.hasFamily(TYPES[t].need));
       const out = [];
       const add = (t, s, why) => { if (ok(t) && s > 0) out.push({ type: t, s: s * (0.85 + this.rnd() * 0.3), why: why || TYPES[t].why }); };
@@ -207,22 +248,41 @@
       add('okul', R > 900 + n.okul * 2400 ? 3 : 0);
       add('hastane', R > 3500 + n.hastane * 5500 ? 3 : 0);
       add('stadyum', n.stadyum === 0 ? 2.5 : 0);
-      if (dom === 'rail') add('istasyon', R > 1000 + n.istasyon * 2000 ? 3.5 : 0);
-      if (dom === 'air') add('kapi', R > 1000 + n.kapi * 2000 ? 3.5 : 0);
+      // gerçek şehir: kıyıya liman ve plaj, raya istasyon, ovaya havalimanı (sonra kapıları), dağa otel
+      add('liman', n.liman === 0 ? 4 : R > 7000 + n.liman * 7000 ? 2 : 0);
+      add('plaj', n.plaj === 0 ? 2.2 : 0);
+      add('istasyon', R > 1200 + n.istasyon * 2500 ? 3.5 : 0);
+      add('terminal', n.terminal === 0 ? 4 : 0);
+      add('kapi', n.terminal > 0 && this.places.some((p) => p.type === 'terminal' && p.conn) ? (n.kapi === 0 ? 4 : R > 5000 + n.kapi * 2500 ? 2.5 : 0) : 0);
+      add('otel', n.otel === 0 ? 2.6 : 0);
       return out.sort((a, b) => b.s - a.s);
     }
-    // Yer seçimi: yol kenarında (en çok bir kare içeride), tahtanın içinde, türüne uygun bölgede
-    pickCell(type) {
+    // Yer seçimi. Açık bölgede: yol kenarında (en çok bir kare içeride), türüne uygun arazide.
+    // genis=true (şehir büyüyor) ya da açık bölgede uygun yer yoksa: bulutlu bir sınır bölgesinde, ağa yakın bir kare
+    // seçilir ve o bölge açılır (oyuncu oraya yol götürür: nehri köprüyle, dağı tünelle geçer).
+    pickCell(type, genis) {
       const t = TYPES[type], need = t.need, role = t.role;
-      const g = this.ws.grid, W = g.cols, H = g.rows;
+      const g = this.ws.grid, W = g.cols, H = g.rows, wd = this.ws.world, A = WS.A;
       const cell = (i, j) => g.cell(i, j);
+      const tur = (i, j) => (wd ? wd.tur(i, j) : 0);
       const isRamp = (i, j) => ['N', 'E', 'S', 'W'].some((d) => { const c = cell(i + DV[d].x, j + DV[d].z); return c && c.pieces.some((q) => q.lv !== 0); });
-      // kol eklenebilecek parça: o aileden, zemin seviyesinde, 2-3 kollu (4 kollu kavşak ve çıkmaz uç olmaz), rampa değil
-      const src = (i, j) => { const c = cell(i, j); if (!c || c.pieces.length !== 1) return false; const q = c.pieces[0]; const n = WS.portCount(q.m); return q.type === need && q.lv === 0 && n >= 2 && n <= 3 && !isRamp(i, j); };
+      // kol eklenebilecek parça: o aileden, zemin seviyesinde, 2-3 kollu (4 kollu kavşak ve çıkmaz uç olmaz), rampa değil, köprü/tünel değil
+      const src = (i, j) => { const c = cell(i, j); if (!c || c.pieces.length !== 1) return false; const q = c.pieces[0]; const n = WS.portCount(q.m); const a = tur(i, j); return q.type === need && q.lv === 0 && n >= 2 && n <= 3 && !isRamp(i, j) && a !== A.NEHIR && a !== A.DAG; };
       const dist = new Int16Array(W * H).fill(-1), face = new Array(W * H).fill(null);
       const q = [];
-      g.each((c, i, j) => { if (src(i, j)) { dist[j * W + i] = 0; q.push([i, j]); } });
+      const lvl = this.lvl;
+      const acabilir = !wd || wd.acabilir(lvl);
+      // ray/taksi yolu talebi: hat bulutlu bir sınır bölgesinden geçiyorsa oradaki hat da kaynak olur (istasyon o bölgeyi açar)
+      const sinirKare = (i, j) => { if (!wd || !acabilir) return false; const ch = wd.chunk(i, j); return wd.sinirMi(ch.cx, ch.cz); };
+      g.each((c, i, j) => { if (src(i, j) && (!wd || wd.acikMi(i, j) || (need !== 'road' && sinirKare(i, j)))) { dist[j * W + i] = 0; q.push([i, j]); } });
       const taken = this.map();
+      // ağa uzaklık (sınır bölgeleri için): denizden geçmeden, dört komşulukla
+      const uzak = new Int16Array(W * H).fill(-1), q2 = [];
+      for (const [i, j] of q) { uzak[j * W + i] = 0; q2.push([i, j]); }
+      for (let h = 0; h < q2.length; h++) {
+        const [i, j] = q2[h], d0 = uzak[j * W + i]; if (d0 >= 14) continue;
+        for (const d of ['N', 'E', 'S', 'W']) { const ni = i + DV[d].x, nj = j + DV[d].z; if (!g.inside(ni, nj) || uzak[nj * W + ni] >= 0 || tur(ni, nj) === A.DENIZ) continue; uzak[nj * W + ni] = d0 + 1; q2.push([ni, nj]); }
+      }
       while (q.length) {
         const [i, j] = q.shift(); const d0 = dist[j * W + i];
         if (d0 >= 2) continue;
@@ -235,38 +295,76 @@
       }
       const around = (i, j, r, fn) => { let n = 0; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const c = cell(i + a, j + b); if (c && fn(c, i + a, j + b)) n++; } return n; };
       const near = (i, j, r, types) => this.places.filter((p) => Math.abs(p.i - i) <= r && Math.abs(p.j - j) <= r && (!types || types.includes(p.type))).length;
+      const komsu = (i, j, a, r) => { for (let x = -r; x <= r; x++) for (let y = -r; y <= r; y++) if ((x || y) && (r > 1 || !x || !y) && tur(i + x, j + y) === a) return true; return false; };
+      // araziye uygunluk
+      const arazi = (i, j) => {
+        const a = tur(i, j);
+        if (a === A.DENIZ || a === A.NEHIR || a === A.DAG) return false;
+        if (t.zone === 'kiyi') return komsu(i, j, A.DENIZ, 1);
+        if (t.zone === 'kum') return a === A.KUM;
+        if (t.zone === 'ova') return a === A.OVA;
+        if (t.zone === 'dag') return komsu(i, j, A.DAG, 1) && a !== A.KUM;
+        return a !== A.OVA && a !== A.KUM; // ova havalimanına, kumsal plaja kalsın
+      };
       const cand = [];
       g.each((c, i, j) => {
-        const d = dist[j * W + i];
-        if (d < 1) return;
-        if (i < 1 || j < 1 || i > W - 2 || j > H - 2) return; // tahtanın kenarına bina konmaz
+        if (c.pieces.length || taken.has(i + ',' + j)) return;
+        if (i < 1 || j < 1 || i > W - 2 || j > H - 2) return; // dünyanın kenarına bina konmaz
+        if (!arazi(i, j)) return;
         if (near(i, j, 1)) return; // başka bir yerin dibine konmaz
+        let sinir = false, ch = null;
+        if (wd && !wd.acikMi(i, j)) {
+          ch = wd.chunk(i, j);
+          if (!acabilir || !wd.sinirMi(ch.cx, ch.cz)) return;
+          sinir = true;
+        }
+        const d = dist[j * W + i];
+        if ((!sinir || need !== 'road') && d < 1) return;
+        if (sinir && need === 'road') { const u = uzak[j * W + i]; if (u < 1 || u > 12) return; }
         // konut ve iş yerleri rayın, pistin, taksi yolunun dibine kurulmaz
         if (need === 'road' && around(i, j, 1, (cc) => cc.pieces.some((x) => x.type === 'rail' || x.type === 'runway' || x.type === 'taxi'))) return;
-        const M = near(i, j, 3, ['mahalle']), F = near(i, j, 3, ['fabrika']), Wk = near(i, j, 3, ['ofis', 'avm', 'fabrika']);
+        const Mh = near(i, j, 3, ['mahalle']), F = near(i, j, 3, ['fabrika']), Wk = near(i, j, 3, ['ofis', 'avm', 'fabrika']);
         const Jn = around(i, j, 2, (cc) => cc.pieces.some((x) => x.type === 'road' && WS.portCount(x.m) >= 3));
         const edge = Math.min(i, j, W - 1 - i, H - 1 - j);
         let zone = 1;
-        if (type === 'mahalle') zone = 1 + 0.4 * M - 0.8 * F + (Jn === 0 ? 0.4 : 0);
-        else if (type === 'fabrika') zone = 1 + (edge <= 1 ? 0.9 : 0) - 0.6 * M;
-        else if (role === 'service') zone = 1 + 0.5 * M;
+        if (type === 'mahalle') zone = 1 + 0.4 * Mh - 0.8 * F + (Jn === 0 ? 0.4 : 0);
+        else if (type === 'fabrika') zone = 1 + (edge <= 1 ? 0.9 : 0) - 0.6 * Mh;
+        else if (role === 'service') zone = 1 + 0.5 * Mh;
         else if (role === 'shop' || role === 'work') zone = 1 + 0.35 * Jn + 0.2 * Wk;
         else if (role === 'event') zone = 1 + (edge <= 2 ? 0.6 : 0);
-        else zone = 1 + 0.3 * M;
-        cand.push({ i, j, d, face: face[j * W + i], s: (d === 1 ? 2.5 : 1) * Math.max(0.1, zone) * (0.6 + this.rnd() * 0.8) });
+        else zone = 1 + 0.3 * Mh;
+        const s = sinir && need === 'road' ? (1 / (1 + 0.3 * uzak[j * W + i])) : (d === 1 ? 2.5 : 1);
+        cand.push({ i, j, d, sinir, ch, face: face[j * W + i] || this.yuzOf(i, j, uzak, W), s: s * Math.max(0.1, zone) * (0.6 + this.rnd() * 0.8) });
       });
       if (!cand.length) return null;
-      cand.sort((a, b) => b.s - a.s);
-      return cand[0];
+      const acik = cand.filter((c) => !c.sinir), sin = cand.filter((c) => c.sinir);
+      // özel yerler (liman, plaj, havalimanı, otel) açık bölgede yer yoksa sınırda; sıradan talepler şehir büyürken sınırda
+      let pool = acik;
+      if (sin.length && (genis || acik.length < 3 || (t.zone && !acik.length))) pool = genis || !acik.length ? sin : acik.concat(sin);
+      if (!pool.length) return null;
+      pool.sort((a, b) => b.s - a.s);
+      return pool[0];
+    }
+    // sınırdaki yeni yerin yüzü: ağa doğru
+    yuzOf(i, j, uzak, W) {
+      let best = 'S', bv = 1e9;
+      for (const d of ['N', 'E', 'S', 'W']) { const ni = i + DV[d].x, nj = j + DV[d].z; const v = uzak[nj * W + ni]; if (v >= 0 && v < bv) { bv = v; best = d; } }
+      return best;
     }
     trySpawn() {
+      const wd = this.ws.world;
+      // her üç talepten biri (açılabilecek bölge varsa) şehri bulutların altındaki yeni bir bölgeye taşır
+      const genis = !!wd && this.genis >= 2 && wd.acabilir(this.lvl) && wd.sinirlar().length > 0;
       for (const nd of this.needs()) {
-        const c = this.pickCell(nd.type);
+        const c = this.pickCell(nd.type, genis);
         if (!c) continue;
         const p = { id: this.uid++, i: c.i, j: c.j, type: nd.type, age: 0, cAge: 0, conn: false, face: c.face || 'S', grow: 0 };
         this.places.push(p);
+        let yeni = null;
+        if (c.sinir) { yeni = wd.ac(c.ch.cx, c.ch.cz); this.genis = 0; } else this.genis++;
         this.ws.rebuild(); this.ws.save();
-        this.ws.onDemand(p, nd.why);
+        if (yeni) this.ws.onOpen(yeni, p, nd.why);
+        else this.ws.onDemand(p, nd.why);
         return true;
       }
       return false;
@@ -286,13 +384,16 @@
       const waiting = this.waiting().length;
       this.nextT -= dt;
       if (this.nextT <= 0) {
-        if (waiting >= MAX_WAITING || this.places.length >= MAX_PLACES) this.nextT = 6;
+        if (waiting >= MAX_WAITING || this.places.length >= this.maxPlaces()) this.nextT = 6;
         else if (this.mood < SPAWN_MOOD) {
           this.nextT = 6;
           if (!this.gateHintT) { this.gateHintT = 60; this.ws.toast(RA.t('Şehir büyümek istiyor ama trafik sıkışık (memnuniyet %{n}). Kırmızı halkalı yerleri rahatlatınca nüfus artar ve yeni talepler gelir.', { n: Math.round(this.mood) })); }
         } else if (this.trySpawn()) this.nextT = 22 + this.rnd() * 12 + waiting * 8;
         else this.nextT = 8;
       }
+      // sabah ve akşam trafiği başlarken bir kez söyle
+      const dl = this.dilim();
+      if (dl !== this.dilimSon) { const ilk = this.dilimSon == null; this.dilimSon = dl; if (!ilk && (dl === 'sabah' || dl === 'aksam')) this.ws.onDilim(dl, RA.t(DILIM[dl])); }
       this.jt -= dt; if (this.jt <= 0) { this.jt = 0.5; this.measureJams(); }
       const parts = (this.parts = this.moodParts());
       this.mood += (parts.total - this.mood) * Math.min(1, dt * 0.12);

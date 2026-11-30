@@ -285,9 +285,14 @@
         // evden işe, okula, alışverişe; oradan eve. Boş yeri çok olan yer daha çok araç çeker.
         // Şehir dışı çıkışları toplamda sınırlı bir pay alır (çok çıkış olsa da araçlar şehir içinde kalır).
         const RW = (WS.City && WS.City.ROLE_W[role || 'park']) || { exit: 0.5 };
+        // günün saati: sabah evden işe/okula, akşam işten eve (ve akşam gezmesine) akış artar
+        const dl = this.ws.city && this.ws.city.dilim ? this.ws.city.dilim() : 'gunduz';
+        const evden = role === 'home';
+        const zw = (r) => (dl === 'sabah' ? (evden ? (r === 'work' || r === 'service' ? 1.8 : r === 'shop' || r === 'event' ? 0.6 : 1) : r === 'home' ? 0.6 : 1)
+          : dl === 'aksam' ? (evden ? (r === 'work' ? 0.5 : r === 'shop' || r === 'event' || r === 'park' ? 1.4 : 1) : r === 'home' ? 1.9 : r === 'work' ? 0.6 : 1) : 1);
         const nEx = dests.reduce((n, x) => n + (x.kind === 'exit' ? 1 : 0), 0);
         const exW = nEx ? ((RW.exit || 0) * 3) / nEx : 0;
-        const w = dests.map((x) => { if (x.kind !== 'lot') return exW; const L = this.lots.get(x.key); return (0.3 + (L.cap - L.count - L.incoming) / L.cap) * (RW[L.role] != null ? RW[L.role] : 0.2); });
+        const w = dests.map((x) => { if (x.kind !== 'lot') return exW; const L = this.lots.get(x.key); return (0.3 + (L.cap - L.count - L.incoming) / L.cap) * (RW[L.role] != null ? RW[L.role] : 0.2) * zw(L.role); });
         if (!w.some((v) => v > 0)) return null;
         let t = this.rnd() * w.reduce((a, b) => a + b, 0); d = dests[0];
         for (let n = 0; n < dests.length; n++) { t -= w[n]; if (t <= 0) { d = dests[n]; break; } }
@@ -455,8 +460,9 @@
     carTarget() {
       const city = this.ws.city, lvl = city ? city.level() : 0;
       const ent = this.net.entries.filter((e) => e.fam === 'road').length;
-      const dens = [0.55, 0.78, 1, 1.25, 1.5][this.density - 1] || 1;
-      const through = Math.min(ent * 0.6, 4 + lvl * 1.5);
+      const dl = city && city.dilim ? city.dilim() : 'gunduz';
+      const dens = ([0.55, 0.78, 1, 1.25, 1.5][this.density - 1] || 1) * (dl === 'gece' ? 0.5 : dl === 'sabah' || dl === 'aksam' ? 1.25 : 1);
+      const through = Math.min(Math.max(3, ent * 1.2), 4 + lvl * 1.5); // şehirlerarası yollardan gelip geçenler
       let w = through;
       for (const L of this.lots.values()) w += L.place ? city.weight(L.place) : 1.5;
       this.throughTarget = Math.max(1, Math.round(through * dens));

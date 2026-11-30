@@ -45,12 +45,6 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   const pieces = (i, j) => page.evaluate(([i, j]) => RA.app.ws.grid.cell(i, j).pieces.map((q) => ({ t: q.type, n: RA.WS.portCount(q.m), lv: q.lv })), [i, j]);
   const toastTxt = () => page.evaluate(() => { const t = document.getElementById('ws-toast'); return { txt: t.textContent, err: t.classList.contains('err'), vis: !t.hidden }; });
   const uiTick = () => page.waitForTimeout(650); // üst şerit yarım saniyede bir güncellenir
-  // bekleyen talepleri boş kareler boyunca en kısa hatla bağlayan yardımcı (demiryolu/havalimanı bölümü için)
-  const CONNECT = `window.__connect = () => { const ws = RA.app.ws, WS = RA.WS, g = ws.grid;
-    for (const pl of ws.city.waiting()) { const need = WS.City.TYPES[pl.type].need; const key = (i, j) => i + ',' + j; const prev = new Map([[key(pl.i, pl.j), null]]); const q = [[pl.i, pl.j]]; let done = false;
-      while (q.length && !done) { const [i, j] = q.shift(); for (const d of ['N', 'E', 'S', 'W']) { const ni = i + WS.DV[d].x, nj = j + WS.DV[d].z; if (!g.inside(ni, nj) || prev.has(key(ni, nj))) continue; const c = g.cell(ni, nj);
-        if (c.pieces.some((x) => x.type === need && x.lv === 0)) { const cells = [{ i: ni, j: nj }]; let cur = [i, j]; while (cur) { cells.push({ i: cur[0], j: cur[1] }); cur = prev.get(key(cur[0], cur[1])); } ws.setTool(need); ws.style = 'grade'; ws.applyStroke(cells); ws.setTool('look'); if (pl.conn) { done = true; break; } continue; }
-        if (c.pieces.length || ws.city.placeAt(ni, nj)) continue; prev.set(key(ni, nj), [i, j]); q.push([ni, nj]); } } } };`;
 
   console.log('ANA EKRAN');
   ok(await page.locator('#menu').isVisible(), 'ana ekran görünür');
@@ -468,58 +462,67 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(st.paraEtiket === 'Para' && st.para === 'win', 'Para (91): göstergede para, örnek çözüm kazançla tamamlandı ve kazandı');
   await page.waitForTimeout(300);
 
-  console.log('\nKARAYOLU — ŞEHİR 4 DÜZ YOLLA BAŞLAR');
+  console.log('\nSERBEST ATÖLYE — GERÇEK ŞEHİR: İLK MAHALLE');
   await atolye('road');
   ok((await state()) === 'workshop', 'karta dokununca atölye açıldı');
   await page.evaluate(() => { RA.app.manual = true; });
-  const start = await page.evaluate(() => { const ws = RA.app.ws; let n = 0, other = 0; ws.grid.each((c) => c.pieces.forEach((q) => (q.type === 'road' ? n++ : other++))); return { size: [ws.grid.cols, ws.grid.rows], n, other, jc: ws.sim.jc.size, lots: ws.sim.lots.size, places: ws.city.places.length }; });
-  ok(start.size[0] === 12 && start.size[1] === 20, 'tahta 12 × 20 kare');
-  ok(start.n === 2 * 20 + 2 * 12 - 4 && start.other === 0, 'başlangıçta yalnızca 4 düz yol var (' + start.n + ' yol karesi)');
-  ok(start.jc === 4 && start.lots === 0 && start.places === 0, 'dört ışıklı kavşak; otopark ve bina yok');
-  const corners = await page.evaluate(() => { const ws = RA.app.ws, n = ws.net; const pts = [[0, 0], [11, 0], [0, 19], [11, 19]].map(([i, j]) => RA.project(new THREE.Vector3(n.cx(i), 0, n.cz(j)), ws.camera, RA.app.w, RA.app.h)); return pts.every((q) => q.x > 0 && q.x < RA.app.w && q.y > 90 && q.y < RA.app.h - 120); });
-  ok(corners, 'açılışta tahtanın tamamı ekranda (üst şeridin altında)');
-  ok(/4 düz yol/.test((await toastTxt()).txt), 'açılış notu: "' + (await toastTxt()).txt + '"');
-  await page.waitForTimeout(200); await shot('01-karayolu-baslangic');
+  const start = await page.evaluate(() => { const ws = RA.app.ws; let n = 0, rail = 0, other = 0; ws.grid.each((c) => c.pieces.forEach((q) => (q.type === 'road' ? n++ : q.type === 'rail' ? rail++ : other++))); return { size: [ws.grid.cols, ws.grid.rows], n, rail, other, jc: ws.sim.jc.size, lots: ws.sim.lots.size, places: ws.city.places.length, acik: ws.world.acikSayi(), title: document.getElementById('ws-title').textContent }; });
+  ok(start.size[0] === 40 && start.size[1] === 56 && start.title === 'Şehir', 'dünya 40 × 56 kare (5 × 7 bölge), başlık "Şehir"');
+  ok(start.acik === 4, 'oyun ortadaki dört bölgeyle (ilk mahalle) başlıyor; kalan bölgeler bulutların altında');
+  ok(start.jc === 4 && start.lots === 0 && start.places === 0 && start.rail === 56 && start.other === 0, 'ilk mahallede dört ışıklı kavşak; batıdan ve güneyden şehirlerarası yol, kuzeyden güneye demiryolu (' + start.n + ' yol, ' + start.rail + ' ray karesi)');
+  const arazi = await page.evaluate(() => { const ws = RA.app.ws, A = RA.WS.A, n = {}; for (const k in A) n[k] = 0; for (let j = 0; j < 56; j++) for (let i = 0; i < 40; i++) for (const k in A) if (ws.world.tur(i, j) === A[k]) n[k]++; return n; });
+  ok(arazi.DENIZ > 150 && arazi.NEHIR > 25 && arazi.DAG > 40 && arazi.OVA > 100 && arazi.KUM > 20 && arazi.ORMAN > 40, 'haritada deniz, kumsal, nehir, dağ, orman ve ova var (' + Object.entries(arazi).map(([k, v]) => k.toLowerCase() + ' ' + v).join(', ') + ')');
+  const bulut = await page.evaluate(() => { const w = RA.app.ws.world; return { perde: w.perde.length, levha: w.levhalar.length, adlar: w.sinirlar().map((s) => w.ad(s.cx, s.cz)) }; });
+  ok(bulut.perde >= 20 && bulut.levha >= 4, 'kilitli bölgelerin üstünde bulut var; ilk mahalleye komşu bölgelerde ad levhası (' + bulut.adlar.join(', ') + ')');
+  const corners = await page.evaluate(() => { const ws = RA.app.ws, n = ws.net; const pts = [[8, 24], [23, 24], [8, 39], [23, 39]].map(([i, j]) => RA.project(new THREE.Vector3(n.cx(i), 0, n.cz(j)), ws.camera, RA.app.w, RA.app.h)); return pts.every((q) => q.x > 0 && q.x < RA.app.w && q.y > 90 && q.y < RA.app.h - 120); });
+  ok(corners, 'açılışta ilk mahallenin tamamı ekranda (üst şeridin altında)');
+  ok(/İlk mahallen hazır/.test((await toastTxt()).txt), 'açılış notu: "' + (await toastTxt()).txt + '"');
+  await page.waitForTimeout(300); await shot('01-sehir-baslangic');
 
   console.log('\nÇİZİM KURALLARI');
   await page.locator('#ws [data-tool="road"]').tap();
-  await drag([[-1, 10], [12, 10]]);
-  ok([await pieces(3, 10), await pieces(8, 10)].every((pc) => pc.length === 1 && pc[0].n === 4), 'parmakla çizilen yol iki caddeyi kesince iki dört kollu kavşak oluştu');
-  ok(await page.evaluate(() => ['3,10,0', '8,10,0'].every((k) => RA.app.ws.sim.jc.has(k))), 'yeni kavşaklara ışık ve yapay zekâ denetleyicisi eklendi');
+  await drag([[9, 31], [18, 31]]);
+  ok([await pieces(12, 31), await pieces(16, 31)].every((pc) => pc.length === 1 && pc[0].n === 4), 'parmakla çizilen yol iki sokağı kesince iki dört kollu kavşak oluştu');
+  ok(await page.evaluate(() => ['12,31,0', '16,31,0'].every((k) => RA.app.ws.sim.jc.has(k))), 'yeni kavşaklara ışık ve yapay zekâ denetleyicisi eklendi');
   await page.locator('#ws [data-style="bridge"]').tap();
-  await drag([[5, 10], [5, 16]]);
-  let pc = await pieces(5, 13);
+  await drag([[14, 31], [14, 37]]);
+  let pc = await pieces(14, 34);
   ok(pc.some((q) => q.lv === 1) && pc.some((q) => q.lv === 0), 'Köprü: yeni yol sokağın üstünden geçti');
   await page.locator('#ws [data-style="tunnel"]').tap();
-  await drag([[6, 17], [12, 17]]);
-  ok((await pieces(8, 17)).some((q) => q.lv === -1), 'Alt geçit (battı çıktı): yeni yol caddenin altından geçti');
+  await drag([[18, 37], [23, 37]]);
+  ok((await pieces(20, 37)).some((q) => q.lv === -1), 'Alt geçit (battı çıktı): yeni yol çevre yolunun altından geçti');
   await page.locator('#ws [data-style="grade"]').tap();
   await page.locator('#ws [data-tool="runway"]').tap();
-  await drag([[0, 4], [0, 8]]);
+  await drag([[13, 26], [13, 30]]);
   const tt = await toastTxt();
   ok(tt.err && tt.vis, 'geçersiz çizim reddedildi ve nedeni yazıldı: "' + tt.txt + '"');
+  await page.locator('#ws [data-tool="road"]').tap();
+  const n0 = await page.evaluate(() => { let n = 0; RA.app.ws.grid.each((c) => (n += c.pieces.length)); return n; });
+  await page.evaluate(() => RA.app.ws.applyStroke([{ i: 10, j: 26 }, { i: 10, j: 25 }, { i: 10, j: 24 }, { i: 10, j: 23 }, { i: 10, j: 22 }]));
+  const bt = await toastTxt();
+  ok(bt.err && /bulutların altında/.test(bt.txt) && n0 === (await page.evaluate(() => { let n = 0; RA.app.ws.grid.each((c) => (n += c.pieces.length)); return n; })), 'bulutlu bölgeye yol çizilemiyor: "' + bt.txt + '"');
   await page.locator('#ws [data-tool="erase"]').tap();
-  await drag([[11, 10], [11, 11]]);
-  ok((await pieces(11, 10)).length === 0, 'Sil aracı kareleri temizledi');
+  await drag([[23, 37], [22, 37]]);
+  ok((await pieces(23, 37)).length === 0, 'Sil aracı kareleri temizledi');
   await page.locator('#ws-undo').tap();
-  ok((await pieces(11, 10)).length === 1, 'Geri al son değişikliği geri getirdi');
+  ok((await pieces(23, 37)).length === 1, 'Geri al son değişikliği geri getirdi');
 
   console.log('\nOTOPARK');
   const lots0 = await page.evaluate(() => RA.app.ws.sim.lots.size);
-  ok(lots0 === 2, 'tahta içinde biten iki yol ucu otopark oldu');
+  ok(lots0 === 5, 'ilk mahallede biten yol uçları otopark oldu (' + lots0 + ')');
   await page.locator('#ws [data-tool="lot"]').tap();
-  const l45 = await cellXY(4, 4); await page.mouse.click(l45.x, l45.y); await page.waitForTimeout(60);
-  pc = await pieces(4, 4);
+  const l45 = await cellXY(13, 29); await page.mouse.click(l45.x, l45.y); await page.waitForTimeout(60);
+  pc = await pieces(13, 29);
   ok(pc.length === 1 && pc[0].n === 1 && (await page.evaluate(() => RA.app.ws.sim.lots.size)) === lots0 + 1, 'Otopark aracı: caddenin yanındaki boş kareye dokununca otopark eklendi');
-  ok(await page.evaluate(() => RA.app.ws.net.yieldAt.has('3,4,0')), 'otopark girişi caddeye ışıksız, yol veren bir kavşakla bağlandı');
+  ok(await page.evaluate(() => RA.app.ws.net.yieldAt.has('13,28,0')), 'otopark girişi caddeye ışıksız, yol veren bir kavşakla bağlandı');
   await page.locator('#ws [data-tool="look"]').tap();
 
   console.log('\nTALEPLER');
   const dem = await page.evaluate(() => { RA.app.advance(9); const c = RA.app.ws.city; return c.places.map((p) => ({ type: p.type, i: p.i, j: p.j, conn: p.conn })); });
   ok(dem.length >= 1 && !dem[0].conn, 'birkaç saniye sonra ilk talep geldi: ' + dem.map((d) => d.type + ' (' + d.i + ',' + d.j + ')').join(', '));
   ok(dem[0].type === 'mahalle' && /İlk sakinler geliyor/.test((await toastTxt()).txt), 'ilk talep gerekçesiyle geldi: "' + (await toastTxt()).txt + '"');
-  const placeOk = await page.evaluate(() => { const ws = RA.app.ws, g = ws.grid, WS = RA.WS; return ws.city.places.every((p) => p.i >= 1 && p.j >= 1 && p.i <= g.cols - 2 && p.j <= g.rows - 2 && [[-1, 0], [1, 0], [0, -1], [0, 1], [-2, 0], [2, 0], [0, -2], [0, 2], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([a, b]) => { const c = g.cell(p.i + a, p.j + b); return c && c.pieces.some((q) => q.type === 'road'); })); });
-  ok(placeOk, 'talep tahtanın kenarında değil, yolun yanında ya da bir kare içeride');
+  const placeOk = await page.evaluate(() => { const ws = RA.app.ws, g = ws.grid; return ws.city.places.every((p) => ws.world.acikMi(p.i, p.j) && [[-1, 0], [1, 0], [0, -1], [0, 1], [-2, 0], [2, 0], [0, -2], [0, 2], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([a, b]) => { const c = g.cell(p.i + a, p.j + b); return c && c.pieces.some((q) => q.type === 'road'); })); });
+  ok(placeOk, 'talep açık bölgede, yolun yanında ya da bir kare içeride');
   await uiTick();
   ok((await page.locator('#ws-dem').getAttribute('data-st')) === 'dem' && /1/.test(await page.locator('#ws-dem').textContent()), 'üstteki talep düğmesi turuncu ve sayıyı gösteriyor');
   ok(await page.evaluate(() => RA.app.ws.city.pins.length === RA.app.ws.city.waiting().length && RA.app.ws.builder.reserved.size >= 1), 'talep karesinde işaret ve yarı saydam bina taslağı var, kare süslerden boşaltıldı');
@@ -537,7 +540,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     while (q.length) {
       const [i, j] = q.shift();
       for (const d of ['N', 'E', 'S', 'W']) {
-        const ni = i + WS.DV[d].x, nj = j + WS.DV[d].z; if (!g.inside(ni, nj) || prev.has(key(ni, nj))) continue;
+        const ni = i + WS.DV[d].x, nj = j + WS.DV[d].z; if (!g.inside(ni, nj) || prev.has(key(ni, nj)) || !ws.world.acikMi(ni, nj)) continue;
         const c = g.cell(ni, nj);
         const ramp = ['N', 'E', 'S', 'W'].some((e) => { const n2 = g.cell(ni + WS.DV[e].x, nj + WS.DV[e].z); return n2 && n2.pieces.some((x) => x.lv !== 0); });
         if (!ramp && c.pieces.some((x) => x.type === 'road' && x.lv === 0 && WS.portCount(x.m) === 2)) { const out = [[ni, nj]]; let cur = [i, j]; while (cur) { out.push(cur); cur = prev.get(key(cur[0], cur[1])); } return { type: pl.type, cells: out }; }
@@ -562,7 +565,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     for (let k = 0; k < 240; k++) {
       RA.app.advance(0.5);
       for (const c of sim.cars) {
-        if (c.fade) continue; // tahtadan çıkıp ya da otoparka girip kaybolmakta olan araç
+        if (c.fade) continue;
         if (c.mv.kind === 'uturn') uturn++;
         if (!c.dest) noDest++;
         if (c.mv.kind === 'park') into.add(c.id);
@@ -578,8 +581,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(trips.places >= 3, '2 dakikada yeni talepler geldi (' + trips.places + ' yer)');
   ok(trips.t1 > trips.t0, 'şehir büyüdükçe trafik artıyor (araç hedefi ' + trips.t0 + ' → ' + trips.t1 + ')');
   ok(trips.maxStill <= 46 && trips.giveUp <= 2, 'kalıcı kilitlenme yok (en uzun duruş ' + Math.round(trips.maxStill) + ' sn, ' + trips.giveUp + ' araç vazgeçti); ' + trips.done + ' yolculuk tamamlandı');
-  // sıkışma halkası: kavşak önünde 5+ araç durunca kırmızı halka
-  const jam = await page.evaluate(() => { const ws = RA.app.ws, city = ws.city; city.jams = [{ n: 6, w: 20, i: 3, j: 6 }]; city.visuals(1, ws.view.d); return city.jamRings[0].visible; });
+  const jam = await page.evaluate(() => { const ws = RA.app.ws, city = ws.city; city.jams = [{ n: 6, w: 20, i: 16, j: 28 }]; city.visuals(1, ws.view.d); return city.jamRings[0].visible; });
   ok(jam, 'sıkışan kavşakta kırmızı halka görünür');
   await uiTick();
   const moodTxt = await page.locator('#ws-mood b').textContent();
@@ -590,19 +592,96 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(/kişi/.test((await toastTxt()).txt), 'aşamaya dokununca sonraki aşama yazıyor: "' + (await toastTxt()).txt + '"');
   const roles = await page.evaluate(() => { const sim = RA.app.ws.sim; let home = 0, toHome = 0; for (let k = 0; k < 60; k++) { RA.app.advance(0.5); for (const c of sim.cars) if (c.role === 'home' && c.dest && !c.counted) { c.counted = true; home++; const L = c.dest.kind === 'lot' && sim.lots.get(c.dest.key); if (L && L.role === 'home') toHome++; } } return { home, toHome }; });
   ok(roles.home >= 3 && roles.toHome / roles.home < 0.3, 'mahalleden çıkan araçlar başka yerlere (iş, okul, otopark, şehir dışı) gidiyor (' + roles.home + ' araçtan ' + roles.toHome + ' tanesi başka mahalleye)');
-  // büyüme kapısı: trafik sıkışıkken (memnuniyet düşük) yeni talep gelmez, nüfus artmaz
   const gate = await page.evaluate(() => { const ws = RA.app.ws, c = ws.city; while (c.waiting().length) c.places.splice(c.places.indexOf(c.waiting()[0]), 1); const n0 = c.places.length, r0 = c.residents(); c.mood = 20; c.nextT = 0; c.gateHintT = 0; c.update(0.1); return { n0, n1: c.places.length, grew: c.residents() > r0 + 0.01, toast: document.getElementById('ws-toast').textContent }; });
   ok(gate.n1 === gate.n0 && !gate.grew && /büyümek istiyor/.test(gate.toast), 'memnuniyet düşükken şehir büyümüyor ve nedenini söylüyor: "' + gate.toast + '"');
-  const lvl = await page.evaluate(() => { const c = RA.app.ws.city; const p = c.places.find((q) => q.conn && q.type === 'mahalle'); const was = c.level(); c.places.push({ id: 999, i: 0, j: 0, type: 'mahalle', conn: true, grow: 1, age: 0, cAge: 0, face: 'S' }); c.mood = 90; c.update(0.1); const now = c.level(); c.places.pop(); return { was, now, toast: document.getElementById('ws-toast').textContent }; });
+  const lvl = await page.evaluate(() => { const c = RA.app.ws.city; const was = c.level(); c.places.push({ id: 999, i: 0, j: 0, type: 'mahalle', conn: true, grow: 1, age: 0, cAge: 0, face: 'S' }); c.mood = 90; c.update(0.1); const now = c.level(); c.places.pop(); c.lvl = was; return { was, now, toast: document.getElementById('ws-toast').textContent }; });
   ok(lvl.now > lvl.was && /Tebrikler/.test(lvl.toast), 'nüfus eşiği geçilince aşama atlanıyor: "' + lvl.toast + '"');
   await shot('05-sehir-buyudu');
+
+  console.log('\nSAAT: SABAH VE AKŞAM TRAFİĞİ, GECE');
+  const saat = await page.evaluate(() => {
+    const ws = RA.app.ws, c = ws.city, sim = ws.sim, t0 = c.t, r = {};
+    for (const [ad, h] of [['sabah', 8], ['gunduz', 13], ['aksam', 18], ['gece', 23]]) { c.t = ((h - 7 + 24) % 24) * 300 / 24; ws.world.gun(c.saat()); r[ad] = { dl: c.dilim(), hedef: sim.carTarget(), gece: ws.world.night, lamba: RA.WS.LAMBA.emissiveIntensity }; }
+    c.t = ((18 - 7) * 300) / 24; ws.cityUI();
+    r.chip = document.querySelector('#ws-saat b').textContent; r.chipDl = document.getElementById('ws-saat').dataset.dl;
+    c.t = t0; ws.world.gun(c.saat());
+    return r;
+  });
+  ok(saat.sabah.dl === 'sabah' && saat.aksam.dl === 'aksam' && saat.gece.dl === 'gece' && saat.gunduz.dl === 'gunduz', 'gün 5 dakika sürüyor: sabah, gündüz, akşam ve gece dilimleri');
+  ok(saat.sabah.hedef > saat.gunduz.hedef && saat.gece.hedef < saat.gunduz.hedef, 'sabah ve akşam trafiği yoğun, gece sakin (araç hedefi sabah ' + saat.sabah.hedef + ', gündüz ' + saat.gunduz.hedef + ', gece ' + saat.gece.hedef + ')');
+  ok(saat.gece.gece > 0.9 && saat.gece.lamba > 2 && saat.gunduz.lamba === 0, 'gece karanlık, sokak lambaları yanıyor; gündüz sönük');
+  ok(saat.chip === '18:00' && saat.chipDl === 'aksam', 'üst şeritte saat (' + saat.chip + ') ve akşam trafiği rengi');
+  await page.locator('#ws-saat').tap();
+  ok(/^Saat \d\d:\d\d · /.test((await toastTxt()).txt), 'saate dokununca trafiğin durumu yazıyor: "' + (await toastTxt()).txt + '"');
+
+  console.log('\nBULUTLAR DAĞILIR: YENİ BÖLGELER, LİMAN, GAR, HAVALİMANI');
+  await page.evaluate(require('fs').readFileSync(path.join(__dirname, 'baglan.js'), 'utf8'));
+  const buyu = await page.evaluate(() => {
+    const ws = RA.app.ws, acilan = [];
+    const eski = ws.onOpen.bind(ws); ws.onOpen = (b, p, w) => { acilan.push(b + ':' + p.type + ':' + document.getElementById('ws-toast').textContent); eski(b, p, w); acilan[acilan.length - 1] += ' → ' + document.getElementById('ws-toast').textContent; };
+    const a0 = ws.world.acikSayi();
+    for (let k = 0; k < 2000; k++) { RA.app.advance(0.5); if (k % 10 === 0) window.__baglan(); }
+    ws.onOpen = eski;
+    return { a0, a1: ws.world.acikSayi(), acilan, places: ws.city.places.filter((p) => p.conn).map((p) => p.type), lvl: ws.city.level(), gemi: ws.world.ships.size, tren: ws.sim.trains.length, seferler: ws.sim.stats.trains, kum: ws.city.places.filter((p) => p.type === 'plaj').every((p) => ws.world.tur(p.i, p.j) === RA.WS.A.KUM), kiyi: ws.city.places.filter((p) => p.type === 'liman').every((p) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => ws.world.tur(p.i + a, p.j + b) === RA.WS.A.DENIZ)), ova: ws.city.places.filter((p) => p.type === 'terminal').every((p) => ws.world.tur(p.i, p.j) === RA.WS.A.OVA) };
+  });
+  ok(buyu.a1 >= buyu.a0 + 4 && buyu.acilan.length >= 4, 'talepler geldikçe bulutlar dağıldı: ' + (buyu.a1 - buyu.a0) + ' yeni bölge açıldı');
+  ok(/Yeni bölge açıldı/.test(buyu.acilan[0] || ''), 'bölge açılınca adıyla duyuruluyor: "' + (buyu.acilan[0] || '').split(' → ')[1] + '"');
+  ok(buyu.places.includes('liman') && buyu.kiyi && buyu.gemi >= 1, 'kıyıda liman talebi geldi ve bağlandı; limana gemi geliyor');
+  ok(buyu.places.includes('istasyon') && buyu.tren >= 1, 'şehirlerarası demiryolunda istasyon talebi geldi; trenler çalışıyor (' + buyu.tren + ' tren)');
+  ok(buyu.places.includes('plaj') && buyu.kum, 'kumsalda plaj talebi geldi');
+  ok(buyu.places.includes('terminal') && buyu.ova && buyu.lvl >= 2, 'ilçe olunca ovada havalimanı terminali talebi geldi (aşama ' + buyu.lvl + ')');
+  await page.evaluate(() => { RA.app.manual = false; RA.app.ws.fitView(); }); await page.waitForTimeout(2200); await shot('06-sehir-buyudu'); await page.evaluate(() => { RA.app.manual = true; });
+  // arazi kuralları: nehirde düz köprü, dağda tünel, denize yol yok
+  const kural = await page.evaluate(() => {
+    const ws = RA.app.ws, w = ws.world, A = RA.WS.A, g = ws.grid, r = {};
+    for (let cz = 0; cz < 3; cz++) for (let cx = 0; cx < 5; cx++) w.ac(cx, cz);
+    w.ac(3, 4); w.ac(4, 4); w.ac(4, 5); ws.rebuild();
+    const toast = () => document.getElementById('ws-toast').textContent;
+    const bos = (i, j) => g.inside(i, j) && !g.cell(i, j).pieces.length && !ws.city.placeAt(i, j);
+    const kara = (i, j) => { const a = w.tur(i, j); return a !== A.DENIZ && a !== A.NEHIR && a !== A.DAG && a >= 0; };
+    ws.setTool('road'); ws.style = 'grade';
+    // nehir: kuzey ve güneyi kara olan boş bir nehir karesi
+    let R = null; for (let j = 2; j < 21 && !R; j++) for (let i = 2; i < 29 && !R; i++) if (w.tur(i, j) === A.NEHIR && bos(i, j) && [-2, -1, 1, 2].every((d) => kara(i, j + d) && bos(i, j + d)) && w.tur(i + 1, j) !== A.DENIZ) R = { i, j };
+    ws.applyStroke([{ i: R.i, j: R.j - 1 }, { i: R.i, j: R.j }, { i: R.i + 1, j: R.j }]); r.nehirDonus = toast();
+    ws.applyStroke([{ i: R.i, j: R.j - 2 }, { i: R.i, j: R.j - 1 }, { i: R.i, j: R.j }, { i: R.i, j: R.j + 1 }, { i: R.i, j: R.j + 2 }]); r.nehirKopru = toast(); r.kopruVar = g.cell(R.i, R.j).pieces.length === 1;
+    // dağ: kara – dağ… – kara diye giden boş bir satır ya da sütun (tünel); dağın içinde biten yol (çıkmaz) olmaz
+    let D = null;
+    for (const [di, dj] of [[1, 0], [0, 1]]) for (let j = 1; j < 23 && !D; j++) for (let i = 1; i < 30 && !D; i++) {
+      if (!kara(i, j) || !bos(i, j) || w.tur(i + di, j + dj) !== A.DAG) continue;
+      let k = 1; while (w.tur(i + di * k, j + dj * k) === A.DAG && bos(i + di * k, j + dj * k)) k++;
+      if (k >= 2 && k <= 11 && kara(i + di * k, j + dj * k) && bos(i + di * k, j + dj * k)) { D = []; for (let q = 0; q <= k; q++) D.push({ i: i + di * q, j: j + dj * q }); }
+    }
+    ws.applyStroke(D); r.tunel = toast(); r.tunelVar = g.cell(D[1].i, D[1].j).pieces.length === 1;
+    let C = null; for (let j = 1; j < 23 && !C; j++) for (let i = 1; i < 30 && !C; i++) for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!C && kara(i, j) && bos(i, j) && w.tur(i + d[0], j + d[1]) === A.DAG && bos(i + d[0], j + d[1]) && w.tur(i + 2 * d[0], j + 2 * d[1]) === A.DAG) C = [{ i, j }, { i: i + d[0], j: j + d[1] }];
+    ws.applyStroke(C); r.dagKavsak = toast(); r.dagTek = !g.cell(C[1].i, C[1].j).pieces.length;
+    // deniz: kıyıdan denize
+    let K = null; for (let j = 33; j < 46 && !K; j++) for (let i = 24; i < 38 && !K; i++) if (kara(i, j) && bos(i, j) && w.tur(i + 1, j) === A.DENIZ && kara(i - 1, j) && bos(i - 1, j) && w.acikMi(i - 1, j) && w.acikMi(i + 2, j)) K = { i, j };
+    ws.applyStroke([{ i: K.i - 1, j: K.j }, { i: K.i, j: K.j }, { i: K.i + 1, j: K.j }, { i: K.i + 2, j: K.j }]); r.deniz = toast(); r.denizBos = !g.cell(K.i + 1, K.j).pieces.length;
+    ws.setTool('look');
+    r.R = R; r.D = D; return r;
+  });
+  ok(/düz köprü/.test(kural.nehirDonus), 'nehrin üstünde dönen yol reddedildi: "' + kural.nehirDonus + '"');
+  ok(kural.kopruVar && /köprü/.test(kural.nehirKopru), 'nehri dik geçen yol kendiliğinden köprü oldu: "' + kural.nehirKopru + '"');
+  ok(kural.tunelVar && /tünel/.test(kural.tunel), 'dağın içinden geçen yol tünel oldu: "' + kural.tunel + '"');
+  ok(kural.dagTek && /tünel geçer/.test(kural.dagKavsak), 'dağın içinde kavşak kurulamadı: "' + kural.dagKavsak + '"');
+  ok(kural.denizBos && /Denize/.test(kural.deniz), 'denize yol yapılamadı: "' + kural.deniz + '"');
+  // havalimanı: ovaya pist ve taksi yolu çizilince uçaklar iner, kalkar
+  const ucak = await page.evaluate(() => {
+    const ws = RA.app.ws, w = ws.world; w.ac(1, 5); w.ac(0, 5); ws.rebuild();
+    ws.setTool('runway'); ws.applyStroke([{ i: 3, j: 47 }, { i: 4, j: 47 }, { i: 5, j: 47 }, { i: 6, j: 47 }, { i: 7, j: 47 }, { i: 8, j: 47 }, { i: 9, j: 47 }]);
+    ws.setTool('taxi'); ws.applyStroke([{ i: 6, j: 47 }, { i: 6, j: 46 }, { i: 6, j: 45 }]); ws.applyStroke([{ i: 8, j: 47 }, { i: 8, j: 46 }, { i: 8, j: 45 }]);
+    ws.setTool('look');
+    for (let k = 0; k < 160; k++) RA.app.advance(1);
+    return { rw: ws.net.runways.length, land: ws.sim.stats.land, takeoff: ws.sim.stats.takeoff };
+  });
+  ok(ucak.rw === 1 && ucak.land >= 1, 'ovaya pist ve taksi yolu çizilince uçaklar indi (' + ucak.land + ' iniş, ' + ucak.takeoff + ' kalkış)');
+  await page.waitForTimeout(150); await shot('07-havalimani');
 
   console.log('\nYAKINLAŞTIRMA VE KAYDIRMA');
   await page.evaluate(() => RA.app.ws.fitView());
   ok(await page.evaluate(() => getComputedStyle(document.querySelector('#ws .ws-zoom')).display === 'none'), 'atölyede de yakınlaştırma düğmesi yok (iki parmakla)');
   const v0 = await page.evaluate(() => ({ d: RA.app.ws.view.d, x: RA.app.ws.view.t.x, z: RA.app.ws.view.t.z }));
   await page.evaluate(() => { const m = { x: RA.app.w / 2, y: RA.app.h / 2 }; RA.app.ws.zoomAt(m.x, m.y, 0.66); RA.app.ws.zoomAt(m.x, m.y, 0.66); });
-  const v1 = await page.evaluate(() => ({ d: RA.app.ws.view.d }));
   const a = { x: 200, y: 420 };
   await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(a.x - 120, a.y + 160, { steps: 10 }); await page.mouse.up();
   const v2 = await page.evaluate(() => ({ x: RA.app.ws.view.t.x, z: RA.app.ws.view.t.z }));
@@ -621,56 +700,39 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     return { d0, d1, d2: RA.app.ws.view.d };
   });
   ok(pinch.d1 < pinch.d0 && pinch.d2 > pinch.d1, 'iki parmakla açınca yakınlaştı, kapatınca uzaklaştı (' + pinch.d0.toFixed(0) + ' → ' + pinch.d1.toFixed(0) + ' → ' + pinch.d2.toFixed(0) + ')');
+  const uzak = await page.evaluate(() => { const ws = RA.app.ws; ws.fitView(); for (let k = 0; k < 12; k++) ws.zoomAt(RA.app.w / 2, RA.app.h / 2, 1.4); return { d: ws.view.d, hepsi: ws.fitAll.d, acik: ws.fit.d }; });
+  ok(uzak.d >= uzak.hepsi * 0.98 && uzak.d <= uzak.hepsi * 1.03, 'uzaklaşınca bütün harita (bulutlu bölgeler, deniz, dağlar) görülebiliyor');
   await page.evaluate(() => RA.app.ws.fitView());
 
   console.log('\nYAPAY ZEKÂ VE ELLE YÖNETİM');
   const hist = await page.evaluate(() => { const seen = new Set(); for (let k = 0; k < 50; k++) { RA.app.advance(0.5); for (const J of RA.app.ws.sim.jc.values()) seen.add(J.key + ':' + (J.flash ? 'flash' : J.green || 'clear')); } return [...seen]; });
   ok(hist.some((h) => /:EW$/.test(h)) && hist.some((h) => /:NS$/.test(h)), 'yapay zekâ ışıkları trafiğe göre kendiliğinden değiştirdi (' + new Set(hist.map((h) => h.split(':')[0])).size + ' kavşak)');
   await page.locator('#ws-ai').tap();
-  const before2 = await page.evaluate(() => { const J = RA.app.ws.sim.jc.get('3,6,0'); return J.green + '/' + J.pending; });
-  const c36 = await cellXY(3, 6); await page.mouse.click(c36.x, c36.y);
-  const after2 = await page.evaluate(() => { const J = RA.app.ws.sim.jc.get('3,6,0'); return J.green + '/' + J.pending; });
+  const before2 = await page.evaluate(() => { const J = RA.app.ws.sim.jc.get('16,28,0'); return J.green + '/' + J.pending; });
+  const c36 = await cellXY(16, 28); await page.mouse.click(c36.x, c36.y);
+  const after2 = await page.evaluate(() => { const J = RA.app.ws.sim.jc.get('16,28,0'); return J.green + '/' + J.pending; });
   ok(before2 !== after2, 'yapay zekâ kapalıyken kavşağa dokununca ışık elle değişti (' + before2 + ' → ' + after2 + ')');
   await page.locator('#ws-ai').tap();
   ok(await page.evaluate(() => RA.app.ws.sim.ai), 'yapay zekâ yeniden açıldı');
 
   console.log('\nKAYIT');
-  const saved = await page.evaluate(() => JSON.stringify([RA.app.ws.grid.serialize(), RA.app.ws.city.places.map((p) => [p.type, p.i, p.j, p.conn])]));
-  const kayitOnce = await page.evaluate(() => { const g = RA.store.get('ws.road', null); return { esit: !!g && JSON.stringify(g) === JSON.stringify(RA.app.ws.grid.serialize()), durum: RA.app.state, alan: RA.app.ws.domain, anahtar: Object.keys(localStorage).length, toplam: Object.keys(localStorage).reduce((t, k) => t + (localStorage.getItem(k) || '').length, 0) }; });
+  await page.evaluate(() => RA.app.ws.save());
+  const saved = await page.evaluate(() => JSON.stringify([RA.app.ws.grid.serialize(), RA.app.ws.city.places.map((p) => [p.type, p.i, p.j, p.conn]), RA.app.ws.world.serialize().sort()]));
   await page.reload(); await page.waitForFunction(() => window.RA && RA.app);
-  const kayitSonra = await page.evaluate(() => { const g = RA.store.get('ws.road', null); let err = null; try { RA.WS.Grid.load(g); } catch (e) { err = e.message; } const ham = localStorage.getItem('rayarasi.ws.road'); return { var: !!g, v: g && g.v, err, set: RA.app.menu.set, ham: ham == null ? 'YOK' : ham.slice(0, 40) + '… (' + ham.length + ')', anahtar: Object.keys(localStorage).length, toplam: Object.keys(localStorage).reduce((t, k) => t + (localStorage.getItem(k) || '').length, 0) }; });
   await atolye('road');
-  const loaded = await page.evaluate(() => JSON.stringify([RA.app.ws.grid.serialize(), RA.app.ws.city.places.map((p) => [p.type, p.i, p.j, p.conn])]));
-  ok(loaded === saved, 'çizim ve talepler kaydedildi: sayfa yenilenince aynı şehir geldi');
-  if (loaded !== saved) { const a = JSON.parse(saved), b = JSON.parse(loaded); console.log('    yenilemeden önce kayıt:', JSON.stringify(kayitOnce), '| sonra:', JSON.stringify(kayitSonra), '| açılan:', await page.evaluate(() => RA.app.state + '/' + (RA.app.ws && RA.app.ws.domain))); console.log('    ızgara aynı mı:', JSON.stringify(a[0]) === JSON.stringify(b[0]), '| talepler önce:', JSON.stringify(a[1]), 'sonra:', JSON.stringify(b[1])); }
-  await page.locator('#ws-menu').tap(); await page.locator('#ws-new').tap();
-  const fresh = await page.evaluate(() => { const ws = RA.app.ws; let n = 0; ws.grid.each((c) => (n += c.pieces.length)); return { n, places: ws.city.places.length, undo: !document.getElementById('ws-undo').disabled }; });
-  ok(fresh.n === start.n && fresh.places === 0 && fresh.undo, '⋯ › Yeni şehir: 4 düz yola döndü, talepler sıfırlandı, eski şehir ↶ ile geri alınabilir');
-  // önceki sürümün kaydı: şehir 4 düz yolla başlar, eski çizim geri alınabilir
-  await page.evaluate(() => { RA.app.showMenu(); const g = RA.WS.template('road').serialize(); g.v = 1; RA.store.set('ws.road', g); });
-  await atolye('road');
-  const mig = await page.evaluate(() => { const ws = RA.app.ws; let n = 0; ws.grid.each((c) => (n += c.pieces.length)); return { n, undo: !document.getElementById('ws-undo').disabled, toast: document.getElementById('ws-toast').textContent }; });
-  ok(mig.n === start.n && mig.undo && /baştan başladı/.test(mig.toast), 'önceki sürümün kaydı varsa şehir 4 düz yolla başlar, eski çizim ↶ ile gelir');
-
-  console.log('\nDEMİRYOLU VE HAVALİMANI');
+  const loaded = await page.evaluate(() => JSON.stringify([RA.app.ws.grid.serialize(), RA.app.ws.city.places.map((p) => [p.type, p.i, p.j, p.conn]), RA.app.ws.world.serialize().sort()]));
+  ok(loaded === saved, 'çizim, talepler ve açılan bölgeler kaydedildi: sayfa yenilenince aynı şehir geldi');
   await page.evaluate(() => RA.app.showMenu());
   await atolye('rail');
-  await page.evaluate(CONNECT);
-  const rail = await page.evaluate(() => { RA.app.manual = true; let closed = false; for (let k = 0; k < 360; k++) { RA.app.advance(0.5); if (k % 8 === 0) window.__connect(); for (const X of RA.app.ws.sim.xc.values()) if (X.state === 'closed') closed = true; } const s = RA.app.ws.sim; let rails = 0; RA.app.ws.grid.each((c) => c.pieces.forEach((q) => q.type === 'rail' && rails++)); return { trains: s.trains.length, trips: s.stats.trains, closed, rails, places: RA.app.ws.city.places.map((p) => p.type) }; });
-  ok(rail.rails >= 40 && rail.trains > 0 && rail.trips > 0, 'demiryolu iki düz hatla başlar; trenler sefer yaptı (' + rail.trains + ' tren, ' + rail.trips + ' sefer)');
-  ok(rail.closed, 'hemzemin geçitte bariyerler tren gelince otomatik indi, ışıklar yanıp söndü');
-  ok(rail.places.includes('istasyon'), 'nüfus artınca demiryolunda istasyon talebi geldi (' + rail.places.join(', ') + ')');
-  await page.waitForTimeout(150); await shot('06-demiryolu');
-  await page.evaluate(() => RA.app.showMenu());
-  await atolye('air');
-  await page.evaluate(CONNECT);
-  const air = await page.evaluate(() => { RA.app.manual = true; for (let k = 0; k < 180; k++) { RA.app.advance(1); if (k % 4 === 0) window.__connect(); } return Object.assign({ places: RA.app.ws.city.places.map((p) => p.type) }, RA.app.ws.sim.stats); });
-  ok(air.land >= 2 && air.takeoff >= 1, 'havalimanı tek pist ve bir kapıyla başlar; kule iniş ve kalkışları sıraladı (' + air.land + ' iniş, ' + air.takeoff + ' kalkış)');
-  ok(air.places.includes('kapi'), 'nüfus artınca havalimanında yeni kapı talebi geldi (' + air.places.join(', ') + ')');
-  await page.waitForTimeout(150); await shot('07-havalimani');
-  // örnek düzen hâlâ menüde
-  await page.locator('#ws-menu').tap(); await page.locator('#ws-sample').tap();
-  ok(await page.evaluate(() => RA.app.ws.net.runways.length === 2), '⋯ › Örnek düzen: iki pistli hazır havalimanı yüklendi');
+  ok(await page.evaluate((acik) => RA.app.state === 'workshop' && JSON.stringify(RA.app.ws.world.serialize().sort()) === JSON.stringify(acik), JSON.parse(saved)[2]), 'demiryolu sekmesinden de aynı şehir açılıyor');
+  await page.locator('#ws-menu').tap(); await page.locator('#ws-new').tap();
+  const fresh = await page.evaluate(() => { const ws = RA.app.ws; let n = 0; ws.grid.each((c) => (n += c.pieces.length)); return { n, places: ws.city.places.length, acik: ws.world.acikSayi(), undo: !document.getElementById('ws-undo').disabled }; });
+  ok(fresh.n === start.n + start.rail && fresh.places === 0 && fresh.acik === 4 && fresh.undo, '⋯ › Yeni şehir: ilk mahalleye döndü, talepler sıfırlandı, bölgeler yeniden bulutlandı, eski çizim ↶ ile geri alınabilir');
+  // önceki sürümün (12 × 20 tahta) kaydı: şehir ilk mahalleyle baştan başlar
+  await page.evaluate(() => { RA.app.showMenu(); RA.store.set('ws.sehir', { v: 2, cols: 12, rows: 20, p: [[3, 3, 'road', 5, 0, '']] }); });
+  await atolye('road');
+  const mig = await page.evaluate(() => { const ws = RA.app.ws; let n = 0; ws.grid.each((c) => (n += c.pieces.length)); return { n, toast: document.getElementById('ws-toast').textContent }; });
+  ok(mig.n === start.n + start.rail && /İlk mahallen/.test(mig.toast), 'önceki sürümün kaydı varsa şehir ilk mahalleyle baştan başlar');
   await page.locator('#ws-back').tap();
   ok((await state()) === 'menu', 'geri düğmesi ana ekrana döndü');
 

@@ -78,6 +78,16 @@ const IZINLI = new Set(['TR', 'EN']);
         RA.app.showMenu();
       }
     });
+    // gerçek şehir: bölge açılışı, bölge levhaları, saat dilimleri, arazi ve bulut kuralları
+    await ev(() => {
+      RA.app.openWorkshop('road'); RA.app.manual = true; const ws = RA.app.ws;
+      ws.city.genis = 9; for (let k = 0; k < 200; k++) { RA.app.advance(1); if (k % 20 === 0) window.__tara(); }
+      for (const h of [8, 13, 18, 23]) { ws.city.t = ((h - 7 + 24) % 24) * 300 / 24; ws.cityUI(); ws.toast(ws.city.saatText()); window.__tara(); }
+      ws.setTool('road'); ws.applyStroke([{ i: 10, j: 26 }, { i: 10, j: 25 }, { i: 10, j: 24 }, { i: 10, j: 23 }, { i: 10, j: 22 }]); window.__tara();
+      for (const b of ['Sahil', 'Ova', 'Dağ eteği', 'Nehir yakası', 'Orman', 'Tarlalar', 'Yeni mahalle']) { ws.onOpen(b, { type: 'liman' }, null); window.__tara(); }
+      for (const t of ['liman', 'plaj', 'terminal', 'otel']) { ws.onDemand({ type: t }, RA.WS.City.TYPES[t].why); window.__tara(); }
+      ws.setTool('look'); RA.app.showMenu();
+    });
     // atölye menüleri
     await p.evaluate(() => RA.app.openWorkshop('road'));
     for (const sel of ['#ws-menu', '#ws-ai', '#ws-play']) { const el = await p.$(sel); if (el) { await el.click().catch(() => {}); await p.waitForTimeout(150); await ev(() => window.__tara()); } }

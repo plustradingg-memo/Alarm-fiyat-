@@ -10,8 +10,8 @@
   const OPP = { N: 'S', S: 'N', E: 'W', W: 'E' };
   const AXIS = { N: 'NS', S: 'NS', E: 'EW', W: 'EW' };
   const FAMILY = { road: 'road', rail: 'rail', taxi: 'air', runway: 'air' };
-  // SAVE_V: kayıt biçimi; daha eski kayıt açılınca şehir 4 düz yolla baştan başlar (eski çizim ↶ ile geri gelir)
-  Object.assign(WS, { DIRS, BIT, DV, OPP, AXIS, FAMILY, COLS: 12, ROWS: 20, S: 2.0, SAVE_V: 2 });
+  // Dünya 40 × 56 kare (8 × 8 karelik 5 × 7 bölge). SAVE_V: kayıt biçimi; eski kayıt açılınca şehir baştan başlar.
+  Object.assign(WS, { DIRS, BIT, DV, OPP, AXIS, FAMILY, COLS: 40, ROWS: 56, S: 2.0, SAVE_V: 3 });
 
   const ports = (m) => DIRS.filter((d) => m & BIT[d]);
   const count = (m) => ports(m).length;
@@ -292,8 +292,16 @@
     for (const [type, style, seq] of (set || WS.templates)[key] || []) WS.applyStroke(g, seq, type, style);
     return g;
   };
-  // Oyun başlangıcı: sade, düz dört hat. Gerisini oyuncu talepleri karşılayarak kurar.
+  // Oyun başlangıcı. sehir: ilk mahallenin dört kavşaklı sokakları, batıdan gelen şehirlerarası yol,
+  // güneye inen çevre yolu ve kuzeyden güneye uzanan şehirlerarası demiryolu (bulutların altından geçer).
   WS.starts = {
+    sehir: [
+      ['road', 'grade', path([-1, 28], [20, 28])],
+      ['road', 'grade', path([20, 28], [20, 56])],
+      ['road', 'grade', path([12, 28], [12, 34], [20, 34])],
+      ['road', 'grade', path([16, -1], [16, 34])],
+      ['rail', 'grade', path([27, -1], [27, 56])],
+    ],
     road: [
       ['road', 'grade', path([3, -1], [3, 20])],
       ['road', 'grade', path([8, -1], [8, 20])],

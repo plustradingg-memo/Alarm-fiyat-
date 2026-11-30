@@ -70,7 +70,7 @@
 
     /* ---------- bölüm aç ---------- */
     open(id) {
-      this.ambBildi = false; this.ipucu = {}; if (this.haritaAcik) this.haritaAc(false, true);
+      this.ambBildi = false; this.ipucu = {}; this.balonKapat(); if (this.haritaAcik) this.haritaAc(false, true);
       const def = LV.find(id) || LV.LEVELS[0];
       LV.setMode(def.mode || 'road');
       LV.setBoard(def.board ? def.board[0] : 20, def.board ? def.board[1] : 32);
@@ -1048,6 +1048,7 @@
       return RA.t(h.noRoute ? '{c} evdekiler {n} kişi bekledi: gidecekleri iş yerine yol yok.' : '{c} evdekiler {n} kişi bekledi; yollar onları taşıyamadı.', v) + ' ' + RA.t('Sıkışan yeri köprü, alt geçit ya da ikinci bir yolla rahatlat.');
     }
     showCard(kind, extra) {
+      this.balonKapat();
       const L = this.level, c = $('lv-card'), w = this.wd(), t = RA.t;
       const res = L.para ? '<li>' + t('<b>{n} ₺</b> başlangıç parası', { n: L.para.bas }) + '</li><li>' + t('Ulaşan her kişi <b>+{n} ₺</b>', { n: L.para.gelir }) + '</li><li class="fiyat">' + t('Yol {m} ₺/m · köprü {k} ₺ · alt geçit {g} ₺ · döner kavşak {d} ₺ · otobüs hattı {h} ₺', { m: LV.FIYAT.m, k: LV.FIYAT.kopru, g: LV.FIYAT.gecit, d: LV.FIYAT.doner, h: LV.FIYAT.hat }) + '</li>' + (L.rush ? '<li class="rush">' + t('<b>Yoğun saat</b> dalgaları') + '</li>' : '') : (L.budget ? '<li><b>' + L.budget + ' m</b> ' + w.mat + '</li>' : '') + (L.bridges ? '<li>' + t('<b>{n}</b> köprü', { n: L.bridges }) + '</li>' : '') + (L.tunnels ? '<li>' + t(this.mode === 'rail' ? '<b>{n}</b> tünel' : '<b>{n}</b> alt geçit', { n: L.tunnels }) + '</li>' : '') + (L.donerHak ? '<li>' + t('<b>{n}</b> döner kavşak', { n: L.donerHak }) + '</li>' : '') + (L.otoyolHak ? '<li>' + t('<b>{n}</b> otoyol', { n: L.otoyolHak }) + '</li>' : '') + (L.otobus ? '<li>' + t('<b>{n}</b> otobüs hattı', { n: L.otobus }) + '</li>' : '') + (L.rush ? '<li class="rush">' + t('<b>Yoğun saat</b> dalgaları') + '</li>' : '') + (L.board ? '<li>' + t('<b>{w}×{h}</b> m harita', { w: L.board[0], h: L.board[1] }) + '</li>' : '');
       let html = '';
@@ -1110,9 +1111,27 @@
         this.endT = setTimeout(() => this.showCard('lose', h), 700);
       }
     }
+    // trafik haritası düğmesini hiç kullanmamış oyuncuya, ilk sıkışmada düğmeyi gösteren konuşma balonu
+    haritaBalon() {
+      if (RA.store.get('haritaGordu', false) || this.balonAcik || this.ended) return;
+      const b = $('lv-harita'), lv = $('lv'); if (!b || !lv || b.hidden) return;
+      let el = $('lv-balon');
+      if (!el) {
+        el = document.createElement('button'); el.id = 'lv-balon'; el.type = 'button'; el.className = 'lv-balon'; lv.appendChild(el);
+        el.addEventListener('click', () => { this.balonKapat(); this.haritaAc(true); });
+      }
+      el.innerHTML = '<b>' + RA.t('Trafik haritası') + '</b><span>' + RA.t('Araçlar sıkışmaya başladı. Yukarıdaki harita düğmesine dokun: araçların en çok beklediği yollar kırmızı yanar.') + '</span>';
+      const r = b.getBoundingClientRect(), R = lv.getBoundingClientRect();
+      el.style.top = Math.round(r.bottom - R.top + 12) + 'px';
+      el.style.setProperty('--ok', Math.round(R.right - (r.left + r.width / 2) - 12) + 'px');
+      el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+      b.classList.add('yeni'); this.balonAcik = true;
+      clearTimeout(this.balonT); this.balonT = setTimeout(() => this.balonKapat(), 9000);
+    }
+    balonKapat() { const el = $('lv-balon'); if (el) el.hidden = true; this.balonAcik = false; clearTimeout(this.balonT); }
     // trafik haritası: açıkken yarım saniyede bir yenilenir; ilk açılışta ne anlattığını söyler
     haritaAc(on, sessiz) {
-      this.haritaAcik = !!on; const b = $('lv-harita'); b.setAttribute('aria-pressed', this.haritaAcik); b.classList.remove('yeni');
+      this.haritaAcik = !!on; const b = $('lv-harita'); b.setAttribute('aria-pressed', this.haritaAcik); b.classList.remove('yeni'); if (on) this.balonKapat();
       if (this.haritaAcik) { this.view.harita(this.net, this.sim); this.haritaT = 0; if (!RA.store.get('haritaGordu', false)) { RA.store.set('haritaGordu', true); this.toast(this.txt('Trafik haritası: kırmızı yollar araçların en çok beklediği yerler. Oraya köprü, döner kavşak ya da ikinci bir yol düşün.')); } else this.toast(RA.t('Trafik haritası açık: kırmızı yollar sıkışan yerler.')); }
       else { this.view.harita(null); if (!sessiz && !this.ended) this.toast(RA.t('Trafik haritası kapandı.')); }
     }
@@ -1256,6 +1275,7 @@
       if ((this.ipT = (this.ipT || 0) + dt) < 1) return;
       this.ipT = 0;
       const sim = this.sim, ip = this.ipucu || (this.ipucu = {});
+      if (!ip.harita && sim.stats && sim.stats.peak >= 3 && !RA.store.get('haritaGordu', false)) { ip.harita = true; this.haritaBalon(); }
       if (!ip.eksik) {
         const h = (sim.houses || []).find((q) => q.noRoute && q.eksik);
         if (h) { ip.eksik = true; const c = RA.t(LV.COLORS[h.b.color].name); this.toast(this.txt('{c} evden çıkanlar {yer} için de yola çıkmak istiyor: oraya da yol çiz.', { c, cl: c.toLocaleLowerCase(this.loc()), yer: this.yerAdi(h.eksik) })); h.eksik.pulse = 1; }

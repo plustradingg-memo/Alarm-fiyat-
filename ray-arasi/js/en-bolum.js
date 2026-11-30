@@ -240,6 +240,7 @@
     'Trafik haritasını gör': 'See the traffic map',
     'Trafik haritası açık: kırmızı yollar sıkışan yerler.': 'Traffic map on: red roads are the jammed spots.',
     'Trafik haritası kapandı.': 'Traffic map off.',
+    'Araçlar sıkışmaya başladı. Yukarıdaki harita düğmesine dokun: araçların en çok beklediği yollar kırmızı yanar.': 'Traffic is starting to jam. Tap the map button above: the roads where cars wait the most light up red.',
     'Trafik haritası: kırmızı yollar araçların en çok beklediği yerler. Oraya köprü, döner kavşak ya da ikinci bir yol düşün.': 'Traffic map: red roads are where cars wait the most. Think about a bridge, a roundabout or a second road there.',
     'Döner kavşak hakkın bitti ({n}).': 'You\'re out of roundabouts ({n}).',
     'Bu bölümde döner kavşak hakkın yok.': 'This level has no roundabouts.',

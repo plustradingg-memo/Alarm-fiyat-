@@ -194,8 +194,13 @@ button:focus-visible { outline: 3px solid var(--sign-yellow); outline-offset: 3p
 .ws-dem[data-st="dem"] { background: #ff8a1f; border-color: #ffe0bf; color: #1b130a; }
 .ws-dem[data-st="jam"] { background: var(--red); border-color: #ffc9c4; }
 .ws-dem.ping { animation: demping 0.9s ease-out 2; }
+.ws-saat { flex: none; height: 32px; display: flex; align-items: center; gap: 4px; border-radius: 16px; border: 2px solid rgba(255,255,255,0.85); background: var(--hud); color: var(--paper); font-weight: 900; font-size: 13px; padding: 1px 9px 0 7px; cursor: pointer; font-family: inherit; font-variant-numeric: tabular-nums; }
+.ws-saat[data-dl="sabah"], .ws-saat[data-dl="aksam"] { background: #ffb43a; border-color: #ffe7bf; color: #2a1a05; }
+.ws-saat[data-dl="gece"] { background: #26305a; border-color: #a9b8ff; color: #e6ebff; }
+.ws-saat.ping { animation: demping 0.9s ease-out 2; }
 @keyframes demping { 30% { transform: scale(1.16); box-shadow: 0 0 0 6px rgba(255,138,31,0.35); } }
 @media (max-width: 350px) { .ws-popn { display: none; } }
+@media (max-width: 380px) { .ws-mood .meter { display: none; } }
 
 /* yakınlaştırma / kaydırma */
 .lv-zoom { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 4; }
@@ -477,6 +482,12 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 #lv-harita[aria-pressed="true"] svg .ln { stroke: #fff; }
 #lv-harita[aria-pressed="true"] svg .sicak { fill: #ffd23f; }
 #lv-harita.yeni { animation: yeniNabiz 1.4s ease-in-out infinite; }
+.lv-balon { position: absolute; right: 10px; z-index: 6; max-width: min(300px, calc(100% - 20px)); text-align: left; background: #fff; color: var(--ink); border: 3px solid #e8453c; border-radius: 16px; padding: 9px 12px 8px; font: inherit; font-weight: 800; font-size: 14px; line-height: 1.3; box-shadow: 0 6px 0 rgba(0,0,0,0.14), 0 10px 24px rgba(0,0,0,0.14); cursor: pointer; }
+.lv-balon[hidden] { display: none; }
+.lv-balon b { display: block; color: #e8453c; font-size: 12px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 2px; }
+.lv-balon span { display: block; }
+.lv-balon::before { content: ""; position: absolute; top: -11px; right: var(--ok, 60px); width: 18px; height: 18px; background: #fff; border-left: 3px solid #e8453c; border-top: 3px solid #e8453c; transform: rotate(45deg); border-radius: 3px 0 0 0; }
+.lv-balon.show { animation: toastin 0.25s ease-out; }
 
 /* otoyol düğmesinde kalan hak */
 .lv-tools button b.hak { position: absolute; top: 3px; right: 5px; font-size: 11px; font-weight: 900; }

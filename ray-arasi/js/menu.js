@@ -227,7 +227,7 @@
       const ob = document.getElementById('btn-oyna');
       ob.classList.toggle('ilk', !total); ob.setAttribute('aria-label', RA.t(oT) + ', ' + document.getElementById('oyna-d').textContent);
       const at = document.getElementById('btn-atolye'); at.dataset.mode = set.mode;
-      document.getElementById('atolye-d').textContent = RA.t({ road: 'Kendi şehrini kur', rail: 'Kendi demiryolu ağını kur', air: 'Kendi havalimanını kur' }[set.mode]);
+      document.getElementById('atolye-d').textContent = RA.t({ road: 'Kendi şehrini kur', rail: 'Şehrine gar ve demiryolu kur', air: 'Şehrine havalimanı kur' }[set.mode]);
       let html = '';
       chapters.forEach((ch, ci) => {
         const items = lv.filter((L) => L.n >= ch.from && L.n <= ch.to);

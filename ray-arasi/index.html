@@ -72,12 +72,13 @@
           <span class="meter"><i></i></span><b>%85</b>
         </button>
         <button class="ws-popn" id="ws-popn" type="button" aria-label="Şehrin aşaması ve nüfusu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10l5-4 5 4v10"/><path d="M13 20v-7h8v7"/><path d="M2 20h20"/></svg><span class="lv"><b>Köy</b><span>300</span><span class="meter"><i></i></span></span></button>
+        <button id="ws-saat" class="ws-saat" type="button" data-dl="sabah" aria-label="Saat ve trafik durumu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><b>07:00</b></button>
         <button id="ws-dem" class="ws-dem" type="button" data-st="none" aria-label="Sıradaki talebe git"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><path d="M12 7v3.5M12 13h.01"/></svg><b>0</b><span>talep</span></button>
       </div>
       <div id="ws-pop" class="ws-pop" hidden>
-        <button id="ws-new" type="button">Yeni şehir (4 düz yol)</button>
-        <button id="ws-sample" type="button">Örnek düzeni yükle</button>
-        <button id="ws-clear" type="button">Tahtayı temizle</button>
+        <button id="ws-new" type="button">Yeni şehir</button>
+        <button id="ws-sample" type="button" hidden>Örnek düzeni yükle</button>
+        <button id="ws-clear" type="button" hidden>Tahtayı temizle</button>
       </div>
       <div id="ws-toast" class="ws-toast" hidden role="status"></div>
       <div class="ws-zoom" role="group" aria-label="Görünüm">
@@ -176,6 +177,7 @@
 <script src="js/ws-net.js"></script>
 <script src="js/ws-build.js"></script>
 <script src="js/ws-sim.js"></script>
+<script src="js/ws-world.js"></script>
 <script src="js/ws-city.js"></script>
 <script src="js/lv-data.js"></script>
 <script src="js/lv-net.js"></script>
