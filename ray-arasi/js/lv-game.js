@@ -1091,6 +1091,12 @@
     // ambulans yola çıktı / vardı
     onAmb() { if (!this.ambBildi) { this.ambBildi = true; this.toast(this.txt('Ambulans yolda! Işıklar ona yeşil yakar, kavşakta araçlar yol verir. Geç kalırsa bir yıldız gider.')); RA.audio.play('point'); } }
     onAmbVar(c, gec) { if (gec) { this.toast(this.txt('Ambulans hastaneye geç kaldı: yolu kısalt ya da kavşakları rahatlat.'), true); RA.audio.play('denied'); } else if (this.view.pop && c.seg && c.seg.to) this.view.pop(c.seg.to.x, c.seg.to.z, '#e8453c'); }
+    // ses ortamı: bölüm havası (gece, yağmur, kar), akan trafik; gündüz kuş sesi
+    ortamDurum() {
+      const h = this.view && this.view.hv, gece = h && h.gece ? 1 : 0, yag = h && h.yagis === 'yagmur' ? 1 : 0, kar = h && h.yagis === 'kar' ? 1 : 0;
+      const n = this.sim && this.sim.cars ? this.sim.cars.length : 0;
+      return { sehir: this.running ? RA.clamp(0.15 + n / 22, 0, 0.8) : 0.08, yagmur: yag, ruzgar: kar * 0.45 + 0.06, gece: gece * (1 - yag) * 0.8, kus: (1 - gece) * (1 - yag) * (1 - kar) * 0.5 };
+    }
     onEnd(kind, h) {
       this.running = false; this.ended = kind; this.updPlay();
       if (kind === 'win') {
@@ -1106,6 +1112,7 @@
         this.sonGorev = simdi;
         RA.audio.play('record'); this.view.confetti();
         this.endT = setTimeout(() => this.showCard('win', { stars, c2, c3, len, harca, peak, amb }), 700);
+        if (RA.puan) RA.puan.kazandi(stars);
       } else {
         RA.audio.play('end');
         this.endT = setTimeout(() => this.showCard('lose', h), 700);

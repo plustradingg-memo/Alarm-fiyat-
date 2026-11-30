@@ -6,7 +6,8 @@ sarar. Oyun kodu değişmez: `scripts/paketle.cjs` oyunun HTML, CSS, JS dosyalar
 gömer (`oyun/oyun.js`), uygulama da bunu tam ekran bir WebView içinde **çevrimdışı** çalıştırır. Oyun dışarıya
 hiçbir istek göndermez; ilerleme cihazda saklanır.
 
-- Expo SDK 58 (React Native 0.88), `react-native-webview`, `expo-splash-screen`, `react-native-safe-area-context`
+- Expo SDK 58 (React Native 0.88), `react-native-webview`, `expo-splash-screen`, `react-native-safe-area-context`,
+  `expo-store-review`
 - Dikey ekran, iPhone (iPad'de iPhone uyumluluk modunda açılır) ve Android telefon/tablet
 - Android geri tuşu: bölümde ya da atölyedeyken ana ekrana döner, ana ekranda uygulamadan çıkar
 - Açılış: iPhone'da açılış resmi ana ekranın iskeletidir (`assets/acilis-menu.png`, `scripts/acilis.cjs` üretir; yazılar ve
@@ -17,6 +18,11 @@ hiçbir istek göndermez; ilerleme cihazda saklanır.
 - Uygulama arka plana geçince ses kesilir, çalışan bölüm duraklar
 - Çentik ve alt çubuk alanı o anki ekranın rengini alır
 - Oyun cihazın diliyle açılır (Türkçe ya da İngilizce); uygulama cihaz dilini oyuna iletir
+- Mağazada puan isteği: uygulama sürümünü (`app.json` → `expo.version`) oyuna `window.__uygulamaSurumu` olarak iletir.
+  Oyun, en az 6 bölüm kazanılmışken üç yıldızlı bir galibiyette (sürüm başına bir kez) `puan` mesajı gönderir; uygulama
+  da `expo-store-review` ile mağazanın kendi puan penceresini ister (iOS SKStoreReviewController, Android Play uygulama
+  içi değerlendirme). Önceden soru sorulmaz; pencerenin görünüp görünmeyeceğine mağaza karar verir. TestFlight ve
+  dahili test kanalında pencere görünmeyebilir ya da gönder düğmesi çalışmaz; bu normaldir.
 
 ## Klasörler
 

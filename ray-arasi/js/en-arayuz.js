@@ -55,6 +55,8 @@
     'Otoyol': 'Highway',
     'Döner': 'Roundabout',
     'Otobüs': 'Bus',
+    'Metro': 'Metro',
+    'Feribot': 'Ferry',
     'Saat ve trafik durumu': 'Time and traffic',
     'Şehir': 'City',
     'Şehrine gar ve demiryolu kur': 'Add a station and railway to your city',

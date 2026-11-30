@@ -111,6 +111,13 @@ const IZINLI = new Set(['TR', 'EN']);
       ws.setTool('oneway'); ws.applyStroke([29, 30, 31].map((j) => ({ i: 12, j }))); window.__tara();
       ws.setTool('doner'); ws.donerYap({ i: 16, j: 28 }); window.__tara();
       ws.setTool('otoyol'); ws.applyStroke([35, 36, 37].map((j) => ({ i: 20, j }))); window.__tara();
+      // metro ve feribot
+      ws.city.lvl = 0; ws.setTool('metro'); window.__tara();
+      ws.city.lvl = 2; for (const t of ['metro', 'feribot']) { ws.setTool(t); window.__tara(); }
+      ws.setTool('look'); window.__tara();
+      for (const m of ['İskele kaldırıldı.', 'Burası henüz bulutların altında. Şehir büyüyünce açılır.', 'İskele, açık denize bakan kıyıdaki bir yol karesine kurulur.', 'Önce yolu kıyıdaki bu kareye kadar çiz, sonra yeniden dokun.', 'Bu kare bir yerin girişi. İskeleyi kıyıda boş bir yol ucuna kur.', 'Bir şehirde en çok 3 iskele olur.', 'Feribot iskelesi kuruldu: feribot yanaşınca araç indirir, bekleyen araçları alıp götürür.', 'İstasyon bir otopark ya da yola bağlı bir yer olmalı.', 'İstasyon kaldırıldı.', 'Bir metro hattında en çok 6 istasyon olur.', 'Metro hattı için en az iki istasyon gerekir.']) { ws.toast(RA.t(m)); window.__tara(); }
+      ws.toast(RA.t('İstasyon {n} eklendi. Bir istasyon daha seç ya da hattı bitirmek için başka bir araca geç.', { n: 2 })); window.__tara();
+      ws.toast(RA.t('Metro hattı açıldı: {n} istasyon. Tren yerin altından gider; bu yerlerden çıkan araba yarıya iner.', { n: 3 })); window.__tara();
       ws.rehber = 5; ws.onOpen('Sahil', { type: 'liman' }, null); ws.balon(document.getElementById('ws-dem'), RA.t('Rehber'), RA.t('Bulutlar dağıldı, yeni bir bölge açıldı! Talep orada: dokun, kamera oraya gitsin.'), 'ust'); window.__tara(); ws.balonKapat(); ws.rehber = 9;
       ws.setTool('look'); RA.app.showMenu();
     });

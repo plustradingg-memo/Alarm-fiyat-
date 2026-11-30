@@ -117,6 +117,7 @@
       let dt = (now - this.last) / 1000; this.last = now;
       if (dt < 0.1) this.olc(dt); // uzun aralar (arka plan, yükleme) ölçülmez
       if (dt > 0.1) dt = 0.1;
+      if (RA.ortam) { RA.ortam.ayarla(this.state === 'menu' ? { kus: 0.45, ruzgar: 0.12 } : this.state === 'workshop' ? this.ws.ortamDurum() : this.state === 'level' && this.lv.ortamDurum ? this.lv.ortamDurum() : null); RA.ortam.adim(dt); }
       if (this.state === 'menu') { this.renderer.toneMappingExposure = 1; this.menu.render(dt); return; }
       const scr = this.state === 'workshop' ? this.ws : this.state === 'level' ? this.lv : null;
       if (scr) {

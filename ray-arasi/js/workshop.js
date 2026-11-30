@@ -7,8 +7,10 @@
   const $ = (id) => document.getElementById(id);
   const TITLES = { road: 'Karayolu', rail: 'Demiryolu', air: 'Havalimanı' };
   const DEF_TOOL = { road: 'road', rail: 'rail', air: 'taxi' };
-  const TOOL_COL = { road: 0x5b6270, rail: 0x9a6b43, taxi: 0xf2c230, runway: 0x2c2f36, erase: 0xe5372d, lot: 0x1f5fc8, oneway: 0xffffff, otoyol: 0x3a3f4a, doner: 0x2fbf71, bus: 0x2f6fd6 };
+  const TOOL_COL = { road: 0x5b6270, rail: 0x9a6b43, taxi: 0xf2c230, runway: 0x2c2f36, erase: 0xe5372d, lot: 0x1f5fc8, oneway: 0xffffff, otoyol: 0x3a3f4a, doner: 0x2fbf71, bus: 0x2f6fd6, feribot: 0x1d4e89, metro: 0xd8432f };
   const HAT_RENK = [0x2f6fd6, 0xe0662a, 0x1f9d61, 0x7a4fc2];
+  const METRO_RENK = [0xd8432f, 0x8e44ad, 0x0f9b8e];
+  const METRO_SEVIYE = 2; // metro İlçe olunca açılır
   const num = (n) => n.toLocaleString(RA.dil === 'en' ? 'en-US' : 'tr-TR');
   // cümle içindeki yer adı: İngilizcede küçük harfle ("the station"), Türkçede olduğu gibi
   const icAd = (s) => (RA.dil === 'en' ? RA.t(s).toLowerCase() : RA.t(s));
@@ -68,9 +70,13 @@
       document.addEventListener('pointerdown', (e) => { if (!$('ws-pop').hidden && !e.target.closest('#ws-pop') && !e.target.closest('#ws-menu')) $('ws-pop').hidden = true; });
     }
     setTool(t) {
-      const hatMesaj = this.tool === 'bus' && t !== 'bus' ? this.hatBitir() : false;
+      if (t === 'metro' && this.city.lvl < METRO_SEVIYE) { this.toast(RA.t('Metro, şehir İlçe olunca açılır ({n} kişi).', { n: num(WS.City.LEVELS[METRO_SEVIYE].min) }), true); RA.audio.play('denied'); return; }
+      const onceki = this.tool;
+      const hatMesaj = (this.tool === 'bus' && t !== 'bus' ? this.hatBitir() : false) || (this.tool === 'metro' && t !== 'metro' ? this.metroBitir() : false);
       this.tool = t;
       if (t === 'bus' && !this.hatDuzen) this.hatDuzen = { duraklar: [], renk: HAT_RENK[(this.city.hatlar || []).length % HAT_RENK.length] };
+      if (t === 'metro' && !this.metroDuzen) this.metroDuzen = { duraklar: [], renk: METRO_RENK[(this.city.metrolar || []).length % METRO_RENK.length] };
+      if ((onceki === 'metro') !== (t === 'metro') && this.net) this.city.rebuildVisuals(this.net); // metro aracında hatlar belirginleşir
       if (this.rehber === 2 && t === 'road') this.rehberIlerle(3);
       document.querySelectorAll('#ws [data-tool]').forEach((b) => { const on = b.dataset.tool === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       $('ws-styles').classList.toggle('dim', !(t === 'road' || t === 'rail' || t === 'taxi' || t === 'otoyol'));
@@ -86,6 +92,8 @@
         oneway: 'Tek yön: yolun üstünde gitmesini istediğin yöne sürükle. Tek yönlü yola dokununca yönü değişir, bir daha dokununca iki yönlü olur.',
         otoyol: 'Otoyol: sürükleyerek hızlı yol çiz ya da var olan yolu otoyola çevir. Araçlar otoyolda çok daha hızlı gider.',
         doner: 'Döner kavşak: bir kavşağa dokun. Işıklar kalkar, araçlar adanın çevresinden döner ve boşluk bulunca girer.',
+        feribot: 'Feribot: yolu deniz kıyısına kadar çiz, sonra kıyıdaki yol karesine dokun. İskele kurulur; feribot denizden araç getirip götürür. İskeleye yeniden dokununca kalkar.',
+        metro: 'Metro: istasyon olacak yerlere sırayla dokun (otopark ya da bağlı yerler). Hat yerin altından gider; başka bir araca geçince kurulur.',
         bus: 'Otobüs hattı: duraklara sırayla dokun (otopark ya da bağlı yerler). Başka bir araç seçince hat kurulur.',
       };
       if (!hatMesaj) this.toast(RA.t(tips[t])); // hat kurulduysa onun notu kalsın
@@ -668,11 +676,50 @@
       RA.audio.play('clear');
       return true;
     }
+    // feribot iskelesi: kıyıdaki yol karesinin denize bakan yanına rıhtım
+    iskeleYap(c) {
+      const W = this.world, A = WS.A, cl = this.grid.cell(c.i, c.j), p = cl && cl.pieces.length === 1 ? cl.pieces[0] : null;
+      if (p && p.isk) { this.pushUndo(); p.m &= ~WS.BIT[p.isk]; delete p.isk; WS.normalize(this.grid); this.commit(RA.t('İskele kaldırıldı.')); return; }
+      if (!W.acikMi(c.i, c.j)) { this.toast(RA.t('Burası henüz bulutların altında. Şehir büyüyünce açılır.'), true); RA.audio.play('denied'); return; }
+      const denize = ['E', 'S', 'N', 'W'].find((d) => {
+        const dv = WS.DV[d];
+        for (let q = 1; q <= 60; q++) { const a = W.tur(c.i + dv.x * q, c.j + dv.z * q); if (a === -1) return q > 1; if (a !== A.DENIZ) return false; }
+        return true;
+      });
+      if (!denize) { this.toast(RA.t('İskele, açık denize bakan kıyıdaki bir yol karesine kurulur.'), true); RA.audio.play('denied'); return; }
+      if (!p || p.type !== 'road' || p.lv !== 0) { this.toast(RA.t('Önce yolu kıyıdaki bu kareye kadar çiz, sonra yeniden dokun.'), true); RA.audio.play('denied'); return; }
+      if (this.city.placeAt(c.i, c.j)) { this.toast(RA.t('Bu kare bir yerin girişi. İskeleyi kıyıda boş bir yol ucuna kur.'), true); RA.audio.play('denied'); return; }
+      let n = 0; this.grid.each((q) => q.pieces.forEach((r) => { if (r.isk) n++; }));
+      if (n >= 3) { this.toast(RA.t('Bir şehirde en çok 3 iskele olur.'), true); RA.audio.play('denied'); return; }
+      this.pushUndo();
+      p.isk = denize; p.m |= WS.BIT[denize];
+      this.city.gorev.ozel.feribot = 1;
+      this.commit(RA.t('Feribot iskelesi kuruldu: feribot yanaşınca araç indirir, bekleyen araçları alıp götürür.'));
+    }
+    // metro: istasyonları sırayla seç; başka araç seçince hat kurulur
+    istasyonEkle(c) {
+      const key = c.i + ',' + c.j;
+      if (!this.sim.lots.has(key)) { this.toast(RA.t('İstasyon bir otopark ya da yola bağlı bir yer olmalı.'), true); RA.audio.play('denied'); return; }
+      const H = this.metroDuzen; if (!H) return;
+      if (H.duraklar.includes(key)) { H.duraklar.splice(H.duraklar.indexOf(key), 1); this.toast(RA.t('İstasyon kaldırıldı.')); }
+      else { if (H.duraklar.length >= 6) { this.toast(RA.t('Bir metro hattında en çok 6 istasyon olur.'), true); return; } H.duraklar.push(key); this.toast(RA.t('İstasyon {n} eklendi. Bir istasyon daha seç ya da hattı bitirmek için başka bir araca geç.', { n: H.duraklar.length })); }
+      RA.audio.play('tap'); this.city.rebuildVisuals(this.net);
+    }
+    metroBitir() {
+      const H = this.metroDuzen; this.metroDuzen = null;
+      if (!H || !H.duraklar.length) return false;
+      if (H.duraklar.length < 2) { this.toast(RA.t('Metro hattı için en az iki istasyon gerekir.'), true); return true; }
+      this.city.metrolar = (this.city.metrolar || []).concat([{ duraklar: H.duraklar, renk: H.renk }]).slice(-3);
+      this.saveCity();
+      this.toast(RA.t('Metro hattı açıldı: {n} istasyon. Tren yerin altından gider; bu yerlerden çıkan araba yarıya iner.', { n: H.duraklar.length }));
+      RA.audio.play('clear');
+      return true;
+    }
     tapAt(x, y) {
       const sim = this.sim, w = this.app.w, h = this.app.h;
-      if (this.tool === 'doner' || this.tool === 'bus' || this.tool === 'oneway') {
+      if (this.tool === 'doner' || this.tool === 'bus' || this.tool === 'oneway' || this.tool === 'feribot' || this.tool === 'metro') {
         const c0 = this.cellAt(x, y); if (!c0 || !this.grid.inside(c0.i, c0.j)) return;
-        if (this.tool === 'doner') this.donerYap(c0); else if (this.tool === 'bus') this.durakEkle(c0); else this.tekYon([c0]);
+        if (this.tool === 'doner') this.donerYap(c0); else if (this.tool === 'bus') this.durakEkle(c0); else if (this.tool === 'feribot') this.iskeleYap(c0); else if (this.tool === 'metro') this.istasyonEkle(c0); else this.tekYon([c0]);
         return;
       }
       // uçak
@@ -739,8 +786,25 @@
       }
     }
     // Şehir şeridi: memnuniyet, nüfus, bekleyen talep / sıkışma
+    // ses ortamı: kamera denize yakınsa dalga, araçlar çoksa şehir uğultusu, uzaktan bakınca rüzgâr; gece cırcır böceği, gündüz kuş
+    ortamDurum() {
+      const W = this.world, v = this.view, d = v ? v.d : 60, t = v && v.t, net = this.net;
+      if (!t || !net) return null;
+      const yakin = RA.clamp(1 - (d - 14) / 70, 0, 1);
+      const j = RA.clamp(Math.round((t.z - net.oz) / WS.S), 0, WS.ROWS - 1), i = (t.x - net.ox) / WS.S;
+      const deniz = Math.max(RA.clamp(1 - (WS.kiyi(j) - i - 1.5) / 9, 0, 1) * (0.4 + 0.6 * yakin), d > 70 ? 0.22 : 0);
+      let n = 0; const R = 8 + d * 0.3;
+      for (const c of this.sim.cars) { const p = c.g.position; if (Math.abs(p.x - t.x) < R && Math.abs(p.z - t.z) < R) n++; }
+      const sehir = RA.clamp(n / 12, 0, 1) * (0.45 + 0.55 * yakin);
+      const hw = W.havaW || {}, gece = W.night || 0, islak = RA.clamp((hw.yagmur || 0) + (hw.kar || 0) * 0.6, 0, 1);
+      const dl = this.city.dilim ? this.city.dilim() : 'gunduz';
+      return { deniz, sehir, ruzgar: RA.clamp((d - 55) / 90, 0, 0.8) + (hw.kar || 0) * 0.4 + (hw.sis || 0) * 0.15, yagmur: hw.yagmur || 0, gece: gece * (1 - islak) * 0.9, kus: (1 - gece) * (1 - islak) * (dl === 'sabah' ? 1 : 0.4) * (0.45 + 0.55 * yakin) };
+    }
+    // bir sesin kameraya göre gücü (0–1)
+    sesGuc(x, z) { const v = this.view; if (!v || !v.t) return 0; return RA.clamp(1 - Math.hypot(x - v.t.x, z - v.t.z) / (16 + v.d * 0.45), 0, 1); }
     cityUI() {
       const c = this.city, mood = Math.round(c.mood);
+      const mb = document.querySelector('#ws [data-tool="metro"]'); if (mb) mb.classList.toggle('kilit', c.lvl < METRO_SEVIYE);
       const el = $('ws-mood');
       el.querySelector('b').textContent = RA.t('%{n}', { n: mood });
       el.querySelector('.meter i').style.width = mood + '%';

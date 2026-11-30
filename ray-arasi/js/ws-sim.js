@@ -278,7 +278,10 @@
           if (p.ow && dout !== p.ow) continue; // tek yön: yalnızca ok yönünde
           const m = net.movement(st.i, st.j, st.k, st.din, dout); if (!m) continue;
           const a = net.after(m); if (!a) continue;
-          if (a.out) { const key = 'x' + st.i + ',' + st.j + ',' + dout; if (key !== originKey) dests.push({ kind: 'exit', key, st, dout }); continue; }
+          if (a.out) {
+            if (a.isk) { const F = this.feribotAt(st.i, st.j); if (!F || (F.st !== 'gel' && F.st !== 'yanas')) continue; } // feribot uzaktayken iskeleye gidilmez
+            const key = 'x' + st.i + ',' + st.j + ',' + dout; if (key !== originKey) dests.push({ kind: 'exit', key, st, dout }); continue;
+          }
           const ns = { i: a.i, j: a.j, k: a.k, din: a.din, via: dout };
           const k2 = sk(ns); if (prev.has(k2)) continue;
           prev.set(k2, st); queue.push(ns);
@@ -401,7 +404,7 @@
         const c = this.cars[n];
         if (c.fade) { c.fade += dt; c.g.scale.setScalar(SC * Math.max(0.01, 1 - c.fade / 0.4)); if (c.fade > 0.4) { this.scene.remove(c.g); RA.havuz.birak(c.g); this.cars.splice(n, 1); } continue; }
         if (c.appear) { c.appear += dt; c.g.scale.setScalar(SC * Math.min(1, 0.25 + (c.appear / 0.4) * 0.75)); if (c.appear >= 0.4) { c.appear = 0; c.g.scale.setScalar(SC); } }
-        if (c.mv.exitV) { c.s += c.v * dt; this.placeCar(c); if (c.s > 1.6) { this.finishTrip(c); this.scene.remove(c.g); RA.havuz.birak(c.g); this.cars.splice(n, 1); } continue; }
+        if (c.mv.exitV) { c.s += c.v * dt; this.placeCar(c); if (c.binis) { c.v = Math.max(0.6, c.v * (1 - dt)); c.g.scale.setScalar(SC * RA.clamp(1 - (c.s - 2.1) / 0.8, 0.05, 1)); } if (c.s > (c.binis ? 2.9 : 1.6)) { this.finishTrip(c); this.scene.remove(c.g); RA.havuz.birak(c.g); this.cars.splice(n, 1); } continue; }
         const P = c.P;
         let gap = 1e9, dv = 0;
         const rem = c.mv.len - c.s;
@@ -424,6 +427,11 @@
         if (nx && !nx.exit && rem < 2.2) {
           const r = this.canEnter(c, nx, buckets);
           if (!r.ok) { const g2 = rem - 0.12; if (g2 < gap) { gap = Math.max(0.001, g2); dv = c.v; } red = !!r.red; }
+        }
+        // iskelede feribot yoksa araç rampanın başında bekler
+        if (nx && nx.exit && rem < 2.2 && c.mv.i != null) {
+          const pp = net.piece(c.mv.i, c.mv.j, c.mv.k);
+          if (pp && pp.isk === c.mv.dout) { const F = this.feribotAt(c.mv.i, c.mv.j); if (!F || F.st !== 'yanas') { const g2 = rem - 0.15; if (g2 < gap) { gap = Math.max(0.001, g2); dv = c.v; } red = true; } }
         }
         const parking = c.mv.dout === 'C';
         if (!nx && !parking && rem < 2) { const g2 = rem - 0.1; if (g2 < gap) { gap = Math.max(0.001, g2); dv = c.v; } }
@@ -459,7 +467,10 @@
         if (c.s >= c.mv.len) {
           const nxt = c.plan.shift();
           if (!nxt) { c.s = c.mv.len; c.v = 0; }
-          else if (nxt.exit) { const vo = net.virtualOut(c.mv); c.prev = c.mv; c.mv = Object.assign({}, vo, { exitV: true, pk: 'out' }); c.s = 0; }
+          else if (nxt.exit) {
+            const pp = c.mv.i != null && net.piece(c.mv.i, c.mv.j, c.mv.k);
+            if (pp && pp.isk === c.mv.dout) { const F = this.feribotAt(c.mv.i, c.mv.j); if (F) F.bin++; this.stats.feribot = (this.stats.feribot || 0) + 1; c.binis = true; }
+            const vo = net.virtualOut(c.mv); c.prev = c.mv; c.mv = Object.assign({}, vo, { exitV: true, pk: 'out' }); c.s = 0; }
           else {
             c.s -= c.mv.len; c.prev = c.mv; c.mv = nxt;
             if (c.commit && !this.jc.get(nxt.i + ',' + nxt.j + ',' + nxt.k)) c.commit = null;
@@ -515,6 +526,7 @@
       for (const e of net.entries) {
         if (e.fam !== 'road') continue;
         const key = e.i + ',' + e.j + ',' + e.d;
+        if (e.isk) { this.feribotIndir(e, key, dt, free, target); continue; } // feribot yalnızca iskeleye yanaşınca araç indirir
         let t = this.spawnT.get(key); if (t == null) t = this.rnd() * interval;
         t -= dt;
         // şehir dışından gelenler sınırlı; asıl trafik şehrin içindeki evlerden ve iş yerlerinden doğar
@@ -534,7 +546,7 @@
         }
         L.emitT -= dt;
         if (L.emitT > 0 || L.count <= 0 || this.cars.length >= target) continue;
-        L.emitT = (interval * (0.7 + this.rnd() * 0.9)) / Math.max(0.55, L.count / (L.cap * 0.42)) / L.emit * (this.hatliYer && this.hatliYer.has(L.key) ? 1.45 : 1); // dolu otopark daha sık, azalan otopark daha seyrek araç gönderir
+        L.emitT = (interval * (0.7 + this.rnd() * 0.9)) / Math.max(0.55, L.count / (L.cap * 0.42)) / L.emit * (this.hatliYer && this.hatliYer.has(L.key) ? 1.45 : 1) * (this.metroluYer && this.metroluYer.has(L.key) ? 1.9 : 1); // dolu otopark daha sık, azalan otopark daha seyrek araç gönderir
         const trip = this.findTrip({ i: L.i, j: L.j, k: L.k, din: 'C' }, L.key, null, L.role);
         if (!trip || !free(trip.route[0])) { L.emitT = 1.2; continue; }
         L.count--; L.lift = 1;
@@ -624,6 +636,7 @@
       for (const m of segs) for (const k of tr.mv.keysOf(m)) { this.res.set(k, tr); tr.mv.held.add(k); }
       this.trains.push(tr);
       this.placeTrain(tr);
+      if (RA.ortam && this.ws.sesGuc && Math.random() < 0.7) { const p = units[0].g.position; RA.ortam.olay('tren', this.ws.sesGuc(p.x, p.z)); } // düdük (sıraya dokunmasın diye Math.random)
       return tr;
     }
     killTrain(tr, quick) {
@@ -1079,6 +1092,8 @@
     otobusAdim(dt) {
       const H = this.hatlar();
       this.hatliYer = new Set(); for (const h of H) for (const d of h.duraklar) if (this.lots.has(d)) this.hatliYer.add(d);
+      // metro istasyonu olan yerden çıkan araba çok azalır (yolcular yerin altından gider)
+      this.metroluYer = new Set(); const city = this.ws.city; for (const h of (city && city.metrolar) || []) if (h.duraklar.filter((d) => this.lots.has(d)).length >= 2) for (const d of h.duraklar) if (this.lots.has(d)) this.metroluYer.add(d);
       this.hatBekle = (this.hatBekle || []).filter((b) => H[b.h]);
       for (const b of this.hatBekle) b.t -= dt;
       for (const b of this.hatBekle.filter((q) => q.t <= 0)) { this.hatBekle.splice(this.hatBekle.indexOf(b), 1); this.otobusGonder(b.h, b.n); }
@@ -1099,6 +1114,18 @@
       const c = this.makeCar(trip, 0, 0.3, 'bus', hat.renk); c.appear = 0.0001; c.g.scale.setScalar(SC * 0.25);
       c.hat = { h, n: hedef };
       return c;
+    }
+    /* ================= FERİBOT ================= */
+    feribotAt(i, j) { const W = this.ws.world; return W && W.feribot ? W.feribot(i, j) : null; }
+    feribotIndir(e, key, dt, free, target) {
+      const F = this.feribotAt(e.i, e.j); if (!F || F.st !== 'yanas') { this.spawnT.set(key, 0.8); return; }
+      let t = this.spawnT.get(key); if (t == null) t = 0.8;
+      t -= dt;
+      if (t <= 0 && F.ind < F.yuk && this.cars.length < target + 4) {
+        const trip = this.findTrip({ i: e.i, j: e.j, k: e.k, din: e.d }, 'x' + e.i + ',' + e.j + ',' + e.d, null, 'edge');
+        if (trip && free(trip.route[0])) { const c = this.makeCar(trip, 0, 1.0); c.edge = true; c.feribot = true; c.appear = 0.0001; c.g.scale.setScalar(SC * 0.25); F.ind++; this.stats.feribot = (this.stats.feribot || 0) + 1; t = 1.5; } else t = 0.6;
+      }
+      this.spawnT.set(key, t);
     }
     hatVardi(c) {
       this.stats.otobus = (this.stats.otobus || 0) + 1;

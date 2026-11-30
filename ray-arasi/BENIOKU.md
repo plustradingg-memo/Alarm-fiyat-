@@ -259,6 +259,25 @@ havanın kendi pozlaması vardır (karda biraz kısık, gecede biraz açık). Tr
 %12, karda %24 yavaş gider; karda geç hızlanır, ikisinde de aralarını açar. Bu bölümlerde trafik biraz seyrekleşir
 (LV.prep), örnek çözüm yine kazanır. Menüde bölüm düğmesinde hava rozeti, bölüm kartında havanın anlatımı vardır.
 
+## Ses ortamı
+
+Oyunun bütün sesleri WebAudio ile kodla üretilir (ses dosyası yok) ve ana ses düğmesine bağlıdır:
+- **Atölyede** kamera kıyıya yakınsa dalgalar kabarıp çekilir; araçların çok olduğu yere bakınca şehir uğultusu
+  artar; uzaktan bakınca rüzgâr eser. Gündüz (özellikle sabah) kuşlar cıvıldar, gece cırcır böcekleri öter;
+  yağmurda yağmur hışırtısı, karda rüzgâr. Yeni gelen tren düdük çalar, feribot ve gemi limandan ayrılırken vapur
+  düdüğü duyulur (uzaklığa göre kısılır).
+- **Bölümlerde** bölümün havasına göre (gece, yağmur, kar) aynı katmanlar; trafik akarken şehir uğultusu.
+- **Ana ekranda** hafif rüzgâr ve kuş sesi.
+- Uygulama arka plana geçince sesler durur.
+
+## Mağazada puan isteği
+
+Uygulamada, oyuncu en az 6 bölüm kazandıktan sonra üç yıldızlı bir galibiyette (kazanma kartı açıldıktan sonra)
+mağazanın kendi puan penceresi istenir (iOS'ta SKStoreReviewController, Android'de Google Play uygulama içi
+değerlendirme; `expo-store-review`). Her uygulama sürümünde en çok bir kez istenir; pencerenin gerçekten görünüp
+görünmeyeceğine mağaza karar verir (Apple yılda en çok üç kez gösterir). Önceden "beğendiniz mi?" diye soru sorulmaz
+(mağaza kuralları puan isteğini süzmeyi yasaklar). Tarayıcıda hiç çıkmaz.
+
 ## Görüntü kalitesi
 
 Çözünürlük ekranın kendi piksel yoğunluğundadır (en çok 3×). Telefon yetişemezse (art arda iki 2 sn'lik dilimde kare
@@ -483,11 +502,12 @@ hızlanır). Harita düğmesi **trafik haritasını** açar: her yol karesi ara�
 beklediğine göre yeşil, sarı ya da kırmızı boyanır. Haritayı hiç açmamış oyuncuya ilk sıkışmada düğmeyi gösteren bir
 balon çıkar; balona dokununca harita açılır.
 
-**Şehir görevleri:** Üstteki bayraklı şeritte görev sayısı (örneğin 3/14) ve sıradaki görev yazar; dokununca açık
-görevler ilerleme çubukları ve ipuçlarıyla görünür. 14 görev: ilk mahalleyi bağla, 3 yer bağla, Kasaba ol, limanı
-bağla, nehre köprü kur, istasyonu raya bağla, İlçe ol, havalimanı terminalini bağla, 5 uçak indir, dağdan tünel
+**Şehir görevleri:** Üstteki bayraklı şeritte görev sayısı (örneğin 3/16) ve sıradaki görev yazar; dokununca açık
+görevler ilerleme çubukları ve ipuçlarıyla görünür. 16 görev: ilk mahalleyi bağla, 3 yer bağla, Kasaba ol, limanı
+bağla, feribot iskelesi kur, nehre köprü kur, istasyonu raya bağla, İlçe ol, havalimanı terminalini bağla, metro hattı aç, 5 uçak indir, dağdan tünel
 geç, Şehir ol, bir gün boyunca memnuniyeti %70'in üstünde tut, 20 yer bağla, Büyükşehir ol. Aynı anda ilk üç bitmemiş
 görev açıktır, böylece henüz yapılamayan bir görev (örneğin nehir bölgesi açılmadan köprü) öbürlerini bekletmez.
+Köprü, tünel, feribot iskelesi ve metro hattı gibi bir kerelik işler sırası gelmeden yapılsa da hemen sayılır.
 Biten görev kutlanır ve sıradaki söylenir.
 
 **Rehber:** Atölyeyi ilk kez açan oyuncuya mavi balonlar adım adım yol gösterir: ilk talep gelince talep düğmesi,
@@ -573,6 +593,15 @@ içinde biten her yol ucu da otomatik olarak otopark olur.
   araçlar otoyolda 1,6 kat hızlı gider.
 - **Döner kavşak:** Işıklı bir kavşağa dokun: ışıklar kalkar, ortaya ağaçlı bir ada gelir; araçlar adanın çevresinden
   saat yönünün tersine döner, içerideki araca yol verip boşluk bulunca girer. Bir daha dokununca ışıklı kavşağa döner.
+- **Metro:** Şehir İlçe olunca açılır (o zamana kadar düğme soluk ve kilitli). İstasyon olacak yerlere sırayla dokun
+  (otopark ya da yola bağlı yer, en çok 6), başka bir araca geçince hat açılır. Hat yerin altından gider: haritada yarı
+  saydam renkli bir çizgi ve üstünde giden küçük bir tren görünür, istasyonlarda kırmızı **M** levhası çıkar. Tren her
+  istasyonda yolcu alır; istasyonu olan yerden çıkan araba yarıya iner, memnuniyet artar (hat başına +3).
+- **Feribot:** Yolu deniz kıyısına kadar çiz, Feribot aracıyla kıyıdaki yol karesine dokun: denize uzanan beton bir
+  iskele kurulur ve o yan şehrin dışına açılan bir giriş olur. Feribot açık denizden gelir, iskeleye yanaşır, getirdiği
+  araçları indirir, rampada bekleyenleri alır ve açığa çıkar (yaklaşık 37 sn'lik sefer). Feribot yokken iskeleye gelen
+  araç rampanın başında bekler; feribot uzaktayken araçlar iskeleyi hedef seçmez. En çok 3 iskele; iskeleye yeniden
+  dokununca kalkar.
 - **Otobüs hattı:** Duraklara sırayla dokun (otopark ya da yola bağlı yer, en çok 6). Başka bir araca geçince hat
   kurulur: duraklarda renkli otobüs tabelası çıkar, otobüsler duraklar arasında gidip gelir, hattaki yerlerden daha
   az araba çıkar ve memnuniyet artar.
@@ -699,7 +728,9 @@ Gerçek dokunuş ve sürüklemelerle şunları dener:
   paneli; üç şehir yuvası; rehberin bütün adımları; günlük hava (dağılım, karda yavaşlama, kar/yağmur katmanı);
   ambulans (kırmızıda beklemeden varış), kaza (yol kapanır, işaret, memnuniyet), yol çalışması (yarı hız), yangın
   ve itfaiye; tek yön (ters giden araç yok), döner kavşak (kilitlenmeden geçiş), otoyol (1,6 kat hız), otobüs
-  hattı ve bunların kaydı; yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ
+  hattı, metro (İlçe kilidi, tren, yolcu), feribot iskelesi (yanaşma, araç indirme/bindirme, feribot yokken rampada
+  bekleme) ve bunların kaydı; ses ortamı (kıyıda dalga, gece cırcır böceği, uzakta rüzgâr), puan isteğinin
+  kuralları; yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ
   ışıkları, elle yönetim, kayıt (açılan bölgeler dahil), Yeni şehir ve eski sürüm kaydı.
 
 ```bash

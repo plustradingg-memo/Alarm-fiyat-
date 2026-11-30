@@ -738,7 +738,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   const gv = await page.evaluate(() => { const ws = RA.app.ws, c = ws.city; for (let k = 0; k < 6; k++) c.gorevBak(); ws.cityUI(); return { tamam: c.gorev.tamam.slice(), ozel: c.gorev.ozel, cip: document.getElementById('ws-gorev').textContent, acik: c.gorevler().map((g) => g.id) }; });
   ok(['ilk', 'uc', 'kasaba', 'liman', 'istasyon'].every((g) => gv.tamam.includes(g)), 'şehir büyürken görevler kendiliğinden tamamlandı (' + gv.tamam.join(', ') + ')');
   ok(gv.ozel.kopru && gv.ozel.tunel && gv.tamam.includes('kopru') && gv.tamam.includes('tunel'), 'nehre köprü ve dağa tünel çizilince o görevler de tamamlandı');
-  ok(/^\d+\/14/.test(gv.cip) && gv.acik.length === 3, 'üstte görev şeridi: "' + gv.cip + '"; aynı anda üç görev açık (' + gv.acik.join(', ') + ')');
+  ok(/^\d+\/16/.test(gv.cip) && gv.acik.length === 3, 'üstte görev şeridi: "' + gv.cip + '"; aynı anda üç görev açık (' + gv.acik.join(', ') + ')');
   await page.locator('#ws-gorev').tap();
   const gp = await page.evaluate(() => { const p = document.getElementById('ws-gpanel'); return { acik: !p.hidden, li: p.querySelectorAll('li').length, bar: p.querySelectorAll('.bar i').length, h: p.querySelector('h3').textContent }; });
   ok(gp.acik && gp.li === 3 && gp.bar === 3 && /Şehir görevleri/.test(gp.h), 'göreve dokununca panel açıldı: üç görev, ilerleme çubukları ve ipuçları (' + gp.h + ')');
@@ -876,6 +876,84 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.evaluate(() => RA.store.set('ws.yuva', 3)); await atolye('road');
   const arK = await page.evaluate(() => ({ kayit: JSON.stringify(RA.app.ws.grid.serialize()), hat: JSON.stringify(RA.app.ws.city.hatlar), rd: RA.app.ws.net.roundAt.has('16,28,0') }));
   ok(arK.kayit === ar.kayit && arK.hat === ar.hatKayit && arK.rd, 'tek yön, döner kavşak, otoyol ve otobüs hattı kaydedildi: yenileyince aynen geldi');
+  console.log('\nMETRO VE FERİBOT');
+  await page.evaluate(() => { RA.app.showMenu(); RA.WS.City.seed = 7; RA.store.set('ws.sehir.3', null); RA.store.set('ws.city.sehir.3', null); });
+  await atolye('road');
+  const mf = await page.evaluate(() => {
+    const ws = RA.app.ws, W = ws.world, sim = ws.sim, A = RA.WS.A, r = {}, toast = () => document.getElementById('ws-toast').textContent;
+    RA.app.manual = true; ws.acilKapali = true;
+    r.butonlar = !!document.querySelector('#ws [data-tool="metro"]') && !!document.querySelector('#ws [data-tool="feribot"]');
+    // metro İlçe olunca açılır
+    ws.cityUI(); r.kilitli = document.querySelector('#ws [data-tool="metro"]').classList.contains('kilit');
+    ws.setTool('metro'); r.metroKilit = ws.tool !== 'metro' && /İlçe/.test(toast()); r.kilitToast = toast();
+    // kıyı bölgesini aç, ilk mahalleden kıyıya yol çiz
+    const j = 30; let iC = -1; for (let i = 39; i > 20; i--) if (W.tur(i, j) !== A.DENIZ && W.tur(i + 1, j) === A.DENIZ) { iC = i; break; }
+    W.ac(3, 3); W.ac(4, 3); r.iC = iC;
+    ws.setTool('feribot'); ws.iskeleYap({ i: 24, j: 31 }); r.yolsuz = toast();
+    ws.setTool('road'); const seq = []; for (let i = 20; i <= iC; i++) seq.push({ i, j }); ws.applyStroke(seq);
+    ws.setTool('feribot'); ws.iskeleYap({ i: iC, j }); r.iskToast = toast();
+    const p = ws.grid.cell(iC, j).pieces[0]; r.isk = p && p.isk; r.giris = ws.net.entries.some((e) => e.isk && e.i === iC && e.j === j);
+    r.gorev = !!ws.city.gorev.ozel.feribot;
+    ws.setTool('lot'); ws.placeLots([{ i: 13, j: 29 }]); ws.placeLots([{ i: 21, j: 37 }]);
+    ws.setTool('look');
+    const F = () => W.feribot(iC, j);
+    let gordu = new Set(), yanasti = 0, denize = 0, inen = 0; const binen = new Set();
+    for (let k = 0; k < 360; k++) {
+      RA.app.advance(0.5);
+      const f = F(); if (f && f.st === 'yanas') yanasti++;
+      for (const c of sim.cars) {
+        if (c.feribot && !gordu.has(c.id)) { gordu.add(c.id); inen++; }
+        if (c.mv.exitV && c.prev && c.prev.i === iC && c.prev.j === j && !binen.has(c.id)) { binen.add(c.id); if (!f || f.u - f.dock > 0.6) denize++; }
+      }
+    }
+    Object.assign(r, { yanasti, inen, bindi: binen.size, denize, sefer: F() ? F().sefer : 0, gorunur: F() ? F().g.parent === W.g : false });
+    // metro: şehir İlçe olunca iki yer arasında hat
+    ws.city.lvl = 2; ws.cityUI(); r.acildi = !document.querySelector('#ws [data-tool="metro"]').classList.contains('kilit');
+    const lots = [...sim.lots.keys()]; r.lots = lots.length;
+    ws.setTool('metro'); r.metroArac = ws.tool === 'metro';
+    const [i1, j1] = lots[0].split(',').map(Number), [i2, j2] = lots[lots.length - 1].split(',').map(Number);
+    ws.istasyonEkle({ i: i1, j: j1 }); ws.istasyonEkle({ i: i2, j: j2 }); ws.setTool('look'); r.metro = ws.city.metrolar.length; r.metroToast = toast();
+    for (let k = 0; k < 120; k++) RA.app.advance(0.5);
+    r.yolcu = sim.stats.metro || 0; r.istasyon = sim.metroluYer ? sim.metroluYer.size : 0; r.tren = ws.city.trenler.length;
+    r.gorevSay = RA.WS.City.GOREV.length;
+    ws.save(); r.kayit = JSON.stringify(ws.grid.serialize()); r.metroKayit = JSON.stringify(ws.city.metrolar);
+    return r;
+  });
+  ok(mf.butonlar && mf.kilitli && mf.metroKilit, 'Metro ve Feribot düğmeleri var; metro İlçe olmadan açılmıyor ("' + mf.kilitToast + '")');
+  ok(/kıyıdaki bu kareye kadar|açık denize/.test(mf.yolsuz), 'yol çizilmemiş kıyıya iskele kurulmadı, nedeni yazdı ("' + mf.yolsuz + '")');
+  ok(mf.iC > 0 && mf.isk === 'E' && mf.giris && mf.gorev, 'kıyıya kadar çizilen yolun ucuna feribot iskelesi kuruldu; deniz yanı şehre giriş oldu, görev işlendi ("' + mf.iskToast + '")');
+  ok(mf.gorunur && mf.yanasti > 0 && mf.sefer >= 2, 'feribot denizden gelip iskeleye yanaştı ve ' + mf.sefer + ' sefer yaptı');
+  ok(mf.inen >= 2 && mf.bindi >= 1 && mf.denize === 0, 'feribot ' + mf.inen + ' araç indirdi, ' + mf.bindi + ' araç bindi; feribot yokken hiçbir araç denize sürmedi (rampada bekledi)');
+  ok(mf.acildi && mf.metroArac && mf.metro === 1 && /Metro hattı açıldı/.test(mf.metroToast), 'İlçe olunca metro açıldı; iki istasyonlu hat kuruldu ("' + mf.metroToast + '")');
+  ok(mf.tren === 1 && mf.yolcu > 0 && mf.istasyon === 2, 'metro treni istasyonlar arasında gidip geldi, ' + mf.yolcu + ' yolcu taşıdı; iki istasyondan çıkan araba azaldı');
+  ok(mf.gorevSay === 16, 'görev listesine "Feribot iskelesi kur" ve "Metro hattı aç" eklendi (16 görev)');
+  await page.reload(); await page.waitForFunction(() => window.RA && RA.app);
+  await page.evaluate(() => RA.store.set('ws.yuva', 3)); await atolye('road');
+  const mfK = await page.evaluate(() => ({ kayit: JSON.stringify(RA.app.ws.grid.serialize()), metro: JSON.stringify(RA.app.ws.city.metrolar), giris: RA.app.ws.net.entries.some((e) => e.isk) }));
+  ok(mfK.kayit === mf.kayit && mfK.metro === mf.metroKayit && mfK.giris, 'iskele ve metro hattı kaydedildi: yenileyince aynen geldi');
+  console.log('\nSES ORTAMI VE PUAN İSTEĞİ');
+  const so = await page.evaluate(async () => {
+    const ws = RA.app.ws, o = RA.ortam, r = {}, bekle = (ms) => new Promise((s) => setTimeout(s, ms));
+    RA.audio.unlock(); RA.app.manual = true;
+    ws.view.t.set(ws.net.cx(31), 0, ws.net.cz(30)); ws.view.d = 18; ws.applyCam(); ws.city.t = 2 * 300 / 24; ws.city.havaZorla = 'acik'; RA.app.advance(0.5);
+    await bekle(500); r.deniz = o.hedef.deniz; r.kusGun = o.hedef.kus; r.geceGun = o.hedef.gece;
+    ws.view.t.set(ws.net.cx(12), 0, ws.net.cz(30)); ws.applyCam(); await bekle(400); r.icerde = o.hedef.deniz;
+    ws.city.t = 16 * 300 / 24; RA.app.advance(0.5); await bekle(400); r.gece = o.hedef.gece; r.kusGece = o.hedef.kus;
+    ws.fitView(); for (let k = 0; k < 8; k++) ws.zoomAt(RA.app.w / 2, RA.app.h / 2, 1.4); await bekle(400); r.ruzgar = o.hedef.ruzgar;
+    r.katman = !!(RA.audio.ctx && o.k && o.k.deniz && o.k.sehir && o.k.yagmur);
+    ws.city.havaZorla = null; ws.city.t = 2 * 300 / 24; RA.app.advance(0.5);
+    // puan isteği: tarayıcıda hiç; uygulamada 6. galibiyetten sonra üç yıldızlı kazanmada, sürüm başına bir kez
+    const eski = RA.store.get('puan', null);
+    r.web = RA.puan.kazandi(3);
+    window.ReactNativeWebView = { m: [], postMessage(x) { this.m.push(x); } }; window.__uygulamaSurumu = '9.9.9';
+    RA.store.set('puan', { kazanma: 3 }); r.seri = [3, 2, 3, 3, 3].map((y) => RA.puan.kazandi(y)).join(',');
+    await bekle(2800); r.mesaj = window.ReactNativeWebView.m.join(',');
+    delete window.ReactNativeWebView; delete window.__uygulamaSurumu; RA.store.set('puan', eski);
+    return r;
+  });
+  ok(so.deniz > 0.8 && so.icerde < 0.2 && so.kusGun > 0.3 && so.geceGun === 0, 'kamera kıyıdayken dalga sesi (' + so.deniz.toFixed(2) + '), içeride susuyor (' + so.icerde.toFixed(2) + '); gündüz kuşlar');
+  ok(so.gece > 0.5 && so.kusGece === 0 && so.ruzgar > 0.5 && so.katman, 'gece cırcır böcekleri, uzaktan bakınca rüzgâr; sesler kodla üretiliyor (dalga, şehir, yağmur katmanları kuruldu)');
+  ok(so.web === false && so.seri === 'false,false,true,false,false' && so.mesaj === 'puan', 'puan isteği tarayıcıda çıkmıyor; uygulamada 6. galibiyetten sonraki üç yıldızda bir kez mağazanın penceresi isteniyor');
   await page.evaluate(() => { RA.store.set('ws.yuva', 1); RA.app.manual = false; });
   await page.locator('#ws-back').tap();
   ok((await state()) === 'menu', 'geri düğmesi ana ekrana döndü');

@@ -12,6 +12,21 @@
   const W = { road: 1.5, rail: 1.0, taxi: 1.25, runway: 1.8 };
   const GAUGE = 0.215;     // ray açıklığının yarısı (ölçekli trenler)
   const rb = RA.rbox, mesh = RA.mesh;
+  // feribot levhası: lacivert kare, beyaz feribot ve dalga
+  let iskTx = null;
+  function iskeleTex() {
+    if (iskTx) return iskTx;
+    const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect ? g.roundRect(4, 4, 88, 88, 18) : g.rect(4, 4, 88, 88); g.fill();
+    g.fillStyle = '#1d4e89'; g.beginPath(); g.roundRect ? g.roundRect(10, 10, 76, 76, 14) : g.rect(10, 10, 76, 76); g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.moveTo(18, 52); g.lineTo(78, 52); g.lineTo(70, 64); g.lineTo(26, 64); g.closePath(); g.fill();
+    g.fillRect(30, 40, 34, 10); g.fillRect(40, 30, 14, 9);
+    g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.beginPath();
+    for (let x = 16; x <= 80; x += 16) { g.moveTo(x, 74); g.quadraticCurveTo(x + 4, 69, x + 8, 74); g.quadraticCurveTo(x + 12, 79, x + 16, 74); }
+    g.stroke();
+    iskTx = new T.CanvasTexture(c); iskTx.encoding = T.sRGBEncoding; return iskTx;
+  }
 
   // değişken yükseklikli süpürme: prof(s) -> [[yanal, y], ...]
   function ext(path, s0, s1, step, prof) {
@@ -101,6 +116,26 @@
       if (place && WS.placeModel) { g.add(WS.placeModel(place.type, i * 31 + j * 7)); stat.add(g); }
       else this.garage(g, stat);
       this.lotDyn(root, dyn, g, i, j, k, d, m, place);
+    }
+    // feribot iskelesi: kıyıdan denize uzanan beton rıhtım, sarı kenar çizgileri, babalar ve levha
+    iskele(root, stat, x, z, d, m) {
+      const t = DV[d], L = 1.5, wd = W.road + 0.7, side = { x: -t.z, z: t.x };
+      const cx = x + t.x * (S / 2 + L / 2), cz = z + t.z * (S / 2 + L / 2);
+      const bx = (a, b) => (t.x ? a : b), bz = (a, b) => (t.x ? b : a);
+      stat.add(mesh(rb(bx(L, wd), 0.55, bz(L, wd), 0.04), m.concrete, cx, -0.245, cz));
+      stat.add(mesh(new T.BoxGeometry(bx(L, W.road), 0.02, bz(L, W.road)), m.asphalt, cx, 0.04, cz, false));
+      for (const sgn of [-1, 1]) {
+        stat.add(mesh(new T.BoxGeometry(bx(L, 0.06), 0.012, bz(L, 0.06)), m.yellow, cx + side.x * sgn * (W.road / 2 + 0.12), 0.05, cz + side.z * sgn * (W.road / 2 + 0.12), false));
+        const ux = x + t.x * (S / 2 + L - 0.12) + side.x * sgn * (wd / 2 - 0.14), uz = z + t.z * (S / 2 + L - 0.12) + side.z * sgn * (wd / 2 - 0.14);
+        stat.add(mesh(RA.geo('wsBaba', () => new T.CylinderGeometry(0.06, 0.08, 0.16, 10)), RA.mat(0x2b2f36), ux, 0.1, uz));
+        for (const f of [0.3, 1.2]) stat.add(mesh(RA.geo('wsIskAyak', () => new T.CylinderGeometry(0.08, 0.08, 0.9, 8)), m.concrete, x + t.x * (S / 2 + f) + side.x * sgn * (wd / 2 - 0.2), -0.75, z + t.z * (S / 2 + f) + side.z * sgn * (wd / 2 - 0.2), false));
+      }
+      // rampa ucunda sarı-siyah uyarı bandı
+      for (let q = -2; q <= 2; q++) stat.add(mesh(RA.geo('wsIskBant', () => new T.BoxGeometry(0.16, 0.014, 0.16)), q % 2 ? RA.mat(0x24272c) : m.yellow, x + t.x * (S / 2 + L - 0.1) + side.x * q * 0.3, 0.052, z + t.z * (S / 2 + L - 0.1) + side.z * q * 0.3, false));
+      const lx = x + t.x * (S / 2 + 0.2) + side.x * (wd / 2 + 0.05), lz = z + t.z * (S / 2 + 0.2) + side.z * (wd / 2 + 0.05);
+      stat.add(mesh(RA.geo('wsIskDirek', () => new T.CylinderGeometry(0.03, 0.03, 0.9, 6)), m.steel, lx, 0.45, lz));
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: iskeleTex(), transparent: true }));
+      sp.center.set(0.5, 0); sp.scale.set(0.62, 0.62, 1); sp.position.set(lx, 0.88, lz); root.add(sp); // levha birleştirilen yapıya girmez
     }
     garage(g, stat) {
       const deck = RA.mat(0xd6d1c6, { roughness: 0.85 }), band = RA.mat(0x2f6fd6, { roughness: 0.6 }), pil = RA.mat(0xb3ada1);
@@ -283,7 +318,8 @@
           }
           // kavşak/çıkmaz ortası
           const yC = p.lv > 0 ? WS.H_UP : p.lv < 0 ? WS.H_DN : 0;
-          if (fam === 'road' && ps.length === 1 && p.lv === 0) {
+          if (fam === 'road' && p.isk && p.lv === 0) this.iskele(root, stat, x, z, p.isk, m);
+          if (fam === 'road' && ps.length === 1 && p.lv === 0 && !p.isk) {
             this.buildLot(root, stat, dyn, net, i, j, k, ps[0], m);
           } else if (fam === 'road' && p.rd) {
             // döner kavşak: yuvarlak asfalt, çimli orta ada, beyaz bordür ve ortada bir ağaç
@@ -404,7 +440,7 @@
       // haritanın kenarından dışarı çıkan yol ve rayların manzaradaki devamı (ufka doğru)
       const PAYm = (WS.PAY || 0) * S;
       if (PAYm) for (const e of net.entries) {
-        if (e.fam !== 'road' && e.fam !== 'rail') continue;
+        if ((e.fam !== 'road' && e.fam !== 'rail') || e.isk) continue;
         const t = DV[e.d], x0 = net.cx(e.i) + t.x * S / 2, z0 = net.cz(e.j) + t.z * S / 2;
         const cxm = x0 + t.x * PAYm / 2, czm = z0 + t.z * PAYm / 2, ry = t.x ? Math.PI / 2 : 0;
         const serit = (w, y, mat) => { const q = mesh(new T.PlaneGeometry(w, PAYm), mat, cxm, y, czm, false); q.rotation.set(-Math.PI / 2, 0, ry); q.receiveShadow = true; stat.add(q); };

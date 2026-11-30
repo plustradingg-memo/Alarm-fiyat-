@@ -30,7 +30,7 @@
     each(fn) { for (let j = 0; j < this.rows; j++) for (let i = 0; i < this.cols; i++) fn(this.cells[j * this.cols + i], i, j); }
     serialize() {
       const out = [];
-      this.each((c, i, j) => c.pieces.forEach((p) => out.push([i, j, p.type, p.m, p.lv, p.ax || '', p.ow || '', p.hw ? 1 : 0, p.rd ? 1 : 0])));
+      this.each((c, i, j) => c.pieces.forEach((p) => out.push([i, j, p.type, p.m, p.lv, p.ax || '', p.ow || '', p.hw ? 1 : 0, p.rd ? 1 : 0, p.isk || ''])));
       return { v: WS.SAVE_V, cols: this.cols, rows: this.rows, p: out };
     }
     static load(o) {
@@ -38,7 +38,7 @@
       // farklı boyuttaki eski kayıt yeni tahtaya ortalanarak yerleşir (taşan kısım kırpılır)
       const oi = o && o.cols ? Math.floor((g.cols - o.cols) / 2) : 0;
       const oj = o && o.rows ? Math.floor((g.rows - o.rows) / 2) : 0;
-      if (o && o.p) o.p.forEach(([i, j, type, m, lv, ax, ow, hw, rd]) => { const c = g.cell(i + oi, j + oj); if (c && c.pieces.length < 2) c.pieces.push({ type, m, lv, ax: ax || undefined, ow: ow || undefined, hw: hw ? 1 : undefined, rd: rd ? 1 : undefined }); });
+      if (o && o.p) o.p.forEach(([i, j, type, m, lv, ax, ow, hw, rd, isk]) => { const c = g.cell(i + oi, j + oj); if (c && c.pieces.length < 2) c.pieces.push({ type, m, lv, ax: ax || undefined, ow: ow || undefined, hw: hw ? 1 : undefined, rd: rd ? 1 : undefined, isk: isk || undefined }); });
       normalize(g);
       return g;
     }
@@ -89,6 +89,7 @@
           for (const d of ports(p.m)) {
             const ni = i + DV[d].x, nj = j + DV[d].z;
             if (!g.inside(ni, nj)) { if (fam === 'air') { p.m &= ~BIT[d]; changed = true; } continue; }
+            if (p.isk === d && p.type === 'road' && p.lv === 0) continue; // feribot iskelesi: bu kol denize açılır
             if (!mate(g, i, j, d, fam)) { p.m &= ~BIT[d]; changed = true; }
           }
           if (p.lv !== 0 && !elevatedOk(g, i, j, p)) { c.pieces.splice(k, 1); changed = true; continue; }
@@ -96,6 +97,7 @@
           if (!p.m) { c.pieces.splice(k, 1); changed = true; continue; }
           // tek yön yalnızca iki kollu yolda, döner kavşak yalnızca zemindeki tek parça kavşakta geçerli
           if (p.ow && (p.type !== 'road' || count(p.m) !== 2 || !(p.m & BIT[p.ow]))) { delete p.ow; changed = true; }
+          if (p.isk && (p.type !== 'road' || p.lv !== 0 || !(p.m & BIT[p.isk]))) { delete p.isk; changed = true; }
           if (p.rd && (p.type !== 'road' || count(p.m) < 3 || p.lv !== 0 || c.pieces.length !== 1)) { delete p.rd; changed = true; }
         }
       });

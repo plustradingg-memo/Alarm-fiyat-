@@ -62,9 +62,9 @@
           const ports = WS.ports(p.m);
           const info = { i, j, k, p, fam, ports, key: this.pieceKey(i, j, k) };
           this.list.push(info);
-          for (const d of ports) if (!g.inside(i + DV[d].x, j + DV[d].z) && p.lv === 0) this.entries.push({ i, j, k, d, fam });
+          for (const d of ports) if ((!g.inside(i + DV[d].x, j + DV[d].z) || p.isk === d) && p.lv === 0) this.entries.push({ i, j, k, d, fam, isk: p.isk === d });
           if (fam === 'road' && ports.length >= 3 && p.lv === 0 && c.pieces.length === 1) (p.rd ? this.rounds : this.junctions).push(info);
-          if (ports.length === 1 && p.lv === 0) {
+          if (ports.length === 1 && p.lv === 0 && !p.isk) {
             if (p.type === 'taxi') this.gates.push(info);
             if (fam === 'rail') this.stations.push(info);
             if (fam === 'road') this.parkings.push(info);
@@ -201,6 +201,7 @@
       if (m.virtual || m.dout === 'C') return null;
       const ni = m.i + DV[m.dout].x, nj = m.j + DV[m.dout].z;
       if (!this.g.inside(ni, nj)) return { out: true, d: m.dout, i: m.i, j: m.j };
+      const pm = this.piece(m.i, m.j, m.k); if (pm && pm.isk === m.dout) return { out: true, d: m.dout, i: m.i, j: m.j, isk: true };
       const mt = WS.mate(this.g, m.i, m.j, m.dout, m.fam);
       if (!mt) return null;
       return { i: mt.i, j: mt.j, k: mt.k, din: OPP[m.dout], p: mt.p };

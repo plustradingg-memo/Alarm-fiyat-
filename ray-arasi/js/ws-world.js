@@ -99,6 +99,29 @@
     return g;
   }
   WS.gemiModel = gemiModel;
+  // çift başlı araba vapuru: lacivert gövde, beyaz üst yapı, açık araç güvertesi; dönmeden ileri geri gider
+  function feribotModel() {
+    const g = new T.Group(), HL = 2.1, HW = 0.8;
+    const sh = new T.Shape(); sh.moveTo(-HL, -HW); sh.lineTo(HL, -HW); sh.lineTo(HL + 0.3, -HW + 0.3); sh.lineTo(HL + 0.3, HW - 0.3); sh.lineTo(HL, HW); sh.lineTo(-HL, HW); sh.lineTo(-HL - 0.3, HW - 0.3); sh.lineTo(-HL - 0.3, -HW + 0.3); sh.lineTo(-HL, -HW);
+    const hg = new T.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false }); hg.rotateX(-Math.PI / 2);
+    g.add(RA.mesh(hg, RA.mat(0x1d4e89), 0, -0.22, 0));
+    g.add(RA.mesh(new T.BoxGeometry(2 * HL + 0.5, 0.06, 2 * HW + 0.02), RA.mat(0xf4f4f0), 0, 0.2, 0));
+    g.add(RA.mesh(new T.BoxGeometry(2 * HL + 0.4, 0.02, 2 * HW - 0.3), RA.mat(0x4f545b), 0, 0.24, 0));
+    for (let q = -1; q <= 1; q++) g.add(RA.mesh(new T.BoxGeometry(0.3, 0.012, 0.04), RA.mat(0xf2f2ec), q * 1.1, 0.255, 0));
+    for (const s of [-1, 1]) g.add(RA.mesh(new T.BoxGeometry(2 * HL, 0.18, 0.08), RA.mat(0xf4f4f0), 0, 0.31, s * (HW - 0.06)));
+    // ortada köprü üstü: iki yandaki kulelerin üstünde, araçlar altından geçer
+    for (const s of [-1, 1]) g.add(RA.mesh(RA.rbox(0.7, 0.62, 0.14, 0.03), RA.mat(0xf4f4f0), 0, 0.55, s * (HW - 0.08)));
+    g.add(RA.mesh(RA.rbox(0.8, 0.24, 2 * HW + 0.06, 0.05), RA.mat(0xf4f4f0), 0, 0.96, 0));
+    g.add(RA.mesh(new T.BoxGeometry(0.82, 0.09, 2 * HW + 0.08), RA.mat(0x24323f), 0, 1.0, 0));
+    for (const s of [-1, 1]) g.add(RA.mesh(new T.CylinderGeometry(0.09, 0.1, 0.3, 10), RA.mat(0xe5372d), 0, 1.22, s * 0.45));
+    for (const s of [-1, 1]) g.add(RA.mesh(new T.BoxGeometry(0.1, 0.05, 2 * HW - 0.3), RA.mat(0xf2c230), s * (HL + 0.25), 0.25, 0));
+    const ar = [], cols = [0xd8432f, 0x2f6fd6, 0xf2c230, 0x1f9d61, 0xe9e6df, 0x7a4fc2];
+    for (let n = 0; n < 6; n++) { const a = RA.mesh(RA.rbox(0.62, 0.2, 0.32, 0.06), RA.mat(cols[n]), [-1.45, -0.75, 0.95][n % 3], 0.36, n < 3 ? -0.3 : 0.3); ar.push(a); g.add(a); }
+    g.userData.arabalar = ar;
+    g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
+    return g;
+  }
+  WS.feribotModel = feribotModel;
 
   // bölge levhası: kilitli bölgenin üstünde, açılınca ne geleceğini merak ettiren ad
   const levhaCache = {};
@@ -396,7 +419,7 @@
       }
       this.disYol = [];
       if (net) for (const e of net.entries) {
-        if (e.fam !== 'road' && e.fam !== 'rail') continue;
+        if ((e.fam !== 'road' && e.fam !== 'rail') || e.isk) continue;
         const dv = WS.DV[e.d]; this.disYol.push(e);
         for (let k = 1; k <= PAY; k++) { const i = e.i + dv.x * k, j = e.j + dv.z * k; const n = (j + PAY) * EW + (i + PAY); bos.add(n); if (!SU(this.turE(i, j)) && this.turE(i, j) !== A.DAG) duz.push(n); }
       }
@@ -602,7 +625,7 @@
         }
         const v = 1.5, hedef = sh.rih.x;
         if (sh.st === 'gel') { sh.x = Math.max(hedef, sh.x - v * dt); if (sh.x <= hedef) { sh.st = 'yanas'; sh.t = 14; } }
-        else if (sh.st === 'yanas') { sh.t -= dt; if (sh.t <= 0) sh.st = 'git'; }
+        else if (sh.st === 'yanas') { sh.t -= dt; if (sh.t <= 0) { sh.st = 'git'; if (RA.ortam && this.ws.sesGuc) RA.ortam.olay('vapur', this.ws.sesGuc(sh.x, sh.rih.z) * 0.8); } }
         else if (sh.st === 'git') { sh.x = Math.min(sh.x0, sh.x + v * dt); if (sh.x >= sh.x0) { sh.st = 'bekle'; sh.t = 4; } }
         else if (sh.st === 'bekle') { sh.t -= dt; if (sh.t <= 0) sh.st = 'gel'; }
         sh.g.visible = sh.st !== 'bekle';
@@ -622,7 +645,32 @@
     }
 
     /* ---------- kare başına ---------- */
-    update(dt) { this.gemiler(dt); }
+    /* ---------- feribot: iskeleye yanaşır, araç indirir/bindirir, açığa çıkıp geri gelir ---------- */
+    feribotlar(dt) {
+      const net = this.ws.net, isk = net ? net.entries.filter((e) => e.isk) : [];
+      this.feri = this.feri || new Map();
+      for (const [k, F] of this.feri) if (!isk.some((e) => e.i + ',' + e.j === k)) { this.g.remove(F.g); this.feri.delete(k); }
+      for (const e of isk) {
+        const k = e.i + ',' + e.j; let F = this.feri.get(k);
+        const dv = WS.DV[e.d], rnd = this.feriRnd || (this.feriRnd = RA.rng(97));
+        if (!F) {
+          const g = feribotModel(); g.scale.setScalar(0.72); this.g.add(g);
+          const dock = S / 2 + 1.5 + 2.4 * 0.72;
+          F = { g, d: e.d, x: this.cx(e.i), z: this.cz(e.j), dock, far: dock + 22, u: dock + 14, st: 'gel', t: 0, yuk: 3, ind: 0, bin: 0, sefer: 0 };
+          g.rotation.y = Math.atan2(dv.z, -dv.x); this.feri.set(k, F);
+        }
+        if (F.st === 'gel') { F.u = Math.max(F.dock, F.u - Math.min(2.4, 0.35 + (F.u - F.dock) * 0.45) * dt); if (F.u <= F.dock + 0.001) { F.st = 'yanas'; F.t = 12; F.ind = 0; F.bin = 0; } }
+        else if (F.st === 'yanas') { F.t -= dt; if (F.t <= 0) { F.st = 'git'; F.sefer++; if (RA.ortam && this.ws.sesGuc) RA.ortam.olay('vapur', this.ws.sesGuc(F.x, F.z)); } }
+        else if (F.st === 'git') { F.u = Math.min(F.far, F.u + Math.min(2.4, 0.35 + (F.u - F.dock) * 0.45) * dt); if (F.u >= F.far) { F.st = 'bekle'; F.t = 2; } }
+        else if (F.st === 'bekle') { F.t -= dt; if (F.t <= 0) { F.st = 'gel'; F.yuk = 2 + Math.floor(rnd() * 3); } }
+        const yuk = F.st === 'git' || F.st === 'bekle' ? F.bin : F.st === 'gel' ? F.yuk : Math.max(0, F.yuk - F.ind) + F.bin;
+        F.g.userData.arabalar.forEach((a, n) => { a.visible = n < Math.min(6, yuk); });
+        F.g.visible = F.st !== 'bekle';
+        F.g.position.set(F.x + dv.x * F.u, SU_Y + 0.08 + Math.sin(this.ws.sim.t * 1.1 + F.x) * 0.025, F.z + dv.z * F.u);
+      }
+    }
+    feribot(i, j) { return this.feri ? this.feri.get(i + ',' + j) || null : null; }
+    update(dt) { this.gemiler(dt); this.feribotlar(dt); }
     frame(dt, now, viewD, hedef) {
       // hava geçişi birkaç saniyede yumuşakça olur
       for (const k in this.havaW) this.havaW[k] += ((k === this.havaTur ? 1 : 0) - this.havaW[k]) * Math.min(1, (dt || 0) * 0.5);

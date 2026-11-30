@@ -62,12 +62,14 @@
     { id: 'uc', ad: '3 yeri yola bağla', ipucu: 'Gelen talepleri yola bağladıkça şehir büyür.', olc: (c) => [bagli(c), 3] },
     { id: 'kasaba', ad: 'Kasaba ol', ipucu: 'Mahalleleri bağla, iş ve okul taleplerini karşıla; trafik sıkışmasın.', olc: (c) => [c.population(), 1500], kisi: true },
     { id: 'liman', ad: 'Limanı yola bağla', ipucu: 'Kasaba olunca kıyıya liman talebi gelir. Yolu kıyıya götür; gemiler gelmeye başlar.', olc: (c) => [bagli(c, 'liman'), 1] },
-    { id: 'kopru', ad: 'Nehrin üstüne köprü kur', ipucu: 'Yolu nehrin üstünden düz ve dik geçir: kendiliğinden köprü olur.', olc: (c) => [c.gorev.ozel.kopru ? 1 : 0, 1] },
+    { id: 'feribot', ad: 'Feribot iskelesi kur', ipucu: 'Yolu deniz kıyısına kadar çiz, Feribot aracıyla kıyıdaki yol karesine dokun. Feribot denizden araç getirip götürür.', olc: (c) => [c.gorev.ozel.feribot ? 1 : 0, 1], ani: true },
+    { id: 'kopru', ad: 'Nehrin üstüne köprü kur', ipucu: 'Yolu nehrin üstünden düz ve dik geçir: kendiliğinden köprü olur.', olc: (c) => [c.gorev.ozel.kopru ? 1 : 0, 1], ani: true },
     { id: 'istasyon', ad: 'Bir istasyonu raya bağla', ipucu: 'İstasyon talebi gelince şehirlerarası raydan istasyona bir kol çek.', olc: (c) => [bagli(c, 'istasyon'), 1] },
     { id: 'ilce', ad: 'İlçe ol', ipucu: 'Şehir büyüdükçe nüfus artar. Sıkışan kavşakları köprü ya da alt geçitle ayır.', olc: (c) => [c.population(), 4000], kisi: true },
     { id: 'terminal', ad: 'Havalimanı terminalini yola bağla', ipucu: 'İlçe olunca ovada havalimanı terminali talebi gelir.', olc: (c) => [bagli(c, 'terminal'), 1] },
+    { id: 'metro', ad: 'Metro hattı aç', ipucu: 'İlçe olunca Metro aracı açılır. Metro aracıyla iki ya da daha çok yere dokun, sonra başka bir araca geç.', olc: (c) => [(c.metrolar || []).length ? 1 : 0, 1], ani: true },
     { id: 'ucak', ad: '5 uçak indir', ipucu: 'Ovaya en az üç karelik düz bir pist çiz, pisti taksi yoluyla kapılara bağla.', olc: (c) => [c.gorev.ucak, 5] },
-    { id: 'tunel', ad: 'Dağın içinden tünel aç', ipucu: 'Yolu dağın bir yanından öbür yanına çiz: dağın içinden tünel geçer.', olc: (c) => [c.gorev.ozel.tunel ? 1 : 0, 1] },
+    { id: 'tunel', ad: 'Dağın içinden tünel aç', ipucu: 'Yolu dağın bir yanından öbür yanına çiz: dağın içinden tünel geçer.', olc: (c) => [c.gorev.ozel.tunel ? 1 : 0, 1], ani: true },
     { id: 'sehir', ad: 'Şehir ol', ipucu: 'Talepleri karşılamaya ve trafiği akıcı tutmaya devam et.', olc: (c) => [c.population(), 8000], kisi: true },
     { id: 'memnun', ad: 'Bir gün boyunca memnuniyeti %70\'in üstünde tut', ipucu: 'Bir gün 5 dakika sürer. Trafik haritasında kırmızı yolları rahatlat.', olc: (c) => [Math.floor(c.gorev.mem), GUN], sure: true },
     { id: 'yirmi', ad: '20 yeri yola bağla', ipucu: 'Yeni bölgeler açıldıkça daha çok yer gelir.', olc: (c) => [bagli(c), 20] },
@@ -183,6 +185,17 @@
     g.fillStyle = '#ffffff'; g.fillRect(30, 66, 8, 10); g.fillRect(58, 66, 8, 10);
     const tx = new T.CanvasTexture(c); tx.encoding = T.sRGBEncoding; texCache[key] = tx; return tx;
   }
+  // Metro istasyonu levhası: hat renginde kare, beyaz M
+  function metroTex(renk) {
+    const key = 'metro' + renk;
+    if (texCache[key]) return texCache[key];
+    const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; roundRect(g, 4, 4, 88, 88, 18); g.fill();
+    g.fillStyle = '#' + (renk || 0xd8432f).toString(16).padStart(6, '0'); roundRect(g, 10, 10, 76, 76, 14); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 9; g.lineJoin = 'round'; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(27, 70); g.lineTo(27, 28); g.lineTo(48, 54); g.lineTo(69, 28); g.lineTo(69, 70); g.stroke();
+    const tx = new T.CanvasTexture(c); tx.encoding = T.sRGBEncoding; texCache[key] = tx; return tx;
+  }
   // Bekleyen talep işareti: ünlemli ad levhası ve aşağı bakan uç
   function pinTex(type, urgent) {
     const key = 'pin' + type + (urgent ? 1 : 0) + '|' + RA.dil;
@@ -220,7 +233,7 @@
       this.places = []; this.t = 0; this.nextT = 5; this.mood = 85; this.ema = 0; this.uid = 1; this.lvl = 0; this.genis = 0; this.dilimSon = null;
       this.gorev = { tamam: [], ozel: {}, ucak: 0, mem: 0 }; this.gorevT = 0; this.sonInis = null;
       this.havaSon = null; this.havaZorla = null;
-      this.yanginT = 240; this.yanginSay = 0; this.hatlar = [];
+      this.yanginT = 240; this.yanginSay = 0; this.hatlar = []; this.metrolar = []; this.metroYolcu = 0; this.trenler = [];
       if (this.ws.world) this.ws.world.reset();
       this.jams = []; this.jt = 0; this.saveT = 0; this.jamHintT = 0; this.gateHintT = 0; this.focusN = 0;
       this.rnd = RA.rng(City.seed != null ? City.seed : (Date.now() % 100000) + 17); // testler sabit tohum verebilir
@@ -235,6 +248,8 @@
       if (data.havaTohum != null) this.havaTohum = data.havaTohum;
       this.yanginSay = data.yanginSay || 0;
       this.hatlar = Array.isArray(data.hatlar) ? data.hatlar.filter((h) => h && Array.isArray(h.duraklar)) : [];
+      this.metrolar = Array.isArray(data.metrolar) ? data.metrolar.filter((h) => h && Array.isArray(h.duraklar)) : [];
+      this.metroYolcu = data.metroYolcu || 0;
       if (data.gorev) this.gorev = { tamam: data.gorev.tamam || [], ozel: data.gorev.ozel || {}, ucak: data.gorev.ucak || 0, mem: data.gorev.mem || 0 };
       this.t = data.t || 0; this.nextT = data.nextT != null ? data.nextT : 5;
       this.mood = data.mood != null ? data.mood : 85; this.ema = data.ema || 0;
@@ -242,7 +257,7 @@
       this.lvl = this.levelOf(this.residents());
     }
     serialize() {
-      return { v: 3, havaTohum: this.havaTohum, yanginSay: this.yanginSay, hatlar: this.hatlar, ozet: { lvl: this.lvl, nufus: this.population(), gorev: this.gorev.tamam.length }, acik: this.ws.world ? this.ws.world.serialize() : [], genis: this.genis, gorev: { tamam: this.gorev.tamam, ozel: this.gorev.ozel, ucak: this.gorev.ucak, mem: Math.round(this.gorev.mem) }, t: Math.round(this.t), nextT: Math.round(this.nextT * 10) / 10, mood: Math.round(this.mood), ema: Math.round(this.ema * 100) / 100, places: this.places.map((p) => ({ i: p.i, j: p.j, type: p.type, age: Math.round(p.age), cAge: Math.round(p.cAge), conn: p.conn, face: p.face, grow: Math.round(p.grow * 1000) / 1000 })) };
+      return { v: 3, havaTohum: this.havaTohum, yanginSay: this.yanginSay, hatlar: this.hatlar, metrolar: this.metrolar, metroYolcu: this.metroYolcu, ozet: { lvl: this.lvl, nufus: this.population(), gorev: this.gorev.tamam.length }, acik: this.ws.world ? this.ws.world.serialize() : [], genis: this.genis, gorev: { tamam: this.gorev.tamam, ozel: this.gorev.ozel, ucak: this.gorev.ucak, mem: Math.round(this.gorev.mem) }, t: Math.round(this.t), nextT: Math.round(this.nextT * 10) / 10, mood: Math.round(this.mood), ema: Math.round(this.ema * 100) / 100, places: this.places.map((p) => ({ i: p.i, j: p.j, type: p.type, age: Math.round(p.age), cAge: Math.round(p.cAge), conn: p.conn, face: p.face, grow: Math.round(p.grow * 1000) / 1000 })) };
     }
     type(p) { return TYPES[p.type]; }
     placeAt(i, j) { return this.places.find((p) => p.i === i && p.j === j) || null; }
@@ -436,6 +451,7 @@
     /* ---------- adım ---------- */
     update(dt) {
       this.t += dt;
+      this.metroAdim(dt);
       const happy = this.mood >= GROW_MOOD;
       for (const p of this.places) {
         p.age += dt;
@@ -498,8 +514,8 @@
       const stuck = Math.min(15, st * 1.5);
       let demand = 0; for (const p of this.places) if (!p.conn) demand += RA.clamp((p.age - 60) / 8, 0, 6);
       demand = Math.min(15, demand);
-      // otobüs hatları memnuniyeti biraz artırır (hat başına +2, en çok +6)
-      const hat = Math.min(6, (this.hatlar || []).filter((h) => h.duraklar.length >= 2).length * 2);
+      // otobüs ve metro hatları memnuniyeti artırır (otobüs hattı +2, metro hattı +3; en çok +10)
+      const hat = Math.min(10, (this.hatlar || []).filter((h) => h.duraklar.length >= 2).length * 2 + (this.metrolar || []).filter((h) => h.duraklar.length >= 2).length * 3);
       let acil = 0; for (const p of this.places) if (p.yangin > 0) acil += 5;
       acil = Math.min(15, acil + (this.ws.sim.acil ? this.ws.sim.acil.kaza.size * 3 : 0));
       return { traffic, jam, stuck, demand, acil, hat, total: RA.clamp(96 + hat - traffic - jam - stuck - demand - acil, 0, 100) };
@@ -518,7 +534,9 @@
     gorevSay() { return { bitti: this.gorev.tamam.length, hepsi: GOREV.length }; }
     gorevIlerleme(g) { const [n, h] = g.olc(this); return { n: Math.min(n, h), h, oran: RA.clamp(n / h, 0, 1) }; }
     gorevBak() {
-      for (const g of this.gorevler()) {
+      // açık üç görev; köprü, tünel, iskele, metro gibi bir kerelik işler sırası gelmeden yapılsa da hemen sayılır
+      const acik = this.gorevler();
+      for (const g of acik.concat(GOREV.filter((q) => q.ani && !acik.includes(q) && !this.gorev.tamam.includes(q.id)))) {
         const p = this.gorevIlerleme(g);
         if (p.n >= p.h) { this.gorev.tamam.push(g.id); this.ws.onGorev && this.ws.onGorev(g, this.gorevler()[0] || null); this.ws.saveCity(); return; }
       }
@@ -558,6 +576,70 @@
 
     /* ---------- görseller ---------- */
     clearVisuals() { while (this.g.children.length) this.g.remove(this.g.children[0]); this.pins = []; this.jamRings = []; }
+    /* ---------- metro: istasyonlar arası yeraltı hattı; haritada yarı saydam çizgi ve üstünde giden tren ---------- */
+    metroYol(net, h) {
+      const P = []; const ist = [];
+      h.duraklar.forEach((k, n) => {
+        const [i, j] = k.split(',').map(Number), x = net.cx(i), z = net.cz(j);
+        if (n) { const q = P[P.length - 1]; if (Math.abs(q.x - x) > 0.01 && Math.abs(q.z - z) > 0.01) P.push({ x, z: q.z }); }
+        ist.push(P.length); P.push({ x, z });
+      });
+      const uz = [0]; for (let n = 1; n < P.length; n++) uz.push(uz[n - 1] + Math.hypot(P[n].x - P[n - 1].x, P[n].z - P[n - 1].z));
+      return { P, uz, ist: ist.map((n) => uz[n]), L: uz[uz.length - 1] };
+    }
+    metroGorsel(net) {
+      const acik = this.ws.tool === 'metro';
+      const ciz = (h, duzen) => {
+        const Y = this.metroYol(net, h), mat = new T.MeshBasicMaterial({ color: h.renk, transparent: true, opacity: acik ? 0.85 : 0.42, depthTest: false });
+        for (let n = 1; n < Y.P.length; n++) {
+          const a = Y.P[n - 1], b = Y.P[n], L = Math.hypot(b.x - a.x, b.z - a.z); if (L < 0.01) continue;
+          const r = new T.Mesh(new T.PlaneGeometry(L + 0.14, 0.14), mat); r.rotation.set(-Math.PI / 2, 0, -Math.atan2(b.z - a.z, b.x - a.x));
+          r.position.set((a.x + b.x) / 2, 0.08, (a.z + b.z) / 2); r.renderOrder = 17; this.g.add(r);
+        }
+        h.duraklar.forEach((k) => {
+          const [i, j] = k.split(',').map(Number);
+          const sp = new T.Sprite(new T.SpriteMaterial({ map: metroTex(h.renk), transparent: true, depthTest: false, opacity: duzen ? 0.85 : 1 }));
+          sp.center.set(0.5, 0); sp.scale.set(0.75, 0.75, 1); sp.renderOrder = 19; sp.position.set(net.cx(i) - 0.55, 1.1, net.cz(j) + 0.55); this.g.add(sp);
+        });
+        return Y;
+      };
+      const eski = this.trenler || []; this.trenler = [];
+      (this.metrolar || []).forEach((h, n) => {
+        const Y = ciz(h, false); if (h.duraklar.length < 2 || Y.L < 0.5) return;
+        const tr = { h: n, Y, s: eski[n] ? Math.min(eski[n].s, Y.L) : 0, yon: eski[n] ? eski[n].yon : 1, bekle: eski[n] ? eski[n].bekle : 2, sonIst: eski[n] ? eski[n].sonIst : 0, vagon: [] };
+        const vm = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.97, depthTest: false }), vk = new T.MeshBasicMaterial({ color: h.renk, transparent: true, opacity: 1, depthTest: false });
+        for (let v = 0; v < 3; v++) {
+          const m = new T.Mesh(RA.geo('wsMetroV', () => new T.BoxGeometry(0.46, 0.06, 0.28)), vk); m.renderOrder = 18;
+          const ic = new T.Mesh(RA.geo('wsMetroVi', () => new T.BoxGeometry(0.38, 0.07, 0.18)), vm); ic.renderOrder = 18; m.add(ic);
+          this.g.add(m); tr.vagon.push(m);
+        }
+        this.trenler.push(tr); this.trenYerlestir(tr);
+      });
+      if (this.ws.metroDuzen && this.ws.metroDuzen.duraklar.length) ciz(this.ws.metroDuzen, true);
+    }
+    trenYerlestir(tr) {
+      const Y = tr.Y, at = (s) => { s = RA.clamp(s, 0, Y.L); let n = 1; while (n < Y.uz.length - 1 && Y.uz[n] < s) n++; const a = Y.P[n - 1], b = Y.P[n], f = (s - Y.uz[n - 1]) / Math.max(0.001, Y.uz[n] - Y.uz[n - 1]); return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, yaw: Math.atan2(b.z - a.z, b.x - a.x) }; };
+      tr.vagon.forEach((m, v) => { const q = at(tr.s - tr.yon * v * 0.44); m.position.set(q.x, 0.1, q.z); m.rotation.y = -q.yaw; });
+    }
+    // tren istasyonlar arasında gider gelir; her istasyonda yolcu alır (o yerden çıkan araba azalır)
+    metroAdim(dt) {
+      for (const tr of this.trenler || []) {
+        if (tr.bekle > 0) { tr.bekle -= dt; continue; }
+        const once = tr.s; tr.s += tr.yon * 3.2 * dt;
+        if (tr.s >= tr.Y.L || tr.s <= 0) { tr.s = RA.clamp(tr.s, 0, tr.Y.L); tr.yon = -tr.yon; }
+        for (let n = 0; n < tr.Y.ist.length; n++) {
+          const d = tr.Y.ist[n];
+          if ((once < d && tr.s >= d) || (once > d && tr.s <= d) || (tr.s === d && once !== d)) {
+            tr.s = d; tr.bekle = 2.2; tr.sonIst = n;
+            const h = this.metrolar[tr.h], L = h && this.ws.sim.lots.get(h.duraklar[n]);
+            const yolcu = 4 + (L && L.place ? Math.round(this.weight(L.place) * 2) : 2);
+            this.metroYolcu += yolcu; this.ws.sim.stats.metro = (this.ws.sim.stats.metro || 0) + yolcu;
+            break;
+          }
+        }
+        this.trenYerlestir(tr);
+      }
+    }
     rebuildVisuals(net) {
       this.clearVisuals();
       for (const p of this.places) {
@@ -584,6 +666,7 @@
         const sp = new T.Sprite(new T.SpriteMaterial({ map: durakTex(h.renk), transparent: true, depthTest: false }));
         sp.center.set(0.5, 0); sp.scale.set(0.75, 0.75, 1); sp.renderOrder = 19; sp.position.set(net.cx(i) + 0.55, 1.1, net.cz(j) + 0.55); this.g.add(sp);
       }));
+      this.metroGorsel(net);
       if (this.ws.hatDuzen) for (const k of this.ws.hatDuzen.duraklar) {
         const [i, j] = k.split(',').map(Number);
         const sp = new T.Sprite(new T.SpriteMaterial({ map: durakTex(this.ws.hatDuzen.renk), transparent: true, depthTest: false, opacity: 0.85 }));
