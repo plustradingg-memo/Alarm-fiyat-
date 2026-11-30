@@ -21,7 +21,7 @@ from kokoro_onnx.tokenizer import Tokenizer
 
 VOICES = {'us': ('af_heart', 'en-us'), 'uk': ('bf_emma', 'en-gb')}
 SR = 24000
-SPEED = 0.92          # çocuklar için biraz yavaş, ama doğal
+SPEED = 0.82          # çocuklar için yavaş ve anlaşılır, ama doğal (hız değişirse bütün klipler yeniden üretilir)
 
 def main(lines_path, model_dir, out_dir):
     lines = json.load(open(lines_path, encoding='utf-8'))
@@ -40,7 +40,7 @@ def main(lines_path, model_dir, out_dir):
         mpath = os.path.join(out_dir, acc + '.json')
         if os.path.exists(mpath):
             m = json.load(open(mpath, encoding='utf-8'))
-            if m.get('voice') == voice:
+            if m.get('voice') == voice and m.get('speed') == SPEED:
                 blobs = {}
                 for text, (pi, off, ln) in m['clips'].items():
                     f = os.path.join(out_dir, f"{acc}-{m['packs'][pi]}.mp3")
@@ -56,7 +56,7 @@ def main(lines_path, model_dir, out_dir):
                 blob += mp3; n += 1
                 if n % 100 == 0: print(f'{acc}: {n}/{len(lines[acc])}  {time.time() - t0:.0f}s', flush=True)
             open(os.path.join(out_dir, f'{acc}-{pack}.mp3'), 'wb').write(blob)
-        json.dump({'voice': voice, 'packs': packs, 'clips': clips}, open(os.path.join(out_dir, acc + '.json'), 'w', encoding='utf-8'),
+        json.dump({'voice': voice, 'speed': SPEED, 'packs': packs, 'clips': clips}, open(os.path.join(out_dir, acc + '.json'), 'w', encoding='utf-8'),
                   ensure_ascii=False, separators=(',', ':'))
         print(f'{acc}: {made} yeni klip üretildi')
         print(f'{acc}: {n} klip, {sum(os.path.getsize(os.path.join(out_dir, f"{acc}-{p}.mp3")) for p in packs) / 1e6:.1f} MB', flush=True)
