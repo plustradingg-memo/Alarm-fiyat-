@@ -1,6 +1,7 @@
 // Mağaza görsellerini üretir: başlıklı ekran görüntüleri (App Store 6,9" ve Google Play telefon),
 // Play öne çıkan görseli (1024×500) ve Play yüksek çözünürlüklü simgesi (512×512).
-// Kullanım: npm run paketle && node scripts/magaza.cjs [tr|en]   (Playwright ve Chromium gerekir; dil verilmezse ikisi)
+// Kullanım: npm run paketle && node scripts/magaza.cjs [tr|en] [ios,ipad,android]   (Playwright ve Chromium gerekir;
+// dil verilmezse ikisi, hedef verilmezse hepsi). iPad görselleri 13" (2048 × 2732): oyun iPad'de tam ekran çalışır.
 'use strict';
 const fs = require('fs'), path = require('path');
 const KOK = path.join(__dirname, '..'), CIK = path.join(KOK, 'magaza', 'gorseller');
@@ -34,6 +35,7 @@ const SAHNE = [
 const HEDEF = {
   ios: { vw: 440, vh: 816, band: 140, dpr: 3 }, // 1320 × 2868 (iPhone 6,9")
   android: { vw: 360, vh: 580, band: 60, dpr: 3 }, // 1080 × 1920
+  ipad: { vw: 1024, vh: 1226, band: 140, dpr: 2 }, // 2048 × 2732 (iPad 13")
 };
 const cerceve = (b64, t, alt, H) => `<html><head><style>${fontCss}
   body{margin:0;width:${H.vw}px;height:${H.vh + H.band}px;overflow:hidden;font-family:Overpass,sans-serif;background:linear-gradient(#4fb8f3,#87c3e1)}
@@ -46,7 +48,8 @@ const cerceve = (b64, t, alt, H) => `<html><head><style>${fontCss}
 (async () => {
   const { chromium } = require('playwright');
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  for (const dil of DILLER) for (const [ad, H] of Object.entries(HEDEF)) {
+  const HEDEFLER = process.argv[3] ? process.argv[3].split(',') : Object.keys(HEDEF);
+  for (const dil of DILLER) for (const [ad, H] of Object.entries(HEDEF).filter(([ad]) => HEDEFLER.includes(ad))) {
     fs.mkdirSync(path.join(CIK, klasor(ad, dil)), { recursive: true });
     const ctx = await b.newContext({ viewport: { width: H.vw, height: H.vh }, deviceScaleFactor: H.dpr, hasTouch: true, isMobile: true });
     await ctx.addInitScript((d) => { try { localStorage.setItem('rayarasi.dil', JSON.stringify(d)); } catch (e) {} }, dil);

@@ -1,11 +1,12 @@
 // Trafik Ustası / Traffic Maestro — mobil uygulama kabuğu: oyun (tek HTML, çevrimdışı) tam ekran WebView içinde çalışır.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, BackHandler, StyleSheet, View } from 'react-native';
+import { AppState, BackHandler, Dimensions, Platform, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import * as StoreReview from 'expo-store-review';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import OYUN from './oyun/oyun';
 import UYGULAMA from './app.json';
 
@@ -41,6 +42,12 @@ function Oyun() {
   useEffect(() => {
     const abone = BackHandler.addEventListener('hardwareBackPress', () => { calistir('window.__rayGeri && window.__rayGeri()'); return true; });
     return () => abone.remove();
+  }, []);
+  // Android tablette (kısa kenar ≥ 600 dp) ekran döner, telefonda dikey kalır; iPad'in yönlerini Info.plist belirler
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const { width, height } = Dimensions.get('screen');
+    if (Math.min(width, height) >= 600) ScreenOrientation.unlockAsync().catch(() => {});
   }, []);
   // arka plana geçince ses kesilir, çalışan bölüm duraklar
   useEffect(() => {

@@ -10,7 +10,7 @@
     "backgroundColor": "#87c3e1",
     "ios": {
       "bundleIdentifier": "com.trafikustasi.oyun",
-      "supportsTablet": false,
+      "supportsTablet": true,
       "config": {
         "usesNonExemptEncryption": false
       },
@@ -19,8 +19,18 @@
         "CFBundleLocalizations": [
           "en",
           "tr"
+        ],
+        "UISupportedInterfaceOrientations": [
+          "UIInterfaceOrientationPortrait"
+        ],
+        "UISupportedInterfaceOrientations~ipad": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
         ]
-      }
+      },
+      "requireFullScreen": false
     },
     "android": {
       "package": "com.trafikustasi.oyun",
@@ -51,7 +61,9 @@
             "image": "./assets/acilis-menu.png",
             "enableFullScreenImage_legacy": true,
             "resizeMode": "cover",
-            "backgroundColor": "#87c3e1"
+            "backgroundColor": "#87c3e1",
+            "tabletImage": "./assets/splash-bos.png",
+            "tabletBackgroundColor": "#87c3e1"
           }
         }
       ]

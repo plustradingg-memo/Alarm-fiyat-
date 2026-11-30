@@ -1030,6 +1030,44 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.locator('#ws-back').tap();
   ok((await state()) === 'menu', 'geri düğmesi ana ekrana döndü');
 
+  console.log('\nTABLET VE YATAY EKRAN');
+  {
+    const tc = await tarayici.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+    const tp = await tc.newPage();
+    tp.on('pageerror', (e) => errors.push('tablet: ' + e.message));
+    await tp.goto(ADRES); await tp.waitForFunction(() => window.RA && RA.app);
+    await tp.evaluate(() => { localStorage.clear(); RA.store.set('ws.rehber', 9); RA.store.set('ws.haritaGordu', true); RA.store.set('ws.miniGordu', true); RA.store.set('haritaGordu', true); RA.app.resize(); });
+    const olc = () => tp.evaluate(() => {
+      const st = document.getElementById('stage').getBoundingClientRect(), r = (sel) => { const e = document.querySelector(sel); if (!e || e.offsetParent === null) return null; const q = e.getBoundingClientRect(); return { l: q.left, r: q.right, w: q.width, t: q.top, b: q.bottom }; };
+      return { vw: innerWidth, vh: innerHeight, sw: st.width, genis: document.getElementById('stage').dataset.genis || '', donder: getComputedStyle(document.getElementById('rotate')).display, oyna: r('#btn-play') || r('.menu-play') || r('#menu .play'), wsBar: r('#ws .ws-bar'), lvBar: r('#lv .lv-bar'), tools: (() => { const t = document.querySelector('#ws .ws-tools'); return t ? t.scrollWidth - t.clientWidth : 0; })() };
+    });
+    let m = await olc();
+    ok(m.sw === m.vw && m.genis === 'yatay' && m.donder === 'none', 'tablet yatayken oyun tam ekran (' + m.sw + ' × ' + m.vh + '), "çevir" notu yok');
+    await tp.evaluate(() => RA.app.openWorkshop('road')); await tp.waitForTimeout(400); m = await olc();
+    ok(m.wsBar && m.wsBar.w <= 902 && Math.abs(m.wsBar.l - (m.vw - m.wsBar.w) / 2) < 3 && m.tools <= 1, 'atölye çubuğu ortada ve okunur genişlikte (' + Math.round(m.wsBar.w) + ' px), bütün araçlar sığıyor');
+    const wsFit = await tp.evaluate(() => { const ws = RA.app.ws; return { asp: ws.camera.aspect, w: RA.app.w, h: RA.app.h }; });
+    ok(Math.abs(wsFit.asp - wsFit.w / wsFit.h) < 0.01, 'atölye kamerası geniş ekrana göre ayarlandı');
+    await tp.evaluate(() => { RA.app.showMenu(); RA.app.openLevel(7); }); await tp.waitForTimeout(500);
+    const lvFit = await tp.evaluate(() => {
+      const g = RA.app.lv, w = RA.app.w, h = RA.app.h, C = RA.LV.C, top = document.querySelector('#lv .lv-top').getBoundingClientRect().bottom, bar = document.querySelector('#lv .lv-bar').getBoundingClientRect().top;
+      const pts = [[-C.W / 2, -C.D / 2], [C.W / 2, -C.D / 2], [-C.W / 2, C.D / 2], [C.W / 2, C.D / 2]].map(([x, z]) => RA.project(new THREE.Vector3(x, 0, z), g.camera, w, h));
+      return { icerde: pts.every((p) => p.x > -2 && p.x < w + 2 && p.y > top - 4 && p.y < bar + 4), bar: document.querySelector('#lv .lv-bar').getBoundingClientRect().width };
+    });
+    ok(lvFit.icerde && lvFit.bar <= 902, 'bölümde tahtanın tamamı ekranda, alt çubuk ortada (' + Math.round(lvFit.bar) + ' px)');
+    await tp.setViewportSize({ width: 820, height: 1180 }); await tp.waitForTimeout(500); m = await olc();
+    ok(m.sw === 820 && m.genis === 'dikey' && m.lvBar && m.lvBar.w === 820, 'tablet dikey çevrilince düzen yeniden yerleşti (' + m.sw + ' × ' + m.vh + ')');
+    await tp.evaluate(() => RA.app.showMenu()); await tp.waitForTimeout(300);
+    await tp.setViewportSize({ width: 1180, height: 820 }); await tp.waitForTimeout(400);
+    const menu = await tp.evaluate(() => { const b = [...document.querySelectorAll('#menu button')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 0); return { sol: Math.min(...b.map((q) => q.left)), sag: Math.max(...b.map((q) => q.right)) }; });
+    ok(menu.sag - menu.sol <= 780 && menu.sol > 150, 'yatay tablette menü ortada bir sütun (' + Math.round(menu.sag - menu.sol) + ' px)');
+    await tc.close();
+    const pc = await tarayici.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+    const pp = await pc.newPage(); await pp.goto(ADRES); await pp.waitForFunction(() => window.RA && RA.app);
+    const tel = await pp.evaluate(() => ({ donder: getComputedStyle(document.getElementById('rotate')).display, sw: document.getElementById('stage').getBoundingClientRect().width, genis: document.getElementById('stage').dataset.genis || '' }));
+    ok(tel.donder !== 'none' && tel.sw < 400 && !tel.genis, 'yatay tutulan telefonda dikey sütun kalır ve "telefonunu çevir" notu çıkar');
+    await pc.close();
+  }
+
   console.log('\nKonsol hataları: ' + (errors.length ? errors.join('\n') : 'yok'));
   if (errors.length) fails++;
   console.log(fails ? '\nSONUÇ: ' + fails + ' kontrol başarısız' : '\nSONUÇ: tüm kontroller geçti');

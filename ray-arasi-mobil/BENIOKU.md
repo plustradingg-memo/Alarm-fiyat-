@@ -8,7 +8,12 @@ hiçbir istek göndermez; ilerleme cihazda saklanır.
 
 - Expo SDK 58 (React Native 0.88), `react-native-webview`, `expo-splash-screen`, `react-native-safe-area-context`,
   `expo-store-review`
-- Dikey ekran, iPhone (iPad'de iPhone uyumluluk modunda açılır) ve Android telefon/tablet
+- iPhone ve Android telefonda dikey ekran. iPad ve Android tablette tam ekran, dikey de yatay da (oyun düzeni geniş
+  ekranda ortalanır): iPhone'un yönünü `ios.infoPlist` → `UISupportedInterfaceOrientations` (yalnız dikey), iPad'inkini
+  `UISupportedInterfaceOrientations~ipad` (dört yön, iPad çoklu görev için gerekli; `requireFullScreen: false`) belirler.
+  Android'de `orientation: portrait` telefonu dikey tutar; kısa kenarı 600 dp ve üstü olan tablette `App.js` açılışta
+  `expo-screen-orientation` ile dönmeyi açar. iPad açılışında menü iskeleti yerine düz gökyüzü rengi gösterilir
+  (`tabletImage`), çünkü tablet düzeni telefonunkinden farklı
 - Android geri tuşu: bölümde ya da atölyedeyken ana ekrana döner, ana ekranda uygulamadan çıkar
 - Açılış: iPhone'da açılış resmi ana ekranın iskeletidir (`assets/acilis-menu.png`, `scripts/acilis.cjs` üretir; yazılar ve
   bölüm haritası boş, çünkü resim her dilde aynı). Oyun ilk kareyi çizince uygulamaya `hazir` der ve gerçek menü iskeletin
@@ -135,7 +140,8 @@ kaydının ilk açılışını yalnızca App Store Connect sitesinden yaptırır
 
 `magaza/metinler.json` iki mağazanın bütün metinlerini (ad, alt başlık, açıklamalar, anahtar kelimeler, sürüm
 notları, inceleme notu, yaş derecelendirmesi yanıtları) tek dosyada tutar; betikler buradan okur.
-`magaza/metinler.md` aynı bilgilerin okunur hâli ve form yanıtlarıdır. `magaza/gorseller/` App Store 6,9" (1320 × 2868) ve Google Play
+`magaza/metinler.md` aynı bilgilerin okunur hâli ve form yanıtlarıdır. `magaza/gorseller/` App Store 6,9" (1320 × 2868),
+App Store 13" iPad (2048 × 2732, `ipad/` ve `ipad-en/`; uygulama iPad'de tam ekran çalıştığı için gerekli) ve Google Play
 (1080 × 1920) ekran görüntülerini, Play öne çıkan görselini (1024 × 500) ve 512 × 512 simgeyi içerir.
 Gizlilik politikası ve destek sayfası depoda (`magaza/gizlilik-politikasi.md`, `magaza/destek.md`) ve GitHub'da
 giriş istemeden açılır; adresleri `magaza/metinler.json` ve `magaza/YAPILACAKLAR.md` dosyalarında.

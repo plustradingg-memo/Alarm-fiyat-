@@ -259,6 +259,14 @@ havanın kendi pozlaması vardır (karda biraz kısık, gecede biraz açık). Tr
 %12, karda %24 yavaş gider; karda geç hızlanır, ikisinde de aralarını açar. Bu bölümlerde trafik biraz seyrekleşir
 (LV.prep), örnek çözüm yine kazanır. Menüde bölüm düğmesinde hava rozeti, bölüm kartında havanın anlatımı vardır.
 
+## Tablet ve yatay ekran
+
+Kısa kenarı 560 pikselden büyük ekranlarda (tablet, geniş pencere) oyun tam ekran çalışır, dikey de yatay da. Menü
+760 piksellik ortalı bir sütun olur; bölüm ve atölyenin üst ve alt çubukları en çok 900 piksel genişlikte ortada durur;
+3B tahta ve şehir ekranın tamamına sığdırılır. Cihaz çevrilince düzen kendiliğinden yeniden yerleşir. Telefon yatay
+tutulursa (kısa kenar < 560) oyun dikey sütunda kalır ve "telefonunu çevir" notu çıkar; uygulamada telefonlar zaten
+dikey kilitlidir.
+
 ## Ses ortamı
 
 Oyunun bütün sesleri WebAudio ile kodla üretilir (ses dosyası yok) ve ana ses düğmesine bağlıdır:
@@ -753,7 +761,8 @@ Gerçek dokunuş ve sürüklemelerle şunları dener:
   ve itfaiye; tek yön (ters giden araç yok), döner kavşak (kilitlenmeden geçiş), otoyol (1,6 kat hız), otobüs
   hattı, metro (İlçe kilidi, tren, yolcu), feribot iskelesi (yanaşma, araç indirme/bindirme, feribot yokken rampada
   bekleme) ve bunların kaydı; ses ortamı (kıyıda dalga, gece cırcır böceği, uzakta rüzgâr), puan isteğinin
-  kuralları; yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ
+  kuralları; tablet ve yatay ekran (tam ekran, ortalı çubuklar, tahtanın sığması, çevirince yeniden yerleşme, yatay
+  telefonda çevir notu); yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ
   ışıkları, elle yönetim, kayıt (açılan bölgeler dahil), Yeni şehir ve eski sürüm kaydı.
 
 ```bash

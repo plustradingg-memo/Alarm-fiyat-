@@ -58,8 +58,11 @@
       const app = $('app');
       const vh = app.clientHeight || window.innerHeight;
       const vw = app.clientWidth || window.innerWidth;
-      // dikey alan: telefonda tam ekran, geniş ekranda ortada dikey sütun
-      const w = Math.min(vw, Math.round(vh * 0.62));
+      // telefonda dikey tam ekran; tablette ve geniş pencerede (kısa kenar ≥ 560) dikey de yatay da tam ekran.
+      // Yatay tutulan telefonda dikey sütun kalır ve "telefonunu çevir" notu çıkar.
+      const tablet = Math.min(vw, vh) >= 560;
+      const w = tablet ? vw : Math.min(vw, Math.round(vh * 0.62));
+      if (w >= 600) this.stage.dataset.genis = w > vh ? 'yatay' : 'dikey'; else delete this.stage.dataset.genis;
       this.stage.style.width = w + 'px';
       this.stage.style.height = vh + 'px';
       this.w = w; this.h = vh;

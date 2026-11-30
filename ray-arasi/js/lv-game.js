@@ -1130,7 +1130,8 @@
       el.innerHTML = '<b>' + RA.t('Trafik haritası') + '</b><span>' + RA.t('Araçlar sıkışmaya başladı. Yukarıdaki harita düğmesine dokun: araçların en çok beklediği yollar kırmızı yanar.') + '</span>';
       const r = b.getBoundingClientRect(), R = lv.getBoundingClientRect();
       el.style.top = Math.round(r.bottom - R.top + 12) + 'px';
-      el.style.setProperty('--ok', Math.round(R.right - (r.left + r.width / 2) - 12) + 'px');
+      const sag = Math.max(10, Math.round(R.right - r.right)); el.style.right = sag + 'px'; // geniş ekranda düğme içeride: balon onun altında
+      el.style.setProperty('--ok', Math.round(R.right - (r.left + r.width / 2) - sag - 2) + 'px');
       el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
       b.classList.add('yeni'); this.balonAcik = true;
       clearTimeout(this.balonT); this.balonT = setTimeout(() => this.balonKapat(), 9000);

@@ -22,6 +22,7 @@ const crypto = require('crypto');
 const ROOT = path.join(__dirname, '..');
 const BUNDLE = require(path.join(ROOT, 'app.json')).expo.ios.bundleIdentifier;
 const SHOT_TYPE = 'APP_IPHONE_67'; // 6,9" / 6,7" ekran (1320 × 2868)
+const IPAD_TYPE = 'APP_IPAD_PRO_3GEN_129'; // 13" iPad (2048 × 2732): uygulama iPad'de tam ekran çalıştığı için gerekli
 const M = JSON.parse(fs.readFileSync(path.join(ROOT, 'magaza', 'metinler.json'), 'utf8'));
 const arg = (k) => process.argv.includes(k);
 const val = (k) => {
@@ -240,49 +241,52 @@ async function patchTolerant(asc, url, type, id, attributes) {
 
     // 7) ekran görüntüleri (aynıysa dokunulmaz)
     if (arg('--gorselsiz')) continue;
-    const dir = path.join(ROOT, M.gorseller.ios[locale] || '-');
-    if (!M.gorseller.ios[locale] || !fs.existsSync(dir)) { log('ekran görüntüsü klasörü yok, atlandı:', locale); continue; }
-    const files = fs.readdirSync(dir).filter((f) => SHOT_RE.test(f)).sort((a, b) => Number(a.match(SHOT_RE)[1]) - Number(b.match(SHOT_RE)[1]));
-    const md5s = files.map((f) => crypto.createHash('md5').update(fs.readFileSync(path.join(dir, f))).digest('hex'));
-    const sets = (await asc.get(`/v1/appStoreVersionLocalizations/${loc.id}/appScreenshotSets`)).data;
-    let set = sets.find((s) => s.attributes.screenshotDisplayType === SHOT_TYPE);
-    if (!set) set = (await asc.post('/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: SHOT_TYPE }, relationships: { appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: loc.id } } } } })).data;
-    const cur = (await asc.get(`/v1/appScreenshotSets/${set.id}/appScreenshots`)).data;
-    if (cur.map((s) => s.attributes.sourceFileChecksum).join() === md5s.join()) {
-      log('ekran görüntüleri zaten güncel:', locale);
-      continue;
-    }
-    const upload = async (i) => {
-      const buf = fs.readFileSync(path.join(dir, files[i]));
-      const shot = (await asc.post('/v1/appScreenshots', { data: { type: 'appScreenshots', attributes: { fileName: files[i], fileSize: buf.length }, relationships: { appScreenshotSet: { data: { type: 'appScreenshotSets', id: set.id } } } } })).data;
-      try {
-        for (const op of shot.attributes.uploadOperations) {
-          const headers = Object.fromEntries((op.requestHeaders || []).map((h) => [h.name, h.value]));
-          const r = await fetch(op.url, { method: op.method, headers, body: buf.subarray(op.offset, op.offset + op.length) });
-          if (!r.ok) throw new Error(`görsel yüklenemedi (${new URL(op.url).host}): ${r.status}`);
-        }
-      } catch (err) {
-        await asc.del(`/v1/appScreenshots/${shot.id}`).catch(() => {});
-        throw new Error(`${err.message}${err.cause ? ' ' + err.cause.message : ''} [adres: ${new URL(shot.attributes.uploadOperations[0].url).host}]`);
+    // iPhone (6,9") ve iPad (13") görselleri ayrı setlerde
+    for (const [TUR, KLAS] of [[SHOT_TYPE, M.gorseller.ios], [IPAD_TYPE, M.gorseller.ipad || {}]]) {
+      const dir = path.join(ROOT, KLAS[locale] || '-');
+      if (!KLAS[locale] || !fs.existsSync(dir)) { log('ekran görüntüsü klasörü yok, atlandı:', locale, TUR); continue; }
+      const files = fs.readdirSync(dir).filter((f) => SHOT_RE.test(f)).sort((a, b) => Number(a.match(SHOT_RE)[1]) - Number(b.match(SHOT_RE)[1]));
+      const md5s = files.map((f) => crypto.createHash('md5').update(fs.readFileSync(path.join(dir, f))).digest('hex'));
+      const sets = (await asc.get(`/v1/appStoreVersionLocalizations/${loc.id}/appScreenshotSets`)).data;
+      let set = sets.find((s) => s.attributes.screenshotDisplayType === TUR);
+      if (!set) set = (await asc.post('/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: TUR }, relationships: { appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: loc.id } } } } })).data;
+      const cur = (await asc.get(`/v1/appScreenshotSets/${set.id}/appScreenshots`)).data;
+      if (cur.map((s) => s.attributes.sourceFileChecksum).join() === md5s.join()) {
+        log('ekran görüntüleri zaten güncel:', locale, TUR);
+        continue;
       }
-      await asc.patch(`/v1/appScreenshots/${shot.id}`, { data: { type: 'appScreenshots', id: shot.id, attributes: { uploaded: true, sourceFileChecksum: md5s[i] } } });
-    };
-    // Önce ilki denenir: yükleme yapılamazsa eski görseller yerinde kalır
-    try {
-      await upload(0);
-    } catch (err) {
-      log('UYARI: ekran görüntüleri yüklenemedi, eskileri kaldı:', locale, err.message);
-      continue;
+      const upload = async (i) => {
+        const buf = fs.readFileSync(path.join(dir, files[i]));
+        const shot = (await asc.post('/v1/appScreenshots', { data: { type: 'appScreenshots', attributes: { fileName: files[i], fileSize: buf.length }, relationships: { appScreenshotSet: { data: { type: 'appScreenshotSets', id: set.id } } } } })).data;
+        try {
+          for (const op of shot.attributes.uploadOperations) {
+            const headers = Object.fromEntries((op.requestHeaders || []).map((h) => [h.name, h.value]));
+            const r = await fetch(op.url, { method: op.method, headers, body: buf.subarray(op.offset, op.offset + op.length) });
+            if (!r.ok) throw new Error(`görsel yüklenemedi (${new URL(op.url).host}): ${r.status}`);
+          }
+        } catch (err) {
+          await asc.del(`/v1/appScreenshots/${shot.id}`).catch(() => {});
+          throw new Error(`${err.message}${err.cause ? ' ' + err.cause.message : ''} [adres: ${new URL(shot.attributes.uploadOperations[0].url).host}]`);
+        }
+        await asc.patch(`/v1/appScreenshots/${shot.id}`, { data: { type: 'appScreenshots', id: shot.id, attributes: { uploaded: true, sourceFileChecksum: md5s[i] } } });
+      };
+      // Önce ilki denenir: yükleme yapılamazsa eski görseller yerinde kalır
+      try {
+        await upload(0);
+      } catch (err) {
+        log('UYARI: ekran görüntüleri yüklenemedi, eskileri kaldı:', locale, TUR, err.message);
+        continue;
+      }
+      for (const s of cur) await asc.del(`/v1/appScreenshots/${s.id}`);
+      for (let i = 1; i < files.length; i++) await upload(i);
+      for (let i = 0; i < 30; i++) {
+        const st = (await asc.get(`/v1/appScreenshotSets/${set.id}/appScreenshots`)).data.map((s) => s.attributes.assetDeliveryState && s.attributes.assetDeliveryState.state);
+        if (st.every((x) => x === 'COMPLETE')) break;
+        if (st.some((x) => x === 'FAILED')) throw new Error('Apple bir ekran görüntüsünü kabul etmedi: ' + locale);
+        await sleep(5000);
+      }
+      log('ekran görüntüleri yüklendi:', locale, TUR, files.length);
     }
-    for (const s of cur) await asc.del(`/v1/appScreenshots/${s.id}`);
-    for (let i = 1; i < files.length; i++) await upload(i);
-    for (let i = 0; i < 30; i++) {
-      const st = (await asc.get(`/v1/appScreenshotSets/${set.id}/appScreenshots`)).data.map((s) => s.attributes.assetDeliveryState && s.attributes.assetDeliveryState.state);
-      if (st.every((x) => x === 'COMPLETE')) break;
-      if (st.some((x) => x === 'FAILED')) throw new Error('Apple bir ekran görüntüsünü kabul etmedi: ' + locale);
-      await sleep(5000);
-    }
-    log('ekran görüntüleri yüklendi:', locale, files.length);
   }
 
   // 8) incelemeye gönder

@@ -596,3 +596,16 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 .ws-mini.kucuk button svg { width: 21px; height: 21px; stroke-width: 2.2; }
 .ws-mini.kucuk button .ac { display: block; }
 .ws-mini.kucuk button .kapa { display: none; }
+
+/* tablet ve geniş ekran: oyun tam ekran; çubuklar ve menü ortada, okunur genişlikte kalır */
+#stage[data-genis] { --yan: max(0px, calc((100% - 900px) / 2)); }
+#stage[data-genis] #menu { padding-left: max(14px, calc((100% - 760px) / 2)); padding-right: max(14px, calc((100% - 760px) / 2)); }
+#stage[data-genis] .ws-top, #stage[data-genis] .lv-top { padding-left: calc(var(--yan) + 10px); padding-right: calc(var(--yan) + 10px); }
+#stage[data-genis] .ws-city, #stage[data-genis] .ws-gpanel { left: calc(var(--yan) + 10px); right: calc(var(--yan) + 10px); }
+#stage[data-genis] .ws-gorev { left: calc(var(--yan) + 10px); }
+#stage[data-genis] .ws-mini, #stage[data-genis] .ws-yan, #stage[data-genis] .ws-pop { right: calc(var(--yan) + 10px); }
+#stage[data-genis] .ws-bar, #stage[data-genis] .lv-bar { left: var(--yan); right: var(--yan); }
+#stage[data-genis] .ws-toast, #stage[data-genis] .lv-toast { left: calc(var(--yan) + 12px); right: calc(var(--yan) + 12px); }
+#stage[data-genis] .ws-gpanel { max-width: 560px; }
+#stage[data-genis] .ws-tools > :first-child { margin-left: auto; }
+#stage[data-genis] .ws-tools > :last-child { margin-right: auto; }

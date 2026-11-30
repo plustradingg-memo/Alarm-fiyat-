@@ -37,7 +37,9 @@
   },
   "ios_ayarlar": {
     "telif": "2026 Trafik Ustası",
-    "haricUlkeler": ["CHN"],
+    "haricUlkeler": [
+      "CHN"
+    ],
     "kategori": {
       "birincil": "GAMES",
       "alt1": "GAMES_PUZZLE",
@@ -94,6 +96,10 @@
     "ios": {
       "tr": "magaza/gorseller/ios",
       "en-US": "magaza/gorseller/ios-en"
+    },
+    "ipad": {
+      "tr": "magaza/gorseller/ipad",
+      "en-US": "magaza/gorseller/ipad-en"
     },
     "play": {
       "tr-TR": "magaza/gorseller/android",
