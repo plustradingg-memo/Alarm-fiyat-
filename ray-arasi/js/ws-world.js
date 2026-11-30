@@ -149,6 +149,7 @@
       this.g = new T.Group(); this.scene.add(this.g);
       this.dyn = new T.Group(); this.g.add(this.dyn);
       this.anims = []; this.ships = new Map(); this.night = 0;
+      this.havaW = { acik: 1, yagmur: 0, sis: 0, kar: 0 }; this.havaTur = 'acik';
       this.scene.background = new T.Color(GOK);
       this.scene.fog = new T.Fog(GOK, 60, 200);
       this.reset();
@@ -530,11 +531,61 @@
       this.M.pencere.emissiveIntensity = n * 1.4;
       if (this.ims.pencere) this.ims.pencere.visible = n > 0.25;
       this.M.su.color.setHex(0xffffff).lerp(new T.Color(0x5a6a94), n);
+      // hava: yağmurda gri ve loş, karda açık gri gök ve beyazlayan zemin, siste soluk
+      const W = this.havaW, gun = 1 - n;
+      L.sun.intensity *= 1 - (W.yagmur * 0.5 + W.kar * 0.22 + W.sis * 0.32);
+      L.hemi.intensity *= 1 - (W.yagmur * 0.28 + W.sis * 0.12);
+      this.M.zemin.color.setHex(0xffffff).lerp(new T.Color(0xb4bcc4), W.yagmur * 0.55); // ıslak zemin koyulaşır
+      this.scene.background.lerp(new T.Color(0x8e9aa5), W.yagmur * 0.6 * gun).lerp(new T.Color(0xdde4ec), W.kar * 0.55 * gun).lerp(new T.Color(0xc9cfd4), W.sis * 0.75 * gun);
+      if (this.scene.fog) this.scene.fog.color.copy(this.scene.background);
+      this.M.zemin.emissive.setHex(0xe8eef6); this.M.zemin.emissiveIntensity = W.kar * 0.34 * (1 - n * 0.7);
+      this.M.su.color.lerp(new T.Color(0x7d8c99), W.yagmur * 0.4);
       if (this.ortuMat) this.ortuMat.color.setHex(0xf4f7fb).lerp(new T.Color(0x263048), n);
       this.M.bulut.color.setHex(0xffffff).lerp(new T.Color(0x66708e), n); this.M.bulut.emissiveIntensity = 0.25 * (1 - n * 0.6);
     }
     // sis kameranın uzaklığına göre: yakındaki şehir net, ufuk sise karışır
-    sis(d) { const f = this.scene.fog; if (!f) return; f.near = d * 1.25; f.far = d * 3.2; }
+    sis(d) { const f = this.scene.fog; if (!f) return; this.sonD = d; const w = this.havaW ? this.havaW.sis : 0; f.near = d * (1.25 - 0.7 * w); f.far = d * (3.2 - 1.4 * w); }
+
+    /* ---------- hava: yağmur çizgileri, kar taneleri (kameranın baktığı yerin çevresinde) ---------- */
+    havaAyarla(tur) { this.havaTur = tur; }
+    yagisKur() {
+      const N = 900, M = 1300;
+      const yg = new T.BufferGeometry(); yg.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 6), 3));
+      this.yagmur = new T.LineSegments(yg, new T.LineBasicMaterial({ color: 0xdfe8f2, transparent: true, opacity: 0, depthWrite: false }));
+      this.yagmur.frustumCulled = false; this.yagmur.renderOrder = 21; this.g.add(this.yagmur);
+      const kg = new T.BufferGeometry(); kg.setAttribute('position', new T.BufferAttribute(new Float32Array(M * 3), 3));
+      this.kar = new T.Points(kg, new T.PointsMaterial({ color: 0xffffff, size: 0.3, map: RA.tex.glow(), transparent: true, opacity: 0, depthWrite: false }));
+      this.kar.frustumCulled = false; this.kar.renderOrder = 21; this.g.add(this.kar);
+      const r = RA.rng(5);
+      this.yo = new Float32Array(N * 3); for (let k = 0; k < N * 3; k++) this.yo[k] = r();
+      this.ko = new Float32Array(M * 3); for (let k = 0; k < M * 3; k++) this.ko[k] = r();
+    }
+    yagis(dt, now, viewD, hedef) {
+      const W = this.havaW;
+      if (W.yagmur < 0.02 && W.kar < 0.02) { if (this.yagmur) { this.yagmur.visible = false; this.kar.visible = false; } return; }
+      if (!this.yagmur) this.yagisKur();
+      const B = RA.clamp(viewD * 0.95, 30, 110), H = RA.clamp(viewD * 0.35, 12, 34), tx = hedef ? hedef.x : 0, tz = hedef ? hedef.z : 0;
+      this.yagmur.visible = W.yagmur > 0.02; this.kar.visible = W.kar > 0.02;
+      if (this.yagmur.visible) {
+        this.yagmur.material.opacity = 0.55 * W.yagmur;
+        const yo = this.yo, p = this.yagmur.geometry.attributes.position.array, n = yo.length / 3;
+        for (let k = 0; k < n; k++) {
+          yo[k * 3 + 1] = (yo[k * 3 + 1] - dt * 1.6 + 1) % 1;
+          const x = tx + (yo[k * 3] - 0.5) * B, z = tz + (yo[k * 3 + 2] - 0.5) * B, y = yo[k * 3 + 1] * H;
+          p[k * 6] = x; p[k * 6 + 1] = y; p[k * 6 + 2] = z; p[k * 6 + 3] = x + 0.05; p[k * 6 + 4] = y + 0.7; p[k * 6 + 5] = z + 0.03;
+        }
+        this.yagmur.geometry.attributes.position.needsUpdate = true;
+      }
+      if (this.kar.visible) {
+        this.kar.material.opacity = 0.95 * W.kar; this.kar.material.size = RA.clamp(viewD / 160, 0.22, 0.6);
+        const ko = this.ko, p = this.kar.geometry.attributes.position.array, n = ko.length / 3;
+        for (let k = 0; k < n; k++) {
+          ko[k * 3 + 1] = (ko[k * 3 + 1] - dt * 0.09 + 1) % 1;
+          p[k * 3] = tx + (ko[k * 3] - 0.5) * B + Math.sin(now * 0.7 + k) * 0.4; p[k * 3 + 1] = ko[k * 3 + 1] * H; p[k * 3 + 2] = tz + (ko[k * 3 + 2] - 0.5) * B;
+        }
+        this.kar.geometry.attributes.position.needsUpdate = true;
+      }
+    }
 
     /* ---------- gemiler: bağlı limana denizden gelir, yanaşır, yük boşaltır, gider ---------- */
     gemiler(dt) {
@@ -572,7 +623,10 @@
 
     /* ---------- kare başına ---------- */
     update(dt) { this.gemiler(dt); }
-    frame(dt, now, viewD) {
+    frame(dt, now, viewD, hedef) {
+      // hava geçişi birkaç saniyede yumuşakça olur
+      for (const k in this.havaW) this.havaW[k] += ((k === this.havaTur ? 1 : 0) - this.havaW[k]) * Math.min(1, (dt || 0) * 0.5);
+      if (this.sonD) this.sis(this.sonD);
       if (this.M.su.map) { this.M.su.map.offset.x = (now * 0.006) % 1; this.M.su.map.offset.y = (now * 0.004) % 1; }
       if (this.anims.length) {
         const bitti = this.anims.some((a) => now - a.t0 > 1.7);

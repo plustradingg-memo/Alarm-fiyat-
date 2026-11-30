@@ -13,6 +13,8 @@
     car: { L: 1.45 * SC, ovF: 0.3 * SC, ovR: 0.3 * SC, v0: 2.6, a: 2.4, b: 3.0, T: 0.45, s0: 0.28 },
     taxi: { L: 1.45 * SC, ovF: 0.3 * SC, ovR: 0.3 * SC, v0: 2.8, a: 2.6, b: 3.0, T: 0.42, s0: 0.28 },
     bus: { L: 3.3 * SC, ovF: 0.62 * SC, ovR: 0.78 * SC, v0: 2.2, a: 1.6, b: 2.6, T: 0.55, s0: 0.32 },
+    amb: { L: 1.6 * SC, ovF: 0.3 * SC, ovR: 0.3 * SC, v0: 3.3, a: 3.0, b: 3.2, T: 0.35, s0: 0.25 },
+    itfaiye: { L: 2.4 * SC, ovF: 0.45 * SC, ovR: 0.45 * SC, v0: 3.4, a: 2.8, b: 3.2, T: 0.38, s0: 0.28 },
   };
   const CAR_COLORS = [0xd8432f, 0x2f6fd6, 0xeeeeee, 0x2f9e5a, 0xf08a24, 0x8a96a3, 0x1a9e9a, 0x7a4fc2];
   const V_TRAIN = 2.3, V_TAXI = 1.5;
@@ -148,6 +150,8 @@
       this.spawnT = new Map(); this.trainT = 0; this.planeT = 2; this.codeN = 100;
       this.towerQ = [];
       this.lots = new Map();
+      // acil durumlar: ambulans seferleri, kazalar (kare kapanır), yol çalışmaları (araçlar yavaş geçer)
+      this.acil = { ambT: 35, kazaT: 150, calismaT: 240, kaza: new Map(), calisma: new Map(), gorsel: new Map() };
     }
 
     setNet(net, dyn) {
@@ -226,12 +230,12 @@
     toast(msg) { this.ws.toast(msg); }
 
     /* ================= ARABALAR: yolculuk (şehir dışı ↔ otopark ↔ otopark) ================= */
-    makeCar(trip, s, v) {
+    makeCar(trip, s, v, tur) {
       const r = this.rnd();
-      const type = r < 0.1 ? 'bus' : r < 0.32 ? 'taxi' : 'car';
+      const type = tur || (r < 0.1 ? 'bus' : r < 0.32 ? 'taxi' : 'car');
       // model havuzdan gelir (her çıkışta yeniden kurmak telefonda takılma yapıyordu); rastgele sayı sırası aynı kalır
       const col = type === 'bus' ? this.pick([0x2a7fb8, 0x1c9a6a, 0xe0662a]) : type === 'taxi' ? 0 : this.pick(CAR_COLORS);
-      const g = RA.havuz.al('ws-' + type + col, () => { const m = type === 'bus' ? M.bus(col) : type === 'taxi' ? M.taxi() : M.car(col); RA.compact(m); m.traverse((o) => { if (o.isMesh) o.castShadow = false; }); return m; });
+      const g = RA.havuz.al('ws-' + type + col, () => { const m = type === 'amb' ? M.ambulance() : type === 'itfaiye' ? M.itfaiye() : type === 'bus' ? M.bus(col) : type === 'taxi' ? M.taxi() : M.car(col); RA.compact(m); m.traverse((o) => { if (o.isMesh) o.castShadow = false; }); return m; });
       g.scale.setScalar(SC);
       this.scene.add(g);
       const P = CAR[type];
@@ -254,7 +258,7 @@
     }
     // Bir başlangıçtan ulaşılabilen hedefler (otopark ya da şehir dışı) ve en kısa yollar. U dönüşü yok, otoparkların içinden geçilmez.
     // role: yolculuğun başladığı yerin türü (ev, iş, alışveriş… ya da şehir dışı); varış ağırlıklarını belirler
-    findTrip(start, originKey, prefer, role) {
+    findTrip(start, originKey, prefer, role, zorla) {
       const net = this.net;
       const sk = (q) => q.i + ',' + q.j + ',' + q.k + ',' + q.din;
       const prev = new Map([[sk(start), null]]);
@@ -266,7 +270,7 @@
         const ports = WS.ports(p.m);
         if (st !== start && ports.length === 1 && p.lv === 0) {
           const key = st.i + ',' + st.j; const L = this.lots.get(key);
-          if (L && key !== originKey && L.count + L.incoming < L.cap) dests.push({ kind: 'lot', key, st });
+          if (L && key !== originKey && (L.count + L.incoming < L.cap || key === zorla)) dests.push({ kind: 'lot', key, st });
           continue;
         }
         for (const dout of ports) {
@@ -308,6 +312,12 @@
     // kavşağa / geçide girebilir mi?
     canEnter(c, nx, buckets) {
       const net = this.net;
+      if (this.acil.kaza.has(nx.i + ',' + nx.j)) return { ok: false }; // kaza: yol kapalı
+      if (c.ozel) { // ambulans ve itfaiye: ışık zaten yeşil, araçlar yol verir; yalnızca trenin geçtiği hemzemin geçitte bekler
+        const xg = this.xc.get('c' + nx.i + ',' + nx.j);
+        if (xg && (xg.kind === 'level' || xg.kind === 'taxiRoad') && (xg.state !== 'open' || this.res.has(xg.key))) return { ok: false, red: true };
+        return { ok: true };
+      }
       const jk = nx.i + ',' + nx.j + ',' + nx.k;
       const J = this.jc.get(jk);
       const Y = net.yieldAt.get(jk);
@@ -368,6 +378,16 @@
     }
     updateCars(dt) {
       const net = this.net;
+      const ozeller = this.cars.filter((c) => c.ozel && !c.fade);
+      for (const c of this.cars) {
+        let hedef = 0;
+        if (!c.ozel && !c.fade && ozeller.length) {
+          const yaw = -c.g.rotation.y, hx = Math.cos(yaw), hz = Math.sin(yaw);
+          for (const o of ozeller) { const rx = c.g.position.x - o.g.position.x, rz = c.g.position.z - o.g.position.z, ileri = rx * hx + rz * hz, yan = Math.abs(rx * hz - rz * hx); if (ileri > 0.2 && ileri < 3.8 && yan < 0.6) { hedef = 1; break; } }
+        }
+        c.kenar = (c.kenar || 0) + (hedef - (c.kenar || 0)) * Math.min(1, dt * 5);
+      }
+      const hk = this.ws.city && this.ws.city.havaK ? this.ws.city.havaK() : 1; // yağmur, sis, kar: araçlar yavaşlar
       const buckets = new Map();
       for (const c of this.cars) { const k = c.mv.pk; if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(c); }
       for (let n = this.cars.length - 1; n >= 0; n--) {
@@ -378,9 +398,9 @@
         const P = c.P;
         let gap = 1e9, dv = 0;
         const rem = c.mv.len - c.s;
-        // aynı karedeki öndeki araçlar
+        // aynı karedeki öndeki araçlar (acil araç normal araçları beklemez: onlar kenara çekilir)
         for (const o of buckets.get(c.mv.pk) || []) {
-          if (o === c || o.fade) continue;
+          if (o === c || o.fade || (c.ozel && !o.ozel)) continue;
           if (o.mv.din === c.mv.din && o.s > c.s && (o.mv.dout === c.mv.dout || o.s < 0.45 * S)) { const g2 = o.s - o.L - c.s; if (g2 < gap) { gap = g2; dv = c.v - o.v; } }
           else if (o.mv.dout === c.mv.dout && o.mv.din !== c.mv.din && o.mv.len - o.s < rem && o.mv.len - o.s < 0.5 * S) { const g2 = rem - (o.mv.len - o.s) - o.L; if (g2 > -0.2 && g2 < gap) { gap = g2; dv = c.v - o.v; } }
         }
@@ -388,7 +408,7 @@
         let acc0 = rem;
         for (let q = 0; q < c.plan.length && acc0 < 4; q++) {
           const nx = c.plan[q]; if (nx.exit) break;
-          for (const o of buckets.get(nx.pk) || []) { if (o.fade || o.mv.din !== nx.din) continue; const g2 = acc0 + o.s - o.L; if (g2 < gap) { gap = g2; dv = c.v - o.v; } }
+          for (const o of buckets.get(nx.pk) || []) { if (o.fade || o.mv.din !== nx.din || (c.ozel && !o.ozel)) continue; const g2 = acc0 + o.s - o.L; if (g2 < gap) { gap = g2; dv = c.v - o.v; } }
           acc0 += nx.len;
         }
         // ışık / bariyer / kavşak izni
@@ -400,7 +420,12 @@
         }
         const parking = c.mv.dout === 'C';
         if (!nx && !parking && rem < 2) { const g2 = rem - 0.1; if (g2 < gap) { gap = Math.max(0.001, g2); dv = c.v; } }
-        const v0 = parking ? Math.min(P.v0, 1.2) : P.v0;
+        const kare = c.mv.i != null ? c.mv.i + ',' + c.mv.j : null;
+        if (kare && this.acil.kaza.has(kare)) { gap = Math.min(gap, 0.001); dv = c.v; }
+        // yol çalışması: o kareye yaklaşırken de yavaşlanır
+        const sonraki = c.plan[0] && !c.plan[0].exit && rem < 1.6 ? c.plan[0].i + ',' + c.plan[0].j : null;
+        const calis = this.acil.calisma.size && ((kare && this.acil.calisma.has(kare)) || (sonraki && this.acil.calisma.has(sonraki)));
+        const v0 = (parking ? Math.min(P.v0, 1.2) : P.v0) * (c.ozel ? Math.max(hk, 0.9) : hk) * (calis ? 0.45 : 1);
         const sStar = P.s0 + Math.max(0, c.v * P.T + (c.v * dv) / (2 * Math.sqrt(P.a * P.b)));
         let a = P.a * (1 - Math.pow(c.v / v0, 4) - Math.pow(sStar / Math.max(gap, 0.01), 2));
         a = Math.max(a, -8); c.acc = a;
@@ -417,7 +442,8 @@
           const L = c.dest && this.lots.get(c.dest.key);
           if (L && rem < 1.2) L.lift = Math.max(L.lift, 0.7);
           if (c.s >= c.mv.len - 0.2) {
-            if (L) { L.count = Math.min(L.cap, L.count + 1); L.lift = 1; }
+            if (c.ozel) this.ozelVardi(c);
+            else if (L) { L.count = Math.min(L.cap, L.count + 1); L.lift = 1; }
             this.setDest(c, null); c.parked = true;
             this.finishTrip(c); c.fade = 0.0001; this.placeCar(c); continue;
           }
@@ -448,7 +474,8 @@
       dx /= d; dz /= d;
       const cx = c.rear.x + dx * (P.L / 2 - P.ovR), cz = c.rear.z + dz * (P.L / 2 - P.ovR);
       const yaw = Math.atan2(dz, dx);
-      c.g.position.set(cx, (F.y + Ry) / 2 + 0.025, cz);
+      const kn = c.kenar > 0.01 ? c.kenar * 0.32 : 0; // acil araca yol vermek için sağa çekilme
+      c.g.position.set(cx - dz * kn, (F.y + Ry) / 2 + 0.025, cz + dx * kn);
       c.g.visible = Math.abs(cx) < (this.net.cols * S) / 2 + 0.15 && Math.abs(cz) < (this.net.rows * S) / 2 + 0.15;
       c.g.rotation.set(0, -yaw, Math.atan2(F.y - Ry, wb));
       const ud = c.g.userData;
@@ -509,7 +536,22 @@
 
     /* ---------- kavşak yapay zekâsı ---------- */
     updateJunctions(dt) {
+      // ambulans ve itfaiye: önündeki kavşağın ışığı onun yönüne yeşil olur (yapay zekâ kapalıyken de)
+      const oncelik = new Map();
+      for (const c of this.cars) {
+        if (!c.ozel || c.fade) continue;
+        for (let q = 0; q < Math.min(3, c.plan.length); q++) { const nx = c.plan[q]; if (!nx || nx.exit) break; const k = nx.i + ',' + nx.j + ',' + nx.k; if (this.jc.has(k)) { if (!oncelik.has(k)) oncelik.set(k, AXIS[nx.din]); break; } }
+      }
       for (const J of this.jc.values()) {
+        const oa = oncelik.get(J.key);
+        if (oa && J.axes.has(oa)) {
+          J.oncelik = oa;
+          if (J.flash) { J.flash = false; J.green = oa; J.tg = 0; }
+          else if (J.pending) { if (J.pending !== oa) { J.green = J.from; J.pending = null; J.from = null; } }
+          else if (J.green !== oa) this.switchJ(J, oa);
+          continue;
+        }
+        J.oncelik = null;
         const dem = { NS: 0, EW: 0 };
         for (const c of this.cars) {
           for (let q = 0; q < Math.min(2, c.plan.length); q++) {
@@ -1023,6 +1065,98 @@
       p.s = 0; p.x = start.x; p.z = start.z;
     }
 
+    /* ================= ACİL DURUMLAR ================= */
+    // özel araç (ambulans, itfaiye): bir yerden ötekine, varış yeri dolu olsa da
+    ozelArac(tur, fromKey, toKey, bilgi) {
+      const L = this.lots.get(fromKey); if (!L) return null;
+      const trip = this.findTrip({ i: L.i, j: L.j, k: L.k, din: 'C' }, L.key, toKey, L.role, toKey);
+      if (!trip || trip.dest.key !== toKey) return null;
+      const c = this.makeCar(trip, 0, 0.3, tur); c.appear = 0.0001; c.g.scale.setScalar(SC * 0.25);
+      c.ozel = Object.assign({ tur, hedef: toKey, t0: this.t }, bilgi || {});
+      return c;
+    }
+    ozelVardi(c) {
+      this.stats.acil = (this.stats.acil || 0) + 1;
+      if (c.ozel.tur === 'itfaiye' && this.ws.city) this.ws.city.yanginSondur(c.ozel.hedef);
+      if (c.ozel.kaza) { const k = this.acil.kaza.get(c.ozel.kaza); if (k) k.t = Math.min(k.t, 2); }
+    }
+    hastaneler() { return [...this.lots.values()].filter((L) => L.place && L.place.type === 'hastane'); }
+    // ambulans: hastaneden bir eve (kaza varsa kazaya en yakın yere)
+    ambulansGonder(kazaKey) {
+      const H = this.hastaneler(); if (!H.length) return null;
+      const from = this.pick(H);
+      let hedefler = [...this.lots.values()].filter((L) => L !== from && !(L.place && L.place.type === 'hastane'));
+      if (kazaKey) { const [ki, kj] = kazaKey.split(',').map(Number); hedefler.sort((a, b) => Math.abs(a.i - ki) + Math.abs(a.j - kj) - (Math.abs(b.i - ki) + Math.abs(b.j - kj))); hedefler = hedefler.slice(0, 3); }
+      else hedefler = hedefler.filter((L) => L.role === 'home').concat(hedefler.filter((L) => L.role !== 'home')).slice(0, 8);
+      for (const to of hedefler) { const c = this.ozelArac('amb', from.key, to.key, kazaKey ? { kaza: kazaKey } : null); if (c) { if (this.ws.onAcil) this.ws.onAcil('ambulans', { c, kaza: kazaKey }); return c; } }
+      return null;
+    }
+    // düz bir yol karesi (kavşak, rampa, çıkmaz, kenar değil)
+    duzYol(arac) {
+      const net = this.net, g = net.g;
+      const uygun = (i, j) => { if (i <= 0 || j <= 0 || i >= g.cols - 1 || j >= g.rows - 1) return false; const c = g.cell(i, j); if (!c || c.pieces.length !== 1) return false; const p = c.pieces[0]; return p.type === 'road' && p.lv === 0 && WS.isStraight(p.m) && !this.acil.kaza.has(i + ',' + j) && !this.acil.calisma.has(i + ',' + j); };
+      const aday = [];
+      if (arac) { for (const c of this.cars) if (!c.fade && !c.ozel && c.mv && c.mv.i != null && c.v > 0.5 && uygun(c.mv.i, c.mv.j)) aday.push({ i: c.mv.i, j: c.mv.j }); }
+      else for (const x of net.list) if (x.fam === 'road' && uygun(x.i, x.j)) aday.push({ i: x.i, j: x.j });
+      return aday.length ? this.pick(aday) : null;
+    }
+    kazaYap() {
+      const y = this.duzYol(true); if (!y) return null;
+      const key = y.i + ',' + y.j, hastane = this.hastaneler().length > 0;
+      this.acil.kaza.set(key, { i: y.i, j: y.j, t: hastane ? 30 : 36, top: hastane ? 30 : 36 });
+      this.acilGorsel('kaza', key, y);
+      if (this.ws.onAcil) this.ws.onAcil('kaza', { i: y.i, j: y.j, hastane });
+      if (hastane) this.ambulansGonder(key);
+      return y;
+    }
+    calismaYap(arac) {
+      const y = this.duzYol(!!arac) || this.duzYol(false); if (!y) return null;
+      const key = y.i + ',' + y.j;
+      this.acil.calisma.set(key, { i: y.i, j: y.j, t: 90 });
+      this.acilGorsel('calisma', key, y);
+      if (this.ws.onAcil) this.ws.onAcil('calisma', y);
+      return y;
+    }
+    // kaza: uyarı üçgeni, dubalar, yanıp sönen turuncu ışık; yol çalışması: kırmızı-beyaz bariyerler ve dubalar
+    acilGorsel(tur, key, y) {
+      const g = new T.Group(), ns = WS.axisOf(this.net.g.cell(y.i, y.j).pieces[0].m) === 'NS';
+      // (yol boyunca, yoldan yana) → (x, z): yol K-G ise boyunca z, değilse x
+      const yer = (boy, yan) => (ns ? [yan, boy] : [boy, yan]);
+      const koy = (m, boy, yan, h) => { const [x, z] = yer(boy, yan); m.position.set(x, h, z); g.add(m); return m; };
+      const duba = (boy, yan) => { koy(new T.Mesh(RA.geo('wsDuba', () => new T.ConeGeometry(0.11, 0.34, 8)), RA.mat(0xff7a1a)), boy, yan, 0.17); koy(new T.Mesh(RA.geo('wsDubaB', () => new T.CylinderGeometry(0.07, 0.085, 0.06, 8)), RA.mat(0xf4f4f0)), boy, yan, 0.2); };
+      if (tur === 'kaza') {
+        const tri = new T.Shape(); tri.moveTo(-0.16, 0); tri.lineTo(0.16, 0); tri.lineTo(0, 0.28); tri.lineTo(-0.16, 0);
+        const ug = koy(new T.Mesh(RA.geo('wsUcgen', () => new T.ExtrudeGeometry(tri, { depth: 0.02, bevelEnabled: false })), RA.mat(0xe5372d)), -0.6, 0.55, 0.05); ug.scale.setScalar(1.6);
+        ug.rotation.y = ns ? 0 : Math.PI / 2;
+        for (const t of [-0.3, 0, 0.3]) duba(t, 0.55);
+        const isik = RA.glowSprite(0xff9a1f, 2.0, 0.9); isik.position.set(0, 0.6, 0); g.add(isik); g.userData.isik = isik;
+        // uzaktan da görünen işaret: turuncu daire içinde ünlem
+        if (!WS.kazaTex) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,0.25)'; x.beginPath(); x.arc(66, 68, 56, 0, Math.PI * 2); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(64, 64, 56, 0, Math.PI * 2); x.fill(); x.fillStyle = '#ff7a1a'; x.beginPath(); x.arc(64, 64, 47, 0, Math.PI * 2); x.fill(); x.fillStyle = '#ffffff'; x.font = '900 72px Overpass, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('!', 64, 70); WS.kazaTex = new T.CanvasTexture(c); WS.kazaTex.encoding = T.sRGBEncoding; }
+        const isaret = new T.Sprite(new T.SpriteMaterial({ map: WS.kazaTex, depthTest: false, transparent: true })); isaret.center.set(0.5, 0); isaret.position.set(0, 1.0, 0); isaret.scale.set(1.0, 1.0, 1); isaret.renderOrder = 20; g.add(isaret);
+      } else {
+        for (const t of [-0.6, 0.6]) {
+          const [w, d] = ns ? [1.4, 0.08] : [0.08, 1.4];
+          koy(new T.Mesh(RA.rbox(w, 0.16, d, 0.02), RA.mat(0xf4f4f0)), t, 0, 0.22);
+          const [w2, d2] = ns ? [0.5, 0.085] : [0.085, 0.5];
+          koy(new T.Mesh(RA.rbox(w2, 0.165, d2, 0.02), RA.mat(0xe5372d)), t, -0.3, 0.22);
+        }
+        for (const t of [-0.3, 0.3]) duba(0, t);
+      }
+      g.position.set(this.net.cx(y.i), 0, this.net.cz(y.j)); this.scene.add(g);
+      this.acil.gorsel.set(tur + key, g);
+    }
+    acilAdim(dt) {
+      const A = this.acil, city = this.ws.city;
+      for (const [tur, harita] of [['kaza', A.kaza], ['calisma', A.calisma]]) for (const [k, v] of harita) {
+        v.t -= dt;
+        if (v.t <= 0) { harita.delete(k); const g = A.gorsel.get(tur + k); if (g) { this.scene.remove(g); A.gorsel.delete(tur + k); } if (tur === 'kaza' && this.ws.onAcil) this.ws.onAcil('kazaBitti', v); }
+      }
+      if (!city || this.ws.acilKapali) return;
+      A.ambT -= dt; if (A.ambT <= 0) { A.ambT = 45 + this.rnd() * 35; if (!this.cars.some((c) => c.ozel && c.ozel.tur === 'amb')) this.ambulansGonder(); }
+      A.kazaT -= dt; if (A.kazaT <= 0) { A.kazaT = 170 + this.rnd() * 120; if (this.cars.length >= 10 && city.level() >= 1 && !A.kaza.size) this.kazaYap(); }
+      A.calismaT -= dt; if (A.calismaT <= 0) { A.calismaT = 300 + this.rnd() * 200; if (city.level() >= 1 && !A.calisma.size) this.calismaYap(); }
+    }
+
     /* ================= DOKUNMA (YZ kapalıyken elle yönetim) ================= */
     tapJunction(J) { const to = J.green === 'NS' ? 'EW' : J.green === 'EW' ? 'NS' : J.pending === 'NS' ? 'EW' : 'NS'; this.switchJ(J, to); }
     tapPlane(p) {
@@ -1050,6 +1184,7 @@
       if (!this.net) return;
       this.t += dt;
       this.spawnCars(dt); this.spawnTrains(dt); this.spawnPlanes(dt);
+      this.acilAdim(dt);
       this.updateJunctions(dt);
       this.updateCrossings(dt);
       this.updateCars(dt);
@@ -1060,6 +1195,9 @@
     visuals() {
       const now = performance.now() / 1000;
       const blink = Math.floor(now * 2.4) % 2 === 0;
+      const cakar = Math.floor(now * 5) % 2 === 0;
+      for (const c of this.cars) { const is = c.ozel && c.g.userData.isik; if (is) { is[0].visible = cakar; is[1].visible = !cakar; } }
+      for (const g of this.acil.gorsel.values()) if (g.userData.isik) g.userData.isik.material.opacity = cakar ? 0.95 : 0.25;
       for (const J of this.jc.values()) {
         const d = J.dyn;
         const st = (ax) => (J.flash ? (blink ? 'yellow' : 'off') : J.green === ax ? 'green' : J.from === ax ? 'yellow' : 'red');
@@ -1109,6 +1247,8 @@
       [...this.planes].forEach((p) => this.killPlane(p, true));
       this.res.clear(); this.towerQ = []; if (this.claim) this.claim.clear();
       this.lots = new Map();
+      for (const g of this.acil.gorsel.values()) this.scene.remove(g);
+      this.acil = { ambT: 35, kazaT: 150, calismaT: 240, kaza: new Map(), calisma: new Map(), gorsel: new Map() };
     }
   }
   WS.Sim = Sim;

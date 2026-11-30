@@ -318,6 +318,42 @@
           : '<p>' + RA.t('Bütün görevleri bitirdin; şehir artık senin!') + '</p>');
       p.hidden = false;
     }
+    // yağmur ve kar: ekranın önünde akan hafif katman (karo SVG, yalnızca kaydırılır; telefonda ucuz)
+    yagisKatman(tur) {
+      const el = $('ws-yagis'); if (!el) return;
+      const t = tur === 'yagmur' || tur === 'kar' ? tur : null;
+      if (t === this.yagisTur) return;
+      this.yagisTur = t; el.classList.remove('yagmur', 'kar');
+      if (!t) { el.style.opacity = 0; return; }
+      const kat = el.querySelectorAll('i'), r = RA.rng(t === 'kar' ? 17 : 9);
+      kat.forEach((k, n) => {
+        const W = n ? 260 : 190, H = W, parca = [];
+        for (let q = 0; q < (t === 'kar' ? 34 : 26); q++) {
+          const x = (r() * W).toFixed(1), y = (r() * H).toFixed(1);
+          if (t === 'kar') parca.push('<circle cx="' + x + '" cy="' + y + '" r="' + (1.2 + r() * (n ? 1.4 : 2.2)).toFixed(1) + '" fill="#fff" fill-opacity="' + (0.65 + r() * 0.3).toFixed(2) + '"/>');
+          else { const L = 10 + r() * 12; parca.push('<line x1="' + x + '" y1="' + y + '" x2="' + (x - L * 0.18).toFixed(1) + '" y2="' + (+y + L).toFixed(1) + '" stroke="#e6eef7" stroke-opacity="' + (0.35 + r() * 0.3).toFixed(2) + '" stroke-width="' + (n ? 1 : 1.4) + '" stroke-linecap="round"/>'); }
+        }
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '">' + parca.join('') + '</svg>';
+        k.style.backgroundImage = 'url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '")';
+        k.style.backgroundSize = W + 'px ' + H + 'px';
+      });
+      el.classList.add(t); el.style.opacity = t === 'kar' ? 0.95 : 0.85;
+    }
+    // acil durum bildirimleri
+    onAcil(tur, b) {
+      const ad = (p) => icAd(WS.City.TYPES[p.type].name);
+      if (tur === 'ambulans') { if (!this.ambBildi) { this.ambBildi = true; this.toast(RA.t(b.kaza ? 'Ambulans kazaya gidiyor: önündeki kavşakların ışığı ona yeşil yanar.' : 'Ambulans yolda: önündeki kavşakların ışığı ona yeşil yanar.')); } return; }
+      if (tur === 'kaza') { this.acilYer = { i: b.i, j: b.j }; this.toast(RA.t(b.hastane ? 'Kaza! Bir yol kısa süre kapandı; ambulans yola çıktı. Araçlar başka yoldan dolaşabilirse sıkışma azalır.' : 'Kaza! Bir yol kısa süre kapandı. Hastane olsaydı ambulans gelip yolu çabuk açardı.'), true); RA.audio.play('denied'); return; }
+      if (tur === 'kazaBitti') { this.acilYer = null; return; }
+      if (tur === 'calisma') { this.toast(RA.t('Yol çalışması başladı: o yoldan araçlar bir süre yavaş geçecek.')); return; }
+      if (tur === 'yangin') { this.acilYer = { i: b.p.i, j: b.p.j }; this.toast(b.arac ? RA.t('Yangın! {ad} yanıyor; itfaiye yola çıktı.', { ad: ad(b.p) }) : b.ist ? RA.t('Yangın! {ad} yanıyor ama itfaiye oraya yol bulamıyor.', { ad: ad(b.p) }) : RA.t('Yangın! {ad} yanıyor ve şehirde itfaiye yok.', { ad: ad(b.p) }), true); RA.audio.play('denied'); return; }
+      if (tur === 'sondu') { this.acilYer = null; this.toast(RA.t('İtfaiye yangını söndürdü; {ad} kurtuldu!', { ad: ad(b.p) })); RA.audio.play('clear'); return; }
+      if (tur === 'hasar') { this.acilYer = null; this.toast(b.ist ? RA.t('Yangın {ad} binasına zarar verdi: itfaiye zamanında yetişemedi.', { ad: ad(b.p) }) : RA.t('Yangın {ad} binasına zarar verdi. Bir itfaiye istasyonu kurup yola bağla.', { ad: ad(b.p) }), true); }
+    }
+    onHava(tur, msg) {
+      this.toast(msg);
+      const b = $('ws-saat'); b.classList.remove('ping'); void b.offsetWidth; b.classList.add('ping');
+    }
     onDilim(dl, msg) {
       if (this.tool === 'look') this.toast(msg);
       const b = $('ws-saat'); b.classList.remove('ping'); void b.offsetWidth; b.classList.add('ping');
@@ -344,6 +380,9 @@
     }
     // Talep düğmesi: sıradaki bekleyen talebe (yoksa sıkışan kavşağa) yakınlaş
     focusNext() {
+      // önce süren acil durum (kaza, yangın)
+      if (this.acilYer && !this.acilGosterildi) { this.acilGosterildi = true; const it = this.acilYer; this.view.t.set(this.net.cx(it.i), 0, this.net.cz(it.j) + 1.5); this.view.d = this.fit.d * 0.34; this.clampView(); this.applyCam(); this.userView = true; RA.audio.play('tap'); return; }
+      this.acilGosterildi = false;
       if (this.rehber === 1) this.rehberIlerle(2);
       else if (this.rehber === 5) this.rehberIlerle(9);
       const w = this.city.waiting();
@@ -615,7 +654,9 @@
     frame(dt) {
       this.sim.visuals();
       this.city.visuals(performance.now() / 1000, this.view ? this.view.d : 60);
-      this.world.frame(dt, performance.now() / 1000, this.view ? this.view.d : 60);
+      this.world.havaAyarla(this.city.hava());
+      this.yagisKatman(this.city.hava());
+      this.world.frame(dt, performance.now() / 1000, this.view ? this.view.d : 60, this.view ? this.view.t : null);
       this.world.gun(this.city.saat());
       if (this.haritaAcik && (this.haritaT += dt) > 0.5) { this.haritaT = 0; this.haritaCiz(); }
       this.rehberBak(dt || 0.016);
@@ -654,6 +695,12 @@
       this.gorevUI(); if (this.gorevPanelAcik) this.gorevPanel(true);
       const sb = $('ws-saat'), dl = c.dilim();
       sb.querySelector('b').textContent = c.saatYazi(); sb.dataset.dl = dl;
+      const hv = c.hava();
+      if (sb.dataset.hava !== hv) {
+        sb.dataset.hava = hv;
+        const IK = { acik: '<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>', yagmur: '<path d="M7 15a4 4 0 0 1 .5-8 5 5 0 0 1 9.5 1.5A3.5 3.5 0 0 1 17 15z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/>', sis: '<path d="M4 8h16M3 12h18M5 16h14M7 20h10"/>', kar: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M10 4.5l2 1.5 2-1.5M10 19.5l2-1.5 2 1.5"/>' };
+        sb.querySelector('.hv').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IK[hv] + '</svg>';
+      }
       const n = c.waiting().length, jam = c.jams.length;
       const b = $('ws-dem');
       b.dataset.st = n ? 'dem' : jam ? 'jam' : 'none';

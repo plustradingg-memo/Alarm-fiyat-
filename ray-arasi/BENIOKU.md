@@ -461,6 +461,23 @@ Büyükşehir hepsi. Bulutlu bölgeye çizim yapılmaz.
 
 **Gemiler:** Liman bağlanınca bir kargo gemisi denizden gelir, limana yanaşır, yük boşaltır ve açık denize döner.
 
+**Hava:** Her gün 06.00'da hava belirlenir (ilk gün hep açık): açık, yağmur, sis ya da kar. Yağmurda araçlar %15,
+siste %20, karda %32 yavaşlar. Yağmurda gök gri, zemin ıslak ve koyu, ekranın önünden yağmur akar; karda zemin
+beyazlar, kar taneleri düşer; siste uzaklar puslanır. Üst şeritteki saatin yanında hava simgesi görünür, hava
+değişince söylenir.
+
+**Acil durumlar:**
+- **Ambulans:** Hastane bağlıysa ara sıra hastaneden bir ambulans çıkar. Önündeki kavşakların ışığı ona yeşil yanar
+  (yapay zekâ kapalıyken de), öndeki araçlar sağa çekilip yol verir.
+- **Kaza:** Şehir kasaba olunca ara sıra düz bir yolda kaza olur: kare kapanır, üstünde turuncu uyarı işareti
+  yanıp söner, araçlar bekler. Hastane varsa ambulans gelir ve yol çabuk açılır (yaklaşık 30 sn, yoksa 36 sn).
+- **Yol çalışması:** Ara sıra bir yolda çalışma başlar: bariyerler ve dubalar çıkar, araçlar o kareden yarı hızla
+  geçer (90 sn).
+- **Yangın:** Kasabada ara sıra yola bağlı bir binada yangın çıkar (alev ve duman). Şehir itfaiye ister; itfaiye
+  istasyonu bağlıysa itfaiye aracı yola çıkar (ışıklar ona da yeşil, araçlar yol verir) ve yangını söndürür. 100 sn
+  içinde yetişilemezse bina hasar görür (büyümesi geriler).
+- Süren kaza ve yangın memnuniyeti düşürür; talep düğmesi önce o yeri gösterir.
+
 **Hız ve trafik haritası:** Sağ alttaki **1×** düğmesi zamanı 1×, 2× ve 4× akıtır (gün, trafik, şehir birlikte
 hızlanır). Harita düğmesi **trafik haritasını** açar: her yol karesi araçların son bir dakikada orada ne kadar
 beklediğine göre yeşil, sarı ya da kırmızı boyanır. Haritayı hiç açmamış oyuncuya ilk sıkışmada düğmeyi gösteren bir
@@ -503,6 +520,7 @@ gösterir. Bir yuvaya dokununca şu anki şehir kaydedilir ve o şehir açılır
 | Havalimanı | İlçe olunca, ovada (terminal yol ister). Sonra ovaya pist ve taksi yolu çizersin; uçaklar gelir |
 | Kapı | Terminal bağlandıktan sonra, taksi yolunun yanında (taksi yolunu uzat) |
 | Dağ oteli | Şehir olunca, dağın eteğinde: oraya çoğu zaman nehri köprüyle, dağı tünelle geçerek ulaşırsın |
+| İtfaiye | İlk yangından sonra ya da nüfus 2.500'ü geçince |
 
 - Açık bölgedeki talep **yolun hemen yanına ya da bir kare içerisine** gelir, haritanın kenarına ya da rayın,
   pistin dibine gelmez. Bulutlu bölgeye düşen talep ağa en çok 12 kare uzaklıkta olur; yolu sen götürürsün.
@@ -667,7 +685,9 @@ Gerçek dokunuş ve sürüklemelerle şunları dener:
   sabah/akşam trafiği ve gece lambaları; talepler geldikçe bölgelerin açılması, kıyıda liman ve gemi, demiryolunda
   istasyon, kumsalda plaj, ovada havalimanı; nehirde düz köprü, dağda tünel, denize yol yapılamaması; ovaya pist
   çizince uçakların inmesi; hız düğmesi (4× zaman), trafik haritası ve onu gösteren balon; şehir görevleri ve
-  paneli; üç şehir yuvası; rehberin bütün adımları; yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ
+  paneli; üç şehir yuvası; rehberin bütün adımları; günlük hava (dağılım, karda yavaşlama, kar/yağmur katmanı);
+  ambulans (kırmızıda beklemeden varış), kaza (yol kapanır, işaret, memnuniyet), yol çalışması (yarı hız), yangın
+  ve itfaiye; yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ
   ışıkları, elle yönetim, kayıt (açılan bölgeler dahil), Yeni şehir ve eski sürüm kaydı.
 
 ```bash

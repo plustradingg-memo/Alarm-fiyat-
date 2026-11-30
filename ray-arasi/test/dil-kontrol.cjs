@@ -96,6 +96,12 @@ const IZINLI = new Set(['TR', 'EN']);
       ws.haritaAc(true); window.__tara(); RA.store.set('ws.haritaGordu', false); ws.haritaAc(false); ws.haritaAc(true); window.__tara(); ws.haritaAc(false); window.__tara();
       ws.balon(document.getElementById('ws-harita'), RA.t('Trafik haritası'), RA.t('Araçlar sıkışmaya başladı. Bu düğmeye dokun: araçların en çok beklediği yollar kırmızı yanar.'), 'sag'); window.__tara(); ws.balonKapat();
       for (const n of [1, 2, 3, 4]) { ws.balonKapat(); ws.rehber = n; ws.rehber3 = false; ws.rehberT = 0; ws.rehberBak(1); window.__tara(); }
+      for (const h of ['yagmur', 'sis', 'kar', 'acik']) { ws.city.havaZorla = h; ws.city.update(0.05); window.__tara(); ws.toast(ws.city.saatText()); window.__tara(); }
+      ws.city.havaZorla = null;
+      // acil durumlar
+      const pl = ws.city.places.find((q) => q.type) || { type: 'mahalle', i: 1, j: 1 };
+      for (const [t, b] of [['ambulans', {}], ['kaza', { i: 1, j: 1, hastane: true }], ['kaza', { i: 1, j: 1 }], ['calisma', {}], ['yangin', { p: pl, arac: 1 }], ['yangin', { p: pl, ist: true }], ['yangin', { p: pl }], ['sondu', { p: pl }], ['hasar', { p: pl, ist: true }], ['hasar', { p: pl }]]) { ws.ambBildi = false; ws.onAcil(t, b); window.__tara(); }
+      ws.onAcil('ambulans', { kaza: '1,1' }); window.__tara();
       ws.rehber = 5; ws.onOpen('Sahil', { type: 'liman' }, null); ws.balon(document.getElementById('ws-dem'), RA.t('Rehber'), RA.t('Bulutlar dağıldı, yeni bir bölge açıldı! Talep orada: dokun, kamera oraya gitsin.'), 'ust'); window.__tara(); ws.balonKapat(); ws.rehber = 9;
       ws.setTool('look'); RA.app.showMenu();
     });

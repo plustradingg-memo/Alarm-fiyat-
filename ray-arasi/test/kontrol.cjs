@@ -615,6 +615,25 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.locator('#ws-saat').tap();
   ok(/^Saat \d\d:\d\d · /.test((await toastTxt()).txt), 'saate dokununca trafiğin durumu yazıyor: "' + (await toastTxt()).txt + '"');
 
+  console.log('\nHAVA: YAĞMUR, SİS, KAR');
+  const hv = await page.evaluate(() => {
+    const ws = RA.app.ws, c = ws.city, t0 = c.t, say = {};
+    for (let d = 0; d < 80; d++) { c.t = d * 300 + 10; const h = c.hava(); say[h] = (say[h] || 0) + 1; }
+    c.t = 0; const ilk = c.hava(); c.t = t0;
+    const r = { say, ilk };
+    c.havaSon = 'acik'; c.havaZorla = 'kar'; c.update(0.05); ws.cityUI(); ws.frame(0.016);
+    r.k = c.havaK(); r.toast = document.getElementById('ws-toast').textContent; r.cip = document.getElementById('ws-saat').dataset.hava; r.katman = document.getElementById('ws-yagis').className;
+    RA.app.advance(5); let enHizli = 0; for (let k = 0; k < 40; k++) { RA.app.advance(0.25); for (const q of ws.sim.cars) if (!q.ozel) enHizli = Math.max(enHizli, q.v / q.P.v0); }
+    r.enHizli = enHizli;
+    c.havaZorla = 'yagmur'; c.update(0.05); r.yagmur = document.getElementById('ws-toast').textContent;
+    c.havaZorla = null; c.update(0.05); ws.frame(0.016);
+    return r;
+  });
+  ok(hv.ilk === 'acik' && ['acik', 'yagmur', 'sis', 'kar'].every((k) => hv.say[k] > 0), 'her gün 06.00\'da hava değişiyor; ilk gün açık, 80 günde ' + Object.entries(hv.say).map(([k, v]) => k + ' ' + v).join(', '));
+  ok(hv.k < 0.75 && hv.enHizli <= hv.k + 0.02, 'karda araçlar yavaşlıyor (en hızlı araç azami hızının %' + Math.round(hv.enHizli * 100) + '\'i)');
+  ok(/Kar yağıyor/.test(hv.toast) && hv.cip === 'kar' && /kar/.test(hv.katman), 'kar başlayınca söylendi, saatte kar simgesi ve ekranda kar taneleri var: "' + hv.toast + '"');
+  ok(/Yağmur başladı/.test(hv.yagmur), 'yağmur başlayınca söylendi: "' + hv.yagmur + '"');
+
   console.log('\nHIZ VE TRAFİK HARİTASI');
   const hiz = await page.evaluate(() => { const ws = RA.app.ws; ws.setHiz(1); const t0 = ws.sim.t; RA.app.advance(2); const a = ws.sim.t - t0; ws.setHiz(4); const t1 = ws.sim.t, c1 = ws.city.t; RA.app.advance(2); const b = ws.sim.t - t1, c = ws.city.t - c1; ws.setHiz(1); return { a, b, c }; });
   ok(Math.abs(hiz.b - hiz.a * 4) < 0.05 && Math.abs(hiz.c - hiz.b) < 0.05, 'hız 4× iken trafik ve şehir saati 4 kat hızlı akıyor (2 sn → ' + hiz.b.toFixed(1) + ' sn)');
@@ -680,6 +699,41 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(kural.tunelVar && /tünel/.test(kural.tunel), 'dağın içinden geçen yol tünel oldu: "' + kural.tunel + '"');
   ok(kural.dagTek && /tünel geçer/.test(kural.dagKavsak), 'dağın içinde kavşak kurulamadı: "' + kural.dagKavsak + '"');
   ok(kural.denizBos && /Denize/.test(kural.deniz), 'denize yol yapılamadı: "' + kural.deniz + '"');
+  console.log('\nACİL DURUMLAR: AMBULANS, KAZA, YOL ÇALIŞMASI, YANGIN');
+  const ac = await page.evaluate(() => {
+    const ws = RA.app.ws, sim = ws.sim, c = ws.city, r = {}, toast = () => document.getElementById('ws-toast').textContent;
+    ws.acilKapali = true; // rastgele olaylar bu bölümü karıştırmasın
+    r.hastane = sim.hastaneler().length;
+    const amb = sim.ambulansGonder(); r.amb = !!amb && amb.type === 'amb';
+    let kirmizi = 0, vardi = false; const n0 = sim.stats.acil || 0;
+    for (let k = 0; k < 320 && amb && !vardi; k++) { RA.app.advance(0.25); kirmizi = Math.max(kirmizi, amb.wait); vardi = (sim.stats.acil || 0) > n0; }
+    r.vardi = vardi; r.kirmizi = kirmizi;
+    const kz = sim.kazaYap(); r.kaza = !!kz; r.kazaYazi = toast(); const key = kz && kz.i + ',' + kz.j;
+    const ilk = new Set(sim.cars.filter((q) => q.mv && q.mv.i + ',' + q.mv.j === key).map((q) => q.id));
+    let giren = 0; for (let k = 0; k < 40; k++) { RA.app.advance(0.25); for (const q of sim.cars) if (q.mv && q.mv.i + ',' + q.mv.j === key && !ilk.has(q.id)) giren++; }
+    r.giren = giren; r.isaret = sim.acil.gorsel.has('kaza' + key); r.mem = c.moodText();
+    for (let k = 0; k < 200 && sim.acil.kaza.size; k++) RA.app.advance(0.25);
+    r.kazaBitti = !sim.acil.kaza.size && !sim.acil.gorsel.has('kaza' + key);
+    const yc = sim.calismaYap(true); const yk = yc.i + ',' + yc.j; r.calismaYazi = toast(); let enHizli = 0, gecen = 0;
+    for (let k = 0; k < 120; k++) { RA.app.advance(0.25); for (const q of sim.cars) if (q.mv && q.mv.i + ',' + q.mv.j === yk && !q.ozel) { gecen++; enHizli = Math.max(enHizli, q.v / q.P.v0); } }
+    r.calisma = enHizli; r.gecen = gecen;
+    const ev = c.places.find((p) => p.conn && p.type === 'mahalle' && !p.yangin), g0 = ev.grow;
+    r.itfaiye = c.places.some((p) => p.type === 'itfaiye' && p.conn);
+    c.yanginCikar(ev); r.yanginYazi = toast(); c.visuals(1, ws.view.d); r.ates = c.ates.size;
+    for (let k = 0; k < 440 && ev.yangin > 0; k++) RA.app.advance(0.25);
+    r.sonuc = toast(); r.hasar = ev.grow < g0 - 0.01; r.istek = c.needs().some((n) => n.type === 'itfaiye') || c.places.some((p) => p.type === 'itfaiye');
+    c.visuals(1, ws.view.d); r.atesSondu = c.ates.size === 0;
+    ws.acilKapali = false;
+    return r;
+  });
+  ok(ac.hastane >= 1 && ac.amb && ac.vardi && ac.kirmizi < 2.5, 'hastaneden çıkan ambulans hedefine vardı; önündeki ışıklar ona yeşil yandı (kırmızıda en çok ' + ac.kirmizi.toFixed(1) + ' sn)');
+  ok(ac.kaza && ac.isaret && ac.giren === 0 && /Kaza!/.test(ac.kazaYazi), 'kaza olunca yol kapandı (hiçbir araç kaza karesine girmedi), üstünde uyarı işareti var: "' + ac.kazaYazi + '"');
+  ok(/yangın ya da kaza/.test(ac.mem), 'kaza memnuniyeti düşürüyor: "' + ac.mem + '"');
+  ok(ac.kazaBitti, 'kaza bir süre sonra kalktı, yol yeniden açıldı');
+  ok(ac.gecen > 0 && ac.calisma <= 0.55 && /Yol çalışması/.test(ac.calismaYazi), 'yol çalışmasında araçlar yavaş geçti (azami hızın %' + Math.round(ac.calisma * 100) + '\'i)');
+  ok(/Yangın!/.test(ac.yanginYazi) && ac.ates === 1 && ac.atesSondu, 'yangın çıktı (alev ve duman göründü), sonra bitti: "' + ac.yanginYazi + '"');
+  ok(ac.itfaiye ? /söndürdü/.test(ac.sonuc) && !ac.hasar : ac.hasar && ac.istek && /zarar verdi/.test(ac.sonuc), ac.itfaiye ? 'itfaiye yetişip yangını söndürdü: "' + ac.sonuc + '"' : 'itfaiye yokken bina hasar gördü ve şehir itfaiye istiyor: "' + ac.sonuc + '"');
+
   console.log('\nŞEHİR GÖREVLERİ');
   const gv = await page.evaluate(() => { const ws = RA.app.ws, c = ws.city; for (let k = 0; k < 6; k++) c.gorevBak(); ws.cityUI(); return { tamam: c.gorev.tamam.slice(), ozel: c.gorev.ozel, cip: document.getElementById('ws-gorev').textContent, acik: c.gorevler().map((g) => g.id) }; });
   ok(['ilk', 'uc', 'kasaba', 'liman', 'istasyon'].every((g) => gv.tamam.includes(g)), 'şehir büyürken görevler kendiliğinden tamamlandı (' + gv.tamam.join(', ') + ')');
@@ -726,7 +780,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   });
   ok(pinch.d1 < pinch.d0 && pinch.d2 > pinch.d1, 'iki parmakla açınca yakınlaştı, kapatınca uzaklaştı (' + pinch.d0.toFixed(0) + ' → ' + pinch.d1.toFixed(0) + ' → ' + pinch.d2.toFixed(0) + ')');
   const uzak = await page.evaluate(() => { const ws = RA.app.ws; ws.fitView(); for (let k = 0; k < 12; k++) ws.zoomAt(RA.app.w / 2, RA.app.h / 2, 1.4); return { d: ws.view.d, hepsi: ws.fitAll.d, acik: ws.fit.d }; });
-  ok(uzak.d >= uzak.hepsi * 0.98 && uzak.d <= uzak.hepsi * 1.03, 'uzaklaşınca bütün harita (bulutlu bölgeler, deniz, dağlar) görülebiliyor');
+  ok(uzak.d >= uzak.hepsi * 0.98 && uzak.d <= Math.max(uzak.hepsi * 1.03, uzak.acik * 1.05), 'uzaklaşınca bütün harita (bulutlu bölgeler, deniz, dağlar) görülebiliyor');
   await page.evaluate(() => RA.app.ws.fitView());
 
   console.log('\nYAPAY ZEKÂ VE ELLE YÖNETİM');

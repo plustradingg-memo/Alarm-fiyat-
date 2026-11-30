@@ -25,6 +25,7 @@
     liman: { name: 'Liman', need: 'road', role: 'work', cap: 10, w: 2.2, emit: 1.1, start: 0, res: 0, jobs: 500, unlock: 1, col: '#1f6f9c', why: 'Gemiler yük getirecek', ask: 'Liman yol istiyor', zone: 'kiyi' },
     plaj: { name: 'Plaj', need: 'road', role: 'park', cap: 8, w: 1.4, emit: 0.9, start: 0, res: 0, jobs: 60, unlock: 1, col: '#e0a21f', why: 'Yaz geldi, herkes denize', ask: 'Plaj yol istiyor', zone: 'kum' },
     terminal: { name: 'Havalimanı', need: 'road', role: 'event', cap: 12, w: 2.4, emit: 1.2, start: 0, res: 0, jobs: 300, unlock: 2, col: '#3f6fe0', why: 'Şehir dünyaya açılıyor', ask: 'Havalimanı terminali yol istiyor', zone: 'ova' },
+    itfaiye: { name: 'İtfaiye', need: 'road', role: 'service', cap: 4, w: 0.6, emit: 0.4, start: 0, res: 0, jobs: 80, unlock: 1, col: '#d8262c', why: 'Yangınlara karşı itfaiye gerekiyor', ask: 'İtfaiye istasyonu yol istiyor' },
     otel: { name: 'Dağ oteli', need: 'road', role: 'event', cap: 8, w: 1.6, emit: 0.9, start: 0, res: 0, jobs: 120, unlock: 3, col: '#7b5a3c', why: 'Kayak sezonu açıldı', ask: 'Dağ oteli yol istiyor', zone: 'dag' },
   };
   const HOW = { road: 'Yolu bu kareye kadar çiz; yol binada bitsin. Yanında yol varsa Otopark aracıyla bu kareye dokunmak da yeter.', rail: 'Hattan bu kareye bir ray kolu çek; ray burada bitsin.', taxi: 'Taksi yolunu bu kareye uzat; burada bitsin.' };
@@ -44,6 +45,13 @@
   const MAX_WAITING = 2;
   // gün 5 dakika sürer; şehir sabah 07.00'de uyanır
   const GUN = 300, SAAT0 = 7;
+  // hava: her gün 06.00'da belirlenir (ilk gün hep açık); araçlar havaya göre yavaşlar
+  const HAVA = {
+    acik: { k: 1, p: 0.48, yazi: 'Açık hava.', olay: 'Hava açtı: trafik yine hızlı akıyor.' },
+    yagmur: { k: 0.85, p: 0.26, yazi: 'Yağmurlu: araçlar biraz yavaş, aralarını açıyor.', olay: 'Yağmur başladı: araçlar yavaşlar, aralarını açar.' },
+    sis: { k: 0.8, p: 0.11, yazi: 'Sisli: görüş az, araçlar yavaş.', olay: 'Sis bastı: görüş az, araçlar yavaşladı.' },
+    kar: { k: 0.68, p: 0.15, yazi: 'Karlı: yollar kaygan, araçlar çok yavaş.', olay: 'Kar yağıyor: yollar kaygan, araçlar çok yavaş gider.' },
+  };
   const DILIM = { sabah: 'Sabah trafiği: herkes evden işe ve okula gidiyor.', gunduz: 'Gündüz: alışveriş, iş ve gezme.', aksam: 'Akşam trafiği: herkes işten eve dönüyor.', gece: 'Gece: yollar sakin, sokak lambaları yanıyor.' };
   const GROW_MOOD = 45, SPAWN_MOOD = 50; // memnuniyet bunların altındaysa nüfus artmaz / yeni talep gelmez
   // Şehir görevleri: aynı anda ilk üç bitmemiş görev açıktır (hiçbiri ötekini beklemez); biri bitince sıradaki gelir.
@@ -134,6 +142,11 @@
       const b = M.house(1.3, 0.8, 0.62, 0xe8d8bc, 0x7b5a3c, rnd); b.position.set(-0.15, 0, -0.1); g.add(b);
       g.add(mesh(rb(1.36, 0.08, 0.1, 0.02), mat(0x6a4a34), -0.15, 0.5, 0.33));
       g.add(mesh(RA.geo('chim', () => new T.CylinderGeometry(0.08, 0.1, 1.5, 10)), mat(0x9a8f84), 0.35, 0.75, -0.3));
+    } else if (type === 'itfaiye') {
+      const b = M.block(1.5, 0.75, 0.7, 0xe9e3d3, rnd); b.position.set(-0.15, 0, -0.12); g.add(b);
+      for (const x of [-0.55, -0.15, 0.25]) g.add(mesh(rb(0.32, 0.42, 0.02, 0.01), mat(0xd8262c), x, 0.21, 0.27, false));
+      g.add(mesh(rb(0.3, 1.25, 0.3, 0.02), mat(0xd8262c), 0.78, 0.62, -0.3));
+      g.add(mesh(rb(0.34, 0.06, 0.34, 0.02), mat(0x6a4a34), 0.78, 1.27, -0.3));
     } else if (type === 'kapi') {
       g.add(mesh(rb(1.5, 0.42, 0.3, 0.03), mat(0xdfe5ea), 0, 0.21, 0));
       g.add(mesh(rb(1.4, 0.16, 0.02, 0.005), RA.glow(0x8fd3ff, 0.5), 0, 0.27, 0.16, false));
@@ -194,9 +207,12 @@
     reset() {
       this.places = []; this.t = 0; this.nextT = 5; this.mood = 85; this.ema = 0; this.uid = 1; this.lvl = 0; this.genis = 0; this.dilimSon = null;
       this.gorev = { tamam: [], ozel: {}, ucak: 0, mem: 0 }; this.gorevT = 0; this.sonInis = null;
+      this.havaSon = null; this.havaZorla = null;
+      this.yanginT = 240; this.yanginSay = 0;
       if (this.ws.world) this.ws.world.reset();
       this.jams = []; this.jt = 0; this.saveT = 0; this.jamHintT = 0; this.gateHintT = 0; this.focusN = 0;
       this.rnd = RA.rng(City.seed != null ? City.seed : (Date.now() % 100000) + 17); // testler sabit tohum verebilir
+      this.havaTohum = Math.floor(RA.rng((City.seed != null ? City.seed : Date.now() % 100000) + 991)() * 1e6); // ayrı tohum: talep sırası değişmesin
       this.clearVisuals();
     }
     load(data) {
@@ -204,6 +220,8 @@
       if (!data || !data.places || !data.v || data.v < 3) return; // önceki sürümün (dikdörtgen tahta) şehri yeni dünyaya taşınmaz
       if (this.ws.world) this.ws.world.load(data.acik);
       this.genis = data.genis || 0;
+      if (data.havaTohum != null) this.havaTohum = data.havaTohum;
+      this.yanginSay = data.yanginSay || 0;
       if (data.gorev) this.gorev = { tamam: data.gorev.tamam || [], ozel: data.gorev.ozel || {}, ucak: data.gorev.ucak || 0, mem: data.gorev.mem || 0 };
       this.t = data.t || 0; this.nextT = data.nextT != null ? data.nextT : 5;
       this.mood = data.mood != null ? data.mood : 85; this.ema = data.ema || 0;
@@ -211,7 +229,7 @@
       this.lvl = this.levelOf(this.residents());
     }
     serialize() {
-      return { v: 3, ozet: { lvl: this.lvl, nufus: this.population(), gorev: this.gorev.tamam.length }, acik: this.ws.world ? this.ws.world.serialize() : [], genis: this.genis, gorev: { tamam: this.gorev.tamam, ozel: this.gorev.ozel, ucak: this.gorev.ucak, mem: Math.round(this.gorev.mem) }, t: Math.round(this.t), nextT: Math.round(this.nextT * 10) / 10, mood: Math.round(this.mood), ema: Math.round(this.ema * 100) / 100, places: this.places.map((p) => ({ i: p.i, j: p.j, type: p.type, age: Math.round(p.age), cAge: Math.round(p.cAge), conn: p.conn, face: p.face, grow: Math.round(p.grow * 1000) / 1000 })) };
+      return { v: 3, havaTohum: this.havaTohum, yanginSay: this.yanginSay, ozet: { lvl: this.lvl, nufus: this.population(), gorev: this.gorev.tamam.length }, acik: this.ws.world ? this.ws.world.serialize() : [], genis: this.genis, gorev: { tamam: this.gorev.tamam, ozel: this.gorev.ozel, ucak: this.gorev.ucak, mem: Math.round(this.gorev.mem) }, t: Math.round(this.t), nextT: Math.round(this.nextT * 10) / 10, mood: Math.round(this.mood), ema: Math.round(this.ema * 100) / 100, places: this.places.map((p) => ({ i: p.i, j: p.j, type: p.type, age: Math.round(p.age), cAge: Math.round(p.cAge), conn: p.conn, face: p.face, grow: Math.round(p.grow * 1000) / 1000 })) };
     }
     type(p) { return TYPES[p.type]; }
     placeAt(i, j) { return this.places.find((p) => p.i === i && p.j === j) || null; }
@@ -230,7 +248,17 @@
     saat() { return (SAAT0 + (this.t / GUN) * 24) % 24; }
     dilim() { const h = this.saat(); return h >= 6.5 && h < 9.5 ? 'sabah' : h >= 16.5 && h < 20 ? 'aksam' : h >= 20 || h < 6.5 ? 'gece' : 'gunduz'; }
     saatYazi() { const h = this.saat(), sa = Math.floor(h), dk = Math.floor((h - sa) * 4) * 15; return (sa < 10 ? '0' : '') + sa + ':' + (dk < 10 ? '0' : '') + dk; }
-    saatText() { return RA.t('Saat {s}', { s: this.saatYazi() }) + ' · ' + RA.t(DILIM[this.dilim()]); }
+    saatText() { return RA.t('Saat {s}', { s: this.saatYazi() }) + ' · ' + RA.t(DILIM[this.dilim()]) + ' ' + RA.t(HAVA[this.hava()].yazi); }
+    // gün numarası 06.00'da artar; havası tohumla belirlenir (ilk gün açık)
+    gunNo() { return Math.floor(this.t / GUN + (SAAT0 - 6) / 24); }
+    hava() {
+      if (this.havaZorla) return this.havaZorla;
+      const d = this.gunNo(); if (d <= 0) return 'acik';
+      let r = RA.rng(this.havaTohum * 31 + d * 7919)(); r = RA.rng(Math.floor(r * 1e9) + d)();
+      for (const k in HAVA) { r -= HAVA[k].p; if (r <= 0) return k; }
+      return 'acik';
+    }
+    havaK() { return HAVA[this.hava()].k; }
     maxPlaces() { return 12 + 3 * (this.ws.world ? this.ws.world.acikSayi() : 4); }
     // trafiğe katkı (yer büyüdükçe artar)
     weight(p) { return (TYPES[p.type].w || 0) * (0.3 + 0.7 * p.grow); }
@@ -276,6 +304,7 @@
       add('terminal', n.terminal === 0 ? 4 : 0);
       add('kapi', n.terminal > 0 && this.places.some((p) => p.type === 'terminal' && p.conn) ? (n.kapi === 0 ? 4 : R > 5000 + n.kapi * 2500 ? 2.5 : 0) : 0);
       add('otel', n.otel === 0 ? 2.6 : 0);
+      add('itfaiye', n.itfaiye === 0 && (this.yanginSay > 0 || R > 2500) ? (this.yanginSay > 0 ? 6 : 3) : 0);
       return out.sort((a, b) => b.s - a.s);
     }
     // Yer seçimi. Açık bölgede: yol kenarında (en çok bir kare içeride), türüne uygun arazide.
@@ -417,6 +446,12 @@
       if (st) { if (this.sonInis != null && st.land > this.sonInis) this.gorev.ucak += st.land - this.sonInis; this.sonInis = st.land; }
       this.gorev.mem = this.mood >= 70 ? this.gorev.mem + dt : 0;
       if ((this.gorevT += dt) >= 1) { this.gorevT = 0; this.gorevBak(); }
+      // yangın: ara sıra bağlı bir binada çıkar; itfaiye zamanında gelmezse bina hasar görür
+      for (const p of this.places) if (p.yangin > 0) { p.yangin -= dt; if (p.yangin <= 0) this.yanginHasar(p); }
+      if (!this.ws.acilKapali && (this.yanginT -= dt) <= 0) { this.yanginT = 230 + this.rnd() * 140; const ad = this.places.filter((p) => p.conn && p.type !== 'itfaiye' && TYPES[p.type].need === 'road' && !p.yangin); if (this.lvl >= 1 && ad.length >= 6) this.yanginCikar(ad[Math.floor(this.rnd() * ad.length)]); }
+      // hava değişince söyle
+      const hv = this.hava();
+      if (hv !== this.havaSon) { const ilk = this.havaSon == null; this.havaSon = hv; if (!ilk) this.ws.onHava && this.ws.onHava(hv, RA.t(HAVA[hv].olay)); }
       // sabah ve akşam trafiği başlarken bir kez söyle
       const dl = this.dilim();
       if (dl !== this.dilimSon) { const ilk = this.dilimSon == null; this.dilimSon = dl; if (!ilk && (dl === 'sabah' || dl === 'aksam')) this.ws.onDilim(dl, RA.t(DILIM[dl])); }
@@ -426,6 +461,22 @@
       this.jamHintT = Math.max(0, this.jamHintT - dt); this.gateHintT = Math.max(0, this.gateHintT - dt);
       this.saveT += dt; if (this.saveT > 10) { this.saveT = 0; this.ws.saveCity(); }
     }
+    yanginCikar(p) {
+      p.yangin = 100; this.yanginSay++;
+      const sim = this.ws.sim, ist = [...sim.lots.values()].find((L) => L.place && L.place.type === 'itfaiye');
+      const arac = ist ? sim.ozelArac('itfaiye', ist.key, p.i + ',' + p.j) : null;
+      this.ws.onAcil && this.ws.onAcil('yangin', { p, arac, ist: !!ist });
+      return arac;
+    }
+    yanginSondur(key) {
+      const p = this.places.find((q) => q.i + ',' + q.j === key); if (!p || !(p.yangin > 0)) return;
+      p.yangin = 0; this.ws.onAcil && this.ws.onAcil('sondu', { p });
+    }
+    yanginHasar(p) {
+      p.yangin = 0; p.grow = Math.max(0.1, p.grow - 0.35);
+      const ist = this.places.some((q) => q.type === 'itfaiye' && q.conn);
+      this.ws.onAcil && this.ws.onAcil('hasar', { p, ist });
+    }
     // memnuniyet: araçların yolda durarak geçirdiği süre, sıkışan kavşaklar, kımıldayamayan araçlar, uzun bekleyen talepler
     moodParts() {
       const traffic = Math.min(45, Math.max(0, this.ema - 3) * 3);
@@ -434,7 +485,9 @@
       const stuck = Math.min(15, st * 1.5);
       let demand = 0; for (const p of this.places) if (!p.conn) demand += RA.clamp((p.age - 60) / 8, 0, 6);
       demand = Math.min(15, demand);
-      return { traffic, jam, stuck, demand, total: RA.clamp(96 - traffic - jam - stuck - demand, 0, 100) };
+      let acil = 0; for (const p of this.places) if (p.yangin > 0) acil += 5;
+      acil = Math.min(15, acil + (this.ws.sim.acil ? this.ws.sim.acil.kaza.size * 3 : 0));
+      return { traffic, jam, stuck, demand, acil, total: RA.clamp(96 - traffic - jam - stuck - demand - acil, 0, 100) };
     }
     moodText() {
       const p = this.parts || this.moodParts(), m = Math.round(this.mood), bits = [];
@@ -442,6 +495,7 @@
       if (p.jam > 0) bits.push(RA.t('{n} sıkışık kavşak (−{p})', { n: this.jams.length, p: Math.round(p.jam) }));
       if (p.stuck >= 2) bits.push(RA.t('kımıldayamayan araçlar (−{p})', { p: Math.round(p.stuck) }));
       if (p.demand >= 2) bits.push(RA.t('uzun bekleyen talep (−{p})', { p: Math.round(p.demand) }));
+      if (p.acil >= 2) bits.push(RA.t('yangın ya da kaza (−{p})', { p: Math.round(p.acil) }));
       return RA.t('Memnuniyet %{n}', { n: m }) + (bits.length ? ': ' + bits.join(', ') + '.' : RA.t(': trafik akıyor, herkes memnun.')) + (m < SPAWN_MOOD ? RA.t(' %{n} altında şehir büyümez.', { n: SPAWN_MOOD }) : '');
     }
     // görevler: açık olanlar (ilk üç bitmemiş), ilerleme ve tamamlanma
@@ -536,6 +590,25 @@
         if (e) { r.position.x = net.cx(e.i); r.position.z = net.cz(e.j); }
       });
       this.jamMat.opacity = 0.35 + (Math.sin(now * 5) * 0.5 + 0.5) * 0.45;
+      // yangın: binanın üstünde titreyen turuncu ışık ve yükselen duman
+      this.ates = this.ates || new Map();
+      for (const p of this.places) {
+        let a = this.ates.get(p.id);
+        if (p.yangin > 0 && !a) {
+          a = new T.Group(); a.position.set(this.ws.net.cx(p.i) - DV[p.face || 'S'].x * 0.4, 0, this.ws.net.cz(p.j) - DV[p.face || 'S'].z * 0.4);
+          const isik = RA.glowSprite(0xff7a1a, 3.2, 0.95); isik.position.y = 0.9; a.add(isik); a.userData.isik = isik;
+          for (let k = 0; k < 3; k++) { const al = new T.Mesh(RA.geo('wsAlev', () => new T.ConeGeometry(0.14, 0.5, 6)), RA.glow(k ? 0xff9a1f : 0xffd23f, 2.2)); al.position.set((k - 1) * 0.22, 0.85, 0); a.add(al); (a.userData.alev = a.userData.alev || []).push(al); }
+          a.userData.duman = [];
+          for (let k = 0; k < 6; k++) { const d = new T.Sprite(new T.SpriteMaterial({ map: RA.tex.glow(), color: 0x4a4a4a, transparent: true, opacity: 0.6, depthWrite: false })); d.userData.f = k / 6; a.add(d); a.userData.duman.push(d); }
+          this.g.add(a); this.ates.set(p.id, a);
+        } else if (!(p.yangin > 0) && a) { this.g.remove(a); this.ates.delete(p.id); a = null; }
+        if (a) {
+          a.userData.isik.material.opacity = 0.65 + Math.sin(now * 17 + p.id) * 0.2 + Math.sin(now * 9.3) * 0.12;
+          (a.userData.alev || []).forEach((al, k) => { const f = 0.8 + Math.sin(now * (11 + k * 3) + k) * 0.25; al.scale.set(f, 0.8 + f * 0.5, f); });
+          for (const d of a.userData.duman) { const f = (d.userData.f + now * 0.25) % 1; d.position.set(Math.sin(f * 6 + p.id) * 0.25, 1.0 + f * 2.6, f * 0.5); d.scale.setScalar(0.6 + f * 1.6); d.material.opacity = 0.55 * (1 - f); }
+        }
+      }
+      for (const [id, a] of this.ates) if (!this.places.some((p) => p.id === id)) { this.g.remove(a); this.ates.delete(id); }
     }
   }
   City.TYPES = TYPES;
@@ -543,5 +616,6 @@
   City.LEVELS = LEVELS;
   City.ROLE_W = ROLE_W;
   City.GOREV = GOREV;
+  City.HAVA = HAVA;
   WS.City = City;
 })();

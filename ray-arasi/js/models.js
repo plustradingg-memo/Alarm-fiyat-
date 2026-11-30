@@ -307,6 +307,24 @@
     addLights(g, L, W, 0.3, 0.07);
     return g;
   };
+  // itfaiye aracı: kırmızı kabin ve gövde, beyaz şerit, üstte merdiven, tepe lambaları
+  M.itfaiye = function () {
+    const L = 2.4, W = 0.78;
+    const g = vehicleBase(L, W, 0.45, 0.45, 0.15);
+    const body = mat(0xd8262c, { roughness: 0.4 });
+    g.add(mesh(rb(L * 0.34, 0.58, W, 0.08), body, L / 2 - L * 0.17, 0.47, 0));
+    g.add(mesh(rb(0.3, 0.22, W - 0.06, 0.05), GLASS, L / 2 - 0.15, 0.62, 0, false));
+    g.add(mesh(rb(L * 0.64, 0.46, W, 0.06), body, -L * 0.18, 0.41, 0));
+    g.add(mesh(rb(L * 0.64 + 0.01, 0.06, W + 0.01, 0.01), mat(0xf2f2ec), -L * 0.18, 0.36, 0, false));
+    const lad = mat(0xd8dcdf);
+    g.add(mesh(rb(L * 0.72, 0.04, 0.28, 0.01), lad, -0.12, 0.68, 0));
+    for (let k = 0; k < 7; k++) g.add(mesh(rb(0.03, 0.05, 0.28, 0.005), lad, -0.12 - L * 0.34 + k * L * 0.115, 0.7, 0, false));
+    const red = new T.Mesh(rb(0.12, 0.08, 0.18, 0.02), RA.glow(0xff2a2a, 2.0)); red.position.set(L / 2 - 0.3, 0.8, -0.14); g.add(red);
+    const blue = new T.Mesh(rb(0.12, 0.08, 0.18, 0.02), RA.glow(0x2f7bff, 2.0)); blue.position.set(L / 2 - 0.3, 0.8, 0.14); g.add(blue);
+    g.userData.isik = [red, blue];
+    addLights(g, L, W, 0.3, 0.1);
+    return g;
+  };
   M.bus = function (color) {
     const L = 3.3, W = 0.8;
     const g = vehicleBase(L, W, 0.62, 0.78, 0.16);
