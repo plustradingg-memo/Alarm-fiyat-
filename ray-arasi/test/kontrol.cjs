@@ -613,7 +613,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(saat.gece.gece > 0.9 && saat.gece.lamba > 2 && saat.gunduz.lamba === 0, 'gece karanlık, sokak lambaları yanıyor; gündüz sönük');
   ok(saat.chip === '18:00' && saat.chipDl === 'aksam', 'üst şeritte saat (' + saat.chip + ') ve akşam trafiği rengi');
   await page.locator('#ws-saat').tap();
-  ok(/^Saat \d\d:\d\d · /.test((await toastTxt()).txt), 'saate dokununca trafiğin durumu yazıyor: "' + (await toastTxt()).txt + '"');
+  ok(/^(İlkbahar|Yaz|Sonbahar|Kış), \d+\. gün · Saat \d\d:\d\d · /.test((await toastTxt()).txt), 'saate dokununca mevsim, gün ve trafiğin durumu yazıyor: "' + (await toastTxt()).txt + '"');
 
   console.log('\nHAVA: YAĞMUR, SİS, KAR');
   const hv = await page.evaluate(() => {
