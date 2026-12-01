@@ -152,74 +152,140 @@ async function playStory(page, { mode = 'tap', wrong = true, shots = '' } = {}){
 
 
 // Evcil hayvanın bir gününü oynatır. mode: 'tap' | 'drag'
-async function playPetDay(page, { mode = 'tap', shots = '' } = {}){
+// Evcil dostun gününü oynatır. Gün 9 adım, üç bölümdür; parts kadar bölüm oynanır (3 = bütün gün, güneşe kadar).
+// Her adımda hayvanın isteğine uyan düğme seçilir (doğru düğme #acts[data-now] içinde yazılıdır).
+async function playPetDay(page, { mode = 'tap', shots = '', parts = 3, wrongFirst = false } = {}){
   const t = sel => tap(page, sel);
-  const lastSaid = async re => {       // cümle söylenene kadar bekler; okunan kayıt temizlenir
-    await page.waitForFunction(src => window.__bubu.clip.said.some(x => new RegExp(src).test(x)), re.source, { timeout: 15000 });
-    return page.evaluate(src => { const r = new RegExp(src), a = window.__bubu.clip.said; const m = a.slice().reverse().find(x => r.test(x)); a.length = 0; return m || ''; }, re.source);
-  };
+  const seen = {};
   const place = async (itemSel, targetSel) => { if (mode === 'drag') await drag(page, itemSel, targetSel); else { await t(itemSel); await t(targetSel); } };
+  const shot = async name => { if (shots && !seen[name]){ seen[name] = 1; await page.screenshot({ path: path.join(SHOTS, `${shots}-${name}.png`) }); } };
+  const fit = async name => { const f = await fits(page); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, `${name} sığmıyor: ` + JSON.stringify(f)); };
   const roomReady = async label => {
-    try { await page.waitForSelector('.pet-scene.room'); await page.waitForSelector('#acts .pet-do.now', { timeout: 15000 }); }
-    catch (e){ const info = await page.evaluate(() => ({ screen: (document.querySelector('.pet-scene') || {}).className, said: window.__spoken.slice(-4).map(x => x.text) })); throw new Error('oda gelmedi (' + label + '): ' + JSON.stringify(info)); }
+    try { await page.waitForSelector('.pet-scene.room:not(.pet-rest):not(.hide-room):not(.friend-room)', { timeout: 20000 }); await page.waitForSelector('#acts[data-now]', { timeout: 15000 }); }
+    catch (e){ const info = await page.evaluate(() => ({ screen: (document.querySelector('.pet-scene') || {}).className, said: window.__spoken.slice(-4).map(x => x.text), step: JSON.parse(localStorage.getItem('bubu-english-v1')).pet.step })); throw new Error('oda gelmedi (' + label + '): ' + JSON.stringify(info)); }
     await page.waitForTimeout(600);
   };
-  const feed = async () => {
-    await t('.pet-do.now'); await waitFor(page, '#bowl'); await page.waitForTimeout(650);
-    for (let r = 0; r < 2; r++){
-      const w = (await lastSaid(/, please!$/)).replace(', please!', '').toLowerCase();
-      const key = await page.$$eval('#field .item[data-item]', (els, w) => { const e = els.find(x => x.dataset.name.toLowerCase() === w); return e && e.dataset.key; }, w);
-      assert.ok(key, 'istenen yiyecek masada yok: ' + w);
-      await place(`#field [data-key="${key}"]`, '#bowl');
-      await page.waitForFunction(n => document.querySelectorAll('#field .item.gone').length >= n, r + 1, { timeout: 6000 });
-      await page.waitForTimeout(2200);
+  const want = sel => page.$eval(sel, e => e.dataset.want);
+  const wantChanges = (sel, old) => page.waitForFunction(([s, o]) => { const e = document.querySelector(s); return !e || e.dataset.want !== o; }, [sel, old], { timeout: 15000 });
+  const SCREENS = {
+    async feed(){
+      await waitFor(page, '#bowl'); await page.waitForTimeout(650); await fit('mutfak'); await shot('feed');
+      for (let r = 0; r < 2; r++){
+        const k = await want('#field');
+        await place(`#field [data-key="${k}"]`, '#bowl');
+        await page.waitForFunction(n => document.querySelectorAll('#field .item.gone').length >= n, r + 1, { timeout: 6000 });
+        if (r === 0) await wantChanges('#field', k);
+        await page.waitForTimeout(500);
+      }
+    },
+    async dress(){
+      await waitFor(page, '#petdrop'); await page.waitForTimeout(650); await fit('giyinme');
+      for (let r = 0; r < 2; r++){
+        const k = await want('#field');
+        await place(`#field [data-key="${k}"]`, '#petdrop');
+        await page.waitForFunction(n => document.querySelectorAll('#wear .wear-item').length >= n, r + 1, { timeout: 6000 });
+        if (r === 0) await wantChanges('#field', k);
+        await page.waitForTimeout(500);
+      }
+      await shot('dress');
+    },
+    async walk(){
+      await waitFor(page, '#park'); await page.waitForTimeout(650); await fit('gezi');
+      for (let r = 0; r < 3; r++){
+        const k = await want('#park');
+        await t(`#park .park-obj[data-key="${k}"]`);
+        await wantChanges('#park', k);
+        await page.waitForTimeout(400);
+      }
+      await page.waitForSelector('.park-obj.ball:not([disabled])', { timeout: 6000 });
+      await shot('trip-' + await page.$eval('#park', e => e.dataset.place));
+      await t('.park-obj.ball');
+    },
+    async bath(){
+      await waitFor(page, '.pet-scene.bathroom'); await page.waitForTimeout(650); await fit('banyo');
+      assert.ok(await page.$eval('#pet', e => e.classList.contains('muddy')), 'banyodan önce kirli olmalı');
+      for (let k = 0; k < 4; k++){ await place('#field [data-key="tool:soap"]', '#petdrop'); await page.waitForTimeout(300); }
+      await shot('bath');
+      await page.waitForSelector('#shower:not([disabled])'); await t('#shower');
+      await page.waitForSelector('#towel:not([disabled])'); await page.waitForTimeout(300);
+      await place('#towel', '#petdrop');
+    },
+    async toys(){
+      await waitFor(page, '#field[data-kind="toys"]'); await page.waitForTimeout(650); await fit('oyuncak');
+      for (let r = 0; r < 3; r++){
+        const k = await want('#field');
+        if (r === 0 && wrongFirst){ const wr = await page.$$eval('#field .item', (els, k) => els.find(e => e.dataset.key !== k).dataset.key, k); await t(`#field [data-key="${wr}"]`); await page.waitForTimeout(500); }
+        await shot('toys');
+        await t(`#field [data-key="${k}"]`);
+        if (r < 2) await wantChanges('#field', k);
+        await page.waitForTimeout(400);
+      }
+    },
+    async hide(){
+      await waitFor(page, '#hide'); await page.waitForTimeout(650); await fit('saklambaç');
+      for (let r = 0; r < 3; r++){
+        const o = await want('#hide');
+        if (r === 0 && wrongFirst){ const wr = await page.$$eval('#hide .hide-obj', (els, o) => els.find(e => e.dataset.o !== o).dataset.o, o); await t(`#hide [data-o="${wr}"]`); await page.waitForTimeout(500); assert.equal(await page.locator('#hide .hide-pet').count(), 0, 'yanlış yerde hayvan çıkmamalı'); }
+        await t(`#hide [data-o="${o}"]`);
+        await page.waitForSelector('#hide .hide-pet', { timeout: 6000 }); await page.waitForTimeout(300);
+        await shot('hide');
+        if (r < 2) await wantChanges('#hide', o);
+        await page.waitForTimeout(400);
+      }
+    },
+    async friend(){
+      await waitFor(page, '#froom'); await page.waitForTimeout(650); await fit('arkadaş');
+      await t('#door');
+      for (const ph of ['hello', 'snack', 'bye']){
+        await page.waitForSelector(`#froom[data-phase="${ph}"]`, { timeout: 15000 });
+        await page.waitForSelector('#field .item', { timeout: 15000 }); await page.waitForTimeout(550);
+        await page.waitForFunction(() => { const f = document.querySelector('#field'); return f && f.dataset.want && f.querySelector(`[data-key="${CSS.escape(f.dataset.want)}"]`); }, null, { timeout: 15000 });
+        if (ph === 'hello') await shot('friend');
+        const k = await want('#field');
+        if (ph === 'hello' && wrongFirst){ const wr = await page.$$eval('#field .item', (els, k) => els.find(e => e.dataset.key !== k).dataset.key, k); await t(`#field [data-key="${wr}"]`); await page.waitForTimeout(500); }
+        await t(`#field [data-key="${k}"]`);
+        await page.waitForFunction(p => (document.querySelector('#froom') || { dataset: {} }).dataset.phase !== p, ph, { timeout: 15000 });
+      }
+    },
+    async sleep(){
+      await waitFor(page, '.pet-scene.bedroom'); await page.waitForTimeout(650); await fit('yatak odası');
+      await place('#brush', '#petdrop'); await page.waitForTimeout(2800);
+      await place('#petdrop', '#bed'); await page.waitForSelector('#lamp:not([disabled])', { timeout: 6000 });
+      await shot('bed');
+      await t('#lamp'); await page.waitForTimeout(600);
+      for (let k = 0; k < 5; k++){ await t(`.star-btn[data-i="${k}"]`); await page.waitForTimeout(250); }
     }
   };
-  await roomReady('başlangıç'); if (shots) await page.screenshot({ path: path.join(SHOTS, shots + '-1-room.png') });
-  await feed();                                                   // kahvaltı
-  await roomReady('kahvaltı');
-  await t('.pet-do.now'); await waitFor(page, '#petdrop'); await page.waitForTimeout(650);   // giyinme
-  if (shots) await page.screenshot({ path: path.join(SHOTS, shots + '-2-dress.png') });
-  for (let r = 0; r < 2; r++){
-    const w = (await lastSaid(/^Put on the /)).replace('Put on the ', '').replace('!', '').toLowerCase();
-    const key = await page.$$eval('#field .item[data-item]', (els, w) => { const e = els.find(x => x.dataset.name.toLowerCase() === w); return e && e.dataset.key; }, w);
-    assert.ok(key, 'istenen giysi yok: ' + w);
-    await place(`#field [data-key="${key}"]`, '#petdrop');
-    await page.waitForFunction(n => document.querySelectorAll('#wear .wear-item').length >= n, r + 1, { timeout: 6000 });
-    await page.waitForTimeout(1800);
+  const played = [];
+  for (let part = 0; part < parts; part++){
+    for (let n = 0; n < 3; n++){
+      await roomReady(`bölüm ${part + 1}, adım ${n + 1}`);
+      if (part === 0 && n === 0) await shot('room');
+      const cur = await page.$eval('#acts', e => ({ now: e.dataset.now, step: e.dataset.step }));
+      assert.equal(await page.locator('#acts .pet-do.now').count(), 0, 'doğru düğme baştan parlamamalı');
+      if (wrongFirst && part === 0 && n === 0){
+        const wr = await page.$$eval('#acts .pet-do', (els, now) => els.find(e => e.dataset.do !== now).dataset.do, cur.now);
+        await t(`#acts [data-do="${wr}"]`); await page.waitForSelector('#acts .pet-do.now', { timeout: 6000 });
+        assert.equal(await page.locator('.pet-scene.room').count(), 1, 'yanlış düğme başka ekrana götürmemeli');
+        await page.waitForTimeout(700);
+      }
+      await t(`#acts [data-do="${cur.now}"]`);
+      played.push(cur.step);
+      await SCREENS[cur.now === 'play' ? cur.step : cur.now]();
+    }
+    if (part < 2){
+      await page.waitForSelector('.pet-rest', { timeout: 25000 }); await page.waitForTimeout(700);
+      await shot('rest');
+      if (part < parts - 1) await t('#goon');
+    }
   }
-  await roomReady('giyinme');
-  await t('.pet-do.now'); await waitFor(page, '#park'); await page.waitForTimeout(650);       // yürüyüş
-  for (let r = 0; r < 3; r++){
-    const w = (await lastSaid(/^Where is the /)).replace('Where is the ', '').replace('?', '');
-    await t(`.park-obj[aria-label="${w}"]`);
-    await page.waitForTimeout(1400);
+  if (parts >= 3){
+    await page.waitForSelector('.sun-btn', { timeout: 20000 }); await page.waitForTimeout(600);
+    await shot('night');
+    await t('.sun-btn');
+    await roomReady('sabah');
   }
-  await page.waitForSelector('.park-obj.ball:not([disabled])', { timeout: 6000 });
-  if (shots) await page.screenshot({ path: path.join(SHOTS, shots + '-3-park.png') });
-  await t('.park-obj.ball');
-  await roomReady('yürüyüş');
-  assert.ok(await page.$eval('#pet', e => e.classList.contains('muddy')), 'yürüyüşten sonra çamurlu olmalı');
-  await t('.pet-do.now'); await waitFor(page, '.pet-scene.bathroom'); await page.waitForTimeout(650);   // banyo
-  for (let k = 0; k < 4; k++){ await place('#field [data-key="tool:soap"]', '#petdrop'); await page.waitForTimeout(300); }
-  if (shots) await page.screenshot({ path: path.join(SHOTS, shots + '-4-bath.png') });
-  await page.waitForSelector('#shower:not([disabled])'); await t('#shower');
-  await page.waitForSelector('#towel:not([disabled])'); await page.waitForTimeout(300);
-  await place('#towel', '#petdrop');
-  await roomReady('banyo');
-  assert.ok(!(await page.$eval('#pet', e => e.classList.contains('muddy'))), 'banyodan sonra temiz olmalı');
-  await feed();                                                   // akşam yemeği
-  await roomReady('akşam');
-  await t('.pet-do.now'); await waitFor(page, '.pet-scene.bedroom'); await page.waitForTimeout(650);  // uyku
-  await place('#brush', '#petdrop'); await page.waitForTimeout(2800);
-  await place('#petdrop', '#bed'); await page.waitForSelector('#lamp:not([disabled])', { timeout: 6000 });
-  if (shots) await page.screenshot({ path: path.join(SHOTS, shots + '-5-bed.png') });
-  await t('#lamp'); await page.waitForTimeout(600);
-  for (let k = 0; k < 5; k++){ await t(`.star-btn[data-i="${k}"]`); await page.waitForTimeout(250); }
-  await page.waitForSelector('.sun-btn', { timeout: 12000 }); await page.waitForTimeout(600);
-  if (shots) await page.screenshot({ path: path.join(SHOTS, shots + '-6-night.png') });
-  await t('.sun-btn');
-  await roomReady('sabah');
+  return played;
 }
 
 // Yol haritasındaki bir "öğren" durağını oynatır. wrongFirst: ilk soruda önce yanlış seç.
@@ -746,7 +812,8 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       await waitFor(pp, '#adopt'); await pp.waitForTimeout(800);
       await pp.screenshot({ path: path.join(SHOTS, 'pet-0-adopt.png') });
       await tap(pp, '.adopt-card[data-kind="kitten"]');
-      await playPetDay(pp, { mode: 'tap', shots: 'pet-light' });
+      const played = await playPetDay(pp, { mode: 'tap', shots: 'pet-light', wrongFirst: true });
+      assert.deepEqual(played, ['breakfast', 'dress', 'trip', 'bath', 'toys', 'snack', 'dinner', 'hide', 'sleep'], 'ilk günün planı');
       const st = await store(pp);
       assert.equal(st.pet.kind, 'kitten'); assert.equal(st.pet.day, 2); assert.equal(st.pet.days, 1); assert.equal(st.pet.step, 0);
       assert.ok(await pp.$eval('#pet', e => e.classList.contains('stage-kid')), 'bir günden sonra büyümüş olmalı');
@@ -757,9 +824,9 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       assert.deepEqual(pp.__errors, []);
     }, 'pet');
     await step('ikinci gün sürükleyerek oynanır; yanlış yiyecekte ipucu, ceza yok', async () => {
-      await tap(pp, '.pet-do.now'); await waitFor(pp, '#bowl'); await pp.waitForTimeout(650);
-      const w = await pp.evaluate(() => window.__bubu.clip.said.slice().reverse().find(x => /, please!$/.test(x)).replace(', please!', '').toLowerCase());
-      const wrong = await pp.$$eval('#field .item[data-item]', (els, w) => els.find(x => x.dataset.name.toLowerCase() !== w).dataset.key, w);
+      await tap(pp, '#acts [data-do="feed"]'); await waitFor(pp, '#bowl'); await pp.waitForTimeout(650);
+      const wantKey = await pp.$eval('#field', e => e.dataset.want);
+      const wrong = await pp.$$eval('#field .item[data-item]', (els, k) => els.find(x => x.dataset.key !== k).dataset.key, wantKey);
       await clearSpoken(pp);
       await drag(pp, `#field [data-key="${wrong}"]`, '#bowl'); await pp.waitForTimeout(1500);
       const sp = (await spoken(pp)).map(x => x.text).join(' | ');
@@ -770,18 +837,51 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       assert.equal(await pp.isVisible('.topbar'), true);
       assert.match(await pp.textContent('[data-act="pet"] small'), /2\. gün/);
       await tap(pp, '[data-act="pet"]');
-      await playPetDay(pp, { mode: 'drag' });
+      const played2 = await playPetDay(pp, { mode: 'drag', shots: 'pet-day2' });
+      assert.deepEqual(played2, ['breakfast', 'dress', 'trip', 'bath', 'snack', 'hide', 'dinner', 'friend', 'sleep'], 'ikinci gün farklı sıra ve farklı oyun');
       assert.equal((await store(pp)).pet.days, 2);
+      const said = (await spoken(pp)).map(x => x.text).join(' | ');
+      assert.match(said, /Let's go to the beach!/, 'ikinci gün gezi yeri sahil'); assert.match(said, /I like \w+!/); assert.match(said, /Knock, knock!/); assert.match(said, /Goodbye!/);
       assert.deepEqual(pp.__errors, []);
     }, 'pet');
     await pp.context().close();
+    for (const [w, h, day] of [[375, 548, 3], [667, 320, 4]]){
+      const dp = await openPage(browser, { viewport: { width: w, height: h }, save: { ...OLD_SAVE, pet: { kind: 'puppy', day, step: 0, days: 1, v: 2 } } });
+      await step(`${w}×${h}: ${day}. günün bütün ekranları sığar (gezi, oyunlar, bölüm sonu)`, async () => {
+        await tap(dp, '[data-act="pet"]');
+        const played = await playPetDay(dp, { mode: 'tap', shots: `pet-d${day}-${w}x${h}` });
+        assert.equal(played.length, 9);
+        assert.deepEqual(dp.__errors, []);
+      }, 'pet');
+      await dp.context().close();
+    }
+    const mp0 = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'kitten', day: 2, step: 4, days: 1 } } });
+    await step('eski kayıt: 6 adımlı günün "akşam yemeği" adımı yeni günde akşam yemeğine denk gelir', async () => {
+      await tap(mp0, '[data-act="pet"]'); await mp0.waitForSelector('#acts[data-now]');
+      assert.equal(await mp0.$eval('#acts', e => e.dataset.step), 'dinner');
+      assert.deepEqual(mp0.__errors, []);
+    }, 'pet');
+    await mp0.context().close();
+    const mp1 = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'kitten', day: 5, step: 0, days: 1, v: 2 } } });
+    await step('bir bölüm (3 adım) bitince bırakılabilir; geri gelince sıradaki bölüm başlar', async () => {
+      await tap(mp1, '[data-act="pet"]');
+      const played = await playPetDay(mp1, { parts: 1 });
+      assert.deepEqual(played, ['breakfast', 'dress', 'trip']);
+      assert.equal(await mp1.locator('.pet-rest').count(), 1);
+      await tap(mp1, '.end-actions [data-act="exit"]'); await mp1.waitForSelector('.feature');
+      assert.equal((await store(mp1)).pet.step, 3);
+      await tap(mp1, '[data-act="pet"]'); await mp1.waitForSelector('#acts[data-now]');
+      assert.equal(await mp1.$eval('#acts', e => e.dataset.step), 'bath', 'geri gelince sıradaki bölüm başlar');
+      assert.deepEqual(mp1.__errors, []);
+    }, 'pet');
+    await mp1.context().close();
     for (const [w, h, dark] of [[375, 548, false], [375, 548, true], [667, 320, false]]){
       const sp2 = await openPage(browser, { viewport: { width: w, height: h }, dark, save: { ...OLD_SAVE, pet: { kind: 'bunny', day: 3, step: 0, days: 3 } } });
       await step(`${w}×${h}${dark ? ' koyu' : ''}: hayvan odası ve mutfak sığar`, async () => {
         await tap(sp2, '[data-act="pet"]'); await waitFor(sp2, '.pet-scene.room'); await sp2.waitForTimeout(600);
         let f = await fits(sp2); assert.ok(f.docOverflow <= 0 && f.bodyOverflow <= 2 && f.wide <= 0, 'oda ' + JSON.stringify(f));
         await sp2.screenshot({ path: path.join(SHOTS, `pet-room-${w}x${h}${dark ? '-dark' : ''}.png`) });
-        await tap(sp2, '.pet-do.now'); await waitFor(sp2, '#bowl'); await sp2.waitForTimeout(600);
+        await tap(sp2, '#acts [data-do="feed"]'); await waitFor(sp2, '#bowl'); await sp2.waitForTimeout(600);
         f = await fits(sp2); assert.ok(f.bodyOverflow <= 2 && f.wide <= 0, 'mutfak ' + JSON.stringify(f));
         const sizes = await sp2.$$eval('#field .item, .act-btn, #bowl', els => els.map(e => Math.round(Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height))));
         assert.ok(Math.min(...sizes) >= 50, 'hedef çok küçük: ' + Math.min(...sizes));

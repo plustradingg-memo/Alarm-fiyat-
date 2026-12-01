@@ -846,6 +846,36 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .book-page .teach-line + .teach-line{color:var(--text)}
 .gift.big .gift-big{font-size:1.5em}
 .g-gift{position:absolute;top:-12px;right:-8px;font-size:34px;line-height:1;filter:drop-shadow(0 2px 0 var(--lip))}
+/* evcil dost: altı düğme, gezi yerleri, saklambaç, arkadaş ziyareti */
+.pet-actions{gap:6px}
+.pet-do{width:min(62px,calc((100vw - 32px - 30px) / 6));height:min(62px,calc((100vw - 32px - 30px) / 6))}
+.pet-do.soft{animation:boing .5s}
+.step:empty{filter:none}
+@media (orientation:landscape) and (max-height:540px){ .pet-actions{flex-wrap:wrap;justify-content:center;align-content:center;gap:6px} .pet-do{width:56px;height:56px} }
+.pet-scene.park.p-beach{background:linear-gradient(#9ED8FF,#D6F0FF 46%,#4FB4E8 46%,#7CCBF2 62%,#F6DFA4 62%)}
+.pet-scene.park.p-farm{background:linear-gradient(#BFE4FF,#E6F5FF 62%,#A6D96A 62%)}
+.pet-scene.park.p-forest{background:linear-gradient(#BFE6C9,#E2F5E6 62%,#5FAE5A 62%)}
+.pet-scene.park.p-yard{background:linear-gradient(var(--wall),var(--wall2) 62%,#8BD873 62%)}
+.pet-scene.park.p-farm .puddle{background:#8A5A33}
+.pet-scene.park.p-forest .puddle{background:#C9772B}
+.park-obj.big{font-size:clamp(58px,17vw,96px)}
+.hide-room{align-items:flex-end;justify-content:space-around;padding:0 3% 9%}
+.hide-obj{position:relative;z-index:2;background:none;border:0;padding:2px;border-radius:22px;font-size:clamp(64px,22vw,112px);line-height:1}
+.hide-obj.soft > .emo{animation:boing .5s}
+.hide-obj.hint-glow{box-shadow:0 0 0 4px var(--paper),0 0 0 10px var(--sun);background:rgba(255,255,255,.35)}
+.hide-pet{position:absolute;left:50%;--pw:clamp(44px,15vw,74px);width:var(--pw);transform:translateX(-50%);pointer-events:none;animation:pop-in .4s}
+.hide-pet.rel-on{bottom:74%;z-index:3}
+.hide-pet.rel-in{bottom:62%;z-index:-1}
+.hide-pet.rel-under{bottom:-16%;z-index:3}
+.hide-pet.rel-next{left:104%;bottom:2%;z-index:3}
+.friend-room{justify-content:flex-start;padding-left:8%}
+.door{position:absolute;right:5%;bottom:8%;z-index:2;background:none;border:0;padding:2px;border-radius:18px;font-size:clamp(84px,30vw,150px);line-height:1}
+.door.open{opacity:.35;pointer-events:none}
+.door.hint-glow{box-shadow:0 0 0 4px var(--paper),0 0 0 10px var(--sun)}
+.friend{position:absolute;right:22%;bottom:6%;z-index:3;--pw:clamp(84px,26vw,150px);animation:pop-in .5s;transition:transform .6s ease-in,opacity .6s}
+.friend[hidden]{display:none}
+.friend.leave{transform:translateX(120%);opacity:0}
+.friend-room .host{--pw:clamp(90px,28vw,160px)}
 /* iki resimli anlatımlar */
 .duo{position:relative;display:inline-block;width:1.12em;height:1.12em;vertical-align:middle}
 .duo > .emo:first-child{position:absolute;left:-.02em;top:-.04em;font-size:.92em}
@@ -1202,7 +1232,7 @@ function shapeSVG(s, fill){
 /* ---------- resimler: her cihazda aynı görünen 3B çizimler ----------
    Emojiler art/ klasöründeki atlaslardan (Microsoft Fluent Emoji 3D, MIT) çizilir. Atlas yüklenemezse
    (ör. sayfa tek dosya olarak açıldıysa) cihazın kendi emojisi görünür. Harita: tools/make-art.py */
-const ART = {"⏰":[0,0,0],"☀":[0,1,0],"☁":[0,2,0],"☔":[0,3,0],"☕":[0,4,0],"⚖":[0,5,0],"⚡":[0,6,0],"⚽":[0,7,0],"⛅":[0,0,1],"⛰":[0,1,1],"⛵":[0,2,1],"✈":[0,3,1],"✋":[0,4,1],"❄":[0,5,1],"⬆":[0,6,1],"⬇":[0,7,1],"⭐":[0,0,2],"🃏":[0,1,2],"🌃":[0,2,2],"🌅":[0,3,2],"🌈":[0,4,2],"🌊":[0,5,2],"🌋":[0,6,2],"🌙":[0,7,2],"🌧":[0,0,3],"🌳":[0,1,3],"🌶":[0,2,3],"🌸":[0,3,3],"🌻":[0,4,3],"🌼":[0,5,3],"🌽":[0,6,3],"🍁":[0,7,3],"🍄":[0,0,4],"🍅":[0,1,4],"🍆":[0,2,4],"🍇":[0,3,4],"🍉":[0,4,4],"🍊":[0,5,4],"🍋":[0,6,4],"🍌":[0,7,4],"🍍":[0,0,5],"🍎":[0,1,5],"🍐":[0,2,5],"🍑":[0,3,5],"🍒":[0,4,5],"🍓":[0,5,5],"🍕":[0,6,5],"🍚":[0,7,5],"🍞":[0,0,6],"🍦":[0,1,6],"🍪":[0,2,6],"🍫":[0,3,6],"🍭":[0,4,6],"🍯":[0,5,6],"🍰":[0,6,6],"🍲":[0,7,6],"🍽":[0,0,7],"🎁":[0,1,7],"🎂":[0,2,7],"🎈":[0,3,7],"🎒":[0,4,7],"🎠":[0,5,7],"🎨":[0,6,7],"🎲":[0,7,7],"🎵":[1,0,0],"🎸":[1,1,0],"🎹":[1,2,0],"🎺":[1,3,0],"🏃":[1,4,0],"🏆":[1,5,0],"🏊":[1,6,0],"🏍":[1,7,0],"🏎":[1,0,1],"🏠":[1,1,1],"🏫":[1,2,1],"🏰":[1,3,1],"🐉":[1,4,1],"🐌":[1,5,1],"🐑":[1,6,1],"🐔":[1,7,1],"🐘":[1,0,2],"🐙":[1,1,2],"🐞":[1,2,2],"🐟":[1,3,2],"🐠":[1,4,2],"🐢":[1,5,2],"🐦":[1,6,2],"🐧":[1,7,2],"🐬":[1,0,3],"🐮":[1,1,3],"🐰":[1,2,3],"🐱":[1,3,3],"🐳":[1,4,3],"🐴":[1,5,3],"🐵":[1,6,3],"🐶":[1,7,3],"🐸":[1,0,4],"🐻":[1,1,4],"🐼":[1,2,4],"🐾":[1,3,4],"👀":[1,4,4],"👁":[1,5,4],"👂":[1,6,4],"👃":[1,7,4],"👄":[1,0,5],"👅":[1,1,5],"👆":[1,2,5],"👋":[1,3,5],"👏":[1,4,5],"👐":[1,5,5],"👑":[1,6,5],"👒":[1,7,5],"👓":[1,0,6],"👕":[1,1,6],"👖":[1,2,6],"👗":[1,3,6],"👚":[1,4,6],"👟":[1,5,6],"👢":[1,6,6],"👣":[1,7,6],"👦":[1,0,7],"👧":[1,1,7],"👨":[1,2,7],"👨‍👩‍👧":[1,3,7],"👩":[1,4,7],"👮":[1,5,7],"👴":[1,6,7],"👵":[1,7,7],"👶":[2,0,0],"👻":[2,1,0],"👽":[2,2,0],"💃":[2,3,0],"💌":[2,4,0],"💎":[2,5,0],"💡":[2,6,0],"💧":[2,7,0],"💨":[2,0,1],"💪":[2,1,1],"💬":[2,2,1],"📕":[2,3,1],"📖":[2,4,1],"📗":[2,5,1],"📘":[2,6,1],"📙":[2,7,1],"📚":[2,0,2],"📦":[2,1,2],"📱":[2,2,2],"📺":[2,3,2],"🔍":[2,4,2],"🔎":[2,5,2],"🔑":[2,6,2],"🔟":[2,7,2],"🔢":[2,0,3],"🔥":[2,1,3],"🔺":[2,2,3],"🕰":[2,3,3],"🖍":[2,4,3],"🖼":[2,5,3],"😀":[2,6,3],"😊":[2,7,3],"😋":[2,0,4],"😔":[2,1,4],"😠":[2,2,4],"😢":[2,3,4],"😨":[2,4,4],"😲":[2,5,4],"😴":[2,6,4],"🙂":[2,7,4],"🙌":[2,0,5],"🙏":[2,1,5],"🚀":[2,2,5],"🚁":[2,3,5],"🚂":[2,4,5],"🚌":[2,5,5],"🚑":[2,6,5],"🚒":[2,7,5],"🚓":[2,0,6],"🚕":[2,1,6],"🚗":[2,2,6],"🚚":[2,3,6],"🚜":[2,4,6],"🚢":[2,5,6],"🚦":[2,6,6],"🚪":[2,7,6],"🚲":[2,0,7],"🚶":[2,1,7],"🚿":[2,2,7],"🛁":[2,3,7],"🛋":[2,4,7],"🛌":[2,5,7],"🛎":[2,6,7],"🛏":[2,7,7],"🛒":[3,0,0],"🛴":[3,1,0],"🤒":[3,2,0],"🤔":[3,3,0],"🤖":[3,4,0],"🤗":[3,5,0],"🤪":[3,6,0],"🤾":[3,7,0],"🥁":[3,0,1],"🥄":[3,1,1],"🥐":[3,2,1],"🥒":[3,3,1],"🥔":[3,4,1],"🥕":[3,5,1],"🥚":[3,6,1],"🥛":[3,7,1],"🥝":[3,0,2],"🥣":[3,1,2],"🥤":[3,2,2],"🥦":[3,3,2],"🥪":[3,4,2],"🥬":[3,5,2],"🥱":[3,6,2],"🥵":[3,7,2],"🥶":[3,0,3],"🦁":[3,1,3],"🦄":[3,2,3],"🦆":[3,3,3],"🦈":[3,4,3],"🦉":[3,5,3],"🦋":[3,6,3],"🦒":[3,7,3],"🦖":[3,0,4],"🦚":[3,1,4],"🦩":[3,2,4],"🦴":[3,3,4],"🦵":[3,4,4],"🦷":[3,5,4],"🧀":[3,6,4],"🧃":[3,7,4],"🧄":[3,0,5],"🧅":[3,1,5],"🧑‍⚕":[3,2,5],"🧑‍🎤":[3,3,5],"🧑‍🏫":[3,4,5],"🧑‍🤝‍🧑":[3,5,5],"🧗":[3,6,5],"🧠":[3,7,5],"🧢":[3,0,6],"🧣":[3,1,6],"🧤":[3,2,6],"🧥":[3,3,6],"🧦":[3,4,6],"🧩":[3,5,6],"🧮":[3,6,6],"🧸":[3,7,6],"🧺":[3,0,7],"🧼":[3,1,7],"🪀":[3,2,7],"🪁":[3,3,7],"🪄":[3,4,7],"🪅":[3,5,7],"🪐":[3,6,7],"🪑":[3,7,7],"🪞":[4,0,0],"🪟":[4,1,0],"🪥":[4,2,0],"🪴":[4,3,0]};/*END-ART*/
+const ART = {"⏰":[0,0,0],"☀":[0,1,0],"☁":[0,2,0],"☔":[0,3,0],"☕":[0,4,0],"⚖":[0,5,0],"⚡":[0,6,0],"⚽":[0,7,0],"⛅":[0,0,1],"⛰":[0,1,1],"⛵":[0,2,1],"✈":[0,3,1],"✋":[0,4,1],"❄":[0,5,1],"⬆":[0,6,1],"⬇":[0,7,1],"⭐":[0,0,2],"🃏":[0,1,2],"🌃":[0,2,2],"🌅":[0,3,2],"🌈":[0,4,2],"🌊":[0,5,2],"🌋":[0,6,2],"🌙":[0,7,2],"🌧":[0,0,3],"🌲":[0,1,3],"🌳":[0,2,3],"🌶":[0,3,3],"🌸":[0,4,3],"🌻":[0,5,3],"🌼":[0,6,3],"🌽":[0,7,3],"🍁":[0,0,4],"🍂":[0,1,4],"🍄":[0,2,4],"🍅":[0,3,4],"🍆":[0,4,4],"🍇":[0,5,4],"🍉":[0,6,4],"🍊":[0,7,4],"🍋":[0,0,5],"🍌":[0,1,5],"🍍":[0,2,5],"🍎":[0,3,5],"🍐":[0,4,5],"🍑":[0,5,5],"🍒":[0,6,5],"🍓":[0,7,5],"🍕":[0,0,6],"🍚":[0,1,6],"🍞":[0,2,6],"🍦":[0,3,6],"🍪":[0,4,6],"🍫":[0,5,6],"🍭":[0,6,6],"🍯":[0,7,6],"🍰":[0,0,7],"🍲":[0,1,7],"🍽":[0,2,7],"🎁":[0,3,7],"🎂":[0,4,7],"🎈":[0,5,7],"🎒":[0,6,7],"🎠":[0,7,7],"🎨":[1,0,0],"🎲":[1,1,0],"🎵":[1,2,0],"🎸":[1,3,0],"🎹":[1,4,0],"🎺":[1,5,0],"🏃":[1,6,0],"🏆":[1,7,0],"🏊":[1,0,1],"🏍":[1,1,1],"🏎":[1,2,1],"🏖":[1,3,1],"🏠":[1,4,1],"🏫":[1,5,1],"🏰":[1,6,1],"🐉":[1,7,1],"🐌":[1,0,2],"🐑":[1,1,2],"🐔":[1,2,2],"🐘":[1,3,2],"🐙":[1,4,2],"🐞":[1,5,2],"🐟":[1,6,2],"🐠":[1,7,2],"🐢":[1,0,3],"🐦":[1,1,3],"🐧":[1,2,3],"🐬":[1,3,3],"🐮":[1,4,3],"🐰":[1,5,3],"🐱":[1,6,3],"🐳":[1,7,3],"🐴":[1,0,4],"🐵":[1,1,4],"🐶":[1,2,4],"🐸":[1,3,4],"🐻":[1,4,4],"🐼":[1,5,4],"🐾":[1,6,4],"👀":[1,7,4],"👁":[1,0,5],"👂":[1,1,5],"👃":[1,2,5],"👄":[1,3,5],"👅":[1,4,5],"👆":[1,5,5],"👋":[1,6,5],"👏":[1,7,5],"👐":[1,0,6],"👑":[1,1,6],"👒":[1,2,6],"👓":[1,3,6],"👕":[1,4,6],"👖":[1,5,6],"👗":[1,6,6],"👚":[1,7,6],"👟":[1,0,7],"👢":[1,1,7],"👣":[1,2,7],"👦":[1,3,7],"👧":[1,4,7],"👨":[1,5,7],"👨‍👩‍👧":[1,6,7],"👩":[1,7,7],"👮":[2,0,0],"👴":[2,1,0],"👵":[2,2,0],"👶":[2,3,0],"👻":[2,4,0],"👽":[2,5,0],"💃":[2,6,0],"💌":[2,7,0],"💎":[2,0,1],"💡":[2,1,1],"💧":[2,2,1],"💨":[2,3,1],"💪":[2,4,1],"💬":[2,5,1],"📕":[2,6,1],"📖":[2,7,1],"📗":[2,0,2],"📘":[2,1,2],"📙":[2,2,2],"📚":[2,3,2],"📦":[2,4,2],"📱":[2,5,2],"📺":[2,6,2],"🔍":[2,7,2],"🔎":[2,0,3],"🔑":[2,1,3],"🔟":[2,2,3],"🔢":[2,3,3],"🔥":[2,4,3],"🔺":[2,5,3],"🕰":[2,6,3],"🖍":[2,7,3],"🖼":[2,0,4],"😀":[2,1,4],"😊":[2,2,4],"😋":[2,3,4],"😔":[2,4,4],"😠":[2,5,4],"😢":[2,6,4],"😨":[2,7,4],"😲":[2,0,5],"😴":[2,1,5],"🙂":[2,2,5],"🙈":[2,3,5],"🙌":[2,4,5],"🙏":[2,5,5],"🚀":[2,6,5],"🚁":[2,7,5],"🚂":[2,0,6],"🚌":[2,1,6],"🚑":[2,2,6],"🚒":[2,3,6],"🚓":[2,4,6],"🚕":[2,5,6],"🚗":[2,6,6],"🚚":[2,7,6],"🚜":[2,0,7],"🚢":[2,1,7],"🚦":[2,2,7],"🚪":[2,3,7],"🚲":[2,4,7],"🚶":[2,5,7],"🚿":[2,6,7],"🛁":[2,7,7],"🛋":[3,0,0],"🛌":[3,1,0],"🛎":[3,2,0],"🛏":[3,3,0],"🛒":[3,4,0],"🛴":[3,5,0],"🤒":[3,6,0],"🤔":[3,7,0],"🤖":[3,0,1],"🤗":[3,1,1],"🤪":[3,2,1],"🤾":[3,3,1],"🥁":[3,4,1],"🥄":[3,5,1],"🥐":[3,6,1],"🥒":[3,7,1],"🥔":[3,0,2],"🥕":[3,1,2],"🥚":[3,2,2],"🥛":[3,3,2],"🥝":[3,4,2],"🥣":[3,5,2],"🥤":[3,6,2],"🥦":[3,7,2],"🥪":[3,0,3],"🥬":[3,1,3],"🥱":[3,2,3],"🥵":[3,3,3],"🥶":[3,4,3],"🦁":[3,5,3],"🦄":[3,6,3],"🦆":[3,7,3],"🦈":[3,0,4],"🦉":[3,1,4],"🦋":[3,2,4],"🦒":[3,3,4],"🦖":[3,4,4],"🦚":[3,5,4],"🦩":[3,6,4],"🦴":[3,7,4],"🦵":[3,0,5],"🦷":[3,1,5],"🧀":[3,2,5],"🧃":[3,3,5],"🧄":[3,4,5],"🧅":[3,5,5],"🧑‍⚕":[3,6,5],"🧑‍🎤":[3,7,5],"🧑‍🏫":[3,0,6],"🧑‍🤝‍🧑":[3,1,6],"🧗":[3,2,6],"🧠":[3,3,6],"🧢":[3,4,6],"🧣":[3,5,6],"🧤":[3,6,6],"🧥":[3,7,6],"🧦":[3,0,7],"🧩":[3,1,7],"🧮":[3,2,7],"🧸":[3,3,7],"🧺":[3,4,7],"🧼":[3,5,7],"🪀":[3,6,7],"🪁":[3,7,7],"🪄":[4,0,0],"🪅":[4,1,0],"🪐":[4,2,0],"🪑":[4,3,0],"🪞":[4,4,0],"🪟":[4,5,0],"🪣":[4,6,0],"🪥":[4,7,0],"🪴":[4,0,1]};/*END-ART*/
 function artify(el){
   if (el.classList.contains('art')) return;
   const m = ART[el.textContent.trim().replace(/\uFE0F/g, '')];
@@ -2421,34 +2451,80 @@ function viewMarket(){
 // üzülme ya da ceza yok: rutin yalnızca çocuk oynadıkça ilerler; her tamamlanan günle hayvan büyür.
 const PET_KINDS = {
   puppy:  { en: 'puppy',  name: 'Max',  icon: '🐶', good: 'Good puppy!', body: '#D9A066', dark: '#9C6235', light: '#F6E1C2',
-    food: [['food:milk', 'food:bread'], ['food:rice', 'vegetables:carrot']] },
+    pool: ['food:milk', 'food:bread', 'food:rice', 'vegetables:carrot', 'food:egg', 'food:cheese', 'fruits:apple', 'food:soup', 'fruits:banana', 'food:cookie'] },
   kitten: { en: 'kitten', name: 'Luna', icon: '🐱', good: 'Good kitty!', body: '#F2A65A', dark: '#C46F23', light: '#FCE3C4',
-    food: [['food:milk', 'animals:fish'], ['food:rice', 'food:cheese']] },
+    pool: ['food:milk', 'animals:fish', 'food:rice', 'food:cheese', 'food:egg', 'food:soup', 'food:bread', 'fruits:apple', 'fruits:strawberry', 'food:cookie'] },
   bunny:  { en: 'bunny',  name: 'Coco', icon: '🐰', good: 'Good bunny!', body: '#EFE8E2', dark: '#B7A79A', light: '#FFFFFF',
-    food: [['vegetables:carrot', 'fruits:apple'], ['vegetables:lettuce', 'fruits:banana']] }
+    pool: ['vegetables:carrot', 'fruits:apple', 'vegetables:lettuce', 'fruits:banana', 'fruits:strawberry', 'vegetables:corn', 'fruits:pear', 'vegetables:tomato', 'fruits:grapes', 'fruits:watermelon'] }
 };
-const PET_FOOD_POOL = ['food:milk', 'food:bread', 'food:egg', 'food:cheese', 'food:rice', 'food:soup', 'fruits:apple', 'fruits:banana',
-  'fruits:strawberry', 'vegetables:carrot', 'vegetables:lettuce', 'animals:fish', 'food:cookie'];
-const PET_ROUTINE = [
-  { id: 'breakfast', act: 'feed', icon: '🥣', time: 'morning' },
-  { id: 'dress', act: 'dress', icon: '👕', time: 'morning' },
-  { id: 'walk', act: 'walk', icon: '🌳', time: 'noon' },
-  { id: 'bath', act: 'bath', icon: '🛁', time: 'afternoon' },
-  { id: 'dinner', act: 'feed', icon: '🍽️', time: 'evening' },
-  { id: 'sleep', act: 'sleep', icon: '🌙', time: 'night' }
-];
+// Yemekten sonra hayvan sevdiğini söyler: "I like apples!"
+const FOOD_LIKE = { 'food:milk': 'milk', 'food:bread': 'bread', 'food:rice': 'rice', 'food:egg': 'eggs', 'food:cheese': 'cheese', 'food:soup': 'soup', 'food:cookie': 'cookies',
+  'animals:fish': 'fish', 'fruits:apple': 'apples', 'fruits:banana': 'bananas', 'fruits:strawberry': 'strawberries', 'fruits:pear': 'pears', 'fruits:grapes': 'grapes',
+  'fruits:watermelon': 'watermelon', 'vegetables:carrot': 'carrots', 'vegetables:lettuce': 'lettuce', 'vegetables:corn': 'corn', 'vegetables:tomato': 'tomatoes' };
+const PET_FOOD_POOL = Object.keys(FOOD_LIKE);
+// Menü her gün ve her öğünde değişir: hayvanın yiyecek listesinde sırayla ilerler.
+function petMenu(r, meal){ const pool = PET_KINDS[r.kind].pool, i = ((r.day - 1) * 3 + meal) * 2; return [pool[i % pool.length], pool[(i + 1) % pool.length]]; }
+// Günün 9 adımı üç kısa bölümdür (sabah, öğle, akşam; her biri 3 adım). Hayvan isteğini söyler, çocuk doğru düğmeyi seçer.
+// Gerçek zamana bağlı acıkma, üzülme ya da ceza yok.
+const PET_STEPS = {
+  breakfast: { act: 'feed', icon: '🥣', meal: 0, need: ["I'm hungry!", 'Breakfast time!'] },
+  snack:     { act: 'feed', icon: '🍎', meal: 1, need: ["I'm hungry!", 'Snack time!'] },
+  dinner:    { act: 'feed', icon: '🍽️', meal: 2, need: ["I'm hungry!", 'Dinner time!'] },
+  dress:     { act: 'dress', icon: '👕', need: ["Let's get dressed!"] },
+  trip:      { act: 'walk', icon: '🌳', need: ["Let's go out!"] },
+  bath:      { act: 'bath', icon: '🛁', need: ["I'm dirty!", 'Bath time!'] },
+  toys:      { act: 'play', icon: '⚽', need: ["Let's play!"] },
+  hide:      { act: 'play', icon: '🙈', need: ["Let's play!"] },
+  friend:    { act: 'play', icon: '🚪', need: ["Let's play!"] },
+  sleep:     { act: 'sleep', icon: '🌙', need: ["I'm sleepy!", 'Bedtime!'] }
+};
+const PET_GAMES = ['toys', 'hide', 'friend'];
+function petPlan(day){
+  const d = day - 1, g1 = PET_GAMES[d % 3], g2 = PET_GAMES[(d + 1) % 3];
+  return ['breakfast', 'dress', 'trip'].concat(d % 2 ? ['bath', 'snack', g1] : ['bath', g1, 'snack'], ['dinner', g2, 'sleep']);
+}
+const petStep = r => petPlan(r.day)[r.step];
+const petTime = r => ['morning', 'noon', 'evening', 'night'][Math.min(3, Math.floor(r.step / 3))];
 const PET_ACTS = [
   { id: 'feed', icon: '🥣', label: 'Besle' }, { id: 'dress', icon: '👕', label: 'Giydir' }, { id: 'walk', icon: '🌳', label: 'Gezdir' },
-  { id: 'bath', icon: '🛁', label: 'Yıka' }, { id: 'sleep', icon: '🛏️', label: 'Uyut' }
+  { id: 'play', icon: '⚽', label: 'Oyna' }, { id: 'bath', icon: '🛁', label: 'Yıka' }, { id: 'sleep', icon: '🛏️', label: 'Uyut' }
 ];
+// Gezi yeri her gün değişir; her yerde o yere özgü dört şey bulunur, sonra bir oyun oynanır.
+const PET_PLACES = [
+  { id: 'park', icon: '🌳', go: "Let's go to the park!", toy: '⚽', play: 'Throw the ball!', act: 'Fetch!', mess: 'Splash!',
+    finds: [['nature:tree', 'A tree!'], ['animals:bird', 'A bird!'], ['nature:flower', 'A flower!'], ['animals:butterfly', 'A butterfly!']] },
+  { id: 'beach', icon: '🏖️', go: "Let's go to the beach!", toy: '🪣', play: "Let's play in the sand!", act: 'Dig, dig, dig!', mess: 'Splash!',
+    finds: [['vehicles:boat', 'A boat!'], ['nature:sun', 'The sun!'], ['animals:fish', 'A fish!'], ['nature:sea', 'The sea!']] },
+  { id: 'farm', icon: '🚜', go: "Let's go to the farm!", toy: '🚜', play: 'Ride the tractor!', act: 'Vroom, vroom!', mess: 'Mud!',
+    finds: [['animals:horse', 'A horse!'], ['animals:duck', 'A duck!'], ['animals:sheep', 'A sheep!'], ['animals:cow', 'A cow!']] },
+  { id: 'forest', icon: '🌲', go: "Let's go to the forest!", toy: '🍂', play: 'Jump in the leaves!', act: 'Jump, jump, jump!', mess: 'Oops!',
+    finds: [['nature:tree', 'A tree!'], ['animals:frog', 'A frog!'], ['vegetables:mushroom', 'A mushroom!'], ['animals:rabbit', 'A rabbit!']] }
+];
+const petPlace = r => PET_PLACES[(r.day - 1) % PET_PLACES.length];
+// Oyuncak oyunu: Bubu komutu söyler, çocuk doğru oyuncağa dokunur.
+const PET_TOYS = [
+  { k: 'toys:ball', cmd: 'Throw the ball!', re: 'Fetch!' }, { k: 'toys:kite', cmd: 'Fly the kite!', re: 'Up, up, up!' },
+  { k: 'toys:balloon', cmd: 'Catch the balloon!', re: 'Jump!' }, { k: 'toys:drum', cmd: 'Play the drum!', re: 'Boom, boom, boom!' },
+  { k: 'toys:teddy bear', cmd: 'Hug the teddy bear!', re: 'Aww!' }
+];
+// Saklambaç: hayvan bir eşyanın içinde / üstünde / altında / yanında saklanır.
+const HIDE_OBJS = { bed: '🛏️', box: '📦', chair: '🪑' };
+const HIDE_SPOTS = [
+  { o: 'bed', rel: 'under', hint: 'Under the bed!', me: "I'm under the bed!" }, { o: 'box', rel: 'in', hint: 'In the box!', me: "I'm in the box!" },
+  { o: 'chair', rel: 'on', hint: 'On the chair!', me: "I'm on the chair!" }, { o: 'bed', rel: 'on', hint: 'On the bed!', me: "I'm on the bed!" },
+  { o: 'chair', rel: 'under', hint: 'Under the chair!', me: "I'm under the chair!" }, { o: 'box', rel: 'next', hint: 'Next to the box!', me: "I'm next to the box!" }
+];
+// Hava ve o gün giyilecekler; aynı havada kıyafet takımı gün gün değişir.
 const WEATHERS = [
-  { id: 'sunny', icon: '☀️', clothes: ['clothes:hat', 'clothes:glasses'] },
-  { id: 'rainy', icon: '🌧️', clothes: ['clothes:boots', 'clothes:coat'] },
-  { id: 'snowy', icon: '❄️', clothes: ['clothes:scarf', 'clothes:gloves'] }
+  { id: 'sunny', icon: '☀️', sets: [['clothes:hat', 'clothes:glasses'], ['clothes:cap', 'clothes:T-shirt'], ['clothes:dress', 'clothes:hat'], ['clothes:T-shirt', 'clothes:shoes']] },
+  { id: 'rainy', icon: '🌧️', sets: [['clothes:boots', 'clothes:coat'], ['clothes:coat', 'clothes:pants'], ['clothes:boots', 'clothes:cap']] },
+  { id: 'snowy', icon: '❄️', sets: [['clothes:scarf', 'clothes:gloves'], ['clothes:coat', 'clothes:socks'], ['clothes:scarf', 'clothes:boots']] }
 ];
+WEATHERS.forEach(x => { x.clothes = x.sets.reduce((a, t) => a.concat(t), []).filter((k, i, a) => a.indexOf(k) === i); });
+const petClothes = r => { const x = WEATHERS[(r.day - 1) % WEATHERS.length]; return x.sets[Math.floor((r.day - 1) / WEATHERS.length) % x.sets.length]; };
 // Giysiler hayvanın gövdesine göre çizilir (hayvan çizimiyle aynı 200×210 ölçü); hayvanla birlikte sallanır, büyür.
 // Baş: daire (100,92) r48 · gövde: elips (100,158) 50×40 · ayaklar: (74,194) ve (126,194).
-const WEAR_ORDER = ['clothes:coat', 'clothes:boots', 'clothes:gloves', 'clothes:scarf', 'clothes:glasses', 'clothes:cap', 'clothes:hat'];
+const WEAR_ORDER = ['clothes:pants', 'clothes:T-shirt', 'clothes:dress', 'clothes:coat', 'clothes:socks', 'clothes:shoes', 'clothes:boots', 'clothes:gloves', 'clothes:scarf', 'clothes:glasses', 'clothes:cap', 'clothes:hat'];
 const WEAR_AT = {
   'clothes:hat': () => `<g stroke="#B8923F" stroke-width="3" stroke-linejoin="round"><ellipse cx="100" cy="53" rx="52" ry="11" fill="#F4D58D"/><path d="M72 53Q72 14 100 14Q128 14 128 53Q100 61 72 53Z" fill="#F7DE9E"/>
     <path d="M72 46Q100 55 128 46L128 53Q100 61 72 53Z" fill="#9B6BDF" stroke="#6E46B0"/><circle cx="124" cy="50" r="6" fill="#B58AF0" stroke="#6E46B0"/></g>`,
@@ -2465,9 +2541,20 @@ const WEAR_AT = {
   'clothes:gloves': () => [[50, 1], [150, -1]].map(([x, d]) => `<g stroke="#4C7FA6" stroke-width="3" stroke-linejoin="round" transform="rotate(${d * 14} ${x} 166)"><circle cx="${x + d * 11}" cy="160" r="6.5" fill="#7FB0D6"/>
     <ellipse cx="${x}" cy="168" rx="12" ry="15" fill="#8FBDE0"/><path d="M${x - 11} 157h22v-9a4 4 0 0 0-4-4h-14a4 4 0 0 0-4 4z" fill="#5E94BD"/></g>`).join(''),
   'clothes:boots': () => [74, 126].map(x => `<g stroke="#A8324A" stroke-width="3" stroke-linejoin="round"><path d="M${x - 11} 172h22v16q7 2 7 9q0 8-9 8h-18q-9 0-9-8q0-7 7-9z" fill="#E8506B"/>
-    <path d="M${x - 11} 178h22" fill="none" stroke="#FFC1CC" stroke-width="4"/><path d="M${x - 16} 201Q${x} 207 ${x + 16} 201" fill="none" stroke-width="4" stroke-linecap="round"/></g>`).join('')
+    <path d="M${x - 11} 178h22" fill="none" stroke="#FFC1CC" stroke-width="4"/><path d="M${x - 16} 201Q${x} 207 ${x + 16} 201" fill="none" stroke-width="4" stroke-linecap="round"/></g>`).join(''),
+  'clothes:T-shirt': () => `<g stroke="#2E9C82" stroke-width="3" stroke-linejoin="round"><ellipse cx="57" cy="146" rx="11" ry="9" transform="rotate(-32 57 146)" fill="#7FDCC4"/><ellipse cx="143" cy="146" rx="11" ry="9" transform="rotate(32 143 146)" fill="#7FDCC4"/>
+    <path d="M68.8 128.4A48 48 0 0 0 131.2 128.4A52 37 0 0 1 145.4 176Q100 187 54.6 176A52 37 0 0 1 68.8 128.4Z" fill="#8EE5CE"/>
+    <path d="M100 150l3.4 7 7.6 1-5.5 5.3 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.5-5.3 7.6-1z" fill="#FFE066" stroke="#D9A21B" stroke-width="2"/></g>`,
+  'clothes:dress': () => `<g stroke="#2A569A" stroke-width="3" stroke-linejoin="round"><path d="M68.8 128.4A48 48 0 0 0 131.2 128.4L148 160L166 197Q100 210 34 197L52 160Z" fill="#4C8BE8"/>
+    <path d="M52 160Q100 172 148 160" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><path d="M34 197Q100 210 166 197" fill="none" stroke="#BFD9FF" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="100" cy="150" r="4" fill="#FFE066" stroke="none"/></g>`,
+  'clothes:pants': () => `<g stroke="#2F4F8F" stroke-width="3" stroke-linejoin="round"><path d="M52 168Q100 180 148 168L145 192Q126 204 107 196L100 184L93 196Q74 204 55 192Z" fill="#5B86D6"/>
+    <path d="M100 176V184M60 174l6 6M140 174l-6 6" fill="none" stroke="#BFD3FF" stroke-width="2.5" stroke-linecap="round"/></g>`,
+  'clothes:socks': () => [74, 126].map(x => `<g stroke="#9AA7BD" stroke-width="3" stroke-linejoin="round"><path d="M${x - 10} 176h20v12q8 2 8 8q0 8-9 8h-18q-9 0-9-8q0-6 8-8z" fill="#FFFFFF"/>
+    <path d="M${x - 10} 181h20M${x - 10} 187h20" fill="none" stroke="#F0596B" stroke-width="3"/></g>`).join(''),
+  'clothes:shoes': () => [74, 126].map(x => `<g stroke="#1F5FA8" stroke-width="3" stroke-linejoin="round"><path d="M${x - 17} 196q0-11 13-12h8q13 1 13 12q0 8-9 8h-16q-9 0-9-8z" fill="#3F8FE8"/>
+    <path d="M${x - 16} 200Q${x} 206 ${x + 16} 200" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><path d="M${x - 5} 188l10 0M${x - 4} 192l8 0" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/></g>`).join('')
 };
-const PET_TIMES = ['morning', 'morning', 'noon', 'afternoon', 'evening', 'night', 'night'];
 const PET_LOVE = ['Hi!', 'I love you!', 'Hee hee!', 'That tickles!'];
 const pleaseLine = w => ['en', `${A(say(w)).slice(0, -1)}, please!`];
 function petRec(){
@@ -2475,7 +2562,10 @@ function petRec(){
   if (!r || typeof r !== 'object' || Array.isArray(r)) r = S.pet = {};
   if (!PET_KINDS[r.kind]) r.kind = null;
   const num = (v, d) => { const n = typeof v === 'string' ? Number(v) : v; return (typeof n === 'number' && isFinite(n) && n >= 0) ? Math.floor(n) : d; };
-  r.day = Math.max(1, num(r.day, 1)); r.step = Math.min(6, num(r.step, 0)); r.days = num(r.days, 0);
+  r.day = Math.max(1, num(r.day, 1)); r.step = num(r.step, 0); r.days = num(r.days, 0);
+  // Eski günde 6 adım vardı (6 = gece); yeni günde 9 adım var (9 = gece).
+  if (r.v !== 2){ r.step = [0, 1, 2, 3, 6, 8, 9][Math.min(6, r.step)]; r.v = 2; }
+  r.step = Math.min(9, r.step);
   if (!Array.isArray(r.outfit)) r.outfit = [];
   r.outfit = r.outfit.filter((k, i, a) => typeof k === 'string' && WEAR_AT[k] && a.indexOf(k) === i);
   r.muddy = !!r.muddy;
@@ -2531,7 +2621,8 @@ let wearAll = true;      // oda ve gardıropta çocuğun giydirdikleri de görü
 function wearHTML(r){
   const keys = wearAll ? r.outfit.concat(r.style.filter(k => r.outfit.indexOf(k) < 0)) : r.outfit;
   // Alttan üste: palto, çizme, eldiven, atkı, gözlük, şapka. Kep ve şapka birlikteyse yalnızca şapka görünür.
-  return WEAR_ORDER.filter(k => keys.indexOf(k) > -1 && !(k === 'clothes:cap' && keys.indexOf('clothes:hat') > -1))
+  const has = k => keys.indexOf(k) > -1;
+  return WEAR_ORDER.filter(k => has(k) && !(k === 'clothes:cap' && has('clothes:hat')) && !(k === 'clothes:shoes' && has('clothes:boots')) && !(k === 'clothes:T-shirt' && has('clothes:dress')))
     .map(k => `<g class="wear-item" data-key="${k}">${WEAR_AT[k]()}</g>`).join('');
 }
 function petHTML(r, extra){
@@ -2546,17 +2637,12 @@ function viewPet(){
   const pet = () => $('#pet');
   const petClass = (c, ms) => { const p = pet(); if (!p) return; p.classList.remove(c); void p.offsetWidth; p.classList.add(c); if (ms) T.later(() => { const q = pet(); if (q) q.classList.remove(c); }, ms); };
   const ask = w => `Where is the ${say(w)}?`;
-  const roomNeed = () => [
-    [['en', "I'm hungry!"], ['en', 'Breakfast time!']],
-    [['en', "Let's get dressed!"]],
-    [['en', "Let's go for a walk!"]],
-    [['en', "I'm dirty!"], ['en', 'Bath time!']],
-    [['en', "I'm hungry!"], ['en', 'Dinner time!']],
-    [['en', "I'm sleepy!"], ['en', 'Bedtime!']]
-  ][R.step] || [['en', 'Good night!']];
-  const curAct = () => (PET_ROUTINE[R.step] || {}).act;
+  const cur = () => PET_STEPS[petStep(R)] || PET_STEPS.sleep;
+  const roomNeed = () => R.step >= 9 ? [['en', 'Good night!']] : cur().need.map(t => ['en', t]);
   function bar(inRoom){
-    const steps = PET_ROUTINE.map((s, k) => `<span class="step${k < R.step ? ' done' : ''}${k === R.step ? ' now' : ''}"><span class="emo">${s.icon}</span></span>`).join('');
+    // Yalnızca bu bölümün üç adımı görünür; yapılanların resmi çıkar, sıradaki boş kalır (cevabı göstermez).
+    const plan = petPlan(R.day), p0 = Math.min(2, Math.floor(R.step / 3)) * 3;
+    const steps = [0, 1, 2].map(k => { const i = p0 + k; return `<span class="step${i < R.step ? ' done' : ''}${i === R.step ? ' now' : ''}">${i < R.step ? `<span class="emo">${PET_STEPS[plan[i]].icon}</span>` : ''}</span>`; }).join('');
     return `<div class="act-bar">
       ${inRoom ? `<button class="act-btn" data-act="exit" aria-label="Ana sayfaya dön">${ICON.home}</button>` : `<button class="act-btn" data-act="petroom" aria-label="Odaya dön">${ICON.back}</button>`}
       <div class="act-mid" aria-hidden="true">${R.kind ? `<div class="steps">${steps}</div>` : ''}</div>
@@ -2564,18 +2650,19 @@ function viewPet(){
   }
   function render(name){
     T.clearStep();
-    app.innerHTML = `<div class="act pet-act" id="act">${bar(name === 'room' || name === 'adopt')}<div class="act-body" id="pb" tabindex="-1"></div></div>`;
+    app.innerHTML = `<div class="act pet-act" id="act">${bar(name === 'room' || name === 'adopt' || name === 'rest')}<div class="act-body" id="pb" tabindex="-1"></div></div>`;
     T.guard(name === 'adopt' ? 700 : 500);
     T.checkPic();
-    wearAll = ['room', 'closet', 'decor', 'night', 'adopt'].indexOf(name) > -1;
+    wearAll = ['room', 'rest', 'closet', 'decor', 'night', 'adopt'].indexOf(name) > -1;
     SCREEN[name]($('#pb'));
     try { $('#pb').focus({ preventScroll: true }); } catch (e) {}
   }
-  function nextStep(){ R.step = Math.min(6, R.step + 1); save(); T.later(() => render(R.step >= 6 ? 'night' : 'room'), 900); }
+  // Bölümün üçüncü adımı bitince kısa bir kutlama ekranı gelir; çocuk orada bırakabilir ya da devam edebilir.
+  function nextStep(){ R.step = Math.min(9, R.step + 1); save(); T.later(() => render(R.step >= 9 ? 'night' : R.step % 3 === 0 ? 'rest' : 'room'), 900); }
   const doneThen = (p, fn) => p.then(ok => ok ? null : T.quiet()).then(() => T.whenActive()).then(() => { if (T.alive) fn(); });
   const decorAt = it => { const pl = R.place[it]; return (Array.isArray(pl) && pl.length === 2) ? pl : ALL_DECOR_AT[ALL_DECOR.indexOf(it)]; };
   viewActs.petgo = el => { if (!T.ready()) return; sfx.tap(); render(el.dataset.to); };
-  viewActs.petroom = () => { sfx.tap(); render(R.step >= 6 ? 'night' : 'room'); };
+  viewActs.petroom = () => { sfx.tap(); render(R.step >= 9 ? 'night' : 'room'); };
   viewActs.pettap = el => {
     if (!T.ready()) return;
     sfx.flip(); petClass('happy', 700);
@@ -2618,20 +2705,22 @@ function viewPet(){
       T.setIdle([() => { T.talk([['en', 'Tap a pet!']], full); hopSeq($('#adopt')); }]);
     },
     room(b){
-      if (R.step >= 6){ render('night'); return; }
-      const st = PET_ROUTINE[R.step], wx = petWeather(R);
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="${st.time}"><span class="window"><span class="emo">${st.time === 'night' ? '🌙' : wx.icon}</span></span><span class="rug"></span>
+      if (R.step >= 9){ render('night'); return; }
+      const st = cur(), wx = petWeather(R), time = petTime(R);
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="${time}"><span class="window"><span class="emo">${wx.icon}</span></span><span class="rug"></span>
         ${R.items.map(it => { const at = decorAt(it); return `<span class="decor emo" style="left:${at[0]}%;top:${at[1]}%" aria-hidden="true">${it}</span>`; }).join('')}
         <span class="room-tools">${R.closet.length ? `<button class="tool-round" data-act="petgo" data-to="closet" aria-label="Gardırop"><span class="emo">👚</span></button>` : ''}${R.items.length ? `<button class="tool-round" data-act="petgo" data-to="decor" aria-label="Odayı düzenle"><span class="emo">🪄</span></button>` : ''}</span>
         <button class="treat-btn" data-act="treat" id="treat"${R.treats ? '' : ' hidden'} aria-label="Mama ver"><span class="emo">🦴</span><b id="treat-n">${R.treats}</b></button>
         <button class="pet-tap" data-act="pettap" aria-label="${R.name}">${petHTML(R)}</button></div></div>
-        <div class="go-row pet-actions" id="acts">${PET_ACTS.map(a => `<button class="pet-do${a.id === st.act ? ' now' : ''}" data-act="petdo" data-do="${a.id}" aria-label="${a.label}"><span class="emo">${a.icon}</span></button>`).join('')}</div>`;
-      T.bubble(`<b lang="en">${R.name}</b>`);
+        <div class="go-row pet-actions" id="acts" data-now="${st.act}" data-step="${petStep(R)}">${PET_ACTS.map(a => `<button class="pet-do" data-act="petdo" data-do="${a.id}" aria-label="${a.label}"><span class="emo">${a.icon}</span></button>`).join('')}</div>`;
+      T.bubble(`<b lang="en">${st.need[0]}</b>`);
       const need = roomNeed();
       T.talk(need);
-      const cur = () => $(`#acts [data-do="${st.act}"]`);
-      T.demo = () => pointHand(cur());
-      if (T.pic) T.later(T.demo, 900);
+      const right = () => $(`#acts [data-do="${st.act}"]`);
+      // Doğru düğme baştan parlamaz: çocuk isteği dinleyip seçer. Yanlış seçince ya da beklerse gösterilir.
+      const show = () => { const c = right(); if (c){ c.classList.add('now'); pointHand(c); } };
+      T.demo = show;
+      if (T.pic) T.later(show, 900);
       viewActs.treat = () => {
         if (!T.ready() || R.treats <= 0) return;
         R.treats--; save();
@@ -2642,23 +2731,35 @@ function viewPet(){
       };
       viewActs.petdo = el => {
         if (!T.ready()) return;
-        if (el.dataset.do === st.act){ sfx.tap(); render(st.act === 'feed' ? 'feed' : st.act); return; }
-        sfx.hmm(); const c = cur(); if (c){ retrigger(c, 'hop'); pointHand(c); }
+        if (el.dataset.do === st.act){ sfx.tap(); render(st.act === 'play' ? petStep(R) : st.act); return; }
+        sfx.hmm(); retrigger(el, 'soft'); show();
         T.talk([['en', 'Not now!']].concat(need), need);
       };
-      T.setIdle([() => { T.talk(need); const c = cur(); if (c) pointHand(c); }, () => { const c = cur(); if (c) retrigger(c, 'hop'); }]);
+      T.setIdle([() => { T.talk(need); }, show]);
+    },
+    // Bölüm sonu: kısa kutlama; çocuk burada bırakabilir.
+    rest(b){
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room pet-rest" data-time="${petTime(R)}"><span class="window"><span class="emo">${petWeather(R).icon}</span></span><span class="rug"></span>
+        ${R.items.map(it => { const at = decorAt(it); return `<span class="decor emo" style="left:${at[0]}%;top:${at[1]}%" aria-hidden="true">${it}</span>`; }).join('')}
+        <button class="pet-tap" data-act="pettap" aria-label="${R.name}">${petHTML(R)}</button></div></div>
+        <div class="go-row end-row"><div class="end-actions"><button class="big-act" data-act="exit"><span class="big-round">${ICON.home}</span><span>Ana sayfa</span></button>
+        <button class="big-act" data-act="petgo" data-to="room" id="goon"><span class="big-round go">${ICON.play}</span><span>Devam</span></button></div></div>`;
+      T.bubble(`<b lang="en">That was fun!</b>`);
+      sfx.win(); confettiBig(); petClass('happy', 900);
+      T.talk([['en', 'That was fun!'], ['en', 'Thank you!']]);
+      T.demo = () => pointHand($('#goon .big-round'));
     },
     feed(b){
-      const meal = R.step === 4 ? 1 : 0;
-      const foods = K().food[meal].map(k => WORD[k]);
+      const meal = cur().meal || 0;
+      const foods = petMenu(R, meal).map(k => WORD[k]);
       const extras = shuffle(PET_FOOD_POOL.filter(k => !foods.some(f => f.key === k))).slice(0, 2).map(k => WORD[k]);
       const table = shuffle(foods.concat(extras));
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene kitchen" data-time="${PET_TIMES[R.step]}">${petHTML(R)}<button class="bowl" data-drop id="bowl" aria-label="Kâse"><span class="bowl-in" id="bowl-in"></span></button></div></div>
-        <div class="basket-row"><div class="field four" id="field">${table.map(w => itemBtn(w)).join('')}</div></div>`;
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene kitchen" data-time="${petTime(R)}">${petHTML(R)}<button class="bowl" data-drop id="bowl" aria-label="Kâse"><span class="bowl-in" id="bowl-in"></span></button></div></div>
+        <div class="basket-row"><div class="field four" id="field" data-want="${foods[0].key}">${table.map(w => itemBtn(w)).join('')}</div></div>`;
       let idx = 0, busy = false;
       const st = { miss: 0, tried: {}, replay: [pleaseLine(foods[0])] };
       const want = () => foods[idx];
-      T.bubble(`<b lang="en">${meal ? 'Dinner' : 'Breakfast'}</b>`);
+      T.bubble(`<b lang="en">${['Breakfast', 'Snack', 'Dinner'][meal]}</b>`);
       T.talk([['en', "I'm hungry!"], pleaseLine(foods[0])], st.replay);
       T.demo = () => demoRow($('#field'), $('#bowl'));
       T.placer = makePlacer(b, {
@@ -2675,10 +2776,11 @@ function viewPet(){
           sfx.good(); T.later(() => { sfx.chew(); petClass('eating', 1300); }, 450);
           idx++;
           const last = idx >= foods.length;
-          const p = T.talk([['en', 'Yum!'], ['en', A(say(w))]]);
+          const p = T.talk([['en', 'Yum!'], ['en', `I like ${FOOD_LIKE[w.key]}!`]]);
           doneThen(p, () => {
             if (last){ confettiAt(pet(), 30); doneThen(T.talk([['en', "I'm full!"], ['en', 'Thank you!']]), nextStep); return; }
             busy = false; st.miss = 0; st.tried = {}; st.replay = [pleaseLine(want())];
+            $('#field').dataset.want = want().key;
             T.talk(st.replay);
           });
           return true;
@@ -2687,13 +2789,13 @@ function viewPet(){
       T.setIdle([() => { T.talk(st.replay); demoRow($('#field'), $('#bowl')); }, () => glow($(`#field [data-key="${CSS.escape(want().key)}"]`))]);
     },
     dress(b){
-      const wx = petWeather(R), want = wx.clothes.map(k => WORD[k]);
-      const others = shuffle(WEATHERS.filter(x => x !== wx).reduce((a, x) => a.concat(x.clothes), [])).slice(0, 2).map(k => WORD[k]);
+      const wx = petWeather(R), want = petClothes(R).map(k => WORD[k]);
+      const others = shuffle(WEATHERS.filter(x => x !== wx).reduce((a, x) => a.concat(x.clothes), []).filter((k, i, a) => a.indexOf(k) === i && !want.some(w => w.key === k))).slice(0, 2).map(k => WORD[k]);
       const items = shuffle(want.concat(others));
       R.outfit = []; save();
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="morning"><span class="window big"><span class="emo">${wx.icon}</span></span>
         <button class="pet-drop" data-drop id="petdrop" aria-label="${R.name}">${petHTML(R)}</button></div></div>
-        <div class="basket-row"><div class="field four" id="field">${items.map(w => itemBtn(w)).join('')}</div></div>`;
+        <div class="basket-row"><div class="field four" id="field" data-want="${want[0].key}">${items.map(w => itemBtn(w)).join('')}</div></div>`;
       let idx = 0, busy = false;
       const put = w => [['en', `Put on the ${say(w)}!`]];
       const st = { miss: 0, tried: {}, replay: put(want[0]) };
@@ -2716,8 +2818,9 @@ function viewPet(){
           sfx.good(); idx++;
           const last = idx >= want.length;
           doneThen(T.talk([['en', A(say(w))], ['en', w.pl ? 'I like them!' : 'I like it!']]), () => {
-            if (last){ confettiAt(pet(), 30); doneThen(T.talk([['en', "I'm ready!"], ['en', "Let's go for a walk!"]]), nextStep); return; }
+            if (last){ confettiAt(pet(), 30); doneThen(T.talk([['en', "I'm ready!"]]), nextStep); return; }
             busy = false; st.miss = 0; st.tried = {}; st.replay = put(want[idx]);
+            $('#field').dataset.want = want[idx].key;
             T.talk(st.replay);
           });
           return true;
@@ -2725,41 +2828,44 @@ function viewPet(){
       });
       T.setIdle([() => { T.talk(st.replay); demoRow($('#field'), $('#petdrop')); }, () => glow($(`#field [data-key="${CSS.escape(want[idx].key)}"]`))]);
     },
+    // Gezi: günün yerinde üç şey bulunur, sonra oyuncakla oynanır ve hayvan kirlenir.
     walk(b){
-      const keys = ['animals:bird', 'nature:flower', 'nature:tree', 'animals:butterfly'];
-      const finds = shuffle(keys).slice(0, 3).map(k => WORD[k]);
-      const pos = { 'nature:tree': 'left:2%;bottom:22%', 'animals:bird': 'left:36%;top:5%', 'nature:flower': 'left:4%;bottom:3%', 'animals:butterfly': 'right:5%;top:14%' };
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene park" id="park" data-time="noon">
-        ${keys.map(k => `<button class="park-obj" data-act="parkobj" data-key="${k}" style="${pos[k]}" aria-label="${say(WORD[k])}">${pic(WORD[k])}</button>`).join('')}
+      const P = petPlace(R), all = P.finds.map(f => ({ w: WORD[f[0]], yes: f[1] }));
+      const finds = shuffle(all).slice(0, 3);
+      const pos = ['left:2%;bottom:22%', 'left:36%;top:5%', 'left:4%;bottom:3%', 'right:5%;top:14%'];
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene park p-${P.id}" id="park" data-time="noon" data-place="${P.id}" data-want="${finds[0].w.key}">
+        ${all.map((f, k) => `<button class="park-obj${k === 0 ? ' big' : ''}" data-act="parkobj" data-key="${f.w.key}" style="${pos[k]}" aria-label="${say(f.w)}">${pic(f.w)}</button>`).join('')}
         <span class="puddle" aria-hidden="true"></span>
-        <button class="park-obj ball" data-act="ball" style="right:4%;bottom:4%" aria-label="${say(WORD['toys:ball'])}" disabled>${pic(WORD['toys:ball'])}</button>
+        <button class="park-obj ball" data-act="ball" style="right:4%;bottom:4%" aria-label="${P.play}" disabled><span class="emo">${P.toy}</span></button>
         <span class="walker" id="walker">${petHTML(R)}</span></div></div>` + emptyRow;
       let idx = 0, phase = 'find';
-      const st = { miss: 0, tried: {}, replay: [['en', ask(finds[0])]] };
-      T.bubble(`<b lang="en">Park</b>`);
-      T.talk([['en', "Let's go to the park!"], ['en', ask(finds[0])]], st.replay);
+      const ask = w => `Where is the ${say(w)}?`;
+      const st = { miss: 0, tried: {}, replay: [['en', ask(finds[0].w)]] };
+      T.bubble(`<b lang="en">${A(P.id).slice(0, -1)}</b>`);
+      T.talk([['en', P.go], ['en', ask(finds[0].w)]], st.replay);
       T.demo = () => hopSeq($('#park'));
       viewActs.parkobj = el => {
         if (phase !== 'find' || !T.ready()) return;
-        const w = WORD[el.dataset.key], target = finds[idx];
+        const w = WORD[el.dataset.key], target = finds[idx].w;
         retrigger(el, 'bounce');
         if (w !== target){
           sfx.hmm();
           if (st.tried[w.key]){ if (!T.speaking) T.say([['en', A(say(w))]]); return; }
           st.tried[w.key] = 1; st.miss++;
-          if (st.miss === 1 && !T.pic) T.talkSoon([['en', thatIs(w)], ['en', ask(target)]], st.replay);
+          if (st.miss === 1 && !T.pic) T.talkSoon([['en', A(say(w))], ['en', ask(target)]], st.replay);
           else { glow($(`#park [data-key="${CSS.escape(target.key)}"]`)); T.talkSoon([['en', 'Look!'], ['en', A(say(target))]], st.replay); }
           return;
         }
         phase = 'wait'; sfx.good(); confettiAt(el, 18); petClass('happy', 700);
         el.classList.remove('hint-glow');
+        const yes = finds[idx].yes;
         idx++;
-        doneThen(T.talk([['en', 'Yes!'], ['en', `A ${say(w)}!`]]), () => {
-          if (idx < finds.length){ phase = 'find'; st.miss = 0; st.tried = {}; st.replay = [['en', ask(finds[idx])]]; T.talk(st.replay); return; }
-          phase = 'ball';
+        doneThen(T.talk([['en', 'Yes!'], ['en', yes]]), () => {
+          if (idx < finds.length){ phase = 'find'; st.miss = 0; st.tried = {}; st.replay = [['en', ask(finds[idx].w)]]; $('#park').dataset.want = finds[idx].w.key; T.talk(st.replay); return; }
+          phase = 'ball'; $('#park').dataset.want = 'toy';
           const ball = $('#park .ball'); ball.disabled = false; glow(ball);
-          st.replay = [['en', 'Throw the ball!']];
-          T.talk([['en', "Let's play!"], ['en', 'Throw the ball!']], st.replay);
+          st.replay = [['en', P.play]];
+          T.talk([['en', "Let's play!"], ['en', P.play]], st.replay);
           T.demo = () => pointHand($('#park .ball'));
           if (T.pic) T.later(T.demo, 600);
         });
@@ -2769,25 +2875,157 @@ function viewPet(){
         phase = 'fetch'; el.classList.remove('hint-glow'); el.classList.add('thrown'); sfx.pop();
         const wk = $('#walker'); if (wk) wk.classList.add('run');
         T.later(() => { el.classList.remove('thrown'); el.classList.add('back'); }, 900);
-        doneThen(Promise.all([T.talk([['en', 'Fetch!']]), wait(1700)]).then(r => r[0]), () => {
+        doneThen(Promise.all([T.talk([['en', P.act]]), wait(1700)]).then(r => r[0]), () => {
           if (wk) wk.classList.remove('run');
           petClass('happy', 700);
           doneThen(T.talk([['en', K().good]]), () => {
             if (wk) wk.classList.add('splash');
             sfx.splash(); R.muddy = true; save();
             T.later(() => { const p = pet(); if (p) p.classList.add('muddy'); }, 500);
-            doneThen(Promise.all([T.talk([['en', 'Splash!'], ['en', "Oh no! I'm dirty!"]]), wait(1200)]).then(r => r[0]), nextStep);
+            doneThen(Promise.all([T.talk([['en', P.mess], ['en', "Oh no! I'm dirty!"]]), wait(1200)]).then(r => r[0]), nextStep);
           });
         });
       };
       T.setIdle([() => { T.talk(st.replay); hopSeq($('#park')); }, () => {
-        if (phase === 'find') glow($(`#park [data-key="${CSS.escape(finds[idx].key)}"]`));
+        if (phase === 'find') glow($(`#park [data-key="${CSS.escape(finds[idx].w.key)}"]`));
         if (phase === 'ball') pointHand($('#park .ball'));
       }]);
     },
+    // Oyuncak oyunu: "Throw the ball!" → topa dokun.
+    toys(b){
+      const d = R.day - 1, set = [0, 1, 2].map(k => PET_TOYS[(d * 2 + k) % PET_TOYS.length]), rounds = shuffle(set);
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene park p-yard" data-time="${petTime(R)}"><span class="walker" id="walker">${petHTML(R)}</span></div></div>
+        <div class="basket-row"><div class="field" id="field" data-kind="toys" data-want="${rounds[0].k}">${shuffle(set).map(t => { const w = WORD[t.k]; return `<button class="item" data-act="toy" data-key="${w.key}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`; }).join('')}</div></div>`;
+      let r = 0, busy = false;
+      const st = { miss: 0, tried: {}, replay: [['en', rounds[0].cmd]] };
+      const tEl = () => $(`#field [data-key="${CSS.escape(rounds[r].k)}"]`);
+      T.bubble(`<b lang="en">${rounds[0].cmd}</b>`);
+      T.talk([['en', "Let's play!"], ['en', rounds[0].cmd]], st.replay);
+      T.demo = () => hopSeq($('#field'));
+      viewActs.toy = el => {
+        if (busy || !T.ready()) return;
+        const w = WORD[el.dataset.key], q = rounds[r];
+        if (w.key !== q.k){
+          sfx.hmm(); retrigger(el, 'soft');
+          if (st.tried[w.key]){ if (!T.speaking) T.say([['en', A(say(w))]]); return; }
+          st.tried[w.key] = 1; st.miss++;
+          if (st.miss >= 2) glow(tEl());
+          T.talkSoon([['en', A(say(w))], ['en', q.cmd]], st.replay);
+          return;
+        }
+        busy = true; sfx.good(); el.classList.remove('hint-glow'); retrigger(el, 'bounce'); confettiAt(el, 18);
+        const wk = $('#walker'); if (wk){ wk.classList.add('run'); T.later(() => wk.classList.remove('run'), 900); }
+        petClass('happy', 900);
+        r++;
+        doneThen(T.talk([['en', q.re], ['en', praise()]]), () => {
+          if (r >= rounds.length){ confettiAt(pet(), 30); doneThen(T.talk([['en', K().good]]), nextStep); return; }
+          busy = false; st.miss = 0; st.tried = {}; st.replay = [['en', rounds[r].cmd]];
+          $('#field').dataset.want = rounds[r].k;
+          T.bubble(`<b lang="en">${rounds[r].cmd}</b>`);
+          T.talk(st.replay);
+        });
+      };
+      T.setIdle([() => { T.talk(st.replay); hopSeq($('#field')); }, () => glow(tEl())]);
+    },
+    // Saklambaç: "Where is Max? Under the bed!" → yatağa dokun; hayvan oradan çıkar.
+    hide(b){
+      const d = R.day - 1, rounds = [0, 1, 2].map(k => HIDE_SPOTS[((d % 2) * 3 + k) % HIDE_SPOTS.length]);
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room hide-room" id="hide" data-time="${petTime(R)}" data-want="${rounds[0].o}">
+        ${Object.keys(HIDE_OBJS).map(o => `<button class="hide-obj" data-act="hideobj" data-o="${o}" aria-label="${o}"><span class="emo">${HIDE_OBJS[o]}</span></button>`).join('')}</div></div>` + emptyRow;
+      let r = 0, busy = false, miss = 0;
+      const where = [['en', `Where is ${R.name}?`]];
+      const prompt = () => where.concat([['en', rounds[r].hint]]);
+      const tEl = () => $(`#hide [data-o="${rounds[r].o}"]`);
+      T.bubble(`<b lang="en">${rounds[0].hint}</b>`);
+      T.talk([['en', "Let's play hide and seek!"]].concat(prompt()), prompt());
+      T.demo = () => hopSeq($('#hide'));
+      viewActs.hideobj = el => {
+        if (busy || !T.ready()) return;
+        const q = rounds[r];
+        if (el.dataset.o !== q.o){
+          sfx.hmm(); retrigger(el, 'soft'); miss++;
+          if (miss >= 2) glow(tEl());
+          T.talkSoon([['en', 'Not here!'], ['en', q.hint]], prompt());
+          return;
+        }
+        busy = true; sfx.good(); el.classList.remove('hint-glow'); confettiAt(el, 20);
+        $$('#hide .hide-pet').forEach(x => x.remove());
+        el.insertAdjacentHTML('beforeend', `<span class="hide-pet rel-${q.rel}">${petHTML(R, 'happy')}</span>`);
+        r++;
+        doneThen(T.talk([['en', 'Here I am!'], ['en', q.me]]), () => {
+          if (r >= rounds.length){ doneThen(T.talk([['en', 'You found me!']]), nextStep); return; }
+          $$('#hide .hide-pet').forEach(x => x.remove());
+          busy = false; miss = 0;
+          $('#hide').dataset.want = rounds[r].o;
+          T.bubble(`<b lang="en">${rounds[r].hint}</b>`);
+          T.talk(prompt(), prompt());
+        });
+      };
+      T.setIdle([() => { T.talk(prompt()); hopSeq($('#hide')); }, () => glow(tEl())]);
+    },
+    // Arkadaş ziyareti: kapı çalar → "Hello!" → arkadaşa yiyecek ver → "Goodbye!".
+    friend(b){
+      const kinds = Object.keys(PET_KINDS), fk = kinds[(kinds.indexOf(R.kind) + 1 + ((R.day - 1) % 2)) % kinds.length], F = PET_KINDS[fk];
+      const food = WORD[F.pool[(R.day - 1) % F.pool.length]];
+      const G = k => WORD['greetings:' + k];
+      const fieldHTML = (ws, want) => { const f = $('#field'); f.dataset.want = want.key; f.innerHTML = shuffle(ws).map(w => `<button class="item" data-act="fpick" data-key="${w.key}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`).join(''); T.checkPic(); };
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room friend-room" id="froom" data-time="${petTime(R)}" data-phase="door"><span class="rug"></span>
+        <button class="door" data-act="door" id="door" aria-label="door"><span class="emo">🚪</span></button><span class="friend" id="friend" hidden>${petHTML({ kind: fk, outfit: [], style: [], days: R.days, muddy: false })}</span>
+        <span class="pet-tap host">${petHTML(R)}</span></div></div>
+        <div class="basket-row"><div class="field" id="field" data-kind="friend"></div></div>`;
+      let phase = 'door', busy = false, miss = 0, target = null, prompt = [['en', 'Open the door!']];
+      const tried = {};
+      const setPhase = ph => { phase = ph; $('#froom').dataset.phase = ph; miss = 0; Object.keys(tried).forEach(k => delete tried[k]); };
+      T.bubble('<b lang="en">Knock, knock!</b>');
+      sfx.tap(); T.later(() => sfx.tap(), 250);
+      T.talk([['en', 'Knock, knock!'], ['en', 'Open the door!']], prompt);
+      T.demo = () => phase === 'door' ? pointHand($('#door')) : hopSeq($('#field'));
+      if (T.pic) T.later(T.demo, 900);
+      viewActs.door = el => {
+        if (phase !== 'door' || !T.ready()) return;
+        busy = true; sfx.good(); el.classList.add('open'); $('#friend').hidden = false; confettiAt(el, 16);
+        setPhase('hello'); target = G('hello'); prompt = [['en', 'Say hello!']];
+        doneThen(T.talk([['en', `Hi! I'm ${F.name}!`]]), () => {
+          busy = false; fieldHTML([G('hello'), G('goodbye'), G('good night')], target);
+          T.bubble('<b lang="en">Say hello!</b>'); T.talk(prompt, prompt);
+        });
+      };
+      viewActs.fpick = el => {
+        if (busy || !T.ready()) return;
+        const w = WORD[el.dataset.key];
+        if (w !== target){
+          sfx.hmm(); retrigger(el, 'soft');
+          if (tried[w.key]){ if (!T.speaking) T.say([['en', A(say(w))]]); return; }
+          tried[w.key] = 1; miss++;
+          if (miss >= 2) glow($(`#field [data-key="${CSS.escape(target.key)}"]`));
+          T.talkSoon([['en', A(say(w))]].concat(prompt), prompt);
+          return;
+        }
+        busy = true; sfx.good(); el.classList.add('chosen'); confettiAt(el, 18);
+        if (phase === 'hello'){
+          setPhase('snack'); target = food; prompt = [['en', 'Your friend is hungry!'], pleaseLine(food)];
+          doneThen(T.talk([['en', 'Hello!'], ['en', 'How are you?']]), () => {
+            busy = false; fieldHTML([food].concat(shuffle(PET_FOOD_POOL.filter(k => k !== food.key)).slice(0, 2).map(k => WORD[k])), target);
+            T.bubble(`<b lang="en">${pleaseLine(food)[1]}</b>`); T.talk(prompt, prompt);
+          });
+        } else if (phase === 'snack'){
+          setPhase('bye'); target = G('goodbye'); prompt = [['en', 'Time to go home!'], ['en', 'Say goodbye!']];
+          const fr = $('#friend .pet-box'); if (fr){ fr.classList.add('eating'); T.later(() => fr.classList.remove('eating'), 1300); }
+          sfx.chew();
+          doneThen(T.talk([['en', 'Yum!'], ['en', 'Thank you!']]), () => {
+            busy = false; fieldHTML([G('goodbye'), G('hello'), G('good morning')], target);
+            T.bubble('<b lang="en">Say goodbye!</b>'); T.talk(prompt, prompt);
+          });
+        } else {
+          setPhase('done');
+          doneThen(T.talk([['en', 'Goodbye!'], ['en', 'See you soon!']]), () => { const f = $('#friend'); if (f) f.classList.add('leave'); petClass('happy', 800); T.later(nextStep, 500); });
+        }
+      };
+      T.setIdle([() => { T.talk(prompt); T.demo(); }, () => { if (phase === 'door') glow($('#door')); else if (target) glow($(`#field [data-key="${CSS.escape(target.key)}"]`)); }]);
+    },
     bath(b){
       R.outfit = []; R.muddy = true; save();
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene bathroom" data-time="${PET_TIMES[R.step]}"><span class="tub" aria-hidden="true"></span>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene bathroom" data-time="${petTime(R)}"><span class="tub" aria-hidden="true"></span>
         <button class="pet-drop in-tub" data-drop id="petdrop" aria-label="${R.name}">${petHTML(R)}</button><span class="rain" id="rain" aria-hidden="true"></span></div></div>
         <div class="basket-row"><div class="field" id="field">
           <button class="item" data-item data-key="tool:soap" data-name="soap" aria-pressed="false"><span class="ipic" aria-hidden="true"><span class="emo">🧼</span></span><span class="sr-only" lang="en">soap</span></button>
@@ -2906,7 +3144,7 @@ function viewPet(){
         phase = 'done';
         const p = pet(); if (p) p.classList.add('sleeping');
         doneThen(T.talk([['en', NUMS[n]], ['en', 'Five stars!'], ['en', `Good night, ${R.name}!`]]), () => {
-          R.step = 6; save(); T.later(() => render('night'), 600);
+          R.step = 9; save(); T.later(() => render('night'), 600);
         });
       };
       T.setIdle([() => { T.talk(lines[phase] || []); T.demo(); }, () => {
@@ -2996,7 +3234,7 @@ function viewPet(){
       T.setIdle([() => { T.talk([['en', 'Tap the sun!']]); T.demo(); }]);
     }
   };
-  render(R.kind ? (R.step >= 6 ? 'night' : 'room') : 'adopt');
+  render(R.kind ? (R.step >= 9 ? 'night' : 'room') : 'adopt');
 }
 
 /* ================= yol haritası + akıllı tekrar (4–6 yaş) =================
@@ -3893,7 +4131,7 @@ function viewStop(i){
    tools/make-voice.py bu listeyi okur; buradaki her metin için bir klip üretir. Yeni cümle eklenince
    aracı yeniden çalıştırmak yeterli (listede olmayan cümle cihaz sesiyle okunur). */
 const PACKS_FOR = { stop: ['core', 'animals', 'colors', 'fruits', 'food', 'vegetables'], home: ['core'], album: ['core'], story: ['core', 'fruits', 'colors', 'animals', 'vegetables', 'food'], market: ['core', 'fruits', 'vegetables'],
-  pet: ['core', 'food', 'fruits', 'vegetables', 'animals', 'clothes', 'nature', 'toys'] };
+  pet: ['core', 'food', 'fruits', 'vegetables', 'animals', 'clothes', 'nature', 'toys', 'greetings', 'vehicles'] };
 function allLines(){
   const L = {}, add = (t, pack) => { if (t && !L[t]) L[t] = pack; };
   const APPLE = say(WORD['fruits:apple']), RED = say(WORD['colors:red']), RABBIT = say(WORD['animals:rabbit']);
@@ -3905,7 +4143,13 @@ function allLines(){
   ]).forEach(t => add(t, 'core'));
   Object.keys(PET_KINDS).forEach(k => { const K = PET_KINDS[k];
     [K.good, `A ${K.en}!`, `Hi! I'm ${K.name}!`, `Now tap ${K.name}!`, `Tap ${K.name} first!`, `Good night, ${K.name}!`].forEach(t => add(t, 'core')); });
-  WEATHERS.forEach(x => { add(`It's ${x.id}!`, 'core'); x.clothes.forEach(k => add(`Put on the ${say(WORD[k])}!`, 'core')); });
+  WEATHERS.forEach(x => { add(`It's ${x.id}!`, 'core'); x.clothes.forEach(k => { add(`Put on the ${say(WORD[k])}!`, 'core'); add(thatIs(WORD[k]), 'clothes'); }); });
+  Object.keys(PET_STEPS).forEach(k => PET_STEPS[k].need.forEach(t => add(t, 'core')));
+  Object.keys(FOOD_LIKE).forEach(k => { add(`I like ${FOOD_LIKE[k]}!`, 'core'); add(pleaseLine(WORD[k])[1], WORD[k].cat.id); });
+  PET_PLACES.forEach(P => { [P.go, P.play, P.act, P.mess].forEach(t => add(t, 'core')); P.finds.forEach(f => { add(f[1], 'core'); add(`Where is the ${say(WORD[f[0]])}?`, WORD[f[0]].cat.id); }); });
+  PET_TOYS.forEach(t => { add(t.cmd, 'core'); add(t.re, 'core'); });
+  HIDE_SPOTS.forEach(h => { add(h.hint, 'core'); add(h.me, 'core'); });
+  Object.keys(PET_KINDS).forEach(k => add(`Where is ${PET_KINDS[k].name}?`, 'core'));
   SPECIALS.concat(STORY_STICKERS).forEach(w => { add(say(w), 'core'); add(A(say(w)), 'core'); });
   STOP_LINES.forEach(t => add(t, 'core'));
   PATH.forEach(st => (st.lines || []).forEach(l => add(l[1], 'core')));
