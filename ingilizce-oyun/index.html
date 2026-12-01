@@ -640,7 +640,8 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .pet-box > svg.pet{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:petbob 2.6s ease-in-out infinite}
 .pet .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 4.4s infinite}
 .pet .tail{transform-box:view-box;transform-origin:146px 162px;animation:wag 1.1s ease-in-out infinite}
-.pet .eyes-closed,.pet .mouth-open,.pet .mud,.pet .foam,.pet .drips,.pet .toothfoam,.pet .sparkle,.pet .zzz{display:none}
+.pet .eyes-closed,.pet .mouth-open,.pet .mud,.pet .foam,.pet .drips,.pet .toothfoam,.pet .moustache,.pet .sparkle,.pet .zzz{display:none}
+.pet-box.milky .pet .moustache{display:inline}
 .pet-box.muddy .pet .mud{display:inline}
 .pet-box.c0 .pet .m0,.pet-box.c1 .pet .m1,.pet-box.c2 .pet .m2,.pet-box.c3 .pet .m3{display:none}
 .pet-box.shiny .pet .sparkle,.pet-box.brushing .pet .sparkle{display:inline}
@@ -1109,6 +1110,16 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .act.nightly .stop-done{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);box-shadow:none}
 .act.nightly .rating{display:none}
 @keyframes twinkle{from{opacity:.45}to{opacity:.9}}
+/* yeme-içme: ağızda görünen yiyecek / bardak */
+.munch{position:absolute;left:50%;top:61%;z-index:4;translate:-50% -50%;font-size:calc(var(--pw) * .26);line-height:1;pointer-events:none}
+.munch .bite{display:block;animation:bites 1.2s steps(1,end) forwards}
+.munch.k-slurp .bite{animation:slurpdown 1.2s ease-in forwards}
+@keyframes bites{0%{scale:1;clip-path:inset(0)}25%{scale:1;clip-path:polygon(0 0,100% 0,100% 62%,74% 46%,58% 62%,58% 100%,0 100%)}50%{scale:.92;clip-path:polygon(0 0,62% 0,56% 30%,74% 46%,58% 62%,40% 100%,0 100%)}75%{scale:.8;clip-path:polygon(0 30%,40% 20%,48% 46%,34% 70%,30% 100%,0 100%)}100%{scale:.4;opacity:0}}
+@keyframes slurpdown{0%{scale:1}80%{scale:.55;translate:0 -18%}100%{scale:.2;opacity:0;translate:0 -30%}}
+.glass{position:relative;display:block;width:.62em;height:.86em;margin-left:.42em;border:.05em solid rgba(60,90,130,.75);border-top-width:.03em;border-radius:.06em .06em .14em .14em;background:rgba(255,255,255,.35);overflow:hidden;transform-origin:20% 90%;animation:tilt 1.2s ease-in-out forwards;box-shadow:inset .06em 0 0 rgba(255,255,255,.6)}
+.glass i{position:absolute;left:0;right:0;bottom:0;height:78%;background:var(--liq);animation:drain 1.2s ease-in forwards}
+@keyframes tilt{0%{transform:rotate(0)}20%,80%{transform:rotate(-38deg)}100%{transform:rotate(0)}}
+@keyframes drain{0%,15%{height:78%}85%,100%{height:6%}}
 /* iki resimli anlatımlar */
 .duo{position:relative;display:inline-block;width:1.12em;height:1.12em;vertical-align:middle}
 .duo > .emo:first-child{position:absolute;left:-.02em;top:-.04em;font-size:.92em}
@@ -1768,14 +1779,95 @@ function noise(t0, dur, vol){
   s.buffer = buf; f.type = 'highpass'; f.frequency.value = 900; g.gain.value = vol || 0.25;
   s.connect(f); f.connect(g); g.connect(a.destination); s.start(a.currentTime + t0);
 }
+// Süzülmüş gürültü: su, hışırtı, çıtırtı gibi sesler. o: { vol, type, f, f2 (süpürme), q, attack }
+function hiss(t0, dur, o){
+  const a = ac(); if (!a) return;
+  o = o || {};
+  const n = Math.max(1, Math.floor(a.sampleRate * dur)), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + t0;
+  src.buffer = buf; f.type = o.type || 'bandpass'; f.Q.value = o.q || 1;
+  f.frequency.setValueAtTime(o.f || 2000, t); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || 0.12, t + (o.attack || 0.01)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(a.destination); src.start(t); src.stop(t + dur + 0.03);
+}
+// Canlı sesi: perdesi zamanla değişen bir osilatör, ağız boşluğunu taklit eden süzgeçten geçer; titreme (vib) ve kesiklik (trem) eklenebilir.
+// o: { type, f: [perde noktaları], vol, formant, q, vib: [hız, derinlik Hz], trem: [hız, derinlik 0–1] }
+function voice(t0, dur, o){
+  const a = ac(); if (!a) return;
+  const t = a.currentTime + t0, osc = a.createOscillator(), g = a.createGain(), pts = o.f || [440];
+  osc.type = o.type || 'sine';
+  osc.frequency.setValueAtTime(pts[0], t);
+  for (let i = 1; i < pts.length; i++) osc.frequency.exponentialRampToValueAtTime(pts[i], t + dur * i / (pts.length - 1));
+  let node = osc;
+  if (o.formant){ const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = o.formant; f.Q.value = o.q || 2; osc.connect(f); node = f; }
+  if (o.vib){ const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = o.vib[0]; lg.gain.value = o.vib[1]; l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + dur + 0.05); }
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || 0.1, t + Math.min(0.04, dur * 0.25)); g.gain.setValueAtTime(o.vol || 0.1, t + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  let out = g;
+  if (o.trem){ const tg = a.createGain(), l = a.createOscillator(), lg = a.createGain(); tg.gain.value = 1 - o.trem[1] / 2; l.frequency.value = o.trem[0]; lg.gain.value = o.trem[1] / 2; l.connect(lg); lg.connect(tg.gain); g.connect(tg); out = tg; l.start(t); l.stop(t + dur + 0.05); }
+  node.connect(g); out.connect(a.destination);
+  osc.start(t); osc.stop(t + dur + 0.05);
+}
+// Canlıların ve nesnelerin kendi sesleri (kelime anahtarıyla). sfx.of('animals:cat') → miyav.
+const SOUND = {
+  meow(){ voice(0, .55, { type: 'sawtooth', f: [640, 930, 780, 470], vol: .1, formant: 1150, q: 2.2, vib: [6, 12] }); },
+  bark(p){ p = p || 1; [0, .21].forEach(d => { voice(d, .13, { type: 'sawtooth', f: [540 * p, 300 * p], vol: .15, formant: 850 * p, q: 1.3 }); hiss(d, .07, { f: 1300, vol: .05 }); }); },
+  yip(){ SOUND.bark(1.55); },
+  squeak(){ voice(0, .09, { f: [1700, 2400], vol: .07 }); voice(.14, .1, { f: [1900, 2600], vol: .07 }); },
+  chirp(){ [0, .13, .27].forEach((d, i) => voice(d, .09, { f: i === 1 ? [3300, 2500, 3600] : [2600, 3900, 3100], vol: .06 })); },
+  moo(){ voice(0, .95, { type: 'sawtooth', f: [150, 172, 118], vol: .14, formant: 520, q: 2.6, vib: [5, 4] }); },
+  neigh(){ voice(0, .85, { type: 'sawtooth', f: [1050, 760, 430], vol: .09, formant: 1350, q: 2, vib: [17, 70] }); },
+  baa(){ voice(0, .65, { type: 'sawtooth', f: [440, 415], vol: .11, formant: 1050, q: 3, trem: [11, .75] }); },
+  quack(){ [0, .2].forEach(d => voice(d, .14, { type: 'square', f: [640, 430], vol: .07, formant: 1500, q: 4 })); },
+  ribbit(){ [0, .24].forEach(d => voice(d, .16, { type: 'sawtooth', f: [165, 215], vol: .12, formant: 720, q: 3, trem: [46, .85] })); },
+  roar(){ voice(0, .95, { type: 'sawtooth', f: [150, 112, 78], vol: .16, formant: 420, q: 1.4, trem: [29, .5] }); hiss(0, .8, { type: 'lowpass', f: 500, vol: .06, attack: .1 }); },
+  growl(){ voice(0, .6, { type: 'sawtooth', f: [120, 95], vol: .14, formant: 380, q: 1.4, trem: [33, .6] }); },
+  ooh(){ voice(0, .12, { f: [480, 720], vol: .09 }); voice(.17, .12, { f: [500, 760], vol: .09 }); voice(.36, .2, { f: [940, 620], vol: .1 }); },
+  trumpet(){ voice(0, .75, { type: 'sawtooth', f: [520, 940, 820], vol: .09, formant: 1650, q: 3, vib: [21, 45] }); },
+  blub(){ [0, .17, .31].forEach((d, i) => voice(d, .09, { f: [280 + i * 60, 720 + i * 80], vol: .09 })); },
+  flutter(){ for (let i = 0; i < 6; i++) hiss(i * .07, .04, { type: 'highpass', f: 6000, vol: .035 }); },
+  bell(){ tone(1318.5, 0, .5, { vol: .06 }); tone(1975.5, .07, .45, { vol: .04 }); },
+  rustle(){ hiss(0, .28, { type: 'highpass', f: 2600, vol: .08, attack: .1 }); hiss(.2, .34, { type: 'highpass', f: 3400, vol: .06, attack: .12 }); hiss(.42, .22, { type: 'highpass', f: 2200, vol: .05, attack: .08 }); },
+  waves(){ hiss(0, 1.4, { type: 'lowpass', f: 380, f2: 1500, vol: .15, attack: .7 }); hiss(.9, .9, { type: 'highpass', f: 3000, vol: .035, attack: .3 }); },
+  shine(){ [1046.5, 1318.5, 1568].forEach((f, i) => tone(f, i * .09, .45, { vol: .045 })); },
+  boing(){ voice(0, .32, { f: [190, 520, 260], vol: .12 }); },
+  horn(){ voice(0, .5, { type: 'square', f: [196, 196], vol: .06, formant: 620, q: 1 }); },
+  beep(){ [0, .2].forEach(d => tone(466, d, .13, { type: 'square', vol: .045 })); },
+  vroom(){ voice(0, .7, { type: 'sawtooth', f: [70, 150, 110], vol: .12, formant: 300, q: 1, trem: [24, .5] }); },
+  choo(){ [0, .26].forEach(d => hiss(d, .18, { f: 1400, q: .7, vol: .1, attack: .03 })); voice(.5, .5, { type: 'square', f: [880, 880], vol: .04, formant: 1800, q: 2 }); },
+  ring(){ [0, .16].forEach(d => { tone(2093, d, .16, { vol: .05 }); tone(2637, d, .12, { vol: .03 }); }); },
+  whoosh(){ hiss(0, .9, { f: 500, f2: 5000, q: 1.5, vol: .13, attack: .5 }); },
+  chop(){ for (let i = 0; i < 6; i++) hiss(i * .1, .06, { type: 'lowpass', f: 600, vol: .12 }); },
+  patter(){ for (let i = 0; i < 9; i++) hiss(Math.random() * .7, .04, { type: 'highpass', f: 4500, vol: .05 }); },
+  drip(){ voice(0, .08, { f: [900, 1700], vol: .07 }); }
+};
+const SOUND_OF = { 'animals:cat': 'meow', 'animals:dog': 'bark', 'animals:bird': 'chirp', 'animals:cow': 'moo', 'animals:horse': 'neigh', 'animals:sheep': 'baa', 'animals:duck': 'quack', 'animals:chicken': 'chirp',
+  'animals:frog': 'ribbit', 'animals:lion': 'roar', 'animals:bear': 'growl', 'animals:monkey': 'ooh', 'animals:elephant': 'trumpet', 'animals:fish': 'blub', 'animals:rabbit': 'squeak', 'animals:butterfly': 'flutter', 'animals:camel': 'growl',
+  'nature:tree': 'rustle', 'nature:leaf': 'rustle', 'nature:flower': 'bell', 'nature:sea': 'waves', 'nature:sun': 'shine', 'nature:star': 'shine', 'nature:rain': 'patter', 'nature:cloud': 'whoosh', 'nature:rainbow': 'shine', 'nature:moon': 'bell', 'nature:cactus': 'boing',
+  'vegetables:mushroom': 'boing', 'vehicles:boat': 'horn', 'vehicles:ship': 'horn', 'vehicles:car': 'beep', 'vehicles:bus': 'vroom', 'vehicles:train': 'choo', 'vehicles:bicycle': 'ring', 'vehicles:rocket': 'whoosh', 'vehicles:helicopter': 'chop', 'vehicles:tractor': 'vroom',
+  'food:water': 'drip', 'toys:ball': 'boing', 'toys:drum': 'boing', 'home:clock': 'ring', 'home:key': 'ring' };
+const PET_SOUND = { puppy: 'yip', kitten: 'meow', bunny: 'squeak' };
+// Yeme-içme: yiyeceğe göre ses ve kırıntı rengi. drink: yudum · slurp: höpürdetme · crunch: çıtır · soft: yumuşak çiğneme
+const FOOD_FX = { 'food:milk': ['drink', '#FFFFFF'], 'food:water': ['drink', '#8FD0FF'], 'food:juice': ['drink', '#FFB347'], 'food:soup': ['slurp', '#E98B3A'],
+  'vegetables:carrot': ['crunch', '#F58A1F'], 'fruits:apple': ['crunch', '#F2453D'], 'food:cookie': ['crunch', '#C98B4B'], 'vegetables:lettuce': ['crunch', '#7CCB5A'], 'vegetables:corn': ['crunch', '#FFD23F'], 'fruits:pear': ['crunch', '#C9D94A'],
+  'fruits:watermelon': ['slurp', '#F0596B'], 'vegetables:tomato': ['soft', '#E8453C'], 'food:bread': ['soft', '#D9A566'], 'food:rice': ['soft', '#F4EFE2'], 'food:egg': ['soft', '#F6D48A'], 'food:cheese': ['soft', '#FFD23F'],
+  'fruits:banana': ['soft', '#FFE27A'], 'fruits:strawberry': ['soft', '#F0455A'], 'fruits:grapes': ['soft', '#8E4FD6'], 'animals:fish': ['soft', '#7FB7E8'] };
 const sfx = {
+  of(key){ const n = SOUND_OF[key]; if (n && S.settings.sfx) SOUND[n](); return !!n; },
+  pet(kind){ const n = PET_SOUND[kind]; if (n && S.settings.sfx) SOUND[n](); },
+  crunch(n){ for (let k = 0; k < (n || 3); k++){ hiss(k * .3, .09, { type: 'highpass', f: 2100, vol: .2, attack: .004 }); hiss(k * .3 + .05, .05, { type: 'highpass', f: 5200, vol: .1, attack: .004 }); } },
+  munch(n){ for (let k = 0; k < (n || 3); k++){ hiss(k * .32, .13, { type: 'lowpass', f: 650, vol: .2, attack: .02 }); voice(k * .32, .1, { f: [170, 115], vol: .07 }); } },
+  slurp(){ hiss(0, .55, { f: 850, f2: 3300, q: 3.5, vol: .15, attack: .25 }); hiss(.65, .45, { f: 900, f2: 3000, q: 3.5, vol: .12, attack: .2 }); },
+  gulp(n){ for (let k = 0; k < (n || 3); k++){ voice(k * .3, .15, { f: [230, 135], vol: .17 }); voice(k * .3 + .08, .08, { f: [420, 250], vol: .06 }); } hiss((n || 3) * .3 + .1, .45, { f: 1500, q: .8, vol: .045, attack: .12 }); },
+  shower(dur){ hiss(0, dur, { f: 4600, q: .6, vol: .11, attack: .18 }); hiss(0, dur, { type: 'lowpass', f: 900, vol: .05, attack: .25 }); for (let i = 0; i < 8; i++) voice(Math.random() * dur, .07, { f: [800 + Math.random() * 500, 1500 + Math.random() * 600], vol: .04 }); },
+  bubble(){ voice(0, .06, { f: [520, 1250], vol: .06 }); voice(.09, .05, { f: [700, 1500], vol: .045 }); },
   tap(){ tone(880, 0, .07, { type:'triangle', vol:.12 }); },
   flip(){ tone(520, 0, .09, { type:'triangle', vol:.12, to:880 }); },
   good(){ tone(784, 0, .13, { vol:.16 }); tone(1175, .1, .24, { vol:.16 }); },
   bad(){ tone(330, 0, .3, { type:'triangle', vol:.13, to:170 }); },
   chew(){ [0, .18, .36].forEach(t => tone(180, t, .1, { type:'triangle', vol:.12, to:120 })); },
   scrub(){ noise(0, .18, .12); noise(.2, .18, .1); },
-  splash(){ noise(0, .45, .28); tone(700, 0, .3, { vol:.05, to:200 }); },
+  splash(){ hiss(0, .55, { type: 'lowpass', f: 3200, f2: 450, vol: .26, attack: .01 }); hiss(.05, .3, { type: 'highpass', f: 4000, vol: .08 }); [.25, .4, .52].forEach(d => voice(d, .07, { f: [900, 1700], vol: .05 })); },
   note(f, strong){ tone(f, 0, .3, { type: 'triangle', vol: .055 }); tone(f * 2, 0, .12, { vol: .02 }); if (strong) tone(f / 2, 0, .38, { vol: .05 }); },
   jingle(){ [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * .12, .22, { type: 'triangle', vol: .08 })); },
   lull(){ [659.25, 523.25, 392].forEach((f, i) => tone(f, i * .5, .9, { vol: .045 })); },
@@ -1876,9 +1968,9 @@ const fx = {
     }
     fxAdd({ t: 'puff', x: q.x, y: gy - 4, s: q.w * .3, c: kind === 'water' ? 'rgba(190,225,255,' : kind === 'sand' ? 'rgba(240,215,150,' : kind === 'leaf' ? 'rgba(230,170,90,' : 'rgba(140,100,70,', life: 26 });
   },
-  crumbs(el, n){
+  crumbs(el, n, cols){
     if (!el || reduced) return; const q = fxRect(el);
-    for (let i = 0; i < (n || 7); i++) fxAdd({ t: 'crumb', x: q.x + RR(-.08, .08) * q.w, y: q.r.top + q.h * .56, vx: RR(-1.6, 1.6), vy: RR(-2.2, -.4), s: RR(2, 4), rot: R01() * 6, vr: RR(-.3, .3), c: pickOne(['#C98B4B', '#E3B06B', '#A86B32']), life: RR(34, 54), wait: i * 4 });
+    for (let i = 0; i < (n || 7); i++) fxAdd({ t: 'crumb', x: q.x + RR(-.08, .08) * q.w, y: q.r.top + q.h * .56, vx: RR(-1.6, 1.6), vy: RR(-2.2, -.4), s: RR(2, 4), rot: R01() * 6, vr: RR(-.3, .3), c: pickOne(cols || ['#C98B4B', '#E3B06B', '#A86B32']), life: RR(34, 54), wait: i * 4 });
   },
   notes(el, n){
     if (!el || reduced) return; const q = fxRect(el);
@@ -3044,6 +3136,7 @@ ${tail}
 ${whiskers}${nose}
 <path class="mouth" d="M90 115Q100 124 110 115" fill="none" style="${ln}" stroke-width="4" stroke-linecap="round"/>
 <ellipse class="mouth-open" cx="100" cy="119" rx="8" ry="7" style="fill:#8A3B3B;${ln}" stroke-width="3"/>
+<path class="moustache" d="M86 113Q93 108 100 112Q107 108 114 113Q107 119 100 116Q93 119 86 113Z" style="fill:#FFFFFF;stroke:#DDE6F2" stroke-width="1.2"/>
 <g class="toothfoam" style="fill:#FFFFFF;stroke:#9FD3F5" stroke-width="1.6"><circle cx="92" cy="121" r="5"/><circle cx="100" cy="124" r="6"/><circle cx="108" cy="121" r="5"/><circle cx="104" cy="117" r="4"/></g>
 <g class="mud"><circle class="m2" cx="116" cy="70" r="9" style="fill:#7A5230"/></g>
 <g class="wear" id="wear-head">${wear.head}</g>
@@ -3067,6 +3160,21 @@ function wearParts(r){
   return { head: draw(list.filter(k => WEAR_HEAD.indexOf(k) > -1)), body: draw(list.filter(k => WEAR_HEAD.indexOf(k) < 0)) };
 }
 function setWear(r){ const w = wearParts(r), a = $('#pet #wear'), b = $('#pet #wear-head'); if (a) a.innerHTML = w.body; if (b) b.innerHTML = w.head; }
+// Yeme-içme: hayvanın ağzında ne yediği / içtiği görünür; ses ve kırıntı yiyeceğe göre değişir.
+function eatFx(box, w){
+  if (!box || !w) return 1300;
+  const fxk = FOOD_FX[w.key] || ['soft', '#C98B4B'], kind = fxk[0], col = fxk[1];
+  box.classList.remove('eating'); void box.offsetWidth; box.classList.add('eating');
+  const m = document.createElement('span');
+  m.className = 'munch k-' + kind; m.setAttribute('aria-hidden', 'true');
+  m.innerHTML = kind === 'drink' ? `<span class="glass" style="--liq:${col}"><i></i></span>` : `<span class="bite">${pic(w)}</span>`;
+  box.appendChild(m);
+  if (kind === 'drink') sfx.gulp(3); else if (kind === 'slurp') sfx.slurp(); else if (kind === 'crunch') sfx.crunch(3); else sfx.munch(3);
+  if (kind === 'drink' || kind === 'slurp'){ const q = fxRect(box); if (!reduced) for (let i = 0; i < 4; i++) fxAdd({ t: 'drop', x: q.x + (Math.random() - .5) * q.w * .12, y: q.r.top + q.h * .6, vx: (Math.random() - .5) * 1.6, vy: -Math.random() * 1.5, s: 2.2, gy: q.r.bottom, life: 50, wait: 12 + i * 14, child: 1 }); }
+  else [0, 300, 600].forEach((d, i) => setTimeout(() => { if (box.isConnected) fx.crumbs(box, kind === 'crunch' ? 6 : 3, [col, col, '#FFFFFF']); }, d + 80));
+  setTimeout(() => { m.remove(); box.classList.remove('eating'); if (w.key === 'food:milk'){ box.classList.add('milky'); setTimeout(() => box.classList.remove('milky'), 2600); } }, 1250);
+  return 1300;
+}
 function petHTML(r, extra){
   return `<span class="pet-box stage-${petStage(r)}${r.muddy ? ' muddy' : ''} ${extra || ''}" id="pet" data-kind="${r.kind}">${petSVG(r.kind, wearParts(r))}</span>`;
 }
@@ -3077,7 +3185,7 @@ function viewPet(){
   let love = 0;
   const K = () => PET_KINDS[R.kind];
   const pet = () => $('#pet');
-  const petClass = (c, ms) => { const p = pet(); if (!p) return; p.classList.remove(c); void p.offsetWidth; p.classList.add(c); if (c === 'eating'){ fx.crumbs(p); T.later(() => fx.crumbs(pet(), 5), 520); } if (ms) T.later(() => { const q = pet(); if (q) q.classList.remove(c); }, ms); };
+  const petClass = (c, ms) => { const p = pet(); if (!p) return; p.classList.remove(c); void p.offsetWidth; p.classList.add(c); if (ms) T.later(() => { const q = pet(); if (q) q.classList.remove(c); }, ms); };
   const ask = w => `Where is the ${say(w)}?`;
   const cur = () => PET_STEPS[petStep(R)] || PET_STEPS.sleep;
   const roomNeed = () => R.step >= 9 ? [['en', 'Good night!']] : cur().need.map(t => ['en', t]);
@@ -3107,7 +3215,7 @@ function viewPet(){
   viewActs.petroom = () => { sfx.tap(); render(R.step >= 9 ? 'night' : 'room'); };
   viewActs.pettap = el => {
     if (!T.ready()) return;
-    sfx.flip(); petClass('happy', 700); fx.hearts(pet(), 5);
+    sfx.pet(R.kind); petClass('happy', 700); fx.hearts(pet(), 5);
     T.say([['en', PET_LOVE[love++ % PET_LOVE.length]]]);
   };
   // Yerleştirme ortak yardımcıları: yanlışta aynı nesne tekrar konursa yalnızca adı söylenir.
@@ -3131,7 +3239,7 @@ function viewPet(){
         const els = $$('#adopt .adopt-card');
         for (let k = 0; k < els.length; k++){
           if (!live()) return;
-          els[k].classList.add('spot');
+          els[k].classList.add('spot'); sfx.pet(kinds[k]);
           const r = await Promise.all([T.talk([names[k]], full), wait(700)]);
           els[k].classList.remove('spot');
           if (!r[0]) return;
@@ -3140,7 +3248,7 @@ function viewPet(){
       viewActs.adopt = el => {
         if (R.kind || !T.ready()) return;
         R.kind = el.dataset.kind; R.name = K().name; R.day = 1; R.step = 0; R.days = 0; R.outfit = []; R.muddy = false; save();
-        sfx.win(); confettiAt(el, 50);
+        sfx.pet(R.kind); T.later(() => sfx.win(), 450); confettiAt(el, 50);
         el.classList.add('chosen'); $$('#adopt .adopt-card').forEach(x => { if (x !== el) x.disabled = true; });
         doneThen(T.talk([['en', `Hi! I'm ${R.name}!`], ['en', "Let's be friends!"]]), () => render('room'));
       };
@@ -3168,7 +3276,7 @@ function viewPet(){
         R.treats--; save();
         const n = $('#treat-n'); if (n) n.textContent = R.treats;
         if (!R.treats){ const tb = $('#treat'); if (tb) tb.hidden = true; }
-        sfx.chew(); petClass('eating', 1300); confettiAt(pet(), 12);
+        eatFx(pet(), WORD['food:cookie']); confettiAt(pet(), 12);
         T.say([['en', 'Yum!'], ['en', 'Thank you!']]);
       };
       viewActs.petdo = el => {
@@ -3215,7 +3323,7 @@ function viewPet(){
           if (w !== want()){ retrigger(el, 'soft'); petClass('nope', 600); wrongPick(st, w, want(), [['en', 'No, thank you!'], pleaseLine(want())]); return false; }
           busy = true; el.classList.add('gone');
           T.fly(from, $('#bowl'), w, $('#bowl-in'));
-          sfx.good(); T.later(() => { sfx.chew(); petClass('eating', 1300); }, 450);
+          sfx.good(); T.later(() => eatFx(pet(), w), 480);
           idx++;
           const last = idx >= foods.length;
           const p = T.talk([['en', 'Yum!'], ['en', `I like ${FOOD_LIKE[w.key]}!`]]);
@@ -3290,15 +3398,16 @@ function viewPet(){
         if (phase !== 'find' || !T.ready()) return;
         const w = WORD[el.dataset.key], target = finds[idx].w;
         retrigger(el, 'bounce');
+        const own = sfx.of(w.key);                 // kuş öter, ağaç hışırdar, inek möler…
         if (w !== target){
-          sfx.hmm();
+          if (!own) sfx.hmm();
           if (st.tried[w.key]){ if (!T.speaking) T.say([['en', A(say(w))]]); return; }
           st.tried[w.key] = 1; st.miss++;
           if (st.miss === 1 && !T.pic) T.talkSoon([['en', A(say(w))], ['en', ask(target)]], st.replay);
           else { glow($(`#park [data-key="${CSS.escape(target.key)}"]`)); T.talkSoon([['en', 'Look!'], ['en', A(say(target))]], st.replay); }
           return;
         }
-        phase = 'wait'; sfx.good(); confettiAt(el, 18); petClass('happy', 700);
+        phase = 'wait'; T.later(() => sfx.good(), own ? 380 : 0); confettiAt(el, 18); petClass('happy', 700);
         el.classList.remove('hint-glow');
         const yes = finds[idx].yes;
         idx++;
@@ -3542,7 +3651,7 @@ function viewPet(){
           setPhase('bye'); target = G('goodbye'); prompt = [['en', 'Time to go home!'], ['en', 'Say goodbye!']];
           const fr = $('#friend .pet-box');
           el.classList.add('gone'); T.fly(el.getBoundingClientRect(), $('#friend'), w, null);
-          T.later(() => { sfx.chew(); if (fr){ fr.classList.add('eating'); fx.crumbs(fr, 6); T.later(() => fr.classList.remove('eating'), 1300); } }, 520);
+          T.later(() => eatFx(fr, w), 520);
           doneThen(T.talk([['en', 'Yum!'], ['en', 'Thank you!']]), () => {
             busy = false; fieldHTML([G('goodbye'), G('hello'), G('good morning')], target);
             T.bubble('<b lang="en">Say goodbye!</b>'); T.talk(prompt, prompt);
@@ -3585,7 +3694,7 @@ function viewPet(){
             phase = 'lather'; el.classList.add('gone');
             scrub('<span class="emo">🧼</span>', 'soaping', 1900);
             T.talk([['en', 'Scrub, scrub!']]);
-            [0, 1, 2, 3].forEach(i => T.later(() => { sfx.scrub(); const p = pet(); if (p){ p.classList.add('soapy', 'c' + i); fx.bubbles(p, 7); } }, 180 + i * 430));
+            [0, 1, 2, 3].forEach(i => T.later(() => { sfx.scrub(); T.later(() => sfx.bubble(), 160); const p = pet(); if (p){ p.classList.add('soapy', 'c' + i); fx.bubbles(p, 7); } }, 180 + i * 430));
             T.later(() => {
               phase = 'water'; const sh = $('#shower'); if (!sh) return; sh.disabled = false; glow(sh);
               T.talk([['en', 'Bubbles!'], ['en', 'Now the water!']], lines.water);
@@ -3615,12 +3724,11 @@ function viewPet(){
       viewActs.shower = el => {
         if (phase !== 'water' || !T.ready()) return;
         // Su açılır: damlalar düşer, köpük aşağı akıp gider, hayvan ıslanır.
-        phase = 'rinse'; el.classList.remove('hint-glow'); sfx.splash();
+        phase = 'rinse'; el.classList.remove('hint-glow'); sfx.shower(1.6);
         const rain = $('#rain'); if (rain) retrigger(rain, 'on');
         const head = $('.showerhead'); if (head) head.classList.add('on');
         fx.shower(pet(), 1500);
         const p0 = pet(); if (p0) p0.classList.add('rinsing');
-        T.later(() => sfx.splash(), 600);
         T.later(() => { const p = pet(); if (p){ p.classList.remove('soapy', 'muddy', 'rinsing', 'c0', 'c1', 'c2', 'c3'); p.classList.add('wet'); } const h = $('.showerhead'); if (h) h.classList.remove('on'); }, 1500);
         T.later(() => {
           phase = 'towel'; const tw = $('#towel'); if (!tw) return; tw.disabled = false; glow(tw);
@@ -4459,7 +4567,8 @@ function viewStop(i){
     let shown = false;
     const showNext = () => { const n = $('.next-btn', b); if (!n || shown) return; shown = true; n.hidden = false; T.demo = () => pointHand(n); if (T.pic) T.later(T.demo, 400); };
     T.talk(segs).then(showNext); T.later(showNext, 9000);
-    viewActs.teachhear = el => { retrigger(el, 'bounce'); sfx.tap(); if (!T.speaking) T.say([['en', A(say(w))], ['en', lineOf(w)]]); };
+    T.later(() => sfx.of(w.key), 250);
+    viewActs.teachhear = el => { retrigger(el, 'bounce'); if (!sfx.of(w.key)) sfx.tap(); if (!T.speaking) T.later(() => T.say([['en', A(say(w))], ['en', lineOf(w)]]), SOUND_OF[w.key] ? 450 : 0); };
     viewActs.next = () => { if (!T.ready()) return; sfx.tap(); phase++; if (phase < words.length) teach(); else quiz(); };
     T.setIdle([() => { T.talk([['en', 'Tap the green button!']], segs); const n = $('.next-btn', b); if (n) retrigger(n, 'hop'); }]);
   }
@@ -5013,7 +5122,7 @@ function allLines(){
   }));
   return L;
 }
-window.__bubu = { path: PATH, groups: GROUPS, report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
+window.__bubu = { path: PATH, groups: GROUPS, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];
