@@ -993,6 +993,26 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .scrubber.soaping,.scrubber.toweling{width:clamp(120px,40vw,220px);height:clamp(130px,42vw,230px);translate:-50% -55%}
 .scrubber.soaping > *,.scrubber.toweling > *{left:50%;top:50%}
 .pet-scene.bathroom .rain{display:none}
+/* oyuncak oyunu: sahnede oynanan oyuncaklar ve ipleri */
+.play-layer{position:absolute;inset:0;z-index:1;pointer-events:none}
+.play-toy{position:absolute;left:0;top:0;font-size:clamp(40px,13vw,64px);line-height:1;will-change:transform;filter:drop-shadow(0 3px 2px rgba(20,30,60,.2))}
+.play-toy.kite{font-size:clamp(50px,16vw,80px)}
+.play-toy.front{z-index:3}
+.pet-scene .walker{z-index:2}
+.play-layer:has(.front){z-index:3}
+.play-strings{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.play-strings path{fill:none;stroke:rgba(60,60,80,.75);stroke-width:1.6;stroke-linecap:round}
+.pet-box.lookup .pet .head{animation:none;transform:rotate(-8deg) translateY(-3px)}
+.pet-box.hugging .pet .eyes-open{display:none}
+.pet-box.hugging .pet .eyes-closed{display:inline}
+.pet-box.hugging .pet .head{animation:hugtilt 1.3s ease-in-out}
+.pet-box.hugging > svg.pet{animation:hugsqueeze 1.3s ease-in-out}
+.pet-box.tapping > svg.pet{animation:taphop .22s ease-out}
+@keyframes hugtilt{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(9deg) translateY(3px)}}
+@keyframes hugsqueeze{0%,100%{transform:scale(1)}30%,70%{transform:scale(1.05,.97)}}
+@keyframes taphop{50%{transform:translateY(-4%) scale(.98,1.03)}}
+@keyframes floaty{0%,100%{translate:0 0}50%{translate:3px -6px}}
+@media (prefers-reduced-motion:no-preference){ .play-toy.floaty > *{display:inline-block;animation:floaty 2.6s ease-in-out infinite} }
 /* iki resimli anlatımlar */
 .duo{position:relative;display:inline-block;width:1.12em;height:1.12em;vertical-align:middle}
 .duo > .emo:first-child{position:absolute;left:-.02em;top:-.04em;font-size:.92em}
@@ -1717,6 +1737,10 @@ const fx = {
     if (!el || reduced) return; const q = fxRect(el);
     for (let i = 0; i < (n || 7); i++) fxAdd({ t: 'crumb', x: q.x + RR(-.08, .08) * q.w, y: q.r.top + q.h * .56, vx: RR(-1.6, 1.6), vy: RR(-2.2, -.4), s: RR(2, 4), rot: R01() * 6, vr: RR(-.3, .3), c: pickOne(['#C98B4B', '#E3B06B', '#A86B32']), life: RR(34, 54), wait: i * 4 });
   },
+  notes(el, n){
+    if (!el || reduced) return; const q = fxRect(el);
+    for (let i = 0; i < (n || 2); i++) fxAdd({ t: 'note', x: q.x + RR(-.3, .3) * q.w, y: q.r.top, vx: RR(-.8, .8), vy: RR(-2.4, -1.5), s: RR(18, 26), sway: R01() * 6.28, c: pickOne(['#7B5CF0', '#F0596B', '#2F9BE8', '#F2A21B']), g: pickOne(['♪', '♫']), life: RR(46, 64), wait: i * 6 });
+  },
   puff(x, y, size, c){ if (!reduced) for (let i = 0; i < 4; i++) fxAdd({ t: 'puff', x: x + RR(-.25, .25) * size, y: y + RR(-.1, .1) * size, vx: RR(-.8, .8), vy: RR(-.6, 0), s: size * RR(.2, .34), c: c || 'rgba(255,255,255,', life: RR(18, 28) }); }
 };
 function heartPath(c, s){ c.beginPath(); c.moveTo(0, s * .32); c.bezierCurveTo(-s * 1.1, -s * .35, -s * .5, -s * 1.05, 0, -s * .42); c.bezierCurveTo(s * .5, -s * 1.05, s * 1.1, -s * .35, 0, s * .32); c.closePath(); }
@@ -1754,6 +1778,10 @@ function stepC(now){
       cx.globalAlpha = fade; cx.translate(p.x, p.y); cx.rotate(Math.sin(p.sway) * .22);
       cx.fillStyle = p.c; heartPath(cx, z); cx.fill();
       cx.fillStyle = 'rgba(255,255,255,.55)'; cx.beginPath(); cx.ellipse(-z * .36, -z * .52, z * .16, z * .1, -.6, 0, 7); cx.fill();
+    } else if (k === 'note'){
+      p.vy *= Math.pow(.985, dt); p.sway += .13 * dt; p.x += (p.vx + Math.sin(p.sway) * .8) * dt; p.y += p.vy * dt;
+      cx.globalAlpha = fade; cx.translate(p.x, p.y); cx.rotate(Math.sin(p.sway) * .25); cx.fillStyle = p.c;
+      cx.font = `800 ${Math.round(p.s * Math.min(1, p.age / 6))}px system-ui,sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(p.g, 0, 0);
     } else if (k === 'bubble'){
       p.sway += .09 * dt; p.x += (p.vx + Math.sin(p.sway) * .5) * dt; p.y += p.vy * dt; p.vy *= Math.pow(.995, dt);
       const z = p.s * Math.min(1, p.age / 8);
@@ -3146,10 +3174,11 @@ function viewPet(){
         if (phase === 'ball') pointHand($('#park .ball'));
       }]);
     },
-    // Oyuncak oyunu: "Throw the ball!" → topa dokun.
+    // Oyuncak oyunu: "Throw the ball!" → topa dokun; hayvan o oyuncakla sahnede gerçekten oynar.
     toys(b){
       const d = R.day - 1, set = [0, 1, 2].map(k => PET_TOYS[(d * 2 + k) % PET_TOYS.length]), rounds = shuffle(set);
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene park p-yard" data-time="${petTime(R)}"><span class="walker" id="walker">${petHTML(R)}</span></div></div>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene park p-yard" id="yard" data-time="${petTime(R)}"><svg class="play-strings" id="strings" aria-hidden="true"></svg>
+        <span class="walker" id="walker">${petHTML(R)}</span><span class="play-layer" id="play" aria-hidden="true"></span></div></div>
         <div class="basket-row"><div class="field" id="field" data-kind="toys" data-want="${rounds[0].k}">${shuffle(set).map(t => { const w = WORD[t.k]; return `<button class="item" data-act="toy" data-key="${w.key}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`; }).join('')}</div></div>`;
       let r = 0, busy = false;
       const st = { miss: 0, tried: {}, replay: [['en', rounds[0].cmd]] };
@@ -3157,6 +3186,92 @@ function viewPet(){
       T.bubble(`<b lang="en">${rounds[0].cmd}</b>`);
       T.talk([['en', "Let's play!"], ['en', rounds[0].cmd]], st.replay);
       T.demo = () => hopSeq($('#field'));
+      // ---- sahne ölçüleri ve hareket yardımcıları (konumlar sahnenin oranı: 0–1) ----
+      const yard = $('#yard'), layer = $('#play'), strings = [];
+      const box = () => yard.getBoundingClientRect();
+      const petBox = () => { const q = $('#walker .pet-box').getBoundingClientRect(), o = box(); return { x: (q.left + q.width / 2 - o.left) / o.width, top: (q.top - o.top) / o.height, w: q.width / o.width, h: q.height / o.height }; };
+      const UP = 'cubic-bezier(.2,.7,.4,1)', DOWN = 'cubic-bezier(.6,0,.85,.45)';
+      const spawn = (w, x, y) => { const e = document.createElement('span'); e.className = 'play-toy'; e.innerHTML = pic(w); layer.appendChild(e); T.checkPic(); e.style.transform = tf(x, y); return e; };
+      const tf = (x, y, extra) => { const o = box(); return `translate(${(x * o.width).toFixed(1)}px,${(y * o.height).toFixed(1)}px) translate(-50%,-50%) ${extra || ''}`; };
+      const move = (el, frames, ms, opts) => {
+        const last = frames[frames.length - 1];
+        if (reduced || !el.animate){ el.style.transform = tf(last[0], last[1], last[2]); return; }
+        const an = el.animate(frames.map((f, i) => ({ transform: tf(f[0], f[1], f[2]), offset: f[3] != null ? f[3] : i / (frames.length - 1), easing: f[4] || 'ease-in-out' })), Object.assign({ duration: ms, fill: 'forwards' }, opts || {}));
+        T.anims.push(an); return an;
+      };
+      // İp: uçurtma ve balon hayvanın patisine bağlı kalır; her karede yeniden çizilir.
+      const tie = el => { const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); $('#strings').appendChild(path); strings.push({ el, path }); if (strings.length === 1) requestAnimationFrame(drawStrings); };
+      function drawStrings(){
+        if (!T.alive || !yard.isConnected) return;
+        const o = box(), q = $('#walker .pet-box'); if (!q) return;
+        const pr = q.getBoundingClientRect(), hx = pr.left + pr.width * .72 - o.left, hy = pr.top + pr.height * .78 - o.top;
+        strings.forEach(sg => { const t = sg.el.getBoundingClientRect(), x = t.left + t.width / 2 - o.left, y = t.bottom - t.height * .12 - o.top; sg.path.setAttribute('d', `M${hx.toFixed(1)} ${hy.toFixed(1)}Q${((hx + x) / 2 + 14).toFixed(1)} ${((hy + y) / 2 + 22).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`); });
+        requestAnimationFrame(drawStrings);
+      }
+      const hop = ms => T.later(() => petClass('happy', 700), ms);
+      // Her oyuncağın oyunu; dönen değer oyunun süresi (ms).
+      const PLAY = {
+        // Top: zıplaya zıplaya uzaklaşır, hayvan koşar, ağzında geri getirir ve önüne bırakır.
+        'toys:ball'(w){
+          const P = petBox(), gy = .86, rx = Math.min(.86, P.x + P.w * .62), my = P.top + P.h * .62, el = spawn(w, .1, gy);
+          move(el, [[.1, gy, 'rotate(0deg)', 0, UP], [.26, .3, 'rotate(160deg)', .2, DOWN], [.44, gy, 'rotate(330deg) scale(1.16,.84)', .4, UP], [.56, .58, 'rotate(470deg)', .55, DOWN],
+            [.68, gy, 'rotate(600deg) scale(1.1,.9)', .7, UP], [.75, .74, 'rotate(680deg)', .8, DOWN], [rx, gy, 'rotate(760deg)', 1, 'ease-out']], 1150);
+          [460, 810].forEach(t => T.later(() => { sfx.beat(false); const o = box(); fx.puff(o.left + o.width * (t < 500 ? .44 : .68), o.top + o.height * (gy + .05), 22, 'rgba(255,255,255,'); }, t));
+          const wk = $('#walker');
+          T.later(() => { if (wk) wk.classList.add('run'); }, 950);
+          T.later(() => move(el, [[rx, gy, 'rotate(760deg)'], [rx, my, 'rotate(760deg)']], 160), 1780);            // ağzına aldı
+          T.later(() => { if (wk) wk.classList.remove('run'); move(el, [[rx, my, 'rotate(760deg)'], [P.x, my, 'rotate(760deg)']], 800, { easing: 'ease-in-out' }); }, 1960);
+          T.later(() => { move(el, [[P.x, my, 'rotate(760deg)', 0, DOWN], [P.x - .2, gy, 'rotate(700deg) scale(1.12,.88)', .6, UP], [P.x - .25, gy - .07, 'rotate(680deg)', .8, DOWN], [P.x - .29, gy, 'rotate(660deg)', 1]], 520); sfx.beat(false); }, 2800);
+          hop(2900);
+          return 3500;
+        },
+        // Uçurtma: ipiyle gökyüzüne yükselir, rüzgârda salınır; hayvan başını kaldırıp bakar.
+        'toys:kite'(w){
+          const P = petBox(), el = spawn(w, P.x + .08, P.top + P.h * .5);
+          el.classList.add('kite'); tie(el);
+          move(el, [[P.x + .08, P.top + P.h * .5, 'scale(.5) rotate(-20deg)', 0, UP], [.7, .3, 'scale(.9) rotate(10deg)', .55, UP], [.78, .15, 'scale(1) rotate(-6deg)', 1]], 1300);
+          T.later(() => move(el, [[.78, .15, 'rotate(-6deg)'], [.7, .11, 'rotate(8deg)'], [.82, .2, 'rotate(-10deg)'], [.78, .15, 'rotate(-6deg)']], 3200, { iterations: Infinity }), 1320);
+          const pb = pet(); if (pb){ pb.classList.add('lookup'); T.later(() => { const q = pet(); if (q) q.classList.remove('lookup'); }, 2600); }
+          sfx.flip(); hop(1500);
+          return 2700;
+        },
+        // Balon: yukarıdan süzülür, hayvan zıplayıp iki kez havaya vurur, sonra ipinden tutar.
+        'toys:balloon'(w){
+          const P = petBox(), hy = P.top - .02, el = spawn(w, P.x - .05, -.15);
+          move(el, [[P.x - .05, -.15, 'rotate(-6deg)', 0, 'ease-out'], [P.x + .03, hy, 'rotate(6deg)', 1]], 1000);
+          hop(820);
+          T.later(() => { sfx.pop(); move(el, [[P.x + .03, hy, 'rotate(6deg) scale(1.1,.9)', 0, UP], [P.x - .08, .08, 'rotate(-8deg)', .5, DOWN], [P.x - .02, hy, 'rotate(4deg)', 1]], 1000); }, 1020);
+          hop(1840);
+          T.later(() => { sfx.pop(); move(el, [[P.x - .02, hy, 'rotate(4deg) scale(1.1,.9)', 0, UP], [.2, .16, 'rotate(-8deg)', .6, 'ease-in-out'], [.22, .3, 'rotate(0deg)', 1]], 900); tie(el); el.classList.add('floaty'); }, 2040);
+          return 3100;
+        },
+        // Davul: hayvanın önüne gelir; her vuruşta davul ezilir, hayvan sallanır, notalar yükselir.
+        'toys:drum'(w){
+          const P = petBox(), el = spawn(w, 1.15, .86);
+          el.classList.add('front');
+          move(el, [[1.15, .86, '', 0, 'ease-out'], [P.x + P.w * .5, .86, '', 1]], 520);
+          [700, 1080, 1460, 1840].forEach((t, i) => T.later(() => {
+            sfx.beat(i % 2 === 0);
+            if (!reduced && el.animate) T.anims.push(el.animate([{ scale: '1 1' }, { scale: '1.14 .8' }, { scale: '1 1' }], { duration: 200 }));
+            const q = pet(); if (q) retrigger(q, 'tapping');
+            fx.notes(el, 2);
+          }, t));
+          return 2350;
+        },
+        // Ayıcık: hayvana gelir; hayvan gözlerini kapatıp sarılır, kalpler çıkar.
+        'toys:teddy bear'(w){
+          const P = petBox(), el = spawn(w, 1.15, .8);
+          el.classList.add('front');
+          move(el, [[1.15, .8, 'rotate(10deg)', 0, 'ease-out'], [P.x, P.top + P.h * .68, 'rotate(0deg)', 1]], 650);
+          T.later(() => {
+            const q = pet(); if (q){ q.classList.add('hugging'); fx.hearts(q, 7); }
+            if (!reduced && el.animate) T.anims.push(el.animate([{ scale: '1 1' }, { scale: '.9 1.08' }, { scale: '1 1' }, { scale: '.92 1.06' }, { scale: '1 1' }], { duration: 1300 }));
+            sfx.star();
+          }, 700);
+          T.later(() => { const q = pet(); if (q) q.classList.remove('hugging'); move(el, [[P.x, P.top + P.h * .68, ''], [P.x + P.w * .62, .84, 'rotate(8deg)']], 420); }, 2050);
+          return 2500;
+        }
+      };
       viewActs.toy = el => {
         if (busy || !T.ready()) return;
         const w = WORD[el.dataset.key], q = rounds[r];
@@ -3168,11 +3283,10 @@ function viewPet(){
           T.talkSoon([['en', A(say(w))], ['en', q.cmd]], st.replay);
           return;
         }
-        busy = true; sfx.good(); el.classList.remove('hint-glow'); retrigger(el, 'bounce'); confettiAt(el, 18);
-        const wk = $('#walker'); if (wk){ wk.classList.add('run'); T.later(() => wk.classList.remove('run'), 900); }
-        petClass('happy', 900);
+        busy = true; sfx.good(); el.classList.remove('hint-glow'); el.classList.add('gone'); confettiAt(el, 14);
+        const ms = PLAY[q.k](w);                       // oyuncak raftan sahneye geçer ve oyun oynanır
         r++;
-        doneThen(T.talk([['en', q.re], ['en', praise()]]), () => {
+        doneThen(Promise.all([T.talk([['en', q.re], ['en', praise()]]), wait(ms)]).then(x => x[0]), () => {
           if (r >= rounds.length){ confettiAt(pet(), 30); doneThen(T.talk([['en', K().good]]), nextStep); return; }
           busy = false; st.miss = 0; st.tried = {}; st.replay = [['en', rounds[r].cmd]];
           $('#field').dataset.want = rounds[r].k;
@@ -3266,8 +3380,9 @@ function viewPet(){
           });
         } else if (phase === 'snack'){
           setPhase('bye'); target = G('goodbye'); prompt = [['en', 'Time to go home!'], ['en', 'Say goodbye!']];
-          const fr = $('#friend .pet-box'); if (fr){ fr.classList.add('eating'); T.later(() => fr.classList.remove('eating'), 1300); }
-          sfx.chew();
+          const fr = $('#friend .pet-box');
+          el.classList.add('gone'); T.fly(el.getBoundingClientRect(), $('#friend'), w, null);
+          T.later(() => { sfx.chew(); if (fr){ fr.classList.add('eating'); fx.crumbs(fr, 6); T.later(() => fr.classList.remove('eating'), 1300); } }, 520);
           doneThen(T.talk([['en', 'Yum!'], ['en', 'Thank you!']]), () => {
             busy = false; fieldHTML([G('goodbye'), G('hello'), G('good morning')], target);
             T.bubble('<b lang="en">Say goodbye!</b>'); T.talk(prompt, prompt);
@@ -4436,7 +4551,7 @@ function allLines(){
   const PLEASE = { fruits: 1, vegetables: 1, food: 1 }, THAT = { fruits: 1, vegetables: 1, food: 1, clothes: 1, colors: 1 };
   const AN = ['animals:bird', 'animals:frog', 'animals:butterfly', 'nature:flower', 'nature:tree'];
   CATS.forEach(c => c.words.forEach(w => {
-    [say(w), A(say(w)), askText(c, w), askText(c, w, 'pop')].forEach(t => add(t, c.id));
+    [say(w), A(say(w)), askText(c, w)].forEach(t => add(t, c.id));   // balon oyunu kalktı: "Pop the ..." cümleleri seslendirilmez
     if (PLEASE[c.id] || w.key === 'animals:fish') add(pleaseLine(w)[1], c.id);
     if (THAT[c.id] || AN.indexOf(w.key) > -1) add(thatIs(w), c.id);
     if (AN.indexOf(w.key) > -1) add(`A ${say(w)}!`, c.id);

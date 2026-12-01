@@ -28,8 +28,9 @@ from kokoro_onnx.tokenizer import Tokenizer
 
 VOICES = {'us': ('af_heart', 'en-us'), 'uk': ('bf_emma', 'en-gb')}
 SR = 24000
-SPEED = 0.88          # çocuklar için sakin ama doğal (hız ya da FMT değişirse bütün klipler yeniden üretilir)
-FMT = 3               # 3: üç kez söyletip ortadakini alma + tanımayla denetim; 64 kb/sn; baş ve sona sessizlik payı
+SPEED = 0.9           # dinleyenin duyduğu hız. Model doğal hızda (1.0) üretir, ses sonra perde bozulmadan yavaşlatılır:
+                      # modeli doğrudan yavaşlatmak kısa kelimelerin başını bozuyor (140 cümlede 118 yerine 132 doğru tanınıyor).
+FMT = 4               # 4: doğal hızda üretim + sonradan yavaşlatma + tanımayla denetim; 64 kb/sn; baş ve sona sessizlik payı
 
 # ---- konuşma tanımayla denetim için metin eşitleme (eş sesliler aynı sayılır) ----
 HOMO = [('two', 'to', 'too', '2'), ('four', 'for', '4'), ('eight', 'ate', '8'), ('one', 'won', '1'), ('sea', 'see', 'c'), ('bear', 'bare'), ('pear', 'pair', 'pare'),
@@ -40,7 +41,9 @@ HOMO = [('two', 'to', 'too', '2'), ('four', 'for', '4'), ('eight', 'ate', '8'), 
         ('didnt', "didn't"), ('dont', "don't"), ('isnt', "isn't"), ('cant', "can't"), ('hee hee', 'hehe', 'he he'), ('aww', 'aw'), ('oops', 'whoops'), ('mum', 'mom'), ('meow', 'miaow'),
         ('goodbye', 'good bye', 'good-bye'), ('bye bye', 'bye-bye', 'byebye'), ('teddy bear', 'teddybear'), ('ice cream', 'icecream', 'ice-cream'), ('good night', 'goodnight')]
 MAP = {w: g[0] for g in HOMO for w in g}
+DIGITS = dict(zip('0123456789', 'zero one two three four five six seven eight nine'.split()))
 def norm(t):
+    t = re.sub(r'\d', lambda m: ' ' + DIGITS[m.group()] + ' ', t.lower().replace('10', ' ten '))     # "678-910" -> six seven eight nine ten
     t = re.sub(r"[^a-z0-9' -]+", ' ', t.lower().replace('’', "'"))
     for k in sorted(MAP, key=len, reverse=True):
         if ' ' in k or "'" in k or '-' in k: t = re.sub(r'(?<![a-z0-9])' + re.escape(k) + r'(?![a-z0-9])', MAP[k], t)
@@ -134,6 +137,13 @@ def cut_part(a, parts, which):
     bounds.append(v1)
     return a[int(bounds[which] * 240): int(bounds[which + 1] * 240)]
 
+def stretch(audio, tempo):
+    """Perdeyi değiştirmeden hızı değiştirir (ffmpeg atempo)."""
+    if abs(tempo - 1) < 0.01: return audio
+    p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'pipe:0', '-filter:a', f'atempo={tempo:.3f}',
+                        '-f', 'f32le', '-ar', str(SR), '-ac', '1', 'pipe:1'], input=audio.astype(np.float32).tobytes(), capture_output=True, check=True)
+    return np.frombuffer(p.stdout, dtype=np.float32)
+
 def finish(audio):
     """Baş/son sessizliği kırpar, yumuşatır, ses düzeyini eşitler ve baş/sona sessizlik payı ekler."""
     env = np.abs(audio)
@@ -156,11 +166,13 @@ def candidates(sess, tok, styles, lang, text):
     def first2(speed):
         a = run(sess, tok, styles, lang, ' '.join([spoken] * 2), speed)
         return None if a is None else cut_part(a, 2, 0)
-    yield 'orta', lambda: mid3(SPEED)
-    yield 'düz', lambda: run(sess, tok, styles, lang, spoken, SPEED)
-    yield 'ilk', lambda: first2(SPEED)
-    yield 'orta-hızlı', lambda: mid3(SPEED + 0.07)
-    yield 'düz-hızlı', lambda: run(sess, tok, styles, lang, spoken, SPEED + 0.07)
+    slow = lambda a, model_speed: None if a is None else stretch(a, SPEED / model_speed)
+    yield 'düz', lambda: slow(run(sess, tok, styles, lang, spoken, 1.0), 1.0)
+    yield 'orta', lambda: slow(mid3(1.0), 1.0)
+    yield 'düz-canlı', lambda: slow(run(sess, tok, styles, lang, spoken, 1.06), 1.06)
+    yield 'ünlem', lambda: slow(run(sess, tok, styles, lang, spoken[:-1] + ('.' if spoken[-1] == '!' else '!'), 1.0), 1.0)
+    yield 'ilk', lambda: slow(first2(1.0), 1.0)
+    yield 'düz-yavaş', lambda: slow(run(sess, tok, styles, lang, spoken, 0.94), 0.94)
 
 def hear(asr, audio):
     a16 = np.interp(np.arange(0, len(audio), 1.5), np.arange(len(audio)), audio).astype(np.float32)   # 24 kHz -> 16 kHz
@@ -180,7 +192,7 @@ def best(sess, tok, styles, lang, text, asr):
         if ok and lp > -0.75: return audio, None
         score = (1 if ok else 0, lp)
         if top is None or score > top[0]: top = (score, audio, {'yöntem': name, 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': ok})
-    if top is None: return finish(run(sess, tok, styles, lang, text, SPEED)), {'yöntem': 'düz', 'duyulan': '', 'güven': -9, 'tuttu': False}
+    if top is None: return finish(stretch(run(sess, tok, styles, lang, text, 1.0), SPEED)), {'yöntem': 'düz', 'duyulan': '', 'güven': -9, 'tuttu': False}
     return top[1], (None if top[2]['tuttu'] else top[2])
 
 def encode(audio):
