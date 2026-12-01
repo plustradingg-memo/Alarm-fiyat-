@@ -1359,7 +1359,9 @@ async function playClip(text, e, id){
       const fin = v => { if (!done){ done = true; if (CLIP.cur === src) CLIP.cur = null; res(v); } };
       src.onended = () => fin(id === speakId);
       CLIP.cur = src; src.start(ctx.currentTime + 0.04);   // küçük bir pay: ses donanımı uyanırken klibin başı yutulmasın
-      setTimeout(() => fin(id === speakId), buf.duration * 1000 + 700);
+      // Klibin sonundaki sessizlik payı beklenmez: söz bitince sıradaki söz ve dokunuşlar hemen açılır.
+      const tail = (CLIP.man && CLIP.man.fmt >= 2) ? 0.2 : 0;
+      setTimeout(() => fin(id === speakId), Math.max(60, (buf.duration - tail) * 1000 + 40));
     });
   } catch (err) { return null; }
 }
