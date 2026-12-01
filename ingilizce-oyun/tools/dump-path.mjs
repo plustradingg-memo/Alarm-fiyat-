@@ -17,6 +17,10 @@ const rows = await p.evaluate(() => {
     else if (s.type === 'qa'){ kind = 'Soru-cevap'; pat = uniq([s.model.q + ' ' + s.model.ans].concat(s.qa.map(r => r.q.replace(/ (the|a|an) \w+\?$/, ' …?').replace(/How many \w+\?/, 'How many …?').replace(/says \w+\?/, 'says …?')))).slice(0, 4).join(' / '); }
     else if (s.type === 'says'){ kind = 'Bubu says'; pat = s.items.slice(0, 3).map(x => 'Bubu says: ' + x[1]).join(' / '); }
     else if (s.type === 'book'){ kind = 'Resimli kitap'; name = s.title; pat = s.pages[0].lines.join(' '); }
+    else if (s.type === 'listen'){ kind = 'Uyku masalı (dinleme)'; name = s.title; pat = s.pages[0].lines.join(' '); }
+    else if (s.type === 'sort'){ kind = 'Sınıflandırma'; pat = s.ask + ' / ' + s.items[0][2]; }
+    else if (s.type === 'count'){ kind = 'Sayarak alışveriş'; pat = s.items[0][2]; }
+    else if (s.type === 'paint'){ kind = 'Boyama'; pat = s.items[0][2]; }
     else if (s.type === 'review'){ kind = 'Tekrar'; words = 'grubun en zayıf 6 kelimesi'; name = '**Tekrar**'; }
     else if (s.type === 'story'){ kind = 'Hikâye'; name = "Bubu'nun Pikniği"; words = 'apple, red, rabbit'; pat = 'Put the apple in the basket!'; }
     else if (s.type === 'market'){ kind = 'Oyun'; name = 'Minik Market'; words = 'meyve ve sebzeler'; pat = 'Banana, please! / Thank you!'; }

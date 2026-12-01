@@ -1,4 +1,4 @@
-# 4–6 yaş müfredatı (12 konu, 111 durak)
+# 4–6 yaş müfredatı (15 konu, 138 durak)
 
 ## Öğretim yaklaşımı
 
@@ -11,13 +11,20 @@
 - **Tekrarlı resimli kitap.** Her sayfada aynı kalıp tekrarlanır ("Cat, cat, what do you see? I see a dog looking at me."); çocuk sayfayı kendisi çevirir.
 - **Konu hediyesi.** Bir konunun bütün durakları bitince evcil hayvana o konuya özel büyük bir hediye gider.
 - **Resim sözle birebir tutar.** Fiiller ve kalıplar iki resimle anlatılır (ör. "wake up" = esneyen yüz + çalar saat, "goodbye" = el sallama + kapı); "big/small" ve "long/short" ikisi yan yana, sorulan belirgin gösterilir.
+- **Sınıflandırma.** Resim iki kutudan doğru olana konur; kelime bir kategoriyle ve tam cümleyle bağlanır ("The cow lives on the farm.").
+- **Sayarak alışveriş.** "Three apples, please!": ürünler tek tek sepete konur, Bubu her birinde sayar (birebir eşleme).
+- **Boyama.** "Colour the apple red!": renk ve nesne aynı cümlede; doğru renk seçilince çizim boyanır.
+- **Melodi.** Tekerlemelerde her satırın dört notalık ezgisi ve ritmi vardır; sözler ritmin üstüne söylenir (şarkıcı sesi değil).
+- **Uyku masalı.** Dokunma gerektirmeyen, loş ve yavaş akan dinleme; sayfalar kendiliğinden ilerler.
+- **Günün ısınması.** Günde bir kez, bütün konulardan en zayıf ve en uzun süredir sorulmamış 5 kelimelik kısa tekrar (aralıklı tekrar).
+- **Ev bağlantısı.** Durak sonunda ebeveyne Türkçe küçük bir öneri ("Evde deneyin"); ebeveyn raporu konu ilerlemesini ve zorlanılan kelimeleri gösterir.
 - **Ritim ve hikâye.** Tekerlemeler kelimeleri sesle ve hareketle pekiştirir; hikâyeler kelimeleri bir bağlamda kullandırır.
 - **Ceza yok.** Yanlışta ne seçildiği söylenir, ipucu adım adım artar; hiçbir şey kaybedilmez.
 - **Ödül.** Her durak evcil hayvana mama, oda eşyası ya da kıyafet kazandırır (sırayla, rastgele değil).
 
 ## Konu grupları
 
-Ana sayfada 12 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
+Ana sayfada 15 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
 
 ### Selamlaşma (Hello!) — 6 durak
 
@@ -30,7 +37,7 @@ Ana sayfada 12 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 5 | Hello, friends! | Resimli kitap | cat, dog, duck, cow, goodbye | Hello, cat! Meow! Hello, Bubu! |
 | 6 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Hayvanlar (Animals) — 15 durak
+### Hayvanlar (Animals) — 16 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
@@ -44,27 +51,30 @@ Ana sayfada 12 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 8 | Jungle chant | Tekerleme | lion, monkey, elephant, giraffe | Lion, lion, roar, roar, roar! |
 | 9 | Bubu is at the zoo! | Hikâye | lion, monkey, elephant | Where is the lion? / The monkey is hungry! Give the monkey a banana! / Who is big? Find the elephant! |
 | 10 | Kim? | Soru-cevap | cow, dog, cat, duck, lion, sheep | Who says tweet? The bird says tweet! / Who says …? |
-| 11 | Hayvanlar 4 | Öğren + eşleştirme | rabbit, frog, bear, turtle | It's a rabbit. |
-| 12 | Forest chant | Tekerleme | rabbit, frog, bear, turtle | Rabbit, rabbit, hop, hop, hop! |
-| 13 | What do you see? | Resimli kitap | cat, dog, duck, frog, rabbit | Bubu, Bubu, what do you see? I see a cat looking at me. |
-| 14 | Bubu is at the pond! | Hikâye | frog, rabbit, turtle | Where is the frog? / The rabbit is hungry! Give the rabbit a carrot! / Who is slow? Find the turtle! |
-| 15 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+| 11 | Nerede yaşar? | Sınıflandırma | cow, lion, horse, monkey, sheep, elephant | Farm or jungle? / The cow lives on the farm. |
+| 12 | Hayvanlar 4 | Öğren + eşleştirme | rabbit, frog, bear, turtle | It's a rabbit. |
+| 13 | Forest chant | Tekerleme | rabbit, frog, bear, turtle | Rabbit, rabbit, hop, hop, hop! |
+| 14 | What do you see? | Resimli kitap | cat, dog, duck, frog, rabbit | Bubu, Bubu, what do you see? I see a cat looking at me. |
+| 15 | Bubu is at the pond! | Hikâye | frog, rabbit, turtle | Where is the frog? / The rabbit is hungry! Give the rabbit a carrot! / Who is slow? Find the turtle! |
+| 16 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Renkler ve şekiller (Colours and shapes) — 9 durak
+### Renkler ve şekiller (Colours and shapes) — 11 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
 | 1 | Renkler | Öğren + kutuya koy | red, blue, yellow, green | It's red. |
 | 2 | Colour chant | Tekerleme | red, yellow, blue, green | Red, red, the apple is red! |
 | 3 | Ne renk? | Soru-cevap | yellow, green, red, blue | What colour is it? It's red. / What colour is it? |
-| 4 | Renkler 2 | Öğren + eşleştirme | orange, purple, pink, black | It's orange. |
-| 5 | Colour chant 2 | Tekerleme | orange, purple, pink, black | Orange, orange, the carrot is orange! |
-| 6 | Şekiller | Öğren + kutuya koy | circle, square, triangle, heart | It's a circle. |
-| 7 | Shape chant | Tekerleme | circle, square, triangle, heart | Circle, circle, round and round! |
-| 8 | Ne şekil? | Soru-cevap | triangle, square, heart, circle | What shape is it? It's a circle. / What shape is it? / Where is …? |
-| 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+| 4 | Boyama | Boyama | red, yellow, green, blue, pink | Colour the apple red! |
+| 5 | Renkler 2 | Öğren + eşleştirme | orange, purple, pink, black | It's orange. |
+| 6 | Colour chant 2 | Tekerleme | orange, purple, pink, black | Orange, orange, the carrot is orange! |
+| 7 | Boyama 2 | Boyama | orange, purple, yellow, pink, red | Colour the carrot orange! |
+| 8 | Şekiller | Öğren + kutuya koy | circle, square, triangle, heart | It's a circle. |
+| 9 | Shape chant | Tekerleme | circle, square, triangle, heart | Circle, circle, round and round! |
+| 10 | Ne şekil? | Soru-cevap | triangle, square, heart, circle | What shape is it? It's a circle. / What shape is it? / Where is …? |
+| 11 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Yiyecekler (Food) — 12 durak
+### Yiyecekler (Food) — 14 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
@@ -75,23 +85,26 @@ Ana sayfada 12 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 5 | Sebzeler | Öğren + eşleştirme | carrot, tomato, potato, corn | I eat carrots. |
 | 6 | Yummy chant | Tekerleme | apple, milk, soup, ice cream | Apple, apple, crunch, crunch, crunch! |
 | 7 | Bu ne? (yiyecek) | Soru-cevap | banana, milk, carrot, tomato, strawberry, cake | What is it? It's an apple. / It is yellow. What is it? / Where is …? / It is orange. What is it? |
-| 8 | Bubu is hungry | Resimli kitap | apple, banana, strawberry, cookie | Bubu is hungry. Bubu eats one apple. |
-| 9 | Meyveler 2 | Öğren + kutuya koy | grapes, watermelon, pear, lemon | I like grapes! |
-| 10 | Yiyecekler 2 | Öğren + eşleştirme | cheese, soup, cake, ice cream | I want cheese. |
-| 11 | Bubu is hungry! | Hikâye | soup, cheese, ice cream | Find the soup! / Give Bubu the cheese! / Where is the ice cream? |
-| 12 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+| 8 | Meyve mi sebze mi? | Sınıflandırma | apple, carrot, banana, potato, strawberry, corn | Fruit or vegetable? / An apple is a fruit. |
+| 9 | Bubu is hungry | Resimli kitap | apple, banana, strawberry, cookie | Bubu is hungry. Bubu eats one apple. |
+| 10 | Meyveler 2 | Öğren + kutuya koy | grapes, watermelon, pear, lemon | I like grapes! |
+| 11 | Yiyecekler 2 | Öğren + eşleştirme | cheese, soup, cake, ice cream | I want cheese. |
+| 12 | Markette say | Sayarak alışveriş | tomato, strawberry, pear, potato, lemon | Two tomatoes, please! |
+| 13 | Bubu is hungry! | Hikâye | soup, cheese, ice cream | Find the soup! / Give Bubu the cheese! / Where is the ice cream? |
+| 14 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Sayılar (Numbers) — 7 durak
+### Sayılar (Numbers) — 8 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
 | 1 | Sayılar | Öğren + eşleştirme | one, two, three, four | It's number one. |
 | 2 | Sayılar 2 | Öğren + kutuya koy | five, six, seven, eight | It's number five. |
 | 3 | Kaç tane? | Soru-cevap | three, one, five, two, six, four | How many apples? Two apples! / How many …? |
-| 4 | Sayılar 3 | Öğren + eşleştirme | nine, ten, one, five | It's number nine. |
-| 5 | Counting chant | Tekerleme | five, ten | One, two, three, four, five! |
-| 6 | Kaç tane? 2 | Soru-cevap | eight, ten, three, nine, seven, one | How many stars? Seven stars! / How many …? |
-| 7 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+| 4 | Say ve koy | Sayarak alışveriş | apple, banana, egg, carrot, cookie | Three apples, please! |
+| 5 | Sayılar 3 | Öğren + eşleştirme | nine, ten, one, five | It's number nine. |
+| 6 | Counting chant | Tekerleme | five, ten | One, two, three, four, five! |
+| 7 | Kaç tane? 2 | Soru-cevap | eight, ten, three, nine, seven, one | How many stars? Seven stars! / How many …? |
+| 8 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Vücudum ve ailem (My body and family) — 10 durak
 
@@ -108,7 +121,7 @@ Ana sayfada 12 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 9 | Kim bu? | Soru-cevap | father, baby, teacher, grandmother, girl, boy | Who is it? It's my mother. / Where is my father? / Where is …? / Where is my grandmother? |
 | 10 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Taşıtlar (Vehicles) — 8 durak
+### Taşıtlar (Vehicles) — 9 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
@@ -118,8 +131,9 @@ Ana sayfada 12 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 4 | Taşıtlar 2 | Öğren + eşleştirme | boat, ship, rocket, helicopter | It's a boat. |
 | 5 | Sky and sea chant | Tekerleme | rocket, boat, helicopter, ship | Rocket, rocket, zoom, zoom, zoom! |
 | 6 | Bu ne? (taşıt) | Soru-cevap | train, car, rocket, bicycle, helicopter, boat | What is it? It's a car. / It says choo, choo. What is it? / It says beep, beep. What is it? / Where is …? |
-| 7 | Bubu is going to space! | Hikâye | rocket, star, moon | Find the rocket! / Where is the star? / Find the moon! |
-| 8 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+| 7 | Yolda mı gökte mi? | Sınıflandırma | car, rocket, bus, helicopter, bicycle, airplane | Road or sky? / A car goes on the road. |
+| 8 | Bubu is going to space! | Hikâye | rocket, star, moon | Find the rocket! / Where is the star? / Find the moon! |
+| 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Evim ve kıyafetler (My home and clothes) — 9 durak
 
@@ -190,8 +204,43 @@ Ana sayfada 12 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 5 | My day | Resimli kitap | wake up, wash my hands, eat breakfast, brush my teeth, go to school, read a story | In the morning, I wake up. |
 | 6 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-Toplam: 12 konu, 111 durak; yaklaşık 165 kelime ve kalıp, 18 soru-cevap durağı, 20 tekerleme, 11 hikâye, 5 resimli kitap, 3 "Bubu says" oyunu, 1 market oyunu, 12 tekrar durağı.
+### Mevsimler ve özel günler (Seasons and special days) — 6 durak
+
+| # | Durak | Tür | Kelimeler | Kalıp |
+|---|---|---|---|---|
+| 1 | Mevsimler | Öğren + kutuya koy | spring, summer, fall, winter | It's spring. |
+| 2 | Seasons chant | Tekerleme | spring, summer, fall, winter | Spring, spring, flowers grow! |
+| 3 | Hangi mevsim? | Soru-cevap | winter, summer, spring, fall | What season is it? It's spring. / It is snowy. What season is it? / It is hot. What season is it? / Flowers grow. What season is it? |
+| 4 | Özel günler | Öğren + eşleştirme | birthday, party, candle, umbrella | It's my birthday! |
+| 5 | It's winter! | Hikâye | gloves, winter, snow | Find the gloves! / The snowman needs a nose! Give the snowman a carrot! / Where is the snow? |
+| 6 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+
+### Harfler (Letters) — 11 durak
+
+| # | Durak | Tür | Kelimeler | Kalıp |
+|---|---|---|---|---|
+| 1 | Harfler 1 | Öğren + kutuya koy | A, B, C, D | A is for apple. |
+| 2 | Harfler 2 | Öğren + eşleştirme | E, F, G, H | E is for egg. |
+| 3 | ABC chant | Tekerleme | A, H, Q, W | A, B, C, D, E, F, G! |
+| 4 | Hangi harf? | Soru-cevap | A, C, D, F, H, E | Bird! What letter? B is for bird. / Apple! What letter? / Cat! What letter? / Dog! What letter? |
+| 5 | Harfler 3 | Öğren + kutuya koy | I, J, K, L | I is for ice cream. |
+| 6 | Harfler 4 | Öğren + eşleştirme | M, N, O, P | M is for moon. |
+| 7 | Hangi harf? 2 | Soru-cevap | M, S, L, P, T, R | Monkey! What letter? M is for monkey. / Moon! What letter? / Sun! What letter? / Lion! What letter? |
+| 8 | Harfler 5 | Öğren + kutuya koy | Q, R, S, T | Q is for queen. |
+| 9 | Harfler 6 | Öğren + eşleştirme | U, V, W, X | U is for umbrella. |
+| 10 | Harfler 7 | Öğren + kutuya koy | Y, Z, A, B | Y is for yo-yo. |
+| 11 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+
+### Uyku masalları (Bedtime stories) — 3 durak
+
+| # | Durak | Tür | Kelimeler | Kalıp |
+|---|---|---|---|---|
+| 1 | Good night, Bubu | Uyku masalı (dinleme) | sun, moon, star, bird, cat, bed | The sun is sleepy. |
+| 2 | The sleepy farm | Uyku masalı (dinleme) | moon, cow, horse, sheep, duck, star | It is night on the farm. |
+| 3 | Counting stars | Uyku masalı (dinleme) | star, moon | One star. |
+
+Toplam: 15 konu, 138 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, hikâye, resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, uyku masalı, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
 
 ## Yeni durak eklemek
 
-`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `TALE` hikâye, `QA` soru-cevap, `SAYS` Bubu says, `BOOK` resimli kitap, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.
+`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `TALE` hikâye, `QA` soru-cevap, `SAYS` Bubu says, `BOOK` resimli kitap, `SORT` sınıflandırma, `COUNT` sayarak alışveriş, `PAINT` boyama, `LISTEN` uyku masalı, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.

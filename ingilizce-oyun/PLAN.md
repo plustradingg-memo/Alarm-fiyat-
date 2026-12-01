@@ -32,6 +32,9 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 4f. ✅ Evet/hayır turları kaldırıldı (çocuk anlamadı); tutmayan resimler iki resimli anlatımla düzeltildi, resimler büyütüldü; ses hızı 0.82
 4g. ✅ Evcil dost yenilendi: gün 3 kısa bölüm (9 adım), hayvan isteğini söyler, 4 gezi yeri, her gün değişen menü, oyuncak oyunu / saklambaç / arkadaş ziyareti, gövdeye oturan 12 giysi
 4h. ✅ Efekt ve hareket: fizik tabanlı parçacıklar (konfeti, köpük, damla, kalp, ışıltı, kırıntı, yaprak, çamur/kum), ezilme-uzama ve gölge, hava ve çevre canlılığı
+4i. ✅ Günün ısınması, ebeveyn raporu, evde görevler, çocuk profilleri
+4j. ✅ Yeni oyunlar: sınıflandırma, sayarak alışveriş, boyama
+4k. ✅ Yeni içerik: mevsimler ve özel günler, harfler (A–Z), melodili tekerlemeler, uyku masalları (15 konu, 138 durak)
 5. Çocuk profilleri + ebeveyn paneli + yaş grubu seçimi (henüz değil)
 6. Uygulama olarak paketleme ve mağaza hazırlığı
 7. Sıradaki yaş grubu

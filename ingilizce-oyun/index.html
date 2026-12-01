@@ -1094,6 +1094,21 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
   .paint-pic{width:min(34vw,56svh,240px)}
   .count-box{width:min(22vw,40svh,150px);font-size:min(16vw,30svh,110px)}
 }
+/* harf resmi */
+.letterpic .letter{position:absolute;left:0;top:0;width:100%;height:100%;display:grid;grid-auto-flow:column;place-content:center;align-items:baseline;gap:.02em;font-family:var(--font-display);font-weight:800;font-size:.74em;line-height:1;color:var(--c-violet);-webkit-text-stroke:.03em var(--line);paint-order:stroke fill}
+.letterpic .letter small{font-size:.62em;color:var(--c-pink)}
+.letterpic > .bdg{right:-.14em;bottom:-.12em;font-size:.42em}
+/* uyku masalı: loş gece ekranı */
+.act.nightly{background:linear-gradient(#141B3F,#27356F 70%,#1C2A52);border-radius:0;max-width:none;padding-inline:max(16px,calc((100vw - 728px) / 2))}
+.act.nightly::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;
+  background:radial-gradient(circle 1.6px at 30px 40px,#FFFFFF 98%,transparent),radial-gradient(circle 1.2px at 110px 90px,#FFFFFF 98%,transparent),radial-gradient(circle 2px at 190px 30px,#FFF3B0 98%,transparent),radial-gradient(circle 1.3px at 70px 150px,#FFFFFF 98%,transparent);
+  background-size:220px 190px;animation:twinkle 5s ease-in-out infinite alternate}
+.act.nightly > *{position:relative}
+.night-page{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);box-shadow:none;color:#F3F6FF}
+.night-page .teach-word,.night-page .teach-line{color:#F3F6FF}
+.act.nightly .stop-done{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);box-shadow:none}
+.act.nightly .rating{display:none}
+@keyframes twinkle{from{opacity:.45}to{opacity:.9}}
 /* iki resimli anlatımlar */
 .duo{position:relative;display:inline-block;width:1.12em;height:1.12em;vertical-align:middle}
 .duo > .emo:first-child{position:absolute;left:-.02em;top:-.04em;font-size:.92em}
@@ -1305,6 +1320,12 @@ CATS.push({ id:'opposites', tr:'Zıtlıklar', en:'Opposites', icon:'📦', color
 CATS.push({ id:'routine', tr:'Günüm', en:'My day', icon:'⏰', color:'--c-violet', ask:'I {w}. Find it!', verbs:1, words:[
   W('wake up','uyanmak','🥱',{b:'⏰'}), W('wash my hands','ellerimi yıkamak','👐',{b:'🧼'}), W('brush my teeth','dişlerimi fırçalamak','🪥',{b:'🦷'}), W('eat breakfast','kahvaltı etmek','🥣',{b:'🥐'}),
   W('get dressed','giyinmek','👚',{b:'👖'}), W('go to school','okula gitmek','🏫',{b:'🎒'}), W('take a shower','duş almak','🚿'), W('read a story','masal okumak','📚',{b:'🌙'}) ]});
+CATS.push({ id:'seasons', tr:'Mevsimler', en:'Seasons', icon:'🍂', color:'--c-green', ask:'Find {w}!', verbs:1, words:[
+  W('spring','ilkbahar','🌷'), W('summer','yaz','⛱️'), W('fall','sonbahar','🍂',{uk:'autumn'}), W('winter','kış','⛄'),
+  W('birthday','doğum günü','🎂'), W('party','parti','🎉'), W('candle','mum','🕯️'), W('umbrella','şemsiye','☂️') ]});
+// Harfler: resim, büyük-küçük harf ve o harfle başlayan (X için biten) bir kelimenin resmi.
+CATS.push({ id:'letters', tr:'Harfler', en:'Letters', icon:'🔤', color:'--c-pink', ask:'Find the letter {w}!', verbs:1, words:[
+  W('A','A harfi',null,{letter:'A', b:'🍎'}), W('B','B harfi',null,{letter:'B', b:'⚽'}), W('C','C harfi',null,{letter:'C', b:'🐱'}), W('D','D harfi',null,{letter:'D', b:'🐶'}), W('E','E harfi',null,{letter:'E', b:'🥚'}), W('F','F harfi',null,{letter:'F', b:'🐟'}), W('G','G harfi',null,{letter:'G', b:'🍇'}), W('H','H harfi',null,{letter:'H', b:'👒'}), W('I','I harfi',null,{letter:'I', b:'🍦'}), W('J','J harfi',null,{letter:'J', b:'🧃'}), W('K','K harfi',null,{letter:'K', b:'🪁'}), W('L','L harfi',null,{letter:'L', b:'🦁'}), W('M','M harfi',null,{letter:'M', b:'🌙'}), W('N','N harfi',null,{letter:'N', b:'👃'}), W('O','O harfi',null,{letter:'O', b:'🍊'}), W('P','P harfi',null,{letter:'P', b:'🍕'}), W('Q','Q harfi',null,{letter:'Q', b:'👸'}), W('R','R harfi',null,{letter:'R', b:'🐰'}), W('S','S harfi',null,{letter:'S', b:'☀️'}), W('T','T harfi',null,{letter:'T', b:'🚂'}), W('U','U harfi',null,{letter:'U', b:'☂️'}), W('V','V harfi',null,{letter:'V', b:'🎻'}), W('W','W harfi',null,{letter:'W', b:'💧'}), W('X','X harfi',null,{letter:'X', b:'📦'}), W('Y','Y harfi',null,{letter:'Y', b:'🪀'}), W('Z','Z harfi',null,{letter:'Z', b:'🦓'}) ]});
 const SPECIALS = [
   W('unicorn','tek boynuzlu at','🦄'), W('dragon','ejderha','🐉'), W('dinosaur','dinozor','🦖'), W('octopus','ahtapot','🐙'),
   W('whale','balina','🐳'), W('dolphin','yunus','🐬'), W('panda','panda','🐼'), W('penguin','penguen','🐧'), W('shark','köpek balığı','🦈'),
@@ -1487,7 +1508,7 @@ function shapeSVG(s, fill){
 /* ---------- resimler: her cihazda aynı görünen 3B çizimler ----------
    Emojiler art/ klasöründeki atlaslardan (Microsoft Fluent Emoji 3D, MIT) çizilir. Atlas yüklenemezse
    (ör. sayfa tek dosya olarak açıldıysa) cihazın kendi emojisi görünür. Harita: tools/make-art.py */
-const ART = {"⏰":[0,0,0],"☀":[0,1,0],"☁":[0,2,0],"☔":[0,3,0],"☕":[0,4,0],"⚖":[0,5,0],"⚡":[0,6,0],"⚽":[0,7,0],"⛅":[0,0,1],"⛰":[0,1,1],"⛵":[0,2,1],"✈":[0,3,1],"✋":[0,4,1],"❄":[0,5,1],"⬆":[0,6,1],"⬇":[0,7,1],"⭐":[0,0,2],"🃏":[0,1,2],"🌃":[0,2,2],"🌅":[0,3,2],"🌈":[0,4,2],"🌊":[0,5,2],"🌋":[0,6,2],"🌙":[0,7,2],"🌧":[0,0,3],"🌲":[0,1,3],"🌳":[0,2,3],"🌴":[0,3,3],"🌶":[0,4,3],"🌸":[0,5,3],"🌻":[0,6,3],"🌼":[0,7,3],"🌽":[0,0,4],"🍁":[0,1,4],"🍂":[0,2,4],"🍄":[0,3,4],"🍅":[0,4,4],"🍆":[0,5,4],"🍇":[0,6,4],"🍉":[0,7,4],"🍊":[0,0,5],"🍋":[0,1,5],"🍌":[0,2,5],"🍍":[0,3,5],"🍎":[0,4,5],"🍐":[0,5,5],"🍑":[0,6,5],"🍒":[0,7,5],"🍓":[0,0,6],"🍕":[0,1,6],"🍚":[0,2,6],"🍞":[0,3,6],"🍦":[0,4,6],"🍪":[0,5,6],"🍫":[0,6,6],"🍭":[0,7,6],"🍯":[0,0,7],"🍰":[0,1,7],"🍲":[0,2,7],"🍽":[0,3,7],"🎁":[0,4,7],"🎂":[0,5,7],"🎈":[0,6,7],"🎒":[0,7,7],"🎠":[1,0,0],"🎨":[1,1,0],"🎲":[1,2,0],"🎵":[1,3,0],"🎸":[1,4,0],"🎹":[1,5,0],"🎺":[1,6,0],"🏃":[1,7,0],"🏆":[1,0,1],"🏊":[1,1,1],"🏍":[1,2,1],"🏎":[1,3,1],"🏖":[1,4,1],"🏠":[1,5,1],"🏡":[1,6,1],"🏫":[1,7,1],"🏰":[1,0,2],"🐉":[1,1,2],"🐌":[1,2,2],"🐑":[1,3,2],"🐔":[1,4,2],"🐘":[1,5,2],"🐙":[1,6,2],"🐞":[1,7,2],"🐟":[1,0,3],"🐠":[1,1,3],"🐢":[1,2,3],"🐦":[1,3,3],"🐧":[1,4,3],"🐨":[1,5,3],"🐬":[1,6,3],"🐮":[1,7,3],"🐯":[1,0,4],"🐰":[1,1,4],"🐱":[1,2,4],"🐳":[1,3,4],"🐴":[1,4,4],"🐵":[1,5,4],"🐶":[1,6,4],"🐸":[1,7,4],"🐻":[1,0,5],"🐼":[1,1,5],"🐾":[1,2,5],"👀":[1,3,5],"👁":[1,4,5],"👂":[1,5,5],"👃":[1,6,5],"👄":[1,7,5],"👅":[1,0,6],"👆":[1,1,6],"👋":[1,2,6],"👏":[1,3,6],"👐":[1,4,6],"👑":[1,5,6],"👒":[1,6,6],"👓":[1,7,6],"👕":[1,0,7],"👖":[1,1,7],"👗":[1,2,7],"👚":[1,3,7],"👟":[1,4,7],"👢":[1,5,7],"👣":[1,6,7],"👦":[1,7,7],"👧":[2,0,0],"👨":[2,1,0],"👨‍👩‍👧":[2,2,0],"👩":[2,3,0],"👮":[2,4,0],"👴":[2,5,0],"👵":[2,6,0],"👶":[2,7,0],"👻":[2,0,1],"👽":[2,1,1],"💃":[2,2,1],"💌":[2,3,1],"💎":[2,4,1],"💡":[2,5,1],"💧":[2,6,1],"💨":[2,7,1],"💪":[2,0,2],"💬":[2,1,2],"📊":[2,2,2],"📕":[2,3,2],"📖":[2,4,2],"📗":[2,5,2],"📘":[2,6,2],"📙":[2,7,2],"📚":[2,0,3],"📦":[2,1,3],"📱":[2,2,3],"📺":[2,3,3],"🔍":[2,4,3],"🔎":[2,5,3],"🔑":[2,6,3],"🔟":[2,7,3],"🔢":[2,0,4],"🔥":[2,1,4],"🔺":[2,2,4],"🕰":[2,3,4],"🖍":[2,4,4],"🖼":[2,5,4],"😀":[2,6,4],"😊":[2,7,4],"😋":[2,0,5],"😔":[2,1,5],"😠":[2,2,5],"😢":[2,3,5],"😨":[2,4,5],"😲":[2,5,5],"😴":[2,6,5],"🙂":[2,7,5],"🙈":[2,0,6],"🙌":[2,1,6],"🙏":[2,2,6],"🚀":[2,3,6],"🚁":[2,4,6],"🚂":[2,5,6],"🚌":[2,6,6],"🚑":[2,7,6],"🚒":[2,0,7],"🚓":[2,1,7],"🚕":[2,2,7],"🚗":[2,3,7],"🚚":[2,4,7],"🚜":[2,5,7],"🚢":[2,6,7],"🚦":[2,7,7],"🚪":[3,0,0],"🚲":[3,1,0],"🚶":[3,2,0],"🚿":[3,3,0],"🛁":[3,4,0],"🛋":[3,5,0],"🛌":[3,6,0],"🛎":[3,7,0],"🛏":[3,0,1],"🛒":[3,1,1],"🛣":[3,2,1],"🛴":[3,3,1],"🤒":[3,4,1],"🤔":[3,5,1],"🤖":[3,6,1],"🤗":[3,7,1],"🤪":[3,0,2],"🤾":[3,1,2],"🥁":[3,2,2],"🥄":[3,3,2],"🥐":[3,4,2],"🥒":[3,5,2],"🥔":[3,6,2],"🥕":[3,7,2],"🥚":[3,0,3],"🥛":[3,1,3],"🥝":[3,2,3],"🥣":[3,3,3],"🥤":[3,4,3],"🥦":[3,5,3],"🥪":[3,6,3],"🥬":[3,7,3],"🥱":[3,0,4],"🥵":[3,1,4],"🥶":[3,2,4],"🦁":[3,3,4],"🦄":[3,4,4],"🦆":[3,5,4],"🦈":[3,6,4],"🦉":[3,7,4],"🦊":[3,0,5],"🦋":[3,1,5],"🦒":[3,2,5],"🦖":[3,3,5],"🦚":[3,4,5],"🦩":[3,5,5],"🦴":[3,6,5],"🦵":[3,7,5],"🦷":[3,0,6],"🧀":[3,1,6],"🧃":[3,2,6],"🧄":[3,3,6],"🧅":[3,4,6],"🧑‍⚕":[3,5,6],"🧑‍🎤":[3,6,6],"🧑‍🏫":[3,7,6],"🧑‍🤝‍🧑":[3,0,7],"🧗":[3,1,7],"🧠":[3,2,7],"🧢":[3,3,7],"🧣":[3,4,7],"🧤":[3,5,7],"🧥":[3,6,7],"🧦":[3,7,7],"🧩":[4,0,0],"🧮":[4,1,0],"🧸":[4,2,0],"🧺":[4,3,0],"🧼":[4,4,0],"🪀":[4,5,0],"🪁":[4,6,0],"🪄":[4,7,0],"🪅":[4,0,1],"🪐":[4,1,1],"🪑":[4,2,1],"🪞":[4,3,1],"🪟":[4,4,1],"🪣":[4,5,1],"🪥":[4,6,1],"🪴":[4,7,1]};/*END-ART*/
+const ART = {"⏰":[0,0,0],"☀":[0,1,0],"☁":[0,2,0],"☂":[0,3,0],"☔":[0,4,0],"☕":[0,5,0],"⚖":[0,6,0],"⚡":[0,7,0],"⚽":[0,0,1],"⛄":[0,1,1],"⛅":[0,2,1],"⛰":[0,3,1],"⛱":[0,4,1],"⛵":[0,5,1],"✈":[0,6,1],"✋":[0,7,1],"✏":[0,0,2],"❄":[0,1,2],"⬆":[0,2,2],"⬇":[0,3,2],"⭐":[0,4,2],"🃏":[0,5,2],"🌃":[0,6,2],"🌅":[0,7,2],"🌈":[0,0,3],"🌊":[0,1,3],"🌋":[0,2,3],"🌙":[0,3,3],"🌜":[0,4,3],"🌟":[0,5,3],"🌦":[0,6,3],"🌧":[0,7,3],"🌲":[0,0,4],"🌳":[0,1,4],"🌴":[0,2,4],"🌶":[0,3,4],"🌷":[0,4,4],"🌸":[0,5,4],"🌻":[0,6,4],"🌼":[0,7,4],"🌽":[0,0,5],"🍁":[0,1,5],"🍂":[0,2,5],"🍄":[0,3,5],"🍅":[0,4,5],"🍆":[0,5,5],"🍇":[0,6,5],"🍉":[0,7,5],"🍊":[0,0,6],"🍋":[0,1,6],"🍌":[0,2,6],"🍍":[0,3,6],"🍎":[0,4,6],"🍐":[0,5,6],"🍑":[0,6,6],"🍒":[0,7,6],"🍓":[0,0,7],"🍕":[0,1,7],"🍚":[0,2,7],"🍞":[0,3,7],"🍦":[0,4,7],"🍪":[0,5,7],"🍫":[0,6,7],"🍭":[0,7,7],"🍯":[1,0,0],"🍰":[1,1,0],"🍲":[1,2,0],"🍽":[1,3,0],"🎁":[1,4,0],"🎂":[1,5,0],"🎈":[1,6,0],"🎉":[1,7,0],"🎒":[1,0,1],"🎠":[1,1,1],"🎡":[1,2,1],"🎨":[1,3,1],"🎲":[1,4,1],"🎵":[1,5,1],"🎸":[1,6,1],"🎹":[1,7,1],"🎺":[1,0,2],"🎻":[1,1,2],"🏃":[1,2,2],"🏆":[1,3,2],"🏊":[1,4,2],"🏍":[1,5,2],"🏎":[1,6,2],"🏖":[1,7,2],"🏠":[1,0,3],"🏡":[1,1,3],"🏫":[1,2,3],"🏰":[1,3,3],"🐉":[1,4,3],"🐌":[1,5,3],"🐑":[1,6,3],"🐔":[1,7,3],"🐘":[1,0,4],"🐙":[1,1,4],"🐞":[1,2,4],"🐟":[1,3,4],"🐠":[1,4,4],"🐢":[1,5,4],"🐦":[1,6,4],"🐧":[1,7,4],"🐨":[1,0,5],"🐬":[1,1,5],"🐮":[1,2,5],"🐯":[1,3,5],"🐰":[1,4,5],"🐱":[1,5,5],"🐳":[1,6,5],"🐴":[1,7,5],"🐵":[1,0,6],"🐶":[1,1,6],"🐸":[1,2,6],"🐻":[1,3,6],"🐼":[1,4,6],"🐾":[1,5,6],"👀":[1,6,6],"👁":[1,7,6],"👂":[1,0,7],"👃":[1,1,7],"👄":[1,2,7],"👅":[1,3,7],"👆":[1,4,7],"👋":[1,5,7],"👏":[1,6,7],"👐":[1,7,7],"👑":[2,0,0],"👒":[2,1,0],"👓":[2,2,0],"👕":[2,3,0],"👖":[2,4,0],"👗":[2,5,0],"👚":[2,6,0],"👟":[2,7,0],"👢":[2,0,1],"👣":[2,1,1],"👦":[2,2,1],"👧":[2,3,1],"👨":[2,4,1],"👨‍👩‍👧":[2,5,1],"👩":[2,6,1],"👮":[2,7,1],"👴":[2,0,2],"👵":[2,1,2],"👶":[2,2,2],"👸":[2,3,2],"👻":[2,4,2],"👽":[2,5,2],"💃":[2,6,2],"💌":[2,7,2],"💎":[2,0,3],"💡":[2,1,3],"💧":[2,2,3],"💨":[2,3,3],"💪":[2,4,3],"💬":[2,5,3],"📊":[2,6,3],"📕":[2,7,3],"📖":[2,0,4],"📗":[2,1,4],"📘":[2,2,4],"📙":[2,3,4],"📚":[2,4,4],"📦":[2,5,4],"📱":[2,6,4],"📺":[2,7,4],"🔍":[2,0,5],"🔎":[2,1,5],"🔑":[2,2,5],"🔟":[2,3,5],"🔠":[2,4,5],"🔡":[2,5,5],"🔢":[2,6,5],"🔤":[2,7,5],"🔥":[2,0,6],"🔺":[2,1,6],"🕯":[2,2,6],"🕰":[2,3,6],"🖍":[2,4,6],"🖼":[2,5,6],"😀":[2,6,6],"😊":[2,7,6],"😋":[2,0,7],"😔":[2,1,7],"😠":[2,2,7],"😢":[2,3,7],"😨":[2,4,7],"😲":[2,5,7],"😴":[2,6,7],"🙂":[2,7,7],"🙈":[3,0,0],"🙌":[3,1,0],"🙏":[3,2,0],"🚀":[3,3,0],"🚁":[3,4,0],"🚂":[3,5,0],"🚌":[3,6,0],"🚑":[3,7,0],"🚒":[3,0,1],"🚓":[3,1,1],"🚕":[3,2,1],"🚗":[3,3,1],"🚚":[3,4,1],"🚜":[3,5,1],"🚢":[3,6,1],"🚦":[3,7,1],"🚪":[3,0,2],"🚲":[3,1,2],"🚶":[3,2,2],"🚿":[3,3,2],"🛁":[3,4,2],"🛋":[3,5,2],"🛌":[3,6,2],"🛎":[3,7,2],"🛏":[3,0,3],"🛒":[3,1,3],"🛣":[3,2,3],"🛴":[3,3,3],"🤒":[3,4,3],"🤔":[3,5,3],"🤖":[3,6,3],"🤗":[3,7,3],"🤪":[3,0,4],"🤾":[3,1,4],"🥁":[3,2,4],"🥄":[3,3,4],"🥐":[3,4,4],"🥒":[3,5,4],"🥔":[3,6,4],"🥕":[3,7,4],"🥚":[3,0,5],"🥛":[3,1,5],"🥝":[3,2,5],"🥣":[3,3,5],"🥤":[3,4,5],"🥦":[3,5,5],"🥪":[3,6,5],"🥬":[3,7,5],"🥱":[3,0,6],"🥵":[3,1,6],"🥶":[3,2,6],"🦁":[3,3,6],"🦄":[3,4,6],"🦆":[3,5,6],"🦈":[3,6,6],"🦉":[3,7,6],"🦊":[3,0,7],"🦋":[3,1,7],"🦒":[3,2,7],"🦓":[3,3,7],"🦖":[3,4,7],"🦚":[3,5,7],"🦩":[3,6,7],"🦴":[3,7,7],"🦵":[4,0,0],"🦷":[4,1,0],"🧀":[4,2,0],"🧃":[4,3,0],"🧄":[4,4,0],"🧅":[4,5,0],"🧑‍⚕":[4,6,0],"🧑‍🎤":[4,7,0],"🧑‍🏫":[4,0,1],"🧑‍🤝‍🧑":[4,1,1],"🧗":[4,2,1],"🧠":[4,3,1],"🧢":[4,4,1],"🧣":[4,5,1],"🧤":[4,6,1],"🧥":[4,7,1],"🧦":[4,0,2],"🧩":[4,1,2],"🧮":[4,2,2],"🧸":[4,3,2],"🧺":[4,4,2],"🧼":[4,5,2],"🪀":[4,6,2],"🪁":[4,7,2],"🪄":[4,0,3],"🪅":[4,1,3],"🪐":[4,2,3],"🪑":[4,3,3],"🪞":[4,4,3],"🪟":[4,5,3],"🪣":[4,6,3],"🪥":[4,7,3],"🪴":[4,0,4]};/*END-ART*/
 function artify(el){
   if (el.classList.contains('art')) return;
   const m = ART[el.textContent.trim().replace(/\uFE0F/g, '')];
@@ -1520,6 +1541,7 @@ function pic(w, small){
   if (w.prep) return `<span class="prep p-${w.prep}"><span class="emo pc">🐱</span><span class="emo pb">📦</span></span>`;   // kedi kutunun içinde / üstünde / altında / yanında
   if (w.pair) return `<span class="pairp"><span class="emo pl${w.pair === 'big' ? '' : ' dim'}">${w.e}</span><span class="emo ps${w.pair === 'small' ? '' : ' dim'}">${w.e}</span></span>`;   // büyük ve küçük yan yana; sorulan belirgin
   if (w.bar) return `<span class="bars"><i class="bl${w.bar === 'long' ? ' on' : ''}"></i><i class="bs${w.bar === 'short' ? ' on' : ''}"></i></span>`;                                   // uzun ve kısa şerit; sorulan renkli
+  if (w.letter) return `<span class="duo letterpic"><span class="letter">${w.letter}<small>${w.letter.toLowerCase()}</small></span><span class="emo bdg">${w.b}</span></span>`;
   if (w.b) return `<span class="duo"><span class="emo">${w.e}</span><span class="emo bdg">${w.b}</span></span>`;                                                                           // ana resim + anlamı netleştiren küçük resim
   if (w.shape) return shapeSVG(w.shape, w.fill);
   if (w.num){
@@ -1754,6 +1776,9 @@ const sfx = {
   chew(){ [0, .18, .36].forEach(t => tone(180, t, .1, { type:'triangle', vol:.12, to:120 })); },
   scrub(){ noise(0, .18, .12); noise(.2, .18, .1); },
   splash(){ noise(0, .45, .28); tone(700, 0, .3, { vol:.05, to:200 }); },
+  note(f, strong){ tone(f, 0, .3, { type: 'triangle', vol: .055 }); tone(f * 2, 0, .12, { vol: .02 }); if (strong) tone(f / 2, 0, .38, { vol: .05 }); },
+  jingle(){ [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * .12, .22, { type: 'triangle', vol: .08 })); },
+  lull(){ [659.25, 523.25, 392].forEach((f, i) => tone(f, i * .5, .9, { vol: .045 })); },
   beat(strong){ tone(strong ? 150 : 220, 0, .09, { type:'triangle', vol: strong ? .16 : .09, to: strong ? 70 : 160 }); },
   hmm(){ tone(440, 0, .1, { type:'triangle', vol:.07 }); tone(554, .1, .14, { type:'triangle', vol:.07 }); },
   pop(){ noise(0, .12, .3); tone(900, 0, .1, { type:'square', vol:.05, to:200 }); },
@@ -3778,6 +3803,8 @@ const QA = (id, tr, icon, model, rounds) => ({ id, type: 'qa', tr, icon, model, 
 // "Bubu says": Bubu "Bubu says: jump!" derse çocuk hareketin resmine dokunur (ve kendisi yapar);
 // tricks: "Bubu says" demeden söylenen şaşırtmaca turları (el düğmesi). 4–6 yaşta kullanılmıyor: olumsuz kural kafa karıştırıyor.
 const SAYS = (id, icon, items, tricks) => ({ id, type: 'says', tr: 'Bubu says', icon, items, tricks, lines: items.map(it => [it[0], 'Bubu says: ' + it[1]]) });
+// Uyku masalı: dokunma gerektirmez; sayfalar kendiliğinden ilerler, ekran loş ve sakin.  sayfa: { w?: [kelime], n?, e?: [emoji], lines }
+const LISTEN = (id, icon, title, pages) => ({ id, type: 'listen', tr: 'Uyku masalı', icon, title, pages, lines: pages.reduce((a, pg) => a.concat((pg.w || []).map(k => [k, pg.lines[pg.lines.length - 1]])), []) });
 // Sınıflandırma: resim iki kutudan doğru olana konur ("The cow lives on the farm.").  items: [kelime, kutuNo, cümle]
 const SORT = (id, tr, icon, bins, ask, items) => ({ id, type: 'sort', tr, icon, bins, ask, items, lines: items.map(it => [it[0], it[2]]) });
 // Sayarak alışveriş: "Three apples, please!" → çocuk üç elmayı sepete koyar, Bubu sayar.  items: [kelime, adet, istek, sonuç]
@@ -4136,8 +4163,66 @@ const PATH = [
     ['fish', 'colors:blue', 'Colour the fish blue!', 'A blue fish!'], ['heart', 'colors:pink', 'Colour the heart pink!', 'A pink heart!']]),
   PAINT('paint2', 'Boyama 2', '🎨', [['carrot', 'colors:orange', 'Colour the carrot orange!', 'An orange carrot!'], ['balloon', 'colors:purple', 'Colour the balloon purple!', 'A purple balloon!'], ['star', 'colors:yellow', 'Colour the star yellow!', 'A yellow star!'],
     ['flower', 'colors:pink', 'Colour the flower pink!', 'A pink flower!'], ['car', 'colors:red', 'Colour the car red!', 'A red car!']]),
+  // ---- Mevsimler ve özel günler ----
+  L('seas1', 'Mevsimler', '🍂', 'drag', [['seasons:spring', "It's spring."], ['seasons:summer', "It's summer."], ['seasons:fall', 'The leaves are falling.'], ['seasons:winter', "It's winter."]]),
+  CH('chant21', 'Seasons chant', [['seasons:spring', 'Spring, spring, flowers grow!'], ['seasons:summer', 'Summer, summer, the sun is hot!'], ['seasons:fall', 'Leaves are falling, red and brown!'], ['seasons:winter', 'Winter, winter, let it snow!']]),
+  QA('q_season', 'Hangi mevsim?', '🌦️', { show: 'seasons:spring', q: 'What season is it?', ans: "It's spring." }, [
+    { show: 'nature:snow', q: 'It is snowy. What season is it?', opts: ['seasons:winter', 'seasons:summer', 'seasons:spring'], a: 'seasons:winter', ans: "It's winter." },
+    { show: 'nature:sun', q: 'It is hot. What season is it?', opts: ['seasons:summer', 'seasons:winter', 'seasons:fall'], a: 'seasons:summer', ans: "It's summer." },
+    { show: 'nature:flower', q: 'Flowers grow. What season is it?', opts: ['seasons:spring', 'seasons:winter', 'seasons:fall'], a: 'seasons:spring', ans: "It's spring." },
+    { show: 'nature:leaf', q: 'Leaves are falling. What season is it?', opts: ['seasons:fall', 'seasons:summer', 'seasons:spring'], a: 'seasons:fall', ans: 'The leaves are falling.' },
+    { show: 'clothes:scarf', q: 'I wear a scarf. What season is it?', opts: ['seasons:winter', 'seasons:summer', 'seasons:spring'], a: 'seasons:winter', ans: "It's winter." },
+    { show: 'food:ice cream', q: 'I eat ice cream. What season is it?', opts: ['seasons:summer', 'seasons:winter', 'seasons:fall'], a: 'seasons:summer', ans: "It's summer." }
+  ]),
+  L('seas2', 'Özel günler', '🎂', 'match', [['seasons:birthday', "It's my birthday!"], ['seasons:party', "Let's have a party!"], ['seasons:candle', 'Blow out the candle!'], ['seasons:umbrella', 'Take your umbrella!']]),
+  TALE('snowday', '⛄', ["It's winter!", "Let's play in the snow!"], [
+    { w: 'clothes:gloves', type: 'choose', opts: ['clothes:gloves', 'clothes:T-shirt', 'clothes:glasses'], ask: 'Find the gloves!', done: 'Warm hands!' },
+    { w: 'seasons:winter', type: 'place', give: 'vegetables:carrot', opts: ['vegetables:carrot', 'fruits:banana', 'food:cookie'], target: '⛄', ask: 'The snowman needs a nose! Give the snowman a carrot!', done: 'A carrot nose!' },
+    { w: 'nature:snow', type: 'find', cover: '☁️', opts: ['nature:snow', 'nature:sun', 'nature:rainbow'], ask: 'Where is the snow?', done: "It's snowing!" }
+  ], ['What a fun snow day!', "Brr! Let's go home!"]),
+  // ---- Harfler ve ilk sesler ----
+  L('abc1', 'Harfler 1', '🔤', 'drag', [['letters:A', 'A is for apple.'], ['letters:B', 'B is for ball.'], ['letters:C', 'C is for cat.'], ['letters:D', 'D is for dog.']]),
+  L('abc2', 'Harfler 2', '🔤', 'match', [['letters:E', 'E is for egg.'], ['letters:F', 'F is for fish.'], ['letters:G', 'G is for grapes.'], ['letters:H', 'H is for hat.']]),
+  L('abc3', 'Harfler 3', '🔤', 'drag', [['letters:I', 'I is for ice cream.'], ['letters:J', 'J is for juice.'], ['letters:K', 'K is for kite.'], ['letters:L', 'L is for lion.']]),
+  L('abc4', 'Harfler 4', '🔤', 'match', [['letters:M', 'M is for moon.'], ['letters:N', 'N is for nose.'], ['letters:O', 'O is for orange.'], ['letters:P', 'P is for pizza.']]),
+  L('abc5', 'Harfler 5', '🔤', 'drag', [['letters:Q', 'Q is for queen.'], ['letters:R', 'R is for rabbit.'], ['letters:S', 'S is for sun.'], ['letters:T', 'T is for train.']]),
+  L('abc6', 'Harfler 6', '🔤', 'match', [['letters:U', 'U is for umbrella.'], ['letters:V', 'V is for violin.'], ['letters:W', 'W is for water.'], ['letters:X', 'X is for box.']]),
+  L('abc7', 'Harfler 7', '🔤', 'drag', [['letters:Y', 'Y is for yo-yo.'], ['letters:Z', 'Z is for zebra.'], ['letters:A', 'A is for apple.'], ['letters:B', 'B is for ball.']]),
+  CH('chant22', 'ABC chant', [['letters:A', 'A, B, C, D, E, F, G!'], ['letters:H', 'H, I, J, K, L, M, N, O, P!'], ['letters:Q', 'Q, R, S, T, U, V!'], ['letters:W', 'W, X, Y and Z!']]),
+  QA('q_letter1', 'Hangi harf?', '🔠', { show: 'animals:bird', q: 'Bird! What letter?', ans: 'B is for bird.' }, [
+    { show: 'fruits:apple', q: 'Apple! What letter?', opts: ['letters:A', 'letters:B', 'letters:D'], a: 'letters:A', ans: 'A is for apple.' },
+    { show: 'animals:cat', q: 'Cat! What letter?', opts: ['letters:C', 'letters:A', 'letters:E'], a: 'letters:C', ans: 'C is for cat.' },
+    { show: 'animals:dog', q: 'Dog! What letter?', opts: ['letters:D', 'letters:B', 'letters:F'], a: 'letters:D', ans: 'D is for dog.' },
+    { show: 'animals:fish', q: 'Fish! What letter?', opts: ['letters:F', 'letters:E', 'letters:H'], a: 'letters:F', ans: 'F is for fish.' },
+    { show: 'clothes:hat', q: 'Hat! What letter?', opts: ['letters:H', 'letters:G', 'letters:A'], a: 'letters:H', ans: 'H is for hat.' },
+    { show: 'food:egg', q: 'Egg! What letter?', opts: ['letters:E', 'letters:C', 'letters:G'], a: 'letters:E', ans: 'E is for egg.' }
+  ]),
+  QA('q_letter2', 'Hangi harf? 2', '🔡', { show: 'animals:monkey', q: 'Monkey! What letter?', ans: 'M is for monkey.' }, [
+    { show: 'nature:moon', q: 'Moon! What letter?', opts: ['letters:M', 'letters:N', 'letters:P'], a: 'letters:M', ans: 'M is for moon.' },
+    { show: 'nature:sun', q: 'Sun! What letter?', opts: ['letters:S', 'letters:T', 'letters:R'], a: 'letters:S', ans: 'S is for sun.' },
+    { show: 'animals:lion', q: 'Lion! What letter?', opts: ['letters:L', 'letters:K', 'letters:I'], a: 'letters:L', ans: 'L is for lion.' },
+    { show: 'food:pizza', q: 'Pizza! What letter?', opts: ['letters:P', 'letters:O', 'letters:M'], a: 'letters:P', ans: 'P is for pizza.' },
+    { show: 'vehicles:train', q: 'Train! What letter?', opts: ['letters:T', 'letters:S', 'letters:Q'], a: 'letters:T', ans: 'T is for train.' },
+    { show: 'animals:rabbit', q: 'Rabbit! What letter?', opts: ['letters:R', 'letters:P', 'letters:N'], a: 'letters:R', ans: 'R is for rabbit.' }
+  ]),
+  // ---- Uyku masalları (dinleme) ----
+  LISTEN('night1', '🌙', 'Good night, Bubu', [
+    { w: ['nature:sun'], lines: ['The sun is sleepy.'] }, { w: ['nature:moon'], lines: ['The moon is up.'] }, { w: ['nature:star'], n: 3, lines: ['The stars say hello.'] },
+    { w: ['animals:bird'], lines: ['The little bird is sleeping.'] }, { w: ['animals:cat'], lines: ['The cat is sleeping.'] }, { w: ['home:bed'], lines: ['Bubu is in bed.'] },
+    { e: ['🦉'], lines: ['Good night, Bubu.', 'Sweet dreams.'] }
+  ]),
+  LISTEN('night2', '🌜', 'The sleepy farm', [
+    { w: ['nature:moon'], lines: ['It is night on the farm.'] }, { w: ['animals:cow'], lines: ['The cow is sleepy.'] }, { w: ['animals:horse'], lines: ['The horse is sleepy.'] },
+    { w: ['animals:sheep'], lines: ['The sheep is sleepy.'] }, { w: ['animals:duck'], lines: ['The duck is sleepy.'] }, { w: ['nature:star'], n: 2, lines: ['The stars are shining.'] },
+    { e: ['🚜'], lines: ['Good night, farm.', 'Sweet dreams.'] }
+  ]),
+  LISTEN('night3', '⭐', 'Counting stars', [
+    { w: ['nature:star'], n: 1, lines: ['One star.'] }, { w: ['nature:star'], n: 2, lines: ['Two stars.'] }, { w: ['nature:star'], n: 3, lines: ['Three stars.'] },
+    { w: ['nature:star'], n: 4, lines: ['Four stars.'] }, { w: ['nature:star'], n: 5, lines: ['Five stars.'] }, { w: ['nature:moon'], lines: ['So many stars!', 'Good night, stars.'] },
+    { e: ['🦉'], lines: ['Good night, you.', 'Sweet dreams.'] }
+  ]),
   // Her grubun sonunda bir tekrar durağı: o grubun en zayıf kelimeleri sorulur.
-  RV('rv_greet'), RV('rv_opp'), RV('rv_rout'),
+  RV('rv_greet'), RV('rv_opp'), RV('rv_rout'), RV('rv_seasons'), RV('rv_letters'),
   RV('rv_animals'), RV('rv_colors'), RV('rv_food'), RV('rv_numbers'), RV('rv_body'), RV('rv_vehicles'), RV('rv_home'), RV('rv_nature'), RV('rv_play')
 ];
 // Konu grupları: çocuk istediği gruba girer; grup içinde duraklar sıralıdır.
@@ -4165,7 +4250,13 @@ const GROUPS = [
   { id: 'opposites', tr: 'Zıtlıklar ve yerler', en: 'Opposites and places', icon: '📦', color: '--c-orange', gift: '🪄',
     stops: ['opp1', 'opp2', 'chant19', 'q_opp', 'prep1', 'q_where', 'book_teddy', 'rv_opp'] },
   { id: 'routine', tr: 'Günüm', en: 'My day', icon: '⏰', color: '--c-blue', gift: '🛎️',
-    stops: ['rout1', 'chant20', 'rout2', 'q_rout', 'book_day', 'rv_rout'] }
+    stops: ['rout1', 'chant20', 'rout2', 'q_rout', 'book_day', 'rv_rout'] },
+  { id: 'seasons', tr: 'Mevsimler ve özel günler', en: 'Seasons and special days', icon: '🍂', color: '--c-green', gift: '🎡',
+    stops: ['seas1', 'chant21', 'q_season', 'seas2', 'snowday', 'rv_seasons'] },
+  { id: 'letters', tr: 'Harfler', en: 'Letters', icon: '🔤', color: '--c-pink', gift: '✏️',
+    stops: ['abc1', 'abc2', 'chant22', 'q_letter1', 'abc3', 'abc4', 'q_letter2', 'abc5', 'abc6', 'abc7', 'rv_letters'] },
+  { id: 'bedtime', tr: 'Uyku masalları', en: 'Bedtime stories', icon: '🌙', color: '--c-violet', gift: '🌟',
+    stops: ['night1', 'night2', 'night3'] }
 ];
 GROUPS.forEach((G, k) => { G.k = k; G.stops.forEach((id, n) => { const st = PATH.find(x => x.id === id); if (!st) throw new Error('Grup: bilinmeyen durak ' + id); if (st.g != null) throw new Error('Grup: durak iki grupta ' + id); st.g = k; st.gn = n; }); });
 PATH.forEach(st => (st.qa || []).forEach(r => { if (!r.opts || r.opts[0] !== r.a && r.opts.indexOf(r.a) < 0) throw new Error('Soru-cevap: seçenek eksik ' + st.id); }));
@@ -4178,14 +4269,14 @@ PATH.forEach(s => [].concat(s.model ? [s.model.show] : [], (s.pages || []).reduc
   .forEach(k => { if (!WORD[k]) throw new Error('Yol: bilinmeyen kelime ' + k + ' (' + s.id + ')'); }));
 const STOP_LINES = ['New words!', "Let's play!", 'Listen and tap!', 'You did it!', 'Next stop!', "Let's chant!", 'Now you! Tap the pictures!', 'Say it!',
   'Put it in the box!', 'Now tap the box!', 'Find the pairs!', 'A treat for your pet!', 'A gift for your pet!', "Let's dress up!", "Let's decorate!", 'So pretty!', "Let's remember!", 'Listen!', 'Now you!',
-  "Let's play Bubu says!", 'Bubu says: jump! Then you jump!', "Let's read!", "Let's sort!", "Let's count!", "Let's colour!", 'Not here!', 'The end!', 'You finished it all!', 'A big gift for your pet!'];
+  "Let's play Bubu says!", 'Bubu says: jump! Then you jump!', "Let's read!", "Let's sort!", "Let's count!", "Let's colour!", 'Not here!', "It's story time.", 'Listen.', 'Good night!', 'Sweet dreams!', 'The end!', 'You finished it all!', 'A big gift for your pet!'];
 // Durak ödülleri evcil hayvana gider: sırayla mama (2 adet) ve oda eşyası. Rastgelelik yok.
 const DECOR = ['🖼️', '🪴', '🧸', '📚', '🎈', '⚽', '🏆', '🪁', '🎸', '🌈', '🪀', '👑', '🎁'];
 const DECOR_AT = [[72, 14], [90, 62], [8, 78], [84, 84], [52, 8], [16, 92], [34, 14], [92, 30], [6, 44], [62, 26], [74, 94], [24, 30], [44, 92]];
 const WEARS = Object.keys(WEAR_AT);
 // Konu bitirme hediyeleri de odaya konur.
 const ALL_DECOR = DECOR.concat(GROUPS.map(G => G.gift));
-const ALL_DECOR_AT = DECOR_AT.concat([[30, 60], [60, 70], [14, 60], [46, 24], [70, 44], [36, 80], [56, 90], [80, 20], [20, 14], [66, 10], [10, 26], [90, 46]]);
+const ALL_DECOR_AT = DECOR_AT.concat([[30, 60], [60, 70], [14, 60], [46, 24], [70, 44], [36, 80], [56, 90], [80, 20], [20, 14], [66, 10], [10, 26], [90, 46], [40, 44], [26, 76], [78, 58]]);
 function rewardOf(i){
   const n = Math.floor(i / 3);
   if (i % 3 === 1 && n < DECOR.length) return { item: DECOR[n], icon: DECOR[n] };
@@ -4277,6 +4368,9 @@ const HOME_TASKS = {
   nature: ['Sabah pencereden bakıp havayı söyleyin: “It’s sunny.” ya da “It’s rainy.”', 'Yürüyüşte tree, flower ve bird arayın; görünce “I see a bird!” deyin.'],
   play: ['“Bubu says: jump!” oyununu oynayın; sırayla komut verin.', 'Gün içinde “How are you?” diye sorun: “I’m happy.”, “I’m sleepy.”', 'Yapabildiği bir şey için “I can run!” demesini isteyin.'],
   opposites: ['Evde büyük ve küçük iki şey bulun: “big” ve “small”.', 'Bir oyuncağı kutunun içine, üstüne ve altına koyup “in, on, under” deyin.', 'Hızlı ve yavaş yürüyün: “fast” — “slow”.'],
+  seasons: ['Pencereden bakıp mevsimi söyleyin: “It’s winter.”', 'Doğum günü pastası hayal edin; birlikte “Blow out the candle!” deyin.', 'Yağmurlu günde çıkarken “Take your umbrella!” deyin.'],
+  letters: ['Evde A harfiyle başlayan bir şey bulun: “A is for apple.”', 'Çocuğun adının ilk harfini birlikte bulun ve söyleyin.', 'Kitap kapağındaki büyük harfleri parmakla gösterip adlarını söyleyin.'],
+  bedtime: ['Yatmadan önce birlikte “Good night! Sweet dreams!” deyin.', 'Gökyüzüne bakıp yıldızları İngilizce sayın: “One star, two stars…”'],
   routine: ['Diş fırçalarken “I brush my teeth.” deyin.', 'Yatmadan önce günü sıralayın: “I wake up, I eat breakfast, I go to school…”', 'Ellerini yıkarken “I wash my hands.” deyin.']
 };
 function homeTask(stop){
@@ -4471,16 +4565,20 @@ function viewStop(i){
     T.bubble(`<b lang="en">${stop.title}</b>`);
     let pass = 0, playing = false, beatT = 0;
     const rows = () => $$('#chant .chant-row');
-    const beat = on => { clearInterval(beatT); if (on){ let n = 0; beatT = setInterval(() => { if (!T.alive){ clearInterval(beatT); return; } sfx.beat(n++ % 2 === 0); }, 430); T.timers.push(beatT); } };
+    // Ritim + melodi: her satırın kendi dört notalık ezgisi vardır (do majör); sözler ritmin üstüne söylenir.
+    const TUNE = [[523.25, 659.25, 783.99, 659.25], [587.33, 698.46, 880, 698.46], [659.25, 783.99, 1046.5, 783.99], [783.99, 659.25, 587.33, 523.25]];
+    let tuneRow = 0;
+    const beat = on => { clearInterval(beatT); if (on){ let n = 0; beatT = setInterval(() => { if (!T.alive){ clearInterval(beatT); return; } sfx.beat(n % 2 === 0); sfx.note(TUNE[tuneRow % TUNE.length][n % 4], n % 4 === 0); n++; }, 430); T.timers.push(beatT); } };
     async function play(){
       const tok = T.step, live = () => T.alive && tok === T.step;
       playing = true;
+      if (pass === 0) sfx.jingle();
       await T.beat([['en', pass === 0 ? "Let's chant!" : 'Now you! Tap the pictures!']], 300);
       if (!live()) return;
       beat(true);
       for (let k = 0; k < rows().length; k++){
         if (!live()) return;
-        const row = rows()[k]; row.classList.add('on'); retrigger(row, 'bounce');
+        const row = rows()[k]; row.classList.add('on'); retrigger(row, 'bounce'); tuneRow = k; fx.notes(row, 2);
         await T.beat([['en', stop.lines[k][1]]], 500);
         row.classList.remove('on');
       }
@@ -4502,6 +4600,8 @@ function viewStop(i){
   // Soru-cevap durağı: önce Bubu soruyu sorup kendisi cevaplar (model), sonra çocuk cevaplar.
   function qa(){
     const R = stop.qa, total = R.length, kinds = {};
+    // Harf sorularında seçenekler yalnızca harfi gösterir (yanındaki resim cevabı ele vermesin).
+    const optPic = w => w.letter && /^q_letter/.test(stop.id) ? pic(Object.assign({}, w, { b: '' })) : pic(w);
     const showHTML = (key, n) => key ? `<div class="qa-show${(n || 1) > 1 ? ' many' : ''}${(n || 1) > 6 ? ' lots' : ''}" data-n="${n || 1}">${Array.from({ length: n || 1 }, () => `<span class="qa-pic">${pic(WORD[key])}</span>`).join('')}</div>` : '';
     let r = 0;
     function model(){
@@ -4525,7 +4625,7 @@ function viewStop(i){
       T.bubble(`<b lang="en">${q.q}</b>`);
       const opts = shuffle(q.opts.map(k => WORD[k]));
       const tEl = () => $(`#field [data-key="${CSS.escape(target.key)}"]`);
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="qa-wrap">${showHTML(q.show, q.n)}<div class="field quiz" id="field" data-kind="tap" data-want="${target.key}">${opts.map(w => `<button class="item big" data-act="pickw" data-key="${w.key}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`).join('')}</div></div></div>` + emptyRow;
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="qa-wrap">${showHTML(q.show, q.n)}<div class="field quiz" id="field" data-kind="tap" data-want="${target.key}">${opts.map(w => `<button class="item big" data-act="pickw" data-key="${w.key}"><span class="ipic" aria-hidden="true">${optPic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`).join('')}</div></div></div>` + emptyRow;
       T.bubble(`<b lang="en">${q.q}</b>`);
       T.talk((firstOfKind ? [['en', 'Listen and tap!']] : []).concat(prompt), prompt);
       T.demo = () => hopSeq($('#field'));
@@ -4721,6 +4821,34 @@ function viewStop(i){
     }
     round();
   }
+  // Uyku masalı: loş ekran, yavaş akış; çocuk yalnızca dinler. Sayfalar kendiliğinden ilerler.
+  function listen(){
+    const P = stop.pages, N = P.length;
+    const night = () => { const a = $('#act'); if (a) a.classList.add('nightly'); };
+    const picsHTML = pg => { const n = pg.n || 1, cnt = (pg.e || []).length + (pg.w || []).length * n;
+      return `<span class="qa-show${cnt > 1 ? ' many' : ''}">${(pg.e || []).map(e => `<span class="qa-pic"><span class="emo">${e}</span></span>`).join('')}${(pg.w || []).map(k => Array.from({ length: n }, () => `<span class="qa-pic">${pic(WORD[k])}</span>`).join('')).join('')}</span>`; };
+    function cover(){
+      const b = frame(bar(0, N)); night();
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="teach qa-model book-cover night-page"><span class="teach-pic"><span class="emo">${stop.icon}</span></span><span class="teach-word" lang="en">${stop.title}</span></div></div>` + emptyRow;
+      T.bubble(`<b lang="en">${stop.title}</b>`);
+      sfx.lull();
+      after(Promise.all([T.talk([['en', "It's story time."], ['en', stop.title], ['en', 'Listen.']]), wait(1800)]).then(x => x[0]), () => page(0), 700);
+    }
+    function page(n){
+      const pg = P[n], b = frame(bar(n, N)), segs = pg.lines.map(l => ['en', l]); night();
+      b.innerHTML = tellHTML() + `<div class="act-main"><button class="teach qa-model book-page night-page" data-act="teachhear" data-p="${n}" aria-label="Tekrar dinle">${picsHTML(pg)}${pg.lines.map(l => `<span class="teach-line" lang="en">${l}</span>`).join('')}</button></div>` + emptyRow;
+      T.bubble(`<b lang="en">${pg.lines[pg.lines.length - 1]}</b>`);
+      viewActs.teachhear = el => { retrigger(el, 'bounce'); if (!T.speaking) T.say(segs); };
+      const tok = T.step;
+      // Her sayfa en az 2,6 saniye görünür; söz bitince kısa bir sessizlikten sonra sayfa çevrilir.
+      Promise.all([T.talk(segs, segs), wait(2600)]).then(x => x[0] ? null : T.quiet()).then(() => T.whenActive()).then(() => { if (T.alive && tok === T.step) T.later(() => { if (n + 1 < N) page(n + 1); else end(); }, 1100); });
+    }
+    function end(){
+      stop.lines.forEach(l => know(l[0], true));
+      finish();
+    }
+    cover();
+  }
   let finished = false;
   function finish(){
     if (finished) return; finished = true;
@@ -4728,11 +4856,13 @@ function viewStop(i){
     if (warm && S.warm !== today()){ S.warm = today(); const P = petRec(); P.treats += 1; save(); rw = { treat: 1, icon: '🦴' }; }   // ısınma: günde bir kez, 1 mama
     const b = frame(bar(99, 0));
     b.innerHTML = tellHTML() + stopDoneHTML(warm ? stop : i, words, rw);
-    T.bubble('<b lang="en">You did it!</b>');
-    sfx.win(); confettiBig(); cheerBubu();
+    const calm = stop.type === 'listen';
+    if (calm){ const a = $('#act'); if (a) a.classList.add('nightly'); }
+    T.bubble(calm ? '<b lang="en">Good night!</b>' : '<b lang="en">You did it!</b>');
+    if (calm) sfx.lull(); else { sfx.win(); confettiBig(); cheerBubu(); }
     viewActs.rhear = el => { const w = WORD[el.dataset.key]; sfx.tap(); retrigger(el, 'bounce'); T.say([['en', A(say(w))]]); };
-    const line = rw && rw.big ? [['en', 'You finished it all!'], ['en', 'A big gift for your pet!']] : [['en', 'You did it!']].concat(rw ? [['en', rw.treat ? 'A treat for your pet!' : 'A gift for your pet!']] : []);
-    if (rw && rw.big) T.later(confettiBig, 900);
+    const line = calm ? [['en', 'Good night!'], ['en', 'Sweet dreams!']] : rw && rw.big ? [['en', 'You finished it all!'], ['en', 'A big gift for your pet!']] : [['en', 'You did it!']].concat(rw ? [['en', rw.treat ? 'A treat for your pet!' : 'A gift for your pet!']] : []);
+    if (rw && rw.big && !calm) T.later(confettiBig, 900);
     T.talk(line, line);
     T.demo = () => pointHand($('.big-round.go'));
   }
@@ -4839,7 +4969,7 @@ function viewStop(i){
     }
     intro();
   }
-  if (stop.type === 'chant') chant(); else if (stop.type === 'tale') tale(); else if (stop.type === 'review') quiz(); else if (stop.type === 'qa') qa(); else if (stop.type === 'says') says(); else if (stop.type === 'book') book(); else if (stop.type === 'sort') sortGame(); else if (stop.type === 'count') countGame(); else if (stop.type === 'paint') paintGame(); else teach();
+  if (stop.type === 'chant') chant(); else if (stop.type === 'tale') tale(); else if (stop.type === 'review') quiz(); else if (stop.type === 'qa') qa(); else if (stop.type === 'says') says(); else if (stop.type === 'book') book(); else if (stop.type === 'sort') sortGame(); else if (stop.type === 'count') countGame(); else if (stop.type === 'paint') paintGame(); else if (stop.type === 'listen') listen(); else teach();
 }
 
 /* ---------- kayıtlı ses için cümle listesi ----------
