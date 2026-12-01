@@ -6,30 +6,57 @@ audio/ klasörüne paketler. Üretim tamamen bu bilgisayarda yapılır; oyun oyn
 
 Kullanım:
   pip install kokoro-onnx onnxruntime numpy            (ffmpeg kurulu olmalı)
+  pip install faster-whisper                           (isteğe bağlı: her klibi konuşma tanımayla denetler)
   # https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX adresinden:
   #   onnx/model.onnx, voices/af_heart.bin, voices/bf_emma.bin  ->  <model-klasörü>/
   node tools/dump-lines.mjs > lines.json
-  python3 tools/make-voice.py lines.json <model-klasörü> audio/
+  python3 tools/make-voice.py lines.json <model-klasörü> audio/ [denetim-modeli-klasörü]
 
 Çıktı (her aksan için): audio/us.json  = { packs: [...], clips: { "metin": [paketNo, başlangıç, uzunluk] } }
                         audio/us-<paket>.mp3 = art arda eklenmiş MP3 klipleri
+
+Neden "üç kez söylet, ortadakini al": model çok kısa metinlerde ("two", "six") cümlenin başına ve sonuna
+fazladan ses ekliyor (tanıma modeli "two"yu "it's you" diye duyuyordu). Aynı cümle üç kez art arda
+söyletilince ortadaki söyleyişin başı ve sonu temiz çıkıyor; ortadaki, aradaki sessizliklerden kesilip alınır.
+Denetim modeli verilirse her klip tanımadan geçirilir; metni tutmayanlar başka yöntemle yeniden denenir ve
+en iyi sonuç seçilir. Tutmayanların listesi audio klasörünün yanına <aksan>-denetim.json olarak yazılır.
 """
-import json, os, subprocess, sys, time
+import json, os, re, subprocess, sys, time
 import numpy as np
 import onnxruntime as ort
 from kokoro_onnx.tokenizer import Tokenizer
 
 VOICES = {'us': ('af_heart', 'en-us'), 'uk': ('bf_emma', 'en-gb')}
 SR = 24000
-SPEED = 0.88          # çocuklar için sakin ama doğal; daha yavaşı sesi titretiyor (hız ya da FMT değişirse bütün klipler yeniden üretilir)
-FMT = 2               # 2: 64 kb/sn, yumuşak kırpma, baş ve sona sessizlik payı
+SPEED = 0.88          # çocuklar için sakin ama doğal (hız ya da FMT değişirse bütün klipler yeniden üretilir)
+FMT = 3               # 3: üç kez söyletip ortadakini alma + tanımayla denetim; 64 kb/sn; baş ve sona sessizlik payı
 
-def main(lines_path, model_dir, out_dir):
+# ---- konuşma tanımayla denetim için metin eşitleme (eş sesliler aynı sayılır) ----
+HOMO = [('two', 'to', 'too', '2'), ('four', 'for', '4'), ('eight', 'ate', '8'), ('one', 'won', '1'), ('sea', 'see', 'c'), ('bear', 'bare'), ('pear', 'pair', 'pare'),
+        ('flower', 'flour'), ('i', 'eye', 'aye'), ('hi', 'high'), ('bye', 'by', 'buy'), ('sun', 'son'), ('red', 'read'), ('blue', 'blew'), ('no', 'know'), ('yum', 'yam'),
+        ('bubu', 'boo boo', 'booboo', 'boubou', 'bobo', 'boobu', 'boo-boo', 'bu bu', 'bubo', 'boo-boo'), ('three', '3'), ('five', '5'), ('six', '6'), ('seven', '7'), ('nine', '9'), ('ten', '10'),
+        ('ok', 'okay'), ('hooray', 'hurray', 'hurrah', 'horay'), ('t shirt', 'tshirt', 't-shirt'), ('grey', 'gray'), ('colour', 'color'), ('aeroplane', 'airplane'), ('yoyo', 'yo yo', 'yo-yo'),
+        ('im', "i'm", 'i am'), ('its', "it's", 'it is'), ('lets', "let's"), ('whats', "what's", 'what is'), ('thats', "that's", 'that is'), ('youre', "you're", 'you are'),
+        ('didnt', "didn't"), ('dont', "don't"), ('isnt', "isn't"), ('cant', "can't"), ('hee hee', 'hehe', 'he he'), ('aww', 'aw'), ('oops', 'whoops'), ('mum', 'mom'), ('meow', 'miaow'),
+        ('goodbye', 'good bye', 'good-bye'), ('bye bye', 'bye-bye', 'byebye'), ('teddy bear', 'teddybear'), ('ice cream', 'icecream', 'ice-cream'), ('good night', 'goodnight')]
+MAP = {w: g[0] for g in HOMO for w in g}
+def norm(t):
+    t = re.sub(r"[^a-z0-9' -]+", ' ', t.lower().replace('’', "'"))
+    for k in sorted(MAP, key=len, reverse=True):
+        if ' ' in k or "'" in k or '-' in k: t = re.sub(r'(?<![a-z0-9])' + re.escape(k) + r'(?![a-z0-9])', MAP[k], t)
+    t = re.sub(r"[^a-z0-9 ]+", ' ', t.replace("'", ''))
+    return ' '.join(MAP.get(w, w) for w in t.split())
+
+def main(lines_path, model_dir, out_dir, asr_dir=None):
     lines = json.load(open(lines_path, encoding='utf-8'))
     os.makedirs(out_dir, exist_ok=True)
     so = ort.SessionOptions(); so.intra_op_num_threads = os.cpu_count() or 4
     sess = ort.InferenceSession(os.path.join(model_dir, 'onnx', 'model.onnx'), so)
     tok = Tokenizer()
+    asr = None
+    if asr_dir:
+        from faster_whisper import WhisperModel
+        asr = WhisperModel(asr_dir, device='cpu', compute_type='int8', cpu_threads=os.cpu_count() or 4)
     for acc, (voice, lang) in VOICES.items():
         if acc not in lines: continue
         styles = np.fromfile(os.path.join(model_dir, 'voices', voice + '.bin'), dtype=np.float32).reshape(-1, 1, 256)
@@ -39,6 +66,8 @@ def main(lines_path, model_dir, out_dir):
         # Daha önce üretilmiş klipler yeniden kullanılır; yalnızca yeni cümleler seslendirilir.
         old = {}
         mpath = os.path.join(out_dir, acc + '.json')
+        rpath = os.path.join(os.path.dirname(os.path.abspath(out_dir)), f'{acc}-denetim.json')
+        report = {}
         if os.path.exists(mpath):
             m = json.load(open(mpath, encoding='utf-8'))
             if m.get('voice') == voice and m.get('speed') == SPEED and m.get('fmt') == FMT:
@@ -47,30 +76,70 @@ def main(lines_path, model_dir, out_dir):
                     f = os.path.join(out_dir, f"{acc}-{m['packs'][pi]}.mp3")
                     if f not in blobs: blobs[f] = open(f, 'rb').read() if os.path.exists(f) else b''
                     if blobs[f]: old[text] = blobs[f][off:off + ln]
+                if os.path.exists(rpath): report = json.load(open(rpath, encoding='utf-8'))
         clips, t0, n, made = {}, time.time(), 0, 0
         for pi, pack in enumerate(packs):
             blob = bytearray()
             for text in sorted(by_pack.get(pack, [])):
                 mp3 = old.get(text)
-                if mp3 is None: mp3 = encode(synth(sess, tok, styles, lang, text)); made += 1
+                if mp3 is None:
+                    audio, info = best(sess, tok, styles, lang, text, asr)
+                    mp3 = encode(audio); made += 1
+                    if info: report[text] = info
+                    elif text in report: del report[text]
                 clips[text] = [pi, len(blob), len(mp3)]
                 blob += mp3; n += 1
-                if n % 100 == 0: print(f'{acc}: {n}/{len(lines[acc])}  {time.time() - t0:.0f}s', flush=True)
+                if n % 100 == 0: print(f'{acc}: {n}/{len(lines[acc])}  {time.time() - t0:.0f}s  denetimde tutmayan: {len(report)}', flush=True)
             open(os.path.join(out_dir, f'{acc}-{pack}.mp3'), 'wb').write(blob)
-        json.dump({'voice': voice, 'speed': SPEED, 'fmt': FMT, 'packs': packs, 'clips': clips}, open(os.path.join(out_dir, acc + '.json'), 'w', encoding='utf-8'),
+        json.dump({'voice': voice, 'speed': SPEED, 'fmt': FMT, 'packs': packs, 'clips': clips}, open(mpath, 'w', encoding='utf-8'),
                   ensure_ascii=False, separators=(',', ':'))
-        print(f'{acc}: {made} yeni klip üretildi')
+        report = {k: v for k, v in report.items() if k in clips}
+        if asr or report: json.dump(report, open(rpath, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print(f'{acc}: {made} yeni klip üretildi; denetimde tutmayan: {len(report)}')
         print(f'{acc}: {n} klip, {sum(os.path.getsize(os.path.join(out_dir, f"{acc}-{p}.mp3")) for p in packs) / 1e6:.1f} MB', flush=True)
 
-def synth(sess, tok, styles, lang, text):
-    # Tek kelimeler düz bir cümle gibi okunsun diye nokta eklenir ("cat" -> "Cat.")
-    spoken = text if text[-1] in '.!?' else text[0].upper() + text[1:] + '.'
-    ids = tok.tokenize(tok.phonemize(spoken, lang))[:500]
-    audio = sess.run(None, {'input_ids': np.array([[0, *ids, 0]], dtype=np.int64), 'style': styles[len(ids)],
-                            'speed': np.array([SPEED], dtype=np.float32)})[0].reshape(-1)
-    # Baştaki/sondaki boşluğu kırp. Eşik düşük ve pay geniş: "h", "f", "s" gibi yumuşak başlangıçlar ve kelime sonları kesilmesin.
-    idx = np.where(np.abs(audio) > 0.004)[0]
-    if len(idx): audio = audio[max(0, idx[0] - 1200): idx[-1] + 3600]
+def run(sess, tok, styles, lang, spoken, speed):
+    ids = tok.tokenize(tok.phonemize(spoken, lang))
+    if len(ids) > 500: return None
+    return sess.run(None, {'input_ids': np.array([[0, *ids, 0]], dtype=np.int64), 'style': styles[len(ids)],
+                           'speed': np.array([speed], dtype=np.float32)})[0].reshape(-1)
+
+def envelope(a, win=240):
+    n = len(a) // win
+    return np.sqrt(np.mean(a[:n * win].reshape(n, win) ** 2, axis=1)) if n else np.zeros(0)
+
+def cut_part(a, parts, which):
+    """Aynı cümlenin `parts` kez art arda söylendiği sesten `which`. söyleyişi keser.
+    Sınır: beklenen yerin (uzunluk / parts) çevresindeki en uzun sessizliğin ortası. Bulunamazsa None."""
+    env = envelope(a); thr = max(0.006, 0.04 * float(env.max() if len(env) else 0))
+    quiet = env < thr
+    runs, i = [], 0
+    while i < len(quiet):
+        if quiet[i]:
+            j = i
+            while j < len(quiet) and quiet[j]: j += 1
+            if j - i >= 6: runs.append((i, j))          # en az 60 ms sessizlik
+            i = j
+        else: i += 1
+    voiced = np.where(~quiet)[0]
+    if not len(voiced): return None
+    v0, v1 = voiced[0], voiced[-1] + 1
+    span = (v1 - v0) / parts
+    bounds = [v0]
+    for k in range(1, parts):
+        want = v0 + span * k
+        near = [(j - i, (i + j) / 2) for i, j in runs if abs((i + j) / 2 - want) < span * 0.3 and i > v0 and j < v1]
+        if not near: return None
+        bounds.append(max(near)[1])
+    bounds.append(v1)
+    return a[int(bounds[which] * 240): int(bounds[which + 1] * 240)]
+
+def finish(audio):
+    """Baş/son sessizliği kırpar, yumuşatır, ses düzeyini eşitler ve baş/sona sessizlik payı ekler."""
+    env = np.abs(audio)
+    idx = np.where(env > max(0.004, 0.012 * float(env.max())))[0]
+    if len(idx): audio = audio[max(0, idx[0] - 960): idx[-1] + 2880]
+    audio = audio.copy()
     fi, fo = min(240, len(audio) // 8), min(1440, len(audio) // 4)
     audio[:fi] *= np.linspace(0, 1, fi); audio[-fo:] *= np.linspace(1, 0, fo)
     peak = float(np.max(np.abs(audio))) or 1.0
@@ -78,11 +147,47 @@ def synth(sess, tok, styles, lang, text):
     # Baş ve sona sessizlik: çözücü ya da ses donanımı ilk/son kareleri yutsa bile söz tam duyulur.
     return np.concatenate([np.zeros(int(SR * 0.06), dtype=np.float32), audio, np.zeros(int(SR * 0.22), dtype=np.float32)])
 
+def candidates(sess, tok, styles, lang, text):
+    # Tek kelimeler düz bir cümle gibi okunsun diye nokta eklenir ("cat" -> "Cat.")
+    spoken = text if text[-1] in '.!?' else text[0].upper() + text[1:] + '.'
+    def mid3(speed):
+        a = run(sess, tok, styles, lang, ' '.join([spoken] * 3), speed)
+        return None if a is None else cut_part(a, 3, 1)
+    def first2(speed):
+        a = run(sess, tok, styles, lang, ' '.join([spoken] * 2), speed)
+        return None if a is None else cut_part(a, 2, 0)
+    yield 'orta', lambda: mid3(SPEED)
+    yield 'düz', lambda: run(sess, tok, styles, lang, spoken, SPEED)
+    yield 'ilk', lambda: first2(SPEED)
+    yield 'orta-hızlı', lambda: mid3(SPEED + 0.07)
+    yield 'düz-hızlı', lambda: run(sess, tok, styles, lang, spoken, SPEED + 0.07)
+
+def hear(asr, audio):
+    a16 = np.interp(np.arange(0, len(audio), 1.5), np.arange(len(audio)), audio).astype(np.float32)   # 24 kHz -> 16 kHz
+    segs = list(asr.transcribe(a16, language='en', beam_size=3, condition_on_previous_text=False, without_timestamps=True)[0])
+    return ' '.join(s.text.strip() for s in segs), min([s.avg_logprob for s in segs], default=-9.0)
+
+def best(sess, tok, styles, lang, text, asr):
+    """En iyi söyleyişi seçer. Dönen bilgi None ise klip denetimi geçti (ya da denetim yok)."""
+    want, top = norm(text), None
+    for name, make in candidates(sess, tok, styles, lang, text):
+        raw = make()
+        if raw is None or len(raw) < SR * 0.12: continue
+        audio = finish(raw)
+        if asr is None: return audio, None
+        heard, lp = hear(asr, audio)
+        ok = norm(heard) == want
+        if ok and lp > -0.75: return audio, None
+        score = (1 if ok else 0, lp)
+        if top is None or score > top[0]: top = (score, audio, {'yöntem': name, 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': ok})
+    if top is None: return finish(run(sess, tok, styles, lang, text, SPEED)), {'yöntem': 'düz', 'duyulan': '', 'güven': -9, 'tuttu': False}
+    return top[1], (None if top[2]['tuttu'] else top[2])
+
 def encode(audio):
     p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'pipe:0',
                         '-codec:a', 'libmp3lame', '-b:a', '64k', '-f', 'mp3', 'pipe:1'], input=audio.tobytes(), capture_output=True, check=True)
     return p.stdout
 
 if __name__ == '__main__':
-    if len(sys.argv) != 4: sys.exit(__doc__)
+    if len(sys.argv) not in (4, 5): sys.exit(__doc__)
     main(*sys.argv[1:])

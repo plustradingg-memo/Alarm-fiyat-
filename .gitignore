@@ -1,3 +1,6 @@
 node_modules/
 .basarisiz.json
 ingilizce-oyun/test/shots/
+__pycache__/
+*.pyc
+ingilizce-oyun/*-denetim.json
