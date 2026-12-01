@@ -183,7 +183,7 @@ async function playPetDay(page, { mode = 'tap', shots = '', parts = 3, wrongFirs
       for (let r = 0; r < 2; r++){
         const k = await want('#field');
         await place(`#field [data-key="${k}"]`, '#petdrop');
-        await page.waitForFunction(n => document.querySelectorAll('#wear .wear-item').length >= n, r + 1, { timeout: 6000 });
+        await page.waitForFunction(n => document.querySelectorAll('#pet .wear-item').length >= n, r + 1, { timeout: 6000 });
         if (r === 0) await wantChanges('#field', k);
         await page.waitForTimeout(500);
       }
@@ -204,7 +204,8 @@ async function playPetDay(page, { mode = 'tap', shots = '', parts = 3, wrongFirs
     async bath(){
       await waitFor(page, '.pet-scene.bathroom'); await page.waitForTimeout(650); await fit('banyo');
       assert.ok(await page.$eval('#pet', e => e.classList.contains('muddy')), 'banyodan önce kirli olmalı');
-      for (let k = 0; k < 4; k++){ await place('#field [data-key="tool:soap"]', '#petdrop'); await page.waitForTimeout(300); }
+      await place('#field [data-key="tool:soap"]', '#petdrop');                 // sabun tek seferde uygulanır
+      await page.waitForFunction(() => document.querySelector('#pet').classList.contains('c3'), null, { timeout: 8000 });
       await shot('bath');
       await page.waitForSelector('#shower:not([disabled])'); await t('#shower');
       await page.waitForSelector('#towel:not([disabled])'); await page.waitForTimeout(300);
@@ -741,11 +742,11 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       await tap(cp, '[data-to="closet"]'); await waitFor(cp, '.field.closet'); await cp.waitForTimeout(600);
       await tap(cp, '.closet [data-key="clothes:hat"]'); await cp.waitForTimeout(300);
       await cp.screenshot({ path: path.join(SHOTS, 'pet-closet.png') });
-      assert.equal(await cp.locator('#wear .wear-item').count(), 1);
+      assert.equal(await cp.locator('#pet .wear-item').count(), 1);
       assert.deepEqual((await store(cp)).pet.style, ['clothes:hat']);
       assert.ok((await spoken(cp)).some(x => x.text === 'Hat!'));
       await tap(cp, '[data-act="petroom"]'); await waitFor(cp, '.room-tools'); await cp.waitForTimeout(600);
-      assert.equal(await cp.locator('#wear .wear-item').count(), 1, 'odada da giyili kalmalı');
+      assert.equal(await cp.locator('#pet .wear-item').count(), 1, 'odada da giyili kalmalı');
       await tap(cp, '[data-to="decor"]'); await waitFor(cp, '#droom'); await cp.waitForTimeout(600);
       const room = await cp.locator('#droom').boundingBox();
       await tap(cp, '.decor-btn[data-it="🧸"]');
