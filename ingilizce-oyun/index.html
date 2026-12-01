@@ -5221,7 +5221,7 @@ function allLines(){
   STOP_LINES.forEach(t => add(t, 'core'));
   PATH.forEach(st => (st.lines || []).forEach(l => add(l[1], 'core')));
   if (PATH.some(st => st.tricks && st.tricks.length)) ['No Bubu says? Tap the hand!', "Bubu didn't say!", 'Tap the hand!'].forEach(t => add(t, 'core'));
-  PATH.forEach(st => { if (st.items) st.items.forEach(it => add(A(it[1].slice(0, -1)), 'core')); if (st.pages){ add(st.title, 'core'); st.pages.forEach(pg => pg.lines.forEach(t => add(t, 'core'))); } });
+  PATH.forEach(st => { if (st.type === 'says') st.items.forEach(it => add(A(it[1].slice(0, -1)), 'core')); if (st.pages){ add(st.title, 'core'); st.pages.forEach(pg => pg.lines.forEach(t => add(t, 'core'))); } });
   PATH.forEach(st => { if (st.type !== 'adventure') return;
     ['Choose your hero!', 'Where do we go?'].forEach(t => add(t, 'core'));
     st.heroes.forEach(H => { add(H.say, 'core'); add(`${H.The} is happy!`, 'core'); st.places.forEach(P => add(`${H.The} goes to ${P.to}.`, 'core')); });

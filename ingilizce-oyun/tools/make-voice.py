@@ -39,7 +39,11 @@ HOMO = [('two', 'to', 'too', '2'), ('four', 'for', '4'), ('eight', 'ate', '8'), 
         ('ok', 'okay'), ('hooray', 'hurray', 'hurrah', 'horay'), ('t shirt', 'tshirt', 't-shirt'), ('grey', 'gray'), ('colour', 'color'), ('aeroplane', 'airplane'), ('yoyo', 'yo yo', 'yo-yo'),
         ('im', "i'm", 'i am'), ('its', "it's", 'it is'), ('lets', "let's"), ('whats', "what's", 'what is'), ('thats', "that's", 'that is'), ('youre', "you're", 'you are'),
         ('didnt', "didn't"), ('dont', "don't"), ('isnt', "isn't"), ('cant', "can't"), ('hee hee', 'hehe', 'he he'), ('aww', 'aw'), ('oops', 'whoops'), ('mum', 'mom'), ('meow', 'miaow'),
-        ('goodbye', 'good bye', 'good-bye'), ('bye bye', 'bye-bye', 'byebye'), ('teddy bear', 'teddybear'), ('ice cream', 'icecream', 'ice-cream'), ('good night', 'goodnight')]
+        ('goodbye', 'good bye', 'good-bye'), ('bye bye', 'bye-bye', 'byebye'), ('teddy bear', 'teddybear'), ('ice cream', 'icecream', 'ice-cream'), ('good night', 'goodnight'),
+        # harf adları: tanıma modeli "B"yi "be/bee", "R"yi "are" diye yazabilir
+        ('a', 'ay'), ('b', 'be', 'bee'), ('d', 'dee'), ('e', 'ee'), ('f', 'eff', 'ef'), ('g', 'gee', 'jee'), ('h', 'aitch', 'eich', 'age'), ('j', 'jay'), ('k', 'kay'),
+        ('l', 'el', 'elle', 'ell'), ('m', 'em'), ('n', 'en'), ('o', 'oh'), ('p', 'pee', 'pea'), ('q', 'queue', 'cue'), ('r', 'are', 'ar'), ('s', 'es', 'ess'),
+        ('t', 'tea', 'tee'), ('u', 'you'), ('v', 'vee'), ('w', 'double u', 'double you', 'double-u'), ('x', 'ex'), ('y', 'why'), ('z', 'zee', 'zed')]
 MAP = {w: g[0] for g in HOMO for w in g}
 DIGITS = dict(zip('0123456789', 'zero one two three four five six seven eight nine'.split()))
 def norm(t):
@@ -104,7 +108,10 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
         print(f'{acc}: {n} klip, {sum(os.path.getsize(os.path.join(out_dir, f"{acc}-{p}.mp3")) for p in packs) / 1e6:.1f} MB', flush=True)
 
 def run(sess, tok, styles, lang, spoken, speed):
-    ids = tok.tokenize(tok.phonemize(spoken, lang))
+    ph = tok.phonemize(spoken, lang)
+    # "A is for apple": harf adı "ey" okunmalı; okutucu onu belirsiz tanımlık ("ı") sanıyor.
+    ph = re.sub(r'(?<![^\s])ɐ(?= ɪz fɔː)', 'ˈeɪ', ph)
+    ids = tok.tokenize(ph)
     if len(ids) > 500: return None
     return sess.run(None, {'input_ids': np.array([[0, *ids, 0]], dtype=np.int64), 'style': styles[len(ids)],
                            'speed': np.array([speed], dtype=np.float32)})[0].reshape(-1)
