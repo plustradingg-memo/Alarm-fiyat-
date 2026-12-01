@@ -1,6 +1,6 @@
 // Mağaza görsellerini üretir: başlıklı ekran görüntüleri (App Store 6,9" ve Google Play telefon),
 // Play öne çıkan görseli (1024×500) ve Play yüksek çözünürlüklü simgesi (512×512).
-// Kullanım: npm run paketle && node scripts/magaza.cjs [tr|en] [ios,ipad,android]   (Playwright ve Chromium gerekir;
+// Kullanım: npm run paketle && node scripts/magaza.cjs [tr|en] [ios,ipad,android,tablet7,tablet10]   (Playwright ve Chromium gerekir;
 // dil verilmezse ikisi, hedef verilmezse hepsi). iPad görselleri 13" (2048 × 2732): oyun iPad'de tam ekran çalışır.
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -36,6 +36,8 @@ const HEDEF = {
   ios: { vw: 440, vh: 816, band: 140, dpr: 3 }, // 1320 × 2868 (iPhone 6,9")
   android: { vw: 360, vh: 580, band: 60, dpr: 3 }, // 1080 × 1920
   ipad: { vw: 1024, vh: 1226, band: 140, dpr: 2 }, // 2048 × 2732 (iPad 13")
+  tablet7: { vw: 600, vh: 900, band: 60, dpr: 2 }, // 1200 × 1920 (Google Play 7" tablet)
+  tablet10: { vw: 800, vh: 1180, band: 100, dpr: 2 }, // 1600 × 2560 (Google Play 10" tablet)
 };
 const cerceve = (b64, t, alt, H) => `<html><head><style>${fontCss}
   body{margin:0;width:${H.vw}px;height:${H.vh + H.band}px;overflow:hidden;font-family:Overpass,sans-serif;background:linear-gradient(#4fb8f3,#87c3e1)}

@@ -105,6 +105,14 @@
       "tr-TR": "magaza/gorseller/android",
       "en-US": "magaza/gorseller/android-en"
     },
+    "play_tablet7": {
+      "tr-TR": "magaza/gorseller/tablet7",
+      "en-US": "magaza/gorseller/tablet7-en"
+    },
+    "play_tablet10": {
+      "tr-TR": "magaza/gorseller/tablet10",
+      "en-US": "magaza/gorseller/tablet10-en"
+    },
     "play_one_cikan": {
       "tr-TR": "magaza/gorseller/play-one-cikan-gorsel.png",
       "en-US": "magaza/gorseller/play-one-cikan-gorsel-en.png"

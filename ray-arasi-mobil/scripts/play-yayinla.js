@@ -90,6 +90,18 @@ const yayinla = async (taslak) => {
           for (const f of files) await play.call('POST', `${UP}${PKG}/edits/${e.id}/listings/${lang}/phoneScreenshots?uploadType=media`, fs.readFileSync(path.join(dir, f)), mime(f));
           log('ekran görüntüleri yüklendi:', lang, files.length);
         } else log('ekran görüntüleri zaten güncel:', lang);
+        // tablet ekran görüntüleri (7" ve 10"): klasör varsa, aynıysa dokunulmaz
+        for (const [tur, kume] of [['sevenInchScreenshots', M.gorseller.play_tablet7], ['tenInchScreenshots', M.gorseller.play_tablet10]]) {
+          const tdir = kume && kume[lang] ? path.join(ROOT, kume[lang]) : null;
+          if (!tdir || !fs.existsSync(tdir)) continue;
+          const tf = fs.readdirSync(tdir).filter((f) => SHOT_RE.test(f)).sort((a, b) => Number(a.match(SHOT_RE)[1]) - Number(b.match(SHOT_RE)[1]));
+          const ts = tf.map((f) => sha(path.join(tdir, f)));
+          const tc = ((await e.get(`listings/${lang}/${tur}`)).images || []).map((i) => i.sha256);
+          if (tc.join() === ts.join()) { log('tablet görselleri zaten güncel:', lang, tur); continue; }
+          await play.call('DELETE', `${PKG}/edits/${e.id}/listings/${lang}/${tur}`);
+          for (const f of tf) await play.call('POST', `${UP}${PKG}/edits/${e.id}/listings/${lang}/${tur}?uploadType=media`, fs.readFileSync(path.join(tdir, f)), mime(f));
+          log('tablet görselleri yüklendi:', lang, tur, tf.length);
+        }
         const dilli = (v) => (v && typeof v === 'object' ? v[lang] : v); // dile göre ayrı görsel olabilir
         for (const [kind, rel2] of [['featureGraphic', dilli(M.gorseller.play_one_cikan)], ['icon', dilli(M.gorseller.play_simge)]]) {
           if (!rel2) continue;
