@@ -31,6 +31,7 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 4e. ✅ 3 yeni konu (selamlaşma, zıtlıklar ve yerler, günüm), "Bubu says" oyunu, tekrarlı resimli kitaplar, konu bitirme hediyesi: 12 konu, 111 durak
 4f. ✅ Evet/hayır turları kaldırıldı (çocuk anlamadı); tutmayan resimler iki resimli anlatımla düzeltildi, resimler büyütüldü; ses hızı 0.82
 4g. ✅ Evcil dost yenilendi: gün 3 kısa bölüm (9 adım), hayvan isteğini söyler, 4 gezi yeri, her gün değişen menü, oyuncak oyunu / saklambaç / arkadaş ziyareti, gövdeye oturan 12 giysi
+4h. ✅ Efekt ve hareket: fizik tabanlı parçacıklar (konfeti, köpük, damla, kalp, ışıltı, kırıntı, yaprak, çamur/kum), ezilme-uzama ve gölge, hava ve çevre canlılığı
 5. Çocuk profilleri + ebeveyn paneli + yaş grubu seçimi (henüz değil)
 6. Uygulama olarak paketleme ve mağaza hazırlığı
 7. Sıradaki yaş grubu

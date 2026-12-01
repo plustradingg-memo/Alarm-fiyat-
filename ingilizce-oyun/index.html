@@ -876,6 +876,65 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .friend[hidden]{display:none}
 .friend.leave{transform:translateX(120%);opacity:0}
 .friend-room .host{--pw:clamp(90px,28vw,160px)}
+/* ---------- hareket: ezilme-uzama, gölge, çevre canlılığı ---------- */
+@keyframes petjump{0%{transform:scale(var(--grow))}14%{transform:scale(calc(var(--grow) * 1.09),calc(var(--grow) * .88))}38%{transform:scale(calc(var(--grow) * .93),calc(var(--grow) * 1.1)) translateY(-17%)}52%{transform:scale(calc(var(--grow) * .96),calc(var(--grow) * 1.05)) translateY(-13%)}70%{transform:scale(calc(var(--grow) * 1.11),calc(var(--grow) * .86))}85%{transform:scale(calc(var(--grow) * .98),calc(var(--grow) * 1.03))}100%{transform:scale(var(--grow))}}
+@keyframes shadowjump{38%,52%{transform:scaleX(.62);opacity:.5}70%{transform:scaleX(1.12);opacity:1}}
+.pet-box.happy::after{animation:shadowjump .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes petbob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-2.4%) scaleY(1.012)}}
+@keyframes gallop{0%,100%{transform:scale(var(--grow)) translateY(0) rotate(0)}25%{transform:scale(calc(var(--grow) * 1.04),calc(var(--grow) * .95)) translateY(0) rotate(3deg)}60%{transform:scale(calc(var(--grow) * .97),calc(var(--grow) * 1.05)) translateY(-7%) rotate(-3deg)}}
+@keyframes munch{from{transform:translateY(0) rotate(0)}to{transform:translateY(1.6%) rotate(1.6deg)}}
+@keyframes wagfast{50%{transform:rotate(22deg)}}
+@keyframes sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes flutter{0%,100%{transform:translate(0,0) rotate(-6deg)}25%{transform:translate(7px,-9px) rotate(5deg)}50%{transform:translate(-3px,-15px) rotate(-4deg)}75%{transform:translate(-8px,-5px) rotate(6deg)}}
+@keyframes wingbeat{50%{transform:scaleX(.72)}}
+@keyframes birdhop{0%,70%,100%{transform:translateY(0)}78%{transform:translateY(-9px) rotate(-5deg)}86%{transform:translateY(0)}93%{transform:translateY(-5px) rotate(4deg)}}
+@keyframes waves{to{background-position:64px 0,-48px 0}}
+@keyframes cloudsdrift{to{background-position:520px 0,-380px 0}}
+@keyframes ripple{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.15);opacity:0}}
+@keyframes rainfall{to{background-position:-14px 46px}}
+@keyframes snowfall{to{background-position:8px 52px,-10px 64px}}
+@keyframes sunspin{to{transform:rotate(1turn)}}
+@keyframes sunglow{50%{box-shadow:0 0 0 0 rgba(255,214,90,0),inset 0 0 26px rgba(255,230,140,.95)}}
+@keyframes boatrock{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-3px)}}
+@media (prefers-reduced-motion:no-preference){
+  .walker.run .pet-box{animation:gallop .34s ease-in-out infinite}
+  .pet-box.eating > svg.pet{animation:munch .3s ease-in-out infinite alternate}
+  .pet-box.happy .pet .tail{animation:wagfast .28s ease-in-out infinite}
+  .park-obj:not(.ball){transform-origin:50% 100%;animation:sway 3.4s ease-in-out infinite}
+  .park-obj[data-key="animals:butterfly"]{animation:flutter 4.2s ease-in-out infinite}
+  .park-obj[data-key="animals:butterfly"] > *{display:inline-block;animation:wingbeat .32s ease-in-out infinite}
+  .park-obj[data-key="animals:bird"],.park-obj[data-key="animals:frog"],.park-obj[data-key="animals:rabbit"],.park-obj[data-key="animals:duck"]{animation:birdhop 3.8s ease-in-out infinite}
+  .park-obj[data-key="vehicles:boat"]{animation:boatrock 3s ease-in-out infinite}
+  .park-obj[data-key="nature:sun"] > *{display:inline-block;animation:sunspin 26s linear infinite}
+  .park-obj.bounce{animation:none}
+  .pet-scene.park::before{animation:cloudsdrift 60s linear infinite}
+  .pet-scene.park.p-beach::after{animation:waves 5s linear infinite}
+  .puddle::after{animation:ripple 2.4s ease-out infinite}
+  .window[data-wx="rainy"]::after{animation:rainfall .5s linear infinite}
+  .window[data-wx="snowy"]::after{animation:snowfall 3.2s linear infinite}
+  .window[data-wx="sunny"] .emo{animation:sunspin 30s linear infinite}
+  .window[data-wx="sunny"]{animation:sunglow 3.6s ease-in-out infinite}
+  .rain{display:none}   /* duş artık gerçek damlalarla çiziliyor; çizgili yağmur yalnızca azaltılmış harekette */
+}
+/* gökyüzünde süzülen bulutlar (dış mekân sahneleri) */
+.pet-scene.park::before{content:"";position:absolute;left:0;right:0;top:4%;height:34%;pointer-events:none;opacity:.9;
+  background:radial-gradient(ellipse 34px 13px at 60px 22px,#FFFFFF 98%,transparent),radial-gradient(ellipse 22px 16px at 78px 14px,#FFFFFF 98%,transparent),
+             radial-gradient(ellipse 28px 11px at 300px 44px,rgba(255,255,255,.85) 98%,transparent),radial-gradient(ellipse 18px 13px at 316px 37px,rgba(255,255,255,.85) 98%,transparent);
+  background-size:520px 100%,520px 100%,380px 100%,380px 100%;background-repeat:repeat-x}
+.pet-scene.park.p-yard::before{display:none}
+/* sahilde dalga köpüğü */
+.pet-scene.park.p-beach::after{content:"";position:absolute;left:0;right:0;top:46%;height:16%;pointer-events:none;
+  background:radial-gradient(ellipse 22px 5px at 32px 30%,rgba(255,255,255,.75) 96%,transparent),radial-gradient(ellipse 16px 4px at 24px 72%,rgba(255,255,255,.6) 96%,transparent);
+  background-size:64px 100%,48px 100%;background-repeat:repeat-x}
+.puddle{overflow:visible}
+.puddle::after{content:"";position:absolute;inset:8% 14%;border-radius:50%;border:2px solid rgba(255,255,255,.75);opacity:0}
+/* pencerede hava: yağmur çizgileri, kar taneleri */
+.pet-scene .window{overflow:hidden}
+.pet-scene .window::after{content:"";position:absolute;inset:0;pointer-events:none}
+.window[data-wx="rainy"]::after{background:repeating-linear-gradient(107deg,transparent 0 9px,rgba(255,255,255,.75) 9px 10.5px,transparent 10.5px 14px);background-size:14px 46px}
+.window[data-wx="snowy"]::after{background:radial-gradient(circle 2.2px at 8px 10px,#FFFFFF 98%,transparent),radial-gradient(circle 1.6px at 22px 34px,#FFFFFF 98%,transparent);background-size:30px 52px,36px 64px}
+.window[data-wx="rainy"]{background:linear-gradient(#7FA9CC,#B5CEE2)}
+.window[data-wx="snowy"]{background:linear-gradient(#A9C9E8,#E4F0FA)}
 /* iki resimli anlatımlar */
 .duo{position:relative;display:inline-block;width:1.12em;height:1.12em;vertical-align:middle}
 .duo > .emo:first-child{position:absolute;left:-.02em;top:-.04em;font-size:.92em}
@@ -1542,32 +1601,155 @@ function palette(){
   const cs = getComputedStyle(document.documentElement);
   return ['--c-red','--c-yellow','--c-blue','--c-green','--c-pink','--c-violet','--c-orange','--sun'].map(v => cs.getPropertyValue(v).trim() || '#FFC52E');
 }
-function burst(x, y, n, spread){
+// Parçacık motoru: her parçacık yerçekimi, hava direnci ve dönmeyle hareket eder (kare hızından bağımsız, dt ile).
+//   conf: kâğıt konfeti (havada takla atar, süzülür) · spark: ışıltı · heart: kalp · bubble: sabun köpüğü (yükselir, patlar)
+//   drop: su damlası (yere çarpınca sıçrar) · blob: çamur / kum · crumb: kırıntı · leaf: yaprak · puff: toz bulutu · ring: halka
+let fxLast = 0;
+const FX_MAX = 380;
+function fxAdd(o){
+  if (parts.length >= FX_MAX) return;
+  o.age = 0; parts.push(o);
+  if (!craf){ fxLast = performance.now(); craf = requestAnimationFrame(stepC); }
+}
+const R01 = () => Math.random(), RR = (a, b) => a + Math.random() * (b - a);
+function burst(x, y, n, spread, up){
   if (reduced) n = Math.min(n, 6);
   const cols = palette(); spread = spread || 1;
   for (let i = 0; i < n; i++){
-    const a = Math.random() * Math.PI * 2, sp = (2 + Math.random() * 7) * spread;
-    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 4, w: 6 + Math.random() * 7, h: 4 + Math.random() * 6,
-      rot: Math.random() * 6, vr: (Math.random() - .5) * .4, c: pickOne(cols), life: 55 + rand(50), round: Math.random() < .3 });
+    const a = up ? -Math.PI / 2 + RR(-.75, .75) : R01() * Math.PI * 2, sp = (up ? RR(9, 19) : RR(3, 10)) * spread;
+    fxAdd({ t: 'conf', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (up ? 0 : 4), w: RR(7, 13), h: RR(9, 16), rot: R01() * 6.28, vr: RR(-.18, .18),
+      spin: R01() * 6.28, vs: RR(.16, .38), sway: R01() * 6.28, c: pickOne(cols), life: RR(110, 190), round: R01() < .18 });
   }
-  if (!craf) craf = requestAnimationFrame(stepC);
 }
-function stepC(){
+const fxRect = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, r }; };
+const fx = {
+  ring(x, y, size, c){ if (!reduced) fxAdd({ t: 'ring', x, y, r0: size * .3, r1: size * 1.25, c: c || '#FFC52E', life: 26 }); },
+  sparkles(el, n, c){
+    if (!el || reduced) return; const q = fxRect(el);
+    for (let i = 0; i < (n || 8); i++) fxAdd({ t: 'spark', x: q.x + RR(-.5, .5) * q.w, y: q.y + RR(-.5, .5) * q.h, vx: RR(-.4, .4), vy: RR(-1.1, -.2), s: RR(7, 15), rot: R01() * 1.5, c: c || '#FFD84D', life: RR(26, 46), wait: i * 2.2 });
+  },
+  hearts(el, n){
+    if (!el || reduced) return; const q = fxRect(el);
+    for (let i = 0; i < (n || 5); i++) fxAdd({ t: 'heart', x: q.x + RR(-.3, .3) * q.w, y: q.y - q.h * .15, vx: RR(-.5, .5), vy: RR(-2.6, -1.6), s: RR(11, 18), sway: R01() * 6.28, c: pickOne(['#FF5C8A', '#FF86A8', '#FF4D6D']), life: RR(55, 80), wait: i * 5 });
+  },
+  bubbles(el, n){
+    if (!el || reduced) return; const q = fxRect(el);
+    for (let i = 0; i < (n || 8); i++) fxAdd({ t: 'bubble', x: q.x + RR(-.4, .4) * q.w, y: q.y + RR(-.1, .35) * q.h, vx: RR(-.5, .5), vy: RR(-1.5, -.6), s: RR(6, 15), sway: R01() * 6.28, life: RR(60, 120), wait: i * 3 });
+  },
+  // Duş: damlalar hayvanın üstünden düşer, küvet hizasında sıçrar.
+  shower(el, ms){
+    if (!el || reduced) return; const q = fxRect(el), gy = q.r.bottom - q.h * .12, t0 = performance.now();
+    (function rain(){
+      if (performance.now() - t0 > (ms || 1300) || !el.isConnected) return;
+      for (let i = 0; i < 5; i++) fxAdd({ t: 'drop', x: q.x + RR(-.42, .42) * q.w, y: q.r.top - RR(10, 60), vx: RR(-.3, .3), vy: RR(7, 10), s: RR(2.4, 3.8), gy, life: 90 });
+      setTimeout(rain, 45);
+    })();
+  },
+  splash(el, kind){
+    if (!el || reduced) return; const q = fxRect(el), gy = q.r.bottom, n = 22;
+    for (let i = 0; i < n; i++){
+      const a = -Math.PI / 2 + RR(-1.05, 1.05), sp = RR(4, 11);
+      if (kind === 'leaf') fxAdd({ t: 'leaf', x: q.x + RR(-.4, .4) * q.w, y: gy - RR(0, 20), vx: Math.cos(a) * sp * .7, vy: Math.sin(a) * sp, s: RR(9, 15), rot: R01() * 6.28, vr: RR(-.2, .2), spin: R01() * 6.28, vs: RR(.1, .22), sway: R01() * 6.28, c: pickOne(['#E0762A', '#C9571C', '#E9A23B', '#8DB83A']), life: RR(90, 150) });
+      else if (kind === 'water') fxAdd({ t: 'drop', x: q.x + RR(-.25, .25) * q.w, y: gy - 6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: RR(2.6, 5), gy: gy + 4, life: 80 });
+      else fxAdd({ t: 'blob', x: q.x + RR(-.25, .25) * q.w, y: gy - 6, vx: Math.cos(a) * sp * .8, vy: Math.sin(a) * sp * .9, s: RR(3, 7), gy: gy + 2, c: kind === 'sand' ? pickOne(['#E8C97A', '#D9B45E']) : pickOne(['#7A5230', '#5E3F24']), life: 90 });
+    }
+    fxAdd({ t: 'puff', x: q.x, y: gy - 4, s: q.w * .3, c: kind === 'water' ? 'rgba(190,225,255,' : kind === 'sand' ? 'rgba(240,215,150,' : kind === 'leaf' ? 'rgba(230,170,90,' : 'rgba(140,100,70,', life: 26 });
+  },
+  crumbs(el, n){
+    if (!el || reduced) return; const q = fxRect(el);
+    for (let i = 0; i < (n || 7); i++) fxAdd({ t: 'crumb', x: q.x + RR(-.08, .08) * q.w, y: q.r.top + q.h * .56, vx: RR(-1.6, 1.6), vy: RR(-2.2, -.4), s: RR(2, 4), rot: R01() * 6, vr: RR(-.3, .3), c: pickOne(['#C98B4B', '#E3B06B', '#A86B32']), life: RR(34, 54), wait: i * 4 });
+  },
+  puff(x, y, size, c){ if (!reduced) for (let i = 0; i < 4; i++) fxAdd({ t: 'puff', x: x + RR(-.25, .25) * size, y: y + RR(-.1, .1) * size, vx: RR(-.8, .8), vy: RR(-.6, 0), s: size * RR(.2, .34), c: c || 'rgba(255,255,255,', life: RR(18, 28) }); }
+};
+function heartPath(c, s){ c.beginPath(); c.moveTo(0, s * .32); c.bezierCurveTo(-s * 1.1, -s * .35, -s * .5, -s * 1.05, 0, -s * .42); c.bezierCurveTo(s * .5, -s * 1.05, s * 1.1, -s * .35, 0, s * .32); c.closePath(); }
+function stepC(now){
+  const dt = Math.min(2.2, Math.max(.4, (now - fxLast) / 16.67)); fxLast = now;
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cx.clearRect(0, 0, innerWidth, innerHeight);
+  const born = [];
   for (const p of parts){
-    p.vy += .25; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life--;
-    cx.save(); cx.globalAlpha = Math.max(0, Math.min(1, p.life / 25));
-    cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.c;
-    if (p.round){ cx.beginPath(); cx.arc(0, 0, p.w / 2, 0, 7); cx.fill(); } else cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    if (p.wait > 0){ p.wait -= dt; continue; }
+    p.age += dt; p.life -= dt;
+    const k = p.t, fade = Math.max(0, Math.min(1, p.life / 16));
+    cx.save();
+    if (k === 'conf' || k === 'leaf'){
+      // Kâğıt gibi: hızlanınca hava direnci artar, takla atarken yüzeyi daralır ve yana süzülür.
+      p.vy += .34 * dt; p.vx *= Math.pow(.972, dt); p.vy *= Math.pow(.978, dt);
+      p.sway += .11 * dt; p.spin += p.vs * dt; p.rot += p.vr * dt;
+      p.x += (p.vx + Math.sin(p.sway) * (k === 'leaf' ? 1.5 : .9)) * dt; p.y += p.vy * dt;
+      const face = Math.cos(p.spin);
+      cx.globalAlpha = fade; cx.translate(p.x, p.y); cx.rotate(p.rot); cx.scale(1, Math.max(.12, Math.abs(face)));
+      cx.fillStyle = p.c;
+      if (k === 'leaf'){ const z = p.s; cx.beginPath(); cx.moveTo(-z, 0); cx.quadraticCurveTo(0, -z * .8, z, 0); cx.quadraticCurveTo(0, z * .8, -z, 0); cx.fill(); cx.strokeStyle = 'rgba(90,50,10,.45)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(-z, 0); cx.lineTo(z, 0); cx.stroke(); }
+      else if (p.round){ cx.beginPath(); cx.arc(0, 0, p.w / 2, 0, 7); cx.fill(); }
+      else cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      if (face < 0){ cx.fillStyle = 'rgba(0,0,0,.2)'; if (k === 'conf' && !p.round) cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }   // arka yüz biraz koyu
+    } else if (k === 'spark'){
+      p.x += p.vx * dt; p.y += p.vy * dt; p.rot += .05 * dt;
+      const life0 = p.life0 || (p.life0 = p.life + p.age), u = p.age / life0, z = p.s * Math.sin(Math.PI * Math.min(1, u));
+      cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.c; cx.globalAlpha = .95;
+      cx.beginPath(); for (let i = 0; i < 8; i++){ const r = i % 2 ? z * .26 : z, a2 = i * Math.PI / 4; cx.lineTo(Math.cos(a2) * r, Math.sin(a2) * r); } cx.closePath(); cx.fill();
+      cx.fillStyle = '#FFFFFF'; cx.beginPath(); cx.arc(0, 0, z * .22, 0, 7); cx.fill();
+    } else if (k === 'heart'){
+      p.vy *= Math.pow(.985, dt); p.sway += .12 * dt; p.x += (p.vx + Math.sin(p.sway) * .7) * dt; p.y += p.vy * dt;
+      const z = p.s * Math.min(1, p.age / 7);
+      cx.globalAlpha = fade; cx.translate(p.x, p.y); cx.rotate(Math.sin(p.sway) * .22);
+      cx.fillStyle = p.c; heartPath(cx, z); cx.fill();
+      cx.fillStyle = 'rgba(255,255,255,.55)'; cx.beginPath(); cx.ellipse(-z * .36, -z * .52, z * .16, z * .1, -.6, 0, 7); cx.fill();
+    } else if (k === 'bubble'){
+      p.sway += .09 * dt; p.x += (p.vx + Math.sin(p.sway) * .5) * dt; p.y += p.vy * dt; p.vy *= Math.pow(.995, dt);
+      const z = p.s * Math.min(1, p.age / 8);
+      if (p.life <= 0){ for (let i = 0; i < 5; i++){ const a2 = i * 1.26 + R01(); born.push({ t: 'drop', x: p.x, y: p.y, vx: Math.cos(a2) * 1.8, vy: Math.sin(a2) * 1.8 - 1, s: 1.3, gy: 1e9, life: 14, child: 1 }); } }
+      else {
+        cx.translate(p.x, p.y);
+        const g = cx.createRadialGradient(-z * .3, -z * .3, z * .1, 0, 0, z);
+        g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(.45, 'rgba(200,235,255,.22)'); g.addColorStop(1, 'rgba(140,200,255,.5)');
+        cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, z, 0, 7); cx.fill();
+        cx.strokeStyle = 'rgba(120,185,245,.85)'; cx.lineWidth = 1.2; cx.stroke();
+        cx.strokeStyle = 'rgba(255,255,255,.95)'; cx.lineWidth = Math.max(1, z * .14); cx.lineCap = 'round'; cx.beginPath(); cx.arc(0, 0, z * .64, 3.5, 4.5); cx.stroke();
+      }
+    } else if (k === 'drop' || k === 'blob'){
+      p.vy += (k === 'blob' ? .5 : .46) * dt; p.vx *= Math.pow(.99, dt); p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.y >= p.gy){
+        if (!p.child && k === 'drop' && p.vy > 3){ for (let i = 0; i < 2; i++) born.push({ t: 'drop', x: p.x, y: p.gy - 1, vx: RR(-2.2, 2.2), vy: -RR(1.5, 3.6), s: p.s * .55, gy: p.gy, life: 30, child: 1 }); born.push({ t: 'ring', x: p.x, y: p.gy, r0: 1, r1: p.s * 3.2, c: 'rgba(120,185,245,.9)', life: 12, flat: 1 }); }
+        p.life = Math.min(p.life, k === 'blob' ? 10 : 0); p.y = p.gy; p.vy = 0; p.vx = 0;
+      }
+      if (p.life > 0){
+        const ang = Math.atan2(p.vy, p.vx), sp = Math.min(2.4, 1 + Math.hypot(p.vx, p.vy) * .09);
+        cx.globalAlpha = k === 'blob' ? fade : Math.min(1, p.life / 6); cx.translate(p.x, p.y); cx.rotate(ang);
+        cx.fillStyle = k === 'blob' ? p.c : 'rgba(86,168,245,.9)'; cx.beginPath(); cx.ellipse(0, 0, p.s * sp, p.s, 0, 0, 7); cx.fill();
+        if (k === 'drop'){ cx.fillStyle = 'rgba(255,255,255,.8)'; cx.beginPath(); cx.arc(-p.s * .25, -p.s * .3, p.s * .28, 0, 7); cx.fill(); }
+      }
+    } else if (k === 'crumb'){
+      p.vy += .4 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      cx.globalAlpha = Math.min(1, p.life / 8); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.c; cx.fillRect(-p.s, -p.s * .7, p.s * 2, p.s * 1.4);
+    } else if (k === 'puff'){
+      const life0 = p.life0 || (p.life0 = p.life + p.age), u = Math.min(1, p.age / life0);
+      p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt;
+      cx.fillStyle = p.c + ((1 - u) * .55).toFixed(3) + ')'; cx.beginPath(); cx.arc(p.x, p.y, p.s * (.5 + u * 1.2), 0, 7); cx.fill();
+    } else if (k === 'ring'){
+      const life0 = p.life0 || (p.life0 = p.life + p.age), u = Math.min(1, p.age / life0), e = 1 - Math.pow(1 - u, 3);
+      cx.globalAlpha = 1 - u; cx.strokeStyle = p.c; cx.lineWidth = p.flat ? 1.4 : 5 * (1 - u) + 1;
+      cx.beginPath(); cx.ellipse(p.x, p.y, p.r0 + (p.r1 - p.r0) * e, (p.r0 + (p.r1 - p.r0) * e) * (p.flat ? .35 : 1), 0, 0, 7); cx.stroke();
+    }
     cx.restore();
   }
-  parts = parts.filter(p => p.life > 0 && p.y < innerHeight + 40);
+  parts = parts.filter(p => p.life > 0 && p.y < innerHeight + 60);
+  born.forEach(o => { if (parts.length < FX_MAX){ o.age = 0; parts.push(o); } });
   craf = parts.length ? requestAnimationFrame(stepC) : 0;
   if (!craf) cx.clearRect(0, 0, innerWidth, innerHeight);
 }
-function confettiAt(el, n){ const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, n); }
-function confettiBig(){ burst(innerWidth * .2, innerHeight * .4, 60, 1.3); burst(innerWidth * .8, innerHeight * .4, 60, 1.3); }
+// Doğru cevap kutlaması: konfeti + genişleyen halka + birkaç ışıltı.
+function confettiAt(el, n){
+  if (!el) return;
+  const q = fxRect(el); burst(q.x, q.y, n);
+  if (n >= 16){ fx.ring(q.x, q.y, Math.max(q.w, q.h) * .6); fx.sparkles(el, 5); }
+}
+// Büyük kutlama: iki alt köşeden yukarı fırlatılan konfeti topları; kâğıtlar süzülerek iner.
+function confettiBig(){
+  const shoot = () => { burst(innerWidth * .08, innerHeight * .96, 46, 1.15, true); burst(innerWidth * .92, innerHeight * .96, 46, 1.15, true); };
+  shoot(); if (!reduced) setTimeout(shoot, 380);
+}
 
 function updateStats(){}
 
@@ -1861,7 +2043,7 @@ function flyInto(fromRect, toEl, html, done){
     { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 70}px) scale(1.15)`, offset: .5 },
     { transform: `translate(${x1}px,${y1}px) scale(.55)`, opacity: .9 }
   ], { duration: 560, easing: 'cubic-bezier(.4,0,.4,1)' });
-  a.onfinish = () => { f.remove(); if (done) done(); };
+  a.onfinish = () => { f.remove(); fx.puff(x1 + size / 2, y1 + size * .7, size * .9); if (done) done(); };
   a.oncancel = () => f.remove();
   return a;
 }
@@ -2635,7 +2817,7 @@ function viewPet(){
   let love = 0;
   const K = () => PET_KINDS[R.kind];
   const pet = () => $('#pet');
-  const petClass = (c, ms) => { const p = pet(); if (!p) return; p.classList.remove(c); void p.offsetWidth; p.classList.add(c); if (ms) T.later(() => { const q = pet(); if (q) q.classList.remove(c); }, ms); };
+  const petClass = (c, ms) => { const p = pet(); if (!p) return; p.classList.remove(c); void p.offsetWidth; p.classList.add(c); if (c === 'eating'){ fx.crumbs(p); T.later(() => fx.crumbs(pet(), 5), 520); } if (ms) T.later(() => { const q = pet(); if (q) q.classList.remove(c); }, ms); };
   const ask = w => `Where is the ${say(w)}?`;
   const cur = () => PET_STEPS[petStep(R)] || PET_STEPS.sleep;
   const roomNeed = () => R.step >= 9 ? [['en', 'Good night!']] : cur().need.map(t => ['en', t]);
@@ -2665,7 +2847,7 @@ function viewPet(){
   viewActs.petroom = () => { sfx.tap(); render(R.step >= 9 ? 'night' : 'room'); };
   viewActs.pettap = el => {
     if (!T.ready()) return;
-    sfx.flip(); petClass('happy', 700);
+    sfx.flip(); petClass('happy', 700); fx.hearts(pet(), 5);
     T.say([['en', PET_LOVE[love++ % PET_LOVE.length]]]);
   };
   // Yerleştirme ortak yardımcıları: yanlışta aynı nesne tekrar konursa yalnızca adı söylenir.
@@ -2707,7 +2889,7 @@ function viewPet(){
     room(b){
       if (R.step >= 9){ render('night'); return; }
       const st = cur(), wx = petWeather(R), time = petTime(R);
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="${time}"><span class="window"><span class="emo">${wx.icon}</span></span><span class="rug"></span>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="${time}"><span class="window" data-wx="${wx.id}"><span class="emo">${wx.icon}</span></span><span class="rug"></span>
         ${R.items.map(it => { const at = decorAt(it); return `<span class="decor emo" style="left:${at[0]}%;top:${at[1]}%" aria-hidden="true">${it}</span>`; }).join('')}
         <span class="room-tools">${R.closet.length ? `<button class="tool-round" data-act="petgo" data-to="closet" aria-label="Gardırop"><span class="emo">👚</span></button>` : ''}${R.items.length ? `<button class="tool-round" data-act="petgo" data-to="decor" aria-label="Odayı düzenle"><span class="emo">🪄</span></button>` : ''}</span>
         <button class="treat-btn" data-act="treat" id="treat"${R.treats ? '' : ' hidden'} aria-label="Mama ver"><span class="emo">🦴</span><b id="treat-n">${R.treats}</b></button>
@@ -2739,7 +2921,7 @@ function viewPet(){
     },
     // Bölüm sonu: kısa kutlama; çocuk burada bırakabilir.
     rest(b){
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room pet-rest" data-time="${petTime(R)}"><span class="window"><span class="emo">${petWeather(R).icon}</span></span><span class="rug"></span>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room pet-rest" data-time="${petTime(R)}"><span class="window" data-wx="${petWeather(R).id}"><span class="emo">${petWeather(R).icon}</span></span><span class="rug"></span>
         ${R.items.map(it => { const at = decorAt(it); return `<span class="decor emo" style="left:${at[0]}%;top:${at[1]}%" aria-hidden="true">${it}</span>`; }).join('')}
         <button class="pet-tap" data-act="pettap" aria-label="${R.name}">${petHTML(R)}</button></div></div>
         <div class="go-row end-row"><div class="end-actions"><button class="big-act" data-act="exit"><span class="big-round">${ICON.home}</span><span>Ana sayfa</span></button>
@@ -2793,7 +2975,7 @@ function viewPet(){
       const others = shuffle(WEATHERS.filter(x => x !== wx).reduce((a, x) => a.concat(x.clothes), []).filter((k, i, a) => a.indexOf(k) === i && !want.some(w => w.key === k))).slice(0, 2).map(k => WORD[k]);
       const items = shuffle(want.concat(others));
       R.outfit = []; save();
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="morning"><span class="window big"><span class="emo">${wx.icon}</span></span>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="morning"><span class="window big" data-wx="${wx.id}"><span class="emo">${wx.icon}</span></span>
         <button class="pet-drop" data-drop id="petdrop" aria-label="${R.name}">${petHTML(R)}</button></div></div>
         <div class="basket-row"><div class="field four" id="field" data-want="${want[0].key}">${items.map(w => itemBtn(w)).join('')}</div></div>`;
       let idx = 0, busy = false;
@@ -2881,6 +3063,7 @@ function viewPet(){
           doneThen(T.talk([['en', K().good]]), () => {
             if (wk) wk.classList.add('splash');
             sfx.splash(); R.muddy = true; save();
+            T.later(() => fx.splash(pet(), { park: 'water', beach: 'sand', farm: 'mud', forest: 'leaf' }[P.id]), 420);
             T.later(() => { const p = pet(); if (p) p.classList.add('muddy'); }, 500);
             doneThen(Promise.all([T.talk([['en', P.mess], ['en', "Oh no! I'm dirty!"]]), wait(1200)]).then(r => r[0]), nextStep);
           });
@@ -2951,6 +3134,7 @@ function viewPet(){
         busy = true; sfx.good(); el.classList.remove('hint-glow'); confettiAt(el, 20);
         $$('#hide .hide-pet').forEach(x => x.remove());
         el.insertAdjacentHTML('beforeend', `<span class="hide-pet rel-${q.rel}">${petHTML(R, 'happy')}</span>`);
+        fx.sparkles(el, 8); { const z = fxRect(el); fx.puff(z.x, z.y, z.w * .5); }
         r++;
         doneThen(T.talk([['en', 'Here I am!'], ['en', q.me]]), () => {
           if (r >= rounds.length){ doneThen(T.talk([['en', 'You found me!']]), nextStep); return; }
@@ -2983,7 +3167,7 @@ function viewPet(){
       if (T.pic) T.later(T.demo, 900);
       viewActs.door = el => {
         if (phase !== 'door' || !T.ready()) return;
-        busy = true; sfx.good(); el.classList.add('open'); $('#friend').hidden = false; confettiAt(el, 16);
+        busy = true; sfx.good(); el.classList.add('open'); $('#friend').hidden = false; confettiAt(el, 16); fx.hearts($('#friend'), 4);
         setPhase('hello'); target = G('hello'); prompt = [['en', 'Say hello!']];
         doneThen(T.talk([['en', `Hi! I'm ${F.name}!`]]), () => {
           busy = false; fieldHTML([G('hello'), G('goodbye'), G('good night')], target);
@@ -3048,7 +3232,7 @@ function viewPet(){
         onPlace: (el, from) => {
           const k = el.dataset.key;
           if (k === 'tool:soap' && phase === 'soap'){
-            sfx.scrub(); const p = pet(); if (p){ p.classList.add('soapy', 'c' + spots); }
+            sfx.scrub(); const p = pet(); if (p){ p.classList.add('soapy', 'c' + spots); fx.bubbles(p, 9); }
             spots++;
             if (spots < SPOTS){ T.say([['en', 'Scrub, scrub!']]); T.later(() => T.placer && T.placer.preselect(el), 50); return true; }
             phase = 'water'; const sh = $('#shower'); sh.disabled = false; glow(sh);
@@ -3059,7 +3243,7 @@ function viewPet(){
           if (k === 'tool:towel' && phase === 'towel'){
             phase = 'done'; sfx.good(); R.muddy = false; save();
             const p = pet(); if (p){ p.classList.remove('muddy', 'wet'); p.classList.add('shiny'); }
-            confettiAt(p, 30);
+            confettiAt(p, 30); fx.sparkles(p, 16, '#FFFFFF'); fx.sparkles(p, 10);
             doneThen(T.talk([['en', 'All dry!'], ['en', "I'm clean!"]]), nextStep);
             return true;
           }
@@ -3072,6 +3256,7 @@ function viewPet(){
         if (phase !== 'water' || !T.ready()) return;
         phase = 'towel'; el.classList.remove('hint-glow'); sfx.splash();
         const rain = $('#rain'); if (rain) retrigger(rain, 'on');
+        fx.shower(pet(), 1300);
         T.later(() => { const p = pet(); if (p){ p.classList.remove('soapy', 'muddy'); p.classList.add('wet'); } }, 700);
         const tw = $('#towel'); tw.disabled = false; glow(tw);
         T.talk([['en', 'Splash!'], ['en', 'Now the towel!']], lines.towel);
@@ -3138,7 +3323,7 @@ function viewPet(){
       };
       viewActs.star = el => {
         if (phase !== 'stars' || el.classList.contains('lit')) return;
-        el.classList.add('lit'); el.innerHTML = star(); sfx.star();
+        el.classList.add('lit'); el.innerHTML = star(); sfx.star(); fx.sparkles(el, 6);
         const n = count++;
         if (count < 5){ T.say([['en', NUMS[n]]]); return; }
         phase = 'done';
