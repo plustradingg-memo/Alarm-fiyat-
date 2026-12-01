@@ -141,8 +141,9 @@ kaydının ilk açılışını yalnızca App Store Connect sitesinden yaptırır
 `magaza/metinler.json` iki mağazanın bütün metinlerini (ad, alt başlık, açıklamalar, anahtar kelimeler, sürüm
 notları, inceleme notu, yaş derecelendirmesi yanıtları) tek dosyada tutar; betikler buradan okur.
 `magaza/metinler.md` aynı bilgilerin okunur hâli ve form yanıtlarıdır. `magaza/gorseller/` App Store 6,9" (1320 × 2868),
-App Store 13" iPad (2048 × 2732, `ipad/` ve `ipad-en/`; uygulama iPad'de tam ekran çalıştığı için gerekli) ve Google Play
-(1080 × 1920) ekran görüntülerini, Play öne çıkan görselini (1024 × 500) ve 512 × 512 simgeyi içerir.
+App Store 13" iPad (2048 × 2732, `ipad/` ve `ipad-en/`; uygulama iPad'de tam ekran çalıştığı için gerekli), Google Play
+telefon (1080 × 1920) ve Google Play tablet (7": 1200 × 1920 `tablet7/`, 10": 1600 × 2560 `tablet10/`; `-en` İngilizce)
+ekran görüntülerini, Play öne çıkan görselini (1024 × 500) ve 512 × 512 simgeyi içerir.
 Gizlilik politikası ve destek sayfası depoda (`magaza/gizlilik-politikasi.md`, `magaza/destek.md`) ve GitHub'da
 giriş istemeden açılır; adresleri `magaza/metinler.json` ve `magaza/YAPILACAKLAR.md` dosyalarında.
 
