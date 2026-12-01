@@ -1013,6 +1013,36 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 @keyframes taphop{50%{transform:translateY(-4%) scale(.98,1.03)}}
 @keyframes floaty{0%,100%{translate:0 0}50%{translate:3px -6px}}
 @media (prefers-reduced-motion:no-preference){ .play-toy.floaty > *{display:inline-block;animation:floaty 2.6s ease-in-out infinite} }
+/* ısınma kartı, evde görev, ebeveyn raporu */
+.warm-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;margin:0 0 18px;padding:12px 16px;border-radius:24px;border:2px solid var(--edge);background:linear-gradient(135deg,#FFE48A,#FFC52E);color:#1E2A4A;box-shadow:0 5px 0 var(--lip);text-align:left}
+.warm-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--lip)}
+.warm-card > .emo{font-size:40px;line-height:1}
+.warm-card b{display:block;font-family:var(--font-display);font-size:19px;line-height:1.15}
+.warm-card small{font-weight:700;font-size:13px;opacity:.8}
+.warm-card .w-play{width:44px;height:44px;border-radius:50%;background:var(--go);color:#fff;display:grid;place-items:center;box-shadow:0 3px 0 var(--lip)}
+.warm-card .w-play svg{width:22px;height:22px}
+.home-task{display:none;align-items:center;gap:6px;margin:6px auto 0;padding:6px 14px;border-radius:999px;border:2px solid var(--edge);background:var(--paper);color:var(--text);font-weight:800;font-size:13px;box-shadow:0 3px 0 var(--lip)}
+.home-task .emo{font-size:18px}
+@media (min-height:620px){ .home-task{display:inline-flex} }
+.task-text{font-weight:800;font-size:17px;line-height:1.4;margin:6px 0 10px;color:var(--text)}
+.report-btn{width:100%;margin:10px 0 4px}
+.report-modal h3{font-size:17px;margin:16px 0 8px}
+.rep-sum,.rep-levels{display:flex;flex-wrap:wrap;gap:8px;font-weight:700;font-size:14px;color:var(--text-soft)}
+.rep-sum span,.rep-levels .lv{background:var(--paper-2);border-radius:12px;padding:6px 10px}
+.rep-sum b,.rep-levels b{color:var(--text);font-size:17px}
+.rep-levels .strong{box-shadow:inset 0 -3px 0 #46C36B}.rep-levels .mid{box-shadow:inset 0 -3px 0 #FFC52E}.rep-levels .weak{box-shadow:inset 0 -3px 0 #F0625A}
+.rep-groups{display:grid;gap:6px}
+.rep-g{display:grid;grid-template-columns:28px minmax(0,9.5em) minmax(40px,1fr) auto;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.rep-g .emo{font-size:22px;line-height:1}
+.rep-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rep-bar{height:12px;border-radius:6px;background:var(--paper-2);overflow:hidden}
+.rep-bar i{display:block;height:100%;background:var(--cat);border-radius:6px}
+.rep-n{font-variant-numeric:tabular-nums;color:var(--text-soft)}
+.rep-label{font-size:14px;font-weight:700;color:var(--text-soft);margin:10px 0 6px}
+.rep-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rep-chip{display:inline-flex;align-items:center;gap:6px;background:var(--paper-2);border-radius:12px;padding:4px 10px 4px 6px;font-size:14px}
+.rep-chip .pic{font-size:22px;line-height:1;display:grid;place-items:center;width:26px;height:26px}
+.rep-chip small{color:var(--text-soft);font-weight:700}
 /* iki resimli anlatımlar */
 .duo{position:relative;display:inline-block;width:1.12em;height:1.12em;vertical-align:middle}
 .duo > .emo:first-child{position:absolute;left:-.02em;top:-.04em;font-size:.92em}
@@ -1880,6 +1910,7 @@ function renderSettings(){
     <div class="voice-box"><p>İngilizce ses: <b>${v ? v.name + ' (' + v.lang + (v.localService === false ? ', çevrim içi' : '') + ')' + (uk() && vlang(v) !== 'en-gb' ? ' — bu cihazda İngiliz aksanlı ses yok' : '') : (!synth ? 'bu tarayıcı sesli okumayı desteklemiyor' : voices.length ? 'cihazda yerel İngilizce ses yok' : 'cihazın varsayılan sesi')}</b></p><button class="btn small" data-act="testvoice">${ICON.speaker} İngilizce dene</button></div>
     <p class="note">${v && v.localService === false ? 'İngilizce ses çevrim içi bir hizmetten geliyor (söylenen kelimeler o hizmete gider); istemezseniz “Çevrim içi ses”i kapatın.' : 'Sesleri cihazın kendisi üretir; çevrim içi (bulut) sesler yalnızca “Çevrim içi ses” açıksa kullanılır.'} Uygulama yalnızca İngilizce konuşur. Daha doğal bir ses için cihaza yüksek kaliteli İngilizce ses indirin: iPhone’da Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler › İngilizce (ör. “Ava (Premium)”, “Zoe (Premium)”); Android’de Ayarlar › Metin okuma çıkışı › Google › Dil verilerini yükle › İngilizce (ABD) ve yüksek kaliteli sesi seçin.</p>
     <div class="tally"><span><b>${pathRec().done}</b>/${PATH.length} durak</span><span><b>${Object.keys(knowRec()).length}</b> kelime çalışıldı</span><span><b>${petRec().items.length}</b> eşya</span></div>
+    <button class="btn report-btn" data-act="report">📊 İlerleme raporu</button>
     <div class="modal-actions"><button class="btn small danger ${resetArmed ? 'armed' : ''}" data-act="reset">${resetArmed ? 'Emin misiniz? Evet, sıfırla' : 'İlerlemeyi sıfırla'}</button><button class="btn primary" data-act="close">Kapat</button></div>`, 'settings-modal');
   const mb = $('.modal-back'); if (mb && keepScroll) mb.scrollTop = keepScroll;
 }
@@ -1944,6 +1975,7 @@ function viewHome(){
       <button class="owl-btn" data-act="owl" aria-label="Bubu'ya dokun">${owlSVG()}</button>
       <div class="bubble"><p class="bubble-text" id="greet">${greet()}</p></div>
     </section>
+    ${warmupReady() ? `<button class="warm-card" data-act="warmup" aria-label="Günün ısınması: kısa tekrar"><span class="emo" aria-hidden="true">☀️</span><span class="w-text"><b>Günün ısınması</b><small lang="en">Warm-up</small></span><span class="w-play" aria-hidden="true">${ICON.play}</span></button>` : ''}
     <div class="section-head"><h2>Konular</h2><span class="en" lang="en">Topics</span><span class="learned">${pathRec().done} / ${PATH.length} durak</span></div>
     ${groupsHTML()}
     <div class="section-head"><h2>Dostum</h2><span class="en" lang="en">My pet</span></div>
@@ -4091,26 +4123,80 @@ function viewGroup(gid){
     <span class="g-ico emo" aria-hidden="true">${G.icon}</span><div class="g-title"><h2>${G.tr}</h2><span class="en" lang="en">${G.en}</span></div><span class="learned">${d} / ${G.stops.length}</span></div>
     ${roadHTML(G.k)}`;
 }
+// Evde görevler: ekrandaki İngilizceyi günlük hayata taşıyan küçük öneriler. Ebeveyn içindir; seslendirilmez.
+const HOME_TASKS = {
+  greetings: ['Sabah kalkınca birbirinize “Good morning!”, yatarken “Good night!” deyin.', 'Bugün bir şey isterken “please”, alınca “thank you” demeyi deneyin.', 'Evden çıkarken el sallayıp “Goodbye! See you soon!” deyin.'],
+  animals: ['Oyuncak hayvanları sıralayın; her birini gösterip “It’s a cat.” gibi söyleyin.', 'Biri hayvan sesi çıkarsın, diğeri İngilizce adını söylesin: “Moo!” — “Cow!”', 'Bir kitapta ya da sokakta gördüğünüz hayvanları İngilizce adlandırın.'],
+  colors: ['Evde kırmızı üç şey bulun ve her biri için “red” deyin.', 'Çamaşır katlarken her parçanın rengini İngilizce söyleyin.', 'Evde daire, kare ve üçgen şeklinde birer eşya bulun.'],
+  food: ['Sofrada bir yiyeceği “Milk, please!” diye isteyin; verince “Thank you!” deyin.', 'Markette meyveleri İngilizce söyleyin: apple, banana, orange.', 'Sevdiği bir yiyecek için “I like apples!” demeyi deneyin.'],
+  numbers: ['Merdiven çıkarken basamakları İngilizce sayın.', 'Oyuncakları toplarken “one, two, three…” diye sayın.', '“How many spoons?” diye sorun; birlikte sayıp cevaplayın.'],
+  body: ['“Where is your nose?” diye sorun, çocuk göstersin; sonra sırayı ona verin.', 'Aile fotoğrafına bakıp “This is my mother.” gibi cümleler kurun.', '“Bubu says: touch your ear!” oyununu evde oynayın.'],
+  vehicles: ['Yolda gördüğünüz araçları İngilizce söyleyin: car, bus, bicycle.', 'Oyuncak arabalarla “It’s a red car.” gibi cümleler kurun.'],
+  home: ['Giyinirken her giysiyi söyleyin: “Put on your socks.”', 'Odadaki eşyaları gösterip “It’s a door.”, “It’s a bed.” deyin.', 'Bir eşyayı saklayıp “Where is the key?” diye sorun.'],
+  nature: ['Sabah pencereden bakıp havayı söyleyin: “It’s sunny.” ya da “It’s rainy.”', 'Yürüyüşte tree, flower ve bird arayın; görünce “I see a bird!” deyin.'],
+  play: ['“Bubu says: jump!” oyununu oynayın; sırayla komut verin.', 'Gün içinde “How are you?” diye sorun: “I’m happy.”, “I’m sleepy.”', 'Yapabildiği bir şey için “I can run!” demesini isteyin.'],
+  opposites: ['Evde büyük ve küçük iki şey bulun: “big” ve “small”.', 'Bir oyuncağı kutunun içine, üstüne ve altına koyup “in, on, under” deyin.', 'Hızlı ve yavaş yürüyün: “fast” — “slow”.'],
+  routine: ['Diş fırçalarken “I brush my teeth.” deyin.', 'Yatmadan önce günü sıralayın: “I wake up, I eat breakfast, I go to school…”', 'Ellerini yıkarken “I wash my hands.” deyin.']
+};
+function homeTask(stop){
+  if (!stop || stop.g == null) return '';
+  const list = HOME_TASKS[GROUPS[stop.g].id] || [];
+  return list.length ? list[(stop.gn || 0) % list.length] : '';
+}
+function openHomeTask(G, n){
+  const list = HOME_TASKS[G.id] || [];
+  openModal(`<h2>Evde deneyin<span>${G.tr}</span></h2><p class="task-text" lang="tr">${list[n % list.length] || ''}</p>
+    <p class="note" lang="tr">Bu öneri ebeveyn içindir. Günde bir-iki dakika yeter; çocuk söylemek istemezse siz söyleyin, o dinlesin.</p>
+    <div class="modal-actions"><button class="btn primary" data-act="close">Tamam</button></div>`, 'task-modal');
+}
+// ================= ebeveyn raporu =================
+function renderReport(){
+  const K = knowRec(), ok = pathRec().ok;
+  const keys = Object.keys(K).filter(k => WORD[k]);
+  const lvl = k => Number(K[k].s) || 0;
+  const strong = keys.filter(k => lvl(k) >= 4), mid = keys.filter(k => lvl(k) >= 2 && lvl(k) < 4), weak = keys.filter(k => lvl(k) < 2).sort((a, b) => lvl(a) - lvl(b) || (K[b].n || 0) - (K[a].n || 0));
+  const chip = k => `<span class="rep-chip"><span class="pic" aria-hidden="true">${pic(WORD[k], true)}</span><b lang="en">${say(WORD[k])}</b><small>${WORD[k].tr}</small></span>`;
+  const next = GROUPS.map(G => ({ G, d: G.stops.filter(id => ok[id]).length })).filter(x => x.d > 0 && x.d < x.G.stops.length).sort((a, b) => b.d / b.G.stops.length - a.d / a.G.stops.length)[0];
+  openModal(`<h2>İlerleme raporu<span>Ebeveyn köşesi</span></h2>
+    <div class="rep-sum"><span><b>${pathRec().done}</b>/${PATH.length} durak</span><span><b>${keys.length}</b> kelime çalışıldı</span><span><b>${strong.length}</b> kelime iyi biliniyor</span></div>
+    <h3>Konular</h3>
+    <div class="rep-groups">${GROUPS.map(G => { const n = G.stops.length, d = G.stops.filter(id => ok[id]).length; return `<div class="rep-g"><span class="emo" aria-hidden="true">${G.icon}</span><span class="rep-name">${G.tr}</span><span class="rep-bar" style="--cat:var(${G.color})"><i style="width:${Math.round(d / n * 100)}%"></i></span><span class="rep-n">${d}/${n}</span></div>`; }).join('')}</div>
+    <h3>Kelimeler</h3>
+    <div class="rep-levels"><span class="lv strong"><b>${strong.length}</b> iyi biliyor</span><span class="lv mid"><b>${mid.length}</b> öğreniyor</span><span class="lv weak"><b>${weak.length}</b> zorlanıyor</span></div>
+    ${weak.length ? `<p class="rep-label">Zorlandığı kelimeler (ısınma ve tekrar duraklarında öncelikle sorulur):</p><div class="rep-chips">${weak.slice(0, 12).map(chip).join('')}</div>` : keys.length ? '<p class="rep-label">Şu an zorlandığı bir kelime görünmüyor.</p>' : '<p class="rep-label">Henüz çalışılmış kelime yok. İlk duraktan sonra burada görünür.</p>'}
+    ${strong.length ? `<p class="rep-label">İyi bildiği kelimelerden bazıları:</p><div class="rep-chips">${strong.slice(-8).map(chip).join('')}</div>` : ''}
+    ${next ? `<h3>Öneri</h3><p class="rep-label">“${next.G.tr}” konusu yarıda (${next.d}/${next.G.stops.length}); oradan devam edebilirsiniz.</p><p class="task-text" lang="tr">Evde deneyin: ${(HOME_TASKS[next.G.id] || [''])[next.d % (HOME_TASKS[next.G.id] || ['']).length]}</p>` : ''}
+    <p class="note">Rapor yalnızca bu cihazda tutulur; hiçbir yere gönderilmez. Kelime düzeyi, çocuğun soruları ilk denemede doğru cevaplamasına göre 0–5 arasında izlenir.</p>
+    <div class="modal-actions"><button class="btn small" data-act="settings">Ayarlar</button><button class="btn primary" data-act="close">Kapat</button></div>`, 'settings-modal report-modal');
+}
 // Durak bitiş ekranı (öğren, tekerleme, hikâye ve market durakları ortak kullanır).
 function stopDoneHTML(i, words, rw){
-  const stop = PATH[i], nextStop = nextIdx(i) > -1;
+  const stop = typeof i === 'number' ? PATH[i] : i, nextStop = typeof i === 'number' && nextIdx(i) > -1, task = homeTask(stop);
   return `<div class="act-main"><div class="stop-done"><span class="stop-done-ico emo">${stop.icon}</span><div class="rating">${[0, 1, 2].map(k => `<span class="on" style="animation-delay:${.2 + k * .2}s">${star()}</span>`).join('')}</div>
     ${rw ? `<div class="gift${rw.big ? ' big' : ''}" id="gift">${rw.big ? `<span class="gift-ico gift-big emo">${rw.big}</span>` : ''}<span class="gift-ico emo">${rw.icon}</span>${rw.treat ? `<b>×${rw.treat}</b>` : ''}<span class="gift-to emo">${petRec().kind ? PET_KINDS[petRec().kind].icon : '🐾'}</span></div>` : ''}
     <div class="learned-row">${(words || []).map(w => `<button class="r-item" data-act="rhear" data-key="${w.key}"><span class="pic" aria-hidden="true">${pic(w)}</span><b lang="en">${say(w)}</b></button>`).join('')}</div></div></div>
+    ${task ? `<button class="home-task" data-act="hometask" data-g="${GROUPS[stop.g].id}" data-n="${stop.gn}" lang="tr"><span class="emo" aria-hidden="true">🏠</span><span>Evde deneyin</span></button>` : ''}
     <div class="go-row end-row"><div class="end-actions"><button class="big-act" data-act="exit"><span class="big-round">${ICON.home}</span><span>Ana sayfa</span></button>
     ${rw ? `<button class="big-act" data-act="pet"><span class="big-round"><span class="emo">${petRec().kind ? PET_KINDS[petRec().kind].icon : '🐾'}</span></span><span>Dostum</span></button>` : ''}
     ${nextStop ? `<button class="big-act" data-act="nextstop" data-i="${i + 1}"><span class="big-round go">${ICON.play}</span><span>Sıradaki</span></button>` : `<button class="big-act" data-act="again"><span class="big-round go">${ICON.again}</span><span>Tekrar</span></button>`}</div></div>`;
 }
+// Günün ısınması: yola bağlı olmayan kısa tekrar durağı.
+const WARMUP = { id: 'warmup', type: 'review', warm: true, tr: 'Isınma', icon: '☀️', lines: [] };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const warmupReady = () => Object.keys(knowRec()).filter(k => WORD[k]).length >= 6 && S.warm !== today();
 function viewStop(i){
-  const stop = PATH[i];
-  if (!stop || stopLocked(i)){ go('home'); return; }
-  lastGroup = GROUPS[stop.g].id;
+  const warm = i === 'warmup';
+  const stop = warm ? WARMUP : PATH[i];
+  if (!stop || (!warm && stopLocked(i))){ go('home'); return; }
+  if (warm && !warmupReady() && Object.keys(knowRec()).length < 3){ go('home'); return; }
+  lastGroup = warm ? null : GROUPS[stop.g].id;
   if (stop.type === 'story'){ go('story'); return; }
   if (stop.type === 'market'){ go('market'); return; }
   const T = makeTask();
   cleanup = T.end;
   let words = stop.lines.map(l => WORD[l[0]]).filter((w, k, a) => a.indexOf(w) === k);
-  if (stop.type === 'review'){
+  if (warm) words = reviewWords(5, []);                     // en zayıf ve en uzun süredir sorulmamış 5 kelime (bütün konulardan)
+  else if (stop.type === 'review'){
     // En zayıf 6 kelime; hiç kayıt yoksa önceki durakların kelimeleri.
     const K = knowRec(), keys = PATH.filter(st => st.g === stop.g && st.type === 'learn').reduce((a, st) => a.concat((st.lines || []).map(l => l[0])), []).filter((k, n, a) => a.indexOf(k) === n);
     words = keys.map(k => ({ k, s: K[k] ? (Number(K[k].s) || 0) : 2.5, r: Math.random() })).sort((x, y) => x.s - y.s || x.r - y.r).slice(0, 6).map(x => WORD[x.k]);
@@ -4401,9 +4487,10 @@ function viewStop(i){
   let finished = false;
   function finish(){
     if (finished) return; finished = true;
-    const rw = pathFinish(stop.id);
+    let rw = pathFinish(stop.id);
+    if (warm && S.warm !== today()){ S.warm = today(); const P = petRec(); P.treats += 1; save(); rw = { treat: 1, icon: '🦴' }; }   // ısınma: günde bir kez, 1 mama
     const b = frame(bar(99, 0));
-    b.innerHTML = tellHTML() + stopDoneHTML(i, words, rw);
+    b.innerHTML = tellHTML() + stopDoneHTML(warm ? stop : i, words, rw);
     T.bubble('<b lang="en">You did it!</b>');
     sfx.win(); confettiBig(); cheerBubu();
     viewActs.rhear = el => { const w = WORD[el.dataset.key]; sfx.tap(); retrigger(el, 'bounce'); T.say([['en', A(say(w))]]); };
@@ -4558,7 +4645,7 @@ function allLines(){
   }));
   return L;
 }
-window.__bubu = { path: PATH, groups: GROUPS, pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
+window.__bubu = { path: PATH, groups: GROUPS, report: () => renderReport(), pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];
@@ -4604,6 +4691,10 @@ const ACT = {
     go('stop', i);
   },
   nextstop(t){ sfx.tap(); go('stop', +t.dataset.i); },
+  warmup(){ sfx.tap(); go('stop', 'warmup'); },
+  hometask(t){ const G = GROUPS.find(x => x.id === t.dataset.g); if (G) openHomeTask(G, +t.dataset.n || 0); },
+  report(){ renderReport(); },
+  settings(){ renderSettings(); },
   group(t){ sfx.tap(); go('group', t.dataset.g); },
   close(){ closeModal(); },
   again(){ go(current.name, current.arg); },
