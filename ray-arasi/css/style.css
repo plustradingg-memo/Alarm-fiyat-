@@ -617,3 +617,12 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 #stage[data-genis] .ws-gpanel { max-width: 560px; }
 #stage[data-genis] .ws-tools > :first-child { margin-left: auto; }
 #stage[data-genis] .ws-tools > :last-child { margin-right: auto; }
+
+/* ses düğmesi: ses ve müzik (dalga + nota), yalnız ses (dalga), sessiz (çarpı) */
+.btn-sound .nota { display: none; }
+.btn-sound[data-durum="hepsi"] .wave { display: none; }
+.btn-sound[data-durum="hepsi"] .nota { display: inline; }
+.btn-sound[data-durum="hepsi"] circle.nota { fill: var(--ink); stroke: none; }
+.ses-etiket { position: absolute; right: 0; top: 48px; z-index: 6; background: #fff; color: var(--ink); border-radius: 12px; padding: 6px 10px 5px; font-weight: 800; font-size: 12.5px; white-space: nowrap; box-shadow: 0 4px 0 rgba(30,80,120,0.2); opacity: 0; pointer-events: none; }
+.ses-etiket.goster { animation: sesEtiket 1.8s ease-out forwards; }
+@keyframes sesEtiket { 0% { opacity: 0; transform: translateY(-4px); } 12%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }

@@ -278,6 +278,13 @@ Oyunun bütün sesleri WebAudio ile kodla üretilir (ses dosyası yok) ve ana se
 - **Ana ekranda** hafif rüzgâr ve kuş sesi.
 - Uygulama arka plana geçince sesler durur.
 
+**Arka plan müziği:** Sakin bir parça kodla üretilir: her ölçüde yumuşak akor ve bas, üstünde do majör beşli dizide
+küçük adımlarla dolaşan bir ezgi (güçlü vuruşta akor sesine yakın durur), her 16 ölçüde iki ölçü yalnız akorla nefes.
+Ana ekranda en canlı (88 vuruş), bölümlerde orta (82), atölyede en sakin (74); atölyede gece minör akorlarla ve daha
+seyrek, kışın daha seyrek çalar. Ana ekrandaki ses düğmesi üç durumludur: **ses ve müzik** (hoparlör ve nota) →
+**yalnız ses** (müzik kapalı) → **sessiz** → yeniden ikisi açık; her dokunuşta düğmenin altında kısa bir yazı hangi
+durumda olduğunu söyler. Seçim hatırlanır.
+
 ## Mağazada puan isteği
 
 Uygulamada, oyuncu en az 6 bölüm kazandıktan sonra üç yıldızlı bir galibiyette (kazanma kartı açıldıktan sonra)
@@ -761,7 +768,7 @@ Gerçek dokunuş ve sürüklemelerle şunları dener:
   ve itfaiye; tek yön (ters giden araç yok), döner kavşak (kilitlenmeden geçiş), otoyol (1,6 kat hız), otobüs
   hattı, metro (İlçe kilidi, tren, yolcu), feribot iskelesi (yanaşma, araç indirme/bindirme, feribot yokken rampada
   bekleme) ve bunların kaydı; ses ortamı (kıyıda dalga, gece cırcır böceği, uzakta rüzgâr), puan isteğinin
-  kuralları; tablet ve yatay ekran (tam ekran, ortalı çubuklar, tahtanın sığması, çevirince yeniden yerleşme, yatay
+  kuralları; müzik ve üç durumlu ses düğmesi; dar telefonda atölye üst sırasının sığması; tablet ve yatay ekran (tam ekran, ortalı çubuklar, tahtanın sığması, çevirince yeniden yerleşme, yatay
   telefonda çevir notu); yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ
   ışıkları, elle yönetim, kayıt (açılan bölgeler dahil), Yeni şehir ve eski sürüm kaydı.
 

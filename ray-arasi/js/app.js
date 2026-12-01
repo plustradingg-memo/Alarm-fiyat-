@@ -42,16 +42,26 @@
     bindUI() {
       this.stage.addEventListener('contextmenu', (e) => e.preventDefault());
       document.addEventListener('pointerdown', () => RA.audio.unlock(), { capture: true });
-      const snd = () => {
-        const on = !RA.audio.enabled; RA.audio.setEnabled(on); RA.audio.unlock();
-        document.querySelectorAll('.btn-sound').forEach((b) => { b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', RA.t(on ? 'Sesi kapat' : 'Sesi aç')); });
-        if (on) RA.audio.play('tap');
+      // ses düğmesi üç durumlu: ses ve müzik → yalnız ses (müzik kapalı) → sessiz → ses ve müzik
+      const sesDurum = () => (!RA.audio.enabled ? 'kapali' : RA.muzik && RA.muzik.acik ? 'hepsi' : 'ses');
+      const sesGoster = (etiket) => {
+        const d = sesDurum(), ad = { hepsi: 'Ses ve müzik açık', ses: 'Müzik kapalı, sesler açık', kapali: 'Ses kapalı' }[d];
+        const sonraki = { hepsi: 'Müziği kapat', ses: 'Sesi kapat', kapali: 'Sesi ve müziği aç' }[d];
+        document.querySelectorAll('.btn-sound').forEach((b) => { b.classList.toggle('off', d === 'kapali'); b.classList.toggle('muziksiz', d === 'ses'); b.setAttribute('aria-pressed', d === 'kapali' ? 'false' : 'true'); b.setAttribute('aria-label', RA.t(ad) + '. ' + RA.t(sonraki)); b.dataset.durum = d; });
+        if (etiket) { let e = document.getElementById('ses-etiket'); if (!e) { e = document.createElement('div'); e.id = 'ses-etiket'; e.className = 'ses-etiket'; e.setAttribute('role', 'status'); document.querySelector('.menu-head').appendChild(e); } e.textContent = RA.t(ad); e.classList.remove('goster'); void e.offsetWidth; e.classList.add('goster'); }
       };
-      document.querySelectorAll('.btn-sound').forEach((b) => {
-        b.addEventListener('click', snd);
-        b.classList.toggle('off', !RA.audio.enabled);
-        b.setAttribute('aria-pressed', RA.audio.enabled ? 'true' : 'false');
-      });
+      const snd = () => {
+        const d = sesDurum(); RA.audio.unlock();
+        if (d === 'hepsi') RA.muzik.ayarla(false);
+        else if (d === 'ses') RA.audio.setEnabled(false);
+        else { RA.audio.setEnabled(true); RA.muzik.ayarla(true); }
+        sesGoster(true);
+        if (RA.audio.enabled) RA.audio.play('tap');
+      };
+      this.sesGoster = sesGoster;
+      window.addEventListener('ra-dil', () => sesGoster(false)); // dil değişince düğmenin adı da
+      document.querySelectorAll('.btn-sound').forEach((b) => b.addEventListener('click', snd));
+      sesGoster(false);
     }
 
     resize() {
@@ -120,6 +130,7 @@
       let dt = (now - this.last) / 1000; this.last = now;
       if (dt < 0.1) this.olc(dt); // uzun aralar (arka plan, yükleme) ölçülmez
       if (dt > 0.1) dt = 0.1;
+      if (RA.muzik) { const ws = this.ws, lv = this.lv; RA.muzik.adim(dt, this.state === 'workshop' && ws ? { ekran: 'workshop', gece: ws.world ? ws.world.night : 0, mevsim: ws.city && ws.city.mevsim ? ws.city.mevsim().id : '' } : this.state === 'level' && lv ? { ekran: 'level', gece: lv.view && lv.view.hv && lv.view.hv.gece ? 1 : 0 } : { ekran: 'menu' }); }
       if (RA.ortam) { RA.ortam.ayarla(this.state === 'menu' ? { kus: 0.45, ruzgar: 0.12 } : this.state === 'workshop' ? this.ws.ortamDurum() : this.state === 'level' && this.lv.ortamDurum ? this.lv.ortamDurum() : null); RA.ortam.adim(dt); }
       if (this.state === 'menu') { this.renderer.toneMappingExposure = 1; this.menu.render(dt); return; }
       const scr = this.state === 'workshop' ? this.ws : this.state === 'level' ? this.lv : null;

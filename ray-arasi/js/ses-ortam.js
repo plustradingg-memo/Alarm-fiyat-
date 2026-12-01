@@ -108,6 +108,60 @@
       return uygun;
     },
   };
+  /* ---------- arka plan müziği: kodla üretilen sakin parça (akor, bas, beşli dizide ezgi) ----------
+   * Ekrana göre tempo ve yoğunluk değişir; gece ve kışın daha seyrek ve yumuşak, gece minör akorlarla.
+   * Ses düğmesi üç durumludur: ses ve müzik → yalnız ses → sessiz. */
+  const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
+  const AKOR = { C: [60, 64, 67], Am: [57, 60, 64], F: [53, 57, 60], G: [55, 59, 62], Em: [52, 55, 59], Dm: [50, 53, 57] };
+  const DIZI = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84]; // do majör beşli
+  const SIRA = { gun: ['C', 'G', 'Am', 'F'], gece: ['Am', 'F', 'C', 'G'], kis: ['F', 'C', 'Dm', 'G'], menu: ['C', 'Am', 'F', 'G'] };
+  RA.muzik = {
+    acik: RA.store.get('muzik', true) !== false, ana: null, sonraki: 0, adimNo: 0, son: 72, sayac: 0, durum: {},
+    ayarla(acik) { this.acik = !!acik; RA.store.set('muzik', this.acik); if (this.ana && RA.audio.ctx) this.ana.gain.setTargetAtTime(this.acik ? 0.5 : 0, RA.audio.ctx.currentTime, 0.4); },
+    kur() {
+      const a = RA.audio; if (!a.ctx || this.ana) return !!this.ana;
+      try { this.ana = a.ctx.createGain(); this.ana.gain.value = 0; this.ana.connect(a.master); this.ana.gain.setTargetAtTime(this.acik ? 0.5 : 0, a.ctx.currentTime, 0.8); } catch (e) { this.ana = null; }
+      return !!this.ana;
+    },
+    // her kare: önümüzdeki 0,4 sn'nin notalarını zamanla (durum: ekran, gece, mevsim)
+    adim(dt, durum) {
+      const a = RA.audio; if (!a.ctx || !a.enabled || !this.acik || a.ctx.state !== 'running' || !this.kur()) return;
+      this.durum = durum || {};
+      const c = a.ctx, bpm = this.durum.ekran === 'workshop' ? 74 : this.durum.ekran === 'level' ? 82 : 88, sekiz = 30 / bpm;
+      if (this.sonraki < c.currentTime) this.sonraki = c.currentTime + 0.12; // arka plandan dönüş: baştan
+      while (this.sonraki < c.currentTime + 0.4) { this.cal(this.adimNo, this.sonraki, sekiz); this.sonraki += sekiz; this.adimNo++; }
+    },
+    cal(n, t, sekiz) {
+      const d = this.durum, gece = d.gece > 0.5, kis = d.mevsim === 'kis';
+      const sira = SIRA[d.ekran === 'menu' ? 'menu' : gece ? 'gece' : kis ? 'kis' : 'gun'];
+      const olcu = Math.floor(n / 8), vurus = n % 8, ak = AKOR[sira[olcu % 4]];
+      const ara = olcu % 16 >= 14; // her 16 ölçüde 2 ölçü yalnız akor: nefes
+      if (vurus === 0) { // akor (yumuşak pad) ve bas
+        for (const m of ak) this.nota(midi(m), t, sekiz * 8 + 0.6, 'triangle', gece ? 0.016 : 0.02, 0.7, 1.4, gece ? 900 : 1500);
+        this.nota(midi(ak[0] - 24), t, sekiz * 3, 'sine', 0.06, 0.02, 0.9, 600);
+      }
+      if (vurus === 4 && !ara) this.nota(midi(ak[0] - 24 + (olcu % 2 ? 7 : 0)), t, sekiz * 3, 'sine', 0.045, 0.02, 0.8, 600);
+      // ezgi: beşli dizide küçük adımlarla dolaşır; güçlü vuruşta akor sesine yakın durur
+      const p = ara ? 0 : (d.ekran === 'menu' ? 0.5 : d.ekran === 'level' ? 0.38 : 0.26) * (gece ? 0.6 : 1) * (kis ? 0.75 : 1);
+      if (Math.random() < p) {
+        let i = DIZI.indexOf(this.son); if (i < 0) i = 4;
+        i = Math.max(1, Math.min(DIZI.length - 2, i + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));
+        if (vurus % 4 === 0) { const yakin = DIZI.filter((m) => ak.some((q) => (m - q) % 12 === 0)); i = DIZI.indexOf(yakin.reduce((b, m) => (Math.abs(m - DIZI[i]) < Math.abs(b - DIZI[i]) ? m : b), yakin[0])); }
+        this.son = DIZI[i];
+        const f = midi(DIZI[i] - (gece ? 12 : 0));
+        this.nota(f, t, sekiz * 1.6, 'sine', 0.05, 0.01, 0.55, 2600);
+        this.nota(f * 2, t, sekiz * 0.8, 'triangle', 0.008, 0.01, 0.3, 3000);
+        this.sayac++;
+      }
+    },
+    nota(f, t, sure, tur, v, atak, birak, kesim) {
+      const c = RA.audio.ctx, o = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter();
+      o.type = tur; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = kesim || 2000;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + atak);
+      g.gain.setValueAtTime(v, t + Math.max(atak, sure - birak)); g.gain.exponentialRampToValueAtTime(0.0001, t + sure + birak);
+      o.connect(fl); fl.connect(g); g.connect(this.ana); o.start(t); o.stop(t + sure + birak + 0.05);
+    },
+  };
   // ses kapatılınca ortam da susar; açılınca kaldığı yerden sürer (ana kazanç zaten ana sese bağlı)
   void ortam;
 })();

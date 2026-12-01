@@ -115,6 +115,10 @@ const IZINLI = new Set(['TR', 'EN']);
       for (const m of RA.WS.City.MEVSIM) { ws.city.mevsimZorla = m.id; ws.toast(RA.t(m.olay)); window.__tara(); ws.toast(ws.city.saatText()); window.__tara(); }
       ws.city.mevsimZorla = 'yaz'; ws.toast(ws.city.dilimYazi('sabah')); window.__tara();
       ws.city.mevsimZorla = null;
+      // ses düğmesinin üç durumu (ana ekranda etiket ve düğme adı)
+      RA.app.showMenu();
+      for (const [ses, muzik] of [[true, false], [false, false], [true, true]]) { RA.audio.setEnabled(ses); RA.muzik.ayarla(muzik); RA.app.sesGoster(true); window.__tara(); }
+      RA.app.openWorkshop('road');
       // mini harita
       RA.store.set('ws.miniGordu', false); ws.world.ac(3, 3); ws.miniT = 0; ws.balonKapat(); ws.frame(0.05); window.__tara(); ws.balonKapat();
       // metro ve feribot

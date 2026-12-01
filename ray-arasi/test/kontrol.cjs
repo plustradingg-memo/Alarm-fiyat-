@@ -1032,6 +1032,20 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.locator('#ws-back').tap();
   ok((await state()) === 'menu', 'geri düğmesi ana ekrana döndü');
 
+  console.log('\nMÜZİK VE ÜÇ DURUMLU SES DÜĞMESİ');
+  await page.evaluate(() => { RA.app.showMenu(); RA.audio.unlock(); RA.audio.setEnabled(true); RA.muzik.ayarla(true); RA.app.sesGoster(false); });
+  const muzikSay = (ms) => page.evaluate(async (ms) => { const n0 = RA.muzik.adimNo, s0 = RA.muzik.sayac; await new Promise((r) => setTimeout(r, ms)); return { adim: RA.muzik.adimNo - n0, nota: RA.muzik.sayac - s0 }; }, ms);
+  const mz0 = await muzikSay(2500);
+  ok(mz0.adim > 0 && (await page.evaluate(() => RA.audio.ctx && RA.audio.ctx.state)) === 'running', 'ana ekranda müzik çalıyor (' + mz0.adim + ' sekizlik zamanlandı, ' + mz0.nota + ' ezgi notası)');
+  const dugme = async () => { await page.locator('#menu .btn-sound').tap(); await page.waitForTimeout(150); return page.evaluate(() => ({ d: document.querySelector('#menu .btn-sound').dataset.durum, etiket: (document.getElementById('ses-etiket') || {}).textContent, muzik: RA.muzik.acik, ses: RA.audio.enabled, kayit: RA.store.get('muzik', true), bek: { ses: RA.t('Müzik kapalı, sesler açık'), kapali: RA.t('Ses kapalı') } })); };
+  const sd1 = await dugme(); const mz1 = await muzikSay(1200);
+  ok(sd1.d === 'ses' && !sd1.muzik && sd1.ses && sd1.kayit === false && mz1.adim === 0 && sd1.etiket === sd1.bek.ses, 'birinci dokunuş müziği kapattı, sesler açık kaldı ("' + sd1.etiket + '")');
+  const sd2 = await dugme();
+  ok(sd2.d === 'kapali' && !sd2.ses && sd2.etiket === sd2.bek.kapali, 'ikinci dokunuş sesi de kapattı ("' + sd2.etiket + '")');
+  const sd3 = await dugme(); const mz3 = await muzikSay(2000);
+  ok(sd3.d === 'hepsi' && sd3.ses && sd3.muzik && mz3.adim > 0, 'üçüncü dokunuş ses ve müziği birlikte açtı; müzik yeniden çalıyor');
+  await atolye('road');
+
   console.log('\nTABLET VE YATAY EKRAN');
   {
     const tc = await tarayici.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
