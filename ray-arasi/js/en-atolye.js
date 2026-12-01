@@ -235,6 +235,7 @@
     '{m}, {g}. gün': '{m}, day {g}',
     'İlkbahar': 'Spring',
     'Yaz': 'Summer',
+    'Sabah trafiği: herkes evden işe gidiyor; okullar tatilde.': 'Morning traffic: everyone is heading to work; schools are on holiday.',
     'Sonbahar': 'Autumn',
     'Kış': 'Winter',
     'İlkbahar geldi: ağaçlar yeşerdi, çiçekler açtı. Yağmur sık yağar.': 'Spring is here: the trees are green again and flowers are blooming. It rains often.',

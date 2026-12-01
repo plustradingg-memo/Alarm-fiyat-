@@ -653,6 +653,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     c.t = 2 * 300 + 280; c.update(0.05); c.t = 3 * 300 + 5; c.update(0.05); ws.onMevsim = eski;
     await new Promise((s) => setTimeout(s, 60)); r.yeni = yeni; r.toast = document.getElementById('ws-toast').textContent;
     ws.toast(c.saatText()); r.saat = document.getElementById('ws-toast').textContent;
+    gun(4); r.yazSabah = c.dilimYazi('sabah'); gun(7); r.guzSabah = c.dilimYazi('sabah');
     c.t = t0; c.mevsimSon = null; c.update(0.01); W.mevsimAyarla(c.mevsim().id);
     return r;
   });
@@ -661,6 +662,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(mv.yaz[0] < mv.kis[0] && mv.yaz[1] > mv.kis[1] * 5, 'yazın okul tatil (trafik ' + mv.yaz[0].toFixed(2) + '), plaj dolu (' + mv.yaz[1].toFixed(2) + '); kışın plaj boş');
   ok(mv.gunYaz < 0.3 && mv.gunKis > 0.9 && mv.sabahKis > 0.3 && mv.sabahYaz === 0, 'yazın günler uzun, kışın kısa (19.36\'da yaz ışığı ' + mv.gunYaz.toFixed(2) + ', kış ' + mv.gunKis.toFixed(2) + ')');
   ok(mv.guzR[0] > mv.yazR[0] + 0.15 && mv.guzR[0] > mv.guzR[1] && Math.abs(mv.kisR[0] - mv.kisR[1]) < 0.12, 'ağaçlar sonbaharda sarı-turuncu, kışın yapraksız (gri-kahve)');
+  ok(/tatil/.test(mv.yazSabah) && !/okula/.test(mv.yazSabah) && /okula/.test(mv.guzSabah), 'yaz sabahı yazısı okulların tatilde olduğunu söylüyor ("' + mv.yazSabah + '"); sonbaharda yine okula gidiliyor');
   ok(mv.yeni === 'yaz' && /Yaz geldi/.test(mv.toast) && /^Yaz, \d+\. gün/.test(mv.saat), 'mevsim değişince söylendi ("' + mv.toast + '"); saatte mevsim ve gün yazıyor');
 
   console.log('\nHIZ VE TRAFİK HARİTASI');
@@ -1066,6 +1068,18 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     const tel = await pp.evaluate(() => ({ donder: getComputedStyle(document.getElementById('rotate')).display, sw: document.getElementById('stage').getBoundingClientRect().width, genis: document.getElementById('stage').dataset.genis || '' }));
     ok(tel.donder !== 'none' && tel.sw < 400 && !tel.genis, 'yatay tutulan telefonda dikey sütun kalır ve "telefonunu çevir" notu çıkar');
     await pc.close();
+    // dar telefonda atölyenin üst sırası taşmaz (en uzun durum: Büyükşehir 14.000, %100, 12 talep)
+    const dc = await tarayici.newContext({ viewport: { width: 360, height: 760 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+    const dp = await dc.newPage(); await dp.goto(ADRES); await dp.waitForFunction(() => window.RA && RA.app);
+    const sira = await dp.evaluate(() => {
+      localStorage.clear(); RA.store.set('ws.rehber', 9); RA.app.openWorkshop('road');
+      document.querySelector('#ws-popn .lv b').textContent = RA.t('Büyükşehir'); document.querySelector('#ws-popn .lv > span:not(.meter)').textContent = '14.000';
+      document.querySelector('#ws-mood b').textContent = '%100'; document.querySelector('#ws-dem b').textContent = '12';
+      const q = (id) => document.getElementById(id).getBoundingClientRect(), b = document.querySelector('#ws-mood b').getBoundingClientRect();
+      return { vw: innerWidth, mood: q('ws-mood'), yuzde: b.right, popn: q('ws-popn'), dem: q('ws-dem') };
+    });
+    ok(sira.dem.right <= sira.vw - 8 && sira.yuzde <= sira.mood.right && sira.mood.right <= sira.popn.left, '360 px telefonda atölyenin üst sırası taşmıyor; memnuniyet yüzdesi kutusunda kalıyor');
+    await dc.close();
   }
 
   console.log('\nKonsol hataları: ' + (errors.length ? errors.join('\n') : 'yok'));

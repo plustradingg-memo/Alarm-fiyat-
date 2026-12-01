@@ -241,7 +241,15 @@ button:focus-visible { outline: 3px solid var(--sign-yellow); outline-offset: 3p
 .ws-spanel .yuva i { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 900; color: #2f6fd6; }
 @keyframes demping { 30% { transform: scale(1.16); box-shadow: 0 0 0 6px rgba(255,138,31,0.35); } }
 @media (max-width: 350px) { .ws-popn { display: none; } }
-@media (max-width: 380px) { .ws-mood .meter { display: none; } }
+/* dar telefonda üst sıra sığsın: memnuniyet çubuğu gizlenir, aşama adı ve nüfus alt alta, "talep" kelimesi düşer */
+@media (max-width: 430px) {
+  .ws-mood .meter { display: none; }
+  .ws-mood b { min-width: 0; }
+  .ws-popn .lv { grid-template-columns: auto; row-gap: 1px; }
+  .ws-popn .lv b { font-size: 12px; }
+  .ws-popn .lv > span:not(.meter) { font-size: 10.5px; }
+}
+@media (max-width: 400px) { .ws-dem > span { display: none; } .ws-city { gap: 5px; } }
 
 /* yakınlaştırma / kaydırma */
 .lv-zoom { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 4; }

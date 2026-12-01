@@ -287,7 +287,9 @@
     saat() { return (SAAT0 + (this.t / GUN) * 24) % 24; }
     dilim() { const h = this.saat(); return h >= 6.5 && h < 9.5 ? 'sabah' : h >= 16.5 && h < 20 ? 'aksam' : h >= 20 || h < 6.5 ? 'gece' : 'gunduz'; }
     saatYazi() { const h = this.saat(), sa = Math.floor(h), dk = Math.floor((h - sa) * 4) * 15; return (sa < 10 ? '0' : '') + sa + ':' + (dk < 10 ? '0' : '') + dk; }
-    saatText() { return RA.t('{m}, {g}. gün', { m: RA.t(this.mevsim().ad), g: Math.max(1, this.gunNo() + 1) }) + ' · ' + RA.t('Saat {s}', { s: this.saatYazi() }) + ' · ' + RA.t(DILIM[this.dilim()]) + ' ' + RA.t(HAVA[this.hava()].yazi); }
+    saatText() { return RA.t('{m}, {g}. gün', { m: RA.t(this.mevsim().ad), g: Math.max(1, this.gunNo() + 1) }) + ' · ' + RA.t('Saat {s}', { s: this.saatYazi() }) + ' · ' + this.dilimYazi(this.dilim()) + ' ' + RA.t(HAVA[this.hava()].yazi); }
+    // günün dilimi yazısı: yazın okullar tatil olduğu için sabah trafiğinde okul yok
+    dilimYazi(dl) { return dl === 'sabah' && this.mevsim().id === 'yaz' ? RA.t('Sabah trafiği: herkes evden işe gidiyor; okullar tatilde.') : RA.t(DILIM[dl]); }
     mevsim() { if (this.mevsimZorla) return MEVSIM.find((m) => m.id === this.mevsimZorla) || MEVSIM[0]; return MEVSIM[Math.floor(Math.max(0, this.gunNo()) / MEVSIM_GUN) % 4]; }
     // yer türünün mevsimdeki trafik çarpanı (yazın okul tatil, plaj dolu; kışın plaj boş, kayak oteli dolu)
     mevsimK(type) { const k = this.mevsim().k[type]; return k == null ? 1 : k; }
@@ -500,7 +502,7 @@
       if (hv !== this.havaSon) { const ilk = this.havaSon == null; this.havaSon = hv; if (!ilk) this.ws.onHava && this.ws.onHava(hv, RA.t(HAVA[hv].olay)); }
       // sabah ve akşam trafiği başlarken bir kez söyle
       const dl = this.dilim();
-      if (dl !== this.dilimSon) { const ilk = this.dilimSon == null; this.dilimSon = dl; if (!ilk && (dl === 'sabah' || dl === 'aksam')) this.ws.onDilim(dl, RA.t(DILIM[dl])); }
+      if (dl !== this.dilimSon) { const ilk = this.dilimSon == null; this.dilimSon = dl; if (!ilk && (dl === 'sabah' || dl === 'aksam')) this.ws.onDilim(dl, this.dilimYazi(dl)); }
       this.jt -= dt; if (this.jt <= 0) { this.jt = 0.5; this.measureJams(); }
       const parts = (this.parts = this.moodParts());
       this.mood += (parts.total - this.mood) * Math.min(1, dt * 0.12);
