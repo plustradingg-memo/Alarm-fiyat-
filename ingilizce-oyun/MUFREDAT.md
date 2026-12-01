@@ -7,7 +7,7 @@
 - **Sarmal tekrar.** Her kelimenin ne kadar bilindiği izlenir (güç 0–5). Her durağın oyununa önceki duraklardan en zayıf 2 kelime karışır; her konunun sonundaki tekrar durağı o konunun en zayıf 6 kelimesini sorar.
 - **Üç oyun türü.** Dinle-dokun (anlama), kutuya koy (dinle ve yap), eşleştirme (hafıza). Evet/hayır oyunu kaldırıldı: 4–6 yaşta resme bakıp "yanlış cümleyi" reddetmek kafa karıştırıyor; çocuk her zaman doğru cümleyi duyar ve doğru resmi seçer.
 - **Soru-cevap.** Bubu önce soruyu sorup kendisi cevaplar (model), sonra çocuk doğru resme dokunarak cevaplar; Bubu cevabı tam cümleyle söyler: "It says woof. What is it?" → "It's a dog."
-- **Hareketle öğrenme ("Bubu says").** Bubu "Bubu says: jump!" derse çocuk hareketin resmine dokunur ve kendisi de yapar; "Bubu says" demeden söylerse el düğmesine dokunur. Dikkatli dinlemeyi ve komut anlamayı geliştirir.
+- **Hareketle öğrenme ("Bubu says").** Bubu "Bubu says: jump!" der; çocuk hareketin resmine dokunur ve kendisi de yapar ("Now you!"). 4–6 yaşta şaşırtmaca turu ("Bubu says" demeden söyleme) yoktur: olumsuz kural bu yaşta kafa karıştırıyor.
 - **Tekrarlı resimli kitap.** Her sayfada aynı kalıp tekrarlanır ("Cat, cat, what do you see? I see a dog looking at me."); çocuk sayfayı kendisi çevirir.
 - **Konu hediyesi.** Bir konunun bütün durakları bitince evcil hayvana o konuya özel büyük bir hediye gider.
 - **Resim sözle birebir tutar.** Fiiller ve kalıplar iki resimle anlatılır (ör. "wake up" = esneyen yüz + çalar saat, "goodbye" = el sallama + kapı); "big/small" ve "long/short" ikisi yan yana, sorulan belirgin gösterilir.

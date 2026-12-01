@@ -21,7 +21,8 @@ from kokoro_onnx.tokenizer import Tokenizer
 
 VOICES = {'us': ('af_heart', 'en-us'), 'uk': ('bf_emma', 'en-gb')}
 SR = 24000
-SPEED = 0.82          # çocuklar için yavaş ve anlaşılır, ama doğal (hız değişirse bütün klipler yeniden üretilir)
+SPEED = 0.88          # çocuklar için sakin ama doğal; daha yavaşı sesi titretiyor (hız ya da FMT değişirse bütün klipler yeniden üretilir)
+FMT = 2               # 2: 64 kb/sn, yumuşak kırpma, baş ve sona sessizlik payı
 
 def main(lines_path, model_dir, out_dir):
     lines = json.load(open(lines_path, encoding='utf-8'))
@@ -40,7 +41,7 @@ def main(lines_path, model_dir, out_dir):
         mpath = os.path.join(out_dir, acc + '.json')
         if os.path.exists(mpath):
             m = json.load(open(mpath, encoding='utf-8'))
-            if m.get('voice') == voice and m.get('speed') == SPEED:
+            if m.get('voice') == voice and m.get('speed') == SPEED and m.get('fmt') == FMT:
                 blobs = {}
                 for text, (pi, off, ln) in m['clips'].items():
                     f = os.path.join(out_dir, f"{acc}-{m['packs'][pi]}.mp3")
@@ -56,7 +57,7 @@ def main(lines_path, model_dir, out_dir):
                 blob += mp3; n += 1
                 if n % 100 == 0: print(f'{acc}: {n}/{len(lines[acc])}  {time.time() - t0:.0f}s', flush=True)
             open(os.path.join(out_dir, f'{acc}-{pack}.mp3'), 'wb').write(blob)
-        json.dump({'voice': voice, 'speed': SPEED, 'packs': packs, 'clips': clips}, open(os.path.join(out_dir, acc + '.json'), 'w', encoding='utf-8'),
+        json.dump({'voice': voice, 'speed': SPEED, 'fmt': FMT, 'packs': packs, 'clips': clips}, open(os.path.join(out_dir, acc + '.json'), 'w', encoding='utf-8'),
                   ensure_ascii=False, separators=(',', ':'))
         print(f'{acc}: {made} yeni klip üretildi')
         print(f'{acc}: {n} klip, {sum(os.path.getsize(os.path.join(out_dir, f"{acc}-{p}.mp3")) for p in packs) / 1e6:.1f} MB', flush=True)
@@ -67,17 +68,19 @@ def synth(sess, tok, styles, lang, text):
     ids = tok.tokenize(tok.phonemize(spoken, lang))[:500]
     audio = sess.run(None, {'input_ids': np.array([[0, *ids, 0]], dtype=np.int64), 'style': styles[len(ids)],
                             'speed': np.array([SPEED], dtype=np.float32)})[0].reshape(-1)
-    # baştaki/sondaki sessizliği kırp, kısa bir yumuşatma ekle
-    idx = np.where(np.abs(audio) > 0.012)[0]
-    if len(idx): audio = audio[max(0, idx[0] - 600): idx[-1] + 2400]
-    f = min(480, len(audio) // 4)
-    audio[:f] *= np.linspace(0, 1, f); audio[-f:] *= np.linspace(1, 0, f)
+    # Baştaki/sondaki boşluğu kırp. Eşik düşük ve pay geniş: "h", "f", "s" gibi yumuşak başlangıçlar ve kelime sonları kesilmesin.
+    idx = np.where(np.abs(audio) > 0.004)[0]
+    if len(idx): audio = audio[max(0, idx[0] - 1200): idx[-1] + 3600]
+    fi, fo = min(240, len(audio) // 8), min(1440, len(audio) // 4)
+    audio[:fi] *= np.linspace(0, 1, fi); audio[-fo:] *= np.linspace(1, 0, fo)
     peak = float(np.max(np.abs(audio))) or 1.0
-    return (audio * min(1.0, 0.89 / peak) if peak > 0.89 else audio * min(1.6, 0.8 / peak)).astype(np.float32)
+    audio = (audio * min(1.0, 0.89 / peak) if peak > 0.89 else audio * min(1.6, 0.8 / peak)).astype(np.float32)
+    # Baş ve sona sessizlik: çözücü ya da ses donanımı ilk/son kareleri yutsa bile söz tam duyulur.
+    return np.concatenate([np.zeros(int(SR * 0.06), dtype=np.float32), audio, np.zeros(int(SR * 0.22), dtype=np.float32)])
 
 def encode(audio):
     p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'pipe:0',
-                        '-codec:a', 'libmp3lame', '-b:a', '40k', '-f', 'mp3', 'pipe:1'], input=audio.tobytes(), capture_output=True, check=True)
+                        '-codec:a', 'libmp3lame', '-b:a', '64k', '-f', 'mp3', 'pipe:1'], input=audio.tobytes(), capture_output=True, check=True)
     return p.stdout
 
 if __name__ == '__main__':

@@ -1325,6 +1325,17 @@ function loadPack(name){
   return CLIP.loading[key];
 }
 function preloadPacks(names){ if (CLIP.man) names.forEach(n => { if (CLIP.man.packs.indexOf(n) > -1) loadPack(n); }); }
+// Konuşmalar arasında ses çıkışı uykuya dalmasın diye duyulmayan sürekli bir kaynak (yoksa her klibin başı kesilebilir).
+let awakeNode = null;
+function keepAudioAwake(ctx){
+  if (awakeNode) return;
+  try {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 30; g.gain.value = 0.00002;
+    o.connect(g); g.connect(ctx.destination); o.start();
+    awakeNode = o;
+  } catch (e) {}
+}
 // Klibi çalar. true: çalındı, false: araya başka söz girdi, null: çalınamadı (cihaz sesine düşülür).
 async function playClip(text, e, id){
   const ctx = audioCtx(); if (!ctx) return null;
@@ -1337,15 +1348,18 @@ async function playClip(text, e, id){
       CLIP.bufs.set(text, buf);
     }
     if (id !== speakId) return false;
+    if (ctx.state !== 'running'){ try { await Promise.race([ctx.resume(), wait(600)]); } catch (err) {} }
+    if (id !== speakId) return false;
+    keepAudioAwake(ctx);
     return await new Promise(res => {
       const src = ctx.createBufferSource(), g = ctx.createGain();
-      src.buffer = buf; src.playbackRate.value = S.settings.slow ? 0.86 : 1; g.gain.value = 1;
+      src.buffer = buf; g.gain.value = 1;                 // hız değiştirilmez: yavaşlatmak sesi kalınlaştırıp titretiyordu
       src.connect(g); g.connect(ctx.destination);
       let done = false;
       const fin = v => { if (!done){ done = true; if (CLIP.cur === src) CLIP.cur = null; res(v); } };
       src.onended = () => fin(id === speakId);
-      CLIP.cur = src; src.start();
-      setTimeout(() => fin(id === speakId), buf.duration * 1000 / src.playbackRate.value + 600);
+      CLIP.cur = src; src.start(ctx.currentTime + 0.04);   // küçük bir pay: ses donanımı uyanırken klibin başı yutulmasın
+      setTimeout(() => fin(id === speakId), buf.duration * 1000 + 700);
     });
   } catch (err) { return null; }
 }
@@ -1381,7 +1395,7 @@ async function runParts(segs, id){
     if (!s || !s[1]) continue;
     if (id !== speakId) return false;
     if (s[0] === 'pause'){ await wait(s[1]); continue; }
-    if (!first) await wait(110);
+    if (!first && S.settings.slow) await wait(420);   // klipler kendi içinde kısa bir sessizlik payı taşır; ek bekleme yalnızca "yavaş" ayarında
     first = false;
     if (id !== speakId) return false;
     CLIP.said.push(s[1]); if (CLIP.said.length > 60) CLIP.said.shift();
@@ -1556,7 +1570,7 @@ function renderSettings(){
   const v = pickVoice();
   openModal(`<h2>Ebeveyn köşesi<span>Ayarlar</span></h2>
     <div class="set-list">
-      <div class="set-row"><span>Konuşma hızı</span>${seg('slow', [['false','Normal'], ['true','Yavaş']])}</div>
+      <div class="set-row"><span>Cümleler arası duraklama</span>${seg('slow', [['false','Kısa'], ['true','Uzun']])}</div>
       <div class="set-row"><span>Aksan</span>${seg('accent', [['us','Amerikan'], ['uk','İngiliz']])}</div>
       <div class="set-row"><span>Türkçe anlamı</span>${seg('showTr', [['true','Göster'], ['false','Gizle']])}</div>
       <div class="set-row"><span>Oyun sesleri</span>${seg('sfx', [['true','Açık'], ['false','Kapalı']])}</div>
@@ -2996,7 +3010,7 @@ const TALE = (id, icon, intro, scenes, outro) => ({ id, type: 'tale', tr: 'Hikâ
 //   tur: { show?, n?, q, opts, a, ans }  (evet/hayır turu yok: 4–6 yaşta "yanlış cümle" kafa karıştırıyor)
 const QA = (id, tr, icon, model, rounds) => ({ id, type: 'qa', tr, icon, model, qa: rounds, lines: rounds.map(r => [r.a, r.ans]) });
 // "Bubu says": Bubu "Bubu says: jump!" derse çocuk hareketin resmine dokunur (ve kendisi yapar);
-// "Bubu says" demeden söylerse (tricks: o turların sırası) el düğmesine dokunur: kıpırdama!
+// tricks: "Bubu says" demeden söylenen şaşırtmaca turları (el düğmesi). 4–6 yaşta kullanılmıyor: olumsuz kural kafa karıştırıyor.
 const SAYS = (id, icon, items, tricks) => ({ id, type: 'says', tr: 'Bubu says', icon, items, tricks, lines: items.map(it => [it[0], 'Bubu says: ' + it[1]]) });
 // Tekrarlı resimli kitap: her sayfada aynı kalıp; çocuk sayfayı kendisi çevirir.  sayfa: { w?: [kelime], n?, e?: [emoji], lines }
 const BOOK = (id, icon, title, pages) => ({ id, type: 'book', tr: 'Kitap', icon, title, pages, lines: pages.reduce((a, pg) => a.concat((pg.w || []).map(k => [k, pg.lines[pg.lines.length - 1]])), []) });
@@ -3300,9 +3314,9 @@ const PATH = [
   ]),
   // ---- "Bubu says" ve kitaplar (mevcut gruplara) ----
   L('actions3', 'Hareketler 3', '🤾', 'match', [['actions:jump', 'I can jump.'], ['actions:clap', 'I can clap.'], ['actions:walk', 'I can walk.'], ['actions:climb', 'I can climb.']]),
-  SAYS('says1', '🙌', [['actions:jump', 'jump!'], ['actions:run', 'run!'], ['actions:clap', 'clap!'], ['actions:dance', 'dance!'], ['actions:sing', 'sing!'], ['actions:swim', 'swim!']], [2, 4]),
-  SAYS('says2', '🙌', [['actions:walk', 'walk!'], ['actions:eat', 'eat!'], ['actions:sleep', 'sleep!'], ['actions:climb', 'climb!'], ['actions:drink', 'drink!'], ['actions:read', 'read!']], [3, 5]),
-  SAYS('says_body', '🙌', [['body:nose', 'touch your nose!'], ['body:ear', 'touch your ear!'], ['body:hand', 'clap your hands!'], ['body:foot', 'stomp your feet!'], ['body:eye', 'close your eyes!'], ['body:mouth', 'open your mouth!']], [2, 5]),
+  SAYS('says1', '🙌', [['actions:jump', 'jump!'], ['actions:run', 'run!'], ['actions:clap', 'clap!'], ['actions:dance', 'dance!'], ['actions:sing', 'sing!'], ['actions:swim', 'swim!']], []),
+  SAYS('says2', '🙌', [['actions:walk', 'walk!'], ['actions:eat', 'eat!'], ['actions:sleep', 'sleep!'], ['actions:climb', 'climb!'], ['actions:drink', 'drink!'], ['actions:read', 'read!']], []),
+  SAYS('says_body', '🙌', [['body:nose', 'touch your nose!'], ['body:ear', 'touch your ear!'], ['body:hand', 'clap your hands!'], ['body:foot', 'stomp your feet!'], ['body:eye', 'close your eyes!'], ['body:mouth', 'open your mouth!']], []),
   BOOK('book_see', '📙', 'What do you see?', [
     { w: ['animals:cat'], lines: ['Bubu, Bubu, what do you see?', 'I see a cat looking at me.'] },
     { w: ['animals:dog'], lines: ['Cat, cat, what do you see?', 'I see a dog looking at me.'] },
@@ -3360,7 +3374,7 @@ PATH.forEach(s => [].concat(s.model ? [s.model.show] : [], (s.pages || []).reduc
   .forEach(k => { if (!WORD[k]) throw new Error('Yol: bilinmeyen kelime ' + k + ' (' + s.id + ')'); }));
 const STOP_LINES = ['New words!', "Let's play!", 'Listen and tap!', 'You did it!', 'Next stop!', "Let's chant!", 'Now you! Tap the pictures!', 'Say it!',
   'Put it in the box!', 'Now tap the box!', 'Find the pairs!', 'A treat for your pet!', 'A gift for your pet!', "Let's dress up!", "Let's decorate!", 'So pretty!', "Let's remember!", 'Listen!', 'Now you!',
-  "Let's play Bubu says!", 'Bubu says: jump! Then you jump!', 'No Bubu says? Tap the hand!', "Bubu didn't say!", 'Tap the hand!', "Let's read!", 'The end!', 'You finished it all!', 'A big gift for your pet!'];
+  "Let's play Bubu says!", 'Bubu says: jump! Then you jump!', "Let's read!", 'The end!', 'You finished it all!', 'A big gift for your pet!'];
 // Durak ödülleri evcil hayvana gider: sırayla mama (2 adet) ve oda eşyası. Rastgelelik yok.
 const DECOR = ['🖼️', '🪴', '🧸', '📚', '🎈', '⚽', '🏆', '🪁', '🎸', '🌈', '🪀', '👑', '🎁'];
 const DECOR_AT = [[72, 14], [90, 62], [8, 78], [84, 84], [52, 8], [16, 92], [34, 14], [92, 30], [6, 44], [62, 26], [74, 94], [24, 30], [44, 92]];
@@ -3680,7 +3694,7 @@ function viewStop(i){
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="stage tale-stage">${ORB}<span class="tale-ico emo">${stop.icon}</span></div></div>` + goRow('Başla');
       T.bubble('<b lang="en">Bubu says</b>');
       const go = [['en', 'Tap the green button!']];
-      T.talk([['en', "Let's play Bubu says!"], ['en', 'Bubu says: jump! Then you jump!'], ['en', 'No Bubu says? Tap the hand!']].concat(go));
+      T.talk([['en', "Let's play Bubu says!"], ['en', 'Bubu says: jump! Then you jump!']].concat(stop.tricks.length ? [['en', 'No Bubu says? Tap the hand!']] : [], go));
       T.demo = () => pointHand($('.next-btn'));
       viewActs.next = () => { if (!T.ready()) return; sfx.tap(); round(); };
       T.setIdle([() => { T.talk(go); const n = $('.next-btn'); if (n) retrigger(n, 'hop'); }]);
@@ -3693,7 +3707,7 @@ function viewStop(i){
       const b = frame(bar(r, total));
       let miss = 0, done = false;
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="field quiz" id="field" data-kind="says" data-want="${target.key}" data-answer="${trick ? 'freeze' : 'act'}">${opts.map(o => `<button class="item big" data-act="pickw" data-key="${o.w.key}"><span class="ipic" aria-hidden="true">${pic(o.w)}</span><span class="sr-only" lang="en">${say(o.w)}</span></button>`).join('')}</div></div>
-        <div class="go-row yn-row"><button class="yn-btn freeze" data-act="freeze" aria-label="Bubu demedi: kıpırdama"><span class="emo">✋</span></button></div>`;
+        ${stop.tricks.length ? `<div class="go-row yn-row"><button class="yn-btn freeze" data-act="freeze" aria-label="Bubu demedi: kıpırdama"><span class="emo">✋</span></button></div>` : emptyRow}`;
       T.bubble(`<b lang="en">${said}</b>`);
       T.talk(prompt, prompt);
       const tEl = () => trick ? $('.yn-btn.freeze') : $(`#field [data-key="${CSS.escape(target.key)}"]`);
@@ -3893,6 +3907,7 @@ function allLines(){
   SPECIALS.concat(STORY_STICKERS).forEach(w => { add(say(w), 'core'); add(A(say(w)), 'core'); });
   STOP_LINES.forEach(t => add(t, 'core'));
   PATH.forEach(st => (st.lines || []).forEach(l => add(l[1], 'core')));
+  if (PATH.some(st => st.tricks && st.tricks.length)) ['No Bubu says? Tap the hand!', "Bubu didn't say!", 'Tap the hand!'].forEach(t => add(t, 'core'));
   PATH.forEach(st => { if (st.items) st.items.forEach(it => add(A(it[1].slice(0, -1)), 'core')); if (st.pages){ add(st.title, 'core'); st.pages.forEach(pg => pg.lines.forEach(t => add(t, 'core'))); } });
   PATH.forEach(st => { if (st.qa) [st.model.q, st.model.ans].concat(st.qa.map(r => r.q)).forEach(t => add(t, 'core')); });
   PATH.forEach(st => { if (st.tale) st.tale.intro.concat(st.tale.outro, st.tale.scenes.map(sc => sc.ask)).forEach(t => add(t, 'core')); });

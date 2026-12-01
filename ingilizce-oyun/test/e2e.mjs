@@ -577,7 +577,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       await hp.context().close();
     }
     const bs = await openPage(browser, { save: { ...OLD_SAVE, path: { ok: {} } } });
-    await step('"Bubu says": söylenen harekete dokunulur; "Bubu says" yoksa ele dokunulur, yanlışta ceza yok', async () => {
+    await step('"Bubu says": söylenen harekete dokunulur; şaşırtmaca turu ve el düğmesi yok', async () => {
       await tapStop(bs, 'says1');
       await bs.waitForSelector('.next-btn:not([hidden])'); await bs.waitForTimeout(550); await tap(bs, '.next-btn');
       let tricks = 0;
@@ -596,11 +596,12 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
         await bs.waitForTimeout(250);
       }
       await waitFor(bs, '.stop-done', 20000);
-      assert.equal(tricks, 2);
+      assert.equal(tricks, 0, '4–6 yaşta şaşırtmaca turu yok');
+      assert.equal(await bs.locator('.yn-btn').count(), 0);
       const st = await store(bs);
       assert.ok(st.path.ok.says1); assert.equal(st.path.done, 1);
       const sp = (await spoken(bs)).map(x => x.text).join(' | ');
-      assert.match(sp, /Let's play Bubu says!/); assert.match(sp, /Bubu says: jump!/); assert.match(sp, /Bubu didn't say!/); assert.match(sp, /Tap the hand!/);
+      assert.match(sp, /Let's play Bubu says!/); assert.match(sp, /Bubu says: jump!/); assert.match(sp, /Now you!/); assert.doesNotMatch(sp, /Bubu didn't say!|Tap the hand!/);
       assert.deepEqual(bs.__errors, []);
     }, 'path');
     await bs.context().close();
