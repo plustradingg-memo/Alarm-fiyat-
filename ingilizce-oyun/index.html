@@ -655,8 +655,9 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .pet-box.grow{animation:petgrow 1.2s cubic-bezier(.3,1.5,.5,1)}
 .pet-box.nope > svg.pet{animation:nopehead .6s}
 .pet-box.brushing > svg.pet{animation:nopehead .4s 3}
-.wear{position:absolute;inset:0;pointer-events:none;z-index:2}
-.wear-item{position:absolute;transform:translate(-50%,-50%);font-size:calc(var(--pw) * .27 * var(--sc,1));line-height:1;filter:drop-shadow(0 2px 0 var(--lip))}
+.pet .wear-item{transform-box:fill-box;transform-origin:50% 50%;animation:wear-on .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes wear-on{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){ .pet .wear-item{animation:none} }
 .pet-actions{gap:10px;align-items:center}
 .pet-do{width:62px;height:62px;flex:none;border-radius:20px;border:2px solid var(--edge);background:var(--paper);box-shadow:0 4px 0 var(--lip);display:grid;place-items:center;padding:0;font-size:30px;line-height:1;transition:transform .08s,box-shadow .08s}
 .pet-do:active{transform:translateY(3px);box-shadow:0 1px 0 var(--lip)}
@@ -2429,10 +2430,26 @@ const WEATHERS = [
   { id: 'rainy', icon: '🌧️', clothes: ['clothes:boots', 'clothes:coat'] },
   { id: 'snowy', icon: '❄️', clothes: ['clothes:scarf', 'clothes:gloves'] }
 ];
-// Giysilerin hayvan üzerindeki yeri (kutunun yüzdesi) ve boyutu
+// Giysiler hayvanın gövdesine göre çizilir (hayvan çizimiyle aynı 200×210 ölçü); hayvanla birlikte sallanır, büyür.
+// Baş: daire (100,92) r48 · gövde: elips (100,158) 50×40 · ayaklar: (74,194) ve (126,194).
+const WEAR_ORDER = ['clothes:coat', 'clothes:boots', 'clothes:gloves', 'clothes:scarf', 'clothes:glasses', 'clothes:cap', 'clothes:hat'];
 const WEAR_AT = {
-  'clothes:hat': [[50, 7]], 'clothes:cap': [[50, 9]], 'clothes:glasses': [[50, 40, .8]], 'clothes:scarf': [[50, 63]],
-  'clothes:coat': [[50, 76]], 'clothes:gloves': [[22, 87, .62], [78, 87, .62]], 'clothes:boots': [[37, 95, .62], [63, 95, .62]]
+  'clothes:hat': () => `<g stroke="#B8923F" stroke-width="3" stroke-linejoin="round"><ellipse cx="100" cy="53" rx="52" ry="11" fill="#F4D58D"/><path d="M72 53Q72 14 100 14Q128 14 128 53Q100 61 72 53Z" fill="#F7DE9E"/>
+    <path d="M72 46Q100 55 128 46L128 53Q100 61 72 53Z" fill="#9B6BDF" stroke="#6E46B0"/><circle cx="124" cy="50" r="6" fill="#B58AF0" stroke="#6E46B0"/></g>`,
+  'clothes:cap': () => `<g stroke="#2A569A" stroke-width="3" stroke-linejoin="round"><path d="M96 60Q132 52 160 69Q130 79 96 70Z" fill="#2F6BC4"/><path d="M61 64Q62 20 100 20Q138 20 139 64Q100 54 61 64Z" fill="#3F7FDB"/>
+    <path d="M100 21V56" fill="none" stroke-width="2" opacity=".5"/><circle cx="100" cy="21" r="4.5" fill="#6FA4F0"/></g>`,
+  'clothes:glasses': () => `<g stroke="#6B4226" stroke-width="4" stroke-linecap="round"><circle cx="82" cy="88" r="14" fill="rgba(170,215,255,.38)"/><circle cx="118" cy="88" r="14" fill="rgba(170,215,255,.38)"/>
+    <path d="M96 86Q100 82 104 86M68 85L55 80M132 85L145 80" fill="none"/></g>`,
+  'clothes:scarf': () => `<g stroke="#A93226" stroke-width="3" stroke-linejoin="round"><path d="M108 150L125 147L129 181L112 184Z" fill="#E5533D"/><path d="M114 185v6M120 184v6M126 183v6" fill="none" stroke-linecap="round"/>
+    <path d="M62 121Q100 160 138 121L143 133Q100 187 57 133Z" fill="#F0654E"/><path d="M76 139l-4 9M92 148l-2 10M110 148l2 10M126 139l4 9" fill="none" stroke="#FFD0C7" stroke-width="3" stroke-linecap="round"/></g>`,
+  'clothes:coat': () => `<g stroke="#9A6B32" stroke-width="3" stroke-linejoin="round"><path d="M68.8 128.4A48 48 0 0 0 131.2 128.4A52 37 0 1 1 68.8 128.4Z" fill="#D8A562"/>
+    <path d="M100 140L85 136L93 158Z" fill="#C48F4C"/><path d="M100 140L115 136L107 158Z" fill="#C48F4C"/><path d="M100 141V194" fill="none"/>
+    <path d="M62 176Q72 182 80 178M138 176Q128 182 120 178" fill="none" stroke-linecap="round"/>
+    <g fill="#7A4B2A" stroke="none"><circle cx="92" cy="166" r="3.4"/><circle cx="108" cy="166" r="3.4"/><circle cx="92" cy="181" r="3.4"/><circle cx="108" cy="181" r="3.4"/></g></g>`,
+  'clothes:gloves': () => [[50, 1], [150, -1]].map(([x, d]) => `<g stroke="#4C7FA6" stroke-width="3" stroke-linejoin="round" transform="rotate(${d * 14} ${x} 166)"><circle cx="${x + d * 11}" cy="160" r="6.5" fill="#7FB0D6"/>
+    <ellipse cx="${x}" cy="168" rx="12" ry="15" fill="#8FBDE0"/><path d="M${x - 11} 157h22v-9a4 4 0 0 0-4-4h-14a4 4 0 0 0-4 4z" fill="#5E94BD"/></g>`).join(''),
+  'clothes:boots': () => [74, 126].map(x => `<g stroke="#A8324A" stroke-width="3" stroke-linejoin="round"><path d="M${x - 11} 172h22v16q7 2 7 9q0 8-9 8h-18q-9 0-9-8q0-7 7-9z" fill="#E8506B"/>
+    <path d="M${x - 11} 178h22" fill="none" stroke="#FFC1CC" stroke-width="4"/><path d="M${x - 16} 201Q${x} 207 ${x + 16} 201" fill="none" stroke-width="4" stroke-linecap="round"/></g>`).join('')
 };
 const PET_TIMES = ['morning', 'morning', 'noon', 'afternoon', 'evening', 'night', 'night'];
 const PET_LOVE = ['Hi!', 'I love you!', 'Hee hee!', 'That tickles!'];
@@ -2458,7 +2475,7 @@ function petRec(){
 }
 const petStage = r => r.days >= 3 ? 'big' : r.days >= 1 ? 'kid' : 'baby';
 const petWeather = r => WEATHERS[(r.day - 1) % WEATHERS.length];
-function petSVG(kind){
+function petSVG(kind, wear){
   const K = PET_KINDS[kind], ln = `stroke:${K.dark}`;
   const ears = {
     puppy: `<ellipse cx="54" cy="84" rx="17" ry="34" transform="rotate(22 54 84)" style="fill:${K.dark};${ln}" stroke-width="5"/><ellipse cx="146" cy="84" rx="17" ry="34" transform="rotate(-22 146 84)" style="fill:${K.dark};${ln}" stroke-width="5"/>`,
@@ -2487,6 +2504,7 @@ ${ears}
 ${whiskers}${nose}
 <path class="mouth" d="M90 115Q100 124 110 115" fill="none" style="${ln}" stroke-width="4" stroke-linecap="round"/>
 <ellipse class="mouth-open" cx="100" cy="119" rx="8" ry="7" style="fill:#8A3B3B;${ln}" stroke-width="3"/>
+<g class="wear" id="wear">${wear || ''}</g>
 <g class="mud"><circle class="m0" cx="78" cy="146" r="11" style="fill:#7A5230"/><circle class="m1" cx="124" cy="160" r="12" style="fill:#7A5230"/><circle class="m2" cx="116" cy="70" r="9" style="fill:#7A5230"/><circle class="m3" cx="86" cy="178" r="9" style="fill:#7A5230"/></g>
 <g class="bubbles" style="fill:#FFFFFF;stroke:#9FD3F5" stroke-width="2.5"><circle cx="70" cy="140" r="10"/><circle cx="86" cy="128" r="7"/><circle cx="130" cy="152" r="11"/><circle cx="112" cy="64" r="8"/><circle cx="96" cy="176" r="8"/><circle cx="140" cy="132" r="6"/></g>
 <g class="sparkle" style="fill:#FFD84D;stroke:var(--line)" stroke-width="2"><polygon points="40,40 44,50 54,52 44,56 40,66 36,56 26,52 36,50"/><polygon points="164,60 167,68 175,70 167,73 164,81 161,73 153,70 161,68"/></g>
@@ -2496,10 +2514,12 @@ ${whiskers}${nose}
 let wearAll = true;      // oda ve gardıropta çocuğun giydirdikleri de görünür; rutin sahnelerinde yalnızca o günün kıyafeti
 function wearHTML(r){
   const keys = wearAll ? r.outfit.concat(r.style.filter(k => r.outfit.indexOf(k) < 0)) : r.outfit;
-  return keys.map(k => (WEAR_AT[k] || []).map(([x, y, sc]) => `<span class="wear-item emo" style="left:${x}%;top:${y}%;--sc:${sc || 1}">${WORD[k].e}</span>`).join('')).join('');
+  // Alttan üste: palto, çizme, eldiven, atkı, gözlük, şapka. Kep ve şapka birlikteyse yalnızca şapka görünür.
+  return WEAR_ORDER.filter(k => keys.indexOf(k) > -1 && !(k === 'clothes:cap' && keys.indexOf('clothes:hat') > -1))
+    .map(k => `<g class="wear-item" data-key="${k}">${WEAR_AT[k]()}</g>`).join('');
 }
 function petHTML(r, extra){
-  return `<span class="pet-box stage-${petStage(r)}${r.muddy ? ' muddy' : ''} ${extra || ''}" id="pet" data-kind="${r.kind}">${petSVG(r.kind)}<span class="wear" id="wear">${wearHTML(r)}</span></span>`;
+  return `<span class="pet-box stage-${petStage(r)}${r.muddy ? ' muddy' : ''} ${extra || ''}" id="pet" data-kind="${r.kind}">${petSVG(r.kind, wearHTML(r))}</span>`;
 }
 function viewPet(){
   const R = petRec();
@@ -3886,7 +3906,7 @@ function allLines(){
   }));
   return L;
 }
-window.__bubu = { path: PATH, groups: GROUPS, words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
+window.__bubu = { path: PATH, groups: GROUPS, pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];
