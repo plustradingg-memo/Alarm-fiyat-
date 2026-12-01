@@ -12,7 +12,7 @@ Kullanım:
   node tools/dump-lines.mjs > lines.json
   python3 tools/make-voice.py lines.json <model-klasörü> audio/ [denetim-modeli-klasörü [hızlı-denetim-modeli-klasörü]]
 
-Çıktı (her aksan için): audio/us.json  = { packs: [...], clips: { "metin": [paketNo, başlangıç, uzunluk] } }
+Çıktı (her aksan için): audio/us.json  = { packs: [...], sizes: [...], clips: { "metin": [paketNo, başlangıç, uzunluk] } }
                         audio/us-<paket>.mp3 = art arda eklenmiş MP3 klipleri
 
 Neden "üç kez söylet, ortadakini al": model çok kısa metinlerde ("two", "six") cümlenin başına ve sonuna
@@ -100,7 +100,8 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
                 blob += mp3; n += 1
                 if n % 100 == 0: print(f'{acc}: {n}/{len(lines[acc])}  {time.time() - t0:.0f}s  denetimde tutmayan: {len(report)}', flush=True)
             open(os.path.join(out_dir, f'{acc}-{pack}.mp3'), 'wb').write(blob)
-        json.dump({'voice': voice, 'speed': SPEED, 'fmt': FMT, 'packs': packs, 'clips': clips}, open(mpath, 'w', encoding='utf-8'),
+        sizes = [os.path.getsize(os.path.join(out_dir, f'{acc}-{p}.mp3')) for p in packs]     # uygulama, eski kalmış paketi boyutundan tanır
+        json.dump({'voice': voice, 'speed': SPEED, 'fmt': FMT, 'packs': packs, 'sizes': sizes, 'clips': clips}, open(mpath, 'w', encoding='utf-8'),
                   ensure_ascii=False, separators=(',', ':'))
         report = {k: v for k, v in report.items() if k in clips}
         if asr or report: json.dump(report, open(rpath, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

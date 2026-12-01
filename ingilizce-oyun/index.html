@@ -1647,15 +1647,20 @@ function loadManifest(){
   if (CLIP.acc === acc) return;
   CLIP.acc = acc; CLIP.man = null; CLIP.bufs.clear();
   if (!window.fetch || location.protocol === 'file:') return;
-  fetch(`audio/${acc}.json`).then(r => r.ok ? r.json() : null).then(m => {
+  // Dizin her açılışta sunucuyla karşılaştırılır: eski dizin + yeni paket (ya da tersi) cümleleri yanlış yerden keser.
+  fetch(`audio/${acc}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(m => {
     if (m && m.clips && CLIP.acc === acc){ CLIP.man = m; preloadPacks(['core']); }
   }).catch(() => {});
 }
 function loadPack(name){
   const key = CLIP.acc + '-' + name;
   if (CLIP.packs[key]) return Promise.resolve(CLIP.packs[key]);
-  if (!CLIP.loading[key]) CLIP.loading[key] = fetch(`audio/${key}.mp3`).then(r => r.ok ? r.arrayBuffer() : null)
-    .then(b => { if (b) CLIP.packs[key] = b; delete CLIP.loading[key]; return b; }).catch(() => { delete CLIP.loading[key]; return null; });
+  // Paketin boyutu dizindekiyle tutmuyorsa tarayıcı eski bir kopyayı saklamıştır: sunucudan yeniden istenir; yine tutmazsa hiç çalınmaz.
+  const man = CLIP.man, size = man && man.sizes ? man.sizes[man.packs.indexOf(name)] : 0;
+  const good = b => b && (!size || b.byteLength === size) ? b : null;
+  const get = opt => fetch(`audio/${key}.mp3`, opt).then(r => r.ok ? r.arrayBuffer() : null).then(good);
+  if (!CLIP.loading[key]) CLIP.loading[key] = get().then(b => b || get({ cache: 'reload' }))
+    .then(b => { if (b && CLIP.man === man) CLIP.packs[key] = b; delete CLIP.loading[key]; return b; }).catch(() => { delete CLIP.loading[key]; return null; });
   return CLIP.loading[key];
 }
 function preloadPacks(names){ if (CLIP.man) names.forEach(n => { if (CLIP.man.packs.indexOf(n) > -1) loadPack(n); }); }
