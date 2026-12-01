@@ -534,7 +534,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
     }, 'path');
     await tp2.context().close();
     const qp = await openPage(browser, { save: { ...OLD_SAVE, path: { done: 11 } } });
-    await step('soru-cevap durağı: "Is it a dog?" / "Where is the horse?" oynanır, yanlışta ceza yok', async () => {
+    await step('soru-cevap durağı: "It says woof. What is it?" / "Where is the horse?" oynanır; evet/hayır yok', async () => {
       await tapStop(qp, 'q_what');
       await playLearnStop(qp, { wrongFirst: true, shots: 'qa', teach: 1 });
       await waitFor(qp, '.stop-done', 20000);
@@ -542,7 +542,8 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       assert.equal(st.path.done, 12);
       assert.ok(st.know['animals:dog'] && st.know['animals:horse']);
       const sp = (await spoken(qp)).map(x => x.text).join(' | ');
-      assert.match(sp, /What is it\?/); assert.match(sp, /Is it a dog\?/); assert.match(sp, /Yes, it is!/); assert.match(sp, /No, it isn't!/); assert.match(sp, /Where is the horse\?/); assert.match(sp, /Here it is! A horse!/);
+      assert.match(sp, /What is it\?/); assert.match(sp, /It says woof\. What is it\?/); assert.match(sp, /It's a dog\./); assert.match(sp, /Where is the horse\?/); assert.match(sp, /Here it is! A horse!/);
+      assert.doesNotMatch(sp, /Yes or no\?|Is it a /, 'evet/hayır turu kalmamalı');
       assert.deepEqual(qp.__errors, []);
     }, 'path');
     await qp.context().close();
