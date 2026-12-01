@@ -1043,6 +1043,27 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .rep-chip{display:inline-flex;align-items:center;gap:6px;background:var(--paper-2);border-radius:12px;padding:4px 10px 4px 6px;font-size:14px}
 .rep-chip .pic{font-size:22px;line-height:1;display:grid;place-items:center;width:26px;height:26px}
 .rep-chip small{color:var(--text-soft);font-weight:700}
+/* çocuk profilleri */
+.who{flex:0 0 auto;margin:-4px 0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;border:2px solid var(--edge);background:var(--paper);color:var(--text);box-shadow:0 3px 0 var(--lip);font-size:14px}
+.who .emo{font-size:24px;line-height:1}
+.hero:has(.who){flex-wrap:wrap}
+.hero:has(.who) .bubble{flex:1 1 0;min-width:0}
+.hero .who{flex-basis:auto;width:max-content}
+.hero:has(.who)::after{content:"";flex-basis:100%;order:2;height:0}
+.hero .who{order:3}
+.who-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin:10px 0}
+.who-card{display:grid;justify-items:center;gap:4px;padding:14px 8px;border-radius:22px;border:2px solid var(--edge);background:var(--paper-2);color:var(--text);box-shadow:0 4px 0 var(--lip);font-size:16px}
+.who-card .emo{font-size:56px;line-height:1.05}
+.who-card[aria-pressed="true"]{background:var(--sun);color:var(--on-candy)}
+.prof-box{margin:14px 0 4px;padding:12px;border-radius:16px;background:var(--paper-2);display:grid;gap:10px}
+.prof-title{margin:0;font-weight:800}
+.prof-title small{display:block;font-weight:700;font-size:13px;color:var(--text-soft)}
+.prof-list{display:flex;flex-wrap:wrap;gap:8px}
+.prof{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;border:2px solid var(--edge);background:var(--paper);color:var(--text);font-size:15px;min-height:44px}
+.prof .emo{font-size:24px;line-height:1}
+.prof[aria-pressed="true"]{background:var(--sun);color:var(--on-candy)}
+.prof-edit{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.prof-edit input{flex:1 1 120px;min-width:0;min-height:42px;padding:6px 12px;border-radius:12px;border:2px solid var(--edge);background:var(--paper);color:var(--text);font:inherit;font-weight:700}
 /* iki resimli anlatımlar */
 .duo{position:relative;display:inline-block;width:1.12em;height:1.12em;vertical-align:middle}
 .duo > .emo:first-child{position:absolute;left:-.02em;top:-.04em;font-size:.92em}
@@ -1316,6 +1337,43 @@ function load(){
   return d;
 }
 function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+/* ---------- çocuk profilleri ----------
+   Ana kayıt her zaman etkin çocuğun verisini taşır (eski kayıtlarla uyumlu). Diğer çocukların verisi ayrı
+   anahtarlarda bekler; çocuk değişince veriler yer değiştirir. Ayarlar ortaktır. */
+const PROFILE_FIELDS = ['stars', 'chest', 'seen', 'best', 'specials', 'story', 'market', 'pet', 'path', 'know', 'warm'];
+const AVATARS = ['🦊', '🐼', '🐯', '🐨', '🐸', '🦁', '🐵', '🐧'];
+const pkey = id => STORE_KEY + ':' + id;
+function profiles(){
+  if (!Array.isArray(S.profiles) || !S.profiles.length || !S.profiles.every(q => q && typeof q.id === 'string')){ S.profiles = [{ id: 'p1', name: '', icon: AVATARS[0] }]; S.me = 'p1'; }
+  if (!S.profiles.some(q => q.id === S.me)) S.me = S.profiles[0].id;
+  return S.profiles;
+}
+const me = () => profiles().find(q => q.id === S.me);
+const profName = q => (q.name || '').trim() || 'Çocuk ' + (profiles().indexOf(q) + 1);
+function switchProfile(id){
+  const ps = profiles();
+  if (id === S.me || !ps.some(q => q.id === id)) return false;
+  const mine = {}; PROFILE_FIELDS.forEach(k => { if (S[k] !== undefined) mine[k] = S[k]; });
+  try { localStorage.setItem(pkey(S.me), JSON.stringify(mine)); } catch (e) {}
+  let o = null; try { o = JSON.parse(localStorage.getItem(pkey(id)) || 'null'); } catch (e) {}
+  const f = fresh();
+  PROFILE_FIELDS.forEach(k => { if (o && o[k] !== undefined) S[k] = o[k]; else if (f[k] !== undefined) S[k] = f[k]; else delete S[k]; });
+  S.me = id; save();
+  return true;
+}
+function addProfile(name){
+  const ps = profiles(); if (ps.length >= AVATARS.length) return null;
+  const id = 'p' + (Math.max(0, ...ps.map(q => +q.id.slice(1) || 0)) + 1);
+  ps.push({ id, name: String(name || '').trim().slice(0, 14), icon: AVATARS.find(a => !ps.some(q => q.icon === a)) || AVATARS[0] });
+  save(); return id;
+}
+function removeProfile(id){
+  const ps = profiles(); if (ps.length < 2) return;
+  if (id === S.me) switchProfile(ps.find(q => q.id !== id).id);
+  S.profiles = ps.filter(q => q.id !== id);
+  try { localStorage.removeItem(pkey(id)); } catch (e) {}
+  save();
+}
 const isSeen = w => !!S.seen[w.key];
 const seenIn = c => c.words.filter(isSeen).length;
 const totalSeen = () => Object.keys(S.seen).filter(k => WORD[k]).length;
@@ -1892,6 +1950,13 @@ document.addEventListener('keydown', e => {
 
 /* ================= ayarlar (ebeveyn) ================= */
 let resetArmed = false;
+let profDelArmed = false;
+// Kim oynuyor? Büyük resimli düğmeler: çocuk kendi resmine dokunur.
+function openWho(){
+  openModal(`<h2>Kim oynuyor?<span lang="en">Who is playing?</span></h2>
+    <div class="who-list">${profiles().map(q => `<button class="who-card" data-act="prof" data-id="${q.id}" aria-pressed="${q.id === S.me}"><span class="emo" aria-hidden="true">${q.icon}</span><b>${profName(q)}</b></button>`).join('')}</div>
+    <div class="modal-actions"><button class="btn primary" data-act="close">Kapat</button></div>`, 'who-modal');
+}
 function renderSettings(){
   const mb0 = $('.settings-modal') && $('.modal-back');
   const keepScroll = mb0 ? mb0.scrollTop : 0;
@@ -1910,6 +1975,12 @@ function renderSettings(){
     <div class="voice-box"><p>İngilizce ses: <b>${v ? v.name + ' (' + v.lang + (v.localService === false ? ', çevrim içi' : '') + ')' + (uk() && vlang(v) !== 'en-gb' ? ' — bu cihazda İngiliz aksanlı ses yok' : '') : (!synth ? 'bu tarayıcı sesli okumayı desteklemiyor' : voices.length ? 'cihazda yerel İngilizce ses yok' : 'cihazın varsayılan sesi')}</b></p><button class="btn small" data-act="testvoice">${ICON.speaker} İngilizce dene</button></div>
     <p class="note">${v && v.localService === false ? 'İngilizce ses çevrim içi bir hizmetten geliyor (söylenen kelimeler o hizmete gider); istemezseniz “Çevrim içi ses”i kapatın.' : 'Sesleri cihazın kendisi üretir; çevrim içi (bulut) sesler yalnızca “Çevrim içi ses” açıksa kullanılır.'} Uygulama yalnızca İngilizce konuşur. Daha doğal bir ses için cihaza yüksek kaliteli İngilizce ses indirin: iPhone’da Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler › İngilizce (ör. “Ava (Premium)”, “Zoe (Premium)”); Android’de Ayarlar › Metin okuma çıkışı › Google › Dil verilerini yükle › İngilizce (ABD) ve yüksek kaliteli sesi seçin.</p>
     <div class="tally"><span><b>${pathRec().done}</b>/${PATH.length} durak</span><span><b>${Object.keys(knowRec()).length}</b> kelime çalışıldı</span><span><b>${petRec().items.length}</b> eşya</span></div>
+    <div class="prof-box"><p class="prof-title">Çocuklar <small>her çocuğun ilerlemesi ve evcil hayvanı ayrıdır</small></p>
+      <div class="prof-list">${profiles().map(q => `<button class="prof" data-act="prof" data-id="${q.id}" aria-pressed="${q.id === S.me}"><span class="emo" aria-hidden="true">${q.icon}</span><b>${profName(q)}</b></button>`).join('')}</div>
+      <div class="prof-edit"><input id="prof-name" type="text" maxlength="14" autocomplete="off" placeholder="Ad yazın" aria-label="Çocuğun adı" value="">
+        <button class="btn small" data-act="profname">Adı kaydet</button>${profiles().length < AVATARS.length ? '<button class="btn small" data-act="profadd">+ Çocuk ekle</button>' : ''}</div>
+      ${profiles().length > 1 ? `<button class="btn small danger ${profDelArmed ? 'armed' : ''}" data-act="profdel">${profDelArmed ? `Emin misiniz? “${profName(me())}” silinsin` : `“${profName(me())}” profilini sil`}</button>` : ''}
+    </div>
     <button class="btn report-btn" data-act="report">📊 İlerleme raporu</button>
     <div class="modal-actions"><button class="btn small danger ${resetArmed ? 'armed' : ''}" data-act="reset">${resetArmed ? 'Emin misiniz? Evet, sıfırla' : 'İlerlemeyi sıfırla'}</button><button class="btn primary" data-act="close">Kapat</button></div>`, 'settings-modal');
   const mb = $('.modal-back'); if (mb && keepScroll) mb.scrollTop = keepScroll;
@@ -1963,7 +2034,8 @@ function go(name, arg){
 /* ---------- ana sayfa: yol + evcil dost ---------- */
 function greet(){
   const d = pathRec().done;
-  if (d === 0) return 'Merhaba! Ben Bubu. Bir konu seç, birlikte İngilizce öğrenelim!';
+  const nm = (me().name || '').trim(), hi = nm ? `Merhaba ${nm}!` : 'Merhaba!';
+  if (d === 0) return `${hi} Ben Bubu. Bir konu seç, birlikte İngilizce öğrenelim!`;
   if (d >= PATH.length) return 'Bütün durakları bitirdin! İstediğin konuyu yeniden oynayabilirsin.';
   return `Harika gidiyorsun! ${d} durak bitti. Bugün hangi konuyu seçiyorsun?`;
 }
@@ -1974,6 +2046,7 @@ function viewHome(){
     <section class="hero">
       <button class="owl-btn" data-act="owl" aria-label="Bubu'ya dokun">${owlSVG()}</button>
       <div class="bubble"><p class="bubble-text" id="greet">${greet()}</p></div>
+      ${profiles().length > 1 ? `<button class="who" data-act="who" aria-label="Oynayan: ${profName(me())}. Değiştirmek için dokun"><span class="emo" aria-hidden="true">${me().icon}</span><b>${profName(me())}</b></button>` : ''}
     </section>
     ${warmupReady() ? `<button class="warm-card" data-act="warmup" aria-label="Günün ısınması: kısa tekrar"><span class="emo" aria-hidden="true">☀️</span><span class="w-text"><b>Günün ısınması</b><small lang="en">Warm-up</small></span><span class="w-play" aria-hidden="true">${ICON.play}</span></button>` : ''}
     <div class="section-head"><h2>Konular</h2><span class="en" lang="en">Topics</span><span class="learned">${pathRec().done} / ${PATH.length} durak</span></div>
@@ -4645,7 +4718,7 @@ function allLines(){
   }));
   return L;
 }
-window.__bubu = { path: PATH, groups: GROUPS, report: () => renderReport(), pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
+window.__bubu = { path: PATH, groups: GROUPS, report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];
@@ -4692,6 +4765,18 @@ const ACT = {
   },
   nextstop(t){ sfx.tap(); go('stop', +t.dataset.i); },
   warmup(){ sfx.tap(); go('stop', 'warmup'); },
+  who(){ sfx.tap(); openWho(); },
+  prof(t){
+    const inSettings = !!t.closest('.settings-modal');
+    if (switchProfile(t.dataset.id)){ sfx.good(); profDelArmed = false; afterClose = null; closeModal(); go('home'); toast(`${me().icon} ${profName(me())}`); if (inSettings) renderSettings(); }
+    else if (!inSettings) closeModal();
+  },
+  profname(){ const i = $('#prof-name'); const v = i ? i.value.trim().slice(0, 14) : ''; if (!v){ if (i) i.focus(); return; } me().name = v; save(); renderSettings(); if (current.name === 'home') go('home'), renderSettings(); },
+  profadd(){ const i = $('#prof-name'); const v = i ? i.value.trim() : ''; const id = addProfile(v); if (!id) return; switchProfile(id); sfx.good(); closeModal(); go('home'); renderSettings(); toast('Yeni çocuk eklendi'); },
+  profdel(){
+    if (!profDelArmed){ profDelArmed = true; renderSettings(); setTimeout(() => { if (profDelArmed){ profDelArmed = false; if ($('.settings-modal')) renderSettings(); } }, 4000); return; }
+    profDelArmed = false; removeProfile(S.me); closeModal(); go('home'); renderSettings(); toast('Profil silindi');
+  },
   hometask(t){ const G = GROUPS.find(x => x.id === t.dataset.g); if (G) openHomeTask(G, +t.dataset.n || 0); },
   report(){ renderReport(); },
   settings(){ renderSettings(); },
@@ -4717,7 +4802,7 @@ const ACT = {
       return;
     }
     resetArmed = false;
-    const keep = S.settings; S = fresh(); S.settings = keep; save();
+    const keep = S.settings, ps = S.profiles, who = S.me; S = fresh(); S.settings = keep; if (ps){ S.profiles = ps; S.me = who; } save();
     updateStats(); afterClose = null; closeModal(); go('home'); toast('İlerleme sıfırlandı');
   }
 };

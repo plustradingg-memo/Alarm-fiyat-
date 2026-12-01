@@ -10,7 +10,7 @@ Kullanım:
   # https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX adresinden:
   #   onnx/model.onnx, voices/af_heart.bin, voices/bf_emma.bin  ->  <model-klasörü>/
   node tools/dump-lines.mjs > lines.json
-  python3 tools/make-voice.py lines.json <model-klasörü> audio/ [denetim-modeli-klasörü]
+  python3 tools/make-voice.py lines.json <model-klasörü> audio/ [denetim-modeli-klasörü [hızlı-denetim-modeli-klasörü]]
 
 Çıktı (her aksan için): audio/us.json  = { packs: [...], clips: { "metin": [paketNo, başlangıç, uzunluk] } }
                         audio/us-<paket>.mp3 = art arda eklenmiş MP3 klipleri
@@ -50,7 +50,7 @@ def norm(t):
     t = re.sub(r"[^a-z0-9 ]+", ' ', t.replace("'", ''))
     return ' '.join(MAP.get(w, w) for w in t.split())
 
-def main(lines_path, model_dir, out_dir, asr_dir=None):
+def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
     lines = json.load(open(lines_path, encoding='utf-8'))
     os.makedirs(out_dir, exist_ok=True)
     so = ort.SessionOptions(); so.intra_op_num_threads = os.cpu_count() or 4
@@ -60,6 +60,8 @@ def main(lines_path, model_dir, out_dir, asr_dir=None):
     if asr_dir:
         from faster_whisper import WhisperModel
         asr = WhisperModel(asr_dir, device='cpu', compute_type='int8', cpu_threads=os.cpu_count() or 4)
+        # İsteğe bağlı küçük model: önce o dinler; tutarsa büyük modele gerek kalmaz (çok daha hızlı).
+        if fast_dir: asr = (WhisperModel(fast_dir, device='cpu', compute_type='int8', cpu_threads=os.cpu_count() or 4), asr)
     for acc, (voice, lang) in VOICES.items():
         if acc not in lines: continue
         styles = np.fromfile(os.path.join(model_dir, 'voices', voice + '.bin'), dtype=np.float32).reshape(-1, 1, 256)
@@ -174,9 +176,9 @@ def candidates(sess, tok, styles, lang, text):
     yield 'ilk', lambda: slow(first2(1.0), 1.0)
     yield 'düz-yavaş', lambda: slow(run(sess, tok, styles, lang, spoken, 0.94), 0.94)
 
-def hear(asr, audio):
+def hear(asr, audio, beam=3):
     a16 = np.interp(np.arange(0, len(audio), 1.5), np.arange(len(audio)), audio).astype(np.float32)   # 24 kHz -> 16 kHz
-    segs = list(asr.transcribe(a16, language='en', beam_size=3, condition_on_previous_text=False, without_timestamps=True)[0])
+    segs = list(asr.transcribe(a16, language='en', beam_size=beam, condition_on_previous_text=False, without_timestamps=True)[0])
     return ' '.join(s.text.strip() for s in segs), min([s.avg_logprob for s in segs], default=-9.0)
 
 def best(sess, tok, styles, lang, text, asr):
@@ -187,7 +189,11 @@ def best(sess, tok, styles, lang, text, asr):
         if raw is None or len(raw) < SR * 0.12: continue
         audio = finish(raw)
         if asr is None: return audio, None
-        heard, lp = hear(asr, audio)
+        if isinstance(asr, tuple):
+            heard, lp = hear(asr[0], audio, 1)
+            if norm(heard) == want and lp > -0.9: return audio, None
+            heard, lp = hear(asr[1], audio)
+        else: heard, lp = hear(asr, audio)
         ok = norm(heard) == want
         if ok and lp > -0.75: return audio, None
         score = (1 if ok else 0, lp)
@@ -201,5 +207,5 @@ def encode(audio):
     return p.stdout
 
 if __name__ == '__main__':
-    if len(sys.argv) not in (4, 5): sys.exit(__doc__)
+    if len(sys.argv) not in (4, 5, 6): sys.exit(__doc__)
     main(*sys.argv[1:])
