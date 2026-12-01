@@ -1064,6 +1064,36 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .prof[aria-pressed="true"]{background:var(--sun);color:var(--on-candy)}
 .prof-edit{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .prof-edit input{flex:1 1 120px;min-width:0;min-height:42px;padding:6px 12px;border-radius:12px;border:2px solid var(--edge);background:var(--paper);color:var(--text);font:inherit;font-weight:700}
+/* sınıflandırma, sayarak alışveriş, boyama */
+.sort{display:grid;justify-items:center;gap:min(22px,3svh)}
+.sort-item{background:var(--paper);border:2px solid var(--edge);border-radius:28px;box-shadow:0 6px 0 var(--lip);padding:8px 18px;font-size:min(30vw,17svh,140px);line-height:1.05;display:grid;place-items:center}
+.sort-item.gone{visibility:hidden}
+.sort-item.bounce > *{animation:boing .55s}
+.sort-bins{display:flex;gap:min(22px,6vw)}
+.sort-bin{width:min(38vw,22svh,170px);aspect-ratio:1.15;border-radius:26px;border:3px dashed var(--line);background:var(--paper-2);box-shadow:0 5px 0 var(--lip);display:grid;place-items:center;padding:0;font-size:min(20vw,12svh,92px);line-height:1}
+.sort-bin.soft{animation:boing .5s}
+.sort-bin.chosen{border-style:solid;box-shadow:0 5px 0 var(--lip),0 0 0 7px var(--sun)}
+.sort-bin.hint-glow{box-shadow:0 5px 0 var(--lip),0 0 0 9px var(--sun)}
+.field.count .item.gone{visibility:hidden}
+.count-box{position:relative;display:grid;place-items:center;width:clamp(120px,min(40vw,24svh),180px);aspect-ratio:1.2;font-size:clamp(84px,min(30vw,18svh),140px);line-height:1}
+.count-in{position:absolute;inset:6% 12% 34%;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:0 2px;font-size:.2em;z-index:1}
+.count-num{position:absolute;right:-6%;top:-6%;min-width:44px;height:44px;padding:0 8px;border-radius:999px;background:var(--sun);color:var(--on-candy);border:2px solid var(--edge);box-shadow:0 3px 0 var(--lip);display:grid;place-items:center;font-family:var(--font-display);font-size:26px;line-height:1}
+.count-num:empty{display:none}
+.count-num.bump{animation:bump .3s}
+.paint{display:grid;place-items:center}
+.paint-pic{display:grid;place-items:center;width:min(64vw,34svh,280px);aspect-ratio:1;background:var(--paper);border:2px solid var(--edge);border-radius:28px;box-shadow:0 6px 0 var(--lip);padding:8px}
+.drawing{width:100%;height:100%;overflow:visible}
+.drawing .fillme{fill:#FFFFFF;transition:fill .7s ease-out}
+.paint-pic.painted .fillme{fill:var(--paint)}
+.paint-pic.painted{animation:boing .6s .35s}
+.paint-row{gap:14px}
+@media (orientation:landscape) and (max-height:540px){
+  .sort{grid-template-columns:auto auto;align-items:center;gap:20px}
+  .sort-item{font-size:min(16vw,30svh,110px)}
+  .sort-bin{width:min(20vw,36svh,150px);font-size:min(11vw,20svh,80px)}
+  .paint-pic{width:min(34vw,56svh,240px)}
+  .count-box{width:min(22vw,40svh,150px);font-size:min(16vw,30svh,110px)}
+}
 /* iki resimli anlatımlar */
 .duo{position:relative;display:inline-block;width:1.12em;height:1.12em;vertical-align:middle}
 .duo > .emo:first-child{position:absolute;left:-.02em;top:-.04em;font-size:.92em}
@@ -1457,7 +1487,7 @@ function shapeSVG(s, fill){
 /* ---------- resimler: her cihazda aynı görünen 3B çizimler ----------
    Emojiler art/ klasöründeki atlaslardan (Microsoft Fluent Emoji 3D, MIT) çizilir. Atlas yüklenemezse
    (ör. sayfa tek dosya olarak açıldıysa) cihazın kendi emojisi görünür. Harita: tools/make-art.py */
-const ART = {"⏰":[0,0,0],"☀":[0,1,0],"☁":[0,2,0],"☔":[0,3,0],"☕":[0,4,0],"⚖":[0,5,0],"⚡":[0,6,0],"⚽":[0,7,0],"⛅":[0,0,1],"⛰":[0,1,1],"⛵":[0,2,1],"✈":[0,3,1],"✋":[0,4,1],"❄":[0,5,1],"⬆":[0,6,1],"⬇":[0,7,1],"⭐":[0,0,2],"🃏":[0,1,2],"🌃":[0,2,2],"🌅":[0,3,2],"🌈":[0,4,2],"🌊":[0,5,2],"🌋":[0,6,2],"🌙":[0,7,2],"🌧":[0,0,3],"🌲":[0,1,3],"🌳":[0,2,3],"🌶":[0,3,3],"🌸":[0,4,3],"🌻":[0,5,3],"🌼":[0,6,3],"🌽":[0,7,3],"🍁":[0,0,4],"🍂":[0,1,4],"🍄":[0,2,4],"🍅":[0,3,4],"🍆":[0,4,4],"🍇":[0,5,4],"🍉":[0,6,4],"🍊":[0,7,4],"🍋":[0,0,5],"🍌":[0,1,5],"🍍":[0,2,5],"🍎":[0,3,5],"🍐":[0,4,5],"🍑":[0,5,5],"🍒":[0,6,5],"🍓":[0,7,5],"🍕":[0,0,6],"🍚":[0,1,6],"🍞":[0,2,6],"🍦":[0,3,6],"🍪":[0,4,6],"🍫":[0,5,6],"🍭":[0,6,6],"🍯":[0,7,6],"🍰":[0,0,7],"🍲":[0,1,7],"🍽":[0,2,7],"🎁":[0,3,7],"🎂":[0,4,7],"🎈":[0,5,7],"🎒":[0,6,7],"🎠":[0,7,7],"🎨":[1,0,0],"🎲":[1,1,0],"🎵":[1,2,0],"🎸":[1,3,0],"🎹":[1,4,0],"🎺":[1,5,0],"🏃":[1,6,0],"🏆":[1,7,0],"🏊":[1,0,1],"🏍":[1,1,1],"🏎":[1,2,1],"🏖":[1,3,1],"🏠":[1,4,1],"🏫":[1,5,1],"🏰":[1,6,1],"🐉":[1,7,1],"🐌":[1,0,2],"🐑":[1,1,2],"🐔":[1,2,2],"🐘":[1,3,2],"🐙":[1,4,2],"🐞":[1,5,2],"🐟":[1,6,2],"🐠":[1,7,2],"🐢":[1,0,3],"🐦":[1,1,3],"🐧":[1,2,3],"🐬":[1,3,3],"🐮":[1,4,3],"🐰":[1,5,3],"🐱":[1,6,3],"🐳":[1,7,3],"🐴":[1,0,4],"🐵":[1,1,4],"🐶":[1,2,4],"🐸":[1,3,4],"🐻":[1,4,4],"🐼":[1,5,4],"🐾":[1,6,4],"👀":[1,7,4],"👁":[1,0,5],"👂":[1,1,5],"👃":[1,2,5],"👄":[1,3,5],"👅":[1,4,5],"👆":[1,5,5],"👋":[1,6,5],"👏":[1,7,5],"👐":[1,0,6],"👑":[1,1,6],"👒":[1,2,6],"👓":[1,3,6],"👕":[1,4,6],"👖":[1,5,6],"👗":[1,6,6],"👚":[1,7,6],"👟":[1,0,7],"👢":[1,1,7],"👣":[1,2,7],"👦":[1,3,7],"👧":[1,4,7],"👨":[1,5,7],"👨‍👩‍👧":[1,6,7],"👩":[1,7,7],"👮":[2,0,0],"👴":[2,1,0],"👵":[2,2,0],"👶":[2,3,0],"👻":[2,4,0],"👽":[2,5,0],"💃":[2,6,0],"💌":[2,7,0],"💎":[2,0,1],"💡":[2,1,1],"💧":[2,2,1],"💨":[2,3,1],"💪":[2,4,1],"💬":[2,5,1],"📕":[2,6,1],"📖":[2,7,1],"📗":[2,0,2],"📘":[2,1,2],"📙":[2,2,2],"📚":[2,3,2],"📦":[2,4,2],"📱":[2,5,2],"📺":[2,6,2],"🔍":[2,7,2],"🔎":[2,0,3],"🔑":[2,1,3],"🔟":[2,2,3],"🔢":[2,3,3],"🔥":[2,4,3],"🔺":[2,5,3],"🕰":[2,6,3],"🖍":[2,7,3],"🖼":[2,0,4],"😀":[2,1,4],"😊":[2,2,4],"😋":[2,3,4],"😔":[2,4,4],"😠":[2,5,4],"😢":[2,6,4],"😨":[2,7,4],"😲":[2,0,5],"😴":[2,1,5],"🙂":[2,2,5],"🙈":[2,3,5],"🙌":[2,4,5],"🙏":[2,5,5],"🚀":[2,6,5],"🚁":[2,7,5],"🚂":[2,0,6],"🚌":[2,1,6],"🚑":[2,2,6],"🚒":[2,3,6],"🚓":[2,4,6],"🚕":[2,5,6],"🚗":[2,6,6],"🚚":[2,7,6],"🚜":[2,0,7],"🚢":[2,1,7],"🚦":[2,2,7],"🚪":[2,3,7],"🚲":[2,4,7],"🚶":[2,5,7],"🚿":[2,6,7],"🛁":[2,7,7],"🛋":[3,0,0],"🛌":[3,1,0],"🛎":[3,2,0],"🛏":[3,3,0],"🛒":[3,4,0],"🛴":[3,5,0],"🤒":[3,6,0],"🤔":[3,7,0],"🤖":[3,0,1],"🤗":[3,1,1],"🤪":[3,2,1],"🤾":[3,3,1],"🥁":[3,4,1],"🥄":[3,5,1],"🥐":[3,6,1],"🥒":[3,7,1],"🥔":[3,0,2],"🥕":[3,1,2],"🥚":[3,2,2],"🥛":[3,3,2],"🥝":[3,4,2],"🥣":[3,5,2],"🥤":[3,6,2],"🥦":[3,7,2],"🥪":[3,0,3],"🥬":[3,1,3],"🥱":[3,2,3],"🥵":[3,3,3],"🥶":[3,4,3],"🦁":[3,5,3],"🦄":[3,6,3],"🦆":[3,7,3],"🦈":[3,0,4],"🦉":[3,1,4],"🦋":[3,2,4],"🦒":[3,3,4],"🦖":[3,4,4],"🦚":[3,5,4],"🦩":[3,6,4],"🦴":[3,7,4],"🦵":[3,0,5],"🦷":[3,1,5],"🧀":[3,2,5],"🧃":[3,3,5],"🧄":[3,4,5],"🧅":[3,5,5],"🧑‍⚕":[3,6,5],"🧑‍🎤":[3,7,5],"🧑‍🏫":[3,0,6],"🧑‍🤝‍🧑":[3,1,6],"🧗":[3,2,6],"🧠":[3,3,6],"🧢":[3,4,6],"🧣":[3,5,6],"🧤":[3,6,6],"🧥":[3,7,6],"🧦":[3,0,7],"🧩":[3,1,7],"🧮":[3,2,7],"🧸":[3,3,7],"🧺":[3,4,7],"🧼":[3,5,7],"🪀":[3,6,7],"🪁":[3,7,7],"🪄":[4,0,0],"🪅":[4,1,0],"🪐":[4,2,0],"🪑":[4,3,0],"🪞":[4,4,0],"🪟":[4,5,0],"🪣":[4,6,0],"🪥":[4,7,0],"🪴":[4,0,1]};/*END-ART*/
+const ART = {"⏰":[0,0,0],"☀":[0,1,0],"☁":[0,2,0],"☔":[0,3,0],"☕":[0,4,0],"⚖":[0,5,0],"⚡":[0,6,0],"⚽":[0,7,0],"⛅":[0,0,1],"⛰":[0,1,1],"⛵":[0,2,1],"✈":[0,3,1],"✋":[0,4,1],"❄":[0,5,1],"⬆":[0,6,1],"⬇":[0,7,1],"⭐":[0,0,2],"🃏":[0,1,2],"🌃":[0,2,2],"🌅":[0,3,2],"🌈":[0,4,2],"🌊":[0,5,2],"🌋":[0,6,2],"🌙":[0,7,2],"🌧":[0,0,3],"🌲":[0,1,3],"🌳":[0,2,3],"🌴":[0,3,3],"🌶":[0,4,3],"🌸":[0,5,3],"🌻":[0,6,3],"🌼":[0,7,3],"🌽":[0,0,4],"🍁":[0,1,4],"🍂":[0,2,4],"🍄":[0,3,4],"🍅":[0,4,4],"🍆":[0,5,4],"🍇":[0,6,4],"🍉":[0,7,4],"🍊":[0,0,5],"🍋":[0,1,5],"🍌":[0,2,5],"🍍":[0,3,5],"🍎":[0,4,5],"🍐":[0,5,5],"🍑":[0,6,5],"🍒":[0,7,5],"🍓":[0,0,6],"🍕":[0,1,6],"🍚":[0,2,6],"🍞":[0,3,6],"🍦":[0,4,6],"🍪":[0,5,6],"🍫":[0,6,6],"🍭":[0,7,6],"🍯":[0,0,7],"🍰":[0,1,7],"🍲":[0,2,7],"🍽":[0,3,7],"🎁":[0,4,7],"🎂":[0,5,7],"🎈":[0,6,7],"🎒":[0,7,7],"🎠":[1,0,0],"🎨":[1,1,0],"🎲":[1,2,0],"🎵":[1,3,0],"🎸":[1,4,0],"🎹":[1,5,0],"🎺":[1,6,0],"🏃":[1,7,0],"🏆":[1,0,1],"🏊":[1,1,1],"🏍":[1,2,1],"🏎":[1,3,1],"🏖":[1,4,1],"🏠":[1,5,1],"🏡":[1,6,1],"🏫":[1,7,1],"🏰":[1,0,2],"🐉":[1,1,2],"🐌":[1,2,2],"🐑":[1,3,2],"🐔":[1,4,2],"🐘":[1,5,2],"🐙":[1,6,2],"🐞":[1,7,2],"🐟":[1,0,3],"🐠":[1,1,3],"🐢":[1,2,3],"🐦":[1,3,3],"🐧":[1,4,3],"🐨":[1,5,3],"🐬":[1,6,3],"🐮":[1,7,3],"🐯":[1,0,4],"🐰":[1,1,4],"🐱":[1,2,4],"🐳":[1,3,4],"🐴":[1,4,4],"🐵":[1,5,4],"🐶":[1,6,4],"🐸":[1,7,4],"🐻":[1,0,5],"🐼":[1,1,5],"🐾":[1,2,5],"👀":[1,3,5],"👁":[1,4,5],"👂":[1,5,5],"👃":[1,6,5],"👄":[1,7,5],"👅":[1,0,6],"👆":[1,1,6],"👋":[1,2,6],"👏":[1,3,6],"👐":[1,4,6],"👑":[1,5,6],"👒":[1,6,6],"👓":[1,7,6],"👕":[1,0,7],"👖":[1,1,7],"👗":[1,2,7],"👚":[1,3,7],"👟":[1,4,7],"👢":[1,5,7],"👣":[1,6,7],"👦":[1,7,7],"👧":[2,0,0],"👨":[2,1,0],"👨‍👩‍👧":[2,2,0],"👩":[2,3,0],"👮":[2,4,0],"👴":[2,5,0],"👵":[2,6,0],"👶":[2,7,0],"👻":[2,0,1],"👽":[2,1,1],"💃":[2,2,1],"💌":[2,3,1],"💎":[2,4,1],"💡":[2,5,1],"💧":[2,6,1],"💨":[2,7,1],"💪":[2,0,2],"💬":[2,1,2],"📊":[2,2,2],"📕":[2,3,2],"📖":[2,4,2],"📗":[2,5,2],"📘":[2,6,2],"📙":[2,7,2],"📚":[2,0,3],"📦":[2,1,3],"📱":[2,2,3],"📺":[2,3,3],"🔍":[2,4,3],"🔎":[2,5,3],"🔑":[2,6,3],"🔟":[2,7,3],"🔢":[2,0,4],"🔥":[2,1,4],"🔺":[2,2,4],"🕰":[2,3,4],"🖍":[2,4,4],"🖼":[2,5,4],"😀":[2,6,4],"😊":[2,7,4],"😋":[2,0,5],"😔":[2,1,5],"😠":[2,2,5],"😢":[2,3,5],"😨":[2,4,5],"😲":[2,5,5],"😴":[2,6,5],"🙂":[2,7,5],"🙈":[2,0,6],"🙌":[2,1,6],"🙏":[2,2,6],"🚀":[2,3,6],"🚁":[2,4,6],"🚂":[2,5,6],"🚌":[2,6,6],"🚑":[2,7,6],"🚒":[2,0,7],"🚓":[2,1,7],"🚕":[2,2,7],"🚗":[2,3,7],"🚚":[2,4,7],"🚜":[2,5,7],"🚢":[2,6,7],"🚦":[2,7,7],"🚪":[3,0,0],"🚲":[3,1,0],"🚶":[3,2,0],"🚿":[3,3,0],"🛁":[3,4,0],"🛋":[3,5,0],"🛌":[3,6,0],"🛎":[3,7,0],"🛏":[3,0,1],"🛒":[3,1,1],"🛣":[3,2,1],"🛴":[3,3,1],"🤒":[3,4,1],"🤔":[3,5,1],"🤖":[3,6,1],"🤗":[3,7,1],"🤪":[3,0,2],"🤾":[3,1,2],"🥁":[3,2,2],"🥄":[3,3,2],"🥐":[3,4,2],"🥒":[3,5,2],"🥔":[3,6,2],"🥕":[3,7,2],"🥚":[3,0,3],"🥛":[3,1,3],"🥝":[3,2,3],"🥣":[3,3,3],"🥤":[3,4,3],"🥦":[3,5,3],"🥪":[3,6,3],"🥬":[3,7,3],"🥱":[3,0,4],"🥵":[3,1,4],"🥶":[3,2,4],"🦁":[3,3,4],"🦄":[3,4,4],"🦆":[3,5,4],"🦈":[3,6,4],"🦉":[3,7,4],"🦊":[3,0,5],"🦋":[3,1,5],"🦒":[3,2,5],"🦖":[3,3,5],"🦚":[3,4,5],"🦩":[3,5,5],"🦴":[3,6,5],"🦵":[3,7,5],"🦷":[3,0,6],"🧀":[3,1,6],"🧃":[3,2,6],"🧄":[3,3,6],"🧅":[3,4,6],"🧑‍⚕":[3,5,6],"🧑‍🎤":[3,6,6],"🧑‍🏫":[3,7,6],"🧑‍🤝‍🧑":[3,0,7],"🧗":[3,1,7],"🧠":[3,2,7],"🧢":[3,3,7],"🧣":[3,4,7],"🧤":[3,5,7],"🧥":[3,6,7],"🧦":[3,7,7],"🧩":[4,0,0],"🧮":[4,1,0],"🧸":[4,2,0],"🧺":[4,3,0],"🧼":[4,4,0],"🪀":[4,5,0],"🪁":[4,6,0],"🪄":[4,7,0],"🪅":[4,0,1],"🪐":[4,1,1],"🪑":[4,2,1],"🪞":[4,3,1],"🪟":[4,4,1],"🪣":[4,5,1],"🪥":[4,6,1],"🪴":[4,7,1]};/*END-ART*/
 function artify(el){
   if (el.classList.contains('art')) return;
   const m = ART[el.textContent.trim().replace(/\uFE0F/g, '')];
@@ -3748,6 +3778,29 @@ const QA = (id, tr, icon, model, rounds) => ({ id, type: 'qa', tr, icon, model, 
 // "Bubu says": Bubu "Bubu says: jump!" derse çocuk hareketin resmine dokunur (ve kendisi yapar);
 // tricks: "Bubu says" demeden söylenen şaşırtmaca turları (el düğmesi). 4–6 yaşta kullanılmıyor: olumsuz kural kafa karıştırıyor.
 const SAYS = (id, icon, items, tricks) => ({ id, type: 'says', tr: 'Bubu says', icon, items, tricks, lines: items.map(it => [it[0], 'Bubu says: ' + it[1]]) });
+// Sınıflandırma: resim iki kutudan doğru olana konur ("The cow lives on the farm.").  items: [kelime, kutuNo, cümle]
+const SORT = (id, tr, icon, bins, ask, items) => ({ id, type: 'sort', tr, icon, bins, ask, items, lines: items.map(it => [it[0], it[2]]) });
+// Sayarak alışveriş: "Three apples, please!" → çocuk üç elmayı sepete koyar, Bubu sayar.  items: [kelime, adet, istek, sonuç]
+const COUNT = (id, tr, icon, items) => ({ id, type: 'count', tr, icon, items, lines: items.map(it => [it[0], it[3]]) });
+// Boyama: "Colour the apple red!" → çocuk doğru rengi seçer, resim boyanır.  items: [çizim, renk, istek, sonuç]
+const PAINT = (id, tr, icon, items) => ({ id, type: 'paint', tr, icon, items, lines: items.map(it => [it[1], it[3]]) });
+// Boyanacak çizgi resimler: .fillme sınıflı parçalar seçilen renge boyanır.
+const DRAW = (() => {
+  const o = 'stroke="#2B3760" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"', F = 'class="fillme"';
+  const svg = inner => `<svg class="drawing" viewBox="0 0 200 200" aria-hidden="true">${inner}</svg>`;
+  return {
+    apple: svg(`<path ${F} ${o} d="M100 62C76 44 34 58 34 104C34 150 68 182 100 168C132 182 166 150 166 104C166 58 124 44 100 62Z"/><path ${o} fill="none" d="M100 62Q100 40 112 26"/><path ${o} fill="#5CBF5A" d="M112 34Q138 18 152 34Q134 52 112 34Z"/>`),
+    sun: svg(`<g ${o} fill="none">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M100 22V8" transform="rotate(${a} 100 100)"/>`).join('')}</g><circle ${F} ${o} cx="100" cy="100" r="58"/><path ${o} fill="none" d="M80 108Q100 126 120 108"/><circle cx="82" cy="88" r="5" fill="#2B3760"/><circle cx="118" cy="88" r="5" fill="#2B3760"/>`),
+    leaf: svg(`<path ${F} ${o} d="M34 150C30 80 84 30 168 34C170 114 122 166 50 164Z"/><path ${o} fill="none" d="M30 174L150 52M82 122L72 88M108 96L104 64M96 108L132 110M72 132L104 140"/>`),
+    fish: svg(`<path ${F} ${o} d="M150 100L186 66V134Z"/><ellipse ${F} ${o} cx="92" cy="100" rx="70" ry="46"/><circle cx="58" cy="90" r="9" fill="#FFFFFF" ${o}/><circle cx="56" cy="90" r="3.5" fill="#2B3760"/><path ${o} fill="none" d="M98 76Q112 100 98 124M36 112Q46 120 58 114"/>`),
+    heart: svg(`<path ${F} ${o} d="M100 172C40 126 18 96 26 64C36 28 82 26 100 58C118 26 164 28 174 64C182 96 160 126 100 172Z"/>`),
+    carrot: svg(`<path ${o} fill="#5CBF5A" d="M92 58Q70 26 84 12Q98 28 100 54Q104 24 124 14Q130 38 108 60Q134 40 150 48Q140 70 110 66Z"/><path ${F} ${o} d="M70 62Q100 46 130 62Q122 140 100 190Q78 140 70 62Z"/><path ${o} fill="none" d="M84 92H102M98 122H116M88 150H102"/>`),
+    balloon: svg(`<path ${o} fill="none" d="M100 138Q88 160 104 174Q116 184 98 196"/><ellipse ${F} ${o} cx="100" cy="76" rx="54" ry="62"/><path ${F} ${o} d="M90 136L100 126L110 136Z"/><path d="M70 52Q76 34 94 30" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity=".8"/>`),
+    star: svg(`<path ${F} ${o} d="M100 18L124 72L182 78L138 118L152 176L100 146L48 176L62 118L18 78L76 72Z"/>`),
+    flower: svg(`<path ${o} fill="none" d="M100 120V192"/><path ${o} fill="#5CBF5A" d="M100 164Q70 150 62 172Q84 184 100 164Z"/>${[0, 72, 144, 216, 288].map(a => `<ellipse ${F} ${o} cx="100" cy="42" rx="22" ry="30" transform="rotate(${a} 100 82)"/>`).join('')}<circle cx="100" cy="82" r="18" fill="#FFD23F" ${o}/>`),
+    car: svg(`<path ${F} ${o} d="M22 132V104Q22 92 36 90L58 86L76 54Q80 46 92 46H128Q140 46 146 56L164 88L176 92Q186 96 186 108V132Q186 140 178 140H30Q22 140 22 132Z"/><path ${o} fill="#FFFFFF" d="M84 60H102V86H68ZM114 60H128Q134 60 138 68L148 86H114Z"/><circle cx="62" cy="142" r="20" fill="#3A4466" ${o}/><circle cx="62" cy="142" r="7" fill="#C9D1E6"/><circle cx="146" cy="142" r="20" fill="#3A4466" ${o}/><circle cx="146" cy="142" r="7" fill="#C9D1E6"/>`)
+  };
+})();
 // Tekrarlı resimli kitap: her sayfada aynı kalıp; çocuk sayfayı kendisi çevirir.  sayfa: { w?: [kelime], n?, e?: [emoji], lines }
 const BOOK = (id, icon, title, pages) => ({ id, type: 'book', tr: 'Kitap', icon, title, pages, lines: pages.reduce((a, pg) => a.concat((pg.w || []).map(k => [k, pg.lines[pg.lines.length - 1]])), []) });
 const PATH = [
@@ -4068,6 +4121,21 @@ const PATH = [
     { w: ['food:cookie'], n: 4, lines: ['Bubu is still hungry!', 'Bubu eats four cookies.'] },
     { e: ['🦉'], lines: ['Now Bubu is full!', 'Yummy!'] }
   ]),
+  // ---- Sınıflandırma, sayarak alışveriş, boyama ----
+  SORT('sort_animals', 'Nerede yaşar?', '🏡', ['🚜', '🌴'], 'Farm or jungle?', [['animals:cow', 0, 'The cow lives on the farm.'], ['animals:lion', 1, 'The lion lives in the jungle.'], ['animals:horse', 0, 'The horse lives on the farm.'],
+    ['animals:monkey', 1, 'The monkey lives in the jungle.'], ['animals:sheep', 0, 'The sheep lives on the farm.'], ['animals:elephant', 1, 'The elephant lives in the jungle.']]),
+  SORT('sort_food', 'Meyve mi sebze mi?', '🧺', ['🍇', '🥦'], 'Fruit or vegetable?', [['fruits:apple', 0, 'An apple is a fruit.'], ['vegetables:carrot', 1, 'A carrot is a vegetable.'], ['fruits:banana', 0, 'A banana is a fruit.'],
+    ['vegetables:potato', 1, 'A potato is a vegetable.'], ['fruits:strawberry', 0, 'A strawberry is a fruit.'], ['vegetables:corn', 1, 'Corn is a vegetable.']]),
+  SORT('sort_vehicles', 'Yolda mı gökte mi?', '🛣️', ['🛣️', '☁️'], 'Road or sky?', [['vehicles:car', 0, 'A car goes on the road.'], ['vehicles:rocket', 1, 'A rocket goes in the sky.'], ['vehicles:bus', 0, 'A bus goes on the road.'],
+    ['vehicles:helicopter', 1, 'A helicopter goes in the sky.'], ['vehicles:bicycle', 0, 'A bicycle goes on the road.'], ['vehicles:airplane', 1, 'An airplane goes in the sky.']]),
+  COUNT('count1', 'Say ve koy', '🧮', [['fruits:apple', 3, 'Three apples, please!', 'Three apples!'], ['fruits:banana', 2, 'Two bananas, please!', 'Two bananas!'], ['food:egg', 4, 'Four eggs, please!', 'Four eggs!'],
+    ['vegetables:carrot', 1, 'One carrot, please!', 'One carrot!'], ['food:cookie', 5, 'Five cookies, please!', 'Five cookies!']]),
+  COUNT('count2', 'Markette say', '🛒', [['vegetables:tomato', 2, 'Two tomatoes, please!', 'Two tomatoes!'], ['fruits:strawberry', 4, 'Four strawberries, please!', 'Four strawberries!'], ['fruits:pear', 3, 'Three pears, please!', 'Three pears!'],
+    ['vegetables:potato', 5, 'Five potatoes, please!', 'Five potatoes!'], ['fruits:lemon', 1, 'One lemon, please!', 'One lemon!']]),
+  PAINT('paint1', 'Boyama', '🖍️', [['apple', 'colors:red', 'Colour the apple red!', 'A red apple!'], ['sun', 'colors:yellow', 'Colour the sun yellow!', 'A yellow sun!'], ['leaf', 'colors:green', 'Colour the leaf green!', 'A green leaf!'],
+    ['fish', 'colors:blue', 'Colour the fish blue!', 'A blue fish!'], ['heart', 'colors:pink', 'Colour the heart pink!', 'A pink heart!']]),
+  PAINT('paint2', 'Boyama 2', '🎨', [['carrot', 'colors:orange', 'Colour the carrot orange!', 'An orange carrot!'], ['balloon', 'colors:purple', 'Colour the balloon purple!', 'A purple balloon!'], ['star', 'colors:yellow', 'Colour the star yellow!', 'A yellow star!'],
+    ['flower', 'colors:pink', 'Colour the flower pink!', 'A pink flower!'], ['car', 'colors:red', 'Colour the car red!', 'A red car!']]),
   // Her grubun sonunda bir tekrar durağı: o grubun en zayıf kelimeleri sorulur.
   RV('rv_greet'), RV('rv_opp'), RV('rv_rout'),
   RV('rv_animals'), RV('rv_colors'), RV('rv_food'), RV('rv_numbers'), RV('rv_body'), RV('rv_vehicles'), RV('rv_home'), RV('rv_nature'), RV('rv_play')
@@ -4077,17 +4145,17 @@ const GROUPS = [
   { id: 'greetings', tr: 'Selamlaşma', en: 'Hello!', icon: '👋', color: '--c-sand', gift: '💌',
     stops: ['greet1', 'chant18', 'greet2', 'q_greet', 'book_hello', 'rv_greet'] },
   { id: 'animals', tr: 'Hayvanlar', en: 'Animals', icon: '🐱', color: '--c-orange', gift: '🐠',
-    stops: ['animals1', 'chant1', 'animals2', 'chant3', 'q_what', 'farm', 'animals3', 'chant6', 'zoo', 'q_who', 'animals4', 'chant11', 'book_see', 'pond', 'rv_animals'] },
+    stops: ['animals1', 'chant1', 'animals2', 'chant3', 'q_what', 'farm', 'animals3', 'chant6', 'zoo', 'q_who', 'sort_animals', 'animals4', 'chant11', 'book_see', 'pond', 'rv_animals'] },
   { id: 'colors', tr: 'Renkler ve şekiller', en: 'Colours and shapes', icon: '🎨', color: '--c-yellow', gift: '🪅',
-    stops: ['colors1', 'chant2', 'q_colour', 'colors2', 'chant12', 'shapes1', 'chant13', 'q_shape', 'rv_colors'] },
+    stops: ['colors1', 'chant2', 'q_colour', 'paint1', 'colors2', 'chant12', 'paint2', 'shapes1', 'chant13', 'q_shape', 'rv_colors'] },
   { id: 'food', tr: 'Yiyecekler', en: 'Food', icon: '🍎', color: '--c-red', gift: '🍭',
-    stops: ['fruits1', 'picnic', 'food1', 'market', 'veg1', 'chant14', 'q_food', 'book_hungry', 'fruits2', 'food2', 'lunch', 'rv_food'] },
+    stops: ['fruits1', 'picnic', 'food1', 'market', 'veg1', 'chant14', 'q_food', 'sort_food', 'book_hungry', 'fruits2', 'food2', 'count2', 'lunch', 'rv_food'] },
   { id: 'numbers', tr: 'Sayılar', en: 'Numbers', icon: '🔢', color: '--c-blue', gift: '🧮',
-    stops: ['numbers1', 'numbers2', 'q_howmany', 'numbers3', 'chant8', 'q_howmany2', 'rv_numbers'] },
+    stops: ['numbers1', 'numbers2', 'q_howmany', 'count1', 'numbers3', 'chant8', 'q_howmany2', 'rv_numbers'] },
   { id: 'body', tr: 'Vücudum ve ailem', en: 'My body and family', icon: '👃', color: '--c-pink', gift: '🪞',
     stops: ['body1', 'body2', 'chant7', 'q_body', 'says_body', 'family1', 'chant15', 'family2', 'q_family', 'rv_body'] },
   { id: 'vehicles', tr: 'Taşıtlar', en: 'Vehicles', icon: '🚗', color: '--c-teal', gift: '🛴',
-    stops: ['vehicles1', 'chant4', 'bustrip', 'vehicles2', 'chant16', 'q_vehicle', 'space', 'rv_vehicles'] },
+    stops: ['vehicles1', 'chant4', 'bustrip', 'vehicles2', 'chant16', 'q_vehicle', 'sort_vehicles', 'space', 'rv_vehicles'] },
   { id: 'home', tr: 'Evim ve kıyafetler', en: 'My home and clothes', icon: '🏠', color: '--c-violet', gift: '🕰️',
     stops: ['home1', 'bedtime', 'home2', 'q_home', 'clothes1', 'chant17', 'clothes2', 'dressup', 'rv_home'] },
   { id: 'nature', tr: 'Doğa ve hava', en: 'Nature and weather', icon: '🌈', color: '--c-green', gift: '🌻',
@@ -4110,7 +4178,7 @@ PATH.forEach(s => [].concat(s.model ? [s.model.show] : [], (s.pages || []).reduc
   .forEach(k => { if (!WORD[k]) throw new Error('Yol: bilinmeyen kelime ' + k + ' (' + s.id + ')'); }));
 const STOP_LINES = ['New words!', "Let's play!", 'Listen and tap!', 'You did it!', 'Next stop!', "Let's chant!", 'Now you! Tap the pictures!', 'Say it!',
   'Put it in the box!', 'Now tap the box!', 'Find the pairs!', 'A treat for your pet!', 'A gift for your pet!', "Let's dress up!", "Let's decorate!", 'So pretty!', "Let's remember!", 'Listen!', 'Now you!',
-  "Let's play Bubu says!", 'Bubu says: jump! Then you jump!', "Let's read!", 'The end!', 'You finished it all!', 'A big gift for your pet!'];
+  "Let's play Bubu says!", 'Bubu says: jump! Then you jump!', "Let's read!", "Let's sort!", "Let's count!", "Let's colour!", 'Not here!', 'The end!', 'You finished it all!', 'A big gift for your pet!'];
 // Durak ödülleri evcil hayvana gider: sırayla mama (2 adet) ve oda eşyası. Rastgelelik yok.
 const DECOR = ['🖼️', '🪴', '🧸', '📚', '🎈', '⚽', '🏆', '🪁', '🎸', '🌈', '🪀', '👑', '🎁'];
 const DECOR_AT = [[72, 14], [90, 62], [8, 78], [84, 84], [52, 8], [16, 92], [34, 14], [92, 30], [6, 44], [62, 26], [74, 94], [24, 30], [44, 92]];
@@ -4202,7 +4270,7 @@ const HOME_TASKS = {
   animals: ['Oyuncak hayvanları sıralayın; her birini gösterip “It’s a cat.” gibi söyleyin.', 'Biri hayvan sesi çıkarsın, diğeri İngilizce adını söylesin: “Moo!” — “Cow!”', 'Bir kitapta ya da sokakta gördüğünüz hayvanları İngilizce adlandırın.'],
   colors: ['Evde kırmızı üç şey bulun ve her biri için “red” deyin.', 'Çamaşır katlarken her parçanın rengini İngilizce söyleyin.', 'Evde daire, kare ve üçgen şeklinde birer eşya bulun.'],
   food: ['Sofrada bir yiyeceği “Milk, please!” diye isteyin; verince “Thank you!” deyin.', 'Markette meyveleri İngilizce söyleyin: apple, banana, orange.', 'Sevdiği bir yiyecek için “I like apples!” demeyi deneyin.'],
-  numbers: ['Merdiven çıkarken basamakları İngilizce sayın.', 'Oyuncakları toplarken “one, two, three…” diye sayın.', '“How many spoons?” diye sorun; birlikte sayıp cevaplayın.'],
+  numbers: ['Sofra kurarken “Three spoons, please!” gibi sayıyla isteyin.', 'Merdiven çıkarken basamakları İngilizce sayın.', 'Oyuncakları toplarken “one, two, three…” diye sayın.', '“How many spoons?” diye sorun; birlikte sayıp cevaplayın.'],
   body: ['“Where is your nose?” diye sorun, çocuk göstersin; sonra sırayı ona verin.', 'Aile fotoğrafına bakıp “This is my mother.” gibi cümleler kurun.', '“Bubu says: touch your ear!” oyununu evde oynayın.'],
   vehicles: ['Yolda gördüğünüz araçları İngilizce söyleyin: car, bus, bicycle.', 'Oyuncak arabalarla “It’s a red car.” gibi cümleler kurun.'],
   home: ['Giyinirken her giysiyi söyleyin: “Put on your socks.”', 'Odadaki eşyaları gösterip “It’s a door.”, “It’s a bed.” deyin.', 'Bir eşyayı saklayıp “Where is the key?” diye sorun.'],
@@ -4557,6 +4625,102 @@ function viewStop(i){
     }
     cover();
   }
+  // Sınıflandırma: tek tek gelen resim iki kutudan doğru olana konur.
+  function sortGame(){
+    const R = stop.items, total = R.length;
+    let r = 0;
+    function round(){
+      if (r >= total){ finish(); return; }
+      const [key, bin, line] = R[r], w = WORD[key], b = frame(bar(r, total));
+      let miss = 0, done = false;
+      const prompt = [['en', A(say(w))], ['en', stop.ask]];
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="sort" id="field" data-kind="sort" data-want="${bin}" data-key="${w.key}">
+        <button class="sort-item" id="sortitem" data-act="teachhear" aria-label="${say(w)}">${pic(w)}</button>
+        <div class="sort-bins">${stop.bins.map((e, k) => `<button class="sort-bin" data-act="bin" data-b="${k}" aria-label="${k + 1}. kutu"><span class="emo">${e}</span></button>`).join('')}</div></div></div>` + emptyRow;
+      T.bubble(`<b lang="en">${stop.ask}</b>`);
+      T.talk((r === 0 ? [['en', "Let's sort!"]] : []).concat(prompt), prompt);
+      const right = () => $(`.sort-bin[data-b="${bin}"]`);
+      T.demo = () => hopSeq($('.sort-bins'));
+      viewActs.teachhear = el => { retrigger(el, 'bounce'); sfx.tap(); if (!T.speaking) T.say(prompt); };
+      viewActs.bin = el => {
+        if (done || !T.ready()) return;
+        if (+el.dataset.b !== bin){ sfx.hmm(); retrigger(el, 'soft'); miss++; if (miss >= 2) glow(right()); T.talkSoon([['en', 'Not here!']].concat(prompt), prompt); return; }
+        done = true; sfx.good(); el.classList.add('chosen');
+        const it = $('#sortitem'); T.fly(it.getBoundingClientRect(), el, w, null); it.classList.add('gone');
+        confettiAt(el, 22); cheerBubu(); know(w.key, miss === 0); r++;
+        after(T.talk([['en', line]]), round);
+      };
+      T.setIdle([() => { T.talk(prompt); hopSeq($('.sort-bins')); }, () => glow(right())]);
+    }
+    round();
+  }
+  // Sayarak alışveriş: istenen sayıda ürün sepete konur; her üründe Bubu sayar.
+  function countGame(){
+    const R = stop.items, total = R.length, NUMW = ['One!', 'Two!', 'Three!', 'Four!', 'Five!', 'Six!'];
+    const pool = PATH.filter(st => st.type === 'count').reduce((a, st) => a.concat(st.items.map(it => it[0])), []).filter((k, i, a) => a.indexOf(k) === i);
+    let r = 0;
+    function round(){
+      if (r >= total){ finish(); return; }
+      const [key, n, ask, res] = R[r], w = WORD[key], b = frame(bar(r, total));
+      const others = shuffle(pool.filter(k => k !== key)).slice(0, 2).map(k => WORD[k]);
+      const items = shuffle(Array.from({ length: 6 }, () => w).concat(others));
+      let have = 0, miss = 0, done = false;
+      const prompt = [['en', ask]];
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="field four count" id="field" data-kind="count" data-want="${w.key}" data-n="${n}" data-have="0">${items.map(x => `<button class="item" data-act="cnt" data-key="${x.key}"><span class="ipic" aria-hidden="true">${pic(x)}</span><span class="sr-only" lang="en">${say(x)}</span></button>`).join('')}</div></div>
+        <div class="basket-row"><span class="count-box" id="dropbox"><span class="emo" aria-hidden="true">🧺</span><span class="count-in" id="count-in"></span><b class="count-num" id="count-num" aria-live="polite"></b></span></div>`;
+      T.bubble(`<b lang="en">${ask}</b>`);
+      T.talk((r === 0 ? [['en', "Let's count!"]] : []).concat(prompt), prompt);
+      T.demo = () => hopSeq($('#field'));
+      const tEl = () => $(`#field .item[data-key="${CSS.escape(w.key)}"]:not(.gone)`);
+      viewActs.cnt = el => {
+        if (done || el.classList.contains('gone')) return;
+        const x = WORD[el.dataset.key];
+        if (x !== w){ sfx.hmm(); retrigger(el, 'soft'); miss++; if (miss >= 2) glow(tEl()); T.talkSoon([['en', A(say(x))]].concat(prompt), prompt); return; }
+        have++; el.classList.add('gone'); sfx.pop();
+        T.fly(el.getBoundingClientRect(), $('#dropbox'), w, $('#count-in'));
+        $('#field').dataset.have = have; $('#count-num').textContent = have; retrigger($('#count-num'), 'bump');
+        if (have < n){ T.say([['en', NUMW[have - 1]]]); return; }
+        done = true; sfx.good(); confettiAt($('#dropbox'), 24); cheerBubu(); know(w.key, miss === 0); r++;
+        after(T.talk([['en', NUMW[have - 1]], ['en', res], ['en', 'Thank you!']]), round, 500);
+      };
+      T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }, () => glow(tEl())]);
+    }
+    round();
+  }
+  // Boyama: doğru renk seçilince resim boyanır.
+  function paintGame(){
+    const R = stop.items, total = R.length, palette = stop.items.map(it => it[1]).concat(['colors:blue', 'colors:green', 'colors:red', 'colors:yellow']).filter((k, i, a) => a.indexOf(k) === i);
+    let r = 0;
+    function round(){
+      if (r >= total){ finish(); return; }
+      const [obj, ckey, ask, res] = R[r], c = WORD[ckey], b = frame(bar(r, total));
+      const opts = shuffle([c].concat(shuffle(palette.filter(k => k !== ckey)).slice(0, 2).map(k => WORD[k])));
+      let miss = 0, done = false;
+      const tried = {}, prompt = [['en', ask]];
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="paint" id="field" data-kind="paint" data-want="${c.key}"><span class="paint-pic" id="paintpic">${DRAW[obj]}</span></div></div>
+        <div class="go-row paint-row">${opts.map(x => `<button class="item" data-act="paint" data-key="${x.key}"><span class="ipic" aria-hidden="true">${pic(x)}</span><span class="sr-only" lang="en">${say(x)}</span></button>`).join('')}</div>`;
+      T.bubble(`<b lang="en">${ask}</b>`);
+      T.talk((r === 0 ? [['en', "Let's colour!"]] : []).concat(prompt), prompt);
+      T.demo = () => hopSeq($('.paint-row'));
+      const tEl = () => $(`.paint-row [data-key="${CSS.escape(c.key)}"]`);
+      viewActs.paint = el => {
+        if (done || !T.ready()) return;
+        const x = WORD[el.dataset.key];
+        if (x !== c){
+          sfx.hmm(); retrigger(el, 'soft');
+          if (tried[x.key]){ if (!T.speaking) T.say([['en', A(say(x))]]); return; }
+          tried[x.key] = 1; miss++; if (miss >= 2) glow(tEl());
+          T.talkSoon([['en', A(say(x))]].concat(prompt), prompt); return;
+        }
+        done = true; sfx.good(); el.classList.add('chosen');
+        const pp = $('#paintpic'); pp.style.setProperty('--paint', c.color); pp.classList.add('painted');
+        fx.sparkles(pp, 10); T.later(() => confettiAt(pp, 18), 450); cheerBubu(); know(c.key, miss === 0); r++;
+        after(Promise.all([T.talk([['en', res]]), wait(1100)]).then(x2 => x2[0]), round);
+      };
+      T.setIdle([() => { T.talk(prompt); hopSeq($('.paint-row')); }, () => glow(tEl())]);
+    }
+    round();
+  }
   let finished = false;
   function finish(){
     if (finished) return; finished = true;
@@ -4675,7 +4839,7 @@ function viewStop(i){
     }
     intro();
   }
-  if (stop.type === 'chant') chant(); else if (stop.type === 'tale') tale(); else if (stop.type === 'review') quiz(); else if (stop.type === 'qa') qa(); else if (stop.type === 'says') says(); else if (stop.type === 'book') book(); else teach();
+  if (stop.type === 'chant') chant(); else if (stop.type === 'tale') tale(); else if (stop.type === 'review') quiz(); else if (stop.type === 'qa') qa(); else if (stop.type === 'says') says(); else if (stop.type === 'book') book(); else if (stop.type === 'sort') sortGame(); else if (stop.type === 'count') countGame(); else if (stop.type === 'paint') paintGame(); else teach();
 }
 
 /* ---------- kayıtlı ses için cümle listesi ----------
@@ -4706,6 +4870,7 @@ function allLines(){
   PATH.forEach(st => (st.lines || []).forEach(l => add(l[1], 'core')));
   if (PATH.some(st => st.tricks && st.tricks.length)) ['No Bubu says? Tap the hand!', "Bubu didn't say!", 'Tap the hand!'].forEach(t => add(t, 'core'));
   PATH.forEach(st => { if (st.items) st.items.forEach(it => add(A(it[1].slice(0, -1)), 'core')); if (st.pages){ add(st.title, 'core'); st.pages.forEach(pg => pg.lines.forEach(t => add(t, 'core'))); } });
+  PATH.forEach(st => { if (st.type === 'sort') add(st.ask, 'core'); if (st.type === 'count' || st.type === 'paint') st.items.forEach(it => add(it[2], 'core')); });
   PATH.forEach(st => { if (st.qa) [st.model.q, st.model.ans].concat(st.qa.map(r => r.q)).forEach(t => add(t, 'core')); });
   PATH.forEach(st => { if (st.tale) st.tale.intro.concat(st.tale.outro, st.tale.scenes.map(sc => sc.ask)).forEach(t => add(t, 'core')); });
   const PLEASE = { fruits: 1, vegetables: 1, food: 1 }, THAT = { fruits: 1, vegetables: 1, food: 1, clothes: 1, colors: 1 };
