@@ -21,24 +21,28 @@ söyletilince ortadaki söyleyişin başı ve sonu temiz çıkıyor; ortadaki, a
 Denetim modeli verilirse her klip tanımadan geçirilir; metni tutmayanlar başka yöntemle yeniden denenir ve
 en iyi sonuç seçilir. Tutmayanların listesi audio klasörünün yanına <aksan>-denetim.json olarak yazılır.
 """
-import json, os, re, subprocess, sys, time
+import difflib, json, os, re, subprocess, sys, time
 import numpy as np
 import onnxruntime as ort
 from kokoro_onnx.tokenizer import Tokenizer
 
 VOICES = {'us': ('af_heart', 'en-us'), 'uk': ('bf_emma', 'en-gb')}
+# Çok kısa birkaç kelimede ("soup", "sick", "key") asıl ses, sondaki sessizden sonra fazladan bir ünlü ekliyor ("sup-ı").
+# Hiçbir söyletme yolu denetimi geçmezse, son çare olarak asıl sese bu yakın ses az bir oranda karıştırılır (dosyası varsa).
+BLEND = {'us': 'af_bella', 'uk': 'bf_alice'}
+MIX = {}              # main() doldurur: {'styles': karıştırılacak sesin biçem tablosu}
 SR = 24000
 SPEED = 0.9           # dinleyenin duyduğu hız. Model doğal hızda (1.0) üretir, ses sonra perde bozulmadan yavaşlatılır:
                       # modeli doğrudan yavaşlatmak kısa kelimelerin başını bozuyor (140 cümlede 118 yerine 132 doğru tanınıyor).
 FMT = 4               # 4: doğal hızda üretim + sonradan yavaşlatma + tanımayla denetim; 64 kb/sn; baş ve sona sessizlik payı
 
 # ---- konuşma tanımayla denetim için metin eşitleme (eş sesliler aynı sayılır) ----
-HOMO = [('two', 'to', 'too', '2'), ('four', 'for', '4'), ('eight', 'ate', '8'), ('one', 'won', '1'), ('sea', 'see', 'c'), ('bear', 'bare'), ('pear', 'pair', 'pare'),
+HOMO = [('two', 'to', 'too', '2'), ('four', 'for', '4'), ('eight', 'ate', '8'), ('one', 'won', '1'), ('sea', 'see', 'c'), ('bear', 'bare'), ('pear', 'pair', 'pare'), ('pears', 'pairs'), ('baa', 'bah', 'ba'), ('neigh', 'nay'),
         ('flower', 'flour'), ('i', 'eye', 'aye'), ('hi', 'high'), ('bye', 'by', 'buy'), ('sun', 'son'), ('red', 'read'), ('blue', 'blew'), ('no', 'know'), ('yum', 'yam'),
-        ('bubu', 'boo boo', 'booboo', 'boubou', 'bobo', 'boobu', 'boo-boo', 'bu bu', 'bubo', 'boo-boo'), ('three', '3'), ('five', '5'), ('six', '6'), ('seven', '7'), ('nine', '9'), ('ten', '10'),
+        ('bubu', 'boo boo', 'booboo', 'boubou', 'bobo', 'boobu', 'boo-boo', 'bu bu', 'bubo', 'booba', 'buba', 'boba'), ('three', '3'), ('five', '5'), ('six', '6'), ('seven', '7'), ('nine', '9'), ('ten', '10'),
         ('ok', 'okay'), ('hooray', 'hurray', 'hurrah', 'horay'), ('t shirt', 'tshirt', 't-shirt'), ('grey', 'gray'), ('colour', 'color'), ('aeroplane', 'airplane'), ('yoyo', 'yo yo', 'yo-yo'),
         ('im', "i'm", 'i am'), ('its', "it's", 'it is'), ('lets', "let's"), ('whats', "what's", 'what is'), ('thats', "that's", 'that is'), ('youre', "you're", 'you are'),
-        ('didnt', "didn't"), ('dont', "don't"), ('isnt', "isn't"), ('cant', "can't"), ('hee hee', 'hehe', 'he he'), ('aww', 'aw'), ('oops', 'whoops'), ('mum', 'mom'), ('meow', 'miaow'),
+        ('brr', 'burr', 'bur', 'brrr'), ('bzz', 'buzz'), ('grr', 'gurr', 'gur', 'grrr', 'ger'), ('aww', 'aw', 'awe', 'ah'), ('didnt', "didn't"), ('dont', "don't"), ('isnt', "isn't"), ('cant', "can't"), ('hee hee', 'hehe', 'he he'), ('oops', 'whoops'), ('mum', 'mom'), ('meow', 'miaow'),
         ('goodbye', 'good bye', 'good-bye'), ('bye bye', 'bye-bye', 'byebye'), ('teddy bear', 'teddybear'), ('ice cream', 'icecream', 'ice-cream'), ('good night', 'goodnight'),
         # harf adları: tanıma modeli "B"yi "be/bee", "R"yi "are" diye yazabilir
         ('a', 'ay'), ('b', 'be', 'bee'), ('d', 'dee'), ('e', 'ee'), ('f', 'eff', 'ef'), ('g', 'gee', 'jee'), ('h', 'aitch', 'eich', 'age'), ('j', 'jay'), ('k', 'kay'),
@@ -53,6 +57,11 @@ def norm(t):
         if ' ' in k or "'" in k or '-' in k: t = re.sub(r'(?<![a-z0-9])' + re.escape(k) + r'(?![a-z0-9])', MAP[k], t)
     t = re.sub(r"[^a-z0-9 ]+", ' ', t.replace("'", ''))
     return ' '.join(MAP.get(w, w) for w in t.split())
+
+def same(heard, want):
+    """Tanınan metin istenenle aynı mı? Yalnızca kelime aralığı farkı sayılmaz ("HIJK" = "H, I, J, K"; "catcat" = "cat, cat")."""
+    a, b = norm(heard), norm(want)
+    return a == b or a.replace(' ', '') == b.replace(' ', '')
 
 def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
     lines = json.load(open(lines_path, encoding='utf-8'))
@@ -69,6 +78,8 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
     for acc, (voice, lang) in VOICES.items():
         if acc not in lines: continue
         styles = np.fromfile(os.path.join(model_dir, 'voices', voice + '.bin'), dtype=np.float32).reshape(-1, 1, 256)
+        bpath = os.path.join(model_dir, 'voices', BLEND.get(acc, '') + '.bin')
+        MIX['styles'] = np.fromfile(bpath, dtype=np.float32).reshape(-1, 1, 256) if os.path.exists(bpath) else None
         by_pack = {}
         for text, pack in lines[acc].items(): by_pack.setdefault(pack, []).append(text)
         packs = ['core'] + sorted(k for k in by_pack if k != 'core')
@@ -86,6 +97,15 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
                     if f not in blobs: blobs[f] = open(f, 'rb').read() if os.path.exists(f) else b''
                     if blobs[f]: old[text] = blobs[f][off:off + ln]
                 if os.path.exists(rpath): report = json.load(open(rpath, encoding='utf-8'))
+                # BUBU_REDO=1: önceki denetimi geçemeyen klipler yeniden denenir (yeni söyletme yolları eklendiyse işe yarar).
+                # BUBU_REDO=<ifade>: ayrıca "metin | ses simgeleri" bu düzenli ifadeye uyan cümleler de yeniden üretilir (örn. BUBU_REDO='(?i)bzz').
+                redo = os.environ.get('BUBU_REDO')
+                if redo and redo != '1':
+                    for text in [t for t in old if re.search(redo, t + ' | ' + phon(tok, t, lang))]: del old[text]
+                if redo:
+                    for text in list(report):
+                        if same(report[text].get('duyulan', ''), text): del report[text]      # eşitleme kuralı genişlediyse artık tutuyor
+                        else: old.pop(text, None)
         clips, t0, n, made = {}, time.time(), 0, 0
         for pi, pack in enumerate(packs):
             blob = bytearray()
@@ -108,13 +128,43 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
         print(f'{acc}: {made} yeni klip üretildi; denetimde tutmayan: {len(report)}')
         print(f'{acc}: {n} klip, {sum(os.path.getsize(os.path.join(out_dir, f"{acc}-{p}.mp3")) for p in packs) / 1e6:.1f} MB', flush=True)
 
-def run(sess, tok, styles, lang, spoken, speed):
-    ph = tok.phonemize(spoken, lang)
-    # "A is for apple": harf adı "ey" okunmalı; okutucu onu belirsiz tanımlık ("ı") sanıyor.
-    ph = re.sub(r'(?<![^\s])ɐ(?= ɪz fɔː)', 'ˈeɪ', ph)
-    ids = tok.tokenize(ph)
+# Model, espeak'in yazdığı IPA ile değil kendi ses alfabesiyle (misaki) eğitildi: çift ünlüler tek harftir (ɔɪ = Y, eɪ = A, aɪ = I ...).
+# En belirgin fark "oy" sesinde: IPA ile verilince "boy" kelimesi "bye", "toy" kelimesi "tie" gibi okunuyor; bu yüzden ɔɪ her zaman Y yazılır.
+# Öteki dönüşümler her cümlede daha iyi sonuç vermiyor ("walk", cümle başındaki "I" bozulabiliyor); onlar yalnızca denetimi
+# geçemeyen klipler için ek bir söyletme yolu olarak denenir (native=True).
+E2M = sorted({'ʔˌn\u0329': 'tn', 'ʔn\u0329': 'tn', 'ʔn': 'tn', 'ʔ': 't', 'a^ɪ': 'I', 'a^ʊ': 'W', 'd^ʒ': 'ʤ', 'e^ɪ': 'A', 'e': 'A', 't^ʃ': 'ʧ', 'ɔ^ɪ': 'Y', 'ə^l': 'ᵊl',
+              'ʲo': 'jo', 'ʲə': 'jə', 'ʲ': '', 'ɚ': 'əɹ', 'r': 'ɹ', 'x': 'k', 'ç': 'k', 'ɐ': 'ə', 'ɬ': 'l', '\u0303': ''}.items(), key=lambda kv: -len(kv[0]))
+BACKENDS = {}
+# Okutucunun harf harf okuduğu ses taklitleri ("Bzz" -> "bi-zi-zi") okunabilir bir yazımla verilir; ekrandaki yazı değişmez.
+RESPELL = {'bzz': 'buzz', 'brr': 'burr', 'grr': 'gurr', 'aww': 'aw'}
+def respell(text):
+    return re.sub(r"[A-Za-z]+", lambda m: (lambda w, r: w if r is None else (r.capitalize() if w[0].isupper() else r))(m.group(), RESPELL.get(m.group().lower())), text)
+
+def phon(tok, spoken, lang, native=False):
+    """Metni modelin okuyacağı ses simgelerine çevirir."""
+    spoken = respell(spoken)
+    if not native:
+        ph = tok.phonemize(spoken, lang)
+        # "A is for apple": harf adı "ey" okunmalı; okutucu onu belirsiz tanımlık ("ı") sanıyor.
+        ph = re.sub(r'(?<![^\s])ɐ(?= ɪz fɔː)', 'ˈeɪ', ph)
+        return ph.replace('ɔɪ', 'Y')
+    import phonemizer
+    if lang not in BACKENDS: BACKENDS[lang] = phonemizer.backend.EspeakBackend(language=lang, preserve_punctuation=True, with_stress=True, tie='^')
+    ps = BACKENDS[lang].phonemize([Tokenizer.normalize_text(spoken)])[0].strip()
+    ps = re.sub(r'(?<![^\s])ɐ(?= ɪz fɔː)', 'ˈe^ɪ', ps)
+    for o, n in E2M: ps = ps.replace(o, n)
+    ps = re.sub(r'(\S)\u0329', r'ᵊ\1', ps).replace(chr(809), '')
+    if lang == 'en-gb': ps = ps.replace('e^ə', 'ɛː').replace('iə', 'ɪə').replace('ə^ʊ', 'Q')
+    else: ps = ps.replace('o^ʊ', 'O').replace('ɜːɹ', 'ɜɹ').replace('ɜː', 'ɜɹ').replace('ɪə', 'iə').replace('ː', '')
+    ps = ps.replace('o', 'ɔ').replace('^', '')
+    return ''.join(c for c in ps if c in tok.vocab).strip()
+
+def run(sess, tok, styles, lang, spoken, speed, shift=0, mix=0.0, native=False):
+    ids = tok.tokenize(phon(tok, spoken, lang, native))
     if len(ids) > 500: return None
-    return sess.run(None, {'input_ids': np.array([[0, *ids, 0]], dtype=np.int64), 'style': styles[len(ids)],
+    style = styles[min(len(styles) - 1, len(ids) + shift)]      # shift: biraz daha uzun cümlelerin biçemi (tonlama değişir)
+    if mix and MIX.get('styles') is not None: style = ((1 - mix) * style + mix * MIX['styles'][len(ids)]).astype(np.float32)
+    return sess.run(None, {'input_ids': np.array([[0, *ids, 0]], dtype=np.int64), 'style': style,
                            'speed': np.array([speed], dtype=np.float32)})[0].reshape(-1)
 
 def envelope(a, win=240):
@@ -183,6 +233,23 @@ def candidates(sess, tok, styles, lang, text):
     yield 'ünlem', lambda: slow(run(sess, tok, styles, lang, spoken[:-1] + ('.' if spoken[-1] == '!' else '!'), 1.0), 1.0)
     yield 'ilk', lambda: slow(first2(1.0), 1.0)
     yield 'düz-yavaş', lambda: slow(run(sess, tok, styles, lang, spoken, 0.94), 0.94)
+    # Buradan sonrası yalnızca yukarıdakilerin hiçbiri denetimi geçmediyse denenir.
+    bare = spoken.rstrip('.!?')
+    yield 'öz-abc', lambda: slow(run(sess, tok, styles, lang, spoken, 1.0, native=True), 1.0)     # modelin kendi ses alfabesiyle
+    yield 'yalın', lambda: slow(run(sess, tok, styles, lang, bare, 1.0), 1.0)                    # noktasız: "six" sonundaki fazladan ünlü kayboluyor
+    yield 'virgül', lambda: slow(run(sess, tok, styles, lang, bare + ',', 1.0), 1.0)
+    yield 'hızlı', lambda: slow(run(sess, tok, styles, lang, spoken, 1.15), 1.15)
+    yield 'biçem', lambda: slow(run(sess, tok, styles, lang, spoken, 1.0, 25), 1.0)
+    yield 'öz-abc-yalın', lambda: slow(run(sess, tok, styles, lang, bare, 1.0, native=True), 1.0)
+    yield 'ikinci', lambda: slow((lambda a: None if a is None else cut_part(a, 2, 1))(run(sess, tok, styles, lang, ' '.join([spoken] * 2), 1.0)), 1.0)
+    alt = bare + ('.' if spoken[-1] == '!' else '!')
+    yield 'hızlı-ünlem', lambda: slow(run(sess, tok, styles, lang, alt, 1.15), 1.15)
+    yield 'biçem-ünlem', lambda: slow(run(sess, tok, styles, lang, alt, 1.0, 25), 1.0)
+    if ' ' not in text.strip() and MIX.get('styles') is not None:
+        for w in (0.25, 0.5):
+            yield f'karışım-{w}', lambda w=w: slow(run(sess, tok, styles, lang, bare, 1.0, 0, w), 1.0)
+            yield f'karışım-{w}-nokta', lambda w=w: slow(run(sess, tok, styles, lang, spoken, 1.0, 0, w), 1.0)
+            yield f'karışım-{w}-ünlem', lambda w=w: slow(run(sess, tok, styles, lang, alt, 1.0, 0, w), 1.0)
 
 def hear(asr, audio, beam=3):
     a16 = np.interp(np.arange(0, len(audio), 1.5), np.arange(len(audio)), audio).astype(np.float32)   # 24 kHz -> 16 kHz
@@ -191,7 +258,7 @@ def hear(asr, audio, beam=3):
 
 def best(sess, tok, styles, lang, text, asr):
     """En iyi söyleyişi seçer. Dönen bilgi None ise klip denetimi geçti (ya da denetim yok)."""
-    want, top = norm(text), None
+    top = None
     for name, make in candidates(sess, tok, styles, lang, text):
         raw = make()
         if raw is None or len(raw) < SR * 0.12: continue
@@ -199,12 +266,13 @@ def best(sess, tok, styles, lang, text, asr):
         if asr is None: return audio, None
         if isinstance(asr, tuple):
             heard, lp = hear(asr[0], audio, 1)
-            if norm(heard) == want and lp > -0.9: return audio, None
+            if same(heard, text) and lp > -0.9: return audio, None
             heard, lp = hear(asr[1], audio)
         else: heard, lp = hear(asr, audio)
-        ok = norm(heard) == want
+        ok = same(heard, text)
         if ok and lp > -0.75: return audio, None
-        score = (1 if ok else 0, lp)
+        # Hiçbiri tutmazsa: istenen metne en çok benzeyen söyleyiş seçilir (tanımanın kendine güveni değil; emin olunan yanlış daha kötüdür).
+        score = (1 if ok else 0, lp if ok else round(difflib.SequenceMatcher(None, norm(heard), norm(text)).ratio(), 2), lp)
         if top is None or score > top[0]: top = (score, audio, {'yöntem': name, 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': ok})
     if top is None: return finish(stretch(run(sess, tok, styles, lang, text, 1.0), SPEED)), {'yöntem': 'düz', 'duyulan': '', 'güven': -9, 'tuttu': False}
     return top[1], (None if top[2]['tuttu'] else top[2])
