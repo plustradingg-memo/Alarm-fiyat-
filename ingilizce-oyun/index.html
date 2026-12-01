@@ -1120,6 +1120,20 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .glass i{position:absolute;left:0;right:0;bottom:0;height:78%;background:var(--liq);animation:drain 1.2s ease-in forwards}
 @keyframes tilt{0%{transform:rotate(0)}20%,80%{transform:rotate(-38deg)}100%{transform:rotate(0)}}
 @keyframes drain{0%,15%{height:78%}85%,100%{height:6%}}
+/* dallanan macera */
+.adv-wrap{display:grid;justify-items:center;gap:min(18px,2.4svh)}
+.adv-who{display:flex;gap:10px;align-items:center;font-size:min(16vw,9svh,72px);line-height:1;background:var(--paper);border:2px solid var(--edge);border-radius:22px;box-shadow:0 5px 0 var(--lip);padding:6px 16px}
+.adv-pick{flex-wrap:wrap;max-width:min(92vw,420px);gap:14px}
+.adv-pick .adv-opt{--big:min(calc(var(--item) * 1.25),calc((100vw - 78px) / 2),150px);font-size:calc(var(--big) * .7)}
+.adv-pick[data-step="hero"] .adv-opt{--big:min(calc(var(--item) * 1.12),calc((100vw - 64px) / 3))}
+.adv-duo{display:inline-flex;gap:.12em;align-items:flex-end}
+.adv-duo .emo:first-child{animation:bob 1.8s ease-in-out infinite}
+@media (orientation:landscape) and (max-height:540px){
+  .adv-wrap{grid-template-columns:auto auto;align-items:center}
+  .adv-who{font-size:min(8vw,16svh,60px);flex-direction:column}
+  .adv-pick{flex-wrap:nowrap;max-width:none;gap:10px}
+  .adv-pick .adv-opt{--big:min(21svh + 30px,13vw,110px)}
+}
 /* iki resimli anlatımlar */
 .duo{position:relative;display:inline-block;width:1.12em;height:1.12em;vertical-align:middle}
 .duo > .emo:first-child{position:absolute;left:-.02em;top:-.04em;font-size:.92em}
@@ -1317,6 +1331,8 @@ const CATS = [
 CATS.push({ id:'actions', tr:'Hareketler', en:'Actions', icon:'🏃', color:'--c-teal', ask:'Who can {w}?', verbs:1, words:[
   W('run','koşmak','🏃'), W('swim','yüzmek','🏊'), W('dance','dans etmek','💃'), W('sing','şarkı söylemek','🧑‍🎤',{b:'🎵'}),
   W('read','okumak','📖',{b:'👀'}), W('sleep','uyumak','🛌'), W('eat','yemek yemek','😋',{b:'🥄'}), W('drink','içmek','🥤') ]});
+CATS.find(c => c.id === 'animals').words.push(W('camel','deve','🐪'));
+CATS.find(c => c.id === 'nature').words.push(W('cactus','kaktüs','🌵'));
 // Hareketlere ekler ("Bubu says" oyunu için)
 CATS.find(c => c.id === 'actions').words.push(W('jump','zıplamak','🤾',{b:'⬆️'}), W('clap','alkışlamak','👏'), W('walk','yürümek','🚶'), W('climb','tırmanmak','🧗'));
 // verbs:1 = artikelsiz söylenir ("Hello!", "Big!", "Wake up!")
@@ -1519,7 +1535,7 @@ function shapeSVG(s, fill){
 /* ---------- resimler: her cihazda aynı görünen 3B çizimler ----------
    Emojiler art/ klasöründeki atlaslardan (Microsoft Fluent Emoji 3D, MIT) çizilir. Atlas yüklenemezse
    (ör. sayfa tek dosya olarak açıldıysa) cihazın kendi emojisi görünür. Harita: tools/make-art.py */
-const ART = {"⏰":[0,0,0],"☀":[0,1,0],"☁":[0,2,0],"☂":[0,3,0],"☔":[0,4,0],"☕":[0,5,0],"⚖":[0,6,0],"⚡":[0,7,0],"⚽":[0,0,1],"⛄":[0,1,1],"⛅":[0,2,1],"⛰":[0,3,1],"⛱":[0,4,1],"⛵":[0,5,1],"✈":[0,6,1],"✋":[0,7,1],"✏":[0,0,2],"❄":[0,1,2],"⬆":[0,2,2],"⬇":[0,3,2],"⭐":[0,4,2],"🃏":[0,5,2],"🌃":[0,6,2],"🌅":[0,7,2],"🌈":[0,0,3],"🌊":[0,1,3],"🌋":[0,2,3],"🌙":[0,3,3],"🌜":[0,4,3],"🌟":[0,5,3],"🌦":[0,6,3],"🌧":[0,7,3],"🌲":[0,0,4],"🌳":[0,1,4],"🌴":[0,2,4],"🌶":[0,3,4],"🌷":[0,4,4],"🌸":[0,5,4],"🌻":[0,6,4],"🌼":[0,7,4],"🌽":[0,0,5],"🍁":[0,1,5],"🍂":[0,2,5],"🍄":[0,3,5],"🍅":[0,4,5],"🍆":[0,5,5],"🍇":[0,6,5],"🍉":[0,7,5],"🍊":[0,0,6],"🍋":[0,1,6],"🍌":[0,2,6],"🍍":[0,3,6],"🍎":[0,4,6],"🍐":[0,5,6],"🍑":[0,6,6],"🍒":[0,7,6],"🍓":[0,0,7],"🍕":[0,1,7],"🍚":[0,2,7],"🍞":[0,3,7],"🍦":[0,4,7],"🍪":[0,5,7],"🍫":[0,6,7],"🍭":[0,7,7],"🍯":[1,0,0],"🍰":[1,1,0],"🍲":[1,2,0],"🍽":[1,3,0],"🎁":[1,4,0],"🎂":[1,5,0],"🎈":[1,6,0],"🎉":[1,7,0],"🎒":[1,0,1],"🎠":[1,1,1],"🎡":[1,2,1],"🎨":[1,3,1],"🎲":[1,4,1],"🎵":[1,5,1],"🎸":[1,6,1],"🎹":[1,7,1],"🎺":[1,0,2],"🎻":[1,1,2],"🏃":[1,2,2],"🏆":[1,3,2],"🏊":[1,4,2],"🏍":[1,5,2],"🏎":[1,6,2],"🏖":[1,7,2],"🏠":[1,0,3],"🏡":[1,1,3],"🏫":[1,2,3],"🏰":[1,3,3],"🐉":[1,4,3],"🐌":[1,5,3],"🐑":[1,6,3],"🐔":[1,7,3],"🐘":[1,0,4],"🐙":[1,1,4],"🐞":[1,2,4],"🐟":[1,3,4],"🐠":[1,4,4],"🐢":[1,5,4],"🐦":[1,6,4],"🐧":[1,7,4],"🐨":[1,0,5],"🐬":[1,1,5],"🐮":[1,2,5],"🐯":[1,3,5],"🐰":[1,4,5],"🐱":[1,5,5],"🐳":[1,6,5],"🐴":[1,7,5],"🐵":[1,0,6],"🐶":[1,1,6],"🐸":[1,2,6],"🐻":[1,3,6],"🐼":[1,4,6],"🐾":[1,5,6],"👀":[1,6,6],"👁":[1,7,6],"👂":[1,0,7],"👃":[1,1,7],"👄":[1,2,7],"👅":[1,3,7],"👆":[1,4,7],"👋":[1,5,7],"👏":[1,6,7],"👐":[1,7,7],"👑":[2,0,0],"👒":[2,1,0],"👓":[2,2,0],"👕":[2,3,0],"👖":[2,4,0],"👗":[2,5,0],"👚":[2,6,0],"👟":[2,7,0],"👢":[2,0,1],"👣":[2,1,1],"👦":[2,2,1],"👧":[2,3,1],"👨":[2,4,1],"👨‍👩‍👧":[2,5,1],"👩":[2,6,1],"👮":[2,7,1],"👴":[2,0,2],"👵":[2,1,2],"👶":[2,2,2],"👸":[2,3,2],"👻":[2,4,2],"👽":[2,5,2],"💃":[2,6,2],"💌":[2,7,2],"💎":[2,0,3],"💡":[2,1,3],"💧":[2,2,3],"💨":[2,3,3],"💪":[2,4,3],"💬":[2,5,3],"📊":[2,6,3],"📕":[2,7,3],"📖":[2,0,4],"📗":[2,1,4],"📘":[2,2,4],"📙":[2,3,4],"📚":[2,4,4],"📦":[2,5,4],"📱":[2,6,4],"📺":[2,7,4],"🔍":[2,0,5],"🔎":[2,1,5],"🔑":[2,2,5],"🔟":[2,3,5],"🔠":[2,4,5],"🔡":[2,5,5],"🔢":[2,6,5],"🔤":[2,7,5],"🔥":[2,0,6],"🔺":[2,1,6],"🕯":[2,2,6],"🕰":[2,3,6],"🖍":[2,4,6],"🖼":[2,5,6],"😀":[2,6,6],"😊":[2,7,6],"😋":[2,0,7],"😔":[2,1,7],"😠":[2,2,7],"😢":[2,3,7],"😨":[2,4,7],"😲":[2,5,7],"😴":[2,6,7],"🙂":[2,7,7],"🙈":[3,0,0],"🙌":[3,1,0],"🙏":[3,2,0],"🚀":[3,3,0],"🚁":[3,4,0],"🚂":[3,5,0],"🚌":[3,6,0],"🚑":[3,7,0],"🚒":[3,0,1],"🚓":[3,1,1],"🚕":[3,2,1],"🚗":[3,3,1],"🚚":[3,4,1],"🚜":[3,5,1],"🚢":[3,6,1],"🚦":[3,7,1],"🚪":[3,0,2],"🚲":[3,1,2],"🚶":[3,2,2],"🚿":[3,3,2],"🛁":[3,4,2],"🛋":[3,5,2],"🛌":[3,6,2],"🛎":[3,7,2],"🛏":[3,0,3],"🛒":[3,1,3],"🛣":[3,2,3],"🛴":[3,3,3],"🤒":[3,4,3],"🤔":[3,5,3],"🤖":[3,6,3],"🤗":[3,7,3],"🤪":[3,0,4],"🤾":[3,1,4],"🥁":[3,2,4],"🥄":[3,3,4],"🥐":[3,4,4],"🥒":[3,5,4],"🥔":[3,6,4],"🥕":[3,7,4],"🥚":[3,0,5],"🥛":[3,1,5],"🥝":[3,2,5],"🥣":[3,3,5],"🥤":[3,4,5],"🥦":[3,5,5],"🥪":[3,6,5],"🥬":[3,7,5],"🥱":[3,0,6],"🥵":[3,1,6],"🥶":[3,2,6],"🦁":[3,3,6],"🦄":[3,4,6],"🦆":[3,5,6],"🦈":[3,6,6],"🦉":[3,7,6],"🦊":[3,0,7],"🦋":[3,1,7],"🦒":[3,2,7],"🦓":[3,3,7],"🦖":[3,4,7],"🦚":[3,5,7],"🦩":[3,6,7],"🦴":[3,7,7],"🦵":[4,0,0],"🦷":[4,1,0],"🧀":[4,2,0],"🧃":[4,3,0],"🧄":[4,4,0],"🧅":[4,5,0],"🧑‍⚕":[4,6,0],"🧑‍🎤":[4,7,0],"🧑‍🏫":[4,0,1],"🧑‍🤝‍🧑":[4,1,1],"🧗":[4,2,1],"🧠":[4,3,1],"🧢":[4,4,1],"🧣":[4,5,1],"🧤":[4,6,1],"🧥":[4,7,1],"🧦":[4,0,2],"🧩":[4,1,2],"🧮":[4,2,2],"🧸":[4,3,2],"🧺":[4,4,2],"🧼":[4,5,2],"🪀":[4,6,2],"🪁":[4,7,2],"🪄":[4,0,3],"🪅":[4,1,3],"🪐":[4,2,3],"🪑":[4,3,3],"🪞":[4,4,3],"🪟":[4,5,3],"🪣":[4,6,3],"🪥":[4,7,3],"🪴":[4,0,4]};/*END-ART*/
+const ART = {"⏰":[0,0,0],"☀":[0,1,0],"☁":[0,2,0],"☂":[0,3,0],"☔":[0,4,0],"☕":[0,5,0],"⚖":[0,6,0],"⚡":[0,7,0],"⚽":[0,0,1],"⛄":[0,1,1],"⛅":[0,2,1],"⛰":[0,3,1],"⛱":[0,4,1],"⛵":[0,5,1],"✈":[0,6,1],"✋":[0,7,1],"✏":[0,0,2],"❄":[0,1,2],"⬆":[0,2,2],"⬇":[0,3,2],"⭐":[0,4,2],"🃏":[0,5,2],"🌃":[0,6,2],"🌅":[0,7,2],"🌈":[0,0,3],"🌊":[0,1,3],"🌋":[0,2,3],"🌙":[0,3,3],"🌜":[0,4,3],"🌟":[0,5,3],"🌦":[0,6,3],"🌧":[0,7,3],"🌲":[0,0,4],"🌳":[0,1,4],"🌴":[0,2,4],"🌵":[0,3,4],"🌶":[0,4,4],"🌷":[0,5,4],"🌸":[0,6,4],"🌻":[0,7,4],"🌼":[0,0,5],"🌽":[0,1,5],"🍁":[0,2,5],"🍂":[0,3,5],"🍄":[0,4,5],"🍅":[0,5,5],"🍆":[0,6,5],"🍇":[0,7,5],"🍉":[0,0,6],"🍊":[0,1,6],"🍋":[0,2,6],"🍌":[0,3,6],"🍍":[0,4,6],"🍎":[0,5,6],"🍐":[0,6,6],"🍑":[0,7,6],"🍒":[0,0,7],"🍓":[0,1,7],"🍕":[0,2,7],"🍚":[0,3,7],"🍞":[0,4,7],"🍦":[0,5,7],"🍪":[0,6,7],"🍫":[0,7,7],"🍭":[1,0,0],"🍯":[1,1,0],"🍰":[1,2,0],"🍲":[1,3,0],"🍽":[1,4,0],"🎁":[1,5,0],"🎂":[1,6,0],"🎈":[1,7,0],"🎉":[1,0,1],"🎒":[1,1,1],"🎠":[1,2,1],"🎡":[1,3,1],"🎨":[1,4,1],"🎲":[1,5,1],"🎵":[1,6,1],"🎸":[1,7,1],"🎹":[1,0,2],"🎺":[1,1,2],"🎻":[1,2,2],"🏃":[1,3,2],"🏆":[1,4,2],"🏊":[1,5,2],"🏍":[1,6,2],"🏎":[1,7,2],"🏖":[1,0,3],"🏜":[1,1,3],"🏠":[1,2,3],"🏡":[1,3,3],"🏫":[1,4,3],"🏰":[1,5,3],"🐉":[1,6,3],"🐌":[1,7,3],"🐑":[1,0,4],"🐔":[1,1,4],"🐘":[1,2,4],"🐙":[1,3,4],"🐚":[1,4,4],"🐝":[1,5,4],"🐞":[1,6,4],"🐟":[1,7,4],"🐠":[1,0,5],"🐢":[1,1,5],"🐦":[1,2,5],"🐧":[1,3,5],"🐨":[1,4,5],"🐪":[1,5,5],"🐬":[1,6,5],"🐮":[1,7,5],"🐯":[1,0,6],"🐰":[1,1,6],"🐱":[1,2,6],"🐳":[1,3,6],"🐴":[1,4,6],"🐵":[1,5,6],"🐶":[1,6,6],"🐸":[1,7,6],"🐻":[1,0,7],"🐼":[1,1,7],"🐾":[1,2,7],"👀":[1,3,7],"👁":[1,4,7],"👂":[1,5,7],"👃":[1,6,7],"👄":[1,7,7],"👅":[2,0,0],"👆":[2,1,0],"👋":[2,2,0],"👏":[2,3,0],"👐":[2,4,0],"👑":[2,5,0],"👒":[2,6,0],"👓":[2,7,0],"👕":[2,0,1],"👖":[2,1,1],"👗":[2,2,1],"👚":[2,3,1],"👟":[2,4,1],"👢":[2,5,1],"👣":[2,6,1],"👦":[2,7,1],"👧":[2,0,2],"👨":[2,1,2],"👨‍👩‍👧":[2,2,2],"👩":[2,3,2],"👮":[2,4,2],"👴":[2,5,2],"👵":[2,6,2],"👶":[2,7,2],"👸":[2,0,3],"👻":[2,1,3],"👽":[2,2,3],"💃":[2,3,3],"💌":[2,4,3],"💎":[2,5,3],"💡":[2,6,3],"💧":[2,7,3],"💨":[2,0,4],"💪":[2,1,4],"💬":[2,2,4],"📊":[2,3,4],"📕":[2,4,4],"📖":[2,5,4],"📗":[2,6,4],"📘":[2,7,4],"📙":[2,0,5],"📚":[2,1,5],"📦":[2,2,5],"📱":[2,3,5],"📺":[2,4,5],"🔍":[2,5,5],"🔎":[2,6,5],"🔑":[2,7,5],"🔟":[2,0,6],"🔠":[2,1,6],"🔡":[2,2,6],"🔢":[2,3,6],"🔤":[2,4,6],"🔥":[2,5,6],"🔺":[2,6,6],"🕯":[2,7,6],"🕰":[2,0,7],"🖍":[2,1,7],"🖼":[2,2,7],"🗺":[2,3,7],"😀":[2,4,7],"😊":[2,5,7],"😋":[2,6,7],"😔":[2,7,7],"😠":[3,0,0],"😢":[3,1,0],"😨":[3,2,0],"😲":[3,3,0],"😴":[3,4,0],"🙂":[3,5,0],"🙈":[3,6,0],"🙌":[3,7,0],"🙏":[3,0,1],"🚀":[3,1,1],"🚁":[3,2,1],"🚂":[3,3,1],"🚌":[3,4,1],"🚑":[3,5,1],"🚒":[3,6,1],"🚓":[3,7,1],"🚕":[3,0,2],"🚗":[3,1,2],"🚚":[3,2,2],"🚜":[3,3,2],"🚢":[3,4,2],"🚦":[3,5,2],"🚪":[3,6,2],"🚲":[3,7,2],"🚶":[3,0,3],"🚿":[3,1,3],"🛁":[3,2,3],"🛋":[3,3,3],"🛌":[3,4,3],"🛎":[3,5,3],"🛏":[3,6,3],"🛒":[3,7,3],"🛣":[3,0,4],"🛴":[3,1,4],"🤒":[3,2,4],"🤔":[3,3,4],"🤖":[3,4,4],"🤗":[3,5,4],"🤪":[3,6,4],"🤾":[3,7,4],"🥁":[3,0,5],"🥄":[3,1,5],"🥐":[3,2,5],"🥒":[3,3,5],"🥔":[3,4,5],"🥕":[3,5,5],"🥚":[3,6,5],"🥛":[3,7,5],"🥝":[3,0,6],"🥣":[3,1,6],"🥤":[3,2,6],"🥦":[3,3,6],"🥪":[3,4,6],"🥬":[3,5,6],"🥱":[3,6,6],"🥵":[3,7,6],"🥶":[3,0,7],"🦁":[3,1,7],"🦄":[3,2,7],"🦆":[3,3,7],"🦈":[3,4,7],"🦉":[3,5,7],"🦊":[3,6,7],"🦋":[3,7,7],"🦒":[4,0,0],"🦓":[4,1,0],"🦖":[4,2,0],"🦚":[4,3,0],"🦩":[4,4,0],"🦴":[4,5,0],"🦵":[4,6,0],"🦷":[4,7,0],"🧀":[4,0,1],"🧃":[4,1,1],"🧄":[4,2,1],"🧅":[4,3,1],"🧑‍⚕":[4,4,1],"🧑‍🎤":[4,5,1],"🧑‍🏫":[4,6,1],"🧑‍🤝‍🧑":[4,7,1],"🧗":[4,0,2],"🧠":[4,1,2],"🧢":[4,2,2],"🧣":[4,3,2],"🧤":[4,4,2],"🧥":[4,5,2],"🧦":[4,6,2],"🧩":[4,7,2],"🧭":[4,0,3],"🧮":[4,1,3],"🧸":[4,2,3],"🧺":[4,3,3],"🧼":[4,4,3],"🪀":[4,5,3],"🪁":[4,6,3],"🪄":[4,7,3],"🪅":[4,0,4],"🪐":[4,1,4],"🪑":[4,2,4],"🪞":[4,3,4],"🪟":[4,4,4],"🪣":[4,5,4],"🪥":[4,6,4],"🪴":[4,7,4]};/*END-ART*/
 function artify(el){
   if (el.classList.contains('art')) return;
   const m = ART[el.textContent.trim().replace(/\uFE0F/g, '')];
@@ -3911,6 +3927,11 @@ const QA = (id, tr, icon, model, rounds) => ({ id, type: 'qa', tr, icon, model, 
 // "Bubu says": Bubu "Bubu says: jump!" derse çocuk hareketin resmine dokunur (ve kendisi yapar);
 // tricks: "Bubu says" demeden söylenen şaşırtmaca turları (el düğmesi). 4–6 yaşta kullanılmıyor: olumsuz kural kafa karıştırıyor.
 const SAYS = (id, icon, items, tricks) => ({ id, type: 'says', tr: 'Bubu says', icon, items, tricks, lines: items.map(it => [it[0], 'Bubu says: ' + it[1]]) });
+// Dallanan macera: çocuk kahramanı ve gidilecek yeri seçer; her yerde bir yol ayrımı daha vardır.
+// Her yerin akışı aynıdır, böylece hangi seçim yapılırsa yapılsın hikâye tutarlı kalır:
+//   varış → bir şey bulunur (first) → yol ayrımı (fork: a / b) → küçük bir sorun çözülür → mutlu son.
+const ADV = (id, tr, icon, heroes, places) => ({ id, type: 'adventure', tr, icon, heroes, places, lines: [] });
+const advScenes = st => st.places.reduce((a, P) => a.concat(P.first, P.fork.a.scene, P.fork.b.scene), []);
 // Uyku masalı: dokunma gerektirmez; sayfalar kendiliğinden ilerler, ekran loş ve sakin.  sayfa: { w?: [kelime], n?, e?: [emoji], lines }
 const LISTEN = (id, icon, title, pages) => ({ id, type: 'listen', tr: 'Uyku masalı', icon, title, pages, lines: pages.reduce((a, pg) => a.concat((pg.w || []).map(k => [k, pg.lines[pg.lines.length - 1]])), []) });
 // Sınıflandırma: resim iki kutudan doğru olana konur ("The cow lives on the farm.").  items: [kelime, kutuNo, cümle]
@@ -4329,6 +4350,43 @@ const PATH = [
     { w: ['nature:star'], n: 4, lines: ['Four stars.'] }, { w: ['nature:star'], n: 5, lines: ['Five stars.'] }, { w: ['nature:moon'], lines: ['So many stars!', 'Good night, stars.'] },
     { e: ['🦉'], lines: ['Good night, you.', 'Sweet dreams.'] }
   ]),
+  // ---- Dallanan macera ----
+  ADV('adv1', 'Macera', '🗺️', [
+    { e: '🦉', say: 'Bubu!', The: 'Bubu' }, { e: '🐱', say: 'The cat!', The: 'The cat' }, { e: '🤖', say: 'The robot!', The: 'The robot' }
+  ], [
+    { id: 'park', e: '🌳', say: 'The park!', to: 'the park', intro: ['What a sunny day!'],
+      first: { w: 'animals:bird', type: 'find', opts: ['animals:bird', 'animals:frog', 'animals:butterfly'], ask: 'Where is the bird?', done: 'Tweet, tweet! Hello, bird!' },
+      fork: { ask: 'The pond or the big tree?',
+        a: { e: '🦆', say: 'The pond!', intro: ['Look! A duck in the pond!', 'The duck is hungry.'],
+          scene: { w: 'animals:duck', type: 'place', give: 'food:bread', opts: ['food:bread', 'food:cake', 'food:cookie'], target: '🦆', ask: 'Give the duck some bread!', done: 'Quack, quack! Thank you!' } },
+        b: { e: '🪁', say: 'The big tree!', intro: ['Oh no! A kite is in the tree!'],
+          scene: { w: 'toys:kite', type: 'choose', opts: ['toys:kite', 'toys:ball', 'toys:balloon'], ask: 'Find the kite!', done: "You got it! Let's fly the kite!" } } },
+      end: 'What a fun day at the park!' },
+    { id: 'beach', e: '🏖️', say: 'The beach!', to: 'the beach', intro: ['Look at the big blue sea!'],
+      first: { w: 'animals:fish', type: 'find', cover: '🐚', opts: ['animals:fish', 'animals:duck', 'animals:turtle'], ask: 'Where is the fish?', done: 'A fish! Splash, splash!' },
+      fork: { ask: 'The boat or the sand?',
+        a: { e: '⛵', say: 'The boat!', intro: ["Let's go on the boat!", 'The sun is very hot.'],
+          scene: { w: 'clothes:hat', type: 'choose', opts: ['clothes:hat', 'clothes:scarf', 'clothes:gloves'], ask: 'Find the hat!', done: "Hat on! Let's sail!" } },
+        b: { e: '🏰', say: 'The sand!', intro: ["Let's build a sandcastle!"],
+          scene: { w: 'nature:star', type: 'place', give: 'nature:star', opts: ['nature:star', 'nature:moon', 'nature:sun'], target: '🏰', ask: 'Put the star on the castle!', done: 'What a beautiful castle!' } } },
+      end: 'What a fun day at the beach!' },
+    { id: 'desert', e: '🏜️', say: 'The desert!', to: 'the desert', intro: ['It is very hot here!'],
+      first: { w: 'animals:camel', type: 'find', cover: '🌵', opts: ['animals:camel', 'animals:horse', 'animals:cow'], ask: 'Where is the camel?', done: 'A camel! Hello, camel!' },
+      fork: { ask: 'Ride the camel or find water?',
+        a: { e: '🐪', say: 'Ride the camel!', intro: ['Up we go! Bump, bump, bump!', 'Look! A big pyramid!'],
+          scene: { w: 'shapes:triangle', type: 'choose', opts: ['shapes:triangle', 'shapes:circle', 'shapes:square'], ask: 'What shape is it? Find the triangle!', done: 'Yes! A pyramid is a triangle!' } },
+        b: { e: '💧', say: 'Find water!', intro: ['The camel is thirsty.', "Let's find water!"],
+          scene: { w: 'food:water', type: 'find', cover: '🌵', opts: ['food:water', 'nature:sun', 'nature:star'], ask: 'Where is the water?', done: 'Water! Drink, camel, drink!' } } },
+      end: 'What a hot day in the desert!' },
+    { id: 'forest', e: '🌲', say: 'The forest!', to: 'the forest', intro: ['The trees are so tall!'],
+      first: { w: 'animals:frog', type: 'find', opts: ['animals:frog', 'animals:bird', 'animals:rabbit'], ask: 'Where is the frog?', done: 'Ribbit! Hello, frog!' },
+      fork: { ask: 'The bear or the bees?',
+        a: { e: '🐻', say: 'The bear!', intro: ['Look! A big brown bear!', 'The bear is hungry.'],
+          scene: { w: 'animals:bear', type: 'place', give: 'food:honey', opts: ['food:honey', 'food:soup', 'food:egg'], target: '🐻', ask: 'Give the bear some honey!', done: 'Yum, yum! Thank you!' } },
+        b: { e: '🐝', say: 'The bees!', intro: ['Bzz, bzz! Busy bees!', 'The bees like flowers.'],
+          scene: { w: 'nature:flower', type: 'choose', opts: ['nature:flower', 'nature:leaf', 'nature:tree'], ask: 'Find the flower!', done: 'Bzz, bzz! Thank you!' } } },
+      end: 'What a fun day in the forest!' }
+  ]),
   // Her grubun sonunda bir tekrar durağı: o grubun en zayıf kelimeleri sorulur.
   RV('rv_greet'), RV('rv_opp'), RV('rv_rout'), RV('rv_seasons'), RV('rv_letters'),
   RV('rv_animals'), RV('rv_colors'), RV('rv_food'), RV('rv_numbers'), RV('rv_body'), RV('rv_vehicles'), RV('rv_home'), RV('rv_nature'), RV('rv_play')
@@ -4364,9 +4422,12 @@ const GROUPS = [
   { id: 'letters', tr: 'Harfler', en: 'Letters', icon: '🔤', color: '--c-pink', gift: '✏️',
     stops: ['abc1', 'abc2', 'chant22', 'q_letter1', 'abc3', 'abc4', 'q_letter2', 'abc5', 'abc6', 'abc7', 'rv_letters'] },
   { id: 'bedtime', tr: 'Uyku masalları', en: 'Bedtime stories', icon: '🌙', color: '--c-violet', gift: '🌟',
-    stops: ['night1', 'night2', 'night3'] }
+    stops: ['night1', 'night2', 'night3'] },
+  { id: 'adventure', tr: 'Maceralar', en: 'Adventures', icon: '🗺️', color: '--c-teal', gift: '🧭',
+    stops: ['adv1'] }
 ];
 GROUPS.forEach((G, k) => { G.k = k; G.stops.forEach((id, n) => { const st = PATH.find(x => x.id === id); if (!st) throw new Error('Grup: bilinmeyen durak ' + id); if (st.g != null) throw new Error('Grup: durak iki grupta ' + id); st.g = k; st.gn = n; }); });
+PATH.forEach(st => { if (st.type === 'adventure') advScenes(st).forEach(sc => sc.opts.concat(sc.w, sc.give || []).forEach(k => { if (!WORD[k]) throw new Error('Macera: bilinmeyen kelime ' + k); })); });
 PATH.forEach(st => (st.qa || []).forEach(r => { if (!r.opts || r.opts[0] !== r.a && r.opts.indexOf(r.a) < 0) throw new Error('Soru-cevap: seçenek eksik ' + st.id); }));
 PATH.forEach(st => { if (st.g == null) throw new Error('Grup: gruba girmemiş durak ' + st.id); });
 PATH.sort((x, y) => x.g - y.g || x.gn - y.gn);
@@ -4384,7 +4445,7 @@ const DECOR_AT = [[72, 14], [90, 62], [8, 78], [84, 84], [52, 8], [16, 92], [34,
 const WEARS = Object.keys(WEAR_AT);
 // Konu bitirme hediyeleri de odaya konur.
 const ALL_DECOR = DECOR.concat(GROUPS.map(G => G.gift));
-const ALL_DECOR_AT = DECOR_AT.concat([[30, 60], [60, 70], [14, 60], [46, 24], [70, 44], [36, 80], [56, 90], [80, 20], [20, 14], [66, 10], [10, 26], [90, 46], [40, 44], [26, 76], [78, 58]]);
+const ALL_DECOR_AT = DECOR_AT.concat([[30, 60], [60, 70], [14, 60], [46, 24], [70, 44], [36, 80], [56, 90], [80, 20], [20, 14], [66, 10], [10, 26], [90, 46], [40, 44], [26, 76], [78, 58], [50, 66]]);
 function rewardOf(i){
   const n = Math.floor(i / 3);
   if (i % 3 === 1 && n < DECOR.length) return { item: DECOR[n], icon: DECOR[n] };
@@ -4478,6 +4539,7 @@ const HOME_TASKS = {
   opposites: ['Evde büyük ve küçük iki şey bulun: “big” ve “small”.', 'Bir oyuncağı kutunun içine, üstüne ve altına koyup “in, on, under” deyin.', 'Hızlı ve yavaş yürüyün: “fast” — “slow”.'],
   seasons: ['Pencereden bakıp mevsimi söyleyin: “It’s winter.”', 'Doğum günü pastası hayal edin; birlikte “Blow out the candle!” deyin.', 'Yağmurlu günde çıkarken “Take your umbrella!” deyin.'],
   letters: ['Evde A harfiyle başlayan bir şey bulun: “A is for apple.”', 'Çocuğun adının ilk harfini birlikte bulun ve söyleyin.', 'Kitap kapağındaki büyük harfleri parmakla gösterip adlarını söyleyin.'],
+  adventure: ['Birlikte bir macera uydurun: “Where do we go?” diye sorun; çocuk yeri seçsin, siz devam ettirin.', 'Oyuncaklarla macerayı canlandırın: “The cat goes to the park.”'],
   bedtime: ['Yatmadan önce birlikte “Good night! Sweet dreams!” deyin.', 'Gökyüzüne bakıp yıldızları İngilizce sayın: “One star, two stars…”'],
   routine: ['Diş fırçalarken “I brush my teeth.” deyin.', 'Yatmadan önce günü sıralayın: “I wake up, I eat breakfast, I go to school…”', 'Ellerini yıkarken “I wash my hands.” deyin.']
 };
@@ -4958,6 +5020,42 @@ function viewStop(i){
     }
     cover();
   }
+  // Dallanan macera: kahraman → yer → ilk sahne → yol ayrımı → dal sahnesi → son.
+  function adventure(){
+    const TOTAL = 5;
+    let H = null, P = null;
+    const duo = (x, y) => `<span class="tale-ico adv-duo"><span class="emo">${x}</span><span class="emo">${y}</span></span>`;
+    // Seçim ekranı: büyük resimli düğmeler; hangisine dokunulursa hikâye oradan devam eder (yanlış seçenek yoktur).
+    function choose(step, list, kind, text, then){
+      const b = frame(bar(step, TOTAL)), prompt = [['en', text]];
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="adv-wrap">${H ? `<div class="adv-who" aria-hidden="true"><span class="emo">${H.e}</span>${P ? `<span class="emo">${P.e}</span>` : ''}</div>` : ''}
+        <div class="field adv-pick" id="field" data-kind="adv" data-step="${kind}">${list.map((o, k) => `<button class="item big adv-opt" data-act="advpick" data-k="${k}" aria-label="${o.say}"><span class="ipic" aria-hidden="true"><span class="emo">${o.e}</span></span></button>`).join('')}</div></div></div>` + emptyRow;
+      T.bubble(`<b lang="en">${text}</b>`);
+      T.talk(prompt, prompt);
+      T.demo = () => hopSeq($('#field'));
+      let done = false;
+      viewActs.advpick = el => {
+        if (done || !T.ready()) return;
+        done = true; const o = list[+el.dataset.k];
+        el.classList.add('chosen'); sfx.good(); confettiAt(el, 16);
+        T.bubble(`<b lang="en">${o.say}</b>`);
+        after(T.talk([['en', o.say]]), () => then(o), 350);
+      };
+      T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }]);
+    }
+    function fork(){
+      choose(3, [P.fork.a, P.fork.b], 'fork', P.fork.ask, br => {
+        tale({ intro: br.intro, scenes: [br.scene], outro: [P.end, `${H.The} is happy!`] }, finish, { auto: true, stage: duo(H.e, br.e), base: 4, total: TOTAL });
+      });
+    }
+    choose(0, stop.heroes, 'hero', 'Choose your hero!', h => {
+      H = h;
+      choose(1, stop.places, 'place', 'Where do we go?', pl => {
+        P = pl;
+        tale({ intro: [`${H.The} goes to ${P.to}.`].concat(P.intro), scenes: [P.first], outro: [] }, fork, { auto: true, stage: duo(H.e, P.e), base: 2, total: TOTAL });
+      });
+    });
+  }
   let finished = false;
   function finish(){
     if (finished) return; finished = true;
@@ -4976,13 +5074,24 @@ function viewStop(i){
     T.demo = () => pointHand($('.big-round.go'));
   }
   // Hikâye durağı: giriş → her sahnede kelime öğretilir ve bir görev yapılır (bul / seç / ver) → kapanış.
-  function tale(){
-    const TL = stop.tale, N = TL.scenes.length;
+  // TLx/onEnd/O verilirse hikâyenin bir parçası oynanır: O.auto (başla düğmesi yok), O.stage (sahne resmi), O.base/O.total (ilerleme çubuğu).
+  function tale(TLx, onEnd, O){
+    O = O || {};
+    const TL = TLx || stop.tale, N = TL.scenes.length, endFn = onEnd || finish;
+    const B = n => O.total ? bar(O.base + Math.min(n, N), O.total) : bar(n, N);
+    const stageIco = O.stage || `<span class="tale-ico emo">${stop.icon}</span>`;
     let k = 0;
     const en = t => ['en', t];
     function intro(){
-      const b = frame(bar(0, N));
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="stage tale-stage">${ORB}<span class="tale-ico emo">${stop.icon}</span></div></div>` + goRow('Başla');
+      if (O.auto){
+        const b0 = frame(B(0));
+        b0.innerHTML = tellHTML() + `<div class="act-main"><div class="stage tale-stage">${ORB}${stageIco}</div></div>` + emptyRow;
+        T.bubble(`<b lang="en">${TL.intro[0] || ''}</b>`);
+        after(Promise.all([T.talk(TL.intro.map(en)), wait(1400)]).then(x => x[0]), () => { if (N) teachScene(); else outro(); }, 500);
+        return;
+      }
+      const b = frame(B(0));
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="stage tale-stage">${ORB}${stageIco}</div></div>` + goRow('Başla');
       T.bubble(`<span lang="tr">${stop.tr}</span>`);
       const go = [en('Tap the green button!')];
       T.talk(TL.intro.map(en).concat(go));
@@ -4991,7 +5100,7 @@ function viewStop(i){
       T.setIdle([() => { T.talk(go); const n = $('.next-btn'); if (n) retrigger(n, 'hop'); }]);
     }
     function teachScene(){
-      const sc = TL.scenes[k], w = WORD[sc.w], b = frame(bar(k, N));
+      const sc = TL.scenes[k], w = WORD[sc.w], b = frame(B(k));
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="teach"><button class="teach-pic" data-act="teachhear" aria-label="${say(w)}: tekrar dinle">${pic(w)}</button>
         <span class="teach-word" lang="en">${say(w)}</span>${S.settings.showTr ? `<span class="teach-tr">${w.tr}</span>` : ''}</div></div>` + goRow('Devam', true);
       T.bubble(word(w));
@@ -5005,12 +5114,12 @@ function viewStop(i){
     }
     function task(){
       const sc = TL.scenes[k], w = WORD[sc.w], opts = shuffle(sc.opts.map(x => WORD[x])), target = WORD[sc.give || sc.w];
-      const b = frame(bar(k, N)), prompt = [en(sc.ask)];
+      const b = frame(B(k)), prompt = [en(sc.ask)];
       let miss = 0, done = false;
       const tried = {};
       const tEl = () => $(`#field [data-key="${CSS.escape(target.key)}"]`);
       const ok = el => {
-        done = true; sfx.good(); confettiAt(el, 30); cheerBubu(); know(w.key, miss === 0); k++;
+        done = true; sfx.good(); T.later(() => sfx.of(w.key), 300); confettiAt(el, 30); cheerBubu(); know(w.key, miss === 0); k++;
         after(T.talk([en(A(say(target))), en(sc.done)]), () => { if (k < N) teachScene(); else outro(); }, 500);
       };
       const wrong = (el, x) => {
@@ -5069,16 +5178,20 @@ function viewStop(i){
       T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }, () => glow(tEl())]);
     }
     function outro(){
-      const b = frame(bar(N, N));
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="stage tale-stage">${ORB}<span class="tale-ico emo">${stop.icon}</span></div></div>` + emptyRow;
+      let ended = false;
+      const end = () => { if (!ended){ ended = true; endFn(); } };
+      if (!TL.outro.length){ end(); return; }
+      const b = frame(B(N));
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="stage tale-stage">${ORB}${stageIco}</div></div>` + emptyRow;
       T.bubble(`<b lang="en">${TL.outro[0]}</b>`);
       sfx.win(); confettiBig();
-      after(T.talk(TL.outro.map(en)), finish, 600);
-      T.later(finish, 12000);
+      const tok = T.step;
+      after(T.talk(TL.outro.map(en)), end, 600);
+      T.later(() => { if (tok === T.step) end(); }, 12000);
     }
     intro();
   }
-  if (stop.type === 'chant') chant(); else if (stop.type === 'tale') tale(); else if (stop.type === 'review') quiz(); else if (stop.type === 'qa') qa(); else if (stop.type === 'says') says(); else if (stop.type === 'book') book(); else if (stop.type === 'sort') sortGame(); else if (stop.type === 'count') countGame(); else if (stop.type === 'paint') paintGame(); else if (stop.type === 'listen') listen(); else teach();
+  if (stop.type === 'chant') chant(); else if (stop.type === 'tale') tale(); else if (stop.type === 'review') quiz(); else if (stop.type === 'qa') qa(); else if (stop.type === 'says') says(); else if (stop.type === 'book') book(); else if (stop.type === 'sort') sortGame(); else if (stop.type === 'count') countGame(); else if (stop.type === 'paint') paintGame(); else if (stop.type === 'listen') listen(); else if (stop.type === 'adventure') adventure(); else teach();
 }
 
 /* ---------- kayıtlı ses için cümle listesi ----------
@@ -5109,6 +5222,12 @@ function allLines(){
   PATH.forEach(st => (st.lines || []).forEach(l => add(l[1], 'core')));
   if (PATH.some(st => st.tricks && st.tricks.length)) ['No Bubu says? Tap the hand!', "Bubu didn't say!", 'Tap the hand!'].forEach(t => add(t, 'core'));
   PATH.forEach(st => { if (st.items) st.items.forEach(it => add(A(it[1].slice(0, -1)), 'core')); if (st.pages){ add(st.title, 'core'); st.pages.forEach(pg => pg.lines.forEach(t => add(t, 'core'))); } });
+  PATH.forEach(st => { if (st.type !== 'adventure') return;
+    ['Choose your hero!', 'Where do we go?'].forEach(t => add(t, 'core'));
+    st.heroes.forEach(H => { add(H.say, 'core'); add(`${H.The} is happy!`, 'core'); st.places.forEach(P => add(`${H.The} goes to ${P.to}.`, 'core')); });
+    st.places.forEach(P => { [P.say, P.end, P.fork.ask].concat(P.intro, P.fork.a.intro, P.fork.b.intro, [P.fork.a.say, P.fork.b.say]).forEach(t => add(t, 'core'));
+      [P.first, P.fork.a.scene, P.fork.b.scene].forEach(sc => { add(sc.ask, 'core'); add(sc.done, 'core'); }); });
+  });
   PATH.forEach(st => { if (st.type === 'sort') add(st.ask, 'core'); if (st.type === 'count' || st.type === 'paint') st.items.forEach(it => add(it[2], 'core')); });
   PATH.forEach(st => { if (st.qa) [st.model.q, st.model.ans].concat(st.qa.map(r => r.q)).forEach(t => add(t, 'core')); });
   PATH.forEach(st => { if (st.tale) st.tale.intro.concat(st.tale.outro, st.tale.scenes.map(sc => sc.ask)).forEach(t => add(t, 'core')); });

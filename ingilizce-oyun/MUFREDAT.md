@@ -1,4 +1,4 @@
-# 4–6 yaş müfredatı (15 konu, 138 durak)
+# 4–6 yaş müfredatı (16 konu, 139 durak)
 
 ## Öğretim yaklaşımı
 
@@ -18,13 +18,15 @@
 - **Uyku masalı.** Dokunma gerektirmeyen, loş ve yavaş akan dinleme; sayfalar kendiliğinden ilerler.
 - **Günün ısınması.** Günde bir kez, bütün konulardan en zayıf ve en uzun süredir sorulmamış 5 kelimelik kısa tekrar (aralıklı tekrar).
 - **Ev bağlantısı.** Durak sonunda ebeveyne Türkçe küçük bir öneri ("Evde deneyin"); ebeveyn raporu konu ilerlemesini ve zorlanılan kelimeleri gösterir.
+- **Dallanan macera.** Çocuk kahramanı (Bubu, kedi, robot) ve gidilecek yeri (park, sahil, çöl, orman) seçer; her yerde bir yol ayrımı daha vardır. Bütün yollar aynı iskeleti izler (varış → keşif → yol ayrımı → küçük bir sorun → mutlu son), bu yüzden hangi seçim yapılırsa yapılsın hikâye tutarlıdır. 24 farklı oynanış.
+- **Canlı sesleri.** Hayvan resmi görününce ve dokununca kendi sesi duyulur (miyav, möö, cıvıltı); kelime sesle eşleşir.
 - **Ritim ve hikâye.** Tekerlemeler kelimeleri sesle ve hareketle pekiştirir; hikâyeler kelimeleri bir bağlamda kullandırır.
 - **Ceza yok.** Yanlışta ne seçildiği söylenir, ipucu adım adım artar; hiçbir şey kaybedilmez.
 - **Ödül.** Her durak evcil hayvana mama, oda eşyası ya da kıyafet kazandırır (sırayla, rastgele değil).
 
 ## Konu grupları
 
-Ana sayfada 15 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
+Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
 
 ### Selamlaşma (Hello!) — 6 durak
 
@@ -239,7 +241,13 @@ Ana sayfada 15 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 2 | The sleepy farm | Uyku masalı (dinleme) | moon, cow, horse, sheep, duck, star | It is night on the farm. |
 | 3 | Counting stars | Uyku masalı (dinleme) | star, moon | One star. |
 
-Toplam: 15 konu, 138 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, hikâye, resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, uyku masalı, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
+### Maceralar (Adventures) — 1 durak
+
+| # | Durak | Tür | Kelimeler | Kalıp |
+|---|---|---|---|---|
+| 1 | Macera | Dallanan macera | park, beach, desert, forest | Choose your hero! / Where do we go? / The pond or the big tree? |
+
+Toplam: 16 konu, 139 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, hikâye, resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
 
 ## Yeni durak eklemek
 

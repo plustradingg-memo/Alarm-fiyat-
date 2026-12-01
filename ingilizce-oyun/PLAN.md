@@ -35,6 +35,7 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 4i. ✅ Günün ısınması, ebeveyn raporu, evde görevler, çocuk profilleri
 4j. ✅ Yeni oyunlar: sınıflandırma, sayarak alışveriş, boyama
 4k. ✅ Yeni içerik: mevsimler ve özel günler, harfler (A–Z), melodili tekerlemeler, uyku masalları (15 konu, 138 durak)
+4l. ✅ Canlılara ve yiyeceklere özgü sesler, yeme-içme görüntüsü; dallanan macera (kahraman, yer ve yol seçimi)
 5. Çocuk profilleri + ebeveyn paneli + yaş grubu seçimi (henüz değil)
 6. Uygulama olarak paketleme ve mağaza hazırlığı
 7. Sıradaki yaş grubu

@@ -17,6 +17,7 @@ const rows = await p.evaluate(() => {
     else if (s.type === 'qa'){ kind = 'Soru-cevap'; pat = uniq([s.model.q + ' ' + s.model.ans].concat(s.qa.map(r => r.q.replace(/ (the|a|an) \w+\?$/, ' …?').replace(/How many \w+\?/, 'How many …?').replace(/says \w+\?/, 'says …?')))).slice(0, 4).join(' / '); }
     else if (s.type === 'says'){ kind = 'Bubu says'; pat = s.items.slice(0, 3).map(x => 'Bubu says: ' + x[1]).join(' / '); }
     else if (s.type === 'book'){ kind = 'Resimli kitap'; name = s.title; pat = s.pages[0].lines.join(' '); }
+    else if (s.type === 'adventure'){ kind = 'Dallanan macera'; words = s.places.map(P => P.id).join(', '); pat = 'Choose your hero! / Where do we go? / ' + s.places[0].fork.ask; }
     else if (s.type === 'listen'){ kind = 'Uyku masalı (dinleme)'; name = s.title; pat = s.pages[0].lines.join(' '); }
     else if (s.type === 'sort'){ kind = 'Sınıflandırma'; pat = s.ask + ' / ' + s.items[0][2]; }
     else if (s.type === 'count'){ kind = 'Sayarak alışveriş'; pat = s.items[0][2]; }
