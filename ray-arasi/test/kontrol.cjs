@@ -864,6 +864,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(hist.some((h) => /:EW$/.test(h)) && hist.some((h) => /:NS$/.test(h)), 'yapay zekâ ışıkları trafiğe göre kendiliğinden değiştirdi (' + new Set(hist.map((h) => h.split(':')[0])).size + ' kavşak)');
   await page.locator('#ws-menu').tap(); await page.locator('#ws-ai').tap(); // yapay zekâ düğmesi ⋯ menüsünde
   const before2 = await page.evaluate(() => { const J = RA.app.ws.sim.jc.get('16,28,0'); return J.green + '/' + J.pending; });
+  await page.evaluate(() => { const ws = RA.app.ws; ws.view.t.set(ws.net.cx(16), 0, ws.net.cz(28)); ws.view.d = 30; ws.clampView(); ws.applyCam(); });
   const c36 = await cellXY(16, 28); await page.mouse.click(c36.x, c36.y);
   const after2 = await page.evaluate(() => { const J = RA.app.ws.sim.jc.get('16,28,0'); return J.green + '/' + J.pending; });
   ok(before2 !== after2, 'yapay zekâ kapalıyken kavşağa dokununca ışık elle değişti (' + before2 + ' → ' + after2 + ')');
@@ -1071,7 +1072,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   const dan = await page.evaluate(() => { const ws = RA.app.ws; ws.kartKapat(); ws.city.jams = [{ i: 12, j: 28, n: 7, w: 20 }]; ws.city.jamHintT = 0; const r = ws.danisman(ws.city.jams[0]); const k = document.getElementById('ws-kart'); const o = { r, b: k.querySelector('b').textContent, p: k.querySelector('p').textContent, d: [...k.querySelectorAll('.dugmeler button')].map((x) => x.textContent), tur: k.dataset.tur }; ws.city.jams = []; return o; });
   ok(dan.r && dan.tur === 'oneri' && /^Danışman/.test(dan.b) && /7 araç bekliyor/.test(dan.p) && dan.d.includes('Göster') && dan.d.includes('Döner kavşak yap'), 'sıkışınca danışman ne yapılabileceğini düğmeleriyle öneriyor: "' + dan.p + '" [' + dan.d.join(' | ') + ']');
   await kartDugme('Döner kavşak yap');
-  ok(await page.evaluate(() => !!RA.app.ws.grid.cell(12, 28).pieces[0].rd), 'danışman kartındaki düğme kavşağı döner kavşağa çevirdi');
+  ok(await page.evaluate(() => !!RA.app.ws.grid.halkaAt(12, 28)), 'danışman kartındaki düğme kavşağı büyük döner kavşağa çevirdi');
   await page.evaluate(() => { RA.app.ws.kartKapat(); RA.app.ws.fitView(); });
   }
 
