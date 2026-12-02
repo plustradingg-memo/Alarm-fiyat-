@@ -38,6 +38,8 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 4l. ✅ Canlılara ve yiyeceklere özgü sesler, yeme-içme görüntüsü; dallanan macera (kahraman, yer ve yol seçimi)
 4m. ✅ Telaffuz taraması: ses listesi hatası (harfler sessizdi), “oy” sesi, ses taklitleri, kısa kelimelerin sonundaki fazladan ünlü; eski ses paketini boyutundan tanıma
 4n. ✅ Hikâye bölümü gerçek resimli kitap oldu: “Büyük Macera” (boyalı sahneler, büyük resimler, uzun ve bağlı metin, okunan cümlenin işaretlenmesi, resimde bul)
+4o. ✅ Hikâye kitaplığı: 10 kitap üç rafta; okunan cümleye bağlı hareketler, sayfaya yürüyerek giriş, kar/baloncuk/yıldız; metinler 4–5 yaşa göre sadeleştirildi
+4p. ✅ Ana sayfa toparlandı (hikâyeler ayrı, konular dört başlık altında); uyku masalları resimli kitap oldu: gece resimleri, yumuşak ve yavaş ses
 5. Çocuk profilleri + ebeveyn paneli + yaş grubu seçimi (henüz değil)
 6. Uygulama olarak paketleme ve mağaza hazırlığı
 7. Sıradaki yaş grubu

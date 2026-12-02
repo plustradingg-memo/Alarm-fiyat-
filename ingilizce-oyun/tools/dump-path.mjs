@@ -17,7 +17,7 @@ const rows = await p.evaluate(() => {
     else if (s.type === 'qa'){ kind = 'Soru-cevap'; pat = uniq([s.model.q + ' ' + s.model.ans].concat(s.qa.map(r => r.q.replace(/ (the|a|an) \w+\?$/, ' …?').replace(/How many \w+\?/, 'How many …?').replace(/says \w+\?/, 'says …?')))).slice(0, 4).join(' / '); }
     else if (s.type === 'says'){ kind = 'Bubu says'; pat = s.items.slice(0, 3).map(x => 'Bubu says: ' + x[1]).join(' / '); }
     else if (s.type === 'book'){ kind = 'Resimli kitap'; name = s.title; pat = s.pages[0].lines.join(' '); }
-    else if (s.type === 'adventure'){ kind = 'Resimli kitap (seçimli)'; words = s.story.places.map(P => P.id).join(', '); pat = s.story.heroAsk + ' / ' + s.story.placeAsk.replace('{N}', 'Bubu') + ' / ' + s.story.open[0].t[1].replace('{N}', 'Bubu'); }
+    else if (s.type === 'adventure'){ const B = s.story; name = B.title + ' (' + s.tr + ')'; kind = B.places ? 'Resimli kitap (seçimli)' : B.calm ? 'Uyku masalı (resimli, yumuşak ses)' : 'Resimli kitap'; words = B.places ? B.places.map(P => P.id).join(', ') : '—'; pat = (B.pages ? B.pages[0].t : B.open[0].t).slice(0, 2).join(' ').replace(/\{N\}/g, 'Bubu'); }
     else if (s.type === 'listen'){ kind = 'Uyku masalı (dinleme)'; name = s.title; pat = s.pages[0].lines.join(' '); }
     else if (s.type === 'sort'){ kind = 'Sınıflandırma'; pat = s.ask + ' / ' + s.items[0][2]; }
     else if (s.type === 'count'){ kind = 'Sayarak alışveriş'; pat = s.items[0][2]; }

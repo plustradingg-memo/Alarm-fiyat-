@@ -18,7 +18,9 @@
 - **Uyku masalı.** Dokunma gerektirmeyen, loş ve yavaş akan dinleme; sayfalar kendiliğinden ilerler.
 - **Günün ısınması.** Günde bir kez, bütün konulardan en zayıf ve en uzun süredir sorulmamış 5 kelimelik kısa tekrar (aralıklı tekrar).
 - **Ev bağlantısı.** Durak sonunda ebeveyne Türkçe küçük bir öneri ("Evde deneyin"); ebeveyn raporu konu ilerlemesini ve zorlanılan kelimeleri gösterir.
-- **Resimli kitap (seçimli).** “Büyük Macera”: çocuk kahramanı (baykuş Bubu, kedi Mimi, köpek Max) ve gidilecek yeri (park, sahil, çöl, orman) seçer; her yerde bir yol ayrımı daha vardır (24 farklı okuyuş). Tam sayfa boyalı resimler, uzun ve birbirine bağlı cümleler: sabah uyanış → çantayı hazırlama (elma, ekmek, su) → keşif → bir dostun derdi → yardım → teşekkür → gün batımında eve dönüş → iyi geceler. Okunan cümle işaretlenir; her okuyuşta iki “resimde bul” görevi vardır; resimdeki her şeye dokunulabilir (adı ve sesi duyulur).
+- **Hikâye kitaplığı.** Üç rafta 10 resimli kitap (Büyük maceralar, Doğa ve hayvanlar, Ev ve arkadaşlar); hepsi her zaman açıktır. Her kitap baştan sona bağlı bir maceradır: bir dert ortaya çıkar, kahramanlar yardım eder, mutlu biter. Cümleler 4–5 yaş için kısa ve yalındır (ortalama 5 kelime, bir cümlede tek düşünce, bol tekrar ve ses taklidi). Tam sayfa boyalı resimler; okunan cümle işaretlenir ve o cümleyle birlikte resimdekiler hareket eder (yürür, zıplar, uçar). Her kitapta bir-iki “resimde bul” görevi vardır; resimdeki her şeye dokunulabilir. “Büyük Macera”da çocuk kahramanı, yeri ve yolu seçer (24 farklı okuyuş).
+- **Uyku masalları.** Aynı resimli kitap biçimi, ama sakin: resimler geceye çevrilir (ay, yıldızlar), metin yumuşak ve yavaş bir sesle tane tane okunur, sayfalar kendiliğinden çevrilir. Çocuk yalnızca dinler; düğme, görev ve kutlama yoktur.
+- **Ana sayfa.** Hikâyeler (Maceralar ve Uyku masalları) ayrı ve en üsttedir. Konular dört başlık altında toplanır: Ben ve duygularım · Evim ve günüm · Doğa ve canlılar · Renkler, sayılar, harfler.
 - **Canlı sesleri.** Hayvan resmi görününce ve dokununca kendi sesi duyulur (miyav, möö, cıvıltı); kelime sesle eşleşir.
 - **Ritim ve hikâye.** Tekerlemeler kelimeleri sesle ve hareketle pekiştirir; hikâyeler kelimeleri bir bağlamda kullandırır.
 - **Ceza yok.** Yanlışta ne seçildiği söylenir, ipucu adım adım artar; hiçbir şey kaybedilmez.
@@ -237,17 +239,26 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
-| 1 | Good night, Bubu | Uyku masalı (dinleme) | sun, moon, star, bird, cat, bed | The sun is sleepy. |
-| 2 | The sleepy farm | Uyku masalı (dinleme) | moon, cow, horse, sheep, duck, star | It is night on the farm. |
-| 3 | Counting stars | Uyku masalı (dinleme) | star, moon | One star. |
+| 1 | Good night, Bubu (İyi geceler Bubu) | Uyku masalı (resimli, yumuşak ses) | — | The sun is sleepy. The sky is pink. |
+| 2 | The sleepy farm (Uykulu çiftlik) | Uyku masalı (resimli, yumuşak ses) | — | It is night on the farm. The moon is up. |
+| 3 | Counting stars (Yıldızları sayalım) | Uyku masalı (resimli, yumuşak ses) | — | Bubu looks at the sky. One star. |
 
-### Maceralar (Adventures) — 1 durak
+### Maceralar (Adventures) — 10 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
-| 1 | Büyük Macera | Resimli kitap (seçimli) | park, beach, desert, forest | Who is the hero of our story? / Where does Bubu go? / Bubu wakes up and looks out of the window. |
+| 1 | The Big Adventure (Büyük Macera) | Resimli kitap (seçimli) | park, beach, desert, forest | It is morning. The sun is up. Bubu wakes up. |
+| 2 | Rocket to the Moon (Ay’a Yolculuk) | Resimli kitap | — | Bubu has a big rocket. “Let's go to the moon!” says Bubu. |
+| 3 | The Pirate Treasure (Korsan Hazinesi) | Resimli kitap | — | Max finds a map on the beach. “It is a treasure map!” says Max. |
+| 4 | The Little Dragon (Küçük Ejderha) | Resimli kitap | — | Bubu, Mimi and Max walk in the forest. They hear a big sound. Roar! |
+| 5 | Under the Sea (Denizin Altında) | Resimli kitap | — | Max is at the beach. Max jumps into the sea. |
+| 6 | The Monkey and the River (Maymun ve Nehir) | Resimli kitap | — | Mimi is in the jungle. It is hot and green. |
+| 7 | The Lost Chick (Kayıp Civciv) | Resimli kitap | — | Mother hen is sad. “Where is my baby chick?” |
+| 8 | The Lost Teddy (Kayıp Ayıcık) | Resimli kitap | — | Mimi is sad. “Where is my teddy?” says Mimi. |
+| 9 | The Snow Day (Karlı Gün) | Resimli kitap | — | It is snowing! Everything is white. |
+| 10 | The Birthday Surprise (Doğum Günü Sürprizi) | Resimli kitap | — | Today is Max's birthday. Shh! It is a surprise. |
 
-Toplam: 16 konu, 139 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, hikâye, resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
+Toplam: 16 konu, 148 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, hikâye, resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
 
 ## Yeni durak eklemek
 

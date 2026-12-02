@@ -98,12 +98,12 @@ async function drag(page, fromSel, toSel){
 }
 // Durağı kimliğiyle açar: gerekirse önce konu kartına girer.
 async function tapStop(page, id){
-  if (!(await page.locator(`#road .stop[data-id="${id}"]`).count())){
+  if (!(await page.locator(`#road [data-act="stop"][data-id="${id}"]`).count())){
     if (!(await page.locator('#groups').count())){ await tap(page, '.back-btn'); await page.waitForSelector('#groups'); }
     const g = await page.evaluate(k => { const st = window.__bubu.path.find(s => s.id === k); return window.__bubu.groups[st.g].id; }, id);
-    await tap(page, `.gcard[data-g="${g}"]`); await page.waitForSelector(`#road .stop[data-id="${id}"]`);
+    await tap(page, `.gcard[data-g="${g}"]`); await page.waitForSelector(`#road [data-act="stop"][data-id="${id}"]`);
   }
-  await tap(page, `#road .stop[data-id="${id}"]`);
+  await tap(page, `#road [data-act="stop"][data-id="${id}"]`);
 }
 const waitFor = (page, sel, timeout = 12000) => page.waitForSelector(sel, { timeout, state: 'attached' });
 async function nextVisible(page){ await page.waitForSelector('.next-btn:not([hidden])', { timeout: 12000 }); await page.waitForTimeout(550); await tap(page, '.next-btn'); }
@@ -357,6 +357,9 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
     const st = await store(page);
     assert.equal(st.stars, 12); assert.deepEqual(st.specials, ['special:dragon']); assert.equal(st.seen['animals:cat'], 1);
     assert.equal(await page.locator('#groups .gcard').count(), 16);
+    assert.equal(await page.locator('#groups .gcard.scard').count(), 2, 'maceralar ve uyku masalları ayrı ve önde');
+    assert.equal(await page.locator('#groups .sec-t').count(), 4, 'konular dört başlık altında');
+    assert.equal(await page.evaluate(() => document.querySelector('#groups .gcard').dataset.g), 'adventure');
     assert.equal(await page.locator('#groups .gcard.complete').count(), 16, 'eski kayıtta bütün duraklar bitmişti');
     assert.equal(await page.locator('.feature').count(), 1);
     assert.equal(await page.locator('.cat-tile, #stat-stars, #stat-stickers, #chest-pill, .wod, .album-banner').count(), 0, 'eski bölümler kaldırılmış olmalı');
@@ -768,53 +771,69 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       }, 'path');
       await ng.context().close();
     }
-    for (const [vw, vh, picks, expect] of [[375, 548, { hero: 1, place: 2, fork: 0 }, [/Mimi wakes up and looks out of the window\./, /At last, Mimi comes to the desert\./, /Can you find the camel\?/, /Find water!/, /Gulp, gulp, gulp!/, /Good night, Mimi\. Sweet dreams\./, /The end\./]],
-                                           [667, 320, { hero: 2, place: 3, fork: 1 }, [/Max walks down the road and comes to the forest\./, /Can you find the squirrel\?/, /The bees!/, /Can you find the flowers\?/, /This honey is for you/, /Good night, Max\. Sweet dreams\./]]]){
+    // Kitabı baştan sona okur: kapak, seçimler, sayfalar, "resimde bul" görevleri. Dönen: { pages, finds, moved }.
+    async function readBook(ap, id, picks, tag){
+      await tapStop(ap, id);
+      let pages = 0, finds = 0, lastPage = '', missed = false, covers = 0, moved = 0;
+      for (let i = 0; i < 400; i++){
+        if (await ap.locator('.stop-done').count()) break;
+        if (await ap.locator('.sb-cover').count()){
+          await ap.waitForTimeout(600); covers++;
+          const f = await fits(ap); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, 'kapak: ' + JSON.stringify(f));
+          if (tag) await ap.screenshot({ path: path.join(SHOTS, `book-${tag}-cover.png`) });
+          await tap(ap, '.next-btn'); await ap.waitForFunction(() => !document.querySelector('.sb-cover'), null, { timeout: 10000 });
+          continue;
+        }
+        const fld = await ap.$('#field[data-kind="adv"]');
+        if (fld){
+          await ap.waitForTimeout(600);
+          const stepName = await fld.getAttribute('data-step').catch(() => null);
+          if (!stepName) continue;
+          const f = await fits(ap); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, `seçim ${stepName}: ` + JSON.stringify(f));
+          if (tag) await ap.screenshot({ path: path.join(SHOTS, `book-${tag}-choose-${stepName}.png`) });
+          await tap(ap, `.adv-opt[data-k="${picks[stepName]}"]`);
+          await ap.waitForFunction(s0 => { const e = document.querySelector('#field'); return !e || e.dataset.step !== s0; }, stepName, { timeout: 20000 });
+          continue;
+        }
+        const d = await ap.evaluate(() => { const e = document.querySelector('.sb[data-page]'); return e ? { page: e.dataset.page, want: e.dataset.want || '', next: !!document.querySelector('.next-btn:not([hidden])') } : null; });
+        if (!d){ await ap.waitForTimeout(300); continue; }
+        if (d.page !== lastPage){
+          lastPage = d.page; pages++;
+          await ap.waitForTimeout(650);                   // sayfa çevirme hareketi bitsin
+          const f = await fits(ap); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, `sayfa ${d.page}: ` + JSON.stringify(f));
+          const box = await ap.evaluate(() => { const p = document.querySelector('.sb-plate').getBoundingClientRect(), t = document.querySelector('.sb-text').getBoundingClientRect(); return { pw: p.width, ph: p.height, th: t.height, bottom: Math.max(p.bottom, t.bottom), vh: innerHeight, vw: innerWidth, right: Math.max(p.right, t.right) }; });
+          assert.ok(box.pw >= 200 && box.th >= 60 && box.bottom <= box.vh + 1 && box.right <= box.vw + 1, `sayfa ${d.page} yerleşimi: ` + JSON.stringify(box));
+          if (tag) await ap.screenshot({ path: path.join(SHOTS, `book-${tag}-p${d.page}.png`) });
+        }
+        if (d.want){
+          await ap.waitForTimeout(550);
+          if (!missed){                                   // önce yanlış bir resme dokun: ceza yok, soru yinelenir
+            missed = true;
+            const other = await ap.evaluate(w => { const e = [...document.querySelectorAll('.sb-a[data-act]:not(.gone)')].find(x => x.dataset.id !== w); if (e) e.click(); return !!e; }, d.want);
+            await ap.waitForTimeout(700);
+            if (other) assert.equal(await ap.locator('.sb[data-want]').count(), 1, 'yanlış dokunuş görevi bitirmez');
+          }
+          await ap.evaluate(w => document.querySelector(`.sb-a[data-id="${w}"]`).click(), d.want);
+          await ap.waitForFunction(() => !document.querySelector('.sb[data-want]'), null, { timeout: 10000 });
+          finds++;
+        } else if (d.next){
+          moved += await ap.evaluate(() => [...document.querySelectorAll('.sb-a[data-x]')].filter(e => Math.abs(parseFloat(e.style.left) - parseFloat(e.dataset.x)) < .5).length);
+          await ap.waitForTimeout(550); await tap(ap, '.next-btn'); await ap.waitForTimeout(250);
+        } else await ap.waitForTimeout(300);
+      }
+      await waitFor(ap, '.stop-done', 30000);
+      assert.equal(covers, 1, 'her kitap kapakla başlar');
+      return { pages, finds, moved };
+    }
+    for (const [vw, vh, picks, expect] of [[375, 548, { hero: 1, place: 2, fork: 0 }, [/Mimi wakes up\./, /This is the desert\. It is hot!/, /Can you find the camel\?/, /Find water!/, /Gulp, gulp, gulp!/, /Good night, Mimi\. Sweet dreams\./, /The end\./]],
+                                           [667, 320, { hero: 2, place: 3, fork: 1 }, [/Max walks to the forest\./, /Can you find the squirrel\?/, /The bees!/, /Can you find the flowers\?/, /This honey is for you, Max!/, /Good night, Max\. Sweet dreams\./]]]){
       const ap = await openPage(browser, { viewport: { width: vw, height: vh }, save: { ...OLD_SAVE, path: { ok: {} } } });
       await step(`${vw}×${vh}: resimli kitap — seçilen kahraman, yer ve yola göre hikâye baştan sona okunur`, async () => {
-        await tapStop(ap, 'adv1');
-        let pages = 0, finds = 0, lastPage = '', missed = false;
-        for (let i = 0; i < 160; i++){
-          if (await ap.locator('.stop-done').count()) break;
-          const fld = await ap.$('#field[data-kind="adv"]');
-          if (fld){
-            await ap.waitForTimeout(600);
-            const stepName = await fld.getAttribute('data-step').catch(() => null);
-            if (!stepName) continue;
-            const f = await fits(ap); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, `seçim ${stepName}: ` + JSON.stringify(f));
-            if (vw === 375) await ap.screenshot({ path: path.join(SHOTS, `book-choose-${stepName}.png`) });
-            await tap(ap, `.adv-opt[data-k="${picks[stepName]}"]`);
-            await ap.waitForFunction(s0 => { const e = document.querySelector('#field'); return !e || e.dataset.step !== s0; }, stepName, { timeout: 20000 });
-            continue;
-          }
-          const d = await ap.evaluate(() => { const e = document.querySelector('.sb[data-page]'); return e ? { page: e.dataset.page, want: e.dataset.want || '', next: !!document.querySelector('.next-btn:not([hidden])') } : null; });
-          if (!d){ await ap.waitForTimeout(300); continue; }
-          if (d.page !== lastPage){
-            lastPage = d.page; pages++;
-            await ap.waitForTimeout(650);                   // sayfa çevirme hareketi bitsin
-            const f = await fits(ap); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, `sayfa ${d.page}: ` + JSON.stringify(f));
-            const box = await ap.evaluate(() => { const p = document.querySelector('.sb-plate').getBoundingClientRect(), t = document.querySelector('.sb-text').getBoundingClientRect(); return { pw: p.width, ph: p.height, th: t.height, bottom: Math.max(p.bottom, t.bottom), vh: innerHeight, vw: innerWidth, right: Math.max(p.right, t.right) }; });
-            assert.ok(box.pw >= 200 && box.th >= 60 && box.bottom <= box.vh + 1 && box.right <= box.vw + 1, `sayfa ${d.page} yerleşimi: ` + JSON.stringify(box));
-            await ap.screenshot({ path: path.join(SHOTS, `book-${vw}-p${d.page}.png`) });
-          }
-          if (d.want){
-            await ap.waitForTimeout(550);
-            if (!missed){                                   // önce yanlış bir resme dokun: ceza yok, soru yinelenir
-              missed = true;
-              await ap.evaluate(w => { const e = [...document.querySelectorAll('.sb-a[data-act]')].find(x => x.dataset.id !== w); if (e) e.click(); }, d.want);
-              await ap.waitForTimeout(700);
-              assert.equal(await ap.locator('.sb[data-want]').count(), 1, 'yanlış dokunuş görevi bitirmez');
-            }
-            await ap.evaluate(w => document.querySelector(`.sb-a[data-id="${w}"]`).click(), d.want);
-            await ap.waitForFunction(() => !document.querySelector('.sb[data-want]'), null, { timeout: 10000 });
-            finds++;
-          } else if (d.next){ await ap.waitForTimeout(550); await tap(ap, '.next-btn'); await ap.waitForTimeout(250); }
-          else await ap.waitForTimeout(300);
-        }
-        await waitFor(ap, '.stop-done', 30000);
-        assert.equal(pages, 8, 'bir okuyuşta 8 sayfa'); assert.equal(finds, 2, 'iki "resimde bul" görevi');
+        const r = await readBook(ap, 'adv1', picks, vw === 375 ? 'adv' : '');
+        assert.equal(r.pages, 8, 'bir okuyuşta 8 sayfa'); assert.equal(r.finds, 2, 'iki "resimde bul" görevi');
+        assert.ok(r.moved >= 2, 'sayfaya giren karakterler yerine yürümüş olmalı: ' + r.moved);
         const sp = (await spoken(ap)).map(x => x.text).join(' | ');
-        assert.match(sp, /Who is the hero of our story\?/);
+        assert.match(sp, /The Big Adventure/); assert.match(sp, /Who is the hero\?/);
         expect.forEach(re => assert.match(sp, re));
         assert.doesNotMatch(sp, /\{N\}/);
         const st = await store(ap);
@@ -823,6 +842,35 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
         assert.deepEqual(ap.__errors, []);
       }, 'path');
       await ap.context().close();
+    }
+    {
+      const lb = await openPage(browser, { viewport: { width: 375, height: 667 }, save: { ...OLD_SAVE, settings: { ...OLD_SAVE.settings, openAll: false }, path: { ok: {} } } });
+      await step('hikâye kitaplığı: üç rafta 10 kitap, sıralı modda da hepsi açık; düz kitap kapaktan sona okunur', async () => {
+        await tap(lb, '.gcard[data-g="adventure"]'); await lb.waitForSelector('#road.lib');
+        assert.equal(await lb.locator('.lib .shelf').count(), 3); assert.equal(await lb.locator('.lib .book').count(), 10);
+        assert.equal(await lb.locator('.lib .book .sb-plate').count(), 10, 'her kitabın kapak resmi var');
+        assert.match(await lb.locator('.lib').innerText(), /Rocket to the Moon/);
+        await lb.screenshot({ path: path.join(SHOTS, 'library.png'), fullPage: true });
+        const r = await readBook(lb, 'bk_rocket', {}, 'rocket');
+        assert.equal(r.pages, 6); assert.equal(r.finds, 2);
+        const sp = (await spoken(lb)).map(x => x.text).join(' | ');
+        [/Rocket to the Moon/, /Bubu has a big rocket\./, /Three, two, one… Tap the rocket!/, /Whoosh! Up, up, up!/, /Can you find the star\?/, /Jump, jump, jump!/, /“Good night, moon!” says Bubu\./, /The end\./].forEach(re => assert.match(sp, re));
+        assert.ok((await store(lb)).path.ok.bk_rocket);
+        await tap(lb, '.end-actions [data-act="exit"]'); await lb.waitForSelector('#road.lib');
+        assert.equal(await lb.locator('.lib .book.done').count(), 1, 'okunan kitap işaretlenir');
+        assert.deepEqual(lb.__errors, []);
+      }, 'path');
+      await lb.context().close();
+    }
+    for (const [vw, vh, id, pages] of [[667, 320, 'bk_party', 6], [375, 548, 'bk_farm', 6]]){
+      const bp = await openPage(browser, { viewport: { width: vw, height: vh }, save: { ...OLD_SAVE, path: { ok: {} } } });
+      await step(`${vw}×${vh}: ${id} kitabı sığar ve sonuna kadar okunur`, async () => {
+        const r = await readBook(bp, id, {}, '');
+        assert.equal(r.pages, pages);
+        assert.ok((await store(bp)).path.ok[id]);
+        assert.deepEqual(bp.__errors, []);
+      }, 'path');
+      await bp.context().close();
     }
     const lp = await openPage(browser, { save: { ...OLD_SAVE, path: { ok: {} } } });
     await step('harfler durağı ve harf sorusu; uyku masalı dokunmadan sonuna kadar oynar', async () => {
@@ -841,8 +889,10 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       await tap(lp, '.end-actions [data-act="exit"]'); await lp.waitForSelector('#road');
       await clearSpoken(lp);
       await tapStop(lp, 'night1');
-      await lp.waitForSelector('.act.nightly', { timeout: 10000 });
-      await lp.waitForSelector('.night-page[data-p="1"]', { timeout: 30000 }); await lp.waitForTimeout(900);     // sayfa giriş hareketi bitsin
+      await lp.waitForSelector('.act.nightly .sb-cover', { timeout: 10000 });
+      assert.equal(await lp.locator('.next-btn').count(), 0, 'uyku masalında düğme yok: çocuk yalnızca dinler');
+      await lp.waitForSelector('.sb[data-page="1"]', { timeout: 40000 }); await lp.waitForTimeout(900);     // sayfa giriş hareketi bitsin
+      assert.equal(await lp.locator('.act.nightly .sb-plate.dusk .sb-stars').count(), 1, 'gece resmi: ay ve yıldızlar');
       const f = await fits(lp); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, 'uyku masalı: ' + JSON.stringify(f));
       await lp.screenshot({ path: path.join(SHOTS, 'night-page.png') });
       await waitFor(lp, '.stop-done', 90000);
@@ -1234,7 +1284,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
         const missing = await mp2.evaluate(a => Object.keys(window.__bubu.lines(a)).filter(t => !window.__bubu.clip.man.clips[t]), acc);
         assert.deepEqual(missing, []);
         const n = await mp2.evaluate(() => window.__bubu.path.length);
-        assert.equal(n, 139);
+        assert.equal(n, 148);
       });
       await mp2.context().close();
     }

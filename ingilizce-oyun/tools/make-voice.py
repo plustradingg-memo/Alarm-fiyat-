@@ -33,6 +33,9 @@ VOICES = {'us': ('af_heart', 'en-us'), 'uk': ('bf_emma', 'en-gb')}
 # Hiçbir söyletme yolu denetimi geçmezse, son çare olarak asıl sese bu yakın ses az bir oranda karıştırılır (dosyası varsa).
 BLEND = {'us': 'af_bella', 'uk': 'bf_alice'}
 MIX = {}              # main() doldurur: {'styles': karıştırılacak sesin biçem tablosu}
+# Uyku masalları: metni "~" ile başlayan satırlar yumuşak, fısıltıya yakın bir sesle ve daha yavaş okunur (dosyası varsa).
+NIGHT_VOICE, NIGHT_MIX, NIGHT_SPEED = 'af_nicole', 0.7, 0.8
+NIGHT = {'on': False, 'styles': None}
 SR = 24000
 SPEED = 0.9           # dinleyenin duyduğu hız. Model doğal hızda (1.0) üretir, ses sonra perde bozulmadan yavaşlatılır:
                       # modeli doğrudan yavaşlatmak kısa kelimelerin başını bozuyor (140 cümlede 118 yerine 132 doğru tanınıyor).
@@ -82,6 +85,8 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
         styles = np.fromfile(os.path.join(model_dir, 'voices', voice + '.bin'), dtype=np.float32).reshape(-1, 1, 256)
         bpath = os.path.join(model_dir, 'voices', BLEND.get(acc, '') + '.bin')
         MIX['styles'] = np.fromfile(bpath, dtype=np.float32).reshape(-1, 1, 256) if os.path.exists(bpath) else None
+        npath = os.path.join(model_dir, 'voices', NIGHT_VOICE + '.bin')
+        NIGHT['styles'] = np.fromfile(npath, dtype=np.float32).reshape(-1, 1, 256) if os.path.exists(npath) else None
         by_pack = {}
         for text, pack in lines[acc].items(): by_pack.setdefault(pack, []).append(text)
         packs = ['core'] + sorted(k for k in by_pack if k != 'core')
@@ -113,6 +118,7 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
             blob = bytearray()
             for text in sorted(by_pack.get(pack, [])):
                 mp3 = old.get(text)
+                NIGHT['on'] = text.startswith('~')
                 if mp3 is not None and asr and os.environ.get('BUBU_AUDIT'):          # hazır klibi yeniden dinle (denetim raporu kaybolduysa)
                     heard, lp = listen(asr, decode(mp3), text)
                     if same(heard, text): report.pop(text, None)
@@ -150,7 +156,7 @@ def respell(text):
 
 def phon(tok, spoken, lang, native=False):
     """Metni modelin okuyacağı ses simgelerine çevirir."""
-    spoken = respell(spoken)
+    spoken = respell(spoken.lstrip('~'))
     if not native:
         ph = tok.phonemize(spoken, lang)
         # "A is for apple": harf adı "ey" okunmalı; okutucu onu belirsiz tanımlık ("ı") sanıyor.
@@ -172,6 +178,7 @@ def run(sess, tok, styles, lang, spoken, speed, shift=0, mix=0.0, native=False):
     if len(ids) > 500: return None
     style = styles[min(len(styles) - 1, len(ids) + shift)]      # shift: biraz daha uzun cümlelerin biçemi (tonlama değişir)
     if mix and MIX.get('styles') is not None: style = ((1 - mix) * style + mix * MIX['styles'][len(ids)]).astype(np.float32)
+    if NIGHT['on'] and NIGHT['styles'] is not None: style = ((1 - NIGHT_MIX) * style + NIGHT_MIX * NIGHT['styles'][len(ids)]).astype(np.float32)
     return sess.run(None, {'input_ids': np.array([[0, *ids, 0]], dtype=np.int64), 'style': style,
                            'speed': np.array([speed], dtype=np.float32)})[0].reshape(-1)
 
@@ -225,6 +232,8 @@ def finish(audio):
     # Baş ve sona sessizlik: çözücü ya da ses donanımı ilk/son kareleri yutsa bile söz tam duyulur.
     return np.concatenate([np.zeros(int(SR * 0.06), dtype=np.float32), audio, np.zeros(int(SR * 0.22), dtype=np.float32)])
 
+def target_speed(): return NIGHT_SPEED if NIGHT['on'] else SPEED
+
 def candidates(sess, tok, styles, lang, text):
     # Tek kelimeler düz bir cümle gibi okunsun diye nokta eklenir ("cat" -> "Cat.")
     spoken = text if text[-1] in '.!?' else text[0].upper() + text[1:] + '.'
@@ -234,7 +243,7 @@ def candidates(sess, tok, styles, lang, text):
     def first2(speed):
         a = run(sess, tok, styles, lang, ' '.join([spoken] * 2), speed)
         return None if a is None else cut_part(a, 2, 0)
-    slow = lambda a, model_speed: None if a is None else stretch(a, SPEED / model_speed)
+    slow = lambda a, model_speed: None if a is None else stretch(a, target_speed() / model_speed)
     yield 'düz', lambda: slow(run(sess, tok, styles, lang, spoken, 1.0), 1.0)
     yield 'orta', lambda: slow(mid3(1.0), 1.0)
     yield 'düz-canlı', lambda: slow(run(sess, tok, styles, lang, spoken, 1.06), 1.06)
@@ -279,6 +288,7 @@ def best(sess, tok, styles, lang, text, asr):
     """En iyi söyleyişi seçer ve MP3 olarak döndürür. Dönen bilgi None ise klip denetimi geçti (ya da denetim yok).
     Denetim, uygulamanın çalacağı dosyanın kendisi üzerinde yapılır: ses önce MP3'e çevrilir, sonra o MP3 dinlenir."""
     top = None
+    text = text.lstrip('~')
     for name, make in candidates(sess, tok, styles, lang, text):
         raw = make()
         if raw is None or len(raw) < SR * 0.12: continue
@@ -295,7 +305,7 @@ def best(sess, tok, styles, lang, text, asr):
         # Hiçbiri tutmazsa: istenen metne en çok benzeyen söyleyiş seçilir (tanımanın kendine güveni değil; emin olunan yanlış daha kötüdür).
         score = (1 if ok else 0, lp if ok else round(difflib.SequenceMatcher(None, norm(heard), norm(text)).ratio(), 2), lp)
         if top is None or score > top[0]: top = (score, mp3, {'yöntem': name, 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': ok})
-    if top is None: return encode(finish(stretch(run(sess, tok, styles, lang, text, 1.0), SPEED))), {'yöntem': 'düz', 'duyulan': '', 'güven': -9, 'tuttu': False}
+    if top is None: return encode(finish(stretch(run(sess, tok, styles, lang, text, 1.0), target_speed()))), {'yöntem': 'düz', 'duyulan': '', 'güven': -9, 'tuttu': False}
     return top[1], (None if top[2]['tuttu'] else top[2])
 
 def encode(audio):
