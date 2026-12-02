@@ -847,7 +847,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       const lb = await openPage(browser, { viewport: { width: 375, height: 667 }, save: { ...OLD_SAVE, settings: { ...OLD_SAVE.settings, openAll: false }, path: { ok: {} } } });
       await step('hikâye kitaplığı: üç rafta 10 kitap, sıralı modda da hepsi açık; düz kitap kapaktan sona okunur', async () => {
         await tap(lb, '.gcard[data-g="adventure"]'); await lb.waitForSelector('#road.lib');
-        assert.equal(await lb.locator('.lib .shelf').count(), 3); assert.equal(await lb.locator('.lib .book').count(), 10);
+        assert.equal(await lb.locator('.lib .lib-shelf').count(), 3); assert.equal(await lb.locator('.lib .book').count(), 10);
         assert.equal(await lb.locator('.lib .book .sb-plate').count(), 10, 'her kitabın kapak resmi var');
         assert.match(await lb.locator('.lib').innerText(), /Rocket to the Moon/);
         await lb.screenshot({ path: path.join(SHOTS, 'library.png'), fullPage: true });

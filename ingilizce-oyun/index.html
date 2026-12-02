@@ -1246,7 +1246,7 @@ span.sb-a{cursor:inherit}
 .act.nightly .sb-text .l.on{background:linear-gradient(transparent 58%,rgba(255,226,122,.3) 58%)}
 .act.nightly .sb-title{color:#F3F6FF}
 .act.nightly .sb-side{grid-template-rows:minmax(0,1fr)}
-.lib.night .shelf{background:#1B2452;border-bottom-color:#3B4783;box-shadow:0 4px 0 #141B3F}
+.lib.night .lib-shelf{background:#1B2452;border-bottom-color:#3B4783;box-shadow:0 4px 0 #141B3F}
 .lib.night .book{background:#27356F;border-color:rgba(255,255,255,.16);color:#F3F6FF}
 .lib.night .book small{color:#B7C3EA}
 /* ana sayfa: hikâyeler ayrı, konular başlıklar altında */
@@ -1268,14 +1268,14 @@ span.sb-a{cursor:inherit}
 .lib{display:grid;gap:6px;padding:2px 2px 28px}
 .shelf-t{display:flex;align-items:baseline;gap:8px;margin:12px 6px 0;font-family:var(--font-display);font-size:19px;font-weight:800;color:var(--text)}
 .shelf-t small{font-family:var(--font-body);font-size:13px;font-weight:800;color:var(--text-soft)}
-.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:10px 10px 12px;border-radius:18px;background:var(--paper-2);border-bottom:9px solid #C98A4C;box-shadow:0 4px 0 #9A6230}
+.lib-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:10px 10px 12px;border-radius:18px;background:var(--paper-2);border-bottom:9px solid #C98A4C;box-shadow:0 4px 0 #9A6230}
 .book{position:relative;display:grid;gap:3px;justify-items:center;align-content:start;padding:7px 7px 6px;border-radius:16px;background:var(--paper);border:2px solid var(--edge);box-shadow:0 5px 0 var(--lip);font:inherit;color:var(--text);cursor:pointer;text-align:center;min-width:0}
 .book:active{transform:translateY(3px);box-shadow:0 2px 0 var(--lip)}
 .book .sb-plate{width:100%;border-width:3px;border-radius:12px;box-shadow:none;pointer-events:none}
 .book b{font-family:var(--font-display);font-size:clamp(14px,4vw,17px);line-height:1.12}
 .book small{font-size:12px;font-weight:800;color:var(--text-soft)}
 .book .stop-ok{position:absolute;top:-8px;right:-6px}
-@media (min-width:600px){ .shelf{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media (min-width:600px){ .lib-shelf{grid-template-columns:repeat(4,minmax(0,1fr))} }
 @media (prefers-reduced-motion:reduce){
   .sb-snow,.sb-bub,.sb-weed,.sb-shoot{animation:none!important}
   .sb-shoot{opacity:0}
@@ -4692,7 +4692,7 @@ const sbPlate = (pg, dead, H) => `<div class="sb-plate${pg.dusk ? ' dusk' : ''}"
 function libraryHTML(gid){
   const night = gid === 'bedtime', shelves = night ? [{ tr: 'Uyku masalları', en: 'Bedtime stories', books: SB_NIGHT.map(B => B.id) }] : SB_SHELVES;
   return `<div class="lib${night ? ' night' : ''}" id="road">${shelves.map(sh => `<h3 class="shelf-t">${sh.tr}<small lang="en">${sh.en}</small></h3>
-    <div class="shelf">${sh.books.map(id => { const i = PATH.findIndex(st => st.id === id), st = PATH[i], done = isDone(i);
+    <div class="lib-shelf">${sh.books.map(id => { const i = PATH.findIndex(st => st.id === id), st = PATH[i], done = isDone(i);
       return `<button class="book${done ? ' done' : ''}" data-act="stop" data-i="${i}" data-id="${id}" aria-label="${st.tr}${done ? ' (okundu)' : ''}">${sbPlate(st.story.cover, true)}<b lang="en">${st.story.title}</b><small>${st.tr}</small>${done ? `<span class="stop-ok">${ICON.check}</span>` : ''}</button>`; }).join('')}</div>`).join('')}</div>`;
 }
 // Uyku masalı: dokunma gerektirmez; sayfalar kendiliğinden ilerler, ekran loş ve sakin.  sayfa: { w?: [kelime], n?, e?: [emoji], lines }
