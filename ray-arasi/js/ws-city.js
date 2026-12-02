@@ -507,7 +507,7 @@
     update(dt) {
       this.t += dt;
       this.metroAdim(dt);
-      const mv = this.mevsim().id; if (this.mevsimSon && mv !== this.mevsimSon && this.ws.onMevsim) this.ws.onMevsim(this.mevsim()); this.mevsimSon = mv;
+      const mv = this.mevsim().id; if (mv !== this.mevsimSon && this.ekIm) this.ekCiz(performance.now() / 1000); if (this.mevsimSon && mv !== this.mevsimSon && this.ws.onMevsim) this.ws.onMevsim(this.mevsim()); this.mevsimSon = mv;
       if ((this.ekT = (this.ekT || 0) - dt) <= 0) { this.ekT = 1; if (this.ekGuncelle(this.ws.net, false) && this.ws.dunyaYenile) this.ws.dunyaYenile(); }
       const happy = this.mood >= GROW_MOOD;
       for (const p of this.places) {
@@ -769,6 +769,7 @@
     ekCiz(now) {
       if (!this.ekIm) return;
       const net = this.ws.net, o = this.ekO || (this.ekO = new T.Object3D()), col = new T.Color(), say = {};
+      const mv = this.mevsim().id, tm = this.ekTm || (this.ekTm = new T.Color()), GUZ = [0xd9822b, 0xc94f2a, 0xe0b23a, 0xb86a2a, 0x9aa83a, 0xe39a3a]; // bahçe ağaçları mevsime uyar
       for (const k in this.ekIm) say[k] = 0;
       let dogan = false;
       for (const e of this.ekVar.values()) {
@@ -778,7 +779,14 @@
         for (const [k, x, y, z, sx, sy, sz, ry, c] of e.L) {
           const im = this.ekIm[k]; if (!im || say[k] >= EK_COK) continue;
           o.position.set(x0 + x, y * f, z0 + z); o.rotation.set(0, ry, 0); o.scale.set(sx * yan, Math.max(0.001, sy * f), sz * yan); o.updateMatrix();
-          im.setMatrixAt(say[k], o.matrix); im.setColorAt(say[k], col.setHex(c)); say[k]++;
+          col.setHex(c);
+          if (k === 'top' && mv !== 'yaz') {
+            const hs = (((e.i * 73 + e.j * 151 + say[k] * 37) * 2654435761) >>> 0) / 4294967296;
+            if (mv === 'ilkbahar') { if (hs < 0.2) col.setHex(hs < 0.1 ? 0xf4a7c0 : 0xfbe3ea); else col.lerp(tm.setHex(0x9fd86a), 0.3); }
+            else if (mv === 'sonbahar') col.lerp(tm.setHex(GUZ[Math.floor(hs * GUZ.length)]), 0.82);
+            else col.lerp(tm.setHex(0x6e5a48), 0.8).lerp(tm.setHex(0xf2f5f9), hs < 0.5 ? 0.14 : 0.04);
+          }
+          im.setMatrixAt(say[k], o.matrix); im.setColorAt(say[k], col); say[k]++;
         }
       }
       for (const k in this.ekIm) { const im = this.ekIm[k]; im.count = say[k]; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }

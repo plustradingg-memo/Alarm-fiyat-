@@ -122,6 +122,7 @@ const IZINLI = new Set(['TR', 'EN']);
         ws.city.jams = [{ i: 16, j: 28, n: 7, w: 20 }, { i: 12, j: 28, n: 6, w: 20 }];
         ws.grid.each((c, i, j) => { if (ws.world.acikMi(i, j)) goster(ws.kartBilgi({ i, j })); });
         ws.danisman({ i: 16, j: 28, n: 7 }); window.__tara(); ws.kartKapat();
+        for (const m of ['Büyük döner kavşak', 'Büyük döner kavşak: dört kavşak tek adanın çevresinde birleşti. Araçlar halkayı dolanır, boşluk bulunca girer.', 'Kavşaklar yeniden ışıklı.', 'Bu kare bulutların altında (işaretli). Bulutsuz bir kareye dokun; yeni bölgeler talep geldikçe açılır.', 'Yol bulutların altından geçemez: işaretli kareden öteye çizilmez. Bulutsuz yerden dolaş; yeni bölgeler talep geldikçe açılır.']) { ws.toast(RA.t(m)); window.__tara(); }
         for (const H of RA.WS.HARITALAR) { ws.kart({ baslik: RA.t(H.ad), metin: RA.t(H.tanim) }); window.__tara(); } ws.kartKapat(); // yeni şehirde harita tanıtımı
         ws.donerYap({ i: 12, j: 28 }); ws.grid.each((c, i, j) => { if (ws.world.acikMi(i, j)) goster(ws.kartBilgi({ i, j })); });
         ws.kavsakAyir({ i: 16, j: 28 }, 1); window.__tara(); ws.kavsakAyir({ i: 12, j: 34 }, -1); window.__tara();

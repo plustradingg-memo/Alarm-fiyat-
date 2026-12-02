@@ -544,6 +544,16 @@ Her haritanın kendi başlangıç yolları ve demiryolu vardır (`WS.starts.sehi
 denizin olduğu yönden gelir. Harita şehrin kaydında saklanır (`harita`); haritası yazılmamış eski kayıtlar Körfez'de
 açılır. Şehirlerim panelinde her şehrin haritası ve tanımı yazar; yeni şehir kurulunca harita bir kartla tanıtılır.
 
+**Büyük döner kavşak:** Yan yana dört kavşak (iki çift yolun kesiştiği 2×2 öbek) birinden döner kavşağa çevrilince
+dördü birden tek büyük adanın çevresinde tek halka olur (`net.blokOf`, `js/ws-net.js`): araçlar halkayı dolanır,
+halkaya ters girilmez, sola dönen halkayı dolanır; aynı anda en çok üç araç dışarıdan girer (kilitlenme olmaz).
+Yeniden dokununca dördü birden ışıklı kavşağa döner.
+
+**Talep işareti ve bulut kenarı:** Havada duran talep işaretine dokunmak arkasındaki kareyi değil talebin karesini
+seçer (kart açılır; Otopark aracıyla talep yanındaki yola bağlanır). Bulutun seyreldiği kenarda (açık bölgeye iki
+kare) yol çizilebilir; bulutun içine giren çizimde engel olan kare işaretlenir ve ne yapılacağı yazar. Rehber balonu
+açıkken üstteki uyarı ve kartlar balonun altına iner, üst üste binmez. Mahalle bahçelerindeki ağaçlar mevsime uyar.
+
 **Bölümlerde dokun → bilgi:** Bölümlerde bir binaya dokununca üstteki bildirimde ne istediği yazar ("Turuncu ev:
 hedefi turuncu fabrika. Henüz yola bağlı değil…"); trafik akarken sıkışan bir yola dokununca ne yapılabileceği
 (ışık önceliği, döner kavşak, ikinci yol) yazar ve ucundaki kavşak işaretlenir.
@@ -824,7 +834,7 @@ Gerçek dokunuş ve sürüklemelerle şunları dener:
   hattı, metro (İlçe kilidi, tren, yolcu), feribot iskelesi (yanaşma, araç indirme/bindirme, feribot yokken rampada
   bekleme) ve bunların kaydı; ses ortamı (kıyıda dalga, gece cırcır böceği, uzakta rüzgâr), puan isteğinin
   kuralları; planlı görünüm (süs evi yok, mahalle topluluğu, ev arabadan büyük, AVM bloğu), çift hat ray ve gar,
-  mahallelerden gelen tren/uçak talebi; üç ayrı harita (deniz yönü, arazi, başlangıç, kayıt, tanıtım kartı); bölümlerde dokun-bilgi; bilgi kartları (talep, kavşak, yol, boş arazi), yapay zekâ açıkken ışığa müdahale, karttan döner
+  mahallelerden gelen tren/uçak talebi; üç ayrı harita (deniz yönü, arazi, başlangıç, kayıt, tanıtım kartı); büyük döner kavşak (2×2), talep işaretine dokunma, bulut kenarında çizim, balonla çakışmayan uyarılar; bölümlerde dokun-bilgi; bilgi kartları (talep, kavşak, yol, boş arazi), yapay zekâ açıkken ışığa müdahale, karttan döner
   kavşak/köprü/otoyol, yolsuz köprü ve döner kavşak, yer taşıma, danışman, uyarıların üstte çıkması; müzik ve üç durumlu
   ses düğmesi; dar telefonda atölye üst sırasının sığması; tablet ve yatay ekran (tam ekran, ortalı çubuklar, tahtanın sığması, çevirince yeniden yerleşme, yatay
   telefonda çevir notu); yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ

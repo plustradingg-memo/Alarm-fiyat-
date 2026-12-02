@@ -239,6 +239,15 @@
     load(list) { this.reset(); if (Array.isArray(list)) list.forEach((k) => this.open.add(k)); }
     serialize() { return [...this.open].filter((k) => { const [cx, cz] = k.split(',').map(Number); return this.karaSayi(cx, cz) >= 4; }); }
     acikMi(i, j) { if (i < 0 || j < 0 || i >= this.cols || j >= this.rows) return true; const c = this.chunk(i, j); return this.open.has(c.cx + ',' + c.cz); }
+    // çizilebilir mi: açık bölge ya da açık bölgenin iki kare yakını (bulutun seyreldiği kenar; oradaki yol görünür ve bağlanabilir)
+    cizilir(i, j) {
+      if (this.acikMi(i, j)) return true;
+      for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) {
+        const ni = i + a, nj = j + b; if (ni < 0 || nj < 0 || ni >= this.cols || nj >= this.rows) continue;
+        const c = this.chunk(ni, nj); if (this.open.has(c.cx + ',' + c.cz) && this.karaSayi(c.cx, c.cz) >= 4) return true;
+      }
+      return false;
+    }
     acikSayi() { let n = 0; for (const k of this.open) { const [cx, cz] = k.split(',').map(Number); if (this.karaSayi(cx, cz) >= 4) n++; } return n; }
     acabilir(lvl) { return this.acikSayi() < ACIK_SINIR[Math.min(lvl, ACIK_SINIR.length - 1)]; }
     // açık bir bölgeye komşu, karası olan kilitli bölge

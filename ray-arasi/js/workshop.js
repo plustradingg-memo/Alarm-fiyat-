@@ -203,10 +203,19 @@
       if (this.balonHedef && this.balonHedef !== el) this.balonHedef.classList.remove('yeni');
       el.classList.add('yeni'); this.balonHedef = el; this.balonTap = ops.tap || null;
       clearTimeout(this.balonT); if (ops.sure !== 0) this.balonT = setTimeout(() => this.balonKapat(), ops.sure || 9000);
+      this.ustYerles();
       return true;
     }
+    // üstteki uyarı/kart alanı balonla üst üste binmez: balon o alandaysa alan balonun altına iner
+    ustYerles() {
+      const u = $('ws-ust'), b = $('ws-balon'); if (!u) return;
+      u.style.marginTop = '';
+      if (!b || b.hidden) return;
+      const rb = b.getBoundingClientRect(), ru = u.getBoundingClientRect();
+      if (rb.bottom > ru.top - 4 && rb.top < ru.top + 150 && rb.right > ru.left && rb.left < ru.right) u.style.marginTop = Math.round(rb.bottom - ru.top + 10) + 'px';
+    }
     balonAcik() { const b = $('ws-balon'); return !!(b && !b.hidden); }
-    balonKapat() { const b = $('ws-balon'); if (b) b.hidden = true; clearTimeout(this.balonT); if (this.balonHedef) this.balonHedef.classList.remove('yeni'); this.balonHedef = null; this.balonTap = null; }
+    balonKapat() { const b = $('ws-balon'); if (b) b.hidden = true; this.ustYerles(); clearTimeout(this.balonT); if (this.balonHedef) this.balonHedef.classList.remove('yeni'); this.balonHedef = null; this.balonTap = null; }
     setDensity(d) {
       this.sim.density = RA.clamp(d, 1, 5);
       document.querySelectorAll('#ws-dens i').forEach((el, n) => el.classList.toggle('on', n < this.sim.density));
@@ -521,6 +530,18 @@
     commit(msg) { this.pendingMsg = null; this.save(); this.rebuild(); const m = this.pendingMsg || msg; this.pendingMsg = null; if (m) this.toast(m); RA.audio.play('switch'); }
 
     /* ---------- girdi ---------- */
+    // havada duran talep işaretine dokunuldu mu? İşaret karenin üstünde durur; arkasındaki kare değil, talebin karesi seçilir
+    pinAt(x, y) {
+      const v = this.pinV || (this.pinV = new T.Vector3()), w = this.app.w, h = this.app.h;
+      for (const pin of (this.city && this.city.pins) || []) {
+        if (!pin.sp || !pin.grp.visible) continue;
+        pin.sp.getWorldPosition(v); const alt = RA.project(v, this.camera, w, h, {}); if (alt.behind) continue;
+        v.y += pin.sp.scale.y; const ust = RA.project(v, this.camera, w, h, {});
+        const yar = Math.max(14, (alt.y - ust.y) * (pin.sp.scale.x / (pin.sp.scale.y || 1)) / 2);
+        if (Math.abs(x - alt.x) <= yar + 4 && y >= ust.y - 4 && y <= alt.y + 6) return { i: pin.p.i, j: pin.p.j, x: this.net.cx(pin.p.i), z: this.net.cz(pin.p.j) };
+      }
+      return null;
+    }
     cellAt(x, y) {
       const p = RA.screenToGround(x, y, this.camera, this.app.w, this.app.h, 0);
       if (!p) return null;
@@ -575,7 +596,7 @@
         const p = local(e);
         if (g && g.kind === 'draw' && this.drag && e.pointerId === this.drag.id) {
           const d = this.drag; this.drag = null;
-          if (this.tool === 'lot' && e.type !== 'pointercancel') { this.prev.count = 0; this.placeLots(d.cells); }
+          if (this.tool === 'lot' && e.type !== 'pointercancel') { this.prev.count = 0; const pn = !d.moved && this.pinAt(p.x, p.y); this.placeLots(pn ? [pn] : d.cells); }
           else if (!d.moved) { this.prev.count = 0; this.tapAt(p.x, p.y); }
           else if (e.type === 'pointercancel') this.prev.count = 0;
           else this.applyStroke(d.cells);
@@ -666,7 +687,7 @@
         const key = c.i + ',' + c.j; if (seen.has(key)) continue; seen.add(key);
         const cell = this.grid.cell(c.i, c.j);
         if (!cell || cell.pieces.length) continue;
-        if (!this.world.acikMi(c.i, c.j)) { this.toast(RA.t('Bu bölge henüz bulutların altında. Şehre talep geldikçe yeni bölgeler açılır.'), true); return; }
+        if (!this.world.cizilir(c.i, c.j)) { this.halkaGoster(c); this.toast(RA.t('Bu kare bulutların altında (işaretli). Bulutsuz bir kareye dokun; yeni bölgeler talep geldikçe açılır.'), true); return; }
         const tr = this.world.tur(c.i, c.j);
         if (tr === WS.A.DENIZ || tr === WS.A.NEHIR || tr === WS.A.DAG) continue;
         const pl = this.city.placeAt(c.i, c.j);
@@ -689,15 +710,15 @@
       if (this.tool === 'doner' || this.tool === 'bus') return; // dokunma araçları
       if (this.tool === 'erase') {
         const before = JSON.stringify(this.grid.serialize());
-        if (WS.eraseStroke(this.grid, seq.filter((c) => this.world.acikMi(c.i, c.j)))) { this.undoStack.push(before); $('ws-undo').disabled = false; this.commit(); }
+        if (WS.eraseStroke(this.grid, seq.filter((c) => this.world.cizilir(c.i, c.j)))) { this.undoStack.push(before); $('ws-undo').disabled = false; this.commit(); }
         return;
       }
       // bulutlu bölgeye ve denize çizilmez
-      const red = (msg) => { this.toast(RA.t(msg), true); RA.audio.play('denied'); RA.vibrate([20, 40, 20]); };
+      const red = (msg, yer) => { if (yer) this.halkaGoster(yer); this.toast(RA.t(msg), true); RA.audio.play('denied'); RA.vibrate([20, 40, 20]); };
       const A = WS.A, W0 = this.world;
       for (const c of seq) {
         if (!this.grid.inside(c.i, c.j)) continue;
-        if (!W0.acikMi(c.i, c.j)) return red('Bu bölge henüz bulutların altında. Şehre talep geldikçe yeni bölgeler açılır.');
+        if (!W0.cizilir(c.i, c.j)) return red('Yol bulutların altından geçemez: işaretli kareden öteye çizilmez. Bulutsuz yerden dolaş; yeni bölgeler talep geldikçe açılır.', c);
         if (W0.tur(c.i, c.j) === A.DENIZ) return red('Denize yol yapılamaz. Liman kıyıda kurulur, gemiler kendisi gelir.');
         if (this.tool === 'runway' && (W0.tur(c.i, c.j) === A.NEHIR || W0.tur(c.i, c.j) === A.DAG)) return red('Pist düz arazide olmalı: ovayı kullan.');
       }
@@ -758,8 +779,23 @@
       if (p && p.rd && p.on) { this.toast(RA.t('Yolları buraya doğru çiz: üç kol bağlanınca döner kavşak çalışmaya başlar.')); return; }
       if (!p || p.type !== 'road' || p.lv !== 0 || WS.portCount(p.m) < 3) { this.toast(RA.t('Döner kavşak için bir kavşağa ya da boş bir kareye dokun.'), true); RA.audio.play('denied'); return; }
       this.pushUndo();
+      const ob = this.kavsakObegi(c);
+      if (ob) { // yan yana dört kavşak: hepsi birden tek büyük döner kavşak olur (ya da hepsi ışıklıya döner)
+        const ac = !p.rd; for (const q of ob) { const pp = this.grid.cell(q.i, q.j).pieces[0]; if (ac) pp.rd = 1; else delete pp.rd; }
+        this.commit(RA.t(ac ? 'Büyük döner kavşak: dört kavşak tek adanın çevresinde birleşti. Araçlar halkayı dolanır, boşluk bulunca girer.' : 'Kavşaklar yeniden ışıklı.'));
+        return;
+      }
       if (p.rd) delete p.rd; else p.rd = 1;
       this.commit(RA.t(p.rd ? 'Döner kavşak: ışıklar kalktı, araçlar adanın çevresinden döner ve boşluk bulunca girer.' : 'Kavşak yeniden ışıklı.'));
+    }
+    // dokunulan kavşak 2×2 bir kavşak öbeğinin parçasıysa (dördü de zemin kavşağı ve birbirine bağlı) o dört kare
+    kavsakObegi(c) {
+      const g = this.grid, ROL = [[0, 0, 'E', 'S'], [0, 1, 'N', 'E'], [1, 1, 'W', 'N'], [1, 0, 'S', 'W']];
+      for (const [oi, oj] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) {
+        const i0 = c.i + oi, j0 = c.j + oj;
+        if (ROL.every(([a, b, I, O]) => { const cl = g.cell(i0 + a, j0 + b), p = cl && cl.pieces.length === 1 ? cl.pieces[0] : null; if (!p || p.type !== 'road' || p.lv !== 0 || p.on) return false; const ps = WS.ports(p.m); return ps.length >= 3 && ps.includes(I) && ps.includes(O); })) return ROL.map(([a, b]) => ({ i: i0 + a, j: j0 + b }));
+      }
+      return null;
     }
     // otobüs hattı: durakları sırayla seç; başka araç seçince hat kurulur
     durakEkle(c) {
@@ -840,7 +876,7 @@
         else if (sim.ai) this.toast(RA.t('{kod}: kule (yapay zekâ) sıraya aldı.', { kod: best.code }));
         return;
       }
-      const c = this.cellAt(x, y);
+      const c = this.pinAt(x, y) || this.cellAt(x, y);
       if (!c || !this.grid.inside(c.i, c.j)) { this.kartKapat(); return; }
       const cell = this.grid.cell(c.i, c.j);
       // yapay zekâ kapalıyken kavşağa ya da makasa dokunmak doğrudan çevirir (hızlı elle yönetim)
@@ -905,7 +941,7 @@
         const dug = [];
         if (yol.on && !yol.m) dug.push({ ad: t('Kaldır'), yap: () => { this.pushUndo(); cell.pieces = []; this.commit(t('Döner kavşak kaldırıldı.')); } });
         else { dug.push({ ad: t('Işıklı kavşağa çevir'), yap: () => this.donerYap(c), ana: false }); if (yol.m === 15) dug.push({ ad: t('Köprüyle ayır'), yap: () => this.kavsakAyir(c, 1) }); }
-        return { tur: sikisik ? 'uyari' : 'bilgi', baslik: t('Döner kavşak'), metin: yol.on ? t('Yolları buraya doğru çiz: üç kol bağlanınca döner kavşak çalışmaya başlar.') : sikisik ? t('Burada {n} araç bekliyor. Döner kavşak da yetmiyorsa köprüyle ayır ya da trafiği dağıtacak yeni bir yol aç.', { n: sikisik.n }) : t('Araçlar adanın çevresinden döner; içerideki araca yol verip boşluk bulunca girer.'), dugmeler: dug, yer };
+        return { tur: sikisik ? 'uyari' : 'bilgi', baslik: t(this.net && this.net.blokOf(c.i, c.j) ? 'Büyük döner kavşak' : 'Döner kavşak'), metin: yol.on ? t('Yolları buraya doğru çiz: üç kol bağlanınca döner kavşak çalışmaya başlar.') : sikisik ? t('Burada {n} araç bekliyor. Döner kavşak da yetmiyorsa köprüyle ayır ya da trafiği dağıtacak yeni bir yol aç.', { n: sikisik.n }) : t('Araçlar adanın çevresinden döner; içerideki araca yol verip boşluk bulunca girer.'), dugmeler: dug, yer };
       }
       if (yol && cell.pieces.length === 1 && WS.portCount(yol.m) >= 3) {
         const Jk = sim.jc.get(key + ',0'), n = sikisik ? sikisik.n : this.bekleyenSay(c), dug = [];

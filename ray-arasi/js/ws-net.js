@@ -66,7 +66,7 @@
     analyze() {
       const g = this.g;
       this.list = []; this.junctions = []; this.crossings = []; this.entries = [];
-      this.gates = []; this.stations = []; this.parkings = []; this.railSignals = []; this.rounds = [];
+      this.gates = []; this.stations = []; this.parkings = []; this.railSignals = []; this.rounds = []; this.blok = null;
       g.each((c, i, j) => {
         const lv0 = c.pieces.filter((p) => p.lv === 0);
         c.pieces.forEach((p, k) => {
@@ -125,6 +125,24 @@
       this.roundAt = new Map(); this.rounds.forEach((x) => this.roundAt.set(x.i + ',' + x.j + ',' + x.k, x));
     }
 
+    // Büyük döner kavşak: 2×2 yan yana dört döner kavşak tek büyük adanın çevresinde tek halka olur.
+    // Her karenin halkadan girişi (I) ve halkaya çıkışı (O) vardır; dönüş yönü tek karelik kavşaktakiyle aynıdır.
+    blokOf(i, j) {
+      if (!this.blok) {
+        this.blok = new Map();
+        const rd = new Map(this.rounds.map((r) => [r.i + ',' + r.j, r]));
+        const ROL = [[0, 0, 'E', 'S'], [0, 1, 'N', 'E'], [1, 1, 'W', 'N'], [1, 0, 'S', 'W']]; // sol üst, sol alt, sağ alt, sağ üst
+        for (const r of this.rounds) {
+          const i0 = r.i, j0 = r.j;
+          if (!ROL.every(([a, b, I, O]) => { const k = (i0 + a) + ',' + (j0 + b), q = rd.get(k); return q && !this.blok.has(k) && q.ports.includes(I) && q.ports.includes(O); })) continue;
+          const hucre = ROL.map(([a, b]) => ({ i: i0 + a, j: j0 + b }));
+          ROL.forEach(([a, b, I, O], sira) => this.blok.set((i0 + a) + ',' + (j0 + b), { i0, j0, sira, I, O, hucre, x: this.cx(i0) + S / 2, z: this.cz(j0) + S / 2 }));
+        }
+      }
+      return this.blok.get(i + ',' + j) || null;
+    }
+    bloklar() { this.blokOf(0, 0); const out = []; for (const b of this.blok.values()) if (b.sira === 0) out.push(b); return out; }
+
     /* ---------- hareket (bir parçadan din kapısından girip dout'tan çıkış) ---------- */
     movement(i, j, k, din, dout) {
       const key = i + ',' + j + ',' + k + ',' + din + ',' + dout;
@@ -149,7 +167,16 @@
         // otopark: şeritten bina kapısına gir / kapıdan şeride çık
         if (dout === 'C') { const h = neg(DV[din]), rI = right(h); pts = [edge(din, { x: rI.x * LO, z: rI.z * LO }), { x: C.x + rI.x * LO * 0.7 - h.x * 0.05, z: C.z + rI.z * LO * 0.7 - h.z * 0.05 }]; kind = 'park'; }
         else { const h = DV[dout], ro = right(h); pts = [{ x: C.x + ro.x * LO * 0.7 + h.x * 0.05, z: C.z + ro.z * LO * 0.7 + h.z * 0.05 }, edge(dout, { x: ro.x * LO, z: ro.z * LO })]; kind = 'unpark'; }
-      } else if (fam === 'road' && p.rd && din !== dout) {
+      }
+      const B = fam === 'road' && p.rd && din !== 'C' && dout !== 'C' ? this.blokOf(i, j) : null;
+      if (B && (din === dout || din === B.O || dout === B.I || (din === OPP[B.I] && dout === OPP[B.O]))) return null; // halkaya ters girilmez, sola dönen halkayı dolanır
+      if (pts.length) { /* otopark */ }
+      else if (B && din === B.I && dout === B.O) {
+        // büyük döner kavşak: adanın çevresinde çeyrek tur
+        const ri = right(neg(DV[din])), ro = right(DV[dout]);
+        const E = edge(din, { x: ri.x * LO, z: ri.z * LO }), X = edge(dout, { x: ro.x * LO, z: ro.z * LO });
+        pts = arc({ x: B.x, z: B.z }, E, X, 14); kind = 'round';
+      } else if (fam === 'road' && p.rd && !B && din !== dout) {
         // döner kavşak: sağ şeritten girip adanın çevresinden saat yönünün tersine dönerek çıkış
         const ri = right(neg(DV[din])), ro = right(DV[dout]);
         const E = edge(din, { x: ri.x * LO, z: ri.z * LO }), X = edge(dout, { x: ro.x * LO, z: ro.z * LO });

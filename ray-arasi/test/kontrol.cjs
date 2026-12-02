@@ -1145,6 +1145,89 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.evaluate(() => { RA.app.ws.fitView(); });
   }
 
+  {
+  const bah = await page.evaluate(() => {
+    const ws = RA.app.ws, c = ws.city, im = c.ekIm && c.ekIm.top, r = { var: !!(im && im.count) }; if (!r.var) return r;
+    const renk = () => { let g = 0, k = 0; const a = im.instanceColor.array; for (let n = 0; n < im.count; n++) { if (a[n * 3 + 1] > a[n * 3] * 1.15) g++; else k++; } return { g, k }; };
+    RA.app.manual = true; c.mevsimZorla = 'yaz'; c.update(0.01); r.yaz = renk();
+    c.mevsimZorla = 'sonbahar'; c.update(0.01); r.guz = renk();
+    c.mevsimZorla = 'kis'; c.update(0.01); r.kis = renk();
+    c.mevsimZorla = null; c.update(0.01);
+    return r;
+  });
+  ok(bah.var && bah.yaz.k === 0 && bah.guz.k > bah.guz.g && bah.kis.g === 0, 'mahalle bahçelerindeki ağaçlar mevsime uyuyor (yazın yeşil: ' + (bah.yaz ? bah.yaz.g : 0) + ', sonbaharda sararan: ' + (bah.guz ? bah.guz.k : 0) + ', kışın yapraksız)');
+  }
+
+  console.log('\nBÜYÜK DÖNER KAVŞAK, TALEP İŞARETİ, BULUT KENARI, ÇAKIŞMAYAN BİLDİRİMLER');
+  {
+  await page.evaluate(() => { RA.app.manual = false; RA.app.showMenu(); RA.WS.City.seed = 7; RA.store.set('ws.sehir.3', null); RA.store.set('ws.city.sehir.3', null); RA.store.set('ws.yuva', 3); });
+  await atolye('road');
+  const dk = await page.evaluate(() => {
+    const ws = RA.app.ws, WS = RA.WS, g = ws.grid, r = {}; RA.app.manual = true; ws.acilKapali = true; ws.city.nextT = 1e9; ws.kartKapat();
+    const yol = (a, b) => { const s = []; if (a[0] === b[0]) for (let j = a[1]; j <= b[1]; j++) s.push({ i: a[0], j }); else for (let i = a[0]; i <= b[0]; i++) s.push({ i, j: a[1] }); WS.applyStroke(g, s, 'road', 'grade'); };
+    yol([9, 36], [22, 36]); yol([9, 37], [22, 37]); yol([14, 35], [14, 39]); yol([15, 35], [15, 39]); ws.rebuild();
+    const dort = () => [[14, 36], [14, 37], [15, 37], [15, 36]].map(([i, j]) => (ws.grid.cell(i, j).pieces[0].rd ? 1 : 0)).join('');
+    ws.donerYap({ i: 15, j: 37 }); r.rd = dort(); r.toast = document.getElementById('ws-toast').textContent;
+    const net = ws.net, B = net.blokOf(14, 36); r.blok = !!B && net.bloklar().length === 1 && [[14, 37], [15, 37], [15, 36]].every(([i, j]) => net.blokOf(i, j) && net.blokOf(i, j).i0 === 14);
+    const mv = (a, b2) => { const m = net.movement(14, 36, 0, a, b2); return m ? m.kind : 'yok'; };
+    r.mv = [mv('E', 'S'), mv('N', 'S'), mv('E', 'W'), mv('W', 'N'), mv('S', 'E'), mv('N', 'N')].join(',');
+    r.halka = net.movement(14, 36, 0, 'E', 'S').len;
+    r.kart = ws.kartBilgi({ i: 14, j: 36 }).baslik;
+    r.isik = [[14, 36], [14, 37], [15, 37], [15, 36]].some(([i, j]) => ws.sim.jc.has(i + ',' + j + ',0'));
+    ws.setDensity(5); let gecen = 0, enUzun = 0; const son = new Map();
+    for (let k = 0; k < 1200; k++) {
+      RA.app.advance(0.25); const gor = new Set();
+      for (const c of ws.sim.cars) if (c.mv && !c.fade && net.blokOf(c.mv.i, c.mv.j)) { gor.add(c); son.set(c, (son.get(c) || 0) + 0.25); }
+      for (const c of [...son.keys()]) if (!gor.has(c)) { son.delete(c); gecen++; }
+      if (k >= 1000) for (const v of son.values()) enUzun = Math.max(enUzun, v);
+    }
+    r.gecen = gecen; r.enUzun = enUzun;
+    ws.donerYap({ i: 14, j: 37 }); r.geri = dort(); r.geriToast = document.getElementById('ws-toast').textContent;
+    ws.undo(); r.undo = dort();
+    return r;
+  });
+  ok(dk.rd === '1111' && dk.blok && /Büyük döner kavşak/.test(dk.toast) && dk.kart === 'Büyük döner kavşak' && !dk.isik, 'yan yana dört kavşaktan birine dokununca dördü birden tek büyük döner kavşak oluyor (ışıklar kalktı)');
+  ok(dk.mv === 'round,straight,straight,yok,yok,yok' && dk.halka > 2 && dk.halka < 2.4, 'araçlar büyük adanın çevresinde tek halkada döner; halkaya ters girilmez, sola dönen halkayı dolanır (' + dk.mv + ')');
+  ok(dk.gecen >= 15 && dk.enUzun < 100, 'büyük döner kavşaktan trafik akıyor: 5 dakikada ' + dk.gecen + ' araç geçti, içeride takılıp kalan yok');
+  ok(dk.geri === '0000' && /yeniden ışıklı/.test(dk.geriToast) && dk.undo === '1111', 'yeniden dokununca dördü birden ışıklı kavşağa döner; ↶ geri alır');
+  const pn = await page.evaluate(() => {
+    const ws = RA.app.ws, c = ws.city, g = ws.grid, r = {}; ws.kartKapat();
+    const p = { id: c.uid++, i: 19, j: 31, type: 'mahalle', age: 0, cAge: 0, conn: false, face: 'E', grow: 0 }; c.places.push(p); ws.rebuild();
+    ws.view.t.set(ws.net.cx(19), 0, ws.net.cz(31)); ws.view.d = 22; ws.clampView(); ws.applyCam(); RA.app.advance(0.1);
+    const pin = c.pins.find((q) => q.p === p), v = new THREE.Vector3(); pin.sp.getWorldPosition(v); v.y += pin.sp.scale.y * 0.9;
+    const e = RA.project(v, ws.camera, RA.app.w, RA.app.h, {});
+    const yer = ws.cellAt(e.x, e.y), ig = ws.pinAt(e.x, e.y); r.arka = yer.i + ',' + yer.j; r.pin = ig && ig.i + ',' + ig.j; r.bos = ws.pinAt(e.x + 140, e.y);
+    ws.setTool('look'); ws.tapAt(e.x, e.y); const k = document.getElementById('ws-kart'); r.kart = k.hidden ? '' : k.textContent; ws.kartKapat();
+    ws.setTool('lot'); ws.placeLots([ws.pinAt(e.x, e.y)]); r.bagli = g.cell(19, 31).pieces.length === 1; ws.setTool('look');
+    return r;
+  });
+  ok(pn.pin === '19,31' && pn.arka !== '19,31' && !pn.bos && /Mahalle/.test(pn.kart), 'havada duran talep işaretine dokununca arkasındaki kare (' + pn.arka + ') değil talebin kendisi seçiliyor; kartı açılıyor');
+  ok(pn.bagli, 'Otopark aracıyla talep işaretine dokununca talep yanındaki yola bağlanıyor');
+  const bk = await page.evaluate(() => {
+    const ws = RA.app.ws, W = ws.world, g = ws.grid, r = {}; ws.setTool('road'); ws.kartKapat();
+    r.kenar = [W.acikMi(24, 31), W.cizilir(24, 31), W.cizilir(25, 31), W.cizilir(26, 31)].join(',');
+    const say = () => { let n = 0; g.each((c) => (n += c.pieces.length)); return n; };
+    const n0 = say(); ws.applyStroke([21, 22, 23, 24, 25].map((i) => ({ i, j: 33 }))); r.kenarYol = say() - n0;
+    const n1 = say(); ws.applyStroke([21, 22, 23, 24, 25, 26].map((i) => ({ i, j: 31 }))); r.red = say() - n1; const t = document.getElementById('ws-toast'); r.txt = t.textContent; r.err = t.classList.contains('err');
+    r.halka = !!(ws.halka && ws.halka.visible) && Math.abs(ws.halka.position.x - ws.net.cx(26)) < 0.01;
+    ws.setTool('look');
+    return r;
+  });
+  ok(bk.kenar === 'false,true,true,false' && bk.kenarYol >= 4, 'bulutun seyreldiği kenarda (açık bölgeye iki kare) yol çizilebiliyor');
+  ok(bk.red === 0 && bk.err && /bulutların altından/.test(bk.txt) && /Bulutsuz yerden dolaş/.test(bk.txt) && bk.halka, 'bulutun içine giren yol çizilmiyor; engel olan kare işaretleniyor ve ne yapılacağı yazıyor');
+  const cb = await page.evaluate(async () => {
+    const ws = RA.app.ws, r = {}, kut = (id) => document.getElementById(id).getBoundingClientRect();
+    ws.toast('Deneme uyarısı'); const t0 = kut('ws-toast').top;
+    ws.balon(document.getElementById('ws-dem'), 'Rehber', 'Bulutlar dağıldı, yeni bir bölge açıldı! Talep orada: dokun, kamera oraya gitsin.', 'ust', { mavi: true, sure: 0 });
+    ws.toast('Deneme uyarısı'); const b = kut('ws-balon'), t = kut('ws-toast'); r.alt = t.top >= b.bottom; r.indi = t.top > t0;
+    ws.kart({ baslik: 'Deneme', metin: 'Kart da balonun altında durur.' }); r.kart = kut('ws-kart').top >= b.bottom; ws.kartKapat();
+    ws.balonKapat(); ws.toast('Deneme uyarısı'); r.geri = Math.abs(kut('ws-toast').top - t0) < 1;
+    return r;
+  });
+  ok(cb.alt && cb.indi && cb.kart && cb.geri, 'rehber balonu açıkken uyarı ve kartlar balonun altına iniyor (üst üste binmiyor); balon kapanınca yerine dönüyor');
+  await page.evaluate(() => { RA.app.manual = false; });
+  }
+
   console.log('\nÜÇ FARKLI HARİTA');
   {
   await page.evaluate(() => { RA.app.showMenu(); window.haritaSerbest = true; RA.WS.City.seed = 7; for (const n of [2, 3]) { RA.store.set('ws.sehir.' + n, null); RA.store.set('ws.city.sehir.' + n, null); } });
