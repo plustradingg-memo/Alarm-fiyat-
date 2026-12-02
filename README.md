@@ -75,6 +75,12 @@ npm run kontrol          # fiyatları şimdi kontrol et (Telegram için TELEGRAM
 python3 -m http.server   # siteyi http://localhost:8000 adresinde aç
 ```
 
+## TradingView: Çift Kırılım Trend Botu
+
+Bu depoda ayrıca TradingView için bir trend takip stratejisi bulunur: fiyat hem trend çizgisini hem de yatay
+seviyeyi kırdığında (çift kırılım) işlem açar, ATR tabanlı iz süren stopla trendi takip eder.
+Kod ve kurulum: [`tradingview/`](tradingview/README.md)
+
 ## Bilinmesi gerekenler
 
 - **Bazı siteler bot koruması kullanır.** Özellikle Hepsiburada ve zaman zaman Trendyol, GitHub sunucularından gelen istekleri engelleyebilir.
