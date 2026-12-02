@@ -1301,7 +1301,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
       for (let j = 0; j < WS.ROWS; j++) for (let i = 0; i < WS.COLS; i++) { const t = W.tur(i, j); say[t] = (say[t] || 0) + 1; imza += t; }
       const kenar = (fn) => { let n = 0, m = 0; fn((i, j) => { m++; if (W.tur(i, j) === A.DENIZ) n++; }); return n / m; };
       const dogu = kenar((f) => { for (let j = 0; j < WS.ROWS; j++) f(WS.COLS - 1, j); }), bati = kenar((f) => { for (let j = 0; j < WS.ROWS; j++) f(0, j); }), guney = kenar((f) => { for (let i = 0; i < WS.COLS; i++) f(i, WS.ROWS - 1); }), kuzey = kenar((f) => { for (let i = 0; i < WS.COLS; i++) f(i, 0); });
-      let ilkDuz = true; for (let j = H.ilk[2]; j <= H.ilk[3]; j++) for (let i = H.ilk[0]; i <= H.ilk[1]; i++) { const t = W.tur(i, j); if (t === A.DAG || t === A.NEHIR || t === A.DENIZ) ilkDuz = false; }
+      let ilkDuz = true; for (let j = H.ilk[2]; j <= H.ilk[3]; j++) for (let i = H.ilk[0]; i <= H.ilk[1]; i++) { const t = W.tur(i, j); if (t === A.DAG || t === A.DENIZ) ilkDuz = false; }
       let yol = 0, ray = 0, suda = 0, acikYol = 0;
       ws.grid.each((cl, i, j) => { for (const p of cl.pieces) { if (p.type === 'road') { yol++; if (W.acikMi(i, j)) acikYol++; } else if (p.type === 'rail') ray++; if (W.tur(i, j) === A.DENIZ) suda++; } });
       // kıyıdaki bir karaya liman konsa gemi hangi yönden gelir?

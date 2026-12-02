@@ -692,12 +692,14 @@
         const mv = tr.mv;
         mv.step(dt, { look: 4.6, vmax: V_TRAIN, acc: 1.1, dec: 2.4, replan: true, choose: (m) => this.chooseRail(tr, m) });
         tr.wheelA += (mv.v * dt) / (0.11 * SC);
-        if (tr.kay > 0) { tr.kay -= (mv.v * dt) / 2.6; if (tr.kay <= 0) { tr.kay = 0; mv.tut = null; } } // karşı hatta geçiş: 2,6 m'de tamamlanır
+        if (tr.kay > 0) { tr.kay -= (mv.v * dt) / 1.5; if (tr.kay <= 0) { tr.kay = 0; mv.tut = null; } } // karşı hatta geçiş: 1,5 m (karşı hattın tutulan bloğundan çıkmadan)'de tamamlanır
         // istasyon (çıkmaz): dur, bekle, geri dön
         const h = mv.head();
         if (mv.planEnd === 'stop' && !mv.plan.length && h.dout === 'C' && mv.v < 0.03 && mv.s >= h.len - 0.06) {
           tr.dwell += dt;
-          if (tr.dwell > 2.2) { tr.dwell = 0; this.stats.trains++; if (this.reverseTrain(tr)) {} }
+          // gardan dönüş: karşı hatta kayarken yanından tren geçmesin (yakında tren varsa biraz daha bekler)
+          const yakin = tr.dwell > 2.2 && tr.dwell < 14 && this.trains.some((o) => o !== tr && !o.fade && o.units.some((u) => tr.units.some((v) => Math.hypot(u.g.position.x - v.g.position.x, u.g.position.z - v.g.position.z) < 2.6)));
+          if (tr.dwell > 2.2 && !yakin) { tr.dwell = 0; this.stats.trains++; if (this.reverseTrain(tr)) {} }
         } else tr.dwell = 0;
         // karşılıklı kilitlenme: daha uzun bekleyen geri döner
         if (mv.wait > 2.4 && mv.blockOwner && mv.blockOwner.kind === 'train') {

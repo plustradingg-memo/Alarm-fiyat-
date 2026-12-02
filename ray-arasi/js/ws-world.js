@@ -24,7 +24,7 @@
   WS.HARITALAR = [
     { ad: 'Körfez', tanim: 'Deniz doğuda, dağlar kuzeybatıda, ova güneybatıda. Nehir şehrin kuzeyinden geçer.',
       yon: { x: 1, z: 0 }, derin: (i, j) => i - (32.6 + 2.2 * Math.sin(j * 0.17 + 0.6) + 1.0 * Math.sin(j * 0.43 + 2.0)),
-      dag: [[3, 4, 13, 12]], ova: [1, 15, 42, 54], ilk: [8, 30, 24, 47], tarla: (i, j) => j >= 37 && i <= 19, tohum: 0,
+      dag: [[3, 4, 13, 12]], ova: [1, 15, 42, 54], ilk: [8, 28, 24, 47], tarla: (i, j) => j >= 37 && i <= 19, tohum: 0,
       nehir: [[[1, -PAY], [3, -6], [4, 0]], [[4, 0], [5, 3], [8, 6], [12, 9], [16, 11], [20, 12], [24, 14], [28, 16], [33, 17], [38, 18]]],
       bas: ['1,3', '2,3', '3,3', '1,4', '2,4', '3,4', '1,5', '2,5', '3,5'] },
     { ad: 'İki Yaka', tanim: 'Nehir şehri ikiye böler: demiryolu ve ova karşı yakada, deniz güneyde. Karşıya köprüyle geçilir.',
