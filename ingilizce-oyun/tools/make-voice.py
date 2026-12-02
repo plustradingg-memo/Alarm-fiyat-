@@ -118,8 +118,7 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
                     if same(heard, text): report.pop(text, None)
                     else: report[text] = {'yöntem': '?', 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': False}
                 if mp3 is None:
-                    audio, info = best(sess, tok, styles, lang, text, asr)
-                    mp3 = encode(audio); made += 1
+                    mp3, info = best(sess, tok, styles, lang, text, asr); made += 1
                     if info: report[text] = info
                     elif text in report: del report[text]
                 clips[text] = [pi, len(blob), len(mp3)]
@@ -277,24 +276,26 @@ def decode(mp3):
     return np.frombuffer(p.stdout, dtype=np.float32)
 
 def best(sess, tok, styles, lang, text, asr):
-    """En iyi söyleyişi seçer. Dönen bilgi None ise klip denetimi geçti (ya da denetim yok)."""
+    """En iyi söyleyişi seçer ve MP3 olarak döndürür. Dönen bilgi None ise klip denetimi geçti (ya da denetim yok).
+    Denetim, uygulamanın çalacağı dosyanın kendisi üzerinde yapılır: ses önce MP3'e çevrilir, sonra o MP3 dinlenir."""
     top = None
     for name, make in candidates(sess, tok, styles, lang, text):
         raw = make()
         if raw is None or len(raw) < SR * 0.12: continue
-        audio = finish(raw)
-        if asr is None: return audio, None
+        mp3 = encode(finish(raw))
+        if asr is None: return mp3, None
+        audio = decode(mp3)
         if isinstance(asr, tuple):
             heard, lp = hear(asr[0], audio, 1)
-            if same(heard, text) and lp > -0.9: return audio, None
+            if same(heard, text) and lp > -0.9: return mp3, None
             heard, lp = hear(asr[1], audio)
         else: heard, lp = hear(asr, audio)
         ok = same(heard, text)
-        if ok and lp > -0.75: return audio, None
+        if ok and lp > -0.75: return mp3, None
         # Hiçbiri tutmazsa: istenen metne en çok benzeyen söyleyiş seçilir (tanımanın kendine güveni değil; emin olunan yanlış daha kötüdür).
         score = (1 if ok else 0, lp if ok else round(difflib.SequenceMatcher(None, norm(heard), norm(text)).ratio(), 2), lp)
-        if top is None or score > top[0]: top = (score, audio, {'yöntem': name, 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': ok})
-    if top is None: return finish(stretch(run(sess, tok, styles, lang, text, 1.0), SPEED)), {'yöntem': 'düz', 'duyulan': '', 'güven': -9, 'tuttu': False}
+        if top is None or score > top[0]: top = (score, mp3, {'yöntem': name, 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': ok})
+    if top is None: return encode(finish(stretch(run(sess, tok, styles, lang, text, 1.0), SPEED))), {'yöntem': 'düz', 'duyulan': '', 'güven': -9, 'tuttu': False}
     return top[1], (None if top[2]['tuttu'] else top[2])
 
 def encode(audio):
