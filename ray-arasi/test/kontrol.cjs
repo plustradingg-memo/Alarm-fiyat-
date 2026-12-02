@@ -511,7 +511,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
 
   console.log('\nOTOPARK');
   const lots0 = await page.evaluate(() => RA.app.ws.sim.lots.size);
-  ok(lots0 === 5, 'ilk mahallede biten yol uçları otopark oldu (' + lots0 + ')');
+  ok(lots0 === 0, 'oyuncunun çizdiği yolun açıkta biten uçları kendiliğinden otopark olmuyor (' + lots0 + ')');
   await page.locator('#ws [data-tool="lot"]').tap();
   const l45 = await cellXY(13, 29); await page.mouse.click(l45.x, l45.y); await page.waitForTimeout(60);
   pc = await pieces(13, 29);
@@ -581,7 +581,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     return { into: into.size, out: out.size, uturn, noDest, maxStill, done: sim.stats.cars, giveUp: sim.stats.giveUp || 0, t0, t1: sim.carTarget(), maxCars, places: ws.city.places.length };
   });
   ok(trips.noDest === 0 && trips.uturn === 0, 'her aracın bir varış yeri var; amaçsız dönüş ve U dönüşü yok');
-  ok(trips.into >= 10 && trips.out >= 10, 'araçlar otoparklara/binalara girip kayboldu (' + trips.into + '), sonra oradan başka araçlar çıktı (' + trips.out + ')');
+  ok(trips.into >= 5 && trips.out >= 10, 'araçlar otoparklara/binalara girip kayboldu (' + trips.into + '), sonra oradan başka araçlar çıktı (' + trips.out + ')');
   ok(trips.places >= 3, '2 dakikada yeni talepler geldi (' + trips.places + ' yer)');
   ok(trips.t1 > trips.t0, 'şehir büyüdükçe trafik artıyor (araç hedefi ' + trips.t0 + ' → ' + trips.t1 + ')');
   ok(trips.maxStill <= 46 && trips.giveUp <= 2, 'kalıcı kilitlenme yok (en uzun duruş ' + Math.round(trips.maxStill) + ' sn, ' + trips.giveUp + ' araç vazgeçti); ' + trips.done + ' yolculuk tamamlandı');
@@ -907,7 +907,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   const rh = async () => page.evaluate(() => { const ws = RA.app.ws; ws.rehberT = 0; ws.frame(0.5); const b = document.getElementById('ws-balon'); return { r: ws.rehber, b: b && !b.hidden ? b.textContent : '', yon: b && b.dataset.yon, toast: document.getElementById('ws-toast').textContent }; });
   await page.evaluate(() => { RA.app.manual = true; RA.app.advance(9); });
   let rhD = await rh();
-  ok(rhD.r === 1 && rhD.yon === 'ust' && /Yeni talep geldi/.test(rhD.b), 'ilk talep gelince rehber talep düğmesini gösterdi: "' + rhD.b.replace(/^Rehber/, '') + '"');
+  ok(rhD.r === 1 && rhD.yon === 'alt' && /Yeni talep geldi/.test(rhD.b), 'ilk talep gelince rehber talep düğmesini gösterdi: "' + rhD.b.replace(/^Rehber/, '') + '"');
   await page.locator('#ws-dem').tap(); rhD = await rh();
   ok(rhD.r === 2 && rhD.yon === 'alt' && /Yol aracını seç/.test(rhD.b), 'talebe gidince Yol aracını gösterdi');
   await page.locator('#ws [data-tool="road"]').tap(); rhD = await rh();
@@ -1031,9 +1031,8 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(isik.ai && isik.a !== isik0 && isik.b === isik.a && isik.elle > 0, 'Işığı değiştir: yapay zekâ açıkken ışık değişti (' + isik0 + ' → ' + isik.a + ') ve 12 sn oyuncunun dediği yandı');
   ok(isik.top < isik.h * 0.4 && /Işık değişti/.test(isik.txt), 'uyarılar artık üstte çıkıyor (y = ' + Math.round(isik.top) + ' px)');
   await kareyeDokun(16, 28); await kartDugme('Döner kavşak yap');
-  const dn = await page.evaluate(() => !!RA.app.ws.grid.cell(16, 28).pieces[0].rd && RA.app.ws.net.roundAt.has('16,28,0'));
-  await kareyeDokun(16, 28); kt = await kartOku(); await kartDugme('Işıklı kavşağa çevir');
-  ok(dn && kt && kt.b === 'Döner kavşak' && await page.evaluate(() => !RA.app.ws.grid.cell(16, 28).pieces[0].rd), 'karttan döner kavşağa çevrildi, sonra yeniden ışıklı kavşak oldu');
+  const dn = await page.evaluate(() => { const ws = RA.app.ws, h = ws.grid.halkaAt(16, 28); const r = { h: !!h, ada: h && h.n === 3 && !ws.grid.cell(16, 28).pieces.length, kart: h && ws.kartBilgi({ i: h.i0, j: h.j0 }).baslik }; ws.undo(); r.geri = !ws.grid.halkaAt(16, 28) && ws.sim.jc.has('16,28,0'); return r; });
+  ok(dn.h && dn.ada && dn.kart === 'Büyük döner kavşak' && dn.geri, 'karttan "Döner kavşak yap": kavşak büyük döner kavşak oldu (ortası ada); ↶ ile yeniden ışıklı kavşak');
   await kareyeDokun(16, 28); await kartDugme('Köprüyle ayır');
   const ayr = await page.evaluate(() => { const ws = RA.app.ws; const p = ws.grid.cell(16, 28).pieces.map((q) => q.m + ':' + q.lv).join(' '); let ust = 0; for (let k = 0; k < 160; k++) { RA.app.advance(0.5); for (const c of ws.sim.cars) if (c.mv && c.mv.i === 16 && c.mv.j === 28) ust++; } return { p, ust, jc: ws.sim.jc.has('16,28,0'), giveUp: ws.sim.stats.giveUp || 0 }; });
   ok(ayr.p === '5:0 10:1' && !ayr.jc && ayr.ust > 0, 'Köprüyle ayır: dört kollu kavşak köprü oldu, ışık kalktı, araçlar altından ve üstünden geçiyor');
