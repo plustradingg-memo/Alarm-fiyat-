@@ -1196,8 +1196,24 @@
     }
     otoyolYap(c, p0) {
       const L = this.yolParcasi(c, p0), ac = !p0.hw;
+      // otoyol yan yolların katıldığı üç kollu kavşaklardan düz devam eder (yan yol otoyola yandan katılır)
+      if (WS.portCount(p0.m) === 2) {
+        const g = this.grid, gor = new Set(L), kav = this.otoKav = [];
+        const yuru = (i, j, d) => {
+          for (let n = 0; n < 80; n++) {
+            const mt = WS.mate(g, i, j, d, 'road'); if (!mt || mt.p.lv !== 0 || mt.p.rd || g.cell(mt.i, mt.j).pieces.length !== 1) return;
+            const ps = WS.ports(mt.p.m), gel = WS.OPP[d];
+            if (ps.length === 2) { if (!gor.has(mt.p)) { gor.add(mt.p); L.push(mt.p); } d = ps.find((x) => x !== gel); }
+            else if (ps.length === 3 && ps.includes(d)) { if (!gor.has(mt.p)) { gor.add(mt.p); kav.push(mt.p); } } // kavşaktan düz geç: otoyol kavşağı (yan yol katılır)
+            else return;
+            i = mt.i; j = mt.j;
+          }
+        };
+        for (const d of WS.ports(p0.m)) yuru(c.i, c.j, d);
+      }
       this.pushUndo();
       for (const p of L) { if (ac) p.hw = 1; else delete p.hw; }
+      for (const p of this.otoKav || []) { if (ac) p.hw = 2; else delete p.hw; } this.otoKav = null;
       this.commit(ac ? RA.t('Otoyol oldu: bu yolun {n} karesinde araçlar 1,6 kat hızlı gider.', { n: L.length }) : RA.t('Yol yeniden normal yol.'));
     }
     // dört kollu kavşağı köprüyle (lv 1) ya da alt geçitle (lv -1) ayır

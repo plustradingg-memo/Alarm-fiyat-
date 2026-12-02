@@ -579,6 +579,13 @@ havada (lv 1). Altındaki dik düz yolların, rayların ve nehrin üstünden ge�
 üstünden köprüyle geçer (kesintisiz). Otoyolda her yönde iki şerit vardır: araç otoyola girerken şeridini seçer, öbür
 şeritteki araç önünü kesmez; böylece yan yana dört araç sığar.
 
+**Otoyola yandan katılım:** Otoyola çevrilen yol, yan yolların katıldığı üç kollu kavşaklardan düz geçer; bu kavşaklar
+otoyol kavşağı olur (`hw: 2`): ışık ve yaya geçidi yoktur, otoyol dört şeridiyle kesintisiz çizilir, yan yol yol
+verip katılır.
+
+**Geniş başlangıç alanı:** Her harita 3×3 bölgeyle (24×24 kare) açılır; bu alanda orman ve tarla yoktur, ağaçlar
+seyrektir, planlı büyümeye yer kalır. Bölge sınırları buna göre 5 artırıldı.
+
 **Ses düğmesi üstte:** Atölyenin üst sırasında YZ düğmesinin yerinde üç durumlu ses düğmesi var (ses ve müzik → müzik
 kapalı → sessiz); dokununca durumu üstte yazar. Yapay zekâ ayarı ⋯ menüsüne taşındı.
 

@@ -16,7 +16,7 @@
   const A = { CIM: 0, KUM: 1, DENIZ: 2, NEHIR: 3, DAG: 4, ORMAN: 5, TARLA: 6, OVA: 7 };
   Object.assign(WS, { A, K, SU_Y, PAY });
   // aşamaya göre en çok açık bölge (Köy, Kasaba, İlçe, Şehir, Büyükşehir)
-  const ACIK_SINIR = [6, 10, 15, 22, 40];
+  const ACIK_SINIR = [11, 15, 20, 27, 45]; // ilk şehir 3×3 bölgeyle (24×24 kare, planlı büyümeye yer) başlar
   /* ---------- üç harita: her şehir yuvası başka bir coğrafyada kurulur ----------
    * yon: denizin yönü; derin(i,j): kare denizin kaç kare içinde (artı: deniz); dag: [x, z, rx, rz] kütleleri;
    * ova: havalimanı ovası [i0, i1, j0, j1]; ilk: düz ve boş ilk mahalle; nehir: kare kare çizilen kollar;
@@ -24,19 +24,19 @@
   WS.HARITALAR = [
     { ad: 'Körfez', tanim: 'Deniz doğuda, dağlar kuzeybatıda, ova güneybatıda. Nehir şehrin kuzeyinden geçer.',
       yon: { x: 1, z: 0 }, derin: (i, j) => i - (32.6 + 2.2 * Math.sin(j * 0.17 + 0.6) + 1.0 * Math.sin(j * 0.43 + 2.0)),
-      dag: [[3, 4, 13, 12]], ova: [1, 15, 42, 54], ilk: [8, 23, 24, 39], tarla: (i, j) => j >= 37 && i <= 19, tohum: 0,
+      dag: [[3, 4, 13, 12]], ova: [1, 15, 42, 54], ilk: [8, 30, 24, 47], tarla: (i, j) => j >= 37 && i <= 19, tohum: 0,
       nehir: [[[1, -PAY], [3, -6], [4, 0]], [[4, 0], [5, 3], [8, 6], [12, 9], [16, 11], [20, 12], [24, 14], [28, 16], [33, 17], [38, 18]]],
-      bas: ['1,3', '2,3', '1,4', '2,4'] },
+      bas: ['1,3', '2,3', '3,3', '1,4', '2,4', '3,4', '1,5', '2,5', '3,5'] },
     { ad: 'İki Yaka', tanim: 'Nehir şehri ikiye böler: demiryolu ve ova karşı yakada, deniz güneyde. Karşıya köprüyle geçilir.',
       yon: { x: 0, z: 1 }, derin: (i, j) => j - (49.6 + 1.7 * Math.sin(i * 0.21 + 1.0) + 0.8 * Math.sin(i * 0.5 + 2.2)),
-      dag: [[38, 3, 12, 13]], ova: [26, 38, 30, 43], ilk: [0, 15, 16, 31], tarla: (i, j) => i <= 14 && j <= 13, tohum: 100,
+      dag: [[38, 3, 12, 13]], ova: [26, 38, 30, 43], ilk: [0, 18, 16, 39], tarla: (i, j) => i <= 14 && j <= 13, tohum: 100,
       nehir: [[[19, -PAY], [19, 14], [21, 22], [21, 30], [19, 38], [19, 46], [20, 54]]],
-      bas: ['0,2', '1,2', '0,3', '1,3'] },
+      bas: ['0,2', '1,2', '2,2', '0,3', '1,3', '2,3', '0,4', '1,4', '2,4'] },
     { ad: 'Dağ Geçidi', tanim: 'Şehir vadide kurulur; deniz batıda, sıradağların ardında. Kıyıya geçitten ya da tünelle ulaşılır, ova nehrin güneyinde.',
       yon: { x: -1, z: 0 }, derin: (i, j) => (4.4 + 1.6 * Math.sin(j * 0.19 + 2.0) + 0.8 * Math.sin(j * 0.47 + 0.4)) - i,
-      dag: [[13, 11, 6.5, 21], [13, 49, 6.5, 21]], ova: [24, 38, 40, 53], ilk: [24, 39, 16, 31], tarla: (i, j) => i >= 25 && j <= 12, tohum: 200,
+      dag: [[13, 11, 6.5, 21], [13, 49, 6.5, 21]], ova: [24, 38, 40, 53], ilk: [20, 39, 16, 39], tarla: (i, j) => i >= 25 && j <= 12, tohum: 200,
       nehir: [[[40 + PAY - 1, 36], [26, 36], [25, 33], [20, 33], [17, 30], [3, 30]]],
-      bas: ['3,2', '4,2', '3,3', '4,3'] },
+      bas: ['2,2', '3,2', '4,2', '2,3', '3,3', '4,3', '2,4', '3,4', '4,4'] },
   ];
   WS.haritaNo = 0;
   WS.harita = () => WS.HARITALAR[WS.haritaNo];
@@ -427,7 +427,8 @@
         };
         if (a === A.ORMAN) { const n = 3 + Math.floor(r() * 2); for (let q = 0; q < n; q++) agac(x + (r() - 0.5) * 1.5, z + (r() - 0.5) * 1.5, 0.7 + r() * 0.35); }
         else if (a === A.CIM) {
-          const q = r();
+          const IL = WS.harita().ilk, ilkte = i >= IL[0] && i <= IL[1] && j >= IL[2] && j <= IL[3]; // ilk şehir alanı açık ve düzenli: seyrek ağaç
+          const q = ilkte ? 0.42 + r() * 0.58 * (r() < 0.12 ? 0 : 1) : r();
           if (q < 0.42) { const n = 1 + Math.floor(r() * 3); for (let k = 0; k < n; k++) agac(x + (r() - 0.5) * 1.3, z + (r() - 0.5) * 1.3, 0.6 + r() * 0.3); }
           else if (q < 0.56) { if (i < 0 || j < 0 || i >= this.cols || j >= this.rows) ev(x, z); else agac(x + (r() - 0.5) * 1.1, z + (r() - 0.5) * 1.1, 0.6 + r() * 0.3); }
           else if (q < 0.66) for (let k = 0; k < 3; k++) add('cali', x + (r() - 0.5) * 1.4, 0.12, z + (r() - 0.5) * 1.4, 0.85, 0.6, 0.7, r() * 6, RA.pick(LEAF, r));

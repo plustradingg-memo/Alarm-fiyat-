@@ -115,6 +115,10 @@
       this.yieldAt = new Map();
       this.junctions = this.junctions.filter((jn) => {
         if (jn.ports.length !== 3) return true;
+        // otoyola yandan katılım: iki karşılıklı kol otoyol, üçüncü kol yol verir (ışık ve yaya geçidi yok)
+        const hwK = jn.ports.filter((d) => { const mt = WS.mate(this.g, jn.i, jn.j, d, 'road'); return mt && mt.p.hw; });
+        if (jn.p.hw === 2 && hwK.length >= 2) { const ax = hwK.find((d) => hwK.includes(OPP[d])); if (ax) hwK.splice(0, hwK.length, ax, OPP[ax]); }
+        if (jn.p.hw === 2 && hwK.length === 2 && hwK[0] === OPP[hwK[1]]) { this.yieldAt.set(jn.key, { minor: jn.ports.find((d) => !hwK.includes(d)), info: jn, otoyol: hwK }); return false; }
         const minor = jn.ports.filter((d) => this.armToLot(jn.i, jn.j, d));
         if (minor.length !== 1) return true;
         this.yieldAt.set(jn.key, { minor: minor[0], info: jn });

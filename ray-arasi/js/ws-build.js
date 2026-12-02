@@ -266,7 +266,8 @@
         c.pieces.forEach((p, k) => {
           const fam = FAMILY[p.type];
           const ps = WS.ports(p.m);
-          const w = p.type === 'road' && p.hw && p.lv === 0 ? 1.92 : W[p.type]; // otoyol dört şeritli: kareyi kaplar
+          const yjM = fam === 'road' && p.lv === 0 && ps.length === 3 ? ((net.yieldAt.get(i + ',' + j + ',' + k) || {}).otoyol || null) : null; // otoyola katılım kavşağı
+          let w = p.type === 'road' && p.hw === 1 && p.lv === 0 ? 1.92 : W[p.type]; // otoyol dört şeritli: kareyi kaplar
           const yOf = (a, b) => { const h0 = a === 'C' ? 0 : hEdge(i, j, k, a), h1 = b === 'C' ? 0 : hEdge(i, j, k, b); return (s, L) => (h0 === h1 ? h0 : h0 + (h1 - h0) * RA.smooth(s / L)); };
           // bu parçanın çizim yolları
           const paths = [];
@@ -274,11 +275,13 @@
           else if (ps.length === 1) paths.push([ps[0], 'C']);
           else if (ps.length === 2) paths.push([ps[0], ps[1]]);
           else if (fam === 'rail') { for (let a = 0; a < ps.length; a++) for (let b = a + 1; b < ps.length; b++) paths.push([ps[a], ps[b]]); }
+          else if (yjM) { paths.push([yjM[0], yjM[1]]); paths.push([ps.find((d) => !yjM.includes(d)), 'C']); } // otoyol düz geçer, yan yol katılır
           else ps.forEach((d) => paths.push([d, 'C']));
           const elev = p.lv !== 0 || ps.some((d) => hEdge(i, j, k, d) !== 0);
           const tr = terr(i, j);
           const BL = fam === 'road' && p.rd && p.lv === 0 ? net.blokOf(i, j) : null; // büyük döner kavşağın karesi
           for (const [a, b] of paths) {
+            const hwY = yjM ? b !== 'C' : !!p.hw; if (yjM) w = hwY ? 1.92 : W.road;
             if (BL && (a === BL.I || a === BL.O)) continue; // iç kollar: büyük dairenin altında
             const path = this.centerPath(net, i, j, a, b);
             const L = path.length, yf = yOf(a, b);
@@ -311,13 +314,13 @@
             }
             // yüzeyler
             if (fam === 'road') {
-              stat.add(new T.Mesh(ext(path, 0, L, 0.15, (s) => { const y = yy(s) + 0.025; return [[-w / 2, y], [w / 2, y]]; }), p.hw ? m.otoyol : m.asphalt));
-              if (p.hw) for (const sgn of [-1, 1]) stat.add(new T.Mesh(ext(path, 0, L, 0.15, (s) => { const y = yy(s) + 0.031; return [[sgn * (w / 2 - 0.1) - 0.025, y], [sgn * (w / 2 - 0.1) + 0.025, y]]; }), m.yellow));
+              stat.add(new T.Mesh(ext(path, 0, L, 0.15, (s) => { const y = yy(s) + 0.025; return [[-w / 2, y], [w / 2, y]]; }), hwY ? m.otoyol : m.asphalt));
+              if (hwY) for (const sgn of [-1, 1]) stat.add(new T.Mesh(ext(path, 0, L, 0.15, (s) => { const y = yy(s) + 0.031; return [[sgn * (w / 2 - 0.1) - 0.025, y], [sgn * (w / 2 - 0.1) + 0.025, y]]; }), m.yellow));
               if (ps.length <= 2 && p.ow) {
                 // tek yön: yol boyunca beyaz oklar (gidiş yönüne bakar)
                 const ters = p.ow === a;
                 for (let s = 0.5; s < L - 0.2; s += 0.9) { const P = path.at(s), Tn = path.tan(s); const ok = mesh(RA.geo('wsOk', () => { const sh = new T.Shape(); sh.moveTo(0.2, 0); sh.lineTo(0.02, 0.14); sh.lineTo(0.02, 0.05); sh.lineTo(-0.2, 0.05); sh.lineTo(-0.2, -0.05); sh.lineTo(0.02, -0.05); sh.lineTo(0.02, -0.14); sh.lineTo(0.2, 0); const g2 = new T.ShapeGeometry(sh); g2.rotateX(-Math.PI / 2); return g2; }), m.white, P.x, yy(s) + 0.036, P.z, false); ok.rotation.y = -Math.atan2(Tn.z, Tn.x) + (ters ? Math.PI : 0); stat.add(ok); }
-              } else if (ps.length <= 2 && p.hw && p.lv === 0) {
+              } else if ((ps.length <= 2 || (yjM && b !== 'C')) && hwY && p.lv === 0) {
                 // dört şerit: ortada çift sarı çizgi, her yönde iki şeridi ayıran kesikli beyaz çizgi
                 for (const sgn of [-1, 1]) stat.add(new T.Mesh(ext(path, 0, L, 0.15, (s) => { const y = yy(s) + 0.031; return [[sgn * 0.05 - 0.02, y], [sgn * 0.05 + 0.02, y]]; }), m.yellow));
                 for (const off of [-0.52, 0.52]) for (let s = 0.25; s < L - 0.15; s += 0.5) { const P = path.at(s), Tn = path.tan(s); const d = mesh(RA.geo('wsdash', () => new T.BoxGeometry(0.26, 0.01, 0.05)), m.white, P.x - Tn.z * off, yy(s) + 0.035, P.z + Tn.x * off, false); d.rotation.y = -Math.atan2(Tn.z, Tn.x); stat.add(d); }
@@ -379,12 +382,12 @@
             stat.add(mesh(RA.geo('wsRdBor', () => new T.CylinderGeometry(0.44, 0.46, 0.09, 28)), m.white, x, 0.05, z, false));
             stat.add(mesh(RA.geo('wsRdAda', () => new T.CylinderGeometry(0.4, 0.4, 0.1, 28)), m.grass, x, 0.06, z, false));
             const ag = M.tree(RA.rng(i * 7 + j), 'round', 0.55); ag.position.set(x, 0.1, z); stat.add(ag);
-          } else if ((fam === 'road' || p.type === 'taxi') && ps.length !== 2) {
+          } else if ((fam === 'road' || p.type === 'taxi') && ps.length !== 2 && !yjM) {
             const pad = ps.length === 1 && !p.cu ? new T.BoxGeometry(1.75, 0.02, 1.75) : new T.BoxGeometry(w, 0.02, w);
             stat.add(mesh(pad, fam === 'road' ? m.asphalt : m.concrete, x, yC + 0.027, z, false));
             if (ps.length === 1 && p.type === 'taxi') { const bar = mesh(new T.BoxGeometry(0.9, 0.012, 0.07), m.yellow, x - DV[ps[0]].x * 0.55, 0.034, z - DV[ps[0]].z * 0.55, false); if (DV[ps[0]].x) bar.rotation.y = Math.PI / 2; stat.add(bar); }
           }
-          if (fam === 'road' && ps.length >= 3 && !p.rd) {
+          if (fam === 'road' && ps.length >= 3 && !p.rd && !yjM) {
             // yaya geçidi ve dur çizgisi (döner kavşakta yok)
             for (const d of ps) {
               if (BL && (d === BL.I || d === BL.O)) continue; // büyük döner kavşağın içinde yaya geçidi olmaz

@@ -34,7 +34,7 @@
     each(fn) { for (let j = 0; j < this.rows; j++) for (let i = 0; i < this.cols; i++) fn(this.cells[j * this.cols + i], i, j); }
     serialize() {
       const out = [];
-      this.each((c, i, j) => c.pieces.forEach((p) => out.push([i, j, p.type, p.m, p.lv, p.ax || '', p.ow || '', p.hw ? 1 : 0, p.rd ? 1 : 0, p.isk || '', p.on ? 1 : 0, p.cu ? 1 : 0])));
+      this.each((c, i, j) => c.pieces.forEach((p) => out.push([i, j, p.type, p.m, p.lv, p.ax || '', p.ow || '', p.hw || 0, p.rd ? 1 : 0, p.isk || '', p.on ? 1 : 0, p.cu ? 1 : 0])));
       return { v: WS.SAVE_V, cols: this.cols, rows: this.rows, p: out, h: this.halkalar.map((h) => [h.i0, h.j0, h.n]) };
     }
     static load(o) {
@@ -42,7 +42,7 @@
       // farklı boyuttaki eski kayıt yeni tahtaya ortalanarak yerleşir (taşan kısım kırpılır)
       const oi = o && o.cols ? Math.floor((g.cols - o.cols) / 2) : 0;
       const oj = o && o.rows ? Math.floor((g.rows - o.rows) / 2) : 0;
-      if (o && o.p) o.p.forEach(([i, j, type, m, lv, ax, ow, hw, rd, isk, on, cu]) => { const c = g.cell(i + oi, j + oj); if (c && c.pieces.length < 2) c.pieces.push({ type, m, lv, ax: ax || undefined, ow: ow || undefined, hw: hw ? 1 : undefined, rd: rd ? 1 : undefined, isk: isk || undefined, on: on ? 1 : undefined, cu: cu ? 1 : undefined }); });
+      if (o && o.p) o.p.forEach(([i, j, type, m, lv, ax, ow, hw, rd, isk, on, cu]) => { const c = g.cell(i + oi, j + oj); if (c && c.pieces.length < 2) c.pieces.push({ type, m, lv, ax: ax || undefined, ow: ow || undefined, hw: hw || undefined, rd: rd ? 1 : undefined, isk: isk || undefined, on: on ? 1 : undefined, cu: cu ? 1 : undefined }); });
       if (o && Array.isArray(o.h)) g.halkalar = o.h.filter((h) => Array.isArray(h) && (h[2] === 2 || h[2] === 3)).map(([i0, j0, n]) => ({ i0: i0 + oi, j0: j0 + oj, n }));
       normalize(g);
       return g;
@@ -129,6 +129,7 @@
           // önceden konan parça bağlanınca sıradan parça olur (döner kavşak üç kol bağlanınca)
           if (p.on && count(p.m) >= (p.rd ? 3 : 2) && ports(p.m).every((d) => !g.inside(i + DV[d].x, j + DV[d].z) || mate(g, i, j, d, fam))) { delete p.on; changed = true; }
           // tek yön yalnızca iki kollu yolda, döner kavşak yalnızca zemindeki tek parça kavşakta geçerli
+          if (p.hw === 2 && (p.type !== 'road' || count(p.m) !== 3 || p.lv !== 0)) { p.hw = count(p.m) === 2 ? 1 : undefined; if (!p.hw) delete p.hw; changed = true; }
           if (p.ow && (p.type !== 'road' || count(p.m) !== 2 || !(p.m & BIT[p.ow]))) { delete p.ow; changed = true; }
           if (p.isk && (p.type !== 'road' || p.lv !== 0 || !(p.m & BIT[p.isk]))) { delete p.isk; changed = true; }
           if (p.rd && !p.hk && (p.type !== 'road' || (count(p.m) < 3 && !p.on) || p.lv !== 0 || c.pieces.length !== 1)) { delete p.rd; changed = true; }
