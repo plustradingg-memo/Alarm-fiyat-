@@ -517,6 +517,37 @@ hızlanır). Harita düğmesi **trafik haritasını** açar: her yol karesi ara�
 beklediğine göre yeşil, sarı ya da kırmızı boyanır. Haritayı hiç açmamış oyuncuya ilk sıkışmada düğmeyi gösteren bir
 balon çıkar; balona dokununca harita açılır.
 
+**Planlı görünüm ve ölçek:** Oynanan alanda artık dağınık süs evi yoktur (uzak manzaradaki köyler durur); evler
+yalnızca mahallelerde, düzenli durur. Ölçek de gerçekçi: araba yaklaşık 1 m, ev 1,3–1,5 m genişliğinde.
+- **Mahalle** bağlanınca giriş karesindeki ev ve garajın yanına iki müstakil evle (bahçe, çit, garaj, ağaç) bir ev
+  topluluğu olur; büyüdükçe 3, 4 ve 6 kareye yayılır, tam büyüyünce iki karesi üç katlı apartmana döner.
+- **AVM** bağlanınca yanına büyük bir alışveriş bloğu kurulur (cam giriş, renkli kuşak, tente, çatıda klima üniteleri,
+  tabela kulesi); büyüyünce ikinci kanat gelir. **Fabrika** testere dişi çatılı üretim holüyle, **ofis** cam şeritli
+  kuleyle, **liman** depo ve konteyner yığınlarıyla başlar ve büyür.
+- **Raylar çift hat:** her ray karesinde iki hat yan yana uzanır; trenler sağdaki hattan gider, karşıdan gelen trenle
+  yan yana geçer (iki kollu rayda her yönün kendi bloğu var). Makas ve hemzemin geçit tek bloktur.
+- **Gar:** rayın bittiği yerde iki peron hattı kırmızı tamponlarla biter; iki yanda sundurmalı peronlar, arkada
+  saat kuleli gar binası durur. Tren sağ hattan girip perona yanaşır, bekler ve dönüşte makastan geçer gibi öbür hatta
+  kayarak çıkar; karşı hat doluysa bekler.
+- **Tren ve uçak talebi mahallelerden gelir, makul oranda:** ilk gar iki mahalle bağlanınca istenir, sonra her dört
+  mahallede bir; havalimanı beş mahallede (İlçe olunca), sonra her dört mahallede bir yeni kapı. Gar, mahallelerin
+  yakınına düşmeye çalışır. Gara altı kare içindeki mahalleden %20 daha az araba çıkar (sakinlerin bir kısmı trenle
+  gider); mahallenin kartında "gara yakın" yazar.
+
+**Üç şehir, üç ayrı harita:** Her şehir yuvası başka bir coğrafyada kurulur (`WS.HARITALAR`, `js/ws-world.js`):
+- **Şehir 1 · Körfez:** deniz doğuda, dağlar kuzeybatıda, ova güneybatıda; nehir şehrin kuzeyinden geçer.
+- **Şehir 2 · İki Yaka:** nehir haritayı kuzeyden güneye ikiye böler; ilk mahalle batı yakada, demiryolu ve
+  havalimanı ovası karşı yakada, deniz güneyde. Büyümek için nehre köprü kurmak gerekir.
+- **Şehir 3 · Dağ Geçidi:** şehir doğudaki vadide başlar; deniz batıda, sıradağların ardındadır. Kıyıya (liman, plaj)
+  nehrin aktığı geçitten ya da tünelle ulaşılır; ova nehrin güneyindedir.
+Her haritanın kendi başlangıç yolları ve demiryolu vardır (`WS.starts.sehir`, `sehir1`, `sehir2`); gemiler limana
+denizin olduğu yönden gelir. Harita şehrin kaydında saklanır (`harita`); haritası yazılmamış eski kayıtlar Körfez'de
+açılır. Şehirlerim panelinde her şehrin haritası ve tanımı yazar; yeni şehir kurulunca harita bir kartla tanıtılır.
+
+**Bölümlerde dokun → bilgi:** Bölümlerde bir binaya dokununca üstteki bildirimde ne istediği yazar ("Turuncu ev:
+hedefi turuncu fabrika. Henüz yola bağlı değil…"); trafik akarken sıkışan bir yola dokununca ne yapılabileceği
+(ışık önceliği, döner kavşak, ikinci yol) yazar ve ucundaki kavşak işaretlenir.
+
 **Dokun ve müdahale et:** Atölyede bir şeye dokununca üstte bir **bilgi kartı** açılır: ne olduğunu, ne durumda
 olduğunu ve ne yapılabileceğini düğmeleriyle gösterir (dokunulan kareyi beyaz bir halka işaretler).
 - **Talep** (turuncu işaret): ne istediği (yol, ray, taksi yolu) ve nasıl bağlanacağı; düğmeler: gereken aracı seç,
@@ -792,7 +823,8 @@ Gerçek dokunuş ve sürüklemelerle şunları dener:
   ve itfaiye; tek yön (ters giden araç yok), döner kavşak (kilitlenmeden geçiş), otoyol (1,6 kat hız), otobüs
   hattı, metro (İlçe kilidi, tren, yolcu), feribot iskelesi (yanaşma, araç indirme/bindirme, feribot yokken rampada
   bekleme) ve bunların kaydı; ses ortamı (kıyıda dalga, gece cırcır böceği, uzakta rüzgâr), puan isteğinin
-  kuralları; bilgi kartları (talep, kavşak, yol, boş arazi), yapay zekâ açıkken ışığa müdahale, karttan döner
+  kuralları; planlı görünüm (süs evi yok, mahalle topluluğu, ev arabadan büyük, AVM bloğu), çift hat ray ve gar,
+  mahallelerden gelen tren/uçak talebi; üç ayrı harita (deniz yönü, arazi, başlangıç, kayıt, tanıtım kartı); bölümlerde dokun-bilgi; bilgi kartları (talep, kavşak, yol, boş arazi), yapay zekâ açıkken ışığa müdahale, karttan döner
   kavşak/köprü/otoyol, yolsuz köprü ve döner kavşak, yer taşıma, danışman, uyarıların üstte çıkması; müzik ve üç durumlu
   ses düğmesi; dar telefonda atölye üst sırasının sığması; tablet ve yatay ekran (tam ekran, ortalı çubuklar, tahtanın sığması, çevirince yeniden yerleşme, yatay
   telefonda çevir notu); yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ

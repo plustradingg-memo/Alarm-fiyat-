@@ -320,6 +320,20 @@
       ['road', 'grade', path([16, -1], [16, 34])],
       ['rail', 'grade', path([27, -1], [27, 56])],
     ],
+    // İki Yaka: batı yakada ilk mahalle; demiryolu karşı yakada kuzeyden iner, ovanın güneyinden doğuya çıkar
+    sehir1: [
+      ['road', 'grade', path([-1, 24], [12, 24])],
+      ['road', 'grade', path([12, -1], [12, 30])],
+      ['road', 'grade', path([6, 24], [6, 30], [12, 30])],
+      ['rail', 'grade', path([23, -1], [23, 46], [40, 46])],
+    ],
+    // Dağ Geçidi: vadide ilk mahalle; şehirlerarası yol doğudan gelir, demiryolu dağların eteğinden geçer
+    sehir2: [
+      ['road', 'grade', path([40, 22], [28, 22])],
+      ['road', 'grade', path([28, -1], [28, 28])],
+      ['road', 'grade', path([28, 28], [34, 28], [34, 22])],
+      ['rail', 'grade', path([22, -1], [22, 56])],
+    ],
     road: [
       ['road', 'grade', path([3, -1], [3, 20])],
       ['road', 'grade', path([8, -1], [8, 20])],
@@ -339,5 +353,5 @@
       ['road', 'grade', path([-1, 16], [12, 16])],
     ],
   };
-  WS.start = (key) => WS.template(key, WS.starts);
+  WS.start = (key) => WS.template(key === 'sehir' && WS.haritaNo ? 'sehir' + WS.haritaNo : key, WS.starts);
 })();

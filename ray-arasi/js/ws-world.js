@@ -17,7 +17,31 @@
   Object.assign(WS, { A, K, SU_Y, PAY });
   // aşamaya göre en çok açık bölge (Köy, Kasaba, İlçe, Şehir, Büyükşehir)
   const ACIK_SINIR = [6, 10, 15, 22, 40];
-  WS.BASLANGIC = ['1,3', '2,3', '1,4', '2,4'];
+  /* ---------- üç harita: her şehir yuvası başka bir coğrafyada kurulur ----------
+   * yon: denizin yönü; derin(i,j): kare denizin kaç kare içinde (artı: deniz); dag: [x, z, rx, rz] kütleleri;
+   * ova: havalimanı ovası [i0, i1, j0, j1]; ilk: düz ve boş ilk mahalle; nehir: kare kare çizilen kollar;
+   * bas: baştan açık bölgeler. 0. harita ilk sürümdeki haritanın aynısıdır (eski kayıtlar ona açılır). */
+  WS.HARITALAR = [
+    { ad: 'Körfez', tanim: 'Deniz doğuda, dağlar kuzeybatıda, ova güneybatıda. Nehir şehrin kuzeyinden geçer.',
+      yon: { x: 1, z: 0 }, derin: (i, j) => i - (32.6 + 2.2 * Math.sin(j * 0.17 + 0.6) + 1.0 * Math.sin(j * 0.43 + 2.0)),
+      dag: [[3, 4, 13, 12]], ova: [1, 15, 42, 54], ilk: [8, 23, 24, 39], tarla: (i, j) => j >= 37 && i <= 19, tohum: 0,
+      nehir: [[[1, -PAY], [3, -6], [4, 0]], [[4, 0], [5, 3], [8, 6], [12, 9], [16, 11], [20, 12], [24, 14], [28, 16], [33, 17], [38, 18]]],
+      bas: ['1,3', '2,3', '1,4', '2,4'] },
+    { ad: 'İki Yaka', tanim: 'Nehir şehri ikiye böler: demiryolu ve ova karşı yakada, deniz güneyde. Karşıya köprüyle geçilir.',
+      yon: { x: 0, z: 1 }, derin: (i, j) => j - (49.6 + 1.7 * Math.sin(i * 0.21 + 1.0) + 0.8 * Math.sin(i * 0.5 + 2.2)),
+      dag: [[38, 3, 12, 13]], ova: [26, 38, 30, 43], ilk: [0, 15, 16, 31], tarla: (i, j) => i <= 14 && j <= 13, tohum: 100,
+      nehir: [[[19, -PAY], [19, 14], [21, 22], [21, 30], [19, 38], [19, 46], [20, 54]]],
+      bas: ['0,2', '1,2', '0,3', '1,3'] },
+    { ad: 'Dağ Geçidi', tanim: 'Şehir vadide kurulur; deniz batıda, sıradağların ardında. Kıyıya geçitten ya da tünelle ulaşılır, ova nehrin güneyinde.',
+      yon: { x: -1, z: 0 }, derin: (i, j) => (4.4 + 1.6 * Math.sin(j * 0.19 + 2.0) + 0.8 * Math.sin(j * 0.47 + 0.4)) - i,
+      dag: [[13, 11, 6.5, 21], [13, 49, 6.5, 21]], ova: [24, 38, 40, 53], ilk: [24, 39, 16, 31], tarla: (i, j) => i >= 25 && j <= 12, tohum: 200,
+      nehir: [[[40 + PAY - 1, 36], [26, 36], [25, 33], [20, 33], [17, 30], [3, 30]]],
+      bas: ['3,2', '4,2', '3,3', '4,3'] },
+  ];
+  WS.haritaNo = 0;
+  WS.harita = () => WS.HARITALAR[WS.haritaNo];
+  WS.derin = (i, j) => WS.harita().derin(i, j);
+  Object.defineProperty(WS, 'BASLANGIC', { get: () => WS.harita().bas });
   WS.ACIK_SINIR = ACIK_SINIR;
   const SU = (a) => a === A.DENIZ || a === A.NEHIR;
 
@@ -30,7 +54,7 @@
     return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
   }
   const fbm = (x, y, s) => noise(x, y, s) * 0.6 + noise(x * 2.1, y * 2.1, s + 7) * 0.3 + noise(x * 4.3, y * 4.3, s + 13) * 0.1;
-  WS.kiyi = (j) => 32.6 + 2.2 * Math.sin(j * 0.17 + 0.6) + 1.0 * Math.sin(j * 0.43 + 2.0);
+  WS.kiyi = (j) => 32.6 + 2.2 * Math.sin(j * 0.17 + 0.6) + 1.0 * Math.sin(j * 0.43 + 2.0); // 0. haritanın kıyısı (eski ad)
 
   // Haritayı ve çevresindeki manzarayı (her yanda PAY kare) üretir. t/h: oynanan harita; te/he: manzara dahil.
   WS.arazi = function (cols, rows) {
@@ -38,18 +62,19 @@
     const te = new Uint8Array(EW * EH), he = new Float32Array(EW * EH);
     const ie = (i, j) => (j + PAY) * EW + (i + PAY);
     const icerde = (i, j) => i >= 0 && j >= 0 && i < cols && j < rows;
-    const ilk = (i, j) => i >= 8 && i <= 23 && j >= 24 && j <= 39; // ilk mahalle düz ve boş
+    const H = WS.harita(), s0 = H.tohum;
+    const ilk = (i, j) => i >= H.ilk[0] && i <= H.ilk[1] && j >= H.ilk[2] && j <= H.ilk[3]; // ilk mahalle düz ve boş
     for (let j = -PAY; j < rows + PAY; j++) for (let i = -PAY; i < cols + PAY; i++) {
       let a = A.CIM;
-      if (i >= WS.kiyi(j)) a = A.DENIZ;
+      if (H.derin(i, j) >= 0) a = A.DENIZ;
       else {
-        const dm = 1 - Math.hypot((i - 3) / 13, (j - 4) / 12);
-        const m = dm + (fbm(i * 0.35, j * 0.35, 3) - 0.5) * 0.7;
+        let dm = -9; for (const [x, z, rx, rz] of H.dag) dm = Math.max(dm, 1 - Math.hypot((i - x) / rx, (j - z) / rz));
+        const m = dm + (fbm(i * 0.35, j * 0.35, 3 + s0) - 0.5) * 0.7;
         if (m > 0.32 && !ilk(i, j)) { a = A.DAG; he[ie(i, j)] = RA.clamp((m - 0.32) / 0.68, 0, 1); }
-        else if (i >= 1 && i <= 15 && j >= 42 && j <= 54) a = A.OVA;
-        else if (!ilk(i, j) && j >= 37 && i <= 19 && fbm(i * 0.3, j * 0.3, 23) > 0.45) a = A.TARLA;
-        else if (!ilk(i, j) && fbm(i * 0.22, j * 0.22, 11) > 0.58) a = A.ORMAN;
-        else if (!icerde(i, j) && fbm(i * 0.3, j * 0.3, 23) > 0.6) a = A.TARLA;
+        else if (i >= H.ova[0] && i <= H.ova[1] && j >= H.ova[2] && j <= H.ova[3]) a = A.OVA;
+        else if (!ilk(i, j) && H.tarla(i, j) && fbm(i * 0.3, j * 0.3, 23 + s0) > 0.45) a = A.TARLA;
+        else if (!ilk(i, j) && fbm(i * 0.22, j * 0.22, 11 + s0) > 0.58) a = A.ORMAN;
+        else if (!icerde(i, j) && fbm(i * 0.3, j * 0.3, 23 + s0) > 0.6) a = A.TARLA;
       }
       te[ie(i, j)] = a;
     }
@@ -66,8 +91,8 @@
         }
       }
     };
-    cizgi([[1, -PAY], [3, -6], [4, 0]]); // haritanın dışındaki kaynağı
-    cizgi([[4, 0], [5, 3], [8, 6], [12, 9], [16, 11], [20, 12], [24, 14], [28, 16], [33, 17], [38, 18]]);
+    for (const P of H.nehir) cizgi(P);
+    // (her haritanın nehri kendi tanımında)
     // kumsal: denize değen kara
     const kum = [];
     for (let j = -PAY; j < rows + PAY; j++) for (let i = -PAY; i < cols + PAY; i++) {
@@ -164,11 +189,8 @@
       this.ws = ws; this.scene = ws.scene;
       this.cols = WS.COLS; this.rows = WS.ROWS;
       this.CW = Math.ceil(this.cols / K); this.CH = Math.ceil(this.rows / K);
-      this.ar = WS.arazi(this.cols, this.rows);
-      this.EW = this.ar.EW; this.EH = this.ar.EH;
+      this.araziKur();
       this.ox = -((this.cols - 1) / 2) * S; this.oz = -((this.rows - 1) / 2) * S;
-      this.land = []; // bölge başına kara kare sayısı
-      for (let cz = 0; cz < this.CH; cz++) for (let cx = 0; cx < this.CW; cx++) { let n = 0; this.cellsOf(cx, cz, (i, j) => { if (!SU(this.tur(i, j))) n++; }); this.land[cz * this.CW + cx] = n; }
       this.g = new T.Group(); this.scene.add(this.g);
       this.dyn = new T.Group(); this.g.add(this.dyn);
       this.anims = []; this.ships = new Map(); this.night = 0;
@@ -179,6 +201,29 @@
       this.mats();
       this.zemin();
       this.plan();
+    }
+    araziKur() {
+      this.ar = WS.arazi(this.cols, this.rows);
+      this.EW = this.ar.EW; this.EH = this.ar.EH;
+      this.land = []; // bölge başına kara kare sayısı
+      for (let cz = 0; cz < this.CH; cz++) for (let cx = 0; cx < this.CW; cx++) { let n = 0; this.cellsOf(cx, cz, (i, j) => { if (!SU(this.tur(i, j))) n++; }); this.land[cz * this.CW + cx] = n; }
+    }
+    // başka bir haritaya geç: zemin, süsler ve bulutlar yeniden kurulur (şehir yuvası değişince)
+    haritaKur(n) {
+      n = RA.clamp(n | 0, 0, WS.HARITALAR.length - 1);
+      if (n === WS.haritaNo) return false;
+      WS.haritaNo = n;
+      this.scene.remove(this.g);
+      this.g.traverse((o) => { if (o.isInstancedMesh) o.dispose(); });
+      if (this.zgeo) this.zgeo.dispose();
+      if (this.ortuTex) { this.ortuTex.dispose(); this.ortuMat.dispose(); this.ortu.geometry.dispose(); }
+      this.g = new T.Group(); this.scene.add(this.g);
+      this.dyn = new T.Group(); this.g.add(this.dyn);
+      this.ships = new Map(); this.feri = new Map(); this.yagmur = null; this.kar = null;
+      this.ortuC = null; this.ortuSabit = null; this.hs = null; this.yaprakTaban = null; this.levhalar = []; this.topIm = null;
+      this.araziKur();
+      this.reset(); this.zemin(); this.plan();
+      return true;
     }
     cx(i) { return this.ox + i * S; }
     cz(j) { return this.oz + j * S; }
@@ -245,7 +290,7 @@
     // karenin hedef yüksekliği: kara 0, kumsal biraz alçak, nehir ve deniz suyun altında, dağ türüne göre yüksek
     hedef(i, j) {
       const a = this.turE(i, j);
-      if (a === A.DENIZ) return -0.9 - RA.clamp((i - WS.kiyi(j)) * 0.16, 0, 1.8);
+      if (a === A.DENIZ) return -0.9 - RA.clamp(WS.derin(i, j) * 0.16, 0, 1.8);
       if (a === A.NEHIR) return -0.85;
       if (a === A.KUM) return -0.05;
       if (a === A.DAG) return 0.7 + 3.4 * Math.pow(this.ar.he[(j + PAY) * this.EW + (i + PAY)], 0.85);
@@ -294,8 +339,8 @@
       // su: suyun altına inen karelerde (yolun battığı alt geçit karesi hariç), dışarıda ufka uzanan deniz
       this.suIm = new T.InstancedMesh(RA.geo('wsSu', () => { const q = new T.PlaneGeometry(S, S); q.rotateX(-Math.PI / 2); return q; }), this.M.su, EW * EH);
       this.suIm.count = 0; this.suIm.frustumCulled = false; this.suIm.receiveShadow = true; this.suIm.renderOrder = 1; this.g.add(this.suIm);
-      const ufukX0 = this.ox + (this.cols + PAY - 0.5) * S;
-      const ufuk = new T.Mesh(new T.PlaneGeometry(600, 900), this.M.su); ufuk.rotation.x = -Math.PI / 2; ufuk.position.set(ufukX0 + 300, SU_Y, 0); ufuk.renderOrder = 1; this.g.add(ufuk);
+      const yn = WS.harita().yon; // ufuk denizi: denizin olduğu yanda
+      const ufuk = new T.Mesh(new T.PlaneGeometry(yn.x ? 600 : 900, yn.x ? 900 : 600), this.M.su); ufuk.rotation.x = -Math.PI / 2; ufuk.position.set(yn.x * ((this.cols / 2 + PAY) * S + 300), SU_Y, yn.z * ((this.rows / 2 + PAY) * S + 300)); ufuk.renderOrder = 1; this.g.add(ufuk);
       this.yukseklikHesapla(null);
     }
     // düz kareler (yol, ray, bina) zemine oturur; alt geçit karelerinde zeminde delik açılır
@@ -375,7 +420,7 @@
         else if (a === A.CIM) {
           const q = r();
           if (q < 0.42) { const n = 1 + Math.floor(r() * 3); for (let k = 0; k < n; k++) agac(x + (r() - 0.5) * 1.3, z + (r() - 0.5) * 1.3, 0.6 + r() * 0.3); }
-          else if (q < 0.56) ev(x, z);
+          else if (q < 0.56) { if (i < 0 || j < 0 || i >= this.cols || j >= this.rows) ev(x, z); else agac(x + (r() - 0.5) * 1.1, z + (r() - 0.5) * 1.1, 0.6 + r() * 0.3); }
           else if (q < 0.66) for (let k = 0; k < 3; k++) add('cali', x + (r() - 0.5) * 1.4, 0.12, z + (r() - 0.5) * 1.4, 0.85, 0.6, 0.7, r() * 6, RA.pick(LEAF, r));
         } else if (a === A.TARLA) {
           const col = RA.pick([0x9cbf4a, 0xd9c35a, 0x7fae46, 0xc9a94e], r), ry = r() < 0.5 ? 0 : Math.PI / 2;
@@ -647,26 +692,27 @@
         if (!sh) {
           const rih = this.rihtim(p); if (!rih) continue;
           const g = gemiModel(p.id * 17 + 3); g.scale.setScalar(0.62); this.g.add(g);
-          sh = { g, rih, x0: this.cx(this.cols - 1) + S * 6, st: 'gel', t: 0, x: 0 };
-          sh.x = sh.x0; this.ships.set(p.id, sh);
+          sh = { g, rih, u0: rih.uz + S * 6, st: 'gel', t: 0, u: 0 };
+          sh.u = sh.u0; this.ships.set(p.id, sh);
         }
-        const v = 1.5, hedef = sh.rih.x;
-        if (sh.st === 'gel') { sh.x = Math.max(hedef, sh.x - v * dt); if (sh.x <= hedef) { sh.st = 'yanas'; sh.t = 14; } }
-        else if (sh.st === 'yanas') { sh.t -= dt; if (sh.t <= 0) { sh.st = 'git'; if (RA.ortam && this.ws.sesGuc) RA.ortam.olay('vapur', this.ws.sesGuc(sh.x, sh.rih.z) * 0.8); } }
-        else if (sh.st === 'git') { sh.x = Math.min(sh.x0, sh.x + v * dt); if (sh.x >= sh.x0) { sh.st = 'bekle'; sh.t = 4; } }
+        const v = 1.5, yn = sh.rih.yn;
+        if (sh.st === 'gel') { sh.u = Math.max(0, sh.u - v * dt); if (sh.u <= 0) { sh.st = 'yanas'; sh.t = 14; } }
+        else if (sh.st === 'yanas') { sh.t -= dt; if (sh.t <= 0) { sh.st = 'git'; if (RA.ortam && this.ws.sesGuc) RA.ortam.olay('vapur', this.ws.sesGuc(sh.rih.x, sh.rih.z) * 0.8); } }
+        else if (sh.st === 'git') { sh.u = Math.min(sh.u0, sh.u + v * dt); if (sh.u >= sh.u0) { sh.st = 'bekle'; sh.t = 4; } }
         else if (sh.st === 'bekle') { sh.t -= dt; if (sh.t <= 0) sh.st = 'gel'; }
         sh.g.visible = sh.st !== 'bekle';
-        sh.g.position.set(sh.x, SU_Y + 0.08 + Math.sin(this.ws.sim.t * 1.3 + p.id) * 0.03, sh.rih.z);
-        sh.g.rotation.y = sh.st === 'git' ? 0 : Math.PI;
+        sh.g.position.set(sh.rih.x + yn.x * sh.u, SU_Y + 0.08 + Math.sin(this.ws.sim.t * 1.3 + p.id) * 0.03, sh.rih.z + yn.z * sh.u);
+        sh.g.rotation.y = sh.st === 'git' ? Math.atan2(-yn.z, yn.x) : Math.atan2(yn.z, -yn.x);
       }
     }
-    // limanın önündeki deniz karesi ve oradan açık denize düz rota
+    // limanın önündeki deniz karesi ve oradan açık denize düz rota (denizin yönünde)
     rihtim(p) {
-      for (let r = 1; r <= 3; r++) for (const [a, b] of [[1, 0], [0, 1], [0, -1], [-1, 0], [1, 1], [1, -1]]) {
+      const yn = WS.harita().yon, px = yn.z, pz = yn.x; // dik yön
+      for (let r = 1; r <= 3; r++) for (const [a, b] of [[yn.x, yn.z], [px, pz], [-px, -pz], [-yn.x, -yn.z], [yn.x + px, yn.z + pz], [yn.x - px, yn.z - pz]]) {
         const i = p.i + a * r, j = p.j + b * r;
         if (this.tur(i, j) !== A.DENIZ) continue;
-        let ok = true; for (let q = i; q < this.cols; q++) if (this.tur(q, j) !== A.DENIZ) { ok = false; break; }
-        if (ok) return { x: this.cx(i) + 0.3, z: this.cz(j), i, j };
+        let ok = true, q = 1; for (; ; q++) { const t = this.tur(i + yn.x * q, j + yn.z * q); if (t === -1) break; if (t !== A.DENIZ) { ok = false; break; } }
+        if (ok) return { x: this.cx(i) + 0.3 * yn.x, z: this.cz(j) + 0.3 * yn.z, i, j, yn, uz: (q - 1) * S };
       }
       return null;
     }

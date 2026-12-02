@@ -9,8 +9,9 @@
   const S = WS.S;
   const GH = 1.5;          // zemin kalınlığı (alt geçitler için)
   const TW = 1.72;         // yarma genişliği
-  const W = { road: 1.5, rail: 1.0, taxi: 1.25, runway: 1.8 };
+  const W = { road: 1.5, rail: 1.5, taxi: 1.25, runway: 1.8 }; // ray çift hat: iki hat yan yana
   const GAUGE = 0.215;     // ray açıklığının yarısı (ölçekli trenler)
+  const LR = WS.LR || 0.36; // çift hat: her hattın eksenden uzaklığı
   const rb = RA.rbox, mesh = RA.mesh;
   // feribot levhası: lacivert kare, beyaz feribot ve dalga
   let iskTx = null;
@@ -136,6 +137,31 @@
       stat.add(mesh(RA.geo('wsIskDirek', () => new T.CylinderGeometry(0.03, 0.03, 0.9, 6)), m.steel, lx, 0.45, lz));
       const sp = new T.Sprite(new T.SpriteMaterial({ map: iskeleTex(), transparent: true }));
       sp.center.set(0.5, 0); sp.scale.set(0.62, 0.62, 1); sp.position.set(lx, 0.88, lz); root.add(sp); // levha birleştirilen yapıya girmez
+    }
+    // gar: iki peron hattı tamponla biter; iki yanda sundurmalı peron; talep yeriyse arkada saat kuleli gar binası
+    gar(stat, x, z, d, m, place) {
+      const t = DV[d], side = { x: -t.z, z: t.x }, yat = !!t.x; // yat: hat doğu-batı ekseninde
+      const kutu = (boy, yuk, en, mat, a, y, y2, golge) => stat.add(mesh(rb(yat ? boy : en, yuk, yat ? en : boy, 0.02), mat, x + t.x * a + side.x * y2, y, z + t.z * a + side.z * y2, golge)); // a: eksen boyunca, y2: yana
+      const kirmizi = RA.mat(0xd23b2f), cati = RA.mat(0xb5482f), beyaz = m.white;
+      // tamponlar (iki hat)
+      for (const yan of [-LR, LR]) { kutu(0.1, 0.2, 0.5, kirmizi, -0.42, 0.3, yan); kutu(0.08, 0.3, 0.07, m.rail, -0.42, 0.15, yan - 0.17); kutu(0.08, 0.3, 0.07, m.rail, -0.42, 0.15, yan + 0.17); }
+      // yan peronlar ve sundurmalar
+      for (const sgn of [-1, 1]) {
+        const py = sgn * 0.84;
+        kutu(1.36, 0.2, 0.26, m.platform, 0.3, 0.1, py);
+        kutu(1.36, 0.012, 0.05, m.yellow, 0.3, 0.206, py - sgn * 0.1, false);
+        kutu(1.1, 0.05, 0.34, cati, 0.25, 0.66, py);
+        for (const a of [-0.2, 0.7]) kutu(0.05, 0.46, 0.05, m.rail, a, 0.43, py + sgn * 0.06);
+      }
+      if (!place || place.type !== 'istasyon') { kutu(0.3, 0.2, 1.94, m.platform, -0.62, 0.1, 0); return; }
+      // gar binası: hatların bittiği yerde, enine uzanan taş bina; ortada üçgen alınlık ve saat kulesi
+      kutu(0.5, 0.2, 1.94, m.platform, -0.72, 0.1, 0);
+      kutu(0.42, 0.62, 1.86, RA.mat(0xf1dfc0), -0.74, 0.51, 0);
+      kutu(0.5, 0.07, 1.94, cati, -0.74, 0.86, 0);
+      kutu(0.46, 0.34, 0.5, RA.mat(0xf1dfc0), -0.74, 1.06, 0); kutu(0.52, 0.07, 0.58, cati, -0.74, 1.26, 0);
+      kutu(0.03, 0.22, 0.22, beyaz, -0.5, 1.06, 0, false); kutu(0.035, 0.03, 0.12, RA.mat(0x24272c), -0.495, 1.08, 0.03, false);
+      for (const yy of [-0.66, -0.33, 0.33, 0.66]) kutu(0.02, 0.26, 0.18, RA.glow(0xffd98a, 0.5), -0.525, 0.56, yy, false);
+      kutu(0.02, 0.36, 0.22, RA.mat(0x6a4a34), -0.525, 0.38, 0, false);
     }
     garage(g, stat) {
       const deck = RA.mat(0xd6d1c6, { roughness: 0.85 }), band = RA.mat(0x2f6fd6, { roughness: 0.6 }), pil = RA.mat(0xb3ada1);
@@ -292,9 +318,12 @@
               } else if (ps.length <= 2) for (let s = 0.25; s < L - 0.15; s += 0.5) { const P = path.at(s), Tn = path.tan(s); const d = mesh(RA.geo('wsdash', () => new T.BoxGeometry(0.26, 0.01, 0.05)), p.hw ? m.yellow : m.white, P.x, yy(s) + 0.035, P.z, false); d.rotation.y = -Math.atan2(Tn.z, Tn.x); stat.add(d); }
             } else if (fam === 'rail') {
               const onDeck = p.lv > 0 || (inf.trench && inf.trench.k !== k);
-              if (!onDeck) stat.add(new T.Mesh(ext(path, 0, L, 0.2, (s) => { const y = yy(s); return [[-0.5, y], [-0.36, y + 0.1], [0.36, y + 0.1], [0.5, y]]; }), m.gravel));
-              for (let s = 0.16; s < L; s += 0.3) { const P = path.at(s), Tn = path.tan(s); sleepers.push([P.x, yy(s) + 0.11, P.z, Math.atan2(Tn.z, Tn.x)]); }
-              for (const sgn of [-1, 1]) stat.add(new T.Mesh(ext(path, 0, L, 0.12, (s) => { const y = yy(s) + 0.13; const o = sgn * GAUGE; return [[o - 0.025, y], [o - 0.025, y + 0.06], [o + 0.025, y + 0.06], [o + 0.025, y]]; }), m.steel));
+              // çift hat: ortak balast yatağı, her yön için ayrı travers ve ray çifti
+              if (!onDeck) stat.add(new T.Mesh(ext(path, 0, L, 0.2, (s) => { const y = yy(s); return [[-0.86, y], [-0.7, y + 0.1], [0.7, y + 0.1], [0.86, y]]; }), m.gravel));
+              for (const yan of [-LR, LR]) {
+                for (let s = 0.16; s < L; s += 0.3) { const P = path.at(s), Tn = path.tan(s); sleepers.push([P.x - Tn.z * yan, yy(s) + 0.11, P.z + Tn.x * yan, Math.atan2(Tn.z, Tn.x)]); }
+                for (const sgn of [-1, 1]) stat.add(new T.Mesh(ext(path, 0, L, 0.12, (s) => { const y = yy(s) + 0.13; const o = yan + sgn * GAUGE; return [[o - 0.025, y], [o - 0.025, y + 0.06], [o + 0.025, y + 0.06], [o + 0.025, y]]; }), m.steel));
+              }
             } else if (p.type === 'taxi') {
               stat.add(new T.Mesh(ext(path, 0, L, 0.15, (s) => { const y = yy(s) + 0.02; return [[-w / 2, y], [w / 2, y]]; }), m.concrete));
               stat.add(new T.Mesh(ext(path, 0, L, 0.15, (s) => { const y = yy(s) + 0.028; return [[-0.03, y], [0.03, y]]; }), m.yellow));
@@ -339,19 +368,7 @@
               for (let a = 0; a < 5; a++) { const off = -0.6 + a * 0.3; const zz = mesh(RA.geo('zeb', () => new T.BoxGeometry(0.26, 0.011, 0.12)), m.white, x + t.x * 0.8 + (t.z !== 0 ? off : 0), 0.04, z + t.z * 0.8 + (t.x !== 0 ? off : 0), false); if (t.z !== 0) zz.rotation.y = Math.PI / 2; stat.add(zz); }
             }
           }
-          if (fam === 'rail' && ps.length === 1) {
-            const d = ps[0]; const bp = { x: x - DV[d].x * 0.82, z: z - DV[d].z * 0.82 };
-            const buf = new T.Group(); buf.position.set(bp.x, 0, bp.z); buf.rotation.y = d === 'N' || d === 'S' ? 0 : Math.PI / 2;
-            buf.add(mesh(rb(0.62, 0.22, 0.12, 0.03), RA.mat(0xd23b2f), 0, 0.3, 0)); buf.add(mesh(rb(0.08, 0.3, 0.08, 0.02), m.rail, -0.2, 0.15, 0)); buf.add(mesh(rb(0.08, 0.3, 0.08, 0.02), m.rail, 0.2, 0.15, 0));
-            stat.add(buf);
-            // küçük peron
-            const side = { x: -DV[d].z, z: DV[d].x };
-            const pl = mesh(rb(Math.abs(side.x) > 0 ? 0.45 : 1.4, 0.2, Math.abs(side.z) > 0 ? 0.45 : 1.4, 0.03), m.platform, x + side.x * 0.62, 0.1, z + side.z * 0.62); stat.add(pl);
-            const roof = mesh(rb(Math.abs(side.x) > 0 ? 0.42 : 1.0, 0.05, Math.abs(side.z) > 0 ? 0.42 : 1.0, 0.02), RA.mat(0xb5482f), x + side.x * 0.7, 0.62, z + side.z * 0.7); stat.add(roof);
-            stat.add(mesh(rb(0.05, 0.42, 0.05, 0.01), m.rail, x + side.x * 0.75, 0.41, z + side.z * 0.75));
-            const place = this.places && this.places.get(i + ',' + j);
-            if (place && place.type === 'istasyon') { const h = WS.placeModel('istasyon', i * 31 + j * 7); h.position.set(x - side.x * 0.74, 0, z - side.z * 0.74); h.rotation.y = Math.atan2(-side.x, -side.z); stat.add(h); }
-          }
+          if (fam === 'rail' && ps.length === 1) this.gar(stat, x, z, ps[0], m, this.places && this.places.get(i + ',' + j));
           if (p.type === 'taxi' && ps.length === 1) {
             const place = this.places && this.places.get(i + ',' + j);
             if (place && place.type === 'kapi') { const d = ps[0]; const side = { x: -DV[d].z, z: DV[d].x }; const h = WS.placeModel('kapi', i * 31 + j * 7); h.position.set(x + side.x * 0.82, 0, z + side.z * 0.82); h.rotation.y = Math.atan2(-side.x, -side.z); stat.add(h); }
@@ -448,9 +465,11 @@
           serit(W.road + 0.5, 0.008, m.pave); serit(W.road, 0.026, m.asphalt);
           for (let s2 = 0.25; s2 < PAYm; s2 += 0.5) { const d2 = mesh(RA.geo('wsdash', () => new T.BoxGeometry(0.26, 0.01, 0.05)), m.white, x0 + t.x * s2, 0.035, z0 + t.z * s2, false); d2.rotation.y = t.x ? 0 : Math.PI / 2; stat.add(d2); }
         } else {
-          serit(1.0, 0.02, m.gravel);
-          for (const sgn of [-1, 1]) { const r2 = mesh(new T.BoxGeometry(t.x ? PAYm : 0.05, 0.06, t.x ? 0.05 : PAYm), m.steel, cxm + (t.x ? 0 : sgn * GAUGE), 0.16, czm + (t.x ? sgn * GAUGE : 0), false); stat.add(r2); }
-          for (let s2 = 0.16; s2 < PAYm; s2 += 0.3) sleepers.push([x0 + t.x * s2, 0.11, z0 + t.z * s2, t.x ? 0 : Math.PI / 2]);
+          serit(1.72, 0.02, m.gravel);
+          for (const yan of [-LR, LR]) {
+            for (const sgn of [-1, 1]) { const o = yan + sgn * GAUGE; const r2 = mesh(new T.BoxGeometry(t.x ? PAYm : 0.05, 0.06, t.x ? 0.05 : PAYm), m.steel, cxm + (t.x ? 0 : o), 0.16, czm + (t.x ? o : 0), false); stat.add(r2); }
+            for (let s2 = 0.16; s2 < PAYm; s2 += 0.3) sleepers.push([x0 + t.x * s2 + (t.x ? 0 : yan), 0.11, z0 + t.z * s2 + (t.x ? yan : 0), t.x ? 0 : Math.PI / 2]);
+          }
         }
       }
       // ray sinyalleri

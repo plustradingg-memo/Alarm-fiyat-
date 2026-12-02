@@ -58,7 +58,8 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok((await page.evaluate(() => RA.app.state + ' ' + RA.app.lv.level.id)) === 'level 1', 'Oyna düğmesi tek dokunuşla Bölüm 1\'i açtı');
   await page.evaluate(() => RA.app.showMenu());
   // serbest atölye: seçili sekmenin atölyesini açar (testte sekme kaydı değişmesin diye geri alınır)
-  const atolye = async (m) => { await page.evaluate((m) => { RA.app.menu.set = m; RA.app.menu.refresh(); }, m); await page.locator('#btn-atolye').tap(); await page.evaluate(() => { RA.app.menu.set = RA.store.get('lv.set', 'road') || 'road'; }); };
+  // eski kontroller hep 0. haritada (Körfez) koşar; üç harita kendi bölümünde denenir (window.haritaSerbest)
+  const atolye = async (m) => { await page.evaluate((m) => { RA.WS.haritaZorla = window.haritaSerbest ? null : 0; RA.app.menu.set = m; RA.app.menu.refresh(); }, m); await page.locator('#btn-atolye').tap(); await page.evaluate(() => { RA.app.menu.set = RA.store.get('lv.set', 'road') || 'road'; }); };
   await page.waitForTimeout(600); await shot('00-ana-ekran');
   await page.locator('.lv-btn[data-lv="2"]').tap();
   ok((await state()) === 'menu', 'kilitli bölüme dokununca açılmıyor');
@@ -769,7 +770,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     r.toplam = c.ekVar.size;
     return r;
   });
-  ok(bb.s0 === 0 && bb.s1 === 1 && bb.s3 >= 2 && bb.dogan, 'mahalle büyüdükçe yanına yeni evler yükseldi (aşama 0 → ' + bb.s1 + ' → ' + bb.s3 + ' kare)');
+  ok(bb.s0 === 2 && bb.s1 === 3 && bb.s3 >= 4 && bb.dogan, 'mahalle iki evle başlar, büyüdükçe yanına yeni evler yükselir (' + bb.s0 + ' → ' + bb.s1 + ' → ' + bb.s3 + ' kare)');
   ok(bb.parca > 0 && bb.pencere > 0 && bb.bos, 'ek binalar yalnızca boş karelerde; duvar, çatı ve gece yanan pencereleri çizildi (' + bb.toplam + ' kare)');
   const bbK = await page.evaluate(() => { const c = RA.app.ws.city, a = JSON.stringify([...c.ekVar.keys()].sort()); const d = JSON.parse(JSON.stringify(c.serialize())); const yeniden = d.places.filter((p) => p.conn).map((p) => c.asama(p)).join(','), simdi = c.places.filter((p) => p.conn).map((p) => c.asama(p)).join(','); return { ayni: a === JSON.stringify(c.ekHucreler().map((e) => e.i + ',' + e.j + ':' + e.p.id).sort()), kayit: yeniden === simdi }; });
   ok(bbK.ayni && bbK.kayit, 'ek binalar kayıttaki büyüme değerlerinden hesaplanıyor: şehir yeniden açılınca aynı yerlerde');
@@ -1073,6 +1074,147 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await kartDugme('Döner kavşak yap');
   ok(await page.evaluate(() => !!RA.app.ws.grid.cell(12, 28).pieces[0].rd), 'danışman kartındaki düğme kavşağı döner kavşağa çevirdi');
   await page.evaluate(() => { RA.app.ws.kartKapat(); RA.app.ws.fitView(); });
+  }
+
+  console.log('\nPLANLI GÖRÜNÜM VE ÖLÇEK: MAHALLE, AVM, GAR, ÇİFT HAT');
+  {
+  await page.evaluate(() => { RA.app.showMenu(); RA.WS.City.seed = 7; RA.store.set('ws.sehir.3', null); RA.store.set('ws.city.sehir.3', null); RA.store.set('ws.yuva', 3); });
+  await atolye('road');
+  await page.evaluate(require('fs').readFileSync(path.join(__dirname, 'baglan.js'), 'utf8'));
+  const pg = await page.evaluate(() => {
+    const ws = RA.app.ws, c = ws.city, W = ws.world, sim = ws.sim, r = {}; RA.app.manual = true; ws.acilKapali = true;
+    // oynanan alanda dağınık süs evi yok; uzak manzarada var
+    let ic = 0, dis = 0; const PAY = RA.WS.PAY;
+    W.per.forEach((L, n) => { const ie = n % W.EW, je = Math.floor(n / W.EW), i = ie - PAY, j = je - PAY, icerde = i >= 0 && j >= 0 && i < W.cols && j < W.rows; for (const q of L) if (q[0] === 'ev') { if (icerde) ic++; else dis++; } });
+    r.ic = ic; r.dis = dis;
+    for (let k = 0; k < 40; k++) { RA.app.advance(0.5); if (k % 4 === 0) window.__baglan(); }
+    const ev = c.places.find((q) => q.type === 'mahalle' && q.conn);
+    const ekler = () => [...c.ekVar.entries()].filter(([k]) => k.includes(':' + ev.id)).map(([, v]) => v);
+    r.evBas = ekler().length;
+    const ana = (e) => e.L.filter((q) => q[0] === 'duvar').sort((a, b) => b[4] * b[6] - a[4] * a[6])[0];
+    r.evEn = Math.max(...ekler().map((e) => Math.max(ana(e)[4], ana(e)[6])));
+    r.araba = sim.cars.length ? sim.cars[0].L : 1.05;
+    ev.grow = 1; c.ekT = 0; c.update(0.01); r.evSon = ekler().length; r.apartman = [...c.ekVar.keys()].filter((k) => k.endsWith(':a')).length;
+    // AVM: giriş karesinin yanında büyük alışveriş bloğu
+    const q = c.pickCell('avm', false); c.places.push({ id: c.uid++, i: q.i, j: q.j, type: 'avm', age: 0, cAge: 0, conn: false, face: q.face || 'S', grow: 0 }); ws.rebuild();
+    for (let k = 0; k < 24; k++) { RA.app.advance(0.5); if (k % 4 === 0) window.__baglan(); }
+    const avm = c.places.find((x) => x.type === 'avm'); c.ekT = 0; c.update(0.01);
+    const ae = [...c.ekVar.entries()].filter(([k]) => k.includes(':' + avm.id)).map(([, v]) => v);
+    r.avmBagli = avm.conn; r.avmKare = ae.length; r.avmParca = ae.length ? ae[0].L.length : 0; r.avmEn = ae.length ? Math.max(ana(ae[0])[4], ana(ae[0])[6]) : 0;
+    return r;
+  });
+  ok(pg.ic === 0 && pg.dis > 0, 'oynanan alanda dağınık süs evi yok (evler yalnızca mahallelerde); uzak manzarada ' + pg.dis + ' köy evi duruyor');
+  ok(pg.evBas === 2 && pg.evSon >= 4 && pg.apartman >= 1, 'mahalle bağlanınca iki evle bir topluluk olur, büyüdükçe ' + pg.evSon + ' kareye yayılır; tam büyüyünce ' + pg.apartman + ' karesi apartman');
+  ok(pg.evEn > pg.araba * 1.15, 'evler artık arabadan büyük (ev ' + pg.evEn.toFixed(2) + ' m, araba ' + pg.araba.toFixed(2) + ' m)');
+  ok(pg.avmBagli && pg.avmKare >= 1 && pg.avmParca >= 10 && pg.avmEn >= 1.7, 'AVM bağlanınca yanına büyük alışveriş bloğu kurulur (' + pg.avmParca + ' parça, ' + pg.avmEn.toFixed(2) + ' m genişlik)');
+  const ch = await page.evaluate(() => {
+    const ws = RA.app.ws, c = ws.city, sim = ws.sim, net = ws.net, r = {}; ws.world.ac(3, 3); ws.world.ac(3, 4);
+    ws.setTool('rail'); ws.applyStroke([27, 26, 25, 24].map((i) => ({ i, j: 33 }))); ws.setTool('look');
+    c.places.push({ id: c.uid++, i: 24, j: 33, type: 'istasyon', age: 0, cAge: 0, conn: false, face: 'E', grow: 0 }); ws.rebuild();
+    r.gar = c.places.find((q) => q.type === 'istasyon').conn;
+    // iki kollu rayda iki yönün yolu ayrı hatta ve blokları ayrı
+    const k = ws.grid.cell(27, 30).pieces.findIndex((q) => q.type === 'rail'), a = ws.net.movement(27, 30, k, 'N', 'S'), b = ws.net.movement(27, 30, k, 'S', 'N');
+    r.ara = Math.abs(a.path.at(0.5).x - b.path.at(0.5).x); r.blok = a.res !== b.res; r.garBlok = ws.net.movement(24, 33, 0, 'E', 'C').res === ws.net.movement(24, 33, 0, 'C', 'E').res;
+    let gecis = 0, minAra = 9, garda = 0, kay = 0; const s0 = sim.stats.trains || 0;
+    for (let n = 0; n < 600; n++) {
+      RA.app.advance(0.5); const T = sim.trains.filter((x) => !x.fade);
+      for (let x = 0; x < T.length; x++) { if (T[x].kay > 0) kay++; const h = T[x].mv.head(); if (h && h.dout === 'C') garda++;
+        for (let y = x + 1; y < T.length; y++) { if (!T[x].units[0].g.visible || !T[y].units[0].g.visible) continue; let d = 9; for (const ua of T[x].units) for (const ub of T[y].units) d = Math.min(d, Math.hypot(ua.g.position.x - ub.g.position.x, ua.g.position.z - ub.g.position.z)); if (d < 1.0) gecis++; minAra = Math.min(minAra, d); } }
+    }
+    return Object.assign(r, { gecis, minAra, garda, kay, sefer: (sim.stats.trains || 0) - s0, takilan: sim.trains.filter((x) => x.mv.wait > 12).length });
+  });
+  ok(ch.ara > 0.6 && ch.blok && ch.garBlok, 'ray çift hat: iki yönün hattı ' + ch.ara.toFixed(2) + ' m arayla yan yana, blokları ayrı; gar tek blok');
+  ok(ch.gecis > 0 && ch.minAra > 0.55 && ch.sefer >= 10 && ch.takilan === 0, 'karşıdan gelen trenler yan yana geçiyor (' + ch.gecis + ' kez, en yakın ' + ch.minAra.toFixed(2) + ' m), ' + ch.sefer + ' sefer, takılan yok');
+  ok(ch.gar && ch.garda > 0 && ch.kay > 0, 'gar: tren sağ hattan girip peronda durdu, dönüşte makastan geçer gibi öbür hatta kayarak çıktı');
+  const tl = await page.evaluate(() => {
+    const c = RA.app.ws.city, asil = c.places, l0 = c.lvl;
+    const yer = (tur, n, b) => Array.from({ length: n }, (_, k) => ({ id: 900 + b + k, i: 1 + k, j: b, type: tur, conn: true, grow: 1, age: 0, cAge: 0 }));
+    const ister = (pl, lvl) => { c.places = pl; c.lvl = lvl; const r = c.needs(); return r; };
+    const var_ = (L, t) => L.some((x) => x.type === t);
+    const r = { a: var_(ister(yer('mahalle', 1, 1), 1), 'istasyon'), b: ister(yer('mahalle', 2, 1), 1).find((x) => x.type === 'istasyon'), c: var_(ister(yer('mahalle', 5, 1).concat(yer('istasyon', 1, 2)), 1), 'istasyon'), d: var_(ister(yer('mahalle', 6, 1).concat(yer('istasyon', 1, 2)), 1), 'istasyon'),
+      e: var_(ister(yer('mahalle', 4, 1), 2), 'terminal'), f: ister(yer('mahalle', 5, 1), 2).find((x) => x.type === 'terminal') };
+    r.b = r.b ? r.b.why : ''; r.f = r.f ? r.f.why : '';
+    c.places = asil; c.lvl = l0;
+    const m = c.places.find((q) => q.type === 'mahalle'), g = c.places.find((q) => q.type === 'istasyon');
+    const eski = { i: m.i, j: m.j }; m.i = g.i + 2; m.j = g.j + 2; r.yakin = c.garYakin(m); m.i = g.i + 9; r.uzak = c.garYakin(m); m.i = eski.i; m.j = eski.j;
+    return r;
+  });
+  ok(!tl.a && /tren istiyor/.test(tl.b) && !tl.c && tl.d, 'tren talebi mahallelerden gelir, makul oranda: ilk gar 2 mahallede ("' + tl.b + '"), sonraki 6 mahallede (5 mahallede yok)');
+  ok(!tl.e && /uçak seferi/.test(tl.f), 'uçak talebi 5 mahalle olunca gelir ("' + tl.f + '"); 4 mahallede gelmez');
+  ok(tl.yakin && !tl.uzak, 'gara 6 kare içindeki mahalle "gara yakın" sayılır (araba çıkışı azalır); uzaktaki sayılmaz');
+  await page.evaluate(() => { RA.app.ws.fitView(); });
+  }
+
+  console.log('\nÜÇ FARKLI HARİTA');
+  {
+  await page.evaluate(() => { RA.app.showMenu(); window.haritaSerbest = true; RA.WS.City.seed = 7; for (const n of [2, 3]) { RA.store.set('ws.sehir.' + n, null); RA.store.set('ws.city.sehir.' + n, null); } });
+  await page.evaluate(require('fs').readFileSync(path.join(__dirname, 'baglan.js'), 'utf8'));
+  const hr = [];
+  for (const n of [1, 2, 3]) {
+    await page.evaluate((n) => { RA.app.manual = false; RA.app.showMenu(); RA.store.set('ws.yuva', n); }, n); await atolye('road');
+    hr.push(await page.evaluate(() => {
+      const ws = RA.app.ws, W = ws.world, WS = RA.WS, A = WS.A, H = WS.harita(), c = ws.city; RA.app.manual = true; ws.acilKapali = true; ws.kartKapat();
+      const say = {}; let imza = '';
+      for (let j = 0; j < WS.ROWS; j++) for (let i = 0; i < WS.COLS; i++) { const t = W.tur(i, j); say[t] = (say[t] || 0) + 1; imza += t; }
+      const kenar = (fn) => { let n = 0, m = 0; fn((i, j) => { m++; if (W.tur(i, j) === A.DENIZ) n++; }); return n / m; };
+      const dogu = kenar((f) => { for (let j = 0; j < WS.ROWS; j++) f(WS.COLS - 1, j); }), bati = kenar((f) => { for (let j = 0; j < WS.ROWS; j++) f(0, j); }), guney = kenar((f) => { for (let i = 0; i < WS.COLS; i++) f(i, WS.ROWS - 1); }), kuzey = kenar((f) => { for (let i = 0; i < WS.COLS; i++) f(i, 0); });
+      let ilkDuz = true; for (let j = H.ilk[2]; j <= H.ilk[3]; j++) for (let i = H.ilk[0]; i <= H.ilk[1]; i++) { const t = W.tur(i, j); if (t === A.DAG || t === A.NEHIR || t === A.DENIZ) ilkDuz = false; }
+      let yol = 0, ray = 0, suda = 0, acikYol = 0;
+      ws.grid.each((cl, i, j) => { for (const p of cl.pieces) { if (p.type === 'road') { yol++; if (W.acikMi(i, j)) acikYol++; } else if (p.type === 'rail') ray++; if (W.tur(i, j) === A.DENIZ) suda++; } });
+      // kıyıdaki bir karaya liman konsa gemi hangi yönden gelir?
+      let rih = null; for (let j = 2; j < WS.ROWS - 2 && !rih; j++) for (let i = 2; i < WS.COLS - 2 && !rih; i++) { if (W.tur(i, j) !== A.KUM) continue; rih = W.rihtim({ i, j }); }
+      const bulut = W.acikSayi();
+      for (let k = 0; k < 360; k++) { RA.app.advance(0.5); if (k % 8 === 0) window.__baglan(); }
+      ws.save();
+      return { no: WS.haritaNo, ad: H.ad, say, imza, dogu, bati, guney, kuzey, ilkDuz, yol, ray, suda, acikYol, rih: rih && rih.yn, bagli: c.places.filter((p) => p.conn).length, araba: ws.sim.stats.cars, kayit: c.serialize().harita, baslangic: [...WS.BASLANGIC].join(' '), bulut };
+    }));
+  }
+  const fark = (a, b) => { let n = 0; for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) n++; return n / a.length; };
+  ok(hr.map((h) => h.no).join() === '0,1,2' && hr.map((h) => h.ad).join() === 'Körfez,İki Yaka,Dağ Geçidi', 'üç yuva üç ayrı haritada açılıyor: ' + hr.map((h) => h.ad).join(', '));
+  ok(fark(hr[0].imza, hr[1].imza) > 0.4 && fark(hr[0].imza, hr[2].imza) > 0.4 && fark(hr[1].imza, hr[2].imza) > 0.4, 'haritalar birbirinden bambaşka (karelerin %' + Math.round(fark(hr[0].imza, hr[1].imza) * 100) + ', %' + Math.round(fark(hr[0].imza, hr[2].imza) * 100) + ', %' + Math.round(fark(hr[1].imza, hr[2].imza) * 100) + ' kadarı farklı)');
+  ok(hr[0].dogu === 1 && hr[0].bati === 0 && hr[1].guney === 1 && hr[1].kuzey === 0 && hr[1].dogu < 0.3 && hr[2].bati === 1 && hr[2].dogu === 0, 'deniz Körfez\'de doğuda, İki Yaka\'da güneyde, Dağ Geçidi\'nde batıda');
+  ok(hr.every((h) => h.ilkDuz && h.say[7] >= 150 && h.say[1] >= 20 && h.say[4] >= 80 && h.say[3] >= 30 && h.say[2] >= 150), 'her haritada deniz, kumsal, nehir, dağ ve ova var; ilk mahallenin yeri düz ve boş');
+  ok(hr.every((h) => h.yol >= 30 && h.ray >= 40 && h.suda === 0 && h.acikYol >= 20 && h.bulut === 4), 'her harita kendi başlangıç yolları ve demiryoluyla kuruluyor (yol: ' + hr.map((h) => h.yol).join('/') + ', ray: ' + hr.map((h) => h.ray).join('/') + '); dört bölge açık');
+  ok(hr[0].rih && hr[0].rih.x === 1 && hr[1].rih && hr[1].rih.z === 1 && hr[2].rih && hr[2].rih.x === -1, 'gemiler limana denizin olduğu yönden geliyor (doğu, güney, batı)');
+  ok(hr.every((h) => h.bagli >= 2 && h.araba > 0 && h.kayit === h.no), 'üç haritada da şehir canlanıyor (bağlı yer: ' + hr.map((h) => h.bagli).join('/') + ') ve kayıt haritasını saklıyor');
+  // yuvalar arasında gidip gelince her şehir kendi haritasında açılır; haritasız eski kayıt Körfez'de kalır
+  const gg = await page.evaluate(() => {
+    const ws = RA.app.ws, WS = RA.WS, r = {};
+    ws.yuvaAc(2); r.iki = WS.haritaNo; r.ikiYer = ws.city.places.length; r.ikiNehir = ws.world.tur(19, 5) === WS.A.NEHIR;
+    ws.sehirlerPanel(true); r.panel = document.getElementById('ws-spanel').textContent; ws.sehirlerPanel(false);
+    ws.yuvaAc(1); r.bir = WS.haritaNo;
+    const d = RA.store.get('ws.city.sehir.2', null); delete d.harita; RA.store.set('ws.city.sehir.2', d);
+    ws.yuvaAc(2); r.eski = WS.haritaNo; ws.yuvaAc(1);
+    RA.store.set('ws.sehir.3', null); RA.store.set('ws.city.sehir.3', null);
+    ws.yuvaAc(3); r.uc = WS.haritaNo; const k = document.getElementById('ws-kart'); r.kart = k.hidden ? '' : k.textContent; ws.kartKapat();
+    return r;
+  });
+  ok(gg.iki === 1 && gg.ikiYer > 0 && gg.ikiNehir && gg.bir === 0, 'yuva değişince dünya o şehrin haritasına dönüyor (Şehir 2: İki Yaka, Şehir 1: Körfez)');
+  ok(/Körfez/.test(gg.panel) && /İki Yaka/.test(gg.panel) && /Dağ Geçidi/.test(gg.panel) && /köprüyle/.test(gg.panel), 'Şehirlerim panelinde her şehrin haritası ve tanımı yazıyor');
+  ok(gg.eski === 0, 'haritası yazılmamış eski kayıt kurulduğu haritada (Körfez) açılıyor');
+  ok(gg.uc === 2 && /Dağ Geçidi/.test(gg.kart) && /tünelle/.test(gg.kart), 'yeni şehir kurulunca harita kartla tanıtılıyor: "' + gg.kart.slice(0, 70) + '…"');
+  await page.evaluate(() => { for (const n of [2, 3]) { RA.store.set('ws.sehir.' + n, null); RA.store.set('ws.city.sehir.' + n, null); } RA.store.set('ws.yuva', 1); window.haritaSerbest = false; RA.app.manual = false; RA.app.showMenu(); });
+  }
+
+  console.log('\nBÖLÜMLERDE DOKUN → BİLGİ');
+  {
+  const bb = await page.evaluate(() => {
+    RA.app.openLevel(1); RA.app.manual = true; const g = RA.app.lv, r = {}; g.hideCard();
+    const t = () => document.getElementById('lv-toast').textContent;
+    const ev = g.level.blds.find((b) => b.kind === 'house'), is = g.level.blds.find((b) => b.kind !== 'house');
+    r.var = g.bilgiAt({ x: ev.x, z: ev.z }); r.ev0 = t();
+    g.bilgiAt({ x: is.x, z: is.z }); r.is0 = t();
+    r.bos = g.bilgiAt({ x: ev.x + 40, z: ev.z + 40 });
+    g.playSolution(); g.bilgiAt({ x: ev.x, z: ev.z }); r.ev1 = t(); g.bilgiAt({ x: is.x, z: is.z }); r.is1 = t();
+    g.togglePlay(); for (let k = 0; k < 20; k++) RA.app.advance(0.5);
+    const l = g.net.lanes.find((q) => q.len > 3); r.sakin = g.yolBilgi(l.path.at(l.len / 2));
+    g.sim.bekle.set(l, (g.sim.t + 8) * 2); r.sikisik = g.yolBilgi(l.path.at(l.len / 2)); r.yol = t();
+    RA.app.manual = false; RA.app.showMenu();
+    return r;
+  });
+  ok(bb.var && /hedefi/.test(bb.ev0) && /bağlı değil/.test(bb.ev0) && /bekliyor/.test(bb.is0) && /bağlı değil/.test(bb.is0) && !bb.bos, 'bölümde binaya dokununca ne istediği yazıyor: "' + bb.ev0 + '"');
+  ok(/Yola bağlı/.test(bb.ev1) && /Yola bağlı/.test(bb.is1), 'yol çizilince bina kartı bağlı olduğunu söylüyor: "' + bb.is1 + '"');
+  ok(!bb.sakin && bb.sikisik && /araçlar bekliyor/.test(bb.yol) && /döner kavşak/.test(bb.yol), 'sıkışan yola dokununca ne yapılabileceği yazıyor; akan yolda yazmıyor');
   }
 
   console.log('\nSES ORTAMI VE PUAN İSTEĞİ');

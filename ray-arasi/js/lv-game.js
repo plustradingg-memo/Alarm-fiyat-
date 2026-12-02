@@ -1175,6 +1175,40 @@
       ip.ters = true; bn.bld.pulse = 1;
       this.toast(this.txt('{yer} yolu ters yönde: Tek yön aracıyla yola dokunup yönünü çevir.', { yer: this.bldName(bn.bld).replace(/^./, (c) => c.toLocaleUpperCase(this.loc())), yerk: this.bldName(bn.bld) }), true);
     }
+    /* ---------- dokun → bilgi: bina ne istiyor, sıkışan yolda ne yapılabilir ---------- */
+    bilgiAt(p) {
+      let best = null, bd = 2.6;
+      for (const b of this.level.blds) { const d = Math.min(Math.hypot(b.x - p.x, b.z - p.z), b.ex != null ? Math.hypot(b.ex - p.x, b.ez - p.z) : 99); if (d < bd) { bd = d; best = b; } }
+      if (best) { this.toast(this.bldBilgi(best)); best.pulse = 1; RA.audio.play('tap'); return true; }
+      return this.yolBilgi(p);
+    }
+    bldBilgi(b) {
+      const ad = this.mode === 'road' && !b.role && b.kind !== 'house' ? this.yerAdi(b) : this.bldName(b), Ad = ad.charAt(0).toLocaleUpperCase(this.loc()) + ad.slice(1);
+      const bn = this.net && this.net.bNodes.find((n) => n.bld === b), bagli = !!(bn && bn.deg > 0);
+      const h = this.sim && this.sim.houses ? this.sim.houses.find((q) => q.b === b && !q.aksam) : null;
+      if (this.mode !== 'road' || b.role) return this.txt(bagli ? '{Ad}: {way} bağlı.' : '{Ad}: henüz bağlı değil. Önünden çizmeye başla ({draw}).', { Ad });
+      if (b.kind === 'house') {
+        const yer = this.level.blds.filter((q) => q.kind !== 'house' && q.color === b.color && !q.role).map((q) => this.yerAdi(q)).filter((x, n, a) => a.indexOf(x) === n).join(', ');
+        if (!bagli) return this.txt('{Ad}: hedefi {yer}. Henüz yola bağlı değil; önünden bir yol çiz.', { Ad, yer });
+        if (h && h.noRoute) return this.txt('{Ad}: hedefi {yer}. Yol oraya ulaşmıyor; yolu tamamla, tek yönleri kontrol et.', { Ad, yer });
+        return this.txt('{Ad}: hedefi {yer}. Yola bağlı.', { Ad, yer }) + (h && h.pending > 0 ? ' ' + this.txt('Evde bekleyen: {n}.', { n: h.pending }) : '');
+      }
+      const c = RA.t((LV.COLORS[b.color] || { name: '' }).name).toLocaleLowerCase(this.loc());
+      return this.txt(bagli ? '{Ad}: {c} evlerden gelenleri bekliyor. Yola bağlı.' : '{Ad}: {c} evlerden gelenleri bekliyor. Henüz yola bağlı değil; önüne kadar yol çiz.', { Ad, c });
+    }
+    // trafik akarken sıkışan bir yola dokununca: ne yapılabileceğini söyler, ucundaki kavşağı gösterir
+    yolBilgi(p) {
+      const sim = this.sim; if (this.mode !== 'road' || !this.running || !sim || !sim.bekle || !this.net) return false;
+      const t = Math.max(8, sim.t || 0), o = { x: 0, z: 0 }; let best = null, bf = 0.35;
+      for (const l of this.net.lanes) {
+        const f = Math.min(1, ((sim.bekle.get(l) || 0) / t) / 0.6); if (f < bf || !l.path) continue;
+        for (let u = 0; u <= l.len; u += 0.7) { l.path.at(u, o); if (Math.hypot(o.x - p.x, o.z - p.z) < 1.4) { best = l; bf = f; break; } }
+      }
+      if (!best) return false;
+      this.toast(this.txt('Bu yolda araçlar bekliyor. Ucundaki kavşağın işaretine dokun: ışık önceliğini bu yöne ver ya da döner kavşak yap. İkinci bir yol çizmek de trafiği böler.'));
+      this.flash(best.path.at(best.len)); RA.audio.play('tap');
+      return true;
+    }
     toast(msg, err) {
       const el = $('lv-toast'); if (!msg) return;
       el.textContent = msg; el.hidden = false; el.classList.toggle('err', !!err);
@@ -1263,7 +1297,7 @@
           if (g && this.tool === 'erase') this.eraseAt(g);
           else if (g && this.tool === 'oneway') this.yonAt(g, null);
           else if (g && this.tool === 'bus') this.hatAt(g);
-          else if (g && (this.tool === 'road' || this.tool === 'highway')) this.toast(this.txt('Çizmek için parmağını sürükle: bir evin önünden aynı renkteki binanın önüne.'));
+          else if (g && (this.tool === 'road' || this.tool === 'highway') && !this.bilgiAt(g)) this.toast(this.txt('Çizmek için parmağını sürükle: bir evin önünden aynı renkteki binanın önüne.'));
           return;
         }
         if (this.tool === 'road' || this.tool === 'highway' || this.tool === 'oneway') this.addStroke(d.raw);

@@ -50,8 +50,10 @@ const IZINLI = new Set(['TR', 'EN']);
       for (const L of RA.LV.ALL) { RA.LV.progress.set(L.id, 1); RA.app.openLevel(L.id); window.__tara(); }
       const oyna = (id, naive, sn) => {
         RA.app.openLevel(id); RA.app.manual = true; const g = RA.app.lv; g.hideCard(); window.__tara();
+        for (const b of g.level.blds) { try { g.bilgiAt({ x: b.x, z: b.z }); } catch (e) {} window.__tara(); } // dokun → bina bilgisi
         g.playSolution(naive); window.__tara(); g.togglePlay();
         for (let t = 0; t < sn && !g.ended; t += 0.5) RA.app.advance(0.5);
+        try { for (const b of g.level.blds) { g.bilgiAt({ x: b.x, z: b.z }); window.__tara(); } const r0 = g.running; g.running = true; for (const l of g.net.lanes) g.sim.bekle.set(l, 1e6); g.yolBilgi(g.net.lanes[0].path.at(1)); g.running = r0; window.__tara(); } catch (e) {}
         window.__tara();
       };
       for (const id of [1, 3, 10, 101, 104, 106, 201, 203, 204, 205, 206, 216]) oyna(id, false, 400);
@@ -120,6 +122,7 @@ const IZINLI = new Set(['TR', 'EN']);
         ws.city.jams = [{ i: 16, j: 28, n: 7, w: 20 }, { i: 12, j: 28, n: 6, w: 20 }];
         ws.grid.each((c, i, j) => { if (ws.world.acikMi(i, j)) goster(ws.kartBilgi({ i, j })); });
         ws.danisman({ i: 16, j: 28, n: 7 }); window.__tara(); ws.kartKapat();
+        for (const H of RA.WS.HARITALAR) { ws.kart({ baslik: RA.t(H.ad), metin: RA.t(H.tanim) }); window.__tara(); } ws.kartKapat(); // yeni şehirde harita tanıtımı
         ws.donerYap({ i: 12, j: 28 }); ws.grid.each((c, i, j) => { if (ws.world.acikMi(i, j)) goster(ws.kartBilgi({ i, j })); });
         ws.kavsakAyir({ i: 16, j: 28 }, 1); window.__tara(); ws.kavsakAyir({ i: 12, j: 34 }, -1); window.__tara();
         ws.city.jams = [];
@@ -127,6 +130,8 @@ const IZINLI = new Set(['TR', 'EN']);
         for (const [m, o] of [['Otoyol oldu: bu yolun {n} karesinde araçlar 1,6 kat hızlı gider.', { n: 5 }], ['{ad} taşındı. Şimdi yeni yerine bağla.', { ad: RA.t('Mahalle') }], ['Tren geçerken {n} araç bekliyor. Yolu rayın üstünden köprüyle geçirirsen araçlar hiç beklemez.', { n: 4 }], ['Feribot yanaşınca araç indirir, rampada bekleyenleri alır. Şimdiye kadar {n} araç taşıdı.', { n: 9 }], ['Burada {n} araç bekliyor. Döner kavşak da yetmiyorsa köprüyle ayır ya da trafiği dağıtacak yeni bir yol aç.', { n: 6 }]]) { ws.toast(RA.t(m, o)); window.__tara(); }
         for (const m of ['Hemzemin geçit', 'Makas', 'Feribot iskelesi', 'Otopark', 'Tek yönlü yol', 'Otoyol', 'Hazır alt geçit', 'Yolu köprüyle geçir', 'Makası çevir', 'Normal yola çevir', 'Kaldır', 'Ray aracını seç', 'Taksi yolu aracını seç', 'Tam büyüdü.', 'Trafik sıkışık olduğu için büyümüyor.', 'Tren geçerken bariyer iner, araçlar bekler. Yolu köprüyle geçirirsen beklemezler.', 'Trenleri yapay zekâ boş hatta yönlendirir. Çevirirsen bir dakika senin dediğin yöne giderler.']) { ws.toast(RA.t(m)); window.__tara(); }
         ws.kartKapat(); }
+      // mahallelerden gelen tren ve uçak talebi
+      for (const m of ['Mahalleler tren istiyor', 'Yeni mahalleler de tren istiyor', 'Mahalleler uçak seferi istiyor', 'Uçaklar için yolcu kapısı gerekiyor', 'Uçuşlar doldu: mahalleler yeni kapı istiyor', 'gara yakın: bir kısmı trenle gidiyor']) { ws.toast(RA.t(m)); window.__tara(); }
       // mevsimler
       for (const m of RA.WS.City.MEVSIM) { ws.city.mevsimZorla = m.id; ws.toast(RA.t(m.olay)); window.__tara(); ws.toast(ws.city.saatText()); window.__tara(); }
       ws.city.mevsimZorla = 'yaz'; ws.toast(ws.city.dilimYazi('sabah')); window.__tara();

@@ -230,8 +230,12 @@
       let g = null;
       try { if (saved && saved.v === WS.SAVE_V && saved.cols === WS.COLS && saved.rows === WS.ROWS) g = WS.Grid.load(saved); } catch (e) { g = null; }
       const fresh = !g;
+      // her yuvanın haritası başka: yeni şehir yuvasının haritasında kurulur; eski kayıtlar kuruldukları haritada açılır
+      const cd = fresh ? null : RA.store.get(this.ck(), null);
+      const har = WS.haritaZorla != null ? WS.haritaZorla : fresh ? this.yuva - 1 : cd && cd.harita != null ? cd.harita : 0;
+      this.world.haritaKur(har);
       this.grid = fresh ? WS.start('sehir') : g;
-      this.city.load(fresh ? null : RA.store.get(this.ck(), null)); // bölgelerin açıklığı da şehirle gelir
+      this.city.load(cd); // bölgelerin açıklığı da şehirle gelir
       this.undoStack = []; $('ws-undo').disabled = true;
       this.sim.clearAll();
       this.sim.stats = { cars: 0, waitSum: 0, waitN: 0, trains: 0, land: 0, takeoff: 0 };
@@ -287,8 +291,9 @@
       for (let n = 1; n <= 3; n++) {
         const d = n === this.yuva ? this.city.serialize() : RA.store.get(this.ck(n), null);
         const oz = d && d.v >= 3 && d.ozet;
-        const alt = oz ? RA.t(L[RA.clamp(oz.lvl || 0, 0, L.length - 1)].name) + ' · ' + RA.t('{n} kişi', { n: num(oz.nufus || 0) }) + ' · ' + RA.t('{n} görev', { n: oz.gorev || 0 }) : RA.t('Boş: dokun, yeni bir şehir kur');
-        html += '<button type="button" class="yuva' + (n === this.yuva ? ' su-an' : '') + '" data-yuva="' + n + '"><span><b>' + RA.t('Şehir {n}', { n }) + '</b><small>' + alt + '</small></span>' + (n === this.yuva ? '<i>' + RA.t('Şu an') + '</i>' : '') + '</button>';
+        const hn = n === this.yuva ? WS.haritaNo : oz ? (oz.harita != null ? oz.harita : 0) : n - 1, Hr = WS.HARITALAR[RA.clamp(hn, 0, WS.HARITALAR.length - 1)];
+        const alt = (oz ? RA.t(L[RA.clamp(oz.lvl || 0, 0, L.length - 1)].name) + ' · ' + RA.t('{n} kişi', { n: num(oz.nufus || 0) }) + ' · ' + RA.t('{n} görev', { n: oz.gorev || 0 }) : RA.t('Boş: dokun, yeni bir şehir kur')) + '<br>' + RA.t(Hr.tanim);
+        html += '<button type="button" class="yuva' + (n === this.yuva ? ' su-an' : '') + '" data-yuva="' + n + '"><span><b>' + RA.t('Şehir {n}', { n }) + ' · ' + RA.t(Hr.ad) + '</b><small>' + alt + '</small></span>' + (n === this.yuva ? '<i>' + RA.t('Şu an') + '</i>' : '') + '</button>';
       }
       p.innerHTML = html; p.hidden = false;
     }
@@ -300,6 +305,8 @@
       RA.store.set('ws.yuva', n);
       this.open(this.giris || 'road');
       this.toast(bos ? RA.t('Şehir {n}: yeni bir şehir kuruldu. Öbür şehirlerin olduğu gibi duruyor.', { n }) : RA.t('Şehir {n} açıldı.', { n }));
+      const Hr = WS.harita(); // yeni şehirde haritayı tanıt
+      if (bos) this.kart({ baslik: RA.t('Şehir {n}', { n }) + ' · ' + RA.t(Hr.ad), metin: RA.t(Hr.tanim) });
     }
 
     /* ---------- talepler ---------- */
@@ -936,6 +943,7 @@
       if (T0.jobs) bits.push(t('{n} kişi çalışıyor', { n: num(Math.round(T0.jobs * p.grow)) }));
       bits.push(t('büyüme %{n}', { n: Math.round(p.grow * 100) }));
       if (L) bits.push(t('içeride {a}/{b} araç', { a: L.count, b: L.cap }));
+      if (p.type === 'mahalle' && this.city.garYakin(p)) bits.push(t('gara yakın: bir kısmı trenle gidiyor'));
       const ek = p.yangin > 0 ? t('Yangın var! İtfaiye yola çıkmış olmalı; yolu açık tut.') : p.grow >= 1 ? t('Tam büyüdü.') : this.city.mood >= 45 ? t('Memnuniyet yüksek kaldıkça büyür.') : t('Trafik sıkışık olduğu için büyümüyor.');
       return { tur: p.yangin > 0 ? 'uyari' : 'bilgi', baslik: t(T0.name), metin: bits.join(' · ') + '. ' + ek, dugmeler: [tasi], yer };
     }
@@ -1100,7 +1108,7 @@
       if (!t || !net) return null;
       const yakin = RA.clamp(1 - (d - 14) / 70, 0, 1);
       const j = RA.clamp(Math.round((t.z - net.oz) / WS.S), 0, WS.ROWS - 1), i = (t.x - net.ox) / WS.S;
-      const deniz = Math.max(RA.clamp(1 - (WS.kiyi(j) - i - 1.5) / 9, 0, 1) * (0.4 + 0.6 * yakin), d > 70 ? 0.22 : 0);
+      const deniz = Math.max(RA.clamp(1 - (-WS.derin(i, j) - 1.5) / 9, 0, 1) * (0.4 + 0.6 * yakin), d > 70 ? 0.22 : 0);
       let n = 0; const R = 8 + d * 0.3;
       for (const c of this.sim.cars) { const p = c.g.position; if (Math.abs(p.x - t.x) < R && Math.abs(p.z - t.z) < R) n++; }
       const sehir = RA.clamp(n / 12, 0, 1) * (0.45 + 0.55 * yakin);

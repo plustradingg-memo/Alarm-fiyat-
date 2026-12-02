@@ -7,7 +7,9 @@
   const S = WS.S;
   const H_UP = (WS.H_UP = 1.15), H_DN = (WS.H_DN = -1.05);
   const LO = (WS.LANE = 0.37);     // yol şerit ekseni
-  const STOP_RAIL = 0.58;          // ray çıkmazında tampon noktası
+  const STOP_RAIL = 0.2;           // ray çıkmazında (garda) trenin durduğu nokta: tamponların önü
+  const LR = 0.36;                 // çift hat: her yönün hattı eksenden bu kadar sağda (iki hat arası 0,72)
+  WS.LR = LR;
 
   class Net {
     constructor(grid) {
@@ -41,6 +43,16 @@
       const c = this.g.cell(i, j); const p = c.pieces[k];
       if (p.lv === 0 && c.pieces.filter((q) => q.lv === 0).length > 1) return 'c' + i + ',' + j;
       return 'p' + i + ',' + j + ',' + k;
+    }
+    // çift hat: iki kollu rayda her yönün kendi bloğu var (karşıdan gelen trenler yan yana geçer);
+    // makasta, garda ve geçitlerde tek blok
+    resKeyYon(i, j, k, dout) {
+      const base = this.resKey(i, j, k), p = this.g.cell(i, j).pieces[k];
+      return base[0] === 'p' && p.type === 'rail' && WS.portCount(p.m) === 2 && dout !== 'C' ? base + '>' + dout : base;
+    }
+    resKeysAll(i, j, k) {
+      const base = this.resKey(i, j, k), p = this.g.cell(i, j).pieces[k];
+      return base[0] === 'p' && p.type === 'rail' && WS.portCount(p.m) === 2 ? WS.ports(p.m).map((d) => base + '>' + d) : [base];
     }
     edgeH(i, j, k, d) {
       const p = this.piece(i, j, k);
@@ -178,8 +190,18 @@
             kind = cross > 0 ? 'right' : 'left';
           }
         }
+      } else if (fam === 'rail') {
+        // çift hat: tren gidiş yönünün sağındaki hatta. Garda sağ hattan girip durur; dönüşte öbür hattan çıkar.
+        const sag = (h) => ({ x: -h.z * LR, z: h.x * LR });
+        if (dout === 'C') { const o = sag(neg(DV[din])); pts = [edge(din, o), { x: C.x - DV[din].x * STOP_RAIL + o.x, z: C.z - DV[din].z * STOP_RAIL + o.z }]; kind = 'end'; }
+        else if (din === 'C') { const o = sag(DV[dout]); pts = [{ x: C.x - DV[dout].x * STOP_RAIL + o.x, z: C.z - DV[dout].z * STOP_RAIL + o.z }, edge(dout, o)]; kind = 'start'; }
+        else if (dout === OPP[din]) { const o = sag(DV[dout]); pts = [edge(din, o), edge(dout, o)]; }
+        else if (din !== dout) {
+          const K = { x: C.x + (DV[din].x + DV[dout].x) * S / 2, z: C.z + (DV[din].z + DV[dout].z) * S / 2 };
+          pts = arc(K, edge(din, sag(neg(DV[din]))), edge(dout, sag(DV[dout])), 16); kind = 'turn';
+        } else return null;
       } else {
-        const stopOff = fam === 'rail' ? STOP_RAIL : 0;
+        const stopOff = 0;
         if (dout === 'C') { const E = edge(din); pts = [E, { x: C.x - DV[din].x * stopOff, z: C.z - DV[din].z * stopOff }]; kind = 'end'; }
         else if (din === 'C') { pts = [{ x: C.x - DV[dout].x * stopOff, z: C.z - DV[dout].z * stopOff }, edge(dout)]; kind = 'start'; }
         else if (dout === OPP[din]) pts = [edge(din), edge(dout)];
@@ -190,7 +212,7 @@
       }
       const path = new RA.Path(pts);
       const h0 = this.edgeH(i, j, k, din), h1 = this.edgeH(i, j, k, dout);
-      m = { key, i, j, k, din, dout, fam, type: p.type, path, len: path.length, h0, h1, kind, res: this.resKey(i, j, k), cell: i + ',' + j, pk: this.pieceKey(i, j, k), hw: !!p.hw };
+      m = { key, i, j, k, din, dout, fam, type: p.type, path, len: path.length, h0, h1, kind, res: fam === 'rail' ? this.resKeyYon(i, j, k, dout) : this.resKey(i, j, k), cell: i + ',' + j, pk: this.pieceKey(i, j, k), hw: !!p.hw };
       this.mv.set(key, m);
       return m;
     }

@@ -58,6 +58,7 @@
       return true;
     }
     stillNeeded(key) {
+      if (this.tut && this.tut.has(key)) return true; // dönüşten sonra karşı hatta geçiş bitene kadar eski hattın blokları
       for (const m of this.segs) if (this.keysOf(m).includes(key)) return true;
       for (const m of this.plan) if (this.held.has(key) && this.keysOf(m).includes(key)) return true;
       return false;
@@ -127,10 +128,15 @@
     reverse() {
       if (this.segs.some((m) => m.virtual)) return false;
       const tot = this.total(), tailOff = Math.max(0, tot - this.L);
-      for (const m of this.plan) for (const key of this.keysOf(m)) if (this.held.has(key) && !this.segs.some((g) => this.keysOf(g).includes(key))) this.release(key);
       const ns = [];
       for (let n = this.segs.length - 1; n >= 0; n--) { const m = this.segs[n]; const r = this.net.movement(m.i, m.j, m.k, m.dout, m.din); if (!r) return false; ns.unshift(r); }
       ns.reverse();
+      // çift hat: dönen tren karşı hatta geçer; o hattın blokları doluysa dönemez (bekler)
+      const yeniK = new Set(); for (const m of ns) for (const key of this.keysOf(m)) yeniK.add(key);
+      for (const key of yeniK) { if (this.held.has(key)) continue; const own = this.sim.res.get(key); if (own && own !== this.owner) { this.blockOwner = own; return false; } }
+      for (const m of this.plan) for (const key of this.keysOf(m)) if (this.held.has(key) && !this.segs.some((g) => this.keysOf(g).includes(key))) this.release(key);
+      this.tut = new Set([...this.held].filter((k) => !yeniK.has(k)));
+      for (const key of yeniK) { this.sim.res.set(key, this.owner); this.held.add(key); }
       const old0 = this.segs[0];
       this.segs = ns; this.s = Math.max(0.01, old0.len - tailOff);
       this.plan = []; this.planEnd = null; this.v = 0; this.wait = 0;
@@ -547,7 +553,7 @@
         }
         L.emitT -= dt;
         if (L.emitT > 0 || L.count <= 0 || this.cars.length >= target) continue;
-        L.emitT = (interval * (0.7 + this.rnd() * 0.9)) / Math.max(0.55, L.count / (L.cap * 0.42)) / L.emit * (this.hatliYer && this.hatliYer.has(L.key) ? 1.45 : 1) * (this.metroluYer && this.metroluYer.has(L.key) ? 1.9 : 1) / (city && L.place ? Math.max(0.12, city.mevsimK(L.place.type)) : 1); // dolu otopark daha sık, azalan otopark daha seyrek araç gönderir
+        L.emitT = (interval * (0.7 + this.rnd() * 0.9)) / Math.max(0.55, L.count / (L.cap * 0.42)) / L.emit * (this.hatliYer && this.hatliYer.has(L.key) ? 1.45 : 1) * (this.metroluYer && this.metroluYer.has(L.key) ? 1.9 : 1) / (city && L.place ? Math.max(0.12, city.mevsimK(L.place.type)) : 1) * (this.garliYer && this.garliYer.has(L.key) ? 1.25 : 1); // dolu otopark daha sık, azalan otopark daha seyrek araç gönderir
         const trip = this.findTrip({ i: L.i, j: L.j, k: L.k, din: 'C' }, L.key, null, L.role);
         if (!trip || !free(trip.route[0])) { L.emitT = 1.2; continue; }
         L.count--; L.lift = 1;
@@ -660,7 +666,7 @@
         const m = net.movement(a.i, a.j, a.k, a.din, d);
         const af = net.after(m);
         let w = d === OPP[a.din] ? 1.3 : 1;
-        if (af && !af.out) { const own = this.res.get(net.resKey(af.i, af.j, af.k)); if (own && own !== tr) w *= 0.15; }
+        if (af && !af.out) { const od = WS.ports(net.piece(af.i, af.j, af.k).m).find((q) => q !== af.din); const own = this.res.get(net.resKeyYon(af.i, af.j, af.k, od || 'C')); if (own && own !== tr) w *= 0.15; }
         return w;
       });
       let t = this.rnd() * sc.reduce((x, y) => x + y, 0), pick = opts[0];
@@ -674,6 +680,7 @@
         const mv = tr.mv;
         mv.step(dt, { look: 4.6, vmax: V_TRAIN, acc: 1.1, dec: 2.4, replan: true, choose: (m) => this.chooseRail(tr, m) });
         tr.wheelA += (mv.v * dt) / (0.11 * SC);
+        if (tr.kay > 0) { tr.kay -= (mv.v * dt) / 2.6; if (tr.kay <= 0) { tr.kay = 0; mv.tut = null; } } // karşı hatta geçiş: 2,6 m'de tamamlanır
         // istasyon (çıkmaz): dur, bekle, geri dön
         const h = mv.head();
         if (mv.planEnd === 'stop' && !mv.plan.length && h.dout === 'C' && mv.v < 0.03 && mv.s >= h.len - 0.06) {
@@ -684,9 +691,9 @@
         if (mv.wait > 2.4 && mv.blockOwner && mv.blockOwner.kind === 'train') {
           const o = mv.blockOwner;
           if (o.mv.wait > 0.8 && o.mv.blockOwner === tr && mv.wait >= o.mv.wait) { this.reverseTrain(tr); }
-          else if (mv.wait > 6) this.reverseTrain(tr);
+          else if (mv.wait > 11) this.reverseTrain(tr); // çift hatta öndeki treni beklemek olağandır; yalnızca uzun beklemede geri döner
         }
-        if (mv.wait > 16) { this.toast(RA.t('Sıkışan bir tren depoya çekildi.')); this.killTrain(tr); continue; }
+        if (mv.wait > 26) { this.toast(RA.t('Sıkışan bir tren depoya çekildi.')); this.killTrain(tr); continue; }
         // tahtanın dışına çıkış
         if (mv.planEnd === 'exit' && mv.segs.every((m) => m.virtual) && mv.s > tr.len + 0.2) { this.stats.trains++; this.killTrain(tr, true); continue; }
         this.placeTrain(tr);
@@ -696,6 +703,7 @@
       if (tr.revT > this.t - 1.5) return false;
       if (!tr.mv.reverse()) return false;
       tr.revT = this.t;
+      tr.kay = 1; // öbür hatta kayarak geçer (makastan geçer gibi)
       tr.units.forEach((u) => (u.off = tr.len - u.off));
       return true;
     }
@@ -706,7 +714,8 @@
       for (const u of tr.units) {
         const hb = u.len / 2 - 0.19 * SC;
         tr.mv.pointBack(u.off - hb, F); tr.mv.pointBack(u.off + hb, R);
-        const x = (F.x + R.x) / 2, z = (F.z + R.z) / 2;
+        let x = (F.x + R.x) / 2, z = (F.z + R.z) / 2;
+        if (tr.kay > 0) { const dx = F.x - R.x, dz = F.z - R.z, dl = Math.hypot(dx, dz) || 1, k = RA.smooth(tr.kay) * 2 * WS.LR; x += (dz / dl) * k; z -= (dx / dl) * k; } // gidiş yönünün solu: geldiği hat
         u.g.position.set(x, (F.y + R.y) / 2 + (0.13 + 0.06) - M.RAIL_TOP * SC, z);
         u.g.rotation.set(0, -Math.atan2(F.z - R.z, F.x - R.x), Math.atan2(F.y - R.y, Math.hypot(F.x - R.x, F.z - R.z)));
         u.g.userData.wheels.forEach((w) => (w.rotation.y = -tr.wheelA));
@@ -1094,6 +1103,8 @@
     otobusAdim(dt) {
       const H = this.hatlar();
       this.hatliYer = new Set(); for (const h of H) for (const d of h.duraklar) if (this.lots.has(d)) this.hatliYer.add(d);
+      // gara yakın mahalle: sakinlerin bir kısmı trenle gider (araba %20 azalır)
+      this.garliYer = new Set(); if (this.ws.city) for (const L of this.lots.values()) if (L.place && L.place.type === 'mahalle' && this.ws.city.garYakin(L.place)) this.garliYer.add(L.key);
       // metro istasyonu olan yerden çıkan araba çok azalır (yolcular yerin altından gider)
       this.metroluYer = new Set(); const city = this.ws.city; for (const h of (city && city.metrolar) || []) if (h.duraklar.filter((d) => this.lots.has(d)).length >= 2) for (const d of h.duraklar) if (this.lots.has(d)) this.metroluYer.add(d);
       this.hatBekle = (this.hatBekle || []).filter((b) => H[b.h]);
