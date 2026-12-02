@@ -1240,12 +1240,13 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     const h = ws.grid.halkalar[0]; r.bag = h ? WS.portCount(ws.grid.cell(9, 31).pieces[0].m) : 0; r.uc = ws.grid.cell(6, 31).pieces[0].cu ? 1 : 0; r.lot = ws.net.parkings.length - uc0;
     const o = ws.kartBilgi({ i: 6, j: 31 }); r.cuKart = o && o.baslik + ':' + o.dugmeler.map((d) => d.ad).join('/');
     const k2 = ws.kartBilgi({ i: 10, j: 31 }); r.kart = k2 && k2.baslik + ':' + k2.dugmeler.map((d) => d.ad).join('/');
-    ws.applyStroke([{ i: 10, j: 30 }, { i: 10, j: 31 }, { i: 10, j: 32 }]); r.ada = t();
+    const un0 = ws.undoStack.length; ws.applyStroke([10, 11, 12, 13].map((i) => ({ i, j: 29 })).concat([]).length ? [{ i: 10, j: 27 }, { i: 10, j: 28 }, { i: 10, j: 29 }, { i: 10, j: 30 }, { i: 10, j: 31 }, { i: 10, j: 32 }, { i: 10, j: 33 }, { i: 10, j: 34 }, { i: 10, j: 35 }] : []); r.ada = t(); r.adaBos = !ws.grid.cell(10, 31).pieces.length; r.ust = WS.portCount(ws.grid.cell(10, 30).pieces[0].m); r.alt = WS.portCount(ws.grid.cell(10, 32).pieces[0].m); r.un = ws.undoStack.length - un0;
     ws.halkaTasiBasla(h); ws.halkaTasi({ i: 17, j: 26 }); r.tasi = t(); r.h2 = JSON.stringify(ws.grid.halkalar);
     ws.undo(); r.geri = JSON.stringify(ws.grid.halkalar);
     ws.setTool('doner'); ws.applyStroke([{ i: 21, j: 38 }, { i: 22, j: 38 }, { i: 22, j: 39 }]); r.alan = JSON.stringify(ws.grid.halkalar.map((q) => q.n)); r.alanT = t();
     ws.setTool('erase'); ws.applyStroke([{ i: 22, j: 39 }]); r.sil = ws.grid.halkalar.length;
     ws.save(); const d = RA.store.get(ws.gk(), null); r.kayit = JSON.stringify(d.h);
+    ws.setTool('otoyol'); { const v = new THREE.Vector3(ws.net.cx(14), 0, ws.net.cz(28)), e = RA.project(v, ws.camera, RA.app.w, RA.app.h, {}); const hc = ws.cellAt(e.x, e.y); ws.tapAt(e.x, e.y); r.oto = ws.grid.cell(hc.i, hc.j).pieces.some((q) => q.hw) ? 1 : 0; r.otoT = t(); }
     ws.setTool('look');
     r.ses = !!document.querySelector('#ws .ws-top #ws-ses.btn-sound'); r.yzMenu = !!document.querySelector('#ws-pop #ws-ai');
     document.getElementById('ws-ses').click(); r.sesT = t(); document.getElementById('ws-ses').click(); document.getElementById('ws-ses').click();
@@ -1253,9 +1254,10 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   });
   ok(/Büyük döner kavşak kuruldu/.test(hb.kur) && hb.h === '[{"i0":9,"j0":30,"n":3}]' && !hb.isik, 'Döner aracıyla boş araziye dokununca ortası o kare olan büyük (3×3) döner kavşak kuruluyor; içinde ışık yok');
   ok(hb.bag === 3 && hb.uc === 1 && hb.lot === 0 && /Çıkmaz yol:Otopark yap/.test(hb.cuKart), 'kenarına kadar çizilen yol halkaya kendiliğinden bağlanıyor; yolun öbür ucu otopark olmuyor (kartından istenirse otopark yapılır)');
-  ok(/Büyük döner kavşak:Taşı\/Kaldır/.test(hb.kart) && /adasından yol geçmez/.test(hb.ada), 'döner kavşağın kartında Taşı ve Kaldır var; adasından yol geçmiyor');
+  ok(/Büyük döner kavşak:Taşı\/Kaldır/.test(hb.kart) && /bağlandı/.test(hb.ada) && hb.adaBos && hb.ust === 3 && hb.alt === 3 && hb.un === 1, 'döner kavşağın kartında Taşı ve Kaldır var; adanın üstünden çizilen yol kendiliğinden iki yandan halkaya bağlanıyor (tek geri alma)');
   ok(/taşındı/.test(hb.tasi) && hb.h2 === '[{"i0":16,"j0":25,"n":3}]' && hb.geri === '[{"i0":9,"j0":30,"n":3}]', 'döner kavşak taşınabiliyor; ↶ geri alır');
   ok(hb.alan === '[3,2]' && hb.sil === 1 && hb.kayit === "[[9,30,3]]", 'sürüklenen alan (2×2) döner kavşak oluyor; bir karesi silinince tamamı kalkıyor; kayıtta saklanıyor (' + hb.alan + ' ' + hb.sil + ' ' + hb.kayit + ' ' + hb.alanT + ')');
+  ok(hb.oto === 1 && /Otoyol oldu/.test(hb.otoT), 'Otoyol aracıyla bir yola dokununca yol doğrudan otoyola dönüyor: "' + hb.otoT + '"');
   ok(hb.ses && hb.yzMenu && /Müzik kapalı/.test(hb.sesT), 'üstte ses düğmesi var (YZ yerine; dokununca üstte durumu yazıyor); yapay zekâ ayarı ⋯ menüsünde');
   }
 

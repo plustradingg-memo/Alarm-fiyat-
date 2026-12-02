@@ -92,7 +92,7 @@
         runway: 'Pist: en az üç karelik düz bir çizgi çiz.',
         erase: 'Sil: üzerinden geçtiğin kareler temizlenir.',
         oneway: 'Tek yön: yolun üstünde gitmesini istediğin yöne sürükle. Tek yönlü yola dokununca yönü değişir, bir daha dokununca iki yönlü olur.',
-        otoyol: 'Otoyol: sürükleyerek hızlı yol çiz ya da var olan yolu otoyola çevir. Araçlar otoyolda çok daha hızlı gider.',
+        otoyol: 'Otoyol: bir yola dokun, o yol doğrudan dört şeritli otoyola döner. Yeni otoyol için sürükle.',
         doner: 'Döner kavşak: bir kareye dokun, ortası orası olan büyük döner kavşak kurulur (boş araziye de). Alanını kendin seçmek için sürükle. Kenarına değen yollar bağlanır.',
         feribot: 'Feribot: yolu deniz kıyısına kadar çiz, sonra kıyıdaki yol karesine dokun. İskele kurulur; feribot denizden araç getirip götürür. İskeleye yeniden dokununca kalkar.',
         metro: 'Metro: istasyon olacak yerlere sırayla dokun (otopark ya da bağlı yerler). Hat yerin altından gider; başka bir araca geçince kurulur.',
@@ -715,6 +715,19 @@
         if (WS.eraseStroke(this.grid, seq.filter((c) => this.world.cizilir(c.i, c.j)))) { this.ucIsaretle(uc0); this.undoStack.push(before); $('ws-undo').disabled = false; this.commit(); }
         return;
       }
+      // döner kavşağın üstünden geçen çizim: oyuncuyu uğraştırmadan yol halkanın iki yanında kesilir ve halkaya bağlanır
+      if ((this.tool === 'road' || this.tool === 'otoyol') && !this.halkaParca && seq.some((c) => this.grid.halkaAt(c.i, c.j))) {
+        const parcalar = []; let cur = [];
+        for (const c of seq) { if (this.grid.inside(c.i, c.j) && this.grid.halkaAt(c.i, c.j)) { if (cur.length) parcalar.push(cur); cur = []; } else cur.push(c); }
+        if (cur.length) parcalar.push(cur);
+        const u0 = this.undoStack.length, once = JSON.stringify(this.grid.serialize());
+        this.halkaParca = true;
+        try { for (const p of parcalar) if (p.length >= 2) this.applyStroke(p); } finally { this.halkaParca = false; }
+        if (this.undoStack.length > u0) { this.undoStack.length = u0; this.undoStack.push(once); }
+        if (this.halkaBagla()) this.rebuild();
+        this.save(); this.toast(RA.t('Yol döner kavşağa bağlandı: araçlar halkadan dolaşıp karşıya geçer.'));
+        return;
+      }
       // bulutlu bölgeye ve denize çizilmez
       const red = (msg, yer) => { if (yer) this.halkaGoster(yer); this.toast(RA.t(msg), true); RA.audio.play('denied'); RA.vibrate([20, 40, 20]); };
       const A = WS.A, W0 = this.world;
@@ -962,6 +975,11 @@
     tapAt(x, y) {
       const sim = this.sim, w = this.app.w, h = this.app.h;
       if (this.tasi) { const ct = this.cellAt(x, y); if (ct && this.grid.inside(ct.i, ct.j)) { if (this.tasi.halka) this.halkaTasi(ct); else this.tasiYap(ct); } return; }
+      if (this.tool === 'otoyol') { // Otoyol aracıyla yola dokunmak: o yol (kavşaktan kavşağa) doğrudan otoyol olur
+        const c0 = this.cellAt(x, y), cl0 = c0 && this.grid.cell(c0.i, c0.j), p0 = cl0 && cl0.pieces.find((q) => q.type === 'road' && !q.rd);
+        if (p0) { this.otoyolYap(c0, p0); return; }
+        this.toast(RA.t('Otoyol: bir yola dokun, o yol otoyola döner. Yeni otoyol için sürükle.')); return;
+      }
       if (this.tool === 'doner' || this.tool === 'bus' || this.tool === 'oneway' || this.tool === 'feribot' || this.tool === 'metro') {
         const c0 = this.cellAt(x, y); if (!c0 || !this.grid.inside(c0.i, c0.j)) return;
         if (this.tool === 'doner') this.donerYap(c0); else if (this.tool === 'bus') this.durakEkle(c0); else if (this.tool === 'feribot') this.iskeleYap(c0); else if (this.tool === 'metro') this.istasyonEkle(c0); else this.tekYon([c0]);
