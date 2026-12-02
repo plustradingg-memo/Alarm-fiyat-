@@ -319,7 +319,7 @@
           // kavşak/çıkmaz ortası
           const yC = p.lv > 0 ? WS.H_UP : p.lv < 0 ? WS.H_DN : 0;
           if (fam === 'road' && p.isk && p.lv === 0) this.iskele(root, stat, x, z, p.isk, m);
-          if (fam === 'road' && ps.length === 1 && p.lv === 0 && !p.isk) {
+          if (fam === 'road' && ps.length === 1 && p.lv === 0 && !p.isk && !p.on) {
             this.buildLot(root, stat, dyn, net, i, j, k, ps[0], m);
           } else if (fam === 'road' && p.rd) {
             // döner kavşak: yuvarlak asfalt, çimli orta ada, beyaz bordür ve ortada bir ağaç

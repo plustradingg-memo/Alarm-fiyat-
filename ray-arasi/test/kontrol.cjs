@@ -531,7 +531,9 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   const d0 = await page.evaluate(() => RA.app.ws.view.d);
   await page.locator('#ws-dem').tap(); await page.waitForTimeout(120);
   const d1 = await page.evaluate(() => RA.app.ws.view.d);
-  ok(d1 < d0 * 0.5 && /istiyor/.test((await toastTxt()).txt), 'talep düğmesi kamerayı talebe götürdü ve ne yapılacağını yazdı: "' + (await toastTxt()).txt + '"');
+  const dk = await page.evaluate(() => { const k = document.getElementById('ws-kart'); return { acik: !k.hidden, b: k.querySelector('b').textContent, p: k.querySelector('p').textContent, d: [...k.querySelectorAll('.dugmeler button')].map((x) => x.textContent) }; });
+  ok(d1 < d0 * 0.5 && dk.acik && /istiyor/.test(dk.b) && /Yolu bu kareye kadar çiz/.test(dk.p) && dk.d.includes('Yol aracını seç'), 'talep düğmesi kamerayı talebe götürdü ve ne yapılacağını düğmeli kartta yazdı: "' + dk.b + '. ' + dk.p + '" [' + dk.d.join(' | ') + ']');
+  await page.evaluate(() => RA.app.ws.kartKapat());
   await page.waitForTimeout(150); await shot('03-talebe-yakinlasma');
   await page.evaluate(() => RA.app.ws.fitView());
   // talebe giden yolu parmakla çiz (boş kareler boyunca en kısa yol)
@@ -1005,6 +1007,74 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.evaluate(() => RA.store.set('ws.yuva', 3)); await atolye('road');
   const mfK = await page.evaluate(() => ({ kayit: JSON.stringify(RA.app.ws.grid.serialize()), metro: JSON.stringify(RA.app.ws.city.metrolar), giris: RA.app.ws.net.entries.some((e) => e.isk) }));
   ok(mfK.kayit === mf.kayit && mfK.metro === mf.metroKayit && mfK.giris, 'iskele ve metro hattı kaydedildi: yenileyince aynen geldi');
+  console.log('\nDOKUN VE MÜDAHALE ET: KARTLAR, DANIŞMAN, TAŞIMA, YOLSUZ YAPI');
+  {
+  await page.evaluate(() => { RA.app.showMenu(); RA.WS.City.seed = 7; RA.store.set('ws.sehir.3', null); RA.store.set('ws.city.sehir.3', null); RA.store.set('ws.yuva', 3); });
+  await atolye('road');
+  await page.evaluate(require('fs').readFileSync(path.join(__dirname, 'baglan.js'), 'utf8'));
+  await page.evaluate(() => { RA.app.manual = true; RA.app.ws.acilKapali = true; RA.app.advance(9); });
+  const kartOku = () => page.evaluate(() => { const k = document.getElementById('ws-kart'); return k.hidden ? null : { b: k.querySelector('b').textContent, p: k.querySelector('p').textContent, d: [...k.querySelectorAll('.dugmeler button')].map((x) => x.textContent), tur: k.dataset.tur }; });
+  const kareyeDokun = async (i, j) => { await page.evaluate(([i, j]) => { const ws = RA.app.ws; ws.view.t.set(ws.net.cx(i), 0, ws.net.cz(j) + 3); ws.view.d = 20; ws.clampView(); ws.applyCam(); }, [i, j]); const q = await cellXY(i, j); await page.mouse.click(q.x, q.y); await page.waitForTimeout(80); };
+  const kartDugme = async (ad) => { await page.locator('#ws-kart .dugmeler button', { hasText: ad }).first().tap(); await page.waitForTimeout(80); };
+  const talep = await page.evaluate(() => { const q = RA.app.ws.city.waiting()[0]; return { i: q.i, j: q.j }; });
+  await kareyeDokun(talep.i, talep.j); let kt = await kartOku();
+  ok(kt && kt.tur === 'talep' && /Mahalle yol istiyor/.test(kt.b) && kt.d.join() === 'Yol aracını seç,Yerini değiştir', 'talebe dokununca ne istediği ve ne yapılacağı kartta: "' + (kt && kt.b) + '" [' + (kt && kt.d.join(' | ')) + ']');
+  await kartDugme('Yol aracını seç');
+  ok(await page.evaluate(() => RA.app.ws.tool === 'road' && document.getElementById('ws-kart').hidden), 'karttaki düğme Yol aracını seçti, kart kapandı');
+  await page.evaluate(() => RA.app.ws.setTool('look'));
+  await kareyeDokun(16, 28); kt = await kartOku();
+  const isik0 = await page.evaluate(() => RA.app.ws.sim.jc.get('16,28,0').green);
+  ok(kt && kt.b === 'Işıklı kavşak' && !/YZ|kapat/i.test(kt.p) && ['Işığı değiştir', 'Döner kavşak yap', 'Köprüyle ayır', 'Alt geçitle ayır'].every((d) => kt.d.includes(d)), 'yapay zekâ açıkken kavşağa dokununca "YZ\'yi kapat" demiyor; seçenekleri gösteriyor [' + (kt && kt.d.join(' | ')) + ']');
+  await kartDugme('Işığı değiştir');
+  const isik = await page.evaluate(() => { const J = RA.app.ws.sim.jc.get('16,28,0'); RA.app.advance(1.5); const a = J.green || J.pending; RA.app.advance(5); const t = document.getElementById('ws-toast'); return { a, b: J.green, elle: J.elle, ai: RA.app.ws.sim.ai, top: t.getBoundingClientRect().top, h: innerHeight, txt: t.textContent }; });
+  ok(isik.ai && isik.a !== isik0 && isik.b === isik.a && isik.elle > 0, 'Işığı değiştir: yapay zekâ açıkken ışık değişti (' + isik0 + ' → ' + isik.a + ') ve 12 sn oyuncunun dediği yandı');
+  ok(isik.top < isik.h * 0.4 && /Işık değişti/.test(isik.txt), 'uyarılar artık üstte çıkıyor (y = ' + Math.round(isik.top) + ' px)');
+  await kareyeDokun(16, 28); await kartDugme('Döner kavşak yap');
+  const dn = await page.evaluate(() => !!RA.app.ws.grid.cell(16, 28).pieces[0].rd && RA.app.ws.net.roundAt.has('16,28,0'));
+  await kareyeDokun(16, 28); kt = await kartOku(); await kartDugme('Işıklı kavşağa çevir');
+  ok(dn && kt && kt.b === 'Döner kavşak' && await page.evaluate(() => !RA.app.ws.grid.cell(16, 28).pieces[0].rd), 'karttan döner kavşağa çevrildi, sonra yeniden ışıklı kavşak oldu');
+  await kareyeDokun(16, 28); await kartDugme('Köprüyle ayır');
+  const ayr = await page.evaluate(() => { const ws = RA.app.ws; const p = ws.grid.cell(16, 28).pieces.map((q) => q.m + ':' + q.lv).join(' '); let ust = 0; for (let k = 0; k < 160; k++) { RA.app.advance(0.5); for (const c of ws.sim.cars) if (c.mv && c.mv.i === 16 && c.mv.j === 28) ust++; } return { p, ust, jc: ws.sim.jc.has('16,28,0'), giveUp: ws.sim.stats.giveUp || 0 }; });
+  ok(ayr.p === '5:0 10:1' && !ayr.jc && ayr.ust > 0, 'Köprüyle ayır: dört kollu kavşak köprü oldu, ışık kalktı, araçlar altından ve üstünden geçiyor');
+  await page.locator('#ws-undo').tap();
+  ok(await page.evaluate(() => RA.app.ws.grid.cell(16, 28).pieces.length === 1 && RA.app.ws.grid.cell(16, 28).pieces[0].m === 15), '↶ ile kavşak geri geldi');
+  await kareyeDokun(10, 28); kt = await kartOku(); await kartDugme('Otoyol yap');
+  const oy = await page.evaluate(() => { const g = RA.app.ws.grid; let n = 0; g.each((c) => c.pieces.forEach((q) => { if (q.hw) n++; })); return { n, ayni: !!g.cell(9, 28).pieces[0].hw && !g.cell(16, 30).pieces[0].hw }; });
+  ok(kt && kt.b === 'Yol' && oy.n >= 2 && oy.ayni, 'yola dokununca kart; Otoyol yap o yolu kavşaktan kavşağa otoyola çevirdi (' + oy.n + ' kare)');
+  // yol olmadan köprü: koy, çevir, altından yol geçir, uçlarını bağla
+  await kareyeDokun(10, 31); kt = await kartOku(); await kartDugme('Köprü koy');
+  const hk = await page.evaluate(() => [9, 10, 11].map((i) => RA.app.ws.grid.cell(i, 31).pieces.map((q) => q.m + ':' + q.lv + ':' + (q.on || 0)).join('/')).join(' | '));
+  ok(kt && kt.b === 'Boş arazi' && hk === '10:0:1 | 10:1:0 | 10:0:1', 'boş araziye yol olmadan köprü kondu (iki rampa ve tabliye)');
+  await kareyeDokun(10, 31); kt = await kartOku(); await kartDugme('Çevir');
+  const hc = await page.evaluate(() => { const ws = RA.app.ws, g = ws.grid, r = {}; r.cevrik = [30, 31, 32].map((j) => g.cell(10, j).pieces.map((q) => q.m + ':' + q.lv + ':' + (q.on || 0)).join('/')).join(' | ');
+    ws.setTool('road'); ws.applyStroke([8, 9, 10, 11].map((i) => ({ i, j: 31 }))); r.alt = g.cell(10, 31).pieces.map((q) => q.m + ':' + q.lv).join('/');
+    ws.applyStroke([{ i: 12, j: 29 }, { i: 11, j: 29 }, { i: 10, j: 29 }, { i: 10, j: 30 }]); ws.applyStroke([{ i: 10, j: 32 }, { i: 10, j: 33 }, { i: 11, j: 33 }, { i: 12, j: 33 }]); ws.setTool('look');
+    r.bagli = [30, 32].every((j) => !g.cell(10, j).pieces[0].on && !ws.sim.lots.has('10,' + j)); return r; });
+  ok(kt && kt.b === 'Hazır köprü' && hc.cevrik === '5:0:1 | 5:1:0 | 5:0:1' && hc.alt === '10:0/5:1' && hc.bagli, 'hazır köprü çevrildi, altından yol geçirildi, uçlarına yol bağlandı (rampalar otopark olmadı)');
+  // yol olmadan döner kavşak: koy, üç kol bağla
+  await kareyeDokun(22, 31); await kartDugme('Döner kavşak koy');
+  const hd = await page.evaluate(() => { const ws = RA.app.ws, g = ws.grid, r = {}; const q = g.cell(22, 31).pieces[0]; r.ilk = !!(q && q.rd && q.on && !q.m);
+    ws.setTool('road'); ws.applyStroke([{ i: 20, j: 31 }, { i: 21, j: 31 }, { i: 22, j: 31 }]); r.tek = !!g.cell(22, 31).pieces[0].on && !ws.sim.lots.has('22,31');
+    ws.applyStroke([{ i: 22, j: 31 }, { i: 22, j: 32 }, { i: 22, j: 33 }]); ws.applyStroke([{ i: 22, j: 31 }, { i: 22, j: 30 }, { i: 22, j: 29 }]); ws.setTool('look');
+    const z = g.cell(22, 31).pieces[0]; r.son = !!z.rd && !z.on && ws.net.roundAt.has('22,31,0'); return r; });
+  ok(hd.ilk && hd.tek && hd.son, 'boş araziye döner kavşak kondu; yollar sonradan bağlandı, üç kol olunca çalışan döner kavşak oldu');
+  // yer taşıma
+  await page.evaluate(() => { for (let k = 0; k < 60; k++) { RA.app.advance(0.5); if (k % 8 === 0) window.__baglan(); } });
+  const tev = await page.evaluate(() => { const ws = RA.app.ws, c = ws.city, q = c.places.find((x) => x.conn && x.type === 'mahalle'); let h = null; for (let j = 26; j < 38 && !h; j++) for (let i = 9; i < 23 && !h; i++) if (c.yerUygun(q, i, j).ok) h = { i, j }; return { i: q.i, j: q.j, id: q.id, grow: q.grow, h }; });
+  await kareyeDokun(tev.i, tev.j); kt = await kartOku(); await kartDugme('Yerini değiştir'); const kt2 = await kartOku();
+  await kareyeDokun(16, 28); const tRed = (await toastTxt()).txt;
+  await kareyeDokun(tev.h.i, tev.h.j);
+  const tson = await page.evaluate((e) => { const ws = RA.app.ws, q = ws.city.places.find((x) => x.id === e.id); const r = { i: q.i, j: q.j, conn: q.conn, eski: ws.grid.cell(e.i, e.j).pieces.length, grow: q.grow }; for (let k = 0; k < 24; k++) { RA.app.advance(0.5); if (k % 4 === 0) window.__baglan(); } r.bagli = q.conn; return r; }, tev);
+  ok(kt && kt.b === 'Mahalle' && /kişi yaşıyor/.test(kt.p) && kt2 && /yeni yerini seç/.test(kt2.b) && /Boş bir kare seç/.test(tRed), 'bağlı mahalleye dokununca bilgisi; Yerini değiştir taşıma kipini açtı, dolu kareyi reddetti ("' + tRed + '")');
+  ok(tson.i === tev.h.i && tson.j === tev.h.j && !tson.conn && tson.eski === 0 && tson.grow >= tev.grow - 0.001 && tson.bagli, 'mahalle seçilen boş kareye taşındı: eski girişi kalktı, büyümesi korundu, yeni yerinde yola bağlandı');
+  // danışman
+  const dan = await page.evaluate(() => { const ws = RA.app.ws; ws.kartKapat(); ws.city.jams = [{ i: 12, j: 28, n: 7, w: 20 }]; ws.city.jamHintT = 0; const r = ws.danisman(ws.city.jams[0]); const k = document.getElementById('ws-kart'); const o = { r, b: k.querySelector('b').textContent, p: k.querySelector('p').textContent, d: [...k.querySelectorAll('.dugmeler button')].map((x) => x.textContent), tur: k.dataset.tur }; ws.city.jams = []; return o; });
+  ok(dan.r && dan.tur === 'oneri' && /^Danışman/.test(dan.b) && /7 araç bekliyor/.test(dan.p) && dan.d.includes('Göster') && dan.d.includes('Döner kavşak yap'), 'sıkışınca danışman ne yapılabileceğini düğmeleriyle öneriyor: "' + dan.p + '" [' + dan.d.join(' | ') + ']');
+  await kartDugme('Döner kavşak yap');
+  ok(await page.evaluate(() => !!RA.app.ws.grid.cell(12, 28).pieces[0].rd), 'danışman kartındaki düğme kavşağı döner kavşağa çevirdi');
+  await page.evaluate(() => { RA.app.ws.kartKapat(); RA.app.ws.fitView(); });
+  }
+
   console.log('\nSES ORTAMI VE PUAN İSTEĞİ');
   const so = await page.evaluate(async () => {
     const ws = RA.app.ws, o = RA.ortam, r = {}, bekle = (ms) => new Promise((s) => setTimeout(s, ms));

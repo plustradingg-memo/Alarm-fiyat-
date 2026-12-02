@@ -517,6 +517,30 @@ hızlanır). Harita düğmesi **trafik haritasını** açar: her yol karesi ara�
 beklediğine göre yeşil, sarı ya da kırmızı boyanır. Haritayı hiç açmamış oyuncuya ilk sıkışmada düğmeyi gösteren bir
 balon çıkar; balona dokununca harita açılır.
 
+**Dokun ve müdahale et:** Atölyede bir şeye dokununca üstte bir **bilgi kartı** açılır: ne olduğunu, ne durumda
+olduğunu ve ne yapılabileceğini düğmeleriyle gösterir (dokunulan kareyi beyaz bir halka işaretler).
+- **Talep** (turuncu işaret): ne istediği (yol, ray, taksi yolu) ve nasıl bağlanacağı; düğmeler: gereken aracı seç,
+  **Yerini değiştir**.
+- **Bağlı yer** (mahalle, okul, AVM…): kaç kişi yaşadığı ya da çalıştığı, büyümesi, içerideki araç; **Yerini değiştir**.
+- **Işıklı kavşak:** kaç araç beklediği; **Işığı değiştir** (yapay zekâ açıkken de: 12 sn oyuncunun dediği yanar,
+  sonra yapay zekâ devralır), **Döner kavşak yap**, dört kollu kavşakta **Köprüyle ayır** / **Alt geçitle ayır**.
+  Artık "elle yönetmek için YZ'yi kapat" diye bir uyarı yok. Yapay zekâ kapalıyken kavşağa ya da makasa dokunmak
+  eskisi gibi doğrudan çevirir.
+- **Döner kavşak:** ışıklı kavşağa çevir, köprüyle ayır. **Hemzemin geçit:** yolu köprüyle geçir. **Makas:** çevir
+  (bir dakika oyuncunun dediği yöne).
+- **Yol:** son bir dakikada araçların o karede ne kadar beklediği; **Otoyol yap** o yolu kavşaktan kavşağa otoyola
+  çevirir, **Tek yön aracı**.
+- **Boş arazi:** yol olmadan **döner kavşak, köprü ya da alt geçit koy**. Köprü ve alt geçit üç karedir (rampa, tabliye,
+  rampa); karta yeniden dokununca **Çevir** ya da **Kaldır**. Yollar sonra uçlarına bağlanır; altından/üstünden geçecek
+  yol ortadaki kareden dik geçirilir. Döner kavşak üç kol bağlanınca çalışır. Döner aracı da boş kareye konabilir.
+- **Yer taşıma:** **Yerini değiştir** deyip haritada boş bir kareye dokununca yer oraya taşınır (plaj kumsalda, liman
+  kıyıda, havalimanı ovada kalmalı). Eski girişi kalkar, büyümesi korunur, yeni yerinde yeniden bağlanır; otobüs ve
+  metro durakları da yeni yerine taşınır. Böylece şehir sonradan planlanabilir.
+- **Danışman:** bir kavşak sıkışınca yeşil kenarlı bir kart ne yapılabileceğini söyler ("Burada 7 araç bekliyor. Döner
+  kavşak ışık beklemeyi kaldırır…") ve **Göster** ile birlikte çözüm düğmelerini sunar.
+- **Uyarılar üstte:** bütün kısa notlar ve kartlar artık ekranın üstünde, görev şeridinin altında çıkar (bölümlerde de
+  üstte). Talep düğmesi de kamerayı götürüp aynı kartı açar.
+
 **Mevsimler:** İlkbahar, yaz, sonbahar ve kış üçer oyun günü sürer (bir yıl 12 gün, yaklaşık bir saat). Mevsim
 değişince söylenir; saate dokununca mevsim ve gün yazar.
 - **Görünüş:** ilkbaharda ağaçlar açık yeşil, bazıları pembe-beyaz çiçekli; sonbaharda sarı, turuncu, kızıl; kışın
@@ -768,7 +792,9 @@ Gerçek dokunuş ve sürüklemelerle şunları dener:
   ve itfaiye; tek yön (ters giden araç yok), döner kavşak (kilitlenmeden geçiş), otoyol (1,6 kat hız), otobüs
   hattı, metro (İlçe kilidi, tren, yolcu), feribot iskelesi (yanaşma, araç indirme/bindirme, feribot yokken rampada
   bekleme) ve bunların kaydı; ses ortamı (kıyıda dalga, gece cırcır böceği, uzakta rüzgâr), puan isteğinin
-  kuralları; müzik ve üç durumlu ses düğmesi; dar telefonda atölye üst sırasının sığması; tablet ve yatay ekran (tam ekran, ortalı çubuklar, tahtanın sığması, çevirince yeniden yerleşme, yatay
+  kuralları; bilgi kartları (talep, kavşak, yol, boş arazi), yapay zekâ açıkken ışığa müdahale, karttan döner
+  kavşak/köprü/otoyol, yolsuz köprü ve döner kavşak, yer taşıma, danışman, uyarıların üstte çıkması; müzik ve üç durumlu
+  ses düğmesi; dar telefonda atölye üst sırasının sığması; tablet ve yatay ekran (tam ekran, ortalı çubuklar, tahtanın sığması, çevirince yeniden yerleşme, yatay
   telefonda çevir notu); yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ
   ışıkları, elle yönetim, kayıt (açılan bölgeler dahil), Yeni şehir ve eski sürüm kaydı.
 

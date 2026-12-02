@@ -30,7 +30,7 @@
     each(fn) { for (let j = 0; j < this.rows; j++) for (let i = 0; i < this.cols; i++) fn(this.cells[j * this.cols + i], i, j); }
     serialize() {
       const out = [];
-      this.each((c, i, j) => c.pieces.forEach((p) => out.push([i, j, p.type, p.m, p.lv, p.ax || '', p.ow || '', p.hw ? 1 : 0, p.rd ? 1 : 0, p.isk || ''])));
+      this.each((c, i, j) => c.pieces.forEach((p) => out.push([i, j, p.type, p.m, p.lv, p.ax || '', p.ow || '', p.hw ? 1 : 0, p.rd ? 1 : 0, p.isk || '', p.on ? 1 : 0])));
       return { v: WS.SAVE_V, cols: this.cols, rows: this.rows, p: out };
     }
     static load(o) {
@@ -38,7 +38,7 @@
       // farklı boyuttaki eski kayıt yeni tahtaya ortalanarak yerleşir (taşan kısım kırpılır)
       const oi = o && o.cols ? Math.floor((g.cols - o.cols) / 2) : 0;
       const oj = o && o.rows ? Math.floor((g.rows - o.rows) / 2) : 0;
-      if (o && o.p) o.p.forEach(([i, j, type, m, lv, ax, ow, hw, rd, isk]) => { const c = g.cell(i + oi, j + oj); if (c && c.pieces.length < 2) c.pieces.push({ type, m, lv, ax: ax || undefined, ow: ow || undefined, hw: hw ? 1 : undefined, rd: rd ? 1 : undefined, isk: isk || undefined }); });
+      if (o && o.p) o.p.forEach(([i, j, type, m, lv, ax, ow, hw, rd, isk, on]) => { const c = g.cell(i + oi, j + oj); if (c && c.pieces.length < 2) c.pieces.push({ type, m, lv, ax: ax || undefined, ow: ow || undefined, hw: hw ? 1 : undefined, rd: rd ? 1 : undefined, isk: isk || undefined, on: on ? 1 : undefined }); });
       normalize(g);
       return g;
     }
@@ -90,21 +90,25 @@
             const ni = i + DV[d].x, nj = j + DV[d].z;
             if (!g.inside(ni, nj)) { if (fam === 'air') { p.m &= ~BIT[d]; changed = true; } continue; }
             if (p.isk === d && p.type === 'road' && p.lv === 0) continue; // feribot iskelesi: bu kol denize açılır
+            if (p.on) continue; // önceden konan köprü rampası / döner kavşak: yol bağlanana kadar kolu açıkta kalabilir
             if (!mate(g, i, j, d, fam)) { p.m &= ~BIT[d]; changed = true; }
           }
           if (p.lv !== 0 && !elevatedOk(g, i, j, p)) { c.pieces.splice(k, 1); changed = true; continue; }
           if (p.type === 'runway' && p.ax && !(p.m & (p.ax === 'NS' ? BIT.N | BIT.S : BIT.E | BIT.W)) && count(p.m) === 0) { c.pieces.splice(k, 1); changed = true; continue; }
-          if (!p.m) { c.pieces.splice(k, 1); changed = true; continue; }
+          if (!p.m && !(p.on && p.rd)) { c.pieces.splice(k, 1); changed = true; continue; }
+          // önceden konan parça bağlanınca sıradan parça olur (döner kavşak üç kol bağlanınca)
+          if (p.on && count(p.m) >= (p.rd ? 3 : 2) && ports(p.m).every((d) => !g.inside(i + DV[d].x, j + DV[d].z) || mate(g, i, j, d, fam))) { delete p.on; changed = true; }
           // tek yön yalnızca iki kollu yolda, döner kavşak yalnızca zemindeki tek parça kavşakta geçerli
           if (p.ow && (p.type !== 'road' || count(p.m) !== 2 || !(p.m & BIT[p.ow]))) { delete p.ow; changed = true; }
           if (p.isk && (p.type !== 'road' || p.lv !== 0 || !(p.m & BIT[p.isk]))) { delete p.isk; changed = true; }
-          if (p.rd && (p.type !== 'road' || count(p.m) < 3 || p.lv !== 0 || c.pieces.length !== 1)) { delete p.rd; changed = true; }
+          if (p.rd && (p.type !== 'road' || (count(p.m) < 3 && !p.on) || p.lv !== 0 || c.pieces.length !== 1)) { delete p.rd; changed = true; }
         }
       });
     }
     return g;
   }
   WS.normalize = normalize;
+  WS.elevatedOk = elevatedOk;
 
   // Parmak izinden hücre dizisi (dışarıdaki hücreler de olabilir), dik komşuluğa tamamlanmış
   WS.strokeCells = function (pts) {
@@ -168,6 +172,15 @@
       const E = c.pieces;
       const straight = isStraight(st.m);
       if (!E.length) { c.pieces.push({ type, m: st.m, lv: 0, ax: runAx || undefined }); continue; }
+      // önceden konmuş köprü/alt geçit (altı ya da üstü boş): aynı eksende üstünden geçilir, dik eksende altından/üstünden yol geçer
+      const hazir = E.length === 1 && E[0].lv !== 0 ? E[0] : null;
+      if (hazir) {
+        if (FAMILY[hazir.type] === fam && (hazir.m & st.m) === st.m) continue;
+        if (!straight || st.end || axisOf(hazir.m) === axisOf(st.m)) return { ok: false, msg: 'Köprünün ya da alt geçidin olduğu kareden yalnızca düz ve dik geçilir.' };
+        if (type === 'runway') return { ok: false, msg: 'Pist yol ya da ray üstüne çizilemez. Önce o kareyi sil.' };
+        c.pieces.unshift({ type, m: st.m, lv: 0 });
+        continue;
+      }
       const same = E.find((p) => FAMILY[p.type] === fam && p.lv === 0);
       const sep = style !== 'grade' && !st.end && straight;
       if (sep) {

@@ -71,6 +71,7 @@
       document.addEventListener('pointerdown', (e) => { if (!$('ws-pop').hidden && !e.target.closest('#ws-pop') && !e.target.closest('#ws-menu')) $('ws-pop').hidden = true; });
     }
     setTool(t) {
+      if (this.kartAcik && this.kartAcik()) this.kartKapat();
       if (t === 'metro' && this.city.lvl < METRO_SEVIYE) { this.toast(RA.t('Metro, şehir İlçe olunca açılır ({n} kişi).', { n: num(WS.City.LEVELS[METRO_SEVIYE].min) }), true); RA.audio.play('denied'); return; }
       const onceki = this.tool;
       const hatMesaj = (this.tool === 'bus' && t !== 'bus' ? this.hatBitir() : false) || (this.tool === 'metro' && t !== 'metro' ? this.metroBitir() : false);
@@ -83,7 +84,7 @@
       $('ws-styles').classList.toggle('dim', !(t === 'road' || t === 'rail' || t === 'taxi' || t === 'otoyol'));
       if (this.builder.gridLines) this.builder.gridLines.visible = t !== 'look';
       const tips = {
-        look: this.sim.ai ? 'İzle: tek parmakla kaydır, iki parmakla yakınlaştır. Işıkları, makasları ve kuleyi yapay zekâ yönetiyor.' : 'Elle yönet: kavşağa, makasa ya da bekleyen uçağa dokun. Tek parmakla kaydır.',
+        look: this.sim.ai ? 'İzle: tek parmakla kaydır, iki parmakla yakınlaştır. Bir yere dokun: ne olduğunu ve ne yapabileceğini gösterir.' : 'Elle yönet: kavşağa, makasa ya da bekleyen uçağa dokun. Tek parmakla kaydır.',
         road: 'Yol: sürükleyerek çiz. Nehrin üstünde köprü, dağın içinde tünel olur. Çıkmaz uç otopark olur.',
         lot: 'Otopark: yolun yanındaki boş kareye dokun. Araçlar oraya park eder, sonra başka araçlar çıkar.',
         rail: 'Ray: sürükleyerek hat döşe. Hatta değen yeni hat makas olur.',
@@ -237,7 +238,7 @@
       this.sim.ai = RA.store.get('ws.ai', true) !== false; this.setAI(this.sim.ai);
       this.setDensity(RA.store.get('ws.density', 3));
       this.setHiz(RA.store.get('ws.hiz', 1));
-      this.bekle = new Map(); this.haritaAc(false, true); this.balonKapat(); this.haritaBalon = false; this.gorevPanel(false); this.sehirlerPanel(false);
+      this.bekle = new Map(); this.haritaAc(false, true); this.balonKapat(); this.kartKapat(); this.haritaBalon = false; this.gorevPanel(false); this.sehirlerPanel(false);
       this.rehber = RA.store.get('ws.rehber', 0) || 0; this.rehber3 = false;
       if (this.rehber < 9 && this.city.places.some((p) => p.conn)) this.rehberIlerle(9);
       this.setPaused(false);
@@ -349,8 +350,9 @@
     // harita açılmaya başlayınca (ilk yeni bölge) ve rehber bitince görünür
     miniGoster() {
       const M = this.mini; if (!M) return;
-      const goster = this.app.state === 'workshop' && this.world.acikSayi() > 4 && !(this.rehber >= 1 && this.rehber < 9);
+      const goster = this.app.state === 'workshop' && this.world.acikSayi() > 4 && !(this.rehber >= 1 && this.rehber < 9) && !this.kartAcik();
       if (M.kap.hidden === goster) M.kap.hidden = !goster;
+      const ust = $('ws-ust'); if (ust) ust.classList.toggle('mini', goster && this.miniAcik);
       M.kap.classList.toggle('kucuk', !this.miniAcik);
       if (goster && this.miniAcik && !RA.store.get('ws.miniGordu', false) && !this.balonAcik()) {
         RA.store.set('ws.miniGordu', true);
@@ -496,7 +498,8 @@
       const it = items[this.city.focusN++ % items.length];
       this.view.t.set(this.net.cx(it.i), 0, this.net.cz(it.j) + 1.5);
       this.view.d = this.fit.d * 0.34; this.clampView(); this.applyCam(); this.userView = true;
-      this.toast(it.msg);
+      const ko = this.kartBilgi({ i: it.i, j: it.j });
+      if (ko) this.kart(ko); else this.toast(it.msg);
       RA.audio.play('tap');
     }
     pushUndo() { this.undoStack.push(JSON.stringify(this.grid.serialize())); if (this.undoStack.length > 30) this.undoStack.shift(); $('ws-undo').disabled = false; }
@@ -520,7 +523,7 @@
       const local = (e) => { const r = st.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
       const two = () => { const [a, b] = [...this.ptrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }; };
       st.addEventListener('pointerdown', (e) => {
-        if (this.app.state !== 'workshop' || e.target.closest('button, .ws-bar, .ws-top, .ws-city, #ws-pop, .ws-zoom, .ws-mini')) return;
+        if (this.app.state !== 'workshop' || e.target.closest('button, .ws-bar, .ws-top, .ws-city, #ws-pop, .ws-zoom, .ws-mini, .ws-kart')) return;
         RA.audio.unlock();
         e.preventDefault();
         const p = local(e);
@@ -529,6 +532,7 @@
         if (this.ptrs.size === 1) {
           const pan = this.tool === 'look' || e.button === 1 || e.button === 2;
           this.gesture = { kind: pan ? 'pan' : 'draw', id: e.pointerId, x0: p.x, y0: p.y, last: p, moved: false };
+          if (!pan && this.kartAcik() && !this.tasi) this.kartKapat();
           if (!pan) { const c = this.cellAt(p.x, p.y); this.drag = { id: e.pointerId, x0: p.x, y0: p.y, cells: c ? [c] : [], moved: false }; this.updatePreview(); }
         } else if (this.ptrs.size === 2) {
           // ikinci parmak: çizimi bırak, yakınlaştır/kaydır
@@ -742,7 +746,9 @@
     }
     donerYap(c) {
       const cl = this.grid.cell(c.i, c.j), p = cl && cl.pieces.length === 1 ? cl.pieces[0] : null;
-      if (!p || p.type !== 'road' || p.lv !== 0 || WS.portCount(p.m) < 3) { this.toast(RA.t('Döner kavşak için ışıklı bir kavşağa dokun.'), true); RA.audio.play('denied'); return; }
+      if (cl && !cl.pieces.length) return this.hazirKoy(c, 'doner'); // boş kare: yolsuz döner kavşak
+      if (p && p.rd && p.on) { this.toast(RA.t('Yolları buraya doğru çiz: üç kol bağlanınca döner kavşak çalışmaya başlar.')); return; }
+      if (!p || p.type !== 'road' || p.lv !== 0 || WS.portCount(p.m) < 3) { this.toast(RA.t('Döner kavşak için bir kavşağa ya da boş bir kareye dokun.'), true); RA.audio.play('denied'); return; }
       this.pushUndo();
       if (p.rd) delete p.rd; else p.rd = 1;
       this.commit(RA.t(p.rd ? 'Döner kavşak: ışıklar kalktı, araçlar adanın çevresinden döner ve boşluk bulunca girer.' : 'Kavşak yeniden ışıklı.'));
@@ -807,39 +813,248 @@
     }
     tapAt(x, y) {
       const sim = this.sim, w = this.app.w, h = this.app.h;
+      if (this.tasi) { const ct = this.cellAt(x, y); if (ct && this.grid.inside(ct.i, ct.j)) this.tasiYap(ct); return; }
       if (this.tool === 'doner' || this.tool === 'bus' || this.tool === 'oneway' || this.tool === 'feribot' || this.tool === 'metro') {
         const c0 = this.cellAt(x, y); if (!c0 || !this.grid.inside(c0.i, c0.j)) return;
         if (this.tool === 'doner') this.donerYap(c0); else if (this.tool === 'bus') this.durakEkle(c0); else if (this.tool === 'feribot') this.iskeleYap(c0); else if (this.tool === 'metro') this.istasyonEkle(c0); else this.tekYon([c0]);
         return;
       }
-      // uçak
+      // uçak: kule yapay zekâdayken de dokununca izin verilebilir
       let best = null, bd = 46;
       for (const p of sim.planes) {
         const q = RA.project(new T.Vector3(p.x, (p.gy || 0) + p.alt + 0.25, p.z), this.camera, w, h);
         const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = p; }
       }
       if (best) {
-        if (sim.ai) { this.toast(RA.t('{kod}: kule (yapay zekâ) sıraya aldı.', { kod: best.code })); return; }
         const r = sim.tapPlane(best);
         if (r === 'ok') { RA.audio.play('select'); this.toast(RA.t('{kod} için izin verildi.', { kod: best.code })); }
         else if (r === 'busy') { RA.audio.play('denied'); this.toast(RA.t('Pist dolu: uçak bekliyor.'), true); }
+        else if (sim.ai) this.toast(RA.t('{kod}: kule (yapay zekâ) sıraya aldı.', { kod: best.code }));
         return;
       }
       const c = this.cellAt(x, y);
-      if (!c || !this.grid.inside(c.i, c.j)) return;
+      if (!c || !this.grid.inside(c.i, c.j)) { this.kartKapat(); return; }
       const cell = this.grid.cell(c.i, c.j);
+      // yapay zekâ kapalıyken kavşağa ya da makasa dokunmak doğrudan çevirir (hızlı elle yönetim)
       const J = sim.jc.get(c.i + ',' + c.j + ',0');
-      if (J) {
-        if (sim.ai) { this.toast(RA.t('Bu kavşağın ışıklarını yapay zekâ yönetiyor. Elle yönetmek için YZ\'yi kapat.')); return; }
-        sim.tapJunction(J); RA.audio.play('light'); return;
-      }
+      if (J && !sim.ai) { sim.tapJunction(J); RA.audio.play('light'); return; }
       const k = cell.pieces.findIndex((p) => p.type === 'rail' && WS.portCount(p.m) >= 3);
-      if (k >= 0) {
-        if (sim.ai) { this.toast(RA.t('Makasları yapay zekâ boş hatta göre ayarlıyor. Elle için YZ\'yi kapat.')); return; }
-        sim.tapSwitch(c.i, c.j, k); RA.audio.play('switch'); this.toast(RA.t('Makas çevrildi.')); return;
+      if (k >= 0 && !sim.ai) { sim.tapSwitch(c.i, c.j, k); RA.audio.play('switch'); this.toast(RA.t('Makas çevrildi.')); return; }
+      if (!this.world.acikMi(c.i, c.j)) { this.kartKapat(); const ch = this.world.chunk(c.i, c.j); this.toast(RA.t('{bolge}: bulutların altında. Şehre talep geldikçe yeni bölgeler açılır.', { bolge: RA.t(this.world.ad(ch.cx, ch.cz)) })); return; }
+      // dokunulan şeyin kartı: ne olduğu ve ne yapılabileceği
+      const o = this.kartBilgi(c);
+      if (o) { this.kart(o); RA.audio.play('tap'); } else this.kartKapat();
+    }
+
+    /* ---------- bilgi kartı: dokunulan şeyin ne olduğu ve ne yapılabileceği (üstte, düğmeli) ---------- */
+    kart(o) {
+      const el = $('ws-kart'); if (!el) return false;
+      el.dataset.tur = o.tur || 'bilgi';
+      el.querySelector('b').textContent = o.baslik || '';
+      el.querySelector('p').textContent = o.metin || '';
+      const kutu = el.querySelector('.dugmeler'); kutu.textContent = '';
+      const no = (this.kartNo = (this.kartNo || 0) + 1);
+      (o.dugmeler || []).forEach((d, n) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = d.ad;
+        if (d.ana != null ? d.ana : n === 0) b.className = 'ana';
+        b.addEventListener('click', () => { RA.audio.play('tap'); d.yap(); if (this.kartNo === no) this.kartKapat(); }); // düğme yeni kart açmadıysa kapanır
+        kutu.appendChild(b);
+      });
+      if (!this.kartBagli) { this.kartBagli = true; el.querySelector('.kapat').addEventListener('click', () => this.kartKapat()); }
+      el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+      this.halkaGoster(o.yer || null);
+      clearTimeout(this.kartT); if (o.sure) this.kartT = setTimeout(() => { if (this.kartNo === no) this.kartKapat(); }, o.sure);
+      this.miniGoster();
+      return true;
+    }
+    kartAcik() { const el = $('ws-kart'); return !!el && !el.hidden; }
+    kartKapat() {
+      const el = $('ws-kart'); if (el) el.hidden = true;
+      clearTimeout(this.kartT); this.tasi = null; this.halkaGoster(null);
+      if (this.mini) this.miniGoster();
+    }
+    // kartın anlattığı kareyi beyaz bir halka gösterir
+    halkaGoster(yer) {
+      if (!yer) { if (this.halka) this.halka.visible = false; return; }
+      if (!this.halka) {
+        this.halka = new T.Mesh(new T.RingGeometry(0.98, 1.22, 44), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthTest: false }));
+        this.halka.rotation.x = -Math.PI / 2; this.halka.renderOrder = 16; this.scene.add(this.halka);
       }
-      if (!this.world.acikMi(c.i, c.j)) { const ch = this.world.chunk(c.i, c.j); this.toast(RA.t('{bolge}: bulutların altında. Şehre talep geldikçe yeni bölgeler açılır.', { bolge: RA.t(this.world.ad(ch.cx, ch.cz)) })); return; }
-      if (this.tool === 'look' && !cell.pieces.length) this.toast(RA.t('Çizmek için aşağıdan Yol, Ray, Taksi yolu ya da Pist seç.'));
+      this.halka.position.set(this.net.cx(yer.i), 0.12, this.net.cz(yer.j)); this.halka.visible = true;
+    }
+    bak(c) { this.view.t.set(this.net.cx(c.i), 0, this.net.cz(c.j) + 1.5); this.view.d = Math.min(this.view.d, this.fit.d * 0.34); this.clampView(); this.applyCam(); this.userView = true; }
+    bekleyenSay(c) { let n = 0; for (const a of this.sim.cars) { if (a.fade || a.v > 0.3) continue; const m = a.plan[0], v = a.mv; if ((m && !m.exit && m.i === c.i && m.j === c.j) || (v && v.i === c.i && v.j === c.j)) n++; } return n; }
+    // bir karenin kartı (yoksa null)
+    kartBilgi(c) {
+      const g = this.grid, cell = g.cell(c.i, c.j), city = this.city, sim = this.sim, key = c.i + ',' + c.j, yer = { i: c.i, j: c.j }, t = (s, o) => RA.t(s, o);
+      const pl = city.placeAt(c.i, c.j);
+      if (pl) return this.kartYerBilgi(pl);
+      const hz = this.hazirBul(c);
+      if (hz) return { baslik: t(hz.lv > 0 ? 'Hazır köprü' : 'Hazır alt geçit'), metin: t('Henüz yola bağlı değil. İki ucuna yol çiz; altından ya da üstünden geçecek yolu ortadaki kareden dik geçir.'), dugmeler: [{ ad: t('Çevir'), yap: () => this.hazirCevir(hz) }, { ad: t('Kaldır'), yap: () => this.hazirKaldir(hz), ana: false }], yer };
+      const yol = cell.pieces.find((p) => p.type === 'road' && p.lv === 0), ray = cell.pieces.find((p) => p.type === 'rail');
+      const sikisik = city.jams.find((e) => e.i === c.i && e.j === c.j);
+      if (yol && yol.rd) {
+        const dug = [];
+        if (yol.on && !yol.m) dug.push({ ad: t('Kaldır'), yap: () => { this.pushUndo(); cell.pieces = []; this.commit(t('Döner kavşak kaldırıldı.')); } });
+        else { dug.push({ ad: t('Işıklı kavşağa çevir'), yap: () => this.donerYap(c), ana: false }); if (yol.m === 15) dug.push({ ad: t('Köprüyle ayır'), yap: () => this.kavsakAyir(c, 1) }); }
+        return { tur: sikisik ? 'uyari' : 'bilgi', baslik: t('Döner kavşak'), metin: yol.on ? t('Yolları buraya doğru çiz: üç kol bağlanınca döner kavşak çalışmaya başlar.') : sikisik ? t('Burada {n} araç bekliyor. Döner kavşak da yetmiyorsa köprüyle ayır ya da trafiği dağıtacak yeni bir yol aç.', { n: sikisik.n }) : t('Araçlar adanın çevresinden döner; içerideki araca yol verip boşluk bulunca girer.'), dugmeler: dug, yer };
+      }
+      if (yol && cell.pieces.length === 1 && WS.portCount(yol.m) >= 3) {
+        const Jk = sim.jc.get(key + ',0'), n = sikisik ? sikisik.n : this.bekleyenSay(c), dug = [];
+        if (Jk) dug.push({ ad: t('Işığı değiştir'), yap: () => { sim.elleIsik(Jk); RA.audio.play('light'); this.toast(t('Işık değişti: 12 saniye senin dediğin yanar, sonra yapay zekâ devralır.')); } });
+        dug.push({ ad: t('Döner kavşak yap'), yap: () => this.donerYap(c), ana: !!sikisik || !Jk });
+        if (yol.m === 15) dug.push({ ad: t('Köprüyle ayır'), yap: () => this.kavsakAyir(c, 1), ana: false }, { ad: t('Alt geçitle ayır'), yap: () => this.kavsakAyir(c, -1), ana: false });
+        return { tur: sikisik ? 'uyari' : 'bilgi', baslik: t(Jk ? 'Işıklı kavşak' : 'Kavşak'), metin: sikisik ? t('Burada {n} araç bekliyor. Döner kavşak ışık beklemeyi kaldırır; köprü ya da alt geçit iki yolu birbirinden ayırır (o zaman burada dönüş olmaz).', { n }) : n > 0 ? t('{n} araç geçmeyi bekliyor. Işıkları yapay zekâ trafiğe göre değiştiriyor; istersen sen değiştir.', { n }) : t('Şu an bekleyen araç yok. Işıkları yapay zekâ trafiğe göre değiştiriyor.'), dugmeler: dug, yer };
+      }
+      if (yol && ray && ray.lv === 0) return { tur: sikisik ? 'uyari' : 'bilgi', baslik: t('Hemzemin geçit'), metin: sikisik ? t('Tren geçerken {n} araç bekliyor. Yolu rayın üstünden köprüyle geçirirsen araçlar hiç beklemez.', { n: sikisik.n }) : t('Tren geçerken bariyer iner, araçlar bekler. Yolu köprüyle geçirirsen beklemezler.'), dugmeler: [{ ad: t('Yolu köprüyle geçir'), yap: () => this.gecitAyir(c) }], yer };
+      const mk = cell.pieces.findIndex((p) => p.type === 'rail' && WS.portCount(p.m) >= 3);
+      if (mk >= 0) return { baslik: t('Makas'), metin: t('Trenleri yapay zekâ boş hatta yönlendirir. Çevirirsen bir dakika senin dediğin yöne giderler.'), dugmeler: [{ ad: t('Makası çevir'), yap: () => { sim.tapSwitch(c.i, c.j, mk); cell.pieces[mk].elleT = sim.t + 60; RA.audio.play('switch'); this.toast(t('Makas çevrildi.')); } }], yer };
+      if (yol && yol.isk) return { baslik: t('Feribot iskelesi'), metin: t('Feribot yanaşınca araç indirir, rampada bekleyenleri alır. Şimdiye kadar {n} araç taşıdı.', { n: sim.stats.feribot || 0 }), dugmeler: [], yer };
+      const L = sim.lots.get(key);
+      if (L && !L.place) return { baslik: t('Otopark'), metin: t('Yolun bittiği yerde otopark olur. İçeride {a}/{b} araç var.', { a: L.count, b: L.cap }), dugmeler: [], yer };
+      const herYol = cell.pieces.find((p) => p.type === 'road');
+      if (herYol && WS.portCount(herYol.m) === 2) {
+        const sn = Math.round(this.bekle.get(key) || 0);
+        return { tur: sn >= 6 ? 'uyari' : 'bilgi', baslik: t(herYol.hw ? 'Otoyol' : herYol.ow ? 'Tek yönlü yol' : herYol.lv > 0 ? 'Köprü' : herYol.lv < 0 ? 'Alt geçit' : 'Yol'), metin: sn >= 3 ? t('Araçlar bu karede son bir dakikada {sn} sn bekledi. Sorun çoğu zaman öndeki kavşaktadır: ona dokun. Otoyol yaparsan araçlar burada 1,6 kat hızlı gider.', { sn }) : t('Trafik burada akıyor.'), dugmeler: [{ ad: t(herYol.hw ? 'Normal yola çevir' : 'Otoyol yap'), yap: () => this.otoyolYap(c, herYol), ana: sn >= 3 }, { ad: t('Tek yön aracı'), yap: () => this.setTool('oneway'), ana: false }], yer };
+      }
+      if (cell.pieces.length) return null;
+      if (this.tool !== 'look') return null;
+      const a = this.world.tur(c.i, c.j), A = WS.A;
+      if (a === A.DENIZ || a === A.NEHIR || a === A.DAG) return null;
+      return { baslik: t('Boş arazi'), metin: t('Yol çizmek için aşağıdan Yol aracını seç. Buraya yol olmadan da döner kavşak, köprü ya da alt geçit koyabilirsin; yolları sonra ona bağlarsın.'), dugmeler: [{ ad: t('Döner kavşak koy'), yap: () => this.hazirKoy(c, 'doner'), ana: false }, { ad: t('Köprü koy'), yap: () => this.hazirKoy(c, 'kopru'), ana: false }, { ad: t('Alt geçit koy'), yap: () => this.hazirKoy(c, 'altgecit'), ana: false }], yer };
+    }
+    // talep ya da bağlı yer kartı
+    kartYerBilgi(p) {
+      const T0 = WS.City.TYPES[p.type], yer = { i: p.i, j: p.j }, t = (s, o) => RA.t(s, o);
+      const tasi = { ad: t('Yerini değiştir'), yap: () => this.tasiBasla(p), ana: false };
+      if (!p.conn) {
+        const arac = T0.need === 'road' ? ['road', 'Yol aracını seç'] : T0.need === 'rail' ? ['rail', 'Ray aracını seç'] : ['taxi', 'Taksi yolu aracını seç'];
+        return { tur: 'talep', baslik: t(T0.ask), metin: t(WS.City.HOW[T0.need]) + (p.age > 45 ? ' ' + t('Uzun süredir bekliyor; memnuniyet düşüyor.') : ''), dugmeler: [{ ad: t(arac[1]), yap: () => this.setTool(arac[0]) }, tasi], yer };
+      }
+      const L = this.sim.lots.get(p.i + ',' + p.j), bits = [];
+      if (T0.res) bits.push(t('{n} kişi yaşıyor', { n: num(Math.round(T0.res * p.grow)) }));
+      if (T0.jobs) bits.push(t('{n} kişi çalışıyor', { n: num(Math.round(T0.jobs * p.grow)) }));
+      bits.push(t('büyüme %{n}', { n: Math.round(p.grow * 100) }));
+      if (L) bits.push(t('içeride {a}/{b} araç', { a: L.count, b: L.cap }));
+      const ek = p.yangin > 0 ? t('Yangın var! İtfaiye yola çıkmış olmalı; yolu açık tut.') : p.grow >= 1 ? t('Tam büyüdü.') : this.city.mood >= 45 ? t('Memnuniyet yüksek kaldıkça büyür.') : t('Trafik sıkışık olduğu için büyümüyor.');
+      return { tur: p.yangin > 0 ? 'uyari' : 'bilgi', baslik: t(T0.name), metin: bits.join(' · ') + '. ' + ek, dugmeler: [tasi], yer };
+    }
+    // danışman: sıkışan yerde ne yapılabileceğini düğmeleriyle önerir
+    danisman(e) {
+      if (this.kartAcik() || this.balonAcik() || this.tool !== 'look' || this.gorevPanelAcik || this.sehirlerAcik || (this.rehber != null && this.rehber < 9)) return false;
+      const c = { i: e.i, j: e.j }, o = this.kartBilgi(c); if (!o) return false;
+      o.tur = 'oneri'; o.baslik = RA.t('Danışman') + ': ' + o.baslik; o.sure = 16000;
+      o.dugmeler = [{ ad: RA.t('Göster'), yap: () => { this.bak(c); const o2 = this.kartBilgi(c); if (o2) this.kart(o2); }, ana: false }].concat(o.dugmeler);
+      RA.audio.play('point');
+      return this.kart(o);
+    }
+    // aynı yolun dokunulan kareden iki yana, kavşağa ya da uca kadar olan parçaları
+    yolParcasi(c, p0) {
+      const g = this.grid, out = [], gor = new Set();
+      const yuru = (i, j, p) => { const k = i + ',' + j + ',' + p.lv; if (gor.has(k) || out.length >= 80) return; gor.add(k); out.push(p); for (const d of WS.ports(p.m)) { const m = WS.mate(g, i, j, d, 'road'); if (m && WS.portCount(m.p.m) === 2) yuru(m.i, m.j, m.p); } };
+      yuru(c.i, c.j, p0); return out;
+    }
+    otoyolYap(c, p0) {
+      const L = this.yolParcasi(c, p0), ac = !p0.hw;
+      this.pushUndo();
+      for (const p of L) { if (ac) p.hw = 1; else delete p.hw; }
+      this.commit(ac ? RA.t('Otoyol oldu: bu yolun {n} karesinde araçlar 1,6 kat hızlı gider.', { n: L.length }) : RA.t('Yol yeniden normal yol.'));
+    }
+    // dört kollu kavşağı köprüyle (lv 1) ya da alt geçitle (lv -1) ayır
+    kavsakAyir(c, lv) {
+      const p = this.grid.cell(c.i, c.j).pieces[0], B = WS.BIT, M = { NS: B.N | B.S, EW: B.E | B.W };
+      const dene = (ust) => {
+        const g3 = this.grid.clone();
+        g3.cell(c.i, c.j).pieces = [{ type: 'road', m: M[ust === 'EW' ? 'NS' : 'EW'], lv: 0, hw: p.hw }, { type: 'road', m: M[ust], lv, hw: p.hw }];
+        let ok = true; g3.each((cc, i, j) => cc.pieces.forEach((q) => { if (q.lv !== 0 && !WS.elevatedOk(g3, i, j, q)) ok = false; }));
+        return ok ? g3 : null;
+      };
+      const g3 = dene('EW') || dene('NS');
+      if (!g3) { this.toast(RA.t('Burası ayrılamıyor: kavşağın karşılıklı iki yanında düz, kavşaksız birer yol karesi gerekir. Döner kavşağı dene.'), true); RA.audio.play('denied'); return false; }
+      this.pushUndo(); WS.normalize(g3); this.grid.cells = g3.cells;
+      this.commit(RA.t(lv > 0 ? 'Kavşak köprüyle ayrıldı: iki yol artık birbirini beklemiyor. Burada dönüş yok; araçlar başka kavşaktan döner.' : 'Kavşak alt geçitle ayrıldı: iki yol artık birbirini beklemiyor. Burada dönüş yok; araçlar başka kavşaktan döner.'));
+      return true;
+    }
+    // hemzemin geçit: yol rayın üstünden köprüyle geçer
+    gecitAyir(c) {
+      const g3 = this.grid.clone(), yol = g3.cell(c.i, c.j).pieces.find((q) => q.type === 'road');
+      if (yol) yol.lv = 1;
+      let ok = !!yol; g3.each((cc, i, j) => cc.pieces.forEach((q) => { if (q.lv !== 0 && !WS.elevatedOk(g3, i, j, q)) ok = false; }));
+      if (!ok) { this.toast(RA.t('Köprü için geçidin iki yanında düz, kavşaksız birer yol karesi gerekir.'), true); RA.audio.play('denied'); return false; }
+      this.pushUndo(); WS.normalize(g3); this.grid.cells = g3.cells;
+      this.commit(RA.t('Yol rayın üstünden köprüyle geçti: araçlar artık treni beklemiyor.'));
+      return true;
+    }
+    /* ---------- yol olmadan döner kavşak, köprü, alt geçit: önce yapı konur, yollar sonra ona bağlanır ---------- */
+    hazirKoy(c, tur, eksen) {
+      const g = this.grid, W = this.world, A = WS.A, B = WS.BIT;
+      const bos = (i, j) => { const cl = g.cell(i, j); if (!cl || cl.pieces.length || !W.acikMi(i, j) || this.city.placeAt(i, j)) return false; const a = W.tur(i, j); return a !== A.DENIZ && a !== A.NEHIR && a !== A.DAG; };
+      const red = (m) => { this.toast(RA.t(m), true); RA.audio.play('denied'); return false; };
+      if (tur === 'doner') {
+        if (!bos(c.i, c.j)) return red('Döner kavşak boş, düz bir kareye konur.');
+        this.pushUndo(); g.cell(c.i, c.j).pieces.push({ type: 'road', m: 0, lv: 0, rd: 1, on: 1 });
+        this.commit(RA.t('Döner kavşak kondu. Şimdi yolları ona doğru çiz: üç kol bağlanınca çalışmaya başlar.'));
+        return true;
+      }
+      const sira = (ax) => [-1, 0, 1].map((k) => ({ i: c.i + (ax === 'EW' ? k : 0), j: c.j + (ax === 'EW' ? 0 : k) }));
+      const ax = (eksen ? [eksen] : ['EW', 'NS']).find((a) => sira(a).every((q) => bos(q.i, q.j)));
+      if (!ax) return red('Köprü ve alt geçit için yan yana üç boş, düz kare gerekir.');
+      const m = ax === 'EW' ? B.E | B.W : B.N | B.S, H = sira(ax), lv = tur === 'kopru' ? 1 : -1;
+      this.pushUndo();
+      g.cell(H[0].i, H[0].j).pieces.push({ type: 'road', m, lv: 0, on: 1 });
+      g.cell(H[1].i, H[1].j).pieces.push({ type: 'road', m, lv });
+      g.cell(H[2].i, H[2].j).pieces.push({ type: 'road', m, lv: 0, on: 1 });
+      this.commit(RA.t(lv > 0 ? 'Köprü kondu. İki ucuna yol bağla; altından geçecek yolu ortadaki kareden dik geçir.' : 'Alt geçit kondu. İki ucuna yol bağla; üstünden geçecek yolu ortadaki kareden dik geçir.'));
+      return true;
+    }
+    // dokunulan kare, henüz yola bağlanmamış hazır bir köprü ya da alt geçidin parçası mı?
+    hazirBul(c) {
+      const g = this.grid, tek = (i, j) => { const cl = g.cell(i, j); return cl && cl.pieces.length === 1 ? cl.pieces[0] : null; };
+      const p = tek(c.i, c.j); if (!p || p.type !== 'road' || p.rd) return null;
+      let d = null;
+      if (p.lv !== 0) d = c;
+      else if (p.on) for (const y of WS.ports(p.m)) { const v = WS.DV[y], q = tek(c.i + v.x, c.j + v.z); if (q && q.lv !== 0) d = { i: c.i + v.x, j: c.j + v.z }; }
+      if (!d) return null;
+      const dp = tek(d.i, d.j), ax = WS.axisOf(dp.m); if (!ax) return null;
+      const H = [-1, 0, 1].map((k) => ({ i: d.i + (ax === 'EW' ? k : 0), j: d.j + (ax === 'EW' ? 0 : k) }));
+      const r0 = tek(H[0].i, H[0].j), r2 = tek(H[2].i, H[2].j);
+      if (!r0 || !r2 || !r0.on || !r2.on) return null; // bir ucu bağlandıysa artık sıradan köprü
+      return { H, ax, lv: dp.lv };
+    }
+    hazirKaldir(hz, sessiz) { if (!sessiz) this.pushUndo(); for (const q of hz.H) this.grid.cell(q.i, q.j).pieces = []; if (!sessiz) this.commit(RA.t(hz.lv > 0 ? 'Köprü kaldırıldı.' : 'Alt geçit kaldırıldı.')); }
+    hazirCevir(hz) {
+      const once = JSON.stringify(this.grid.serialize()), orta = hz.H[1];
+      this.hazirKaldir(hz, true);
+      const g = this.grid, W = this.world, A = WS.A, ax = hz.ax === 'EW' ? 'NS' : 'EW';
+      const H = [-1, 0, 1].map((k) => ({ i: orta.i + (ax === 'EW' ? k : 0), j: orta.j + (ax === 'EW' ? 0 : k) }));
+      const bos = (q) => { const cl = g.cell(q.i, q.j); if (!cl || cl.pieces.length || !W.acikMi(q.i, q.j) || this.city.placeAt(q.i, q.j)) return false; const a = W.tur(q.i, q.j); return a !== A.DENIZ && a !== A.NEHIR && a !== A.DAG; };
+      if (!H.every(bos)) { this.grid.cells = WS.Grid.load(JSON.parse(once)).cells; this.toast(RA.t('Çevirmek için öbür yönde de üç boş, düz kare gerekir.'), true); RA.audio.play('denied'); return false; }
+      const B = WS.BIT, m = ax === 'EW' ? B.E | B.W : B.N | B.S;
+      this.undoStack.push(once); if (this.undoStack.length > 30) this.undoStack.shift(); $('ws-undo').disabled = false;
+      g.cell(H[0].i, H[0].j).pieces.push({ type: 'road', m, lv: 0, on: 1 });
+      g.cell(H[1].i, H[1].j).pieces.push({ type: 'road', m, lv: hz.lv });
+      g.cell(H[2].i, H[2].j).pieces.push({ type: 'road', m, lv: 0, on: 1 });
+      this.commit(RA.t(hz.lv > 0 ? 'Köprü çevrildi.' : 'Alt geçit çevrildi.'));
+      return true;
+    }
+    /* ---------- yer taşıma: evin, okulun, AVM'nin yerini oyuncu seçer ---------- */
+    tasiBasla(p) {
+      const T0 = WS.City.TYPES[p.type], ipucu = { kiyi: 'Liman deniz kıyısında olmalı.', kum: 'Plaj kumsalda olmalı.', ova: 'Havalimanı yapıları ovada olmalı.', dag: 'Dağ oteli dağın eteğinde olmalı.' }[T0.zone];
+      this.setTool('look');
+      this.kart({ tur: 'talep', baslik: RA.t('{ad}: yeni yerini seç', { ad: RA.t(T0.name) }), metin: RA.t('Haritada boş bir kareye dokun.') + (ipucu ? ' ' + RA.t(ipucu) : '') + (p.conn ? ' ' + RA.t('Eski girişi kalkar; yeni yerinde yola yeniden bağlaman gerekir.') : ''), dugmeler: [{ ad: RA.t('Vazgeç'), yap: () => { this.tasi = null; }, ana: false }], yer: { i: p.i, j: p.j } });
+      this.tasi = p;
+    }
+    tasiYap(c) {
+      const p = this.tasi; if (!p) return false;
+      if (c.i === p.i && c.j === p.j) { this.kartKapat(); return false; }
+      const r = this.city.yerUygun(p, c.i, c.j);
+      if (!r.ok) { this.toast(RA.t(r.neden), true); RA.audio.play('denied'); return false; }
+      this.pushUndo();
+      this.city.tasi(p, c.i, c.j);
+      this.tasi = null; this.kartKapat();
+      this.commit(RA.t('{ad} taşındı. Şimdi yeni yerine bağla.', { ad: RA.t(WS.City.TYPES[p.type].name) }));
+      this.halkaGoster({ i: c.i, j: c.j }); clearTimeout(this.halkaT); this.halkaT = setTimeout(() => { if (!this.kartAcik()) this.halkaGoster(null); }, 2500);
+      return true;
     }
 
     /* ---------- döngü ---------- */
@@ -857,6 +1072,7 @@
       this.world.gun(this.city.saat());
       if (this.haritaAcik && (this.haritaT += dt) > 0.5) { this.haritaT = 0; this.haritaCiz(); }
       this.rehberBak(dt || 0.016);
+      if (this.halka && this.halka.visible) this.halka.scale.setScalar(1 + 0.07 * Math.sin(performance.now() / 160));
       if ((this.miniT = (this.miniT || 0) - (dt || 0.016)) <= 0) { this.miniT = 0.25; this.miniGoster(); this.miniCiz(); }
       // trafik haritasını hiç açmamış oyuncuya ilk sıkışmada düğmeyi göster
       if (this.city.jams.length && !this.haritaAcik && !this.haritaBalon && !this.balonAcik() && !RA.store.get('ws.haritaGordu', false)) {

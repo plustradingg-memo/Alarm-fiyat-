@@ -111,6 +111,22 @@ const IZINLI = new Set(['TR', 'EN']);
       ws.setTool('oneway'); ws.applyStroke([29, 30, 31].map((j) => ({ i: 12, j }))); window.__tara();
       ws.setTool('doner'); ws.donerYap({ i: 16, j: 28 }); window.__tara();
       ws.setTool('otoyol'); ws.applyStroke([35, 36, 37].map((j) => ({ i: 20, j }))); window.__tara();
+      // bilgi kartları: talep, bağlı yer, kavşak, döner kavşak, yol, boş arazi, hazır köprü, taşıma, danışman
+      { const gor = new Set(), goster = (o) => { if (o && !gor.has(o.baslik + o.metin.slice(0, 20))) { gor.add(o.baslik + o.metin.slice(0, 20)); ws.kart(o); window.__tara(); } };
+        ws.setTool('look');
+        for (const p of ws.city.places) { goster(ws.kartYerBilgi(p)); p.age = 99; goster(ws.kartYerBilgi(p)); }
+        const pb = ws.city.places.find((q) => q.conn); if (pb) { ws.tasiBasla(pb); window.__tara(); ws.kartKapat(); pb.yangin = 5; goster(ws.kartYerBilgi(pb)); pb.yangin = 0; }
+        ws.hazirKoy({ i: 10, j: 31 }, 'kopru'); window.__tara(); ws.hazirKoy({ i: 14, j: 36 }, 'altgecit'); window.__tara(); ws.hazirKoy({ i: 22, j: 31 }, 'doner'); window.__tara();
+        ws.city.jams = [{ i: 16, j: 28, n: 7, w: 20 }, { i: 12, j: 28, n: 6, w: 20 }];
+        ws.grid.each((c, i, j) => { if (ws.world.acikMi(i, j)) goster(ws.kartBilgi({ i, j })); });
+        ws.danisman({ i: 16, j: 28, n: 7 }); window.__tara(); ws.kartKapat();
+        ws.donerYap({ i: 12, j: 28 }); ws.grid.each((c, i, j) => { if (ws.world.acikMi(i, j)) goster(ws.kartBilgi({ i, j })); });
+        ws.kavsakAyir({ i: 16, j: 28 }, 1); window.__tara(); ws.kavsakAyir({ i: 12, j: 34 }, -1); window.__tara();
+        ws.city.jams = [];
+        for (const m of ['Işık değişti: 12 saniye senin dediğin yanar, sonra yapay zekâ devralır.', 'Makas çevrildi.', 'Döner kavşak kaldırıldı.', 'Yol yeniden normal yol.', 'Köprü için geçidin iki yanında düz, kavşaksız birer yol karesi gerekir.', 'Yol rayın üstünden köprüyle geçti: araçlar artık treni beklemiyor.', 'Döner kavşak boş, düz bir kareye konur.', 'Köprü ve alt geçit için yan yana üç boş, düz kare gerekir.', 'Köprü kaldırıldı.', 'Alt geçit kaldırıldı.', 'Çevirmek için öbür yönde de üç boş, düz kare gerekir.', 'Köprü çevrildi.', 'Alt geçit çevrildi.', 'Haritanın dışı.', 'Bu karede yol ya da ray var. Boş bir kare seç.', 'Bu karede başka bir yer var. Boş bir kare seç.', 'Buraya bina kurulmaz: su ya da dağ.', 'Liman deniz kıyısında olmalı.', 'Plaj kumsalda olmalı.', 'Havalimanı yapıları ovada olmalı.', 'Dağ oteli dağın eteğinde olmalı.', 'Köprünün ya da alt geçidin olduğu kareden yalnızca düz ve dik geçilir.', 'Döner kavşak için bir kavşağa ya da boş bir kareye dokun.', 'Kavşak alt geçitle ayrıldı: iki yol artık birbirini beklemiyor. Burada dönüş yok; araçlar başka kavşaktan döner.', 'Burası ayrılamıyor: kavşağın karşılıklı iki yanında düz, kavşaksız birer yol karesi gerekir. Döner kavşağı dene.']) { ws.toast(RA.t(m)); window.__tara(); }
+        for (const [m, o] of [['Otoyol oldu: bu yolun {n} karesinde araçlar 1,6 kat hızlı gider.', { n: 5 }], ['{ad} taşındı. Şimdi yeni yerine bağla.', { ad: RA.t('Mahalle') }], ['Tren geçerken {n} araç bekliyor. Yolu rayın üstünden köprüyle geçirirsen araçlar hiç beklemez.', { n: 4 }], ['Feribot yanaşınca araç indirir, rampada bekleyenleri alır. Şimdiye kadar {n} araç taşıdı.', { n: 9 }], ['Burada {n} araç bekliyor. Döner kavşak da yetmiyorsa köprüyle ayır ya da trafiği dağıtacak yeni bir yol aç.', { n: 6 }]]) { ws.toast(RA.t(m, o)); window.__tara(); }
+        for (const m of ['Hemzemin geçit', 'Makas', 'Feribot iskelesi', 'Otopark', 'Tek yönlü yol', 'Otoyol', 'Hazır alt geçit', 'Yolu köprüyle geçir', 'Makası çevir', 'Normal yola çevir', 'Kaldır', 'Ray aracını seç', 'Taksi yolu aracını seç', 'Tam büyüdü.', 'Trafik sıkışık olduğu için büyümüyor.', 'Tren geçerken bariyer iner, araçlar bekler. Yolu köprüyle geçirirsen beklemezler.', 'Trenleri yapay zekâ boş hatta yönlendirir. Çevirirsen bir dakika senin dediğin yöne giderler.']) { ws.toast(RA.t(m)); window.__tara(); }
+        ws.kartKapat(); }
       // mevsimler
       for (const m of RA.WS.City.MEVSIM) { ws.city.mevsimZorla = m.id; ws.toast(RA.t(m.olay)); window.__tara(); ws.toast(ws.city.saatText()); window.__tara(); }
       ws.city.mevsimZorla = 'yaz'; ws.toast(ws.city.dilimYazi('sabah')); window.__tara();

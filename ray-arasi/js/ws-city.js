@@ -271,6 +271,31 @@
       return { v: 3, havaTohum: this.havaTohum, yanginSay: this.yanginSay, hatlar: this.hatlar, metrolar: this.metrolar, metroYolcu: this.metroYolcu, ozet: { lvl: this.lvl, nufus: this.population(), gorev: this.gorev.tamam.length }, acik: this.ws.world ? this.ws.world.serialize() : [], genis: this.genis, gorev: { tamam: this.gorev.tamam, ozel: this.gorev.ozel, ucak: this.gorev.ucak, mem: Math.round(this.gorev.mem) }, t: Math.round(this.t), nextT: Math.round(this.nextT * 10) / 10, mood: Math.round(this.mood), ema: Math.round(this.ema * 100) / 100, places: this.places.map((p) => ({ i: p.i, j: p.j, type: p.type, age: Math.round(p.age), cAge: Math.round(p.cAge), conn: p.conn, face: p.face, grow: Math.round(p.grow * 1000) / 1000 })) };
     }
     type(p) { return TYPES[p.type]; }
+    // bir yer bu kareye konabilir mi? (taşıma): boş, açık, türüne uygun arazi
+    yerUygun(p, i, j) {
+      const g = this.ws.grid, W = this.ws.world, A = WS.A, t = TYPES[p.type];
+      const c = g.cell(i, j);
+      if (!c) return { ok: false, neden: 'Haritanın dışı.' };
+      if (W && !W.acikMi(i, j)) return { ok: false, neden: 'Burası henüz bulutların altında. Şehir büyüyünce açılır.' };
+      if (c.pieces.length) return { ok: false, neden: 'Bu karede yol ya da ray var. Boş bir kare seç.' };
+      if (this.placeAt(i, j)) return { ok: false, neden: 'Bu karede başka bir yer var. Boş bir kare seç.' };
+      const a = W ? W.tur(i, j) : 0;
+      if (a === A.DENIZ || a === A.NEHIR || a === A.DAG) return { ok: false, neden: 'Buraya bina kurulmaz: su ya da dağ.' };
+      const komsu = (tur, r) => { for (let x = -r; x <= r; x++) for (let y = -r; y <= r; y++) if ((x || y) && (!x || !y) && W && W.tur(i + x, j + y) === tur) return true; return false; };
+      if (t.zone === 'kiyi' && !komsu(A.DENIZ, 1)) return { ok: false, neden: 'Liman deniz kıyısında olmalı.' };
+      if (t.zone === 'kum' && a !== A.KUM) return { ok: false, neden: 'Plaj kumsalda olmalı.' };
+      if (t.zone === 'ova' && a !== A.OVA) return { ok: false, neden: 'Havalimanı yapıları ovada olmalı.' };
+      if (t.zone === 'dag' && !komsu(A.DAG, 1)) return { ok: false, neden: 'Dağ oteli dağın eteğinde olmalı.' };
+      return { ok: true };
+    }
+    // yeri taşı: eski karesindeki giriş ucu kalkar, yeni yerinde yeniden bağlanmayı bekler (büyümesi korunur)
+    tasi(p, i, j) {
+      const g = this.ws.grid, eski = p.i + ',' + p.j, yeni = i + ',' + j;
+      const cl = g.cell(p.i, p.j);
+      if (p.conn && cl) { cl.pieces = cl.pieces.filter((q) => !(q.lv === 0 && WS.portCount(q.m) === 1)); WS.normalize(g); }
+      for (const h of (this.hatlar || []).concat(this.metrolar || [])) h.duraklar = h.duraklar.map((k) => (k === eski ? yeni : k));
+      p.i = i; p.j = j; p.conn = false; p.age = 0; p.cAge = 0; p.yangin = 0;
+    }
     placeAt(i, j) { return this.places.find((p) => p.i === i && p.j === j) || null; }
     map() { const m = new Map(); for (const p of this.places) m.set(p.i + ',' + p.j, p); return m; }
     waiting() { return this.places.filter((p) => !p.conn); }
@@ -588,8 +613,7 @@
       }
       this.jams = [...q.values()].filter((e) => e.n >= 5 || e.w > 15).sort((a, b) => b.n - a.n);
       if (this.jams.length && !this.jamHintT && this.ws.tool === 'look') {
-        this.jamHintT = 75;
-        this.ws.toast(RA.t('Trafik sıkıştı! Kavşağı köprü ya da alt geçitle ayır, ya da trafiği dağıtacak yeni bir yol aç.'));
+        if (this.ws.danisman && this.ws.danisman(this.jams[0])) this.jamHintT = 75; else this.jamHintT = 6;
       }
     }
 

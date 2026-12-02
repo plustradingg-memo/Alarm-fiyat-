@@ -57,6 +57,7 @@
     'Otobüs': 'Bus',
     'Metro': 'Metro',
     'Feribot': 'Ferry',
+    'Kapat': 'Close',
     'Mini harita: dokunduğun yere kamera gider': 'Mini map: the camera goes where you tap',
     'Mini haritayı küçült ya da aç': 'Shrink or open the mini map',
     'Saat ve trafik durumu': 'Time and traffic',

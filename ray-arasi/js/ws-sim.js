@@ -587,7 +587,8 @@
           continue;
         }
         if (!J.green && !J.flash) { J.green = J.from && J.axes.has(J.from) ? J.from : [...J.axes][0]; J.from = null; J.tg = 0; } // hiçbir yön yeşil kalmasın diye güvenlik
-        if (!this.ai) { J.flash = false; continue; }
+        if (J.elle > 0) J.elle -= dt;
+        if (!this.ai || J.elle > 0) { J.flash = false; continue; }
         const tot = dem.NS + dem.EW;
         if (tot === 0) { J.idle += dt; if (J.idle > 2.5 && !J.flash) J.flash = true; continue; }
         J.idle = 0;
@@ -653,7 +654,7 @@
       const opts = net.options(a.i, a.j, a.k, a.din);
       if (opts.length === 1) return net.movement(a.i, a.j, a.k, a.din, opts[0]);
       const p = net.piece(a.i, a.j, a.k);
-      if (!this.ai && p.set && p.set[a.din] && opts.includes(p.set[a.din])) return net.movement(a.i, a.j, a.k, a.din, p.set[a.din]);
+      if ((!this.ai || (p.elleT && this.t < p.elleT)) && p.set && p.set[a.din] && opts.includes(p.set[a.din])) return net.movement(a.i, a.j, a.k, a.din, p.set[a.din]);
       // YZ: boş olan dala yönel, düz gitmeyi biraz tercih et
       const sc = opts.map((d) => {
         const m = net.movement(a.i, a.j, a.k, a.din, d);
@@ -1226,6 +1227,8 @@
     }
 
     /* ================= DOKUNMA (YZ kapalıyken elle yönetim) ================= */
+    // oyuncu ışığı değiştirdi: yapay zekâ açık olsa da 12 sn onun dediği yanar
+    elleIsik(J) { this.tapJunction(J); J.elle = 12; }
     tapJunction(J) { const to = J.green === 'NS' ? 'EW' : J.green === 'EW' ? 'NS' : J.pending === 'NS' ? 'EW' : 'NS'; this.switchJ(J, to); }
     tapPlane(p) {
       const busy = (key) => this.res.has(key) && this.res.get(key) !== p;
