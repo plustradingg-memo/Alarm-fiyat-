@@ -772,7 +772,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   });
   ok(bb.s0 === 2 && bb.s1 === 3 && bb.s3 >= 4 && bb.dogan, 'mahalle iki evle başlar, büyüdükçe yanına yeni evler yükselir (' + bb.s0 + ' → ' + bb.s1 + ' → ' + bb.s3 + ' kare)');
   ok(bb.parca > 0 && bb.pencere > 0 && bb.bos, 'ek binalar yalnızca boş karelerde; duvar, çatı ve gece yanan pencereleri çizildi (' + bb.toplam + ' kare)');
-  const bbK = await page.evaluate(() => { const c = RA.app.ws.city, a = JSON.stringify([...c.ekVar.keys()].sort()); const d = JSON.parse(JSON.stringify(c.serialize())); const yeniden = d.places.filter((p) => p.conn).map((p) => c.asama(p)).join(','), simdi = c.places.filter((p) => p.conn).map((p) => c.asama(p)).join(','); return { ayni: a === JSON.stringify(c.ekHucreler().map((e) => e.i + ',' + e.j + ':' + e.p.id).sort()), kayit: yeniden === simdi }; });
+  const bbK = await page.evaluate(() => { const c = RA.app.ws.city, a = JSON.stringify([...c.ekVar.keys()].sort()); const d = JSON.parse(JSON.stringify(c.serialize())); const yeniden = d.places.filter((p) => p.conn).map((p) => c.asama(p)).join(','), simdi = c.places.filter((p) => p.conn).map((p) => c.asama(p)).join(','); return { ayni: a === JSON.stringify(c.ekHucreler().map((e) => e.i + ',' + e.j + ':' + e.p.id + (e.v ? ':a' : '')).sort()), kayit: yeniden === simdi }; });
   ok(bbK.ayni && bbK.kayit, 'ek binalar kayıttaki büyüme değerlerinden hesaplanıyor: şehir yeniden açılınca aynı yerlerde');
 
   console.log('\nACİL DURUMLAR: AMBULANS, KAZA, YOL ÇALIŞMASI, YANGIN');

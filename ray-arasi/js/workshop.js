@@ -284,6 +284,7 @@
     save() { RA.store.set(this.gk(), this.grid.serialize()); this.saveCity(); }
     saveCity() { RA.store.set(this.ck(), this.city.serialize()); }
     sehirlerPanel(ac) {
+      if (ac) this.kartKapat(); // kart panelin üstünü örtmesin
       this.sehirlerAcik = !!ac; const p = $('ws-spanel');
       if (!ac) { p.hidden = true; return; }
       const L = WS.City.LEVELS;
