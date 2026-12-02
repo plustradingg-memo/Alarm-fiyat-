@@ -568,6 +568,17 @@ peron sundurmaları ve arkada uzun gar binası (ek bina sistemi, `ekParca`).
 **Dört şeritli otoyol:** Otoyol kareyi kaplayacak kadar geniş çizilir: ortada çift sarı çizgi, her yönde iki şeridi
 ayıran kesikli beyaz çizgi.
 
+**Döner kavşak hep orta ya da büyük:** Döner aracı önce 3×3, olmazsa dokunulan kareyi içeren 2×2 kurar; tek karelik
+döner kavşak artık kurulmaz. Alandaki binalar en yakın uygun kareye (tercihen yol kenarına) kayar ve yola bağlanır
+(`binaKaydir`). Döner kavşağın üstünden çizilen yol halkanın iki yanında kesilip halkaya bağlanır.
+
+**Viyadük (Şehir aşamasında açılır):** Düz bir çizgi (en az 5 kare) sürüklenir: iki uç yol, ardından rampalar, ortası
+havada (lv 1). Altındaki dik düz yolların, rayların ve nehrin üstünden geçer; yolundaki binalar yana kayar.
+
+**Otoyol:** Otoyol aracıyla bir yola dokunmak o yolu doğrudan otoyola çevirir. Çizilen otoyol kestiği düz yolların
+üstünden köprüyle geçer (kesintisiz). Otoyolda her yönde iki şerit vardır: araç otoyola girerken şeridini seçer, öbür
+şeritteki araç önünü kesmez; böylece yan yana dört araç sığar.
+
 **Ses düğmesi üstte:** Atölyenin üst sırasında YZ düğmesinin yerinde üç durumlu ses düğmesi var (ses ve müzik → müzik
 kapalı → sessiz); dokununca durumu üstte yazar. Yapay zekâ ayarı ⋯ menüsüne taşındı.
 

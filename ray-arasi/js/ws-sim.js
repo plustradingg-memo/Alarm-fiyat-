@@ -424,6 +424,7 @@
         // aynı karedeki öndeki araçlar (acil araç normal araçları beklemez: onlar kenara çekilir)
         for (const o of buckets.get(c.mv.pk) || []) {
           if (o === c || o.fade || (c.ozel && !o.ozel)) continue;
+          if (c.mv.hw && o.mv.hw && (o.serit | 0) !== (c.serit | 0)) continue; // öbür şeritteki araç önü kesmez
           if (o.mv.din === c.mv.din && o.s > c.s && (o.mv.dout === c.mv.dout || o.s < 0.45 * S)) { const g2 = o.s - o.L - c.s; if (g2 < gap) { gap = g2; dv = c.v - o.v; } }
           else if (o.mv.dout === c.mv.dout && o.mv.din !== c.mv.din && o.mv.len - o.s < rem && o.mv.len - o.s < 0.5 * S) { const g2 = rem - (o.mv.len - o.s) - o.L; if (g2 > -0.2 && g2 < gap) { gap = g2; dv = c.v - o.v; } }
         }
@@ -431,7 +432,7 @@
         let acc0 = rem;
         for (let q = 0; q < c.plan.length && acc0 < 4; q++) {
           const nx = c.plan[q]; if (nx.exit) break;
-          for (const o of buckets.get(nx.pk) || []) { if (o.fade || o.mv.din !== nx.din || (c.ozel && !o.ozel)) continue; const g2 = acc0 + o.s - o.L; if (g2 < gap) { gap = g2; dv = c.v - o.v; } }
+          for (const o of buckets.get(nx.pk) || []) { if (o.fade || o.mv.din !== nx.din || (c.ozel && !o.ozel) || (nx.hw && o.mv.hw && (o.serit | 0) !== (c.serit | 0))) continue; const g2 = acc0 + o.s - o.L; if (g2 < gap) { gap = g2; dv = c.v - o.v; } }
           acc0 += nx.len;
         }
         // ışık / bariyer / kavşak izni
@@ -486,6 +487,7 @@
             const vo = net.virtualOut(c.mv); c.prev = c.mv; c.mv = Object.assign({}, vo, { exitV: true, pk: 'out' }); c.s = 0; }
           else {
             c.s -= c.mv.len; c.prev = c.mv; c.mv = nxt;
+            if (!nxt.hw) c.serit = 0; else if (!c.prev.hw) c.serit = this.rnd() < 0.5 ? 1 : 0; // otoyolda her yönde iki şerit: girişte biri seçilir
             if (c.commit && !this.jc.get(nxt.i + ',' + nxt.j + ',' + nxt.k)) c.commit = null;
           }
         }
@@ -506,7 +508,10 @@
       dx /= d; dz /= d;
       const cx = c.rear.x + dx * (P.L / 2 - P.ovR), cz = c.rear.z + dz * (P.L / 2 - P.ovR);
       const yaw = Math.atan2(dz, dx);
-      const kn = c.kenar > 0.01 ? c.kenar * 0.32 : 0; // acil araca yol vermek için sağa çekilme
+      // otoyolda iki şerit: dış şerit sağda, iç şerit ortaya yakın; şerit değişimi yumuşak
+      const hedefS = c.mv.hw && c.mv.kind === 'straight' ? (c.serit ? 0.3 : -0.06) : 0;
+      c.sOfs = (c.sOfs || 0) + (hedefS - (c.sOfs || 0)) * (init ? 1 : 0.14);
+      const kn = (c.kenar > 0.01 ? c.kenar * 0.32 : 0) + c.sOfs; // acil araca yol vermek için sağa çekilme
       c.g.position.set(cx - dz * kn, (F.y + Ry) / 2 + 0.025, cz + dx * kn);
       c.g.visible = Math.abs(cx) < (this.net.cols * S) / 2 + 0.15 && Math.abs(cz) < (this.net.rows * S) / 2 + 0.15;
       c.g.rotation.set(0, -yaw, Math.atan2(F.y - Ry, wb));
