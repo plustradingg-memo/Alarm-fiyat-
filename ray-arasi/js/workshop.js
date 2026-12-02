@@ -43,7 +43,7 @@
       document.querySelectorAll('#ws [data-tool]').forEach((b) => b.addEventListener('click', () => this.setTool(b.dataset.tool)));
       document.querySelectorAll('#ws [data-style]').forEach((b) => b.addEventListener('click', () => this.setStyle(b.dataset.style)));
       $('ws-back').addEventListener('click', () => this.app.showMenu());
-      $('ws-ai').addEventListener('click', () => this.setAI(!this.sim.ai));
+      $('ws-ai').addEventListener('click', () => { $('ws-pop').hidden = true; this.setAI(!this.sim.ai); });
       $('ws-play').addEventListener('click', () => this.setPaused(!this.paused));
       $('ws-undo').addEventListener('click', () => this.undo());
       $('ws-less').addEventListener('click', () => this.setDensity(this.sim.density - 1));
@@ -85,7 +85,7 @@
       if (this.builder.gridLines) this.builder.gridLines.visible = t !== 'look';
       const tips = {
         look: this.sim.ai ? 'İzle: tek parmakla kaydır, iki parmakla yakınlaştır. Bir yere dokun: ne olduğunu ve ne yapabileceğini gösterir.' : 'Elle yönet: kavşağa, makasa ya da bekleyen uçağa dokun. Tek parmakla kaydır.',
-        road: 'Yol: sürükleyerek çiz. Nehrin üstünde köprü, dağın içinde tünel olur. Çıkmaz uç otopark olur.',
+        road: 'Yol: sürükleyerek çiz. Nehrin üstünde köprü, dağın içinde tünel olur. Yolu binanın karesinde bitirirsen bina bağlanır.',
         lot: 'Otopark: yolun yanındaki boş kareye dokun. Araçlar oraya park eder, sonra başka araçlar çıkar.',
         rail: 'Ray: sürükleyerek hat döşe. Hatta değen yeni hat makas olur.',
         taxi: 'Taksi yolu: pisti kapılara bağla. Çıkmaz uçlar uçak park yeridir.',
@@ -93,7 +93,7 @@
         erase: 'Sil: üzerinden geçtiğin kareler temizlenir.',
         oneway: 'Tek yön: yolun üstünde gitmesini istediğin yöne sürükle. Tek yönlü yola dokununca yönü değişir, bir daha dokununca iki yönlü olur.',
         otoyol: 'Otoyol: sürükleyerek hızlı yol çiz ya da var olan yolu otoyola çevir. Araçlar otoyolda çok daha hızlı gider.',
-        doner: 'Döner kavşak: bir kavşağa dokun. Işıklar kalkar, araçlar adanın çevresinden döner ve boşluk bulunca girer.',
+        doner: 'Döner kavşak: bir kareye dokun, ortası orası olan büyük döner kavşak kurulur (boş araziye de). Alanını kendin seçmek için sürükle. Kenarına değen yollar bağlanır.',
         feribot: 'Feribot: yolu deniz kıyısına kadar çiz, sonra kıyıdaki yol karesine dokun. İskele kurulur; feribot denizden araç getirip götürür. İskeleye yeniden dokununca kalkar.',
         metro: 'Metro: istasyon olacak yerlere sırayla dokun (otopark ya da bağlı yerler). Hat yerin altından gider; başka bir araca geçince kurulur.',
         bus: 'Otobüs hattı: duraklara sırayla dokun (otopark ya da bağlı yerler). Başka bir araç seçince hat kurulur.',
@@ -108,7 +108,7 @@
     setAI(on) {
       this.sim.ai = on;
       const b = $('ws-ai'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.querySelector('span.lbl').textContent = RA.t(on ? 'YZ' : 'Elle');
+      b.querySelector('span.lbl').textContent = RA.t(on ? 'Yapay zekâ: açık' : 'Yapay zekâ: kapalı (elle yönetim)');
       b.setAttribute('aria-label', RA.t(on ? 'Yapay zekâ açık' : 'Yapay zekâ kapalı, elle yönetim'));
       this.toast(RA.t(on ? 'Yapay zekâ yönetiyor: ışıklar trafiğe göre kendiliğinden değişir, boşken sarı yanıp söner.' : 'Yapay zekâ kapalı: İzle aracıyla kavşaklara, makaslara ve uçaklara dokunarak sen yönet.'));
       RA.store.set('ws.ai', on);
@@ -268,6 +268,7 @@
     // dünyanın zemini ve süsleri: yol, bekleyen talep ve büyüyen binaların kareleri düzleşir, ağaçlar kalkar
     dunyaYenile() {
       const rez = new Set(this.builder.reserved || []);
+      for (const h of this.grid.halkalar || []) if (h.n === 3) rez.add((h.i0 + 1) + ',' + (h.j0 + 1)); // döner kavşağın adası
       for (const e of (this.city.ekVar || new Map()).values()) rez.add(e.i + ',' + e.j);
       this.world.refresh(this.grid, rez, this.net, this.builder.delik);
       this.miniKirli = true;
@@ -707,10 +708,11 @@
       let seq = WS.strokeCells(cells.map((c) => ({ i: c.i, j: c.j })));
       this.prev.count = 0;
       if (this.tool === 'oneway') { this.tekYon(seq); return; }
-      if (this.tool === 'doner' || this.tool === 'bus') return; // dokunma araçları
+      if (this.tool === 'doner') { this.donerAlan(seq); return; } // sürüklenen alan döner kavşak olur
+      if (this.tool === 'bus') return; // dokunma aracı
       if (this.tool === 'erase') {
-        const before = JSON.stringify(this.grid.serialize());
-        if (WS.eraseStroke(this.grid, seq.filter((c) => this.world.cizilir(c.i, c.j)))) { this.undoStack.push(before); $('ws-undo').disabled = false; this.commit(); }
+        const before = JSON.stringify(this.grid.serialize()), uc0 = this.ucSet();
+        if (WS.eraseStroke(this.grid, seq.filter((c) => this.world.cizilir(c.i, c.j)))) { this.ucIsaretle(uc0); this.undoStack.push(before); $('ws-undo').disabled = false; this.commit(); }
         return;
       }
       // bulutlu bölgeye ve denize çizilmez
@@ -720,6 +722,7 @@
         if (!this.grid.inside(c.i, c.j)) continue;
         if (!W0.cizilir(c.i, c.j)) return red('Yol bulutların altından geçemez: işaretli kareden öteye çizilmez. Bulutsuz yerden dolaş; yeni bölgeler talep geldikçe açılır.', c);
         if (W0.tur(c.i, c.j) === A.DENIZ) return red('Denize yol yapılamaz. Liman kıyıda kurulur, gemiler kendisi gelir.');
+        if (this.grid.halkaIc(c.i, c.j)) return red('Döner kavşağın adasından yol geçmez. Yolu kenarına kadar çiz; kendiliğinden bağlanır.', c);
         if (this.tool === 'runway' && (W0.tur(c.i, c.j) === A.NEHIR || W0.tur(c.i, c.j) === A.DAG)) return red('Pist düz arazide olmalı: ovayı kullan.');
       }
       // talep kareleri: hat talebin karesinde biter (çıkmaz uç = bina girişi); başka tür hat oraya giremez
@@ -746,7 +749,9 @@
         if (a === A.NEHIR && !(tek && WS.isStraight(ps[0].m))) return red('Nehrin üstüne yalnızca düz köprü kurulur: nehri dik ve düz geç.');
         if (a === A.DAG && !tek) return red('Dağın içinden yalnızca tünel geçer: dağda kavşak ya da çıkmaz yol olmaz.');
       }
-      this.grid.cells = g2.cells; // ızgara nesnesi aynı kalır (başka yerler ona bakıyor olabilir)
+      const uc0 = this.ucSet();
+      this.grid.cells = g2.cells; this.grid.halkalar = g2.halkalar; // ızgara nesnesi aynı kalır (başka yerler ona bakıyor olabilir)
+      if (this.tool === 'road' || this.tool === 'otoyol') this.ucIsaretle(uc0); // biten yol ucu otopark olmaz (otopark, Otopark aracıyla konur)
       const suK = seq.some((c) => W0.tur(c.i, c.j) === A.NEHIR), dagK = seq.some((c) => W0.tur(c.i, c.j) === A.DAG);
       if (suK) this.city.gorev.ozel.kopru = true;
       if (dagK) this.city.gorev.ozel.tunel = true;
@@ -773,18 +778,117 @@
       this.undoStack.push(before); if (this.undoStack.length > 30) this.undoStack.shift(); $('ws-undo').disabled = false;
       this.commit(RA.t('Tek yön: araçlar yalnızca ok yönünde gider. Yola yeniden dokununca yön değişir.'));
     }
-    donerYap(c) {
+    // tek kollu zemin yolu olan kareler (çizimden önce): sonradan oluşan çıkmaz uçlar otopark sayılmasın diye
+    ucSet() { const s = new Set(); this.grid.each((c, i, j) => { if (c.pieces.length === 1 && c.pieces[0].type === 'road' && c.pieces[0].lv === 0 && WS.portCount(c.pieces[0].m) === 1) s.add(i + ',' + j); }); return s; }
+    // döner kavşağın kenarında biten yol halkaya bağlanır (yolu kenara kadar çizmek yeter)
+    halkaBagla() {
+      const g = this.grid, BIT = WS.BIT, DV = WS.DV, OPP = WS.OPP; let n = 0;
+      for (const h of g.halkalar || []) {
+        const ic = (i, j) => i >= h.i0 && j >= h.j0 && i < h.i0 + h.n && j < h.j0 + h.n;
+        for (const q of WS.halkaHucre(h)) for (const d of WS.DIRS) {
+          const ni = q.i + DV[d].x, nj = q.j + DV[d].z; if (ic(ni, nj)) continue;
+          const c = g.cell(ni, nj), p = c && c.pieces.length === 1 ? c.pieces[0] : null;
+          if (!p || p.type !== 'road' || p.lv !== 0 || p.isk || p.m & BIT[OPP[d]] || WS.portCount(p.m) !== 1 || this.city.placeAt(ni, nj)) continue;
+          const dis = WS.ports(p.m)[0]; if (dis !== d) continue; // yalnızca halkaya doğru gelen (dışarıdan uzanan) çıkmaz uç
+          p.m |= BIT[OPP[d]]; delete p.cu; g.cell(q.i, q.j).pieces[0].m |= BIT[d]; n++;
+        }
+      }
+      if (n) WS.normalize(g);
+      return n;
+    }
+    ucIsaretle(once) {
+      this.halkaBagla();
+      this.grid.each((c, i, j) => {
+        const p = c.pieces.length === 1 ? c.pieces[0] : null;
+        if (!p || p.type !== 'road' || p.lv !== 0 || WS.portCount(p.m) !== 1 || p.isk || p.on || p.cu || once.has(i + ',' + j) || this.city.placeAt(i, j)) return;
+        p.cu = 1;
+      });
+    }
+    // n×n alana büyük döner kavşak kur: alandaki yollar kalkar, dışarıdan alana değen her yol halkaya bağlanır
+    halkaKur(i0, j0, n) {
+      const g = this.grid, W = this.world, A = WS.A, BIT = WS.BIT, DV = WS.DV, OPP = WS.OPP;
+      const kutu = []; for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) kutu.push({ i: i0 + a, j: j0 + b });
+      for (const q of kutu) {
+        if (q.i < 1 || q.j < 1 || q.i > g.cols - 2 || q.j > g.rows - 2) return { ok: false, neden: 'Döner kavşak haritanın kenarına sığmıyor.', yer: q };
+        if (!W.acikMi(q.i, q.j)) return { ok: false, neden: 'Bu alan bulutların altında. Döner kavşağı açık bölgeye kur.', yer: q };
+        const t = W.tur(q.i, q.j); if (t === A.DENIZ || t === A.NEHIR || t === A.DAG) return { ok: false, neden: 'Döner kavşak düz arazide kurulur: suya ve dağa olmaz.', yer: q };
+        if (this.city.placeAt(q.i, q.j)) return { ok: false, neden: 'Bu alanda bir bina var. Döner kavşağı boş bir alana kur ya da önce binayı taşı.', yer: q };
+        if (g.halkaAt(q.i, q.j)) return { ok: false, neden: 'Burada zaten bir döner kavşak var.', yer: q };
+        if (g.cell(q.i, q.j).pieces.some((p) => p.type !== 'road' || p.lv !== 0 || p.isk)) return { ok: false, neden: 'Bu alanda ray, köprü ya da alt geçit var. Döner kavşak yolların üstüne ya da boş araziye kurulur.', yer: q };
+      }
+      const H = WS.halkaHucre({ i0, j0, n }), ic = (i, j) => i >= i0 && j >= j0 && i < i0 + n && j < j0 + n;
+      let kol = 0;
+      const mask = H.map((q) => { let m = BIT[q.I] | BIT[q.O]; for (const d of WS.DIRS) { const ni = q.i + DV[d].x, nj = q.j + DV[d].z; if (ic(ni, nj)) continue; const c = g.cell(ni, nj); if (c && c.pieces.some((p) => p.type === 'road' && p.lv === 0 && (p.m & BIT[OPP[d]]))) { m |= BIT[d]; kol++; } } return m; });
+      for (const q of kutu) g.cell(q.i, q.j).pieces = [];
+      H.forEach((q, x) => { g.cell(q.i, q.j).pieces = [{ type: 'road', m: mask[x], lv: 0, rd: 1 }]; });
+      g.halkalar.push({ i0, j0, n }); WS.normalize(g);
+      return { ok: true, kol };
+    }
+    // kur + geri al + bildirim
+    halkaYap(i0, j0, n) {
+      const before = JSON.stringify(this.grid.serialize()), uc0 = this.ucSet();
+      const r = this.halkaKur(i0, j0, n);
+      if (!r.ok) return r;
+      this.ucIsaretle(uc0);
+      this.undoStack.push(before); if (this.undoStack.length > 30) this.undoStack.shift(); $('ws-undo').disabled = false;
+      this.commit(RA.t(r.kol ? 'Büyük döner kavşak kuruldu: {n} yol bağlandı. Araçlar adanın çevresinde döner, ışık yok.' : 'Büyük döner kavşak kuruldu. Şimdi yolları kenarına kadar çiz; değen her yol bağlanır.', { n: r.kol }));
+      return r;
+    }
+    // Döner aracıyla sürüklenen alan: 2×2 ya da 3×3 büyük döner kavşak (tek kare: ortası o kare olan 3×3)
+    donerAlan(seq) {
+      const ic = seq.filter((c) => this.grid.inside(c.i, c.j)); if (!ic.length) return;
+      const i0 = Math.min(...ic.map((c) => c.i)), j0 = Math.min(...ic.map((c) => c.j)), w = Math.max(...ic.map((c) => c.i)) - i0 + 1, h = Math.max(...ic.map((c) => c.j)) - j0 + 1;
+      if (w === 1 && h === 1) return this.donerYap(ic[0]);
+      const n = Math.max(w, h) >= 3 ? 3 : 2;
+      const r = this.halkaYap(i0, j0, n);
+      if (!r.ok) { if (r.yer) this.halkaGoster(r.yer); this.toast(RA.t(r.neden), true); RA.audio.play('denied'); }
+    }
+    halkaKaldir(h) {
+      const before = JSON.stringify(this.grid.serialize()), uc0 = this.ucSet();
+      WS.eraseStroke(this.grid, [{ i: h.i0, j: h.j0 }]); this.ucIsaretle(uc0);
+      this.undoStack.push(before); if (this.undoStack.length > 30) this.undoStack.shift(); $('ws-undo').disabled = false;
+      this.commit(RA.t('Döner kavşak kaldırıldı.'));
+    }
+    // 2×2 döner kavşak yeniden dört ışıklı kavşak olur (yollar kalır)
+    halkaIsikli(h) {
+      this.pushUndo();
+      this.grid.halkalar = this.grid.halkalar.filter((x) => x !== h);
+      for (const q of WS.halkaHucre(h)) for (const p of this.grid.cell(q.i, q.j).pieces) { delete p.rd; delete p.hk; }
+      WS.normalize(this.grid);
+      this.commit(RA.t('Kavşaklar yeniden ışıklı.'));
+    }
+    halkaTasiBasla(h) {
+      this.setTool('look');
+      this.kart({ tur: 'talep', baslik: RA.t('Döner kavşak: yeni yerini seç'), metin: RA.t('Döner kavşağın ortası olacak kareye dokun. Yeni yerinde kenarına değen yollar bağlanır.') });
+      this.tasi = { halka: h };
+    }
+    halkaTasi(c) {
+      const h = this.tasi && this.tasi.halka; if (!h) return false;
+      this.kartKapat();
+      const before = JSON.stringify(this.grid.serialize()), uc0 = this.ucSet();
+      WS.eraseStroke(this.grid, [{ i: h.i0, j: h.j0 }]);
+      const r = this.halkaKur(h.n === 3 ? c.i - 1 : c.i, h.n === 3 ? c.j - 1 : c.j, h.n);
+      if (!r.ok) { this.grid = WS.Grid.load(JSON.parse(before)); this.rebuild(); if (r.yer) this.halkaGoster(r.yer); this.toast(RA.t(r.neden), true); RA.audio.play('denied'); return false; }
+      this.ucIsaretle(uc0);
+      this.undoStack.push(before); if (this.undoStack.length > 30) this.undoStack.shift(); $('ws-undo').disabled = false;
+      this.commit(RA.t('Döner kavşak taşındı. Eski yerindeki yol uçlarını istersen yeniden bağla.'));
+      return true;
+    }
+    // Döner kavşak: dokunulan kare ortası olan büyük (3×3) döner kavşak; yan yana dört kavşakta 2×2.
+    // Yer yoksa ve dokunulan yer bir kavşaksa tek karelik döner kavşak olur (kucuk=true: yalnızca tek karelik).
+    donerYap(c, kucuk) {
       const cl = this.grid.cell(c.i, c.j), p = cl && cl.pieces.length === 1 ? cl.pieces[0] : null;
-      if (cl && !cl.pieces.length) return this.hazirKoy(c, 'doner'); // boş kare: yolsuz döner kavşak
+      if (this.grid.halkaAt(c.i, c.j)) { const o = this.kartBilgi(c); if (o) this.kart(o); return; }
+      if (!kucuk && !(p && p.rd)) {
+        const ob = this.kavsakObegi(c);
+        const r = ob ? this.halkaYap(ob[0].i, ob[0].j, 2) : this.halkaYap(c.i - 1, c.j - 1, 3);
+        if (r.ok) return;
+        if (!(p && p.type === 'road' && p.lv === 0 && WS.portCount(p.m) >= 3)) { if (r.yer) this.halkaGoster(r.yer); this.toast(RA.t(r.neden), true); RA.audio.play('denied'); return; }
+      }
+      if (cl && !cl.pieces.length) return this.hazirKoy(c, 'doner'); // boş kare: yolsuz küçük döner kavşak
       if (p && p.rd && p.on) { this.toast(RA.t('Yolları buraya doğru çiz: üç kol bağlanınca döner kavşak çalışmaya başlar.')); return; }
       if (!p || p.type !== 'road' || p.lv !== 0 || WS.portCount(p.m) < 3) { this.toast(RA.t('Döner kavşak için bir kavşağa ya da boş bir kareye dokun.'), true); RA.audio.play('denied'); return; }
       this.pushUndo();
-      const ob = this.kavsakObegi(c);
-      if (ob) { // yan yana dört kavşak: hepsi birden tek büyük döner kavşak olur (ya da hepsi ışıklıya döner)
-        const ac = !p.rd; for (const q of ob) { const pp = this.grid.cell(q.i, q.j).pieces[0]; if (ac) pp.rd = 1; else delete pp.rd; }
-        this.commit(RA.t(ac ? 'Büyük döner kavşak: dört kavşak tek adanın çevresinde birleşti. Araçlar halkayı dolanır, boşluk bulunca girer.' : 'Kavşaklar yeniden ışıklı.'));
-        return;
-      }
       if (p.rd) delete p.rd; else p.rd = 1;
       this.commit(RA.t(p.rd ? 'Döner kavşak: ışıklar kalktı, araçlar adanın çevresinden döner ve boşluk bulunca girer.' : 'Kavşak yeniden ışıklı.'));
     }
@@ -857,7 +961,7 @@
     }
     tapAt(x, y) {
       const sim = this.sim, w = this.app.w, h = this.app.h;
-      if (this.tasi) { const ct = this.cellAt(x, y); if (ct && this.grid.inside(ct.i, ct.j)) this.tasiYap(ct); return; }
+      if (this.tasi) { const ct = this.cellAt(x, y); if (ct && this.grid.inside(ct.i, ct.j)) { if (this.tasi.halka) this.halkaTasi(ct); else this.tasiYap(ct); } return; }
       if (this.tool === 'doner' || this.tool === 'bus' || this.tool === 'oneway' || this.tool === 'feribot' || this.tool === 'metro') {
         const c0 = this.cellAt(x, y); if (!c0 || !this.grid.inside(c0.i, c0.j)) return;
         if (this.tool === 'doner') this.donerYap(c0); else if (this.tool === 'bus') this.durakEkle(c0); else if (this.tool === 'feribot') this.iskeleYap(c0); else if (this.tool === 'metro') this.istasyonEkle(c0); else this.tekYon([c0]);
@@ -933,6 +1037,10 @@
       const g = this.grid, cell = g.cell(c.i, c.j), city = this.city, sim = this.sim, key = c.i + ',' + c.j, yer = { i: c.i, j: c.j }, t = (s, o) => RA.t(s, o);
       const pl = city.placeAt(c.i, c.j);
       if (pl) return this.kartYerBilgi(pl);
+      const hk = g.halkaAt(c.i, c.j);
+      if (hk) return { baslik: t('Büyük döner kavşak'), metin: t('Araçlar adanın çevresinde tek yönde döner; ışık yoktur. Kenarına değen her yol bağlanır.'), dugmeler: [{ ad: t('Taşı'), yap: () => this.halkaTasiBasla(hk) }].concat(hk.n === 2 ? [{ ad: t('Işıklı kavşağa çevir'), yap: () => this.halkaIsikli(hk), ana: false }] : []).concat([{ ad: t('Kaldır'), yap: () => this.halkaKaldir(hk), ana: false }]) };
+      const cu = cell.pieces.length === 1 && cell.pieces[0].cu ? cell.pieces[0] : null;
+      if (cu) return { baslik: t('Çıkmaz yol'), metin: t('Yol burada bitiyor. Uzatmak için buradan çizmeye devam et. Araçlar buraya park etsin istersen otopark yap.'), dugmeler: [{ ad: t('Otopark yap'), yap: () => { this.pushUndo(); delete cu.cu; this.commit(t('Otopark eklendi: araçlar buraya park edecek, sonra buradan çıkacak.')); } }] };
       const hz = this.hazirBul(c);
       if (hz) return { baslik: t(hz.lv > 0 ? 'Hazır köprü' : 'Hazır alt geçit'), metin: t('Henüz yola bağlı değil. İki ucuna yol çiz; altından ya da üstünden geçecek yolu ortadaki kareden dik geçir.'), dugmeler: [{ ad: t('Çevir'), yap: () => this.hazirCevir(hz) }, { ad: t('Kaldır'), yap: () => this.hazirKaldir(hz), ana: false }], yer };
       const yol = cell.pieces.find((p) => p.type === 'road' && p.lv === 0), ray = cell.pieces.find((p) => p.type === 'rail');
@@ -1008,6 +1116,7 @@
     // dört kollu kavşağı köprüyle (lv 1) ya da alt geçitle (lv -1) ayır
     kavsakAyir(c, lv) {
       const p = this.grid.cell(c.i, c.j).pieces[0], B = WS.BIT, M = { NS: B.N | B.S, EW: B.E | B.W };
+      if (!p || p.type !== 'road' || this.grid.halkaAt(c.i, c.j)) { this.toast(RA.t('Köprüyle ya da alt geçitle ayırmak için dört kollu bir kavşağa dokun.'), true); RA.audio.play('denied'); return false; }
       const dene = (ust) => {
         const g3 = this.grid.clone();
         g3.cell(c.i, c.j).pieces = [{ type: 'road', m: M[ust === 'EW' ? 'NS' : 'EW'], lv: 0, hw: p.hw }, { type: 'road', m: M[ust], lv, hw: p.hw }];
@@ -1016,7 +1125,7 @@
       };
       const g3 = dene('EW') || dene('NS');
       if (!g3) { this.toast(RA.t('Burası ayrılamıyor: kavşağın karşılıklı iki yanında düz, kavşaksız birer yol karesi gerekir. Döner kavşağı dene.'), true); RA.audio.play('denied'); return false; }
-      this.pushUndo(); WS.normalize(g3); this.grid.cells = g3.cells;
+      this.pushUndo(); WS.normalize(g3); this.grid.cells = g3.cells; this.grid.halkalar = g3.halkalar;
       this.commit(RA.t(lv > 0 ? 'Kavşak köprüyle ayrıldı: iki yol artık birbirini beklemiyor. Burada dönüş yok; araçlar başka kavşaktan döner.' : 'Kavşak alt geçitle ayrıldı: iki yol artık birbirini beklemiyor. Burada dönüş yok; araçlar başka kavşaktan döner.'));
       return true;
     }
@@ -1026,7 +1135,7 @@
       if (yol) yol.lv = 1;
       let ok = !!yol; g3.each((cc, i, j) => cc.pieces.forEach((q) => { if (q.lv !== 0 && !WS.elevatedOk(g3, i, j, q)) ok = false; }));
       if (!ok) { this.toast(RA.t('Köprü için geçidin iki yanında düz, kavşaksız birer yol karesi gerekir.'), true); RA.audio.play('denied'); return false; }
-      this.pushUndo(); WS.normalize(g3); this.grid.cells = g3.cells;
+      this.pushUndo(); WS.normalize(g3); this.grid.cells = g3.cells; this.grid.halkalar = g3.halkalar;
       this.commit(RA.t('Yol rayın üstünden köprüyle geçti: araçlar artık treni beklemiyor.'));
       return true;
     }

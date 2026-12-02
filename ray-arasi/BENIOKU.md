@@ -549,6 +549,19 @@ dördü birden tek büyük adanın çevresinde tek halka olur (`net.blokOf`, `js
 halkaya ters girilmez, sola dönen halkayı dolanır; aynı anda en çok üç araç dışarıdan girer (kilitlenme olmaz).
 Yeniden dokununca dördü birden ışıklı kavşağa döner.
 
+**Döner kavşak alanı:** Döner aracıyla bir kareye dokununca ortası o kare olan büyük (3×3) döner kavşak kurulur, boş
+araziye de; sürükleyerek alan seçilir (2×2 ya da 3×3). Alandaki yollar kalkar, kenarına değen ya da sonradan kenarına
+kadar çizilen her yol halkaya kendiliğinden bağlanır. Halkada ışık ve yaya geçidi yoktur; adasına yol girmez.
+Kartından **Taşı** (yeni ortasına dokun), **Kaldır** ve 2×2 olanda **Işıklı kavşağa çevir** seçilir; bir karesi
+silinince tamamı kalkar. Halkalar kayıtta `h: [[i0, j0, n]]` olarak saklanır (`grid.halkalar`, `WS.halkaHucre`).
+
+**Biten yol ucu otopark değil:** Oyuncunun çizdiği yolun açıkta biten ucu artık kendiliğinden otopark olmaz (`cu`
+işareti); kartından "Otopark yap" ile ya da Otopark aracıyla otopark yapılır. Başlangıçtaki ilk mahalle otoparkları
+durur.
+
+**Ses düğmesi üstte:** Atölyenin üst sırasında YZ düğmesinin yerinde üç durumlu ses düğmesi var (ses ve müzik → müzik
+kapalı → sessiz); dokununca durumu üstte yazar. Yapay zekâ ayarı ⋯ menüsüne taşındı.
+
 **Talep işareti ve bulut kenarı:** Havada duran talep işaretine dokunmak arkasındaki kareyi değil talebin karesini
 seçer (kart açılır; Otopark aracıyla talep yanındaki yola bağlanır). Bulutun seyreldiği kenarda (açık bölgeye iki
 kare) yol çizilebilir; bulutun içine giren çizimde engel olan kare işaretlenir ve ne yapılacağı yazar. Rehber balonu

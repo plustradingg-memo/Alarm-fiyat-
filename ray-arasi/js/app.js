@@ -56,6 +56,7 @@
         else if (d === 'ses') RA.audio.setEnabled(false);
         else { RA.audio.setEnabled(true); RA.muzik.ayarla(true); }
         sesGoster(true);
+        if (this.state === 'workshop' && this.ws) this.ws.toast(RA.t({ hepsi: 'Ses ve müzik açık', ses: 'Müzik kapalı, sesler açık', kapali: 'Ses kapalı' }[sesDurum()])); // atölyede: üstte bildirim
         if (RA.audio.enabled) RA.audio.play('tap');
       };
       this.sesGoster = sesGoster;

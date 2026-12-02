@@ -253,7 +253,7 @@
         }
         // sokak lambası: düz yolda her iki karede bir, yolun kenarında (gece yanar)
         const rp = c.pieces.length === 1 && c.pieces[0];
-        if (rp && rp.type === 'road' && rp.lv === 0 && WS.isStraight(rp.m) && (i + j) % 2 === 0) {
+        if (rp && rp.type === 'road' && rp.lv === 0 && !rp.rd && WS.isStraight(rp.m) && (i + j) % 2 === 0) {
           const ns = WS.axisOf(rp.m) === 'NS';
           lamps.push([x + (ns ? 0.9 : 0), z + (ns ? 0 : 0.9)]);
         }
@@ -277,7 +277,7 @@
           else ps.forEach((d) => paths.push([d, 'C']));
           const elev = p.lv !== 0 || ps.some((d) => hEdge(i, j, k, d) !== 0);
           const tr = terr(i, j);
-          const BL = fam === 'road' && p.rd ? net.blokOf(i, j) : null; // büyük döner kavşağın karesi
+          const BL = fam === 'road' && p.rd && p.lv === 0 ? net.blokOf(i, j) : null; // büyük döner kavşağın karesi
           for (const [a, b] of paths) {
             if (BL && (a === BL.I || a === BL.O)) continue; // iç kollar: büyük dairenin altında
             const path = this.centerPath(net, i, j, a, b);
@@ -350,21 +350,24 @@
           // kavşak/çıkmaz ortası
           const yC = p.lv > 0 ? WS.H_UP : p.lv < 0 ? WS.H_DN : 0;
           if (fam === 'road' && p.isk && p.lv === 0) this.iskele(root, stat, x, z, p.isk, m);
-          if (fam === 'road' && ps.length === 1 && p.lv === 0 && !p.isk && !p.on) {
+          if (fam === 'road' && ps.length === 1 && p.lv === 0 && !p.isk && !p.on && !p.cu) {
             this.buildLot(root, stat, dyn, net, i, j, k, ps[0], m);
           } else if (BL) {
             // büyük döner kavşak (2×2): tek büyük asfalt daire, bordürlü çimli ada, ortada ağaçlar ve çiçekler; bir kez çizilir
             if (BL.sira === 0) {
-              const bx = BL.x, bz = BL.z;
-              stat.add(mesh(RA.geo('wsBrAsf', () => new T.CylinderGeometry(1.86, 1.86, 0.02, 48)), m.asphalt, bx, 0.027, bz, false));
-              stat.add(mesh(RA.geo('wsBrBor', () => new T.CylinderGeometry(0.96, 0.99, 0.09, 40)), m.white, bx, 0.05, bz, false));
-              stat.add(mesh(RA.geo('wsBrAda', () => new T.CylinderGeometry(0.9, 0.9, 0.1, 40)), m.grass, bx, 0.06, bz, false));
-              // halka şerit çizgisi (kesikli) ve giriş ağızlarında yol ver çizgisi
-              for (let q = 0; q < 16; q++) { const a = (q / 16) * Math.PI * 2; const d = mesh(RA.geo('wsdash', () => new T.BoxGeometry(0.26, 0.01, 0.05)), m.white, bx + Math.cos(a) * 1.02, 0.041, bz + Math.sin(a) * 1.02, false); d.rotation.y = -(a + Math.PI / 2); d.scale.set(0.8, 1, 0.8); stat.add(d); }
+              const bx = BL.x, bz = BL.z, nn = BL.n || 2;
+              const Rr = nn === 3 ? Math.hypot(2 + WS.LANE, 1) : 1 + WS.LANE, Ra = Rr - 0.47; // halka şeridinin ve adanın yarıçapı
+              stat.add(mesh(RA.geo('wsBrAsf' + nn, () => new T.CylinderGeometry(Rr + 0.5, Rr + 0.5, 0.02, 56)), m.asphalt, bx, 0.027, bz, false));
+              stat.add(mesh(RA.geo('wsBrBor' + nn, () => new T.CylinderGeometry(Ra + 0.06, Ra + 0.09, 0.09, 48)), m.white, bx, 0.05, bz, false));
+              stat.add(mesh(RA.geo('wsBrAda' + nn, () => new T.CylinderGeometry(Ra, Ra, 0.1, 48)), m.grass, bx, 0.06, bz, false));
+              const nd = nn === 3 ? 28 : 16;
+              for (let q = 0; q < nd; q++) { const a = (q / nd) * Math.PI * 2; const d = mesh(RA.geo('wsdash', () => new T.BoxGeometry(0.26, 0.01, 0.05)), m.white, bx + Math.cos(a) * (Ra + 0.12), 0.041, bz + Math.sin(a) * (Ra + 0.12), false); d.rotation.y = -(a + Math.PI / 2); d.scale.set(0.8, 1, 0.8); stat.add(d); }
               const rr = RA.rng(i * 13 + j * 7);
-              const ag = M.tree(rr, 'round', 0.8); ag.position.set(bx, 0.1, bz); stat.add(ag);
-              for (let q = 0; q < 3; q++) { const a = q * 2.1 + 0.4; const cl = M.tree(rr, 'round', 0.36); cl.position.set(bx + Math.cos(a) * 0.55, 0.1, bz + Math.sin(a) * 0.55); stat.add(cl); }
-              for (let q = 0; q < 10; q++) { const a = (q / 10) * Math.PI * 2 + 0.3, r0 = 0.74; stat.add(mesh(RA.geo('wsBrCic', () => new T.SphereGeometry(0.055, 6, 5)), RA.mat([0xf2c230, 0xe8453c, 0xffffff, 0xf4a7c0][q % 4]), bx + Math.cos(a) * r0, 0.13, bz + Math.sin(a) * r0, false)); }
+              const ag = M.tree(rr, 'round', nn === 3 ? 1.15 : 0.8); ag.position.set(bx, 0.1, bz); stat.add(ag);
+              const na = nn === 3 ? 6 : 3;
+              for (let q = 0; q < na; q++) { const a = q * (Math.PI * 2 / na) + 0.4, r0 = Ra * 0.58; const cl = M.tree(rr, q % 2 ? 'cone' : 'round', nn === 3 ? 0.5 : 0.36); cl.position.set(bx + Math.cos(a) * r0, 0.1, bz + Math.sin(a) * r0); stat.add(cl); }
+              const nc = nn === 3 ? 22 : 10;
+              for (let q = 0; q < nc; q++) { const a = (q / nc) * Math.PI * 2 + 0.3, r0 = Ra * 0.84; stat.add(mesh(RA.geo('wsBrCic', () => new T.SphereGeometry(0.055, 6, 5)), RA.mat([0xf2c230, 0xe8453c, 0xffffff, 0xf4a7c0][q % 4]), bx + Math.cos(a) * r0, 0.13, bz + Math.sin(a) * r0, false)); }
             }
           } else if (fam === 'road' && p.rd) {
             // döner kavşak: yuvarlak asfalt, çimli orta ada, beyaz bordür ve ortada bir ağaç
@@ -373,12 +376,12 @@
             stat.add(mesh(RA.geo('wsRdAda', () => new T.CylinderGeometry(0.4, 0.4, 0.1, 28)), m.grass, x, 0.06, z, false));
             const ag = M.tree(RA.rng(i * 7 + j), 'round', 0.55); ag.position.set(x, 0.1, z); stat.add(ag);
           } else if ((fam === 'road' || p.type === 'taxi') && ps.length !== 2) {
-            const pad = ps.length === 1 ? new T.BoxGeometry(1.75, 0.02, 1.75) : new T.BoxGeometry(w, 0.02, w);
+            const pad = ps.length === 1 && !p.cu ? new T.BoxGeometry(1.75, 0.02, 1.75) : new T.BoxGeometry(w, 0.02, w);
             stat.add(mesh(pad, fam === 'road' ? m.asphalt : m.concrete, x, yC + 0.027, z, false));
             if (ps.length === 1 && p.type === 'taxi') { const bar = mesh(new T.BoxGeometry(0.9, 0.012, 0.07), m.yellow, x - DV[ps[0]].x * 0.55, 0.034, z - DV[ps[0]].z * 0.55, false); if (DV[ps[0]].x) bar.rotation.y = Math.PI / 2; stat.add(bar); }
           }
-          if (fam === 'road' && ps.length >= 3) {
-            // yaya geçidi ve dur çizgisi
+          if (fam === 'road' && ps.length >= 3 && !p.rd) {
+            // yaya geçidi ve dur çizgisi (döner kavşakta yok)
             for (const d of ps) {
               if (BL && (d === BL.I || d === BL.O)) continue; // büyük döner kavşağın içinde yaya geçidi olmaz
               const t = DV[d]; const rI = { x: -(-t.z), z: -t.x }; // gelen aracın sağı

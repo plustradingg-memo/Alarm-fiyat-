@@ -76,7 +76,7 @@
           this.list.push(info);
           for (const d of ports) if ((!g.inside(i + DV[d].x, j + DV[d].z) || p.isk === d) && p.lv === 0) this.entries.push({ i, j, k, d, fam, isk: p.isk === d });
           if (fam === 'road' && ports.length >= 3 && p.lv === 0 && c.pieces.length === 1) (p.rd ? this.rounds : this.junctions).push(info);
-          if (ports.length === 1 && p.lv === 0 && !p.isk && !p.on) {
+          if (ports.length === 1 && p.lv === 0 && !p.isk && !p.on && !p.cu) {
             if (p.type === 'taxi') this.gates.push(info);
             if (fam === 'rail') this.stations.push(info);
             if (fam === 'road') this.parkings.push(info);
@@ -130,13 +130,18 @@
     blokOf(i, j) {
       if (!this.blok) {
         this.blok = new Map();
+        // kurulmuş büyük döner kavşaklar (2×2 ya da 3×3)
+        for (const h of this.g.halkalar || []) {
+          const H = WS.halkaHucre(h), hucre = H.map((q) => ({ i: q.i, j: q.j })), x = this.cx(h.i0) + (h.n - 1) * S / 2, z = this.cz(h.j0) + (h.n - 1) * S / 2;
+          H.forEach((q, sira) => this.blok.set(q.i + ',' + q.j, { i0: h.i0, j0: h.j0, n: h.n, sira, I: q.I, O: q.O, hucre, x, z, h }));
+        }
         const rd = new Map(this.rounds.map((r) => [r.i + ',' + r.j, r]));
         const ROL = [[0, 0, 'E', 'S'], [0, 1, 'N', 'E'], [1, 1, 'W', 'N'], [1, 0, 'S', 'W']]; // sol üst, sol alt, sağ alt, sağ üst
         for (const r of this.rounds) {
           const i0 = r.i, j0 = r.j;
           if (!ROL.every(([a, b, I, O]) => { const k = (i0 + a) + ',' + (j0 + b), q = rd.get(k); return q && !this.blok.has(k) && q.ports.includes(I) && q.ports.includes(O); })) continue;
           const hucre = ROL.map(([a, b]) => ({ i: i0 + a, j: j0 + b }));
-          ROL.forEach(([a, b, I, O], sira) => this.blok.set((i0 + a) + ',' + (j0 + b), { i0, j0, sira, I, O, hucre, x: this.cx(i0) + S / 2, z: this.cz(j0) + S / 2 }));
+          ROL.forEach(([a, b, I, O], sira) => this.blok.set((i0 + a) + ',' + (j0 + b), { i0, j0, n: 2, sira, I, O, hucre, x: this.cx(i0) + S / 2, z: this.cz(j0) + S / 2 }));
         }
       }
       return this.blok.get(i + ',' + j) || null;

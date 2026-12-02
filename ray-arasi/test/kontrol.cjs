@@ -502,7 +502,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   const n0 = await page.evaluate(() => { let n = 0; RA.app.ws.grid.each((c) => (n += c.pieces.length)); return n; });
   await page.evaluate(() => RA.app.ws.applyStroke([{ i: 10, j: 26 }, { i: 10, j: 25 }, { i: 10, j: 24 }, { i: 10, j: 23 }, { i: 10, j: 22 }]));
   const bt = await toastTxt();
-  ok(bt.err && /bulutların altında/.test(bt.txt) && n0 === (await page.evaluate(() => { let n = 0; RA.app.ws.grid.each((c) => (n += c.pieces.length)); return n; })), 'bulutlu bölgeye yol çizilemiyor: "' + bt.txt + '"');
+  ok(bt.err && /bulutların altı/.test(bt.txt) && n0 === (await page.evaluate(() => { let n = 0; RA.app.ws.grid.each((c) => (n += c.pieces.length)); return n; })), 'bulutlu bölgeye yol çizilemiyor: "' + bt.txt + '"');
   await page.locator('#ws [data-tool="erase"]').tap();
   await drag([[23, 37], [22, 37]]);
   ok((await pieces(23, 37)).length === 0, 'Sil aracı kareleri temizledi');
@@ -862,12 +862,12 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   console.log('\nYAPAY ZEKÂ VE ELLE YÖNETİM');
   const hist = await page.evaluate(() => { const seen = new Set(); for (let k = 0; k < 50; k++) { RA.app.advance(0.5); for (const J of RA.app.ws.sim.jc.values()) seen.add(J.key + ':' + (J.flash ? 'flash' : J.green || 'clear')); } return [...seen]; });
   ok(hist.some((h) => /:EW$/.test(h)) && hist.some((h) => /:NS$/.test(h)), 'yapay zekâ ışıkları trafiğe göre kendiliğinden değiştirdi (' + new Set(hist.map((h) => h.split(':')[0])).size + ' kavşak)');
-  await page.locator('#ws-ai').tap();
+  await page.locator('#ws-menu').tap(); await page.locator('#ws-ai').tap(); // yapay zekâ düğmesi ⋯ menüsünde
   const before2 = await page.evaluate(() => { const J = RA.app.ws.sim.jc.get('16,28,0'); return J.green + '/' + J.pending; });
   const c36 = await cellXY(16, 28); await page.mouse.click(c36.x, c36.y);
   const after2 = await page.evaluate(() => { const J = RA.app.ws.sim.jc.get('16,28,0'); return J.green + '/' + J.pending; });
   ok(before2 !== after2, 'yapay zekâ kapalıyken kavşağa dokununca ışık elle değişti (' + before2 + ' → ' + after2 + ')');
-  await page.locator('#ws-ai').tap();
+  await page.locator('#ws-menu').tap(); await page.locator('#ws-ai').tap();
   ok(await page.evaluate(() => RA.app.ws.sim.ai), 'yapay zekâ yeniden açıldı');
 
   console.log('\nKAYIT');
@@ -929,7 +929,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     r.butonlar = ['oneway', 'otoyol', 'doner', 'bus'].every((t) => document.querySelector('#ws [data-tool="' + t + '"]'));
     ws.setTool('oneway'); ws.applyStroke([29, 30, 31, 32, 33].map((j) => ({ i: 12, j })));
     r.ow = [29, 30, 31, 32, 33].map((j) => g.cell(12, j).pieces[0].ow).join(''); r.owToast = toast();
-    ws.setTool('doner'); ws.donerYap({ i: 16, j: 28 }); r.rd = !!g.cell(16, 28).pieces[0].rd && ws.net.roundAt.has('16,28,0') && !sim.jc.has('16,28,0'); r.rdToast = toast();
+    ws.setTool('doner'); ws.donerYap({ i: 16, j: 28 }, true); r.rd = !!g.cell(16, 28).pieces[0].rd && ws.net.roundAt.has('16,28,0') && !sim.jc.has('16,28,0'); r.rdToast = toast();
     ws.setTool('otoyol'); ws.applyStroke([35, 36, 37, 38, 39].map((j) => ({ i: 20, j }))); r.hw = [35, 37, 39].every((j) => g.cell(20, j).pieces[0].hw); r.hwToast = toast();
     ws.setTool('lot'); ws.placeLots([{ i: 13, j: 29 }]); ws.placeLots([{ i: 21, j: 37 }]);
     ws.setTool('look');
@@ -1182,14 +1182,14 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
       if (k >= 1000) for (const v of son.values()) enUzun = Math.max(enUzun, v);
     }
     r.gecen = gecen; r.enUzun = enUzun;
-    ws.donerYap({ i: 14, j: 37 }); r.geri = dort(); r.geriToast = document.getElementById('ws-toast').textContent;
+    const kb = ws.kartBilgi({ i: 14, j: 37 }); r.dug = kb.dugmeler.map((d) => d.ad).join('/'); kb.dugmeler.find((d) => /Işıklı/.test(d.ad)).yap(); r.geri = dort(); r.geriToast = document.getElementById('ws-toast').textContent;
     ws.undo(); r.undo = dort();
     return r;
   });
   ok(dk.rd === '1111' && dk.blok && /Büyük döner kavşak/.test(dk.toast) && dk.kart === 'Büyük döner kavşak' && !dk.isik, 'yan yana dört kavşaktan birine dokununca dördü birden tek büyük döner kavşak oluyor (ışıklar kalktı)');
   ok(dk.mv === 'round,straight,straight,yok,yok,yok' && dk.halka > 2 && dk.halka < 2.4, 'araçlar büyük adanın çevresinde tek halkada döner; halkaya ters girilmez, sola dönen halkayı dolanır (' + dk.mv + ')');
   ok(dk.gecen >= 15 && dk.enUzun < 100, 'büyük döner kavşaktan trafik akıyor: 5 dakikada ' + dk.gecen + ' araç geçti, içeride takılıp kalan yok');
-  ok(dk.geri === '0000' && /yeniden ışıklı/.test(dk.geriToast) && dk.undo === '1111', 'yeniden dokununca dördü birden ışıklı kavşağa döner; ↶ geri alır');
+  ok(dk.dug === 'Taşı/Işıklı kavşağa çevir/Kaldır' && dk.geri === '0000' && /yeniden ışıklı/.test(dk.geriToast) && dk.undo === '1111', 'kartından dördü birden ışıklı kavşağa döner; ↶ geri alır');
   const pn = await page.evaluate(() => {
     const ws = RA.app.ws, c = ws.city, g = ws.grid, r = {}; ws.kartKapat();
     const p = { id: c.uid++, i: 19, j: 31, type: 'mahalle', age: 0, cAge: 0, conn: false, face: 'E', grow: 0 }; c.places.push(p); ws.rebuild();
@@ -1226,6 +1226,37 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   });
   ok(cb.alt && cb.indi && cb.kart && cb.geri, 'rehber balonu açıkken uyarı ve kartlar balonun altına iniyor (üst üste binmiyor); balon kapanınca yerine dönüyor');
   await page.evaluate(() => { RA.app.manual = false; });
+  }
+
+  {
+  // alanla ya da boş araziye kurulan büyük döner kavşak; taşıma; çıkmaz uç otopark değil; üstte ses düğmesi
+  const hb = await page.evaluate(() => {
+    const ws = RA.app.ws, WS = RA.WS, r = {}, t = () => document.getElementById('ws-toast').textContent; ws.kartKapat();
+    ws.grid.halkalar = []; ws.setTool('erase'); ws.applyStroke([30, 31, 32, 33, 34].map((j) => ({ i: 9, j })).concat([10, 11].map((i) => ({ i, j: 34 }))));
+    ws.setTool('doner'); ws.donerYap({ i: 10, j: 31 }); r.kur = t(); r.h = JSON.stringify(ws.grid.halkalar);
+    r.isik = [...ws.sim.jc.keys()].some((k) => { const [i, j] = k.split(',').map(Number); return ws.grid.halkaAt(i, j); });
+    ws.setTool('road'); const uc0 = ws.net.parkings.length;
+    ws.applyStroke([{ i: 6, j: 31 }, { i: 7, j: 31 }, { i: 8, j: 31 }]);
+    const h = ws.grid.halkalar[0]; r.bag = h ? WS.portCount(ws.grid.cell(9, 31).pieces[0].m) : 0; r.uc = ws.grid.cell(6, 31).pieces[0].cu ? 1 : 0; r.lot = ws.net.parkings.length - uc0;
+    const o = ws.kartBilgi({ i: 6, j: 31 }); r.cuKart = o && o.baslik + ':' + o.dugmeler.map((d) => d.ad).join('/');
+    const k2 = ws.kartBilgi({ i: 10, j: 31 }); r.kart = k2 && k2.baslik + ':' + k2.dugmeler.map((d) => d.ad).join('/');
+    ws.applyStroke([{ i: 10, j: 30 }, { i: 10, j: 31 }, { i: 10, j: 32 }]); r.ada = t();
+    ws.halkaTasiBasla(h); ws.halkaTasi({ i: 17, j: 26 }); r.tasi = t(); r.h2 = JSON.stringify(ws.grid.halkalar);
+    ws.undo(); r.geri = JSON.stringify(ws.grid.halkalar);
+    ws.setTool('doner'); ws.applyStroke([{ i: 21, j: 38 }, { i: 22, j: 38 }, { i: 22, j: 39 }]); r.alan = JSON.stringify(ws.grid.halkalar.map((q) => q.n)); r.alanT = t();
+    ws.setTool('erase'); ws.applyStroke([{ i: 22, j: 39 }]); r.sil = ws.grid.halkalar.length;
+    ws.save(); const d = RA.store.get(ws.gk(), null); r.kayit = JSON.stringify(d.h);
+    ws.setTool('look');
+    r.ses = !!document.querySelector('#ws .ws-top #ws-ses.btn-sound'); r.yzMenu = !!document.querySelector('#ws-pop #ws-ai');
+    document.getElementById('ws-ses').click(); r.sesT = t(); document.getElementById('ws-ses').click(); document.getElementById('ws-ses').click();
+    return r;
+  });
+  ok(/Büyük döner kavşak kuruldu/.test(hb.kur) && hb.h === '[{"i0":9,"j0":30,"n":3}]' && !hb.isik, 'Döner aracıyla boş araziye dokununca ortası o kare olan büyük (3×3) döner kavşak kuruluyor; içinde ışık yok');
+  ok(hb.bag === 3 && hb.uc === 1 && hb.lot === 0 && /Çıkmaz yol:Otopark yap/.test(hb.cuKart), 'kenarına kadar çizilen yol halkaya kendiliğinden bağlanıyor; yolun öbür ucu otopark olmuyor (kartından istenirse otopark yapılır)');
+  ok(/Büyük döner kavşak:Taşı\/Kaldır/.test(hb.kart) && /adasından yol geçmez/.test(hb.ada), 'döner kavşağın kartında Taşı ve Kaldır var; adasından yol geçmiyor');
+  ok(/taşındı/.test(hb.tasi) && hb.h2 === '[{"i0":16,"j0":25,"n":3}]' && hb.geri === '[{"i0":9,"j0":30,"n":3}]', 'döner kavşak taşınabiliyor; ↶ geri alır');
+  ok(hb.alan === '[3,2]' && hb.sil === 1 && hb.kayit === "[[9,30,3]]", 'sürüklenen alan (2×2) döner kavşak oluyor; bir karesi silinince tamamı kalkıyor; kayıtta saklanıyor (' + hb.alan + ' ' + hb.sil + ' ' + hb.kayit + ' ' + hb.alanT + ')');
+  ok(hb.ses && hb.yzMenu && /Müzik kapalı/.test(hb.sesT), 'üstte ses düğmesi var (YZ yerine; dokununca üstte durumu yazıyor); yapay zekâ ayarı ⋯ menüsünde');
   }
 
   console.log('\nÜÇ FARKLI HARİTA');

@@ -287,6 +287,7 @@
       if (W && !W.acikMi(i, j)) return { ok: false, neden: 'Burası henüz bulutların altında. Şehir büyüyünce açılır.' };
       if (c.pieces.length) return { ok: false, neden: 'Bu karede yol ya da ray var. Boş bir kare seç.' };
       if (this.placeAt(i, j)) return { ok: false, neden: 'Bu karede başka bir yer var. Boş bir kare seç.' };
+      if (g.halkaIc(i, j)) return { ok: false, neden: 'Bu kare döner kavşağın adası. Boş bir kare seç.' };
       const a = W ? W.tur(i, j) : 0;
       if (a === A.DENIZ || a === A.NEHIR || a === A.DAG) return { ok: false, neden: 'Buraya bina kurulmaz: su ya da dağ.' };
       const komsu = (tur, r) => { for (let x = -r; x <= r; x++) for (let y = -r; y <= r; y++) if ((x || y) && (!x || !y) && W && W.tur(i + x, j + y) === tur) return true; return false; };
@@ -441,7 +442,7 @@
       };
       const cand = [];
       g.each((c, i, j) => {
-        if (c.pieces.length || taken.has(i + ',' + j)) return;
+        if (c.pieces.length || taken.has(i + ',' + j) || g.halkaIc(i, j)) return;
         if (i < 1 || j < 1 || i > W - 2 || j > H - 2) return; // dünyanın kenarına bina konmaz
         if (!arazi(i, j)) return;
         if (near(i, j, 1)) return; // başka bir yerin dibine konmaz

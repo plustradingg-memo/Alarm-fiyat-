@@ -24,21 +24,26 @@
       this.cols = cols || WS.COLS; this.rows = rows || WS.ROWS;
       this.cells = [];
       for (let k = 0; k < this.cols * this.rows; k++) this.cells.push({ pieces: [] });
+      this.halkalar = []; // büyük döner kavşaklar: { i0, j0, n } (n×n alan; n = 2 ya da 3)
     }
+    // karenin içinde olduğu büyük döner kavşak (çevresi ve adası dahil); halkaIc: yalnızca ortadaki ada karesi
+    halkaAt(i, j) { for (const h of this.halkalar) if (i >= h.i0 && j >= h.j0 && i < h.i0 + h.n && j < h.j0 + h.n) return h; return null; }
+    halkaIc(i, j) { const h = this.halkaAt(i, j); return !!h && h.n === 3 && i === h.i0 + 1 && j === h.j0 + 1; }
     inside(i, j) { return i >= 0 && j >= 0 && i < this.cols && j < this.rows; }
     cell(i, j) { return this.inside(i, j) ? this.cells[j * this.cols + i] : null; }
     each(fn) { for (let j = 0; j < this.rows; j++) for (let i = 0; i < this.cols; i++) fn(this.cells[j * this.cols + i], i, j); }
     serialize() {
       const out = [];
-      this.each((c, i, j) => c.pieces.forEach((p) => out.push([i, j, p.type, p.m, p.lv, p.ax || '', p.ow || '', p.hw ? 1 : 0, p.rd ? 1 : 0, p.isk || '', p.on ? 1 : 0])));
-      return { v: WS.SAVE_V, cols: this.cols, rows: this.rows, p: out };
+      this.each((c, i, j) => c.pieces.forEach((p) => out.push([i, j, p.type, p.m, p.lv, p.ax || '', p.ow || '', p.hw ? 1 : 0, p.rd ? 1 : 0, p.isk || '', p.on ? 1 : 0, p.cu ? 1 : 0])));
+      return { v: WS.SAVE_V, cols: this.cols, rows: this.rows, p: out, h: this.halkalar.map((h) => [h.i0, h.j0, h.n]) };
     }
     static load(o) {
       const g = new Grid();
       // farklı boyuttaki eski kayıt yeni tahtaya ortalanarak yerleşir (taşan kısım kırpılır)
       const oi = o && o.cols ? Math.floor((g.cols - o.cols) / 2) : 0;
       const oj = o && o.rows ? Math.floor((g.rows - o.rows) / 2) : 0;
-      if (o && o.p) o.p.forEach(([i, j, type, m, lv, ax, ow, hw, rd, isk, on]) => { const c = g.cell(i + oi, j + oj); if (c && c.pieces.length < 2) c.pieces.push({ type, m, lv, ax: ax || undefined, ow: ow || undefined, hw: hw ? 1 : undefined, rd: rd ? 1 : undefined, isk: isk || undefined, on: on ? 1 : undefined }); });
+      if (o && o.p) o.p.forEach(([i, j, type, m, lv, ax, ow, hw, rd, isk, on, cu]) => { const c = g.cell(i + oi, j + oj); if (c && c.pieces.length < 2) c.pieces.push({ type, m, lv, ax: ax || undefined, ow: ow || undefined, hw: hw ? 1 : undefined, rd: rd ? 1 : undefined, isk: isk || undefined, on: on ? 1 : undefined, cu: cu ? 1 : undefined }); });
+      if (o && Array.isArray(o.h)) g.halkalar = o.h.filter((h) => Array.isArray(h) && (h[2] === 2 || h[2] === 3)).map(([i0, j0, n]) => ({ i0: i0 + oi, j0: j0 + oj, n }));
       normalize(g);
       return g;
     }
@@ -77,8 +82,33 @@
     return true;
   }
 
+  // Büyük döner kavşağın çevre kareleri, dönüş yönünde: her karenin halkadan girişi (I) ve halkaya çıkışı (O).
+  // Sol sütun aşağı, alt sıra sağa, sağ sütun yukarı, üst sıra sola (tek karelik döner kavşakla aynı yön).
+  WS.halkaHucre = function (h) {
+    const n = h.n, out = [];
+    for (let b = 0; b < n; b++) out.push({ i: h.i0, j: h.j0 + b, I: b === 0 ? 'E' : 'N', O: b === n - 1 ? 'E' : 'S' });
+    for (let a = 1; a < n; a++) out.push({ i: h.i0 + a, j: h.j0 + n - 1, I: 'W', O: a === n - 1 ? 'N' : 'E' });
+    for (let b = n - 2; b >= 0; b--) out.push({ i: h.i0 + n - 1, j: h.j0 + b, I: 'S', O: b === 0 ? 'W' : 'N' });
+    for (let a = n - 2; a >= 1; a--) out.push({ i: h.i0 + a, j: h.j0, I: 'E', O: 'W' });
+    return out;
+  };
+  // geçerli halkaların karelerini işaretle (rd, hk); çevresi bozulan ya da adasına yol giren halka çözülür
+  function halkaBak(g) {
+    let bozuk = false;
+    g.each((c) => c.pieces.forEach((p) => { delete p.hk; }));
+    g.halkalar = (g.halkalar || []).filter((h) => {
+      const H = WS.halkaHucre(h);
+      let ok = H.every((q) => { const c = g.cell(q.i, q.j), p = c && c.pieces.length === 1 ? c.pieces[0] : null; return p && p.type === 'road' && p.lv === 0 && !p.hk && (p.m & BIT[q.I]) && (p.m & BIT[q.O]); });
+      if (ok && h.n === 3) ok = !g.cell(h.i0 + 1, h.j0 + 1).pieces.length;
+      if (!ok) { H.forEach((q) => { const c = g.cell(q.i, q.j); if (c) c.pieces.forEach((p) => { if (!p.hk) delete p.rd; }); }); bozuk = true; return false; }
+      H.forEach((q) => { const p = g.cell(q.i, q.j).pieces[0]; p.rd = 1; p.hk = 1; delete p.on; delete p.ow; delete p.cu; delete p.hw; });
+      return true;
+    });
+    return bozuk;
+  }
   // Sarkan kapıları temizle, geçersiz köprüleri kaldır; değişmeyene kadar tekrarla
-  function normalize(g) {
+  function normalize(g, derin) {
+    halkaBak(g);
     let changed = true, guard = 0;
     while (changed && guard++ < 20) {
       changed = false;
@@ -101,10 +131,13 @@
           // tek yön yalnızca iki kollu yolda, döner kavşak yalnızca zemindeki tek parça kavşakta geçerli
           if (p.ow && (p.type !== 'road' || count(p.m) !== 2 || !(p.m & BIT[p.ow]))) { delete p.ow; changed = true; }
           if (p.isk && (p.type !== 'road' || p.lv !== 0 || !(p.m & BIT[p.isk]))) { delete p.isk; changed = true; }
-          if (p.rd && (p.type !== 'road' || (count(p.m) < 3 && !p.on) || p.lv !== 0 || c.pieces.length !== 1)) { delete p.rd; changed = true; }
+          if (p.rd && !p.hk && (p.type !== 'road' || (count(p.m) < 3 && !p.on) || p.lv !== 0 || c.pieces.length !== 1)) { delete p.rd; changed = true; }
+          // çıkmaz uç işareti (otopark değil) yalnızca tek kollu zemin yolunda kalır
+          if (p.cu && (p.type !== 'road' || count(p.m) !== 1 || p.lv !== 0)) { delete p.cu; changed = true; }
         }
       });
     }
+    if (halkaBak(g) && (derin || 0) < 4) return normalize(g, (derin || 0) + 1);
     return g;
   }
   WS.normalize = normalize;
@@ -236,7 +269,12 @@
 
   WS.eraseStroke = function (grid, seq) {
     let n = 0;
-    for (const s of seq) { const c = grid.cell(s.i, s.j); if (c && c.pieces.length) { c.pieces = []; n++; } }
+    for (const s of seq) {
+      // büyük döner kavşağın bir karesi silinince tamamı kalkar
+      const h = grid.halkaAt(s.i, s.j);
+      if (h) { for (const q of WS.halkaHucre(h)) { const c = grid.cell(q.i, q.j); if (c && c.pieces.length) { c.pieces = []; n++; } } grid.halkalar = grid.halkalar.filter((x) => x !== h); continue; }
+      const c = grid.cell(s.i, s.j); if (c && c.pieces.length) { c.pieces = []; n++; }
+    }
     if (n) normalize(grid);
     return n;
   };

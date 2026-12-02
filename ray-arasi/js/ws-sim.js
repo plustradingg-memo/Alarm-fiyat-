@@ -372,7 +372,7 @@
           // büyük döner kavşak: giriş karesinde bekleyen araç üçü geçmez (dördü birbirini kilitleyemesin)
           let giren = 0;
           for (const h of B.hucre) { const I = net.blokOf(h.i, h.j).I; for (const o of buckets.get(net.pieceKey(h.i, h.j, 0)) || []) if (o !== c && !o.fade && o.mv.din !== I) giren++; }
-          if (giren >= 3) return { ok: false };
+          if (giren >= B.hucre.length - 1) return { ok: false };
         }
         if (!boxFree() || chainBlocked() || !spaceAfter()) return { ok: false };
         return { ok: true };
