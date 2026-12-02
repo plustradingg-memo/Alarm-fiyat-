@@ -11,6 +11,8 @@ Kullanım:
   #   onnx/model.onnx, voices/af_heart.bin, voices/bf_emma.bin  ->  <model-klasörü>/
   node tools/dump-lines.mjs > lines.json
   python3 tools/make-voice.py lines.json <model-klasörü> audio/ [denetim-modeli-klasörü [hızlı-denetim-modeli-klasörü]]
+  Üretim yarıda kesilirse aynı komut yeniden çalıştırılır: biten paketler yeniden kullanılır.
+  Ortam değişkenleri: BUBU_REDO=1 (denetimi geçemeyenleri yeniden dene), BUBU_AUDIT=1 (hazır klipleri yeniden dinle).
 
 Çıktı (her aksan için): audio/us.json  = { packs: [...], sizes: [...], clips: { "metin": [paketNo, başlangıç, uzunluk] } }
                         audio/us-<paket>.mp3 = art arda eklenmiş MP3 klipleri
@@ -111,6 +113,10 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
             blob = bytearray()
             for text in sorted(by_pack.get(pack, [])):
                 mp3 = old.get(text)
+                if mp3 is not None and asr and os.environ.get('BUBU_AUDIT'):          # hazır klibi yeniden dinle (denetim raporu kaybolduysa)
+                    heard, lp = listen(asr, decode(mp3), text)
+                    if same(heard, text): report.pop(text, None)
+                    else: report[text] = {'yöntem': '?', 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': False}
                 if mp3 is None:
                     audio, info = best(sess, tok, styles, lang, text, asr)
                     mp3 = encode(audio); made += 1
@@ -120,6 +126,9 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
                 blob += mp3; n += 1
                 if n % 100 == 0: print(f'{acc}: {n}/{len(lines[acc])}  {time.time() - t0:.0f}s  denetimde tutmayan: {len(report)}', flush=True)
             open(os.path.join(out_dir, f'{acc}-{pack}.mp3'), 'wb').write(blob)
+            # Ara kayıt: üretim yarıda kesilirse (elektrik, yeniden başlatma) biten paketler yeniden kullanılır.
+            json.dump({'voice': voice, 'speed': SPEED, 'fmt': FMT, 'partial': True, 'packs': packs, 'clips': clips}, open(mpath, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+            if asr or report: json.dump(report, open(rpath, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         sizes = [os.path.getsize(os.path.join(out_dir, f'{acc}-{p}.mp3')) for p in packs]     # uygulama, eski kalmış paketi boyutundan tanır
         json.dump({'voice': voice, 'speed': SPEED, 'fmt': FMT, 'packs': packs, 'sizes': sizes, 'clips': clips}, open(mpath, 'w', encoding='utf-8'),
                   ensure_ascii=False, separators=(',', ':'))
@@ -255,6 +264,17 @@ def hear(asr, audio, beam=3):
     a16 = np.interp(np.arange(0, len(audio), 1.5), np.arange(len(audio)), audio).astype(np.float32)   # 24 kHz -> 16 kHz
     segs = list(asr.transcribe(a16, language='en', beam_size=beam, condition_on_previous_text=False, without_timestamps=True)[0])
     return ' '.join(s.text.strip() for s in segs), min([s.avg_logprob for s in segs], default=-9.0)
+
+def listen(asr, audio, text):
+    """İki aşamalı dinleme: önce küçük model; o tutturamazsa büyük model."""
+    if isinstance(asr, tuple):
+        heard, lp = hear(asr[0], audio, 1)
+        return (heard, lp) if same(heard, text) and lp > -0.9 else hear(asr[1], audio)
+    return hear(asr, audio)
+
+def decode(mp3):
+    p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', 'pipe:0', '-f', 'f32le', '-ar', str(SR), '-ac', '1', 'pipe:1'], input=mp3, capture_output=True, check=True)
+    return np.frombuffer(p.stdout, dtype=np.float32)
 
 def best(sess, tok, styles, lang, text, asr):
     """En iyi söyleyişi seçer. Dönen bilgi None ise klip denetimi geçti (ya da denetim yok)."""
