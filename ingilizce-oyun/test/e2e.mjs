@@ -61,6 +61,7 @@ const want = k => !ONLY.length || ONLY.includes(k);
 const results = [];
 async function step(name, fn, section){
   if (section && !want(section)) return;
+  if (process.env.E2E_GREP && !new RegExp(process.env.E2E_GREP, 'i').test(name)) return;      // tek bir testi çalıştırmak için
   try { await fn(); results.push(['ok', name]); console.log('  ✓', name); }
   catch (e){ results.push(['FAIL', name, e.message]); console.log('  ✗', name, '\n    ', e.message.split('\n').filter(l => /waiting for|Expected|actual|expected|Error|assert|^[^ ]/.test(l)).slice(0, 4).join(' / ')); }
 }
@@ -767,36 +768,58 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       }, 'path');
       await ng.context().close();
     }
-    for (const [vw, vh, picks, expect] of [[375, 548, { hero: 1, place: 2, fork: 0 }, [/The cat goes to the desert\./, /Where is the camel\?/, /Ride the camel!/, /A pyramid is a triangle!/, /The cat is happy!/]],
-                                           [667, 320, { hero: 2, place: 3, fork: 1 }, [/The robot goes to the forest\./, /Where is the frog\?/, /The bees!/, /Find the flower!/, /The robot is happy!/]]]){
+    for (const [vw, vh, picks, expect] of [[375, 548, { hero: 1, place: 2, fork: 0 }, [/Mimi wakes up and looks out of the window\./, /At last, Mimi comes to the desert\./, /Can you find the camel\?/, /Find water!/, /Gulp, gulp, gulp!/, /Good night, Mimi\. Sweet dreams\./, /The end\./]],
+                                           [667, 320, { hero: 2, place: 3, fork: 1 }, [/Max walks down the road and comes to the forest\./, /Can you find the squirrel\?/, /The bees!/, /Can you find the flowers\?/, /This honey is for you/, /Good night, Max\. Sweet dreams\./]]]){
       const ap = await openPage(browser, { viewport: { width: vw, height: vh }, save: { ...OLD_SAVE, path: { ok: {} } } });
-      await step(`${vw}×${vh}: dallanan macera — seçilen kahraman, yer ve yola göre hikâye oynanır`, async () => {
+      await step(`${vw}×${vh}: resimli kitap — seçilen kahraman, yer ve yola göre hikâye baştan sona okunur`, async () => {
         await tapStop(ap, 'adv1');
-        for (let i = 0; i < 60; i++){
+        let pages = 0, finds = 0, lastPage = '', missed = false;
+        for (let i = 0; i < 160; i++){
           if (await ap.locator('.stop-done').count()) break;
-          if (await ap.$('#field[data-kind]')){
+          const fld = await ap.$('#field[data-kind="adv"]');
+          if (fld){
             await ap.waitForTimeout(600);
-            const d = await ap.$eval('#field', e => ({ kind: e.dataset.kind, want: e.dataset.want, step: e.dataset.step })).catch(() => null);
-            if (!d) continue;
-            const f = await fits(ap); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, `${d.kind} ${d.step || ''}: ` + JSON.stringify(f));
-            if (d.kind === 'adv'){
-              if (vw === 375) await ap.screenshot({ path: path.join(SHOTS, `adventure-${d.step}.png`) });
-              await tap(ap, `.adv-opt[data-k="${picks[d.step]}"]`);
-              await ap.waitForFunction(s => { const e = document.querySelector('#field'); return !e || e.dataset.step !== s; }, d.step, { timeout: 20000 });
-            } else {
-              if (d.kind === 'find') await tap(ap, `#field .bush[data-key="${d.want}"]`);
-              else if (d.kind === 'drag'){ await tap(ap, `#field [data-key="${d.want}"]`); await tap(ap, '#dropbox'); }
-              else await tap(ap, `#field [data-key="${d.want}"]`);
-              await ap.waitForFunction(k => !document.querySelector(`#field[data-want="${k}"]`), d.want, { timeout: 20000 });
+            const stepName = await fld.getAttribute('data-step').catch(() => null);
+            if (!stepName) continue;
+            const f = await fits(ap); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, `seçim ${stepName}: ` + JSON.stringify(f));
+            if (vw === 375) await ap.screenshot({ path: path.join(SHOTS, `book-choose-${stepName}.png`) });
+            await tap(ap, `.adv-opt[data-k="${picks[stepName]}"]`);
+            await ap.waitForFunction(s0 => { const e = document.querySelector('#field'); return !e || e.dataset.step !== s0; }, stepName, { timeout: 20000 });
+            continue;
+          }
+          const d = await ap.evaluate(() => { const e = document.querySelector('.sb[data-page]'); return e ? { page: e.dataset.page, want: e.dataset.want || '', next: !!document.querySelector('.next-btn:not([hidden])') } : null; });
+          if (!d){ await ap.waitForTimeout(300); continue; }
+          if (d.page !== lastPage){
+            lastPage = d.page; pages++;
+            await ap.waitForTimeout(650);                   // sayfa çevirme hareketi bitsin
+            const f = await fits(ap); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, `sayfa ${d.page}: ` + JSON.stringify(f));
+            const box = await ap.evaluate(() => { const p = document.querySelector('.sb-plate').getBoundingClientRect(), t = document.querySelector('.sb-text').getBoundingClientRect(); return { pw: p.width, ph: p.height, th: t.height, bottom: Math.max(p.bottom, t.bottom), vh: innerHeight, vw: innerWidth, right: Math.max(p.right, t.right) }; });
+            assert.ok(box.pw >= 200 && box.th >= 60 && box.bottom <= box.vh + 1 && box.right <= box.vw + 1, `sayfa ${d.page} yerleşimi: ` + JSON.stringify(box));
+            await ap.screenshot({ path: path.join(SHOTS, `book-${vw}-p${d.page}.png`) });
+          }
+          if (d.want){
+            await ap.waitForTimeout(550);
+            if (!missed){                                   // önce yanlış bir resme dokun: ceza yok, soru yinelenir
+              missed = true;
+              await ap.evaluate(w => { const e = [...document.querySelectorAll('.sb-a[data-act]')].find(x => x.dataset.id !== w); if (e) e.click(); }, d.want);
+              await ap.waitForTimeout(700);
+              assert.equal(await ap.locator('.sb[data-want]').count(), 1, 'yanlış dokunuş görevi bitirmez');
             }
-          } else if (await ap.locator('.next-btn:not([hidden])').count()){ await ap.waitForTimeout(550); await tap(ap, '.next-btn'); await ap.waitForTimeout(300); }
-          else await ap.waitForTimeout(400);
+            await ap.evaluate(w => document.querySelector(`.sb-a[data-id="${w}"]`).click(), d.want);
+            await ap.waitForFunction(() => !document.querySelector('.sb[data-want]'), null, { timeout: 10000 });
+            finds++;
+          } else if (d.next){ await ap.waitForTimeout(550); await tap(ap, '.next-btn'); await ap.waitForTimeout(250); }
+          else await ap.waitForTimeout(300);
         }
         await waitFor(ap, '.stop-done', 30000);
+        assert.equal(pages, 8, 'bir okuyuşta 8 sayfa'); assert.equal(finds, 2, 'iki "resimde bul" görevi');
         const sp = (await spoken(ap)).map(x => x.text).join(' | ');
-        assert.match(sp, /Choose your hero!/); assert.match(sp, /Where do we go\?/);
+        assert.match(sp, /Who is the hero of our story\?/);
         expect.forEach(re => assert.match(sp, re));
-        assert.ok((await store(ap)).path.ok.adv1);
+        assert.doesNotMatch(sp, /\{N\}/);
+        const st = await store(ap);
+        assert.ok(st.path.ok.adv1);
+        assert.ok(Object.keys(st.know || {}).length >= 1, 'bulunan kelimeler kaydedilir');
         assert.deepEqual(ap.__errors, []);
       }, 'path');
       await ap.context().close();
@@ -819,7 +842,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       await clearSpoken(lp);
       await tapStop(lp, 'night1');
       await lp.waitForSelector('.act.nightly', { timeout: 10000 });
-      await lp.waitForSelector('.night-page[data-p="1"]', { timeout: 30000 });
+      await lp.waitForSelector('.night-page[data-p="1"]', { timeout: 30000 }); await lp.waitForTimeout(900);     // sayfa giriş hareketi bitsin
       const f = await fits(lp); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, 'uyku masalı: ' + JSON.stringify(f));
       await lp.screenshot({ path: path.join(SHOTS, 'night-page.png') });
       await waitFor(lp, '.stop-done', 90000);
@@ -859,7 +882,12 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       await tap(wp, '.report-modal [data-act="close"]'); await wp.waitForTimeout(300);
       await tapStop(wp, 'animals2'); await playLearnStop(wp); await waitFor(wp, '.stop-done', 20000);
       assert.equal(await wp.locator('.home-task').count(), 1);
-      await tap(wp, '.home-task'); await wp.waitForSelector('.task-modal');
+      await wp.waitForTimeout(700);
+      await wp.screenshot({ path: path.join(SHOTS, 'done-hometask.png') });
+      const hit = await wp.evaluate(() => { const h = document.querySelector('.home-task'), b = h.getBoundingClientRect(), e = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return { ok: !!e && h.contains(e), on: e && e.className, over: document.querySelector('.act-body').scrollHeight - document.querySelector('.act-body').clientHeight }; });
+      assert.ok(hit.ok, 'ev görevi düğmesinin üstüne başka bir şey binmemeli: ' + JSON.stringify(hit));
+      assert.ok(hit.over <= 4, 'bitiş ekranı kaydırmasız sığmalı: ' + JSON.stringify(hit));
+      await tap(wp, '.home-task'); await wp.waitForSelector('.task-modal', { timeout: 5000 });
       assert.match(await wp.locator('.task-modal').innerText(), /Evde deneyin/);
       assert.ok((await spoken(wp)).every(s => s.lang.startsWith('en')), 'ev görevi seslendirilmez');
       assert.deepEqual(wp.__errors, []);
@@ -872,6 +900,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       await fp.fill('#prof-name', 'Fırat'); await tap(fp, '[data-act="profname"]'); await fp.waitForTimeout(300);
       await fp.fill('#prof-name', 'Elif'); await tap(fp, '[data-act="profadd"]'); await fp.waitForTimeout(500);
       let st = await store(fp);
+      assert.ok(st, 'kayıt bulunamadı: ' + await fp.evaluate(() => Object.keys(localStorage).join(',') + ' modal:' + document.querySelectorAll('.modal').length));
       assert.equal(st.me, 'p2'); assert.deepEqual(st.profiles.map(q => q.name), ['Fırat', 'Elif']);
       assert.equal(Object.keys(st.path.ok || {}).length, 0); assert.ok(!st.pet.kind, 'yeni çocuğun hayvanı yok');
       await fp.screenshot({ path: path.join(SHOTS, 'profiles-settings.png') });

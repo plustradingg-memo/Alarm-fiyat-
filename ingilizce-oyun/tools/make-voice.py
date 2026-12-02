@@ -42,7 +42,7 @@ HOMO = [('two', 'to', 'too', '2'), ('four', 'for', '4'), ('eight', 'ate', '8'), 
         ('bubu', 'boo boo', 'booboo', 'boubou', 'bobo', 'boobu', 'boo-boo', 'bu bu', 'bubo', 'booba', 'buba', 'boba'), ('three', '3'), ('five', '5'), ('six', '6'), ('seven', '7'), ('nine', '9'), ('ten', '10'),
         ('ok', 'okay'), ('hooray', 'hurray', 'hurrah', 'horay'), ('t shirt', 'tshirt', 't-shirt'), ('grey', 'gray'), ('colour', 'color'), ('aeroplane', 'airplane'), ('yoyo', 'yo yo', 'yo-yo'),
         ('im', "i'm", 'i am'), ('its', "it's", 'it is'), ('lets', "let's"), ('whats', "what's", 'what is'), ('thats', "that's", 'that is'), ('youre', "you're", 'you are'),
-        ('brr', 'burr', 'bur', 'brrr'), ('bzz', 'buzz'), ('grr', 'gurr', 'gur', 'grrr', 'ger'), ('aww', 'aw', 'awe', 'ah'), ('didnt', "didn't"), ('dont', "don't"), ('isnt', "isn't"), ('cant', "can't"), ('hee hee', 'hehe', 'he he'), ('oops', 'whoops'), ('mum', 'mom'), ('meow', 'miaow'),
+        ('mimi', 'mimie', 'mimmy', 'me me', 'meme', 'mimi\'s'), ('max', 'macs', 'maxx'), ('brr', 'burr', 'bur', 'brrr'), ('bzz', 'buzz'), ('grr', 'gurr', 'gur', 'grrr', 'ger'), ('aww', 'aw', 'awe', 'ah'), ('didnt', "didn't"), ('dont', "don't"), ('isnt', "isn't"), ('cant', "can't"), ('hee hee', 'hehe', 'he he'), ('oops', 'whoops'), ('mum', 'mom'), ('meow', 'miaow'),
         ('goodbye', 'good bye', 'good-bye'), ('bye bye', 'bye-bye', 'byebye'), ('teddy bear', 'teddybear'), ('ice cream', 'icecream', 'ice-cream'), ('good night', 'goodnight'),
         # harf adları: tanıma modeli "B"yi "be/bee", "R"yi "are" diye yazabilir
         ('a', 'ay'), ('b', 'be', 'bee'), ('d', 'dee'), ('e', 'ee'), ('f', 'eff', 'ef'), ('g', 'gee', 'jee'), ('h', 'aitch', 'eich', 'age'), ('j', 'jay'), ('k', 'kay'),

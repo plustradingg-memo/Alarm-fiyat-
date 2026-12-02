@@ -18,7 +18,7 @@
 - **Uyku masalı.** Dokunma gerektirmeyen, loş ve yavaş akan dinleme; sayfalar kendiliğinden ilerler.
 - **Günün ısınması.** Günde bir kez, bütün konulardan en zayıf ve en uzun süredir sorulmamış 5 kelimelik kısa tekrar (aralıklı tekrar).
 - **Ev bağlantısı.** Durak sonunda ebeveyne Türkçe küçük bir öneri ("Evde deneyin"); ebeveyn raporu konu ilerlemesini ve zorlanılan kelimeleri gösterir.
-- **Dallanan macera.** Çocuk kahramanı (Bubu, kedi, robot) ve gidilecek yeri (park, sahil, çöl, orman) seçer; her yerde bir yol ayrımı daha vardır. Bütün yollar aynı iskeleti izler (varış → keşif → yol ayrımı → küçük bir sorun → mutlu son), bu yüzden hangi seçim yapılırsa yapılsın hikâye tutarlıdır. 24 farklı oynanış.
+- **Resimli kitap (seçimli).** “Büyük Macera”: çocuk kahramanı (baykuş Bubu, kedi Mimi, köpek Max) ve gidilecek yeri (park, sahil, çöl, orman) seçer; her yerde bir yol ayrımı daha vardır (24 farklı okuyuş). Tam sayfa boyalı resimler, uzun ve birbirine bağlı cümleler: sabah uyanış → çantayı hazırlama (elma, ekmek, su) → keşif → bir dostun derdi → yardım → teşekkür → gün batımında eve dönüş → iyi geceler. Okunan cümle işaretlenir; her okuyuşta iki “resimde bul” görevi vardır; resimdeki her şeye dokunulabilir (adı ve sesi duyulur).
 - **Canlı sesleri.** Hayvan resmi görününce ve dokununca kendi sesi duyulur (miyav, möö, cıvıltı); kelime sesle eşleşir.
 - **Ritim ve hikâye.** Tekerlemeler kelimeleri sesle ve hareketle pekiştirir; hikâyeler kelimeleri bir bağlamda kullandırır.
 - **Ceza yok.** Yanlışta ne seçildiği söylenir, ipucu adım adım artar; hiçbir şey kaybedilmez.
@@ -245,7 +245,7 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
-| 1 | Macera | Dallanan macera | park, beach, desert, forest | Choose your hero! / Where do we go? / The pond or the big tree? |
+| 1 | Büyük Macera | Resimli kitap (seçimli) | park, beach, desert, forest | Who is the hero of our story? / Where does Bubu go? / Bubu wakes up and looks out of the window. |
 
 Toplam: 16 konu, 139 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, hikâye, resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
 
