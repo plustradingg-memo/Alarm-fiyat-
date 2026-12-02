@@ -650,3 +650,13 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 .ws-kart .dugmeler button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.12); }
 .ws-kart .kapat { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: #eef2f5; color: var(--ink); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
 .ws-kart .kapat svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+
+/* talep düğmesi ve bilgi kartı altta (başparmakla ulaşılır), araç çubuğunun hemen üstünde */
+.ws-alt { position: absolute; left: 10px; right: 66px; bottom: calc(env(safe-area-inset-bottom, 0px) + 136px); z-index: 7; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
+.ws-alt > * { pointer-events: auto; }
+.ws-alt .ws-kart { align-self: stretch; }
+.ws-alt .ws-dem { height: 46px; border-radius: 23px; font-size: 15px; padding: 1px 16px 0 12px; gap: 6px; box-shadow: 0 4px 0 rgba(0,0,0,0.18); }
+.ws-alt .ws-dem > span { display: inline; }
+.ws-alt .ws-dem svg { width: 20px; height: 20px; }
+#stage[data-genis] .ws-alt { left: calc(var(--yan) + 10px); right: calc(var(--yan) + 66px); }
+#stage[data-genis] .ws-alt > * { max-width: 560px; }

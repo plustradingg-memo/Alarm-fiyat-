@@ -559,6 +559,15 @@ silinince tamamı kalkar. Halkalar kayıtta `h: [[i0, j0, n]]` olarak saklanır 
 işareti); kartından "Otopark yap" ile ya da Otopark aracıyla otopark yapılır. Başlangıçtaki ilk mahalle otoparkları
 durur.
 
+**Talep düğmesi ve kart altta:** Talep düğmesi ve dokununca açılan bilgi kartı, başparmakla kolay ulaşılsın diye
+araç çubuğunun hemen üstünde durur (`#ws-alt`); kısa uyarılar üstte kalır.
+
+**Büyük gar:** Bağlanan istasyonun iki yanındaki kareler garın kanatları olur: her kanatta peronlu iki hat, tamponlar,
+peron sundurmaları ve arkada uzun gar binası (ek bina sistemi, `ekParca`).
+
+**Dört şeritli otoyol:** Otoyol kareyi kaplayacak kadar geniş çizilir: ortada çift sarı çizgi, her yönde iki şeridi
+ayıran kesikli beyaz çizgi.
+
 **Ses düğmesi üstte:** Atölyenin üst sırasında YZ düğmesinin yerinde üç durumlu ses düğmesi var (ses ve müzik → müzik
 kapalı → sessiz); dokununca durumu üstte yazar. Yapay zekâ ayarı ⋯ menüsüne taşındı.
 

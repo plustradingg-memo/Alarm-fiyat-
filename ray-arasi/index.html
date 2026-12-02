@@ -74,7 +74,6 @@
         </button>
         <button class="ws-popn" id="ws-popn" type="button" aria-label="Şehrin aşaması ve nüfusu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10l5-4 5 4v10"/><path d="M13 20v-7h8v7"/><path d="M2 20h20"/></svg><span class="lv"><b>Köy</b><span>300</span><span class="meter"><i></i></span></span></button>
         <button id="ws-saat" class="ws-saat" type="button" data-dl="sabah" aria-label="Saat ve trafik durumu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><b>07:00</b><span class="hv"></span></button>
-        <button id="ws-dem" class="ws-dem" type="button" data-st="none" aria-label="Sıradaki talebe git"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><path d="M12 7v3.5M12 13h.01"/></svg><b>0</b><span>talep</span></button>
       </div>
       <button id="ws-gorev" class="ws-gorev" type="button" aria-label="Şehir görevleri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span class="say">0/14</span><span class="ad"></span></button>
       <div id="ws-mini" class="ws-mini" hidden><canvas role="img" aria-label="Mini harita: dokunduğun yere kamera gider"></canvas><button type="button" aria-label="Mini haritayı küçült ya da aç"><svg class="ac" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg><svg class="kapa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button></div>
@@ -88,8 +87,12 @@
         <button id="ws-clear" type="button" hidden>Tahtayı temizle</button>
       </div>
       <div id="ws-ust" class="ws-ust">
-        <div id="ws-kart" class="ws-kart" hidden role="dialog" aria-live="polite"><button type="button" class="kapat" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b></b><p></p><div class="dugmeler"></div></div>
         <div id="ws-toast" class="ws-toast" hidden role="status"></div>
+      </div>
+      <!-- talep düğmesi ve bilgi kartı altta: başparmakla kolay ulaşılır -->
+      <div id="ws-alt" class="ws-alt">
+        <div id="ws-kart" class="ws-kart" hidden role="dialog" aria-live="polite"><button type="button" class="kapat" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b></b><p></p><div class="dugmeler"></div></div>
+        <button id="ws-dem" class="ws-dem" type="button" data-st="none" aria-label="Sıradaki talebe git"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><path d="M12 7v3.5M12 13h.01"/></svg><b>0</b><span>talep</span></button>
       </div>
       <div class="ws-yan" role="group" aria-label="Harita ve hız">
         <button id="ws-harita" class="round-btn" type="button" aria-label="Trafik haritası" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="M3 6.5l6-2.5 6 2.5 6-2.5v13l-6 2.5-6-2.5-6 2.5z"/><path class="ln" d="M9 4v13M15 6.5v13"/><circle class="sicak" cx="12" cy="11" r="2.6"/></svg></button>

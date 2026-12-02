@@ -655,6 +655,12 @@
         const a = W.tur(i, j); return a === A.CIM || a === A.TARLA || a === A.OVA || a === A.ORMAN || a === A.KUM;
       };
       for (const p of this.places.filter((q) => q.conn).sort((a, b) => a.id - b.id)) {
+        if (p.type === 'istasyon') {
+          // büyük gar: istasyonun iki yanındaki kareler peronlu hatlar ve gar binasının kanatları olur
+          const d = this.garYon(p); if (!d) continue;
+          for (const sg of [-1, 1]) { const q = { i: p.i + sg * (DV[d].z ? 1 : 0), j: p.j + sg * (DV[d].x ? 1 : 0) }; if (uygun(q.i, q.j)) { al.add(q.i + ',' + q.j); out.push({ p, i: q.i, j: q.j, n: sg > 0 ? 1 : 0, v: 0 }); } }
+          continue;
+        }
         const s = this.asama(p), n = this.ekSay(p, s); if (!n) continue;
         const rnd = RA.rng(p.i * 131 + p.j * 17 + 5), kom = [];
         for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { if (!a && !b) continue; const d = Math.max(Math.abs(a), Math.abs(b)); kom.push({ i: p.i + a, j: p.j + b, k: rnd() + (d > 1 ? 3 : a && b ? 0.7 : 0) }); }
@@ -674,8 +680,28 @@
     }
     // bir ek karenin parçaları: [geometri, x, y, z, sx, sy, sz, dönüş, renk] (karenin ortasına göre). Evler arabadan büyüktür:
     // araba yaklaşık 1 m, ev 1,35 m genişlikte.
+    // istasyonun rayının girdiği yön
+    garYon(p) { const c = this.ws.grid.cell(p.i, p.j), q = c && c.pieces.find((x) => x.type === 'rail'); return q && WS.portCount(q.m) === 1 ? WS.ports(q.m)[0] : null; }
     ekParca(p, i, j, v) {
       const T0 = TYPES[p.type], r = T0.role, rnd = RA.rng(i * 7919 + j * 31 + 3), L = [];
+      if (p.type === 'istasyon') {
+        // gar kanadı: yerel +z hattın girdiği yön; iki peronlu hat, sundurma, tamponlar ve arkada gar binasının kanadı
+        const d = this.garYon(p) || 'S', ry = Math.atan2(DV[d].x, DV[d].z), c = Math.cos(ry), sn = Math.sin(ry);
+        const add = (k, x, y, z, sx, sy, sz, col) => L.push([k, x * c + z * sn, y, -x * sn + z * c, sx, sy, sz, ry, col]);
+        add('duvar', 0, 0, 0.12, 1.98, 0.05, 1.7, 0x9a8f80); // balast
+        for (const x of [-0.36, 0.36]) {
+          for (let z = -0.6; z <= 0.95; z += 0.26) add('cit', x, 0.05, z, 0.62, 0.03, 0.09, 0x6b4a32); // traversler
+          for (const g of [-0.215, 0.215]) add('cit', x + g, 0.08, 0.17, 0.05, 0.05, 1.66, 0x8b949c); // raylar
+          add('duvar', x, 0, -0.66, 0.5, 0.22, 0.1, 0xd23b2f); // tampon
+        }
+        add('duvar', 0, 0, 0.18, 0.34, 0.2, 1.5, 0xd8d3c8); add('cit', 0, 0.2, 0.18, 0.03, 0.012, 1.5, 0xf2c230); // orta peron, sarı çizgi
+        const dis = (i - p.i) * (DV[d].z ? 1 : 0) + (j - p.j) * (DV[d].x ? 1 : 0) >= 0 ? 1 : -1, xd = dis * (DV[d].z ? 1 : -1) * 0.86;
+        add('duvar', xd, 0, 0.18, 0.26, 0.2, 1.5, 0xd8d3c8); // dış peron
+        for (const x of [0, xd]) { add('duvar', x, 0.66, 0.2, 0.5, 0.05, 1.3, 0x6f7a84); for (const z of [-0.3, 0.7]) add('govde', x, 0, z, 0.8, 1.45, 0.8, 0x5d636b); } // peron sundurmaları (hatlar açıkta)
+        add('duvar', 0, 0, -0.82, 2.0, 0.62, 0.42, 0xf1dfc0); add('duvar', 0, 0.62, -0.82, 2.04, 0.07, 0.5, 0xb5482f); // gar binası kanadı
+        add('pencere', 0, 0.32, -0.82, 1.7, 0.22, 0.44, 0xffffff);
+        return L;
+      }
       // yüzü yerin giriş karesine dönük (AVM, fabrika, ofis); evler rastgele dört yöne
       const yuz = Math.atan2(p.i - i, p.j - j);
       const ry = r === 'home' ? Math.floor(rnd() * 4) * Math.PI / 2 : Math.round(yuz / (Math.PI / 2)) * (Math.PI / 2);

@@ -266,7 +266,7 @@
         c.pieces.forEach((p, k) => {
           const fam = FAMILY[p.type];
           const ps = WS.ports(p.m);
-          const w = W[p.type];
+          const w = p.type === 'road' && p.hw && p.lv === 0 ? 1.92 : W[p.type]; // otoyol dört şeritli: kareyi kaplar
           const yOf = (a, b) => { const h0 = a === 'C' ? 0 : hEdge(i, j, k, a), h1 = b === 'C' ? 0 : hEdge(i, j, k, b); return (s, L) => (h0 === h1 ? h0 : h0 + (h1 - h0) * RA.smooth(s / L)); };
           // bu parçanın çizim yolları
           const paths = [];
@@ -317,6 +317,10 @@
                 // tek yön: yol boyunca beyaz oklar (gidiş yönüne bakar)
                 const ters = p.ow === a;
                 for (let s = 0.5; s < L - 0.2; s += 0.9) { const P = path.at(s), Tn = path.tan(s); const ok = mesh(RA.geo('wsOk', () => { const sh = new T.Shape(); sh.moveTo(0.2, 0); sh.lineTo(0.02, 0.14); sh.lineTo(0.02, 0.05); sh.lineTo(-0.2, 0.05); sh.lineTo(-0.2, -0.05); sh.lineTo(0.02, -0.05); sh.lineTo(0.02, -0.14); sh.lineTo(0.2, 0); const g2 = new T.ShapeGeometry(sh); g2.rotateX(-Math.PI / 2); return g2; }), m.white, P.x, yy(s) + 0.036, P.z, false); ok.rotation.y = -Math.atan2(Tn.z, Tn.x) + (ters ? Math.PI : 0); stat.add(ok); }
+              } else if (ps.length <= 2 && p.hw && p.lv === 0) {
+                // dört şerit: ortada çift sarı çizgi, her yönde iki şeridi ayıran kesikli beyaz çizgi
+                for (const sgn of [-1, 1]) stat.add(new T.Mesh(ext(path, 0, L, 0.15, (s) => { const y = yy(s) + 0.031; return [[sgn * 0.05 - 0.02, y], [sgn * 0.05 + 0.02, y]]; }), m.yellow));
+                for (const off of [-0.6, 0.6]) for (let s = 0.25; s < L - 0.15; s += 0.5) { const P = path.at(s), Tn = path.tan(s); const d = mesh(RA.geo('wsdash', () => new T.BoxGeometry(0.26, 0.01, 0.05)), m.white, P.x - Tn.z * off, yy(s) + 0.035, P.z + Tn.x * off, false); d.rotation.y = -Math.atan2(Tn.z, Tn.x); stat.add(d); }
               } else if (ps.length <= 2) for (let s = 0.25; s < L - 0.15; s += 0.5) { const P = path.at(s), Tn = path.tan(s); const d = mesh(RA.geo('wsdash', () => new T.BoxGeometry(0.26, 0.01, 0.05)), p.hw ? m.yellow : m.white, P.x, yy(s) + 0.035, P.z, false); d.rotation.y = -Math.atan2(Tn.z, Tn.x); stat.add(d); }
             } else if (fam === 'rail') {
               const onDeck = p.lv > 0 || (inf.trench && inf.trench.k !== k);

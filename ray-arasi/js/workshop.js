@@ -174,7 +174,7 @@
       this.rehberT = 0.4;
       const goster = (el, metin, yon, tap) => { if (this.balon(el, RA.t('Rehber'), metin, yon, { mavi: true, sure: 0, tap })) el.dataset.rehber = '1'; };
       if (r === 0 && this.city.waiting().length) { this.rehber = 1; RA.store.set('ws.rehber', 1); }
-      if (this.rehber === 1 && this.city.waiting().length) goster($('ws-dem'), RA.t('Yeni talep geldi! Bu düğmeye dokun: kamera talebe gider.'), 'ust', () => this.focusNext());
+      if (this.rehber === 1 && this.city.waiting().length) goster($('ws-dem'), RA.t('Yeni talep geldi! Bu düğmeye dokun: kamera talebe gider.'), 'alt', () => this.focusNext());
       else if (this.rehber === 2) goster(document.querySelector('#ws [data-tool="road"]'), RA.t('Şimdi Yol aracını seç.'), 'alt', () => this.setTool('road'));
       else if (this.rehber === 3 && !this.rehber3) { this.rehber3 = true; this.toast(RA.t('Parmağını bir yoldan turuncu işaretli kareye kadar sürükle: yol talebe ulaşınca bağlanır.')); }
       else if (this.rehber === 4) goster($('ws-gorev'), RA.t('Harika, ilk bağlantın tamam! Şehir görevleri burada: dokun, hedeflerini gör.'), 'ust', () => this.gorevPanel(true));
@@ -325,7 +325,7 @@
     onOpen(bolge, p, why) {
       this.miniKirli = true;
       const t = WS.City.TYPES[p.type];
-      if (this.rehber === 5) setTimeout(() => this.balon($('ws-dem'), RA.t('Rehber'), RA.t('Bulutlar dağıldı, yeni bir bölge açıldı! Talep orada: dokun, kamera oraya gitsin.'), 'ust', { mavi: true, sure: 0, tap: () => this.focusNext() }), 1200);
+      if (this.rehber === 5) setTimeout(() => this.balon($('ws-dem'), RA.t('Rehber'), RA.t('Bulutlar dağıldı, yeni bir bölge açıldı! Talep orada: dokun, kamera oraya gitsin.'), 'alt', { mavi: true, sure: 0, tap: () => this.focusNext() }), 1200);
       this.resize(this.app.w, this.app.h);
       this.toast(RA.t('Yeni bölge açıldı: {bolge}! {why}: {ask}.', { bolge: RA.t(bolge), why: RA.t(why || t.why), ask: RA.t(t.ask) }));
       RA.audio.play('record');

@@ -1218,13 +1218,13 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   const cb = await page.evaluate(async () => {
     const ws = RA.app.ws, r = {}, kut = (id) => document.getElementById(id).getBoundingClientRect();
     ws.toast('Deneme uyarısı'); const t0 = kut('ws-toast').top;
-    ws.balon(document.getElementById('ws-dem'), 'Rehber', 'Bulutlar dağıldı, yeni bir bölge açıldı! Talep orada: dokun, kamera oraya gitsin.', 'ust', { mavi: true, sure: 0 });
+    ws.balon(document.getElementById('ws-mood'), 'Rehber', 'Bulutlar dağıldı, yeni bir bölge açıldı! Talep orada: dokun, kamera oraya gitsin.', 'ust', { mavi: true, sure: 0 });
     ws.toast('Deneme uyarısı'); const b = kut('ws-balon'), t = kut('ws-toast'); r.alt = t.top >= b.bottom; r.indi = t.top > t0;
-    ws.kart({ baslik: 'Deneme', metin: 'Kart da balonun altında durur.' }); r.kart = kut('ws-kart').top >= b.bottom; ws.kartKapat();
+    ws.kart({ baslik: 'Deneme', metin: 'Kart da balonun altında durur.' }); const kk = kut('ws-kart'), bar = document.querySelector('#ws .ws-bar').getBoundingClientRect(), dm = kut('ws-dem'); r.kart = kk.top >= b.bottom && kk.bottom <= bar.top && dm.bottom <= bar.top && dm.top > innerHeight / 2 && kk.top > innerHeight / 3; ws.kartKapat();
     ws.balonKapat(); ws.toast('Deneme uyarısı'); r.geri = Math.abs(kut('ws-toast').top - t0) < 1;
     return r;
   });
-  ok(cb.alt && cb.indi && cb.kart && cb.geri, 'rehber balonu açıkken uyarı ve kartlar balonun altına iniyor (üst üste binmiyor); balon kapanınca yerine dönüyor');
+  ok(cb.alt && cb.indi && cb.kart && cb.geri, 'rehber balonu açıkken uyarı balonun altına iniyor (üst üste binmiyor); talep düğmesi ve bilgi kartı altta, araç çubuğunun hemen üstünde');
   await page.evaluate(() => { RA.app.manual = false; });
   }
 
@@ -1419,7 +1419,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
       const q = (id) => document.getElementById(id).getBoundingClientRect(), b = document.querySelector('#ws-mood b').getBoundingClientRect();
       return { vw: innerWidth, mood: q('ws-mood'), yuzde: b.right, popn: q('ws-popn'), dem: q('ws-dem') };
     });
-    ok(sira.dem.right <= sira.vw - 8 && sira.yuzde <= sira.mood.right && sira.mood.right <= sira.popn.left, '360 px telefonda atölyenin üst sırası taşmıyor; memnuniyet yüzdesi kutusunda kalıyor');
+    ok(sira.dem.right <= sira.vw - 8 && sira.dem.top > 380 && sira.yuzde <= sira.mood.right && sira.mood.right <= sira.popn.left, '360 px telefonda atölyenin üst sırası taşmıyor; memnuniyet yüzdesi kutusunda kalıyor; talep düğmesi altta');
     await dc.close();
   }
 
