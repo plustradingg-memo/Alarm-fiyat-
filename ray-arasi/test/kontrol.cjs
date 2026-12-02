@@ -1215,6 +1215,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(bb.var && /hedefi/.test(bb.ev0) && /bağlı değil/.test(bb.ev0) && /bekliyor/.test(bb.is0) && /bağlı değil/.test(bb.is0) && !bb.bos, 'bölümde binaya dokununca ne istediği yazıyor: "' + bb.ev0 + '"');
   ok(/Yola bağlı/.test(bb.ev1) && /Yola bağlı/.test(bb.is1), 'yol çizilince bina kartı bağlı olduğunu söylüyor: "' + bb.is1 + '"');
   ok(!bb.sakin && bb.sikisik && /araçlar bekliyor/.test(bb.yol) && /döner kavşak/.test(bb.yol), 'sıkışan yola dokununca ne yapılabileceği yazıyor; akan yolda yazmıyor');
+  await page.evaluate(() => RA.store.set('ws.yuva', 3)); await atolye('road'); // sonraki bölümler atölyede sürer
   }
 
   console.log('\nSES ORTAMI VE PUAN İSTEĞİ');
