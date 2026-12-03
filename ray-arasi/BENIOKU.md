@@ -586,6 +586,11 @@ verip katılır.
 **Geniş başlangıç alanı:** Her harita 3×3 bölgeyle (24×24 kare) açılır; bu alanda orman ve tarla yoktur, ağaçlar
 seyrektir, planlı büyümeye yer kalır. Bölge sınırları buna göre 5 artırıldı.
 
+**Yeni araç bildirimi ve geri alma:** Şehir İlçe olunca metro, Şehir olunca viyadük açılır; araç çubuğunda o düğmenin
+üstünde "Yeni araç" balonu ne işe yaradığını söyler, balona dokununca araç seçilir. Geri alma (↶) anlığı ızgarayla
+birlikte binaların yerini de saklar (`anlik`, `geriYukle`): döner kavşak, viyadük ya da taşıma sırasında yana kayan
+binalar geri alınınca eski yerlerine döner; otobüs ve metro durakları da onlarla gelir.
+
 **Ses düğmesi üstte:** Atölyenin üst sırasında YZ düğmesinin yerinde üç durumlu ses düğmesi var (ses ve müzik → müzik
 kapalı → sessiz); dokununca durumu üstte yazar. Yapay zekâ ayarı ⋯ menüsüne taşındı.
 

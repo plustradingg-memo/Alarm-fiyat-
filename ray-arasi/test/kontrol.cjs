@@ -1266,13 +1266,13 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.evaluate(() => { RA.app.manual = false; RA.app.showMenu(); RA.WS.City.seed = 7; RA.store.set('ws.sehir.3', null); RA.store.set('ws.city.sehir.3', null); RA.store.set('ws.yuva', 3); });
   await atolye('road');
   const vy = await page.evaluate(() => {
-    const ws = RA.app.ws, c = ws.city, g = ws.grid, WS = RA.WS, r = {}, t = () => document.getElementById('ws-toast').textContent; RA.app.manual = true; ws.acilKapali = true; c.nextT = 1e9; ws.kartKapat();
+    const ws = RA.app.ws, c = ws.city; let g = ws.grid; const WS = RA.WS, r = {}, t = () => document.getElementById('ws-toast').textContent; RA.app.manual = true; ws.acilKapali = true; c.nextT = 1e9; ws.kartKapat();
     const yer = (i, j, type) => { const p = { id: c.uid++, i, j, type, age: 0, cAge: 0, conn: false, face: 'S', grow: 0 }; c.places.push(p); return p; };
     const m1 = yer(18, 31, 'mahalle'); ws.rebuild();
     ws.setTool('doner'); ws.donerYap({ i: 18, j: 31 }); r.h = JSON.stringify(g.halkalar); r.hT = t(); r.kaydi = !(m1.i >= 17 && m1.i <= 19 && m1.j >= 30 && m1.j <= 32);
-    r.m1 = m1.i + ',' + m1.j; r.kucuk = 0; g.each((cl) => { for (const q of cl.pieces) if (q.rd && !q.hk) r.kucuk++; });
+    r.m1 = m1.i + ',' + m1.j; { const hh = g.halkalar.slice(); ws.undo(); r.geriYer = m1.i + ',' + m1.j; r.geriHalka = ws.grid.halkalar.length; ws.donerYap({ i: 18, j: 31 }); r.tekrar = m1.i + ',' + m1.j; g = ws.grid; } r.kucuk = 0; g.each((cl) => { for (const q of cl.pieces) if (q.rd && !q.hk) r.kucuk++; });
     ws.setTool('viyaduk'); r.kilit = ws.tool !== 'viyaduk' && /Şehir aşamasına/.test(t());
-    c.lvl = 3; ws.cityUI && ws.cityUI(); ws.setTool('viyaduk'); r.acik = ws.tool === 'viyaduk';
+    c.lvl = 3; ws.cityUI && ws.cityUI(); ws.onLevel(RA.WS.City.LEVELS[3], 3, []); { const bl = document.getElementById('ws-balon'); r.yeniBalon = bl && !bl.hidden ? bl.textContent : ''; r.yeniHedef = bl && document.querySelector('#ws [data-tool="viyaduk"]').classList.contains('yeni'); ws.balonKapat(); } ws.setTool('viyaduk'); r.acik = ws.tool === 'viyaduk';
     const m2 = yer(13, 31, 'avm'); ws.rebuild();
     ws.applyStroke([25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36].map((j) => ({ i: 13, j }))); r.vT = t(); r.m2 = m2.i + ',' + m2.j; r.izler = [25,26,27,28,29,30,31,32,33,34,35,36].map((j) => g.cell(13, j).pieces.map((q) => q.lv + '/' + WS.portCount(q.m)).join('+') || '-').join(' ');
     r.ust = [27, 28, 29, 31, 33, 34].map((j) => g.cell(13, j).pieces.some((q) => q.lv === 1) ? 1 : 0).join('');
@@ -1284,6 +1284,8 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   });
   ok(/^\[\{"i0":17,"j0":30,"n":3\}\]$/.test(vy.h) && vy.kaydi && vy.kucuk === 0, 'döner kavşak hep büyük kuruluyor (tek karelik yok); alandaki bina kendiliğinden yana kaydı ve yola bağlandı (' + vy.h + ' ' + vy.m1 + ' ' + vy.kucuk + ' ' + vy.hT + ')');
   ok(vy.kilit && vy.acik, 'viyadük aracı Şehir aşamasında açılıyor (öncesinde kilitli, nedeni yazıyor)');
+  ok(/Viyadük açıldı/.test(vy.yeniBalon) && vy.yeniHedef, 'Şehir olunca "Yeni araç" balonu viyadük düğmesini gösteriyor: "' + vy.yeniBalon.replace(/^Yeni araç/, '') + '"');
+  ok(vy.geriYer === '18,31' && vy.geriHalka === 0 && vy.tekrar === vy.m1, '↶ döner kavşağı geri alınca yana kayan bina da eski yerine dönüyor (' + vy.m1 + ' → ' + vy.geriYer + ')');
   ok(vy.ust === '111111' && vy.alt28 && vy.kaydi2, 'viyadük yolu havadan geçiriyor; altındaki yol kalıyor, yolundaki bina yana kaydı: "' + vy.vT + '" ' + vy.ust + ' ' + vy.m2 + ' ' + vy.izler);
   ok(/en az 5 kare|düz bir çizgi/.test(vy.kisa), 'kısa ya da eğri viyadük reddediliyor ve nedeni yazıyor');
   }
