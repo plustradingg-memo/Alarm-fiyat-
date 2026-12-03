@@ -208,7 +208,7 @@
       const root = new T.Group();
       const stat = new T.Group();
       const dyn = { junctions: [], crossings: [], railSignals: [], stopbars: [], buffers: [], lots: [] };
-      const sleepers = [], edgeLights = [], blueLights = [];
+      const sleepers = [], uzunTravers = [], edgeLights = [], blueLights = [];
       const rnd = RA.rng(97);
       const hEdge = (i, j, k, d) => net.edgeH(i, j, k, d);
 
@@ -279,6 +279,13 @@
           else ps.forEach((d) => paths.push([d, 'C']));
           const elev = p.lv !== 0 || ps.some((d) => hEdge(i, j, k, d) !== 0);
           const tr = terr(i, j);
+          // makas karesi: gerçek makastaki gibi tek balast yatağı ve ana hatta dik uzun traversler; viraj rayları bunların üstünden geçer
+          const makasK = fam === 'rail' && ps.length >= 3 && p.lv === 0 && !(inf.trench && inf.trench.k !== k) && terr(i, j) !== A.NEHIR;
+          if (makasK) {
+            const yatay = !(ps.includes('N') && ps.includes('S'));
+            stat.add(mesh(RA.geo('wsMkBal', () => new T.BoxGeometry(S - 0.06, 0.1, S - 0.06)), m.gravel, x, 0.05, z, false));
+            for (let s = -S / 2 + 0.15; s < S / 2; s += 0.3) uzunTravers.push(yatay ? [x + s, 0.11, z, 0] : [x, 0.11, z + s, Math.PI / 2]);
+          }
           const BL = fam === 'road' && p.rd && p.lv === 0 ? net.blokOf(i, j) : null; // büyük döner kavşağın karesi
           for (const [a, b] of paths) {
             const hwY = yjM ? b !== 'C' : !!p.hw; if (yjM) w = hwY ? 1.92 : W.road;
@@ -328,9 +335,9 @@
             } else if (fam === 'rail') {
               const onDeck = p.lv > 0 || (inf.trench && inf.trench.k !== k);
               // çift hat: ortak balast yatağı, her yön için ayrı travers ve ray çifti
-              if (!onDeck) stat.add(new T.Mesh(ext(path, 0, L, 0.2, (s) => { const y = yy(s); return [[-0.86, y], [-0.7, y + 0.1], [0.7, y + 0.1], [0.86, y]]; }), m.gravel));
+              if (!onDeck && !makasK) stat.add(new T.Mesh(ext(path, 0, L, 0.2, (s) => { const y = yy(s); return [[-0.86, y], [-0.7, y + 0.1], [0.7, y + 0.1], [0.86, y]]; }), m.gravel));
               for (const yan of [-LR, LR]) {
-                for (let s = 0.16; s < L; s += 0.3) { const P = path.at(s), Tn = path.tan(s); sleepers.push([P.x - Tn.z * yan, yy(s) + 0.11, P.z + Tn.x * yan, Math.atan2(Tn.z, Tn.x)]); }
+                if (!makasK) for (let s = 0.16; s < L; s += 0.3) { const P = path.at(s), Tn = path.tan(s); sleepers.push([P.x - Tn.z * yan, yy(s) + 0.11, P.z + Tn.x * yan, Math.atan2(Tn.z, Tn.x)]); }
                 for (const sgn of [-1, 1]) stat.add(new T.Mesh(ext(path, 0, L, 0.12, (s) => { const y = yy(s) + 0.13; const o = yan + sgn * GAUGE; return [[o - 0.025, y], [o - 0.025, y + 0.06], [o + 0.025, y + 0.06], [o + 0.025, y]]; }), m.steel));
               }
             } else if (p.type === 'taxi') {
@@ -515,6 +522,12 @@
         const im = new T.InstancedMesh(RA.geo('wssl', () => new T.BoxGeometry(0.11, 0.04, 0.62)), m.sleeper, sleepers.length);
         const o = new T.Object3D();
         sleepers.forEach((sp, a) => { o.position.set(sp[0], sp[1], sp[2]); o.rotation.set(0, -sp[3], 0); o.updateMatrix(); im.setMatrixAt(a, o.matrix); });
+        im.receiveShadow = true; root.add(im);
+      }
+      if (uzunTravers.length) {
+        const im = new T.InstancedMesh(RA.geo('wsslU', () => new T.BoxGeometry(0.11, 0.04, S - 0.16)), m.sleeper, uzunTravers.length);
+        const o = new T.Object3D();
+        uzunTravers.forEach((sp, a) => { o.position.set(sp[0], sp[1], sp[2]); o.rotation.set(0, -sp[3], 0); o.updateMatrix(); im.setMatrixAt(a, o.matrix); });
         im.receiveShadow = true; root.add(im);
       }
       const inst = (list, mat, size) => { if (!list.length) return; const im = new T.InstancedMesh(RA.geo('wsl' + size, () => new T.BoxGeometry(size, size * 0.7, size)), mat, list.length); const o = new T.Object3D(); list.forEach((q, a) => { o.position.set(q[0], q[1], q[2]); o.updateMatrix(); im.setMatrixAt(a, o.matrix); }); root.add(im); };

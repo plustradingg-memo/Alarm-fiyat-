@@ -591,6 +591,10 @@ seyrektir, planlı büyümeye yer kalır. Bölge sınırları buna göre 5 artı
 birlikte binaların yerini de saklar (`anlik`, `geriYukle`): döner kavşak, viyadük ya da taşıma sırasında yana kayan
 binalar geri alınınca eski yerlerine döner; otobüs ve metro durakları da onlarla gelir.
 
+**Makas görünümü:** Makas karelerinde (üç ya da dört kollu ray) her viraj için ayrı açılı travers çizilmez; gerçek
+makastaki gibi tek bir balast yatağı ve ana hatta dik, düzenli uzun traversler vardır (`uzunTravers`). Viraj rayları
+bunların üstünden geçer; çift hatlı kavşak böylece karmaşık görünmez.
+
 **Ses düğmesi üstte:** Atölyenin üst sırasında YZ düğmesinin yerinde üç durumlu ses düğmesi var (ses ve müzik → müzik
 kapalı → sessiz); dokununca durumu üstte yazar. Yapay zekâ ayarı ⋯ menüsüne taşındı.
 
