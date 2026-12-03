@@ -1,4 +1,4 @@
-# 4–6 yaş müfredatı (16 konu, 148 durak)
+# 4–6 yaş müfredatı (16 konu, 150 durak)
 
 ## Öğretim yaklaşımı
 
@@ -21,7 +21,7 @@
 - **Hikâye kitaplığı.** Üç rafta 10 resimli kitap (Büyük maceralar, Doğa ve hayvanlar, Ev ve arkadaşlar); hepsi her zaman açıktır. Her kitap baştan sona bağlı bir maceradır: bir dert ortaya çıkar, kahramanlar yardım eder, mutlu biter. Cümleler 4–5 yaş için kısa ve yalındır (ortalama 5 kelime, bir cümlede tek düşünce, bol tekrar ve ses taklidi). Tam sayfa boyalı resimler; okunan cümle işaretlenir ve o cümleyle birlikte resimdekiler hareket eder (yürür, zıplar, uçar). Her kitapta bir-iki “resimde bul” görevi vardır; resimdeki her şeye dokunulabilir. “Büyük Macera”da çocuk kahramanı, yeri ve yolu seçer (24 farklı okuyuş). Konuşan karakterin üstünde konuşma balonu, üzgün ya da şaşkın olanın üstünde küçük bir işaret (damla, ünlem, soru işareti) belirir; böylece çocuk kimin konuştuğunu ve ne hissettiğini resimden anlar.
 - **Kısa resimli kitaplar.** Her konunun içindeki hikâye durağı da bir kitaptır: kapak + 4 sayfa. Sayfada kısa bir olay anlatılır, sonra konunun bir kelimesi resimde bulunur (“Where is the cow?”, “Give the horse an apple!”); bulunan şey hikâyeye katılır (at elmayı yer, ördek yüzer). Bulunan kelimeler tekrar motoruna işlenir.
 - **Karakter sesleri.** Kitaplarda anlatıcı aynıdır (Bubu’nun sesi), ama tırnak içindeki sözleri karakterler kendi sesleriyle söyler: Mimi, Max, ördek, kaplumbağa, ejderha, balina… Her birinin ayrı sesi ve perdesi vardır (küçük hayvanlar ince, büyükler kalın). Kitap anlatımı oyundaki konuşmadan biraz daha yavaştır.
-- **Uyku masalları.** Aynı resimli kitap biçimi, ama sakin: resimler geceye çevrilir (ay, yıldızlar), metin yumuşak ve yavaş bir sesle tane tane okunur, sayfalar kendiliğinden çevrilir. Çocuk yalnızca dinler; düğme, görev ve kutlama yoktur.
+- **Uyku masalları.** Beş gerçek masal: “Once upon a time…” ile başlar, küçük bir dert yumuşakça çözülür (Bubu uyuyamaz, ay başında bekler; küçük yıldız çiftliğe inip hayvanlara iyi geceler der; ejderha karanlıktan korkar, yıldız gece lambası olur), herkes uykuya dalar ve masal “The end” ile biter. Aynı resimli kitap biçimi, ama sakin: resimler geceye çevrilir (ay, yıldızlar, ateşböcekleri), metin yumuşak ve yavaş bir sesle okunur, sayfalar kendiliğinden çevrilir. Cümleler arasında kısa bir nefes vardır (yaklaşık yarım saniye); ses zaten yavaş olduğu için uzun bekleme çocuğun dikkatini dağıtıyordu. Arkada çok hafif bir ninni çalar: kayıt değildir, uygulamanın kendi ürettiği özgün bir ezgidir (telif ve indirme yok), anlatıcının sesinin yaklaşık 15 dB altındadır ve Ebeveyn köşesinden kapatılabilir. Çocuk yalnızca dinler; düğme, görev ve kutlama yoktur.
 - **Ana sayfa.** Hikâyeler (Maceralar ve Uyku masalları) ayrı ve en üsttedir. Konular dört başlık altında toplanır: Ben ve duygularım · Evim ve günüm · Doğa ve canlılar · Renkler, sayılar, harfler.
 - **Canlı sesleri.** Hayvan resmi görününce ve dokununca kendi sesi duyulur (miyav, möö, cıvıltı); kelime sesle eşleşir. Sesler gerçek hayvan kayıtlarıdır (fil ve maymun dışında); her sesin birkaç çeşidi vardır, aynısı art arda çalınmaz.
 - **Ritim ve hikâye.** Tekerlemeler kelimeleri sesle ve hareketle pekiştirir; hikâyeler kelimeleri bir bağlamda kullandırır.
@@ -259,13 +259,15 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 10 | Harfler 7 | Öğren + kutuya koy | Y, Z, A, B | Y is for yo-yo. |
 | 11 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Uyku masalları (Bedtime stories) — 3 durak
+### Uyku masalları (Bedtime stories) — 5 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
-| 1 | Good night, Bubu (İyi geceler Bubu) | Uyku masalı (resimli, yumuşak ses) | — | The sun is sleepy. The sky is pink. |
-| 2 | The sleepy farm (Uykulu çiftlik) | Uyku masalı (resimli, yumuşak ses) | — | It is night on the farm. The moon is up. |
-| 3 | Counting stars (Yıldızları sayalım) | Uyku masalı (resimli, yumuşak ses) | — | Bubu looks at the sky. One star. |
+| 1 | Good night, Bubu (İyi geceler Bubu) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, there was a little owl. The little owl was called Bubu. |
+| 2 | The Little Star (Küçük Yıldız) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, a little star lived in the sky. Every night, the star looked down at a farm. |
+| 3 | Counting stars (Yıldızları sayalım) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, the night sky was dark. “Where are the stars?” said Bubu. |
+| 4 | The Moon Boat (Ay Kayığı) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, there was a little boat. Every night, the boat sailed to Dreamland. |
+| 5 | The Little Dragon (Küçük Ejderha) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, a little dragon lived in a cave. All day long, the little dragon was brave. |
 
 ### Maceralar (Adventures) — 10 durak
 
@@ -282,7 +284,7 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 9 | The Snow Day (Karlı Gün) | Resimli kitap | carrot, hat | It is snowing! Everything is white. |
 | 10 | The Birthday Surprise (Doğum Günü Sürprizi) | Resimli kitap | — | Today is Max's birthday. Shh! It is a surprise. |
 
-Toplam: 16 konu, 148 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, kısa resimli kitap, tekrarlı resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
+Toplam: 16 konu, 150 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, kısa resimli kitap, tekrarlı resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
 
 ## Yeni durak eklemek
 

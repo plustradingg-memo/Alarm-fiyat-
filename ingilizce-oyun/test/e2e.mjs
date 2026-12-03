@@ -977,17 +977,47 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       assert.equal(await lp.locator('.stop-done').count(), 1);
       await tap(lp, '.end-actions [data-act="exit"]'); await lp.waitForSelector('#road');
       await clearSpoken(lp);
+      // Uyku masalları: beş masal; kapakta düğme yok, ninni başlar, cümleler arasında uzun bekleme yok, masal "The end" ile biter.
+      await lp.evaluate(() => window.__bubu.go('group', 'bedtime')); await lp.waitForSelector('.book, .scard, [data-act="stop"]');
+      const tales = await lp.$$eval('[data-act="stop"][data-id^="night"]', els => els.map(e => e.dataset.id));
+      assert.deepEqual(tales, ['night1', 'night2', 'night3', 'night4', 'night5'], 'beş uyku masalı listelenmeli');
+      await lp.screenshot({ path: path.join(SHOTS, 'night-list.png') });
       await tapStop(lp, 'night1');
       await lp.waitForSelector('.act.nightly .sb-cover', { timeout: 10000 });
       assert.equal(await lp.locator('.next-btn').count(), 0, 'uyku masalında düğme yok: çocuk yalnızca dinler');
+      assert.equal(await lp.evaluate(() => window.__bubu.lull.state.on), true, 'ninni masalla birlikte başlamalı (oyun sesleri kapalı olsa da)');
+      await lp.waitForSelector('.sb[data-page="0"]', { timeout: 20000 });
+      const t0 = Date.now();
+      assert.equal(await lp.$eval('.sb-text .once', e => e.textContent), 'Once upon a time,', 'masal girişi süslü yazılır');
       await lp.waitForSelector('.sb[data-page="1"]', { timeout: 40000 }); await lp.waitForTimeout(900);     // sayfa giriş hareketi bitsin
       assert.equal(await lp.locator('.act.nightly .sb-plate.dusk .sb-stars').count(), 1, 'gece resmi: ay ve yıldızlar');
       const f = await fits(lp); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, 'uyku masalı: ' + JSON.stringify(f));
       await lp.screenshot({ path: path.join(SHOTS, 'night-page.png') });
       await waitFor(lp, '.stop-done', 90000);
+      const took = (Date.now() - t0) / 1000;
+      assert.ok(took < 34, 'cümle ve sayfa aralarında uzun bekleme olmamalı (7 sayfa ' + took.toFixed(1) + ' sn sürdü)');
+      await lp.waitForFunction(() => window.__spoken.some(x => x.text === 'Sweet dreams!'), null, { timeout: 10000 });
       sp = (await spoken(lp)).map(x => x.text).join(' | ');
-      assert.match(sp, /It's story time\./); assert.match(sp, /The moon is up\./); assert.match(sp, /Sweet dreams/); assert.doesNotMatch(sp, /You did it!/);
+      assert.match(sp, /It's story time\./); assert.match(sp, /Once upon a time, there was a little owl\./); assert.match(sp, /“Close your eyes, little owl,” said the moon\./);
+      assert.match(sp, /The end\. \| Good night! \| Sweet dreams!/); assert.doesNotMatch(sp, /You did it!/);
+      assert.equal(await lp.textContent('.tale-end'), 'The end');
+      const lu = await lp.evaluate(() => ({ on: window.__bubu.lull.state.on, bars: window.__bubu.lull.state.bars }));
+      assert.ok(lu.on && lu.bars >= 5, 'ninni masal boyunca çalar, bitişte de bir süre sürer: ' + JSON.stringify(lu));
+      await lp.screenshot({ path: path.join(SHOTS, 'night-end.png') });
       assert.ok((await store(lp)).path.ok.night1);
+      await tap(lp, '.end-actions [data-act="exit"]'); await lp.waitForSelector('.feature, #road, .book, #groups');
+      assert.equal(await lp.evaluate(() => window.__bubu.lull.state.on), false, 'masaldan çıkınca ninni susar');
+      // Ebeveyn ninniyi kapatabilir: kapalıyken masal müziksiz oynar.
+      await lp.evaluate(() => window.__bubu.settings()); await lp.waitForSelector('.settings-modal');
+      await tap(lp, '.settings-modal [data-k="music"][data-v="false"]');
+      assert.equal((await store(lp)).settings.music, false);
+      await tap(lp, '.settings-modal [data-act="close"]');
+      await tapStop(lp, 'night5');
+      await lp.waitForSelector('.act.nightly .sb-cover', { timeout: 10000 });
+      await lp.waitForSelector('.sb[data-page="3"]', { timeout: 40000 }); await lp.waitForTimeout(700);
+      assert.equal(await lp.evaluate(() => window.__bubu.lull.state.on), false, 'ninni kapalıyken çalmaz');
+      assert.equal(await lp.locator('.sb-plate.dusk.lit').count(), 1, 'yıldız gelince mağara aydınlanır');
+      await lp.screenshot({ path: path.join(SHOTS, 'night-dragon.png') });
       assert.deepEqual(lp.__errors, []);
     }, 'path');
     await lp.context().close();
@@ -1400,7 +1430,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
         const missing = await mp2.evaluate(a => Object.keys(window.__bubu.lines(a)).filter(t => !window.__bubu.clip.man.clips[t]), acc);
         assert.deepEqual(missing, []);
         const n = await mp2.evaluate(() => window.__bubu.path.length);
-        assert.equal(n, 148);
+        assert.equal(n, 150);
       });
       await mp2.context().close();
     }
@@ -1413,6 +1443,18 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       assert.deepEqual(r.miss, []); assert.deepEqual(r.tts, []);
     });
     await pv.context().close();
+    const nv = await openPage(browser, { url, save: { ...OLD_SAVE } });
+    await step('uyku masalı (Ay Kayığı): bütün cümleler yumuşak sesli kayıttan gelir, ninni çalar', async () => {
+      await nv.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 8000 });
+      await tapStop(nv, 'night4');
+      await waitFor(nv, '.stop-done', 150000); await nv.waitForTimeout(6000);
+      const r = await nv.evaluate(() => ({ miss: window.__bubu.clip.miss, tts: window.__spoken.map(x => x.text), soft: Object.keys(window.__bubu.clip.man.clips).filter(k => k[0] === '~').length, lull: window.__bubu.lull.state.bars }));
+      assert.deepEqual(r.miss, []); assert.deepEqual(r.tts, []);
+      assert.ok(r.soft >= 80, 'yumuşak sesli klip sayısı: ' + r.soft);
+      assert.ok(r.lull >= 8, 'ninni ölçüleri: ' + r.lull);
+      assert.deepEqual(nv.__errors, []);
+    });
+    await nv.context().close();
     // Yeni etkinliklerin (bahçe, duygular, dükkân, dans, veteriner, bakım…) cümleleri de kayıttan gelmeli: 2., 3. ve 4. günler, yeni hayvanlarla.
     for (const [day, kind] of [[2, 'budgie'], [3, 'pony'], [4, 'hamster']]){
       const pv2 = await openPage(browser, { url, save: { ...OLD_SAVE, pet: { kind, day, step: 0, days: 1, v: 2 } } });

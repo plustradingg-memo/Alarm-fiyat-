@@ -43,6 +43,7 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 4q. ✅ İçerik taraması + grafik ve konuşma iyileştirmeleri: sahne ayrıntıları ve hafif hareket, konuşma balonu ve duygu işaretleri, eski hikâye durakları ve resimli kitaplara boyalı sahne, kayıtlar arası ses düzeyi eşitlemesi
 4r. ✅ Kitaplarda karakter sesleri ve daha yavaş anlatım; İngiliz aksanı gizlendi (kayıtları net değildi); konulardaki 11 kısa hikâye kapaklı, hareketli, “resimde bul”lu kitaba çevrildi; kelime kartlarına konuya uygun boyalı arka plan; kâğıt gibi dönen sayfa, kitap kapağı, nefes alan karakterler
 4s. ✅ Gerçek hayvan sesleri (18 ses, 43 kayıt kesiti; CC0 / CC BY, kaynaklar Ebeveyn Köşesi'nde); Minik Dostum büyüdü: 7 hayvan (muhabbet kuşu, ördek yavrusu, midilli, hamster eklendi), yüz ifadeleri, boyalı sahneler, 7 yeni etkinlik (veteriner, numara, duygular, bahçe, bakım, dans, alışveriş), 4 günlük döngü
+4t. ✅ Uyku masalları masal oldu: beş masal (“Once upon a time…”; Ay Kayığı ve Küçük Ejderha eklendi), cümle ve sayfa aralarındaki uzun bekleme kısaldı, arkada uygulamanın kendi ürettiği telifsiz ninni, masalsı görünüm (altın çerçeve, ateşböcekleri, kayan yıldız, “The end”) (16 konu, 150 durak)
 5. Çocuk profilleri + ebeveyn paneli + yaş grubu seçimi (henüz değil)
 6. Uygulama olarak paketleme ve mağaza hazırlığı
 7. Sıradaki yaş grubu

@@ -1351,6 +1351,44 @@ span.sb-a{cursor:inherit}
 .act.nightly .sb-text .l.on{background:linear-gradient(transparent 58%,rgba(255,226,122,.3) 58%)}
 .act.nightly .sb-title{color:#F3F6FF}
 .act.nightly .sb-side{grid-template-rows:minmax(0,1fr)}
+/* masal görünümü: altın ince çerçeve, ortalanmış metin, "Once upon a time" süslü yazı, ateşböcekleri ve kayan yıldız */
+.act.nightly .sb-text{display:flex;border:1.5px solid rgba(255,226,122,.5);background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.03));box-shadow:inset 0 0 0 4px rgba(20,27,63,.3),inset 0 0 0 5px rgba(255,226,122,.2);line-height:1.5;padding:22px 18px 18px}
+.act.nightly .sb-text::before{content:"✦  ✧  ✦";position:absolute;left:0;right:0;top:4px;text-align:center;font-size:11px;letter-spacing:2px;color:#FFE27A;opacity:.75;pointer-events:none}
+.sb-tale{display:block;margin:auto;text-align:center;max-width:100%}
+.sb-text .once{display:block;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;font-size:1.06em;color:#FFE9A6;letter-spacing:.3px}
+.act.nightly .sb-text .l.on .once{color:#FFF3C4}
+.act.nightly .sb-ribbon{box-shadow:inset 0 0 0 1.5px rgba(255,226,122,.45)}
+.act.nightly .sb-title{color:#FFE9A6}
+.act.nightly .sb{position:relative}
+.act.nightly .sb::before,.act.nightly .sb::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:radial-gradient(circle 3px at 9% 58%,rgba(255,240,150,.95) 30%,rgba(255,240,150,0) 100%),radial-gradient(circle 2.4px at 78% 66%,rgba(255,240,150,.9) 30%,rgba(255,240,150,0) 100%),radial-gradient(circle 2.6px at 44% 90%,rgba(255,240,150,.9) 30%,rgba(255,240,150,0) 100%);
+  animation:firefly 6.5s ease-in-out infinite alternate}
+.act.nightly .sb::after{background:radial-gradient(circle 2.6px at 90% 44%,rgba(255,240,150,.9) 30%,rgba(255,240,150,0) 100%),radial-gradient(circle 3px at 22% 80%,rgba(255,240,150,.95) 30%,rgba(255,240,150,0) 100%),radial-gradient(circle 2.2px at 62% 52%,rgba(255,240,150,.85) 30%,rgba(255,240,150,0) 100%);
+  animation-duration:9s;animation-delay:-3s;animation-direction:alternate-reverse}
+@keyframes firefly{0%{transform:translate(0,0);opacity:.15}35%{opacity:.95}70%{opacity:.3}100%{transform:translate(14px,-18px);opacity:.8}}
+.act.nightly .act-body{position:relative}
+.act.nightly .act-body::after{content:"";position:absolute;left:4%;top:50%;width:88px;height:2px;border-radius:2px;pointer-events:none;opacity:0;rotate:16deg;
+  background:linear-gradient(90deg,rgba(255,246,200,0),#FFF6C8);box-shadow:0 0 6px rgba(255,246,200,.7);animation:shoot 14s ease-in 5s infinite}
+@keyframes shoot{0%{opacity:0;translate:0 0}1.5%{opacity:.95}7%{opacity:0;translate:62vw 18vw}100%{opacity:0;translate:62vw 18vw}}
+/* yıldızın ışığı: gece örtüsünün ortası açılır (--lx, --ly: ışığın yeri); loş oyuncu aydınlanır */
+.sb-plate.dusk.lit::after{background:radial-gradient(circle at var(--lx,40%) var(--ly,50%),rgba(255,236,170,.0) 0,rgba(120,120,170,.28) 26%,rgba(44,56,128,.62) 52%,rgba(14,22,84,.8) 100%)}
+.sb-plate.dusk .sb-a.dim > .in{filter:brightness(.6) saturate(.8);transition:filter 1s}
+.sb-plate.dusk.lit .sb-a.dim > .in{filter:none}
+/* masal bitişi: kutu yok; parlayan ay (ya da masalın simgesi) ve "The end" */
+.act.nightly .stop-done{background:none;border:0;box-shadow:none}
+.act.nightly .stop-done-ico{font-size:clamp(84px,26vw,128px);filter:drop-shadow(0 0 20px rgba(255,236,150,.6));animation:floaty 5s ease-in-out infinite}
+.tale-end{margin:2px 0 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(22px,6.5vw,30px);color:#FFE9A6;letter-spacing:.5px}
+.tale-end::before,.tale-end::after{content:" ✦ ";font-style:normal;font-size:.5em;vertical-align:middle;opacity:.8}
+@media (orientation:landscape) and (max-height:540px){
+  .act.nightly .sb-text{padding:16px 12px 10px;line-height:1.38}
+  .act.nightly .stop-done-ico{font-size:clamp(48px,14vw,72px)}
+  .tale-end{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .act.nightly .sb::before,.act.nightly .sb::after{animation:none;opacity:.55}
+  .act.nightly .act-body::after{display:none}
+  .act.nightly .stop-done-ico{animation:none}
+}
 .lib.night .lib-shelf{background:#1B2452;border-bottom-color:#3B4783;box-shadow:0 4px 0 #141B3F}
 .lib.night .book{background:#27356F;border-color:rgba(255,255,255,.16);color:#F3F6FF}
 .lib.night .book small{color:#B7C3EA}
@@ -1726,7 +1764,7 @@ const DIGIT_COLORS = ['var(--c-red)','var(--c-orange)','var(--c-yellow)','var(--
 const STORE_KEY = 'bubu-english-v1';
 const fresh = () => ({ stars:0, chest:0, seen:{}, best:{}, specials:[],
   story:{}, market:{ visits:0, bought:{} }, pet:{}, path:{ done:0 }, know:{},
-  settings:{ slow:false, accent:'us', showTr:true, sfx:true, trVoice:true, onlineVoice:false, openAll:true } });
+  settings:{ slow:false, accent:'us', showTr:true, sfx:true, music:true, trVoice:true, onlineVoice:false, openAll:true } });
 // Deneme için: bütün duraklar açık (ebeveyn ayarından kapatılır).
 const openAll = () => S.settings.openAll !== false;
 let S = load();
@@ -2164,6 +2202,99 @@ function playFx(name, o){
   }
   return true;
 }
+/* ================= uyku masalı ninnisi ================= */
+/* Kayıt değildir: tarayıcının kendi ürettiği özgün bir ninni (indirilecek dosya, telif ya da lisans yok). 3/4'lük, dakikada ≈54 vuruş.
+   Altta yumuşak bir akor yatağı, üstte seyrek müzik kutusu notaları. Ezgi her seferinde yeniden kurulur (hiçbir kayıtlı ezginin kopyası değildir),
+   ama hep aynı sakin gamda (Do majör pentatonik) ve çalan akorun seslerinde kalır. Anlatıcının sesinin epeyce altında çalar. */
+const LULL = { on: false, G: null, timer: 0, stopT: 0, endT: 0, hushed: false, bars: 0 };
+const LULL_BEAT = 1.1, LULL_VOL = .09;      // düzey ölçülerek ayarlandı: anlatıcının (uyku sesi) ≈15 dB altında; söz her zaman öndedir
+const LULL_SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];      // C5 D5 E5 G5 A5 C6 D6 E6
+// Sekiz ölçülük döngü: I – vi – IV – I – IV – I – ii – V. pad: yatak sesleri (ilk ses bas), tones: ezginin güçlü vuruşta durabileceği gam basamakları.
+const LULL_CHORDS = [
+  { pad: [130.81, 196, 261.63, 329.63], tones: [0, 2, 3, 5, 7] },      // Do
+  { pad: [110, 220, 261.63, 329.63], tones: [0, 2, 4, 5, 7] },         // la minör
+  { pad: [87.31, 174.61, 261.63, 349.23], tones: [0, 4, 5] },          // Fa
+  { pad: [130.81, 196, 261.63, 329.63], tones: [0, 2, 3, 5, 7] },
+  { pad: [87.31, 174.61, 261.63, 349.23], tones: [0, 4, 5] },
+  { pad: [130.81, 196, 261.63, 329.63], tones: [0, 2, 3, 5, 7] },
+  { pad: [146.83, 220, 293.66, 349.23], tones: [1, 4, 6] },            // re minör
+  { pad: [98, 196, 246.94, 293.66], tones: [1, 3, 6] }                 // Sol
+];
+const LULL_RHYTHMS = [[0], [0, 2], [0, 2], [0, 1, 2], [0, 1.5], [0, 2, 2.5], [0, 1]];
+// Ses yolunu kurar: ezgi hafif bir yankıdan geçer, yatak doğrudan gider; hepsi tek bir ana ses düğmesinde (out) toplanır.
+function lullGraph(ctx, rnd){
+  const out = ctx.createGain(), mel = ctx.createGain(), pad = ctx.createBiquadFilter(), dl = ctx.createDelay(1), fb = ctx.createGain(), lp = ctx.createBiquadFilter(), wet = ctx.createGain();
+  out.gain.value = 0; out.connect(ctx.destination);
+  pad.type = 'lowpass'; pad.frequency.value = 1100; pad.Q.value = .3; pad.connect(out);
+  dl.delayTime.value = LULL_BEAT * .375; fb.gain.value = .36; lp.type = 'lowpass'; lp.frequency.value = 1700; wet.gain.value = .42;
+  mel.connect(out); mel.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(out);
+  return { ctx, out, mel, pad, last: 2, rnd: rnd || Math.random, live: 0 };
+}
+// Bir müzik kutusu notası: temel ses + iki zayıf üst ses, çabuk başlar, uzun söner.
+function lullPing(G, f, t, vol){
+  [[1, 1, 2.6], [2, .22, 1.7], [3.01, .07, .9]].forEach(p => {
+    const o = G.ctx.createOscillator(), g = G.ctx.createGain();
+    o.type = 'sine'; o.frequency.value = f * p[0];
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol * p[1], t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + p[2]);
+    o.connect(g); g.connect(G.mel); o.start(t); o.stop(t + p[2] + .05);
+    G.live++; o.onended = () => { G.live--; try { g.disconnect(); } catch (e) {} };
+  });
+}
+// n'inci ölçüyü t anına yazar: akor yatağı yavaşça girip bir sonraki ölçünün içine doğru söner; üstüne bir-üç nota.
+function lullBar(G, n, t){
+  const ch = LULL_CHORDS[n % LULL_CHORDS.length], len = LULL_BEAT * 3, R = G.rnd;
+  ch.pad.forEach((f, k) => {
+    const o = G.ctx.createOscillator(), g = G.ctx.createGain(), v = .1;
+    o.type = k === 0 ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = (k % 2 ? 4 : -4);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 1.3); g.gain.setValueAtTime(v, t + len - .2); g.gain.linearRampToValueAtTime(0, t + len + 1.5);
+    o.connect(g); g.connect(G.pad); o.start(t); o.stop(t + len + 1.6);
+    G.live++; o.onended = () => { G.live--; try { g.disconnect(); } catch (e) {} };
+  });
+  const last = n % LULL_CHORDS.length === LULL_CHORDS.length - 1;
+  const beats = last ? [0] : LULL_RHYTHMS[Math.floor(R() * LULL_RHYTHMS.length)];
+  beats.forEach((b, k) => {
+    let i = G.last + Math.floor(R() * 5) - 2;                                         // en çok iki basamak yukarı ya da aşağı: sıçrama yok
+    i = Math.max(0, Math.min(LULL_SCALE.length - 1, i));
+    if (k === 0) i = ch.tones.reduce((best, x) => Math.abs(x - i) < Math.abs(best - i) ? x : best, ch.tones[0]);     // güçlü vuruş akorun sesinde
+    else if (i === G.last) i = Math.max(0, Math.min(LULL_SCALE.length - 1, i + (R() < .5 ? -1 : 1)));
+    G.last = i;
+    lullPing(G, LULL_SCALE[i], t + b * LULL_BEAT + .02, k === 0 ? .34 : .26);
+  });
+}
+const lullWanted = () => S.settings.music !== false;
+function lullTick(){
+  const G = LULL.G; if (!G || !LULL.on || LULL.hushed) return;
+  while (LULL.t < G.ctx.currentTime + 1.8){ lullBar(G, LULL.bars, LULL.t); LULL.t += LULL_BEAT * 3; LULL.bars++; }
+}
+function lullFade(v, sec){
+  const G = LULL.G; if (!G) return;
+  const g = G.out.gain, t = G.ctx.currentTime;
+  try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + sec); } catch (e) {}
+}
+function lullStart(){
+  clearTimeout(LULL.stopT); clearTimeout(LULL.endT);
+  if (!lullWanted()) return;
+  const ctx = audioCtx(); if (!ctx) return;
+  if (!LULL.G || LULL.G.ctx !== ctx) LULL.G = lullGraph(ctx);
+  if (!LULL.on){ LULL.on = true; LULL.bars = 0; LULL.G.last = 2; LULL.t = ctx.currentTime + .15; clearInterval(LULL.timer); LULL.timer = setInterval(lullTick, 300); }
+  LULL.hushed = document.hidden;
+  if (!LULL.hushed){ if (LULL.t < ctx.currentTime) LULL.t = ctx.currentTime + .15; lullTick(); lullFade(LULL_VOL, 3); }
+}
+// sec: sönme süresi. Masal bitince ninni bir süre daha çalar, sonra kendiliğinden söner (uyuyan çocuğun başında sabaha kadar çalmaz).
+function lullStop(sec){
+  clearTimeout(LULL.stopT); clearTimeout(LULL.endT);
+  if (!LULL.on) return;
+  LULL.on = false; clearInterval(LULL.timer);
+  lullFade(0, sec || 1.2);
+}
+function lullLinger(){ clearTimeout(LULL.endT); if (LULL.on) LULL.endT = setTimeout(() => lullStop(14), 90000); }
+// Sekme gizlenince susar, geri gelince kaldığı yerden yavaşça girer.
+function lullHush(hide){
+  if (!LULL.on || !LULL.G) return;
+  LULL.hushed = hide;
+  if (hide) lullFade(0, .4);
+  else { LULL.t = Math.max(LULL.t, LULL.G.ctx.currentTime + .15); lullTick(); lullFade(LULL_VOL, 2); }
+}
 function tone(f, t0, dur, o){
   const a = ac(); if (!a) return;
   o = o || {};
@@ -2549,6 +2680,7 @@ function renderSettings(){
       ${UK_ENABLED ? `<div class="set-row"><span>Aksan</span>${seg('accent', [['us','Amerikan'], ['uk','İngiliz']])}</div>` : ''}
       <div class="set-row"><span>Türkçe anlamı</span>${seg('showTr', [['true','Göster'], ['false','Gizle']])}</div>
       <div class="set-row"><span>Oyun sesleri</span>${seg('sfx', [['true','Açık'], ['false','Kapalı']])}</div>
+      <div class="set-row"><span>Uyku masalında ninni</span>${seg('music', [['true','Açık'], ['false','Kapalı']])}</div>
       <div class="set-row"><span>Çevrim içi ses</span>${seg('onlineVoice', [['false','Kapalı'], ['true','Açık']])}</div>
       <div class="set-row"><span>Bütün duraklar açık</span>${seg('openAll', [['false','Sırayla'], ['true','Hepsi açık']])}</div>
     </div>
@@ -5591,41 +5723,95 @@ const SB_BOOKS = [
         t: ['They eat the cake. Yum, yum!', 'They dance and sing.', 'What a happy birthday!'], c: [[0, 'sfx', 'munch'], [0, 'cake', 'hop'], [1, 'bubu', 'hop'], [1, 'mimi', 'hop'], [1, 'max', 'hop'], [1, 'max', 'fx', 'notes']] }
     ] } }
 ];
-// Uyku masalları: aynı kitap biçimi; loş resimler, yumuşak ve yavaş ses. Çocuk yalnızca dinler: sayfalar kendiliğinden çevrilir.
-// dusk: [x, y] — resim geceye çevrilir, ay bu noktada durur.
-const SB_SKY = [[18, 24], [36, 12], [54, 22], [70, 10], [84, 26]];
-const SB_SKYSTARS = n => SB_SKY.map((q, k) => ['⭐', q[0], q[1], 6, { id: 's' + (k + 1), sh: 0, z: 400, m: 'twinkle', hid: k >= n ? 1 : 0 }]);
-const SB_ZZZ = (x, y) => ['💤', x, y, 7, { id: 'z', sh: 0, hid: 1, m: 'fly', z: 400 }];
+// Uyku masalları: aynı kitap biçimi; loş resimler, yumuşak ve yavaş ses, arkada hafif bir ninni. Çocuk yalnızca dinler: sayfalar kendiliğinden çevrilir.
+// Her biri gerçek bir masaldır: "Once upon a time…" ile başlar, küçük bir dert yumuşakça çözülür, herkes uykuya dalar.
+// dusk: [x, y] — resim geceye çevrilir, ay bu noktada durur. Yıldızlar ayın olmadığı yana dizilir.
+const SB_SKY = [[14, 26], [29, 12], [45, 24], [60, 10], [72, 27]];          // ay sağda (park)
+const SB_SKY_R = [[33, 25], [47, 11], [61, 23], [75, 10], [89, 26]];        // ay solda (çiftlik, deniz, mağara)
+const SB_SKYSTARS = (n, sky) => (sky || SB_SKY).map((q, k) => ['⭐', q[0], q[1], 6, { id: 's' + (k + 1), sh: 0, z: 400, m: 'twinkle', hid: k >= n ? 1 : 0 }]);
+const SB_ZZZ = (x, y, id) => ['💤', x, y, 7, { id: id || 'z', sh: 0, hid: 1, m: 'fly', z: 400 }];
+const SB_GLINT = (x, y, id, w) => ['✨', x, y, w || 8, { id: id || 'sp', sh: 0, hid: 1, m: 'fly', z: 400 }];
 const SB_INBED = [['🦉', 76, 62, 21, { id: 'bubu' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }]];
+// Masal yıldızı: gökte parlar, sahnede dolaşır (çiftliğe iner, ejderhaya gece lambası olur).
+const SB_STAR = (x, y, w) => ['⭐', x, y, w || 9, { id: 'star', sh: 0, z: 410, m: 'twinkle' }];
+const SB_OWL = (x, w) => ['🦉', x == null ? 50 : x, 93, w || 22, { id: 'bubu' }];
+const SB_FARMNIGHT = a => ({ bg: 'farm', dusk: [60, 52], a });
+const SB_SEANIGHT = a => ({ bg: 'water', dusk: [76, 50], a });
+const SB_CAVENIGHT = a => ({ bg: 'cave', dusk: [70, 70], a });
+const SB_ABOARD = x => [['⛵', x, 76, 30, { id: 'boat', sh: 0, z: 60 }], ['🦉', x - 4, 71, 11, { id: 'bubu', sh: 0, z: 61 }]];      // Bubu kayıkta
+const SB_DRAGON = ['🐉', 62, 93, 32, { id: 'dragon', z: 320, cls: 'dim' }];
 const SB_NIGHT = [
   { id: 'night1', tr: 'İyi geceler Bubu', icon: '🌙', story: { title: 'Good night, Bubu', calm: 1,
     cover: { bg: 'night', a: SB_INBED },
     pages: [
-      { bg: 'sunset', a: [['🐦', 72, 32, 7, { id: 'bird', sh: 0, m: 'fly' }]], t: ['The sun is sleepy.', 'The sky is pink.'], c: [[1, 'bird', 'to', 30, 24]] },
-      { bg: 'park', dusk: [334, 52], a: SB_TREES.concat(SB_SKYSTARS(0)), t: ['The moon is up.', 'The stars say hello.'], c: [[1, 's1', 'show'], [1, 's2', 'show'], [1, 's3', 'show'], [1, 's4', 'show']] },
-      { bg: 'bigtree', dusk: [60, 44], a: [['🐦', 58, 36, 10, { id: 'bird', sh: 0, z: 50 }], SB_ZZZ(68, 24)], t: ['The little bird is sleeping.', 'The tree is quiet.'], c: [[0, 'z', 'show']] },
-      { bg: 'night', a: [['🐈', 30, 93, 24, { id: 'cat' }], SB_ZZZ(42, 64)], t: ['The cat is sleeping.'], c: [[0, 'z', 'show']] },
-      { bg: 'night', a: SB_INBED, t: ['Bubu is in bed.', 'Bubu is sleepy.'] },
-      { bg: 'night', a: SB_INBED.concat([SB_ZZZ(64, 32)]), t: ['Good night, Bubu.', 'Sweet dreams.'], c: [[1, 'z', 'show']] }
+      { bg: 'sunset', a: [['🦉', 26, 95, 23, { id: 'bubu' }], ['🐦', 72, 34, 7, { id: 'bird', sh: 0, m: 'fly' }]],
+        t: ['Once upon a time, there was a little owl.', 'The little owl was called Bubu.'], c: [[0, 'bird', 'to', 44, 24], [1, 'bubu', 'wave']] },
+      { bg: 'park', dusk: [334, 52], a: SB_TREES.concat(SB_SKYSTARS(0)),
+        t: ['One night, the big round moon came up.', 'The stars came out, one by one.'], c: [[1, 's1', 'show'], [1, 's2', 'show', 450], [1, 's3', 'show', 900], [1, 's4', 'show', 1350], [1, 's5', 'show', 1800]] },
+      { bg: 'bigtree', dusk: [60, 44], a: [['🐦', 58, 36, 10, { id: 'bird', sh: 0, z: 50 }], SB_ZZZ(68, 24)],
+        t: ['High in the old tree, a little bird fell asleep.'], c: [[0, 'z', 'show', 1500]] },
+      { bg: 'night', a: [['🐈', 30, 93, 24, { id: 'cat' }], SB_ZZZ(42, 64)],
+        t: ['On the soft rug, the cat fell asleep too.'], c: [[0, 'z', 'show', 1500]] },
+      { bg: 'night', a: SB_INBED, t: ['But Bubu was not sleepy.', "“I can't sleep,” said Bubu."], c: [[1, 'bubu', 'shake']] },
+      { bg: 'night', a: SB_INBED.concat([SB_GLINT(30, 34), SB_GLINT(18, 46, 'sp2', 6)]),
+        t: ['The kind old moon looked in the window.', '“Close your eyes, little owl,” said the moon.', '“I will watch over you.”'], c: [[0, 'sp', 'show'], [0, 'sp2', 'show', 500]] },
+      { bg: 'night', a: SB_INBED.concat([SB_ZZZ(64, 32)]),
+        t: ['So Bubu closed two sleepy eyes.', 'And Bubu slept all night long.', 'Good night, Bubu. Sweet dreams.'], c: [[1, 'z', 'show']] }
     ] } },
-  { id: 'night2', tr: 'Uykulu çiftlik', icon: '🌜', story: { title: 'The sleepy farm', calm: 1,
-    cover: { bg: 'farm', dusk: [60, 52], a: [['🐄', 34, 90, 30, {}], ['🐑', 70, 92, 22, {}]] },
+  { id: 'night2', tr: 'Küçük Yıldız', icon: '🌜', story: { title: 'The Little Star', calm: 1,
+    cover: SB_FARMNIGHT([['🐄', 30, 90, 28, {}], ['🐑', 72, 92, 20, {}], ['⭐', 56, 36, 14, { sh: 0, z: 410, m: 'twinkle' }]]),
     pages: [
-      { bg: 'farm', dusk: [60, 52], a: SB_SKYSTARS(2), t: ['It is night on the farm.', 'The moon is up.'] },
-      { bg: 'farm', dusk: [60, 52], a: [['🐄', 44, 90, 30, { k: 'animals:cow' }], SB_ZZZ(30, 52)], t: ['The cow is sleepy.', 'Good night, cow.'], c: [[1, 'z', 'show']] },
-      { bg: 'farm', dusk: [60, 52], a: [['🐎', 46, 90, 30, { k: 'animals:horse' }], SB_ZZZ(32, 52)], t: ['The horse is sleepy.', 'Good night, horse.'], c: [[1, 'z', 'show']] },
-      { bg: 'farm', dusk: [60, 52], a: [['🐑', 46, 90, 26, { k: 'animals:sheep' }], SB_ZZZ(34, 56)], t: ['The sheep is sleepy.', 'Good night, sheep.'], c: [[1, 'z', 'show']] },
-      { bg: 'farm', dusk: [60, 52], a: [['🦆', 46, 92, 22, { k: 'animals:duck' }], SB_ZZZ(36, 62)], t: ['The duck is sleepy.', 'Good night, duck.'], c: [[1, 'z', 'show']] },
-      { bg: 'farm', dusk: [60, 52], a: [['🐄', 22, 88, 22, {}], ['🐎', 46, 90, 22, {}], ['🐑', 68, 90, 18, {}], ['🦆', 86, 94, 13, {}]].concat(SB_SKYSTARS(0)), t: ['The stars are shining.', 'Good night, farm.', 'Sweet dreams.'], c: [[0, 's1', 'show'], [0, 's2', 'show'], [0, 's3', 'show'], [0, 's4', 'show'], [0, 's5', 'show']] }
+      Object.assign(SB_FARMNIGHT([SB_STAR(58, 22, 9), ['🐄', 30, 90, 24, {}], ['🐑', 74, 92, 18, {}]]),
+        { t: ['Once upon a time, a little star lived in the sky.', 'Every night, the star looked down at a farm.'], c: [[0, 'star', 'grow']] }),
+      Object.assign(SB_FARMNIGHT([SB_STAR(58, 22, 9), ['🐄', 30, 90, 24, {}], ['🐑', 74, 92, 18, {}]]),
+        { t: ['One night, the little star came down.', 'Down, down, down, to the sleepy farm.'], c: [[0, 'star', 'to', 55, 44], [1, 'star', 'to', 52, 74, 12]] }),
+      Object.assign(SB_FARMNIGHT([['🐄', 40, 90, 30, { k: 'animals:cow' }], SB_STAR(72, 60, 11), SB_ZZZ(26, 50)]),
+        { t: ['“Good night, cow,” said the little star.', 'The cow closed her big brown eyes.'], c: [[0, 'star', 'grow'], [1, 'z', 'show']] }),
+      Object.assign(SB_FARMNIGHT([['🐎', 42, 90, 30, { k: 'animals:horse' }], SB_STAR(74, 58, 11), SB_ZZZ(28, 50)]),
+        { t: ['“Good night, horse,” said the little star.', 'The horse closed his eyes too.'], c: [[0, 'star', 'grow'], [1, 'z', 'show']] }),
+      Object.assign(SB_FARMNIGHT([['🐑', 32, 90, 24, { k: 'animals:sheep' }], ['🦆', 62, 94, 16, { k: 'animals:duck' }], SB_STAR(85, 60, 10), SB_ZZZ(20, 56), SB_ZZZ(54, 72, 'z2')]),
+        { t: ['“Good night, sheep. Good night, duck.”', 'Soon, all the animals were asleep.'], c: [[0, 'star', 'grow'], [1, 'z', 'show'], [1, 'z2', 'show', 600]] }),
+      Object.assign(SB_FARMNIGHT([['🐄', 20, 88, 22, {}], ['🐎', 44, 90, 22, {}], ['🐑', 66, 90, 18, {}], ['🦆', 84, 94, 13, {}], SB_STAR(50, 66, 11)].concat(SB_SKYSTARS(0, SB_SKY_R))),
+        { t: ['Then the little star flew back up to the sky.', 'The star shone over the farm all night long.', 'Good night, little star. Sweet dreams.'],
+          c: [[0, 'star', 'to', 61, 23, 9], [1, 's1', 'show'], [1, 's2', 'show', 400], [1, 's4', 'show', 800], [1, 's5', 'show', 1200], [1, 'star', 'grow']] })
     ] } },
   { id: 'night3', tr: 'Yıldızları sayalım', icon: '⭐', story: { title: 'Counting stars', calm: 1,
     cover: { bg: 'park', dusk: [334, 52], a: SB_TREES.concat([['🦉', 50, 93, 24, {}]], SB_SKYSTARS(5)) },
     pages: [
-      { bg: 'park', dusk: [334, 52], a: SB_TREES.concat([['🦉', 50, 93, 22, { id: 'bubu' }]], SB_SKYSTARS(0)), t: ['Bubu looks at the sky.', 'One star.'], c: [[1, 's1', 'show']] },
-      { bg: 'park', dusk: [334, 52], a: SB_TREES.concat([['🦉', 50, 93, 22, { id: 'bubu' }]], SB_SKYSTARS(1)), t: ['Two stars.', 'Three stars.'], c: [[0, 's2', 'show'], [1, 's3', 'show']] },
-      { bg: 'park', dusk: [334, 52], a: SB_TREES.concat([['🦉', 50, 93, 22, { id: 'bubu' }]], SB_SKYSTARS(3)), t: ['Four stars.', 'Five stars.'], c: [[0, 's4', 'show'], [1, 's5', 'show']] },
-      { bg: 'park', dusk: [334, 52], a: SB_TREES.concat([['🦉', 50, 93, 22, { id: 'bubu' }]], SB_SKYSTARS(5)), t: ['So many stars!', 'Good night, stars.'], c: [[0, 's1', 'grow'], [0, 's3', 'grow'], [0, 's5', 'grow']] },
-      { bg: 'night', a: SB_INBED.concat([SB_ZZZ(64, 32)]), t: ['Good night, little one.', 'Sweet dreams.'], c: [[1, 'z', 'show']] }
+      { bg: 'park', dusk: [334, 52], a: SB_TREES.concat([SB_OWL()], SB_SKYSTARS(0)), t: ['Once upon a time, the night sky was dark.', '“Where are the stars?” said Bubu.'], c: [[1, 'bubu', 'shake']] },
+      { bg: 'park', dusk: [334, 52], a: SB_TREES.concat([SB_OWL(), SB_GLINT(50, 58, 'sp', 10)], SB_SKYSTARS(0)), t: ['So Bubu made a wish.', '“Little stars, little stars, please come out!”'], c: [[0, 'sp', 'show'], [1, 'bubu', 'hop']] },
+      { bg: 'park', dusk: [334, 52], a: SB_TREES.concat([SB_OWL()], SB_SKYSTARS(0)), t: ['One star came out.', 'Two stars.', 'Three stars.'], c: [[0, 's1', 'show'], [1, 's2', 'show'], [2, 's3', 'show']] },
+      { bg: 'park', dusk: [334, 52], a: SB_TREES.concat([SB_OWL()], SB_SKYSTARS(3)), t: ['Four stars.', 'Five stars!', 'Now the sky was full of light.'], c: [[0, 's4', 'show'], [1, 's5', 'show'], [2, 's1', 'grow'], [2, 's3', 'grow'], [2, 's5', 'grow']] },
+      { bg: 'park', dusk: [334, 52], a: SB_TREES.concat([SB_OWL()], SB_SKYSTARS(5)), t: ['The stars danced, and the moon smiled.', 'Bubu counted them, again and again.'], c: [[0, 's2', 'grow'], [0, 's4', 'grow'], [1, 's1', 'grow'], [1, 's3', 'grow'], [1, 's5', 'grow']] },
+      { bg: 'night', a: SB_INBED.concat([SB_ZZZ(64, 32)]), t: ['One, two, three, four, five.', 'And Bubu fell fast asleep.', 'Good night, stars. Sweet dreams.'], c: [[1, 'z', 'show']] }
+    ] } },
+  { id: 'night4', tr: 'Ay Kayığı', icon: '⛵', story: { title: 'The Moon Boat', calm: 1,
+    cover: SB_SEANIGHT(SB_ABOARD(52).concat(SB_SKYSTARS(5, SB_SKY_R))),
+    pages: [
+      { bg: 'beach', dusk: [76, 50], a: [['⛵', 66, 62, 26, { id: 'boat', sh: 0, z: 60 }], SB_OWL(24, 21)],
+        t: ['Once upon a time, there was a little boat.', 'Every night, the boat sailed to Dreamland.'], c: [[0, 'boat', 'grow']] },
+      { bg: 'beach', dusk: [76, 50], a: [['⛵', 66, 62, 26, { id: 'boat', sh: 0, z: 60 }], SB_OWL(24, 21)],
+        t: ['“Please take me with you,” said Bubu.', 'And Bubu hopped into the little boat.'], c: [[0, 'bubu', 'wave'], [1, 'bubu', 'to', 63, 58, 10]] },
+      Object.assign(SB_SEANIGHT(SB_ABOARD(22).concat(SB_SKYSTARS(3, SB_SKY_R))),
+        { t: ['The boat sailed over the quiet sea.', 'Swish, swish, swish, went the little waves.'], c: [[0, 'boat', 'to', 52, 76], [0, 'bubu', 'to', 48, 71]] }),
+      Object.assign(SB_SEANIGHT(SB_ABOARD(34).concat([['🐳', 76, 95, 30, { id: 'whale', sh: 0, hid: 1, m: 'fly', z: 80 }]], SB_SKYSTARS(3, SB_SKY_R))),
+        { t: ['A big blue whale came up to say hello.', '“Good night, Bubu,” sang the whale.'], c: [[0, 'whale', 'show'], [1, 'whale', 'grow']] }),
+      Object.assign(SB_SEANIGHT(SB_ABOARD(52).concat([['🐢', 18, 96, 15, { sh: 0, z: 80 }], ['🐟', 84, 93, 11, { sh: 0, z: 80 }], ['🐠', 72, 98, 9, { sh: 0, z: 81 }], SB_ZZZ(26, 80), SB_ZZZ(88, 80, 'z2')], SB_SKYSTARS(4, SB_SKY_R))),
+        { t: ['The turtle was sleeping.', 'The little fish were sleeping too.'], c: [[0, 'z', 'show'], [1, 'z2', 'show']] }),
+      { bg: 'island', dusk: [330, 54], a: [['⛵', 10, 66, 24, { id: 'boat', sh: 0, z: 60 }], ['🦉', 7, 62, 9, { id: 'bubu', sh: 0, z: 61 }]].concat(SB_SKYSTARS(5)),
+        t: ['At last, the boat came to a little island.', 'It was Dreamland, soft and still.'], c: [[0, 'boat', 'to', 20, 66], [0, 'bubu', 'to', 17, 62], [1, 'bubu', 'to', 50, 84, 20]] },
+      { bg: 'island', dusk: [330, 54], a: [['⛵', 20, 66, 24, { id: 'boat', sh: 0, z: 60 }], ['🦉', 50, 84, 20, { id: 'bubu' }], SB_ZZZ(62, 56)].concat(SB_SKYSTARS(5)),
+        t: ['Bubu lay down under the stars.', 'The little boat waited until morning.', 'Good night, Bubu. Sweet dreams.'], c: [[0, 'z', 'show', 1200], [1, 'boat', 'grow']] }
+    ] } },
+  { id: 'night5', tr: 'Küçük Ejderha', icon: '🐉', story: { title: 'The Little Dragon', calm: 1,
+    cover: Object.assign(SB_CAVENIGHT([['🐉', 60, 93, 34, { z: 320, cls: 'dim' }], ['⭐', 38, 44, 12, { sh: 0, z: 410, m: 'twinkle' }]]), { lit: [38, 40] }),
+    pages: [
+      Object.assign(SB_CAVENIGHT([SB_DRAGON]), { t: ['Once upon a time, a little dragon lived in a cave.', 'All day long, the little dragon was brave.'], c: [[1, 'dragon', 'hop']] }),
+      Object.assign(SB_CAVENIGHT([SB_DRAGON]), { t: ['But at night, the cave was very dark.', '“I am afraid of the dark,” said the little dragon.'], c: [[1, 'dragon', 'shake'], [1, 'dragon', 'feel', '💧']] }),
+      Object.assign(SB_CAVENIGHT([SB_DRAGON, SB_STAR(40, 16, 8)]), { t: ['A tiny star heard the little dragon.', 'The star flew down, down, down to the cave.'], c: [[0, 'star', 'grow'], [1, 'star', 'to', 36, 56, 12]] }),
+      Object.assign(SB_CAVENIGHT([SB_DRAGON, SB_STAR(36, 56, 12)]), { lit: [36, 50], t: ['“Do not be afraid,” said the star.', '“I will be your night light.”'], c: [[0, 'star', 'grow'], [1, 'star', 'grow']] }),
+      Object.assign(SB_CAVENIGHT([SB_DRAGON, SB_STAR(36, 56, 12), SB_GLINT(24, 44), SB_GLINT(47, 40, 'sp2', 6)]), { lit: [36, 50], t: ['The star shone, soft and gold.', 'Now the cave was not dark at all.'], c: [[0, 'sp', 'show'], [0, 'sp2', 'show', 500], [1, 'dragon', 'hop']] }),
+      Object.assign(SB_CAVENIGHT([SB_DRAGON, SB_STAR(36, 56, 12), SB_ZZZ(78, 54)]), { lit: [36, 50], t: ['The little dragon gave a big, warm yawn.', 'And the dragon slept until the morning.', 'Good night, little dragon. Sweet dreams.'], c: [[1, 'z', 'show']] })
     ] } }
 ];
 // İşaretler (konuşma ve duygu): ❗ ❓ 💧 ❤ 🎵 💤
@@ -5859,10 +6045,10 @@ function sbActor(a, n, dead, H){
   const idle = o.m || (!dead && SB_ALIVE.indexOf(e) > -1 ? 'breath' : '');            // canlılar boştayken hafifçe nefes alır
   const label = o.k && WORD[o.k] ? say(WORD[o.k]) : hero ? H.n : '';
   const from = dead || !o.in ? null : o.in === 'l' ? [-20, a[2]] : o.in === 'r' ? [120, a[2]] : o.in === 'u' ? [a[1], -12] : [a[1], 140];
-  return `<${tag} class="sb-a${flip ? ' flip' : ''}${idle ? ' m-' + idle : ''}${o.hid && !dead ? ' gone' : ''}"${dead ? ' aria-hidden="true"' : ` data-act="sbtap" data-n="${n}"${label ? ` aria-label="${label}"` : ' aria-hidden="true" tabindex="-1"'}`}${o.id ? ` data-id="${o.id}"` : ''}${from ? ` data-x="${a[1]}" data-y="${a[2]}"` : ''} style="left:${from ? from[0] : a[1]}%;top:${from ? from[1] : a[2]}%;width:${a[3]}%;z-index:${o.z || Math.round(a[2])}${o.r ? `;rotate:${o.r}deg` : ''};--d:-${(n * .7 % 3).toFixed(1)}s">${o.sh === 0 ? '' : '<span class="sh"></span>'}<span class="in">${sbSprite(e)}</span></${tag}>`;
+  return `<${tag} class="sb-a${flip ? ' flip' : ''}${idle ? ' m-' + idle : ''}${o.cls ? ' ' + o.cls : ''}${o.hid && !dead ? ' gone' : ''}"${dead ? ' aria-hidden="true"' : ` data-act="sbtap" data-n="${n}"${label ? ` aria-label="${label}"` : ' aria-hidden="true" tabindex="-1"'}`}${o.id ? ` data-id="${o.id}"` : ''}${from ? ` data-x="${a[1]}" data-y="${a[2]}"` : ''} style="left:${from ? from[0] : a[1]}%;top:${from ? from[1] : a[2]}%;width:${a[3]}%;z-index:${o.z || Math.round(a[2])}${o.r ? `;rotate:${o.r}deg` : ''};--d:-${(n * .7 % 3).toFixed(1)}s">${o.sh === 0 ? '' : '<span class="sh"></span>'}<span class="in">${sbSprite(e)}</span></${tag}>`;
 }
 const SB_MOON = q => `<svg class="sb-stars" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="${q[0]}" cy="${q[1]}" r="46" fill="#FFF6C8" opacity=".16"/><circle cx="${q[0]}" cy="${q[1]}" r="23" fill="#FFF6C8"/><circle cx="${q[0] - 7}" cy="${q[1] - 5}" r="4" fill="#E9DFA6"/><circle cx="${q[0] + 8}" cy="${q[1] + 6}" r="5.5" fill="#E9DFA6"/>${[[30, 30], [96, 60], [150, 20], [210, 52], [262, 26], [300, 96], [372, 110], [20, 104], [180, 96]].filter(p => Math.abs(p[0] - q[0]) > 40 || Math.abs(p[1] - q[1]) > 40).map((p, k) => `<circle class="${k % 2 ? 'sb-twinkle' : ''}" cx="${p[0]}" cy="${p[1]}" r="1.7" fill="#fff" opacity=".85"/>`).join('')}</svg>`;
-const sbPlate = (pg, dead, H) => `<div class="sb-plate${pg.dusk ? ' dusk' : ''}${dead ? '' : ' live'}" data-bg="${pg.bg}"><div class="sb-cam">${SCENES[pg.bg]()}${pg.a.map((a, n) => (dead && (a[4] || {}).hid) ? '' : sbActor(a, n, dead, H || SB_HEROES[0])).join('')}</div>${pg.dusk ? SB_MOON(pg.dusk) : ''}</div>`;
+const sbPlate = (pg, dead, H) => `<div class="sb-plate${pg.dusk ? ' dusk' : ''}${pg.lit ? ' lit' : ''}${dead ? '' : ' live'}" data-bg="${pg.bg}"${pg.lit ? ` style="--lx:${pg.lit[0]}%;--ly:${pg.lit[1]}%"` : ''}><div class="sb-cam">${SCENES[pg.bg]()}${pg.a.map((a, n) => (dead && (a[4] || {}).hid) ? '' : sbActor(a, n, dead, H || SB_HEROES[0])).join('')}</div>${pg.dusk ? SB_MOON(pg.dusk) : ''}</div>`;
 // Kitaplık: kitaplar raflarda, kapak resimleriyle durur. Hepsi her zaman açıktır (çocuk istediği kitabı seçer).
 function libraryHTML(gid){
   const night = gid === 'bedtime', shelves = night ? [{ tr: 'Uyku masalları', en: 'Bedtime stories', books: SB_NIGHT.map(B => B.id) }] : SB_SHELVES;
@@ -6266,7 +6452,7 @@ const GROUPS = [
   { id: 'letters', tr: 'Harfler', en: 'Letters', icon: '🔤', color: '--c-pink', gift: '✏️',
     stops: ['abc1', 'abc2', 'chant22', 'q_letter1', 'abc3', 'abc4', 'q_letter2', 'abc5', 'abc6', 'abc7', 'rv_letters'] },
   { id: 'bedtime', tr: 'Uyku masalları', en: 'Bedtime stories', icon: '🌙', color: '--c-violet', gift: '🌟',
-    stops: ['night1', 'night2', 'night3'] },
+    stops: ['night1', 'night2', 'night3', 'night4', 'night5'] },
   { id: 'adventure', tr: 'Maceralar', en: 'Adventures', icon: '📚', color: '--c-teal', gift: '🧭',
     stops: SB_STOPS.map(st => st.id) }
 ];
@@ -6856,7 +7042,7 @@ function viewStop(i){
   function adventure(){
     const ST = stop.story, branch = !!ST.places, calm = !!ST.calm;
     // Uyku masalı: yumuşak ses, loş ekran; çocuk yalnızca dinler (dokunma görevi ve düğme yok, sayfalar kendiliğinden çevrilir).
-    if (calm){ calmVoice = true; cleanup = () => { calmVoice = false; T.end(); }; }
+    if (calm){ calmVoice = true; lullStart(); cleanup = () => { calmVoice = false; lullStop(); T.end(); }; }
     const nightly = () => { if (calm){ const a = $('#act'); if (a) a.classList.add('nightly'); } };
     const TOTAL = branch ? ST.open.length + ST.places[0].pages.length + ST.places[0].fork.a.pages.length + ST.close.length : ST.pages.length;
     let H = SB_HEROES[0], pageNo = 0;
@@ -6884,9 +7070,9 @@ function viewStop(i){
       b.innerHTML = `<div class="sb sb-cover turn"><div class="sb-jacket">${plate(ST.cover, true)}<div class="sb-ribbon"><b class="sb-title" lang="en">${ST.title}</b>${S.settings.showTr && stop.tr ? `<i lang="tr">${stop.tr}</i>` : ''}</div><span class="sb-seal" aria-hidden="true">${owlSVG()}</span></div><div class="sb-side">
         ${calm ? '' : `<div class="go-row sb-ctl"><button class="next-btn" data-act="next" aria-label="Kitabı aç">${ICON.play}</button></div>`}</div></div>`;
       if (calm){
-        sfx.lull();
+        if (!LULL.on) sfx.lull();
         const intro = [['en', "It's story time."], ['en', ST.title], ['en', 'Listen.']];
-        after(Promise.all([T.talk(intro, intro), wait(2600)]).then(x => x[0]), next, 900);
+        after(Promise.all([T.talk(intro, intro), wait(1200)]).then(x => x[0]), next, 500);
         return;
       }
       T.talk(title, title);
@@ -6900,7 +7086,7 @@ function viewStop(i){
       leaf();
       const b = frame(bar(pageNo, TOTAL)), lines = pg.t.map(tx), F = calm ? null : pg.find;
       nightly();
-      b.innerHTML = `<div class="sb turn" data-page="${pageNo}">${plate(pg)}<div class="sb-side"><button class="sb-text" data-act="sbread" lang="en" data-pg="${pageNo + 1} / ${TOTAL}" aria-label="Sayfayı tekrar dinle">${lines.map((l, k) => `<span class="l${l === SB_END ? ' fin' : ''}" data-l="${k}">${l} </span>`).join('')}${F ? `<span class="l q" data-l="q" hidden>${tx(F.ask)}</span><span class="l" data-l="y" hidden>${tx(F.yes)}</span>` : ''}</button>
+      b.innerHTML = `<div class="sb turn" data-page="${pageNo}">${plate(pg)}<div class="sb-side"><button class="sb-text" data-act="sbread" lang="en" data-pg="${pageNo + 1} / ${TOTAL}" aria-label="Sayfayı tekrar dinle">${calm ? '<span class="sb-tale">' : ''}${lines.map((l, k) => `<span class="l${l === SB_END ? ' fin' : ''}" data-l="${k}">${calm ? l.replace(/^Once upon a time,/, '<i class="once">Once upon a time,</i>') : l} </span>`).join('')}${F ? `<span class="l q" data-l="q" hidden>${tx(F.ask)}</span><span class="l" data-l="y" hidden>${tx(F.yes)}</span>` : ''}${calm ? '</span>' : ''}</button>
         ${calm ? '' : `<div class="go-row sb-ctl"><button class="next-btn" data-act="next" aria-label="Sonraki sayfa" hidden>${ICON.play}</button></div>`}</div></div>`;
       if (!calm) sfx.flip();
       const box = $('.sb-text', b), nextBtn = $('.next-btn', b), all = lines.map((l, k) => [String(k), l]);
@@ -6913,7 +7099,7 @@ function viewStop(i){
         $$(`.sb-a[data-id="${id}"]`, b).forEach(el => {
           if (kind === 'to'){ el.style.left = a1 + '%'; el.style.top = a2 + '%'; if (a3) el.style.width = a3 + '%'; el.classList.add('walk'); T.later(() => el.classList.remove('walk'), 1100); }
           else if (kind === 'hide') el.classList.add('gone');
-          else if (kind === 'show') el.classList.remove('gone');
+          else if (kind === 'show'){ if (a1) T.later(() => el.classList.remove('gone'), a1); else el.classList.remove('gone'); }   // a1: gecikme (ms) — "one by one"
           else if (kind === 'turn') el.classList.toggle('flip');
           else if (kind === 'fx'){ if (fx[a1]) fx[a1](el, 6); }
           else if (kind === 'talk') el.classList.add('saying');                    // konuşanın üstünde balon; cümle bitene kadar durur
@@ -6941,9 +7127,9 @@ function viewStop(i){
         const my = ++rd, step = T.step;
         for (const it of list){
           mark(it[0]);
-          await T.beat([['en', it[1]]], calm ? 2000 : 900);
+          await T.beat([['en', it[1]]], calm ? 0 : 900);
           if (!T.alive || step !== T.step || my !== rd) return false;
-          await wait(calm ? 1100 : 620);                        // cümleler arasında nefes: küçük çocuk duyduğunu resimle eşleştirsin
+          await wait(calm ? 560 : 620);                         // cümleler arasında nefes: küçük çocuk duyduğunu resimle eşleştirsin (uyku sesi zaten yavaştır)
           if (!T.alive || step !== T.step || my !== rd) return false;
         }
         return true;
@@ -6951,7 +7137,7 @@ function viewStop(i){
       const targets = () => F ? $$(`.sb-a[data-id="${F.id}"]`, b) : [];
       const hint = () => targets().forEach(el => el.classList.add('hint'));
       function showNext(){
-        if (calm){ mode = 'done'; mark(-1); const tok = T.step; T.whenActive().then(() => { if (T.alive && tok === T.step) T.later(() => { pageNo++; next(); }, 1500); }); return; }
+        if (calm){ mode = 'done'; mark(-1); const tok = T.step; T.whenActive().then(() => { if (T.alive && tok === T.step) T.later(() => { pageNo++; next(); }, 380); }); return; }
         mode = 'done'; mark(-1); nextBtn.hidden = false;
         T.demo = () => pointHand(nextBtn);
         if (T.pic) T.later(T.demo, 400);
@@ -6965,7 +7151,7 @@ function viewStop(i){
         if (T.pic) T.later(T.demo, 500);
         T.setIdle([() => T.talk(q, q), hint]);
       }
-      T.later(() => read(all).then(ok => { if (!ok || !T.alive) return; if (F) askFind(); else showNext(); }), 500);
+      T.later(() => read(all).then(ok => { if (!ok || !T.alive) return; if (F) askFind(); else showNext(); }), calm ? 420 : 500);
       viewActs.replay = viewActs.sbread = () => {             // metne ya da hoparlöre dokununca sayfa baştan okunur
         if (calm || mode === 'read' || mode === 'won' || !T.ready()) return;
         sfx.tap(); T.resume();
@@ -7044,11 +7230,11 @@ function viewStop(i){
     const b = frame(bar(99, 0));
     b.innerHTML = tellHTML() + stopDoneHTML(warm ? stop : i, words, rw);
     const calm = !!(stop.story && stop.story.calm);
-    if (calm){ const a = $('#act'); if (a) a.classList.add('nightly'); }
+    if (calm){ const a = $('#act'); if (a) a.classList.add('nightly'); const ic = $('.stop-done-ico', b); if (ic) ic.insertAdjacentHTML('afterend', '<p class="tale-end" lang="en">The end</p>'); }
     T.bubble(calm ? '<b lang="en">Good night!</b>' : '<b lang="en">You did it!</b>');
-    if (calm) sfx.lull(); else { sfx.win(); confettiBig(); cheerBubu(); }
+    if (calm){ if (LULL.on) lullLinger(); else sfx.lull(); } else { sfx.win(); confettiBig(); cheerBubu(); }
     viewActs.rhear = el => { const w = WORD[el.dataset.key]; sfx.tap(); retrigger(el, 'bounce'); T.say([['en', A(say(w))]]); };
-    const line = calm ? [['en', 'Good night!'], ['en', 'Sweet dreams!']] : rw && rw.big ? [['en', 'You finished it all!'], ['en', 'A big gift for your pet!']] : [['en', 'You did it!']].concat(rw ? [['en', rw.treat ? 'A treat for your pet!' : 'A gift for your pet!']] : []);
+    const line = calm ? [['en', SB_END], ['en', 'Good night!'], ['en', 'Sweet dreams!']] : rw && rw.big ? [['en', 'You finished it all!'], ['en', 'A big gift for your pet!']] : [['en', 'You did it!']].concat(rw ? [['en', rw.treat ? 'A treat for your pet!' : 'A gift for your pet!']] : []);
     if (rw && rw.big && !calm) T.later(confettiBig, 900);
     T.talk(line, line);
     T.demo = () => pointHand($('.big-round.go'));
@@ -7095,7 +7281,7 @@ function allLines(){
   if (PATH.some(st => st.tricks && st.tricks.length)) ['No Bubu says? Tap the hand!', "Bubu didn't say!", 'Tap the hand!'].forEach(t => add(t, 'core'));
   PATH.forEach(st => { if (st.type === 'says') st.items.forEach(it => add(A(it[1].slice(0, -1)), 'core')); if (st.pages){ add(st.title, 'core'); st.pages.forEach(pg => pg.lines.forEach(t => add(t, 'core'))); } });
   PATH.forEach(st => { if (st.type !== 'adventure') return;
-    if (st.story.calm) sbLines(st.story).concat(["It's story time.", 'Listen.', 'Good night!', 'Sweet dreams!']).forEach(t => add('~' + t, 'night'));     // yumuşak sesle okunacaklar
+    if (st.story.calm) sbLines(st.story).concat(["It's story time.", 'Listen.', SB_END, 'Good night!', 'Sweet dreams!']).forEach(t => add('~' + t, 'night'));     // yumuşak sesle okunacaklar
     else { const V = sbVoices(st.story); sbLines(st.story).forEach(t => add(t, 'story' + (V[t] ? '@' + V[t] : ''))); } });
   PATH.forEach(st => { if (st.type === 'sort') add(st.ask, 'core'); if (st.type === 'count' || st.type === 'paint') st.items.forEach(it => add(it[2], 'core')); });
   PATH.forEach(st => { if (st.qa) [st.model.q, st.model.ans].concat(st.qa.map(r => r.q)).forEach(t => add(t, 'core')); });
@@ -7109,7 +7295,7 @@ function allLines(){
   }));
   return L;
 }
-window.__bubu = { accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
+window.__bubu = { lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];
@@ -7132,8 +7318,9 @@ document.addEventListener('visibilitychange', () => {
   const T = curTask;
   if (document.hidden){                                  // kilitli ekranda Bubu konuşmasın, sürükleme yarıda kalmasın
     if (T){ T.paused = true; if (T.placer) T.placer.cancelDrag(); clearTimeout(T.idleT); }
-    stopSpeech();
+    stopSpeech(); lullHush(true);
   } else {
+    lullHush(false);
     const r = $('.act-btn.replay');
     if (r){ if (reduced){ r.classList.add('cue'); setTimeout(() => r.classList.remove('cue'), 3000); } else retrigger(r, 'hop'); }
     if (T) T.armIdle();
@@ -7181,6 +7368,7 @@ const ACT = {
     S.settings[k] = v; save(); renderSettings();
     if (k === 'openAll' && current.name === 'group' && $('#road.road')){ const r = $('#road'); if (r) r.outerHTML = roadHTML(GROUPS.find(x => x.id === current.arg).k); }
     if (k === 'sfx' && v) sfx.tap();
+    if (k === 'music' && !v) lullStop(.6);
     if (k === 'accent') loadManifest();
     if (k === 'accent') speak(v === 'uk' ? 'Hello! This is British English.' : 'Hello! This is American English.');
     if (k === 'slow') speak("Hello! Let's learn English.");
