@@ -336,5 +336,9 @@
     110: 'aksam', 115: 'yagmur', 120: 'kar', 130: 'sis', 135: 'gece', 140: 'gece',
     210: 'sis', 215: 'aksam', 220: 'gece', 230: 'aksam', 235: 'gece', 240: 'kar',
   };
-  for (const L of LV.ALL) if (HAVA_ATA[L.id]) L.hava = HAVA_ATA[L.id];
+  // hava olayları (yağmur, kar, sis, fırtına) kapalı: bölümler açık havada, akşam ya da gece geçer (fırtınalı gece → gece).
+  // LV.HAVA_OLAYLARI = true yapılırsa eski havalar geri gelir.
+  LV.HAVA_OLAYLARI = false;
+  const sadeHava = (h) => (LV.HAVA_OLAYLARI ? h : h === 'firtina' ? 'gece' : h === 'aksam' || h === 'gece' ? h : null);
+  for (const L of LV.ALL) { const h = HAVA_ATA[L.id] && sadeHava(HAVA_ATA[L.id]); if (h) L.hava = h; else if (HAVA_ATA[L.id]) L.eskiHava = HAVA_ATA[L.id]; } // eskiHava: bölümün ayarlı trafik sıklığı korunur
 })();

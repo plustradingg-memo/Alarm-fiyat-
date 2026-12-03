@@ -807,7 +807,7 @@
   LV.prep = function (def) {
     const L = Object.assign({}, def);
     L.mode = L.mode || 'road';
-    const hk = L.hava && LV.HAVA_K && LV.HAVA_K[L.hava];
+    const hv = L.hava || L.eskiHava, hk = hv && LV.HAVA_K && LV.HAVA_K[hv]; // hava olayı kaldırılan bölümde de trafik sıklığı aynı kalır
     if (hk && hk.v < 1 && !def.havaAyarli) L.spawn = Math.round(def.spawn * (1 + (1 - hk.v) * 0.75) * 100) / 100;
     const size = (b, kind) => {
       if (b.role === 'arr' || b.role === 'dep') return [2.0, 1.0];

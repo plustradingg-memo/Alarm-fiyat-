@@ -251,6 +251,9 @@ ve otoyol yok) 22 bölümde kaybeder.
 
 ## Hava ve gün saati
 
+**Hava olayları kapalı:** Bölümlerde yağmur, kar, sis ve fırtına yoktur; kritik bölümler ve adı uyan bazı bölümler
+yalnızca **akşam** ya da **gece** geçer (fırtınalı gece → gece). Havası kalkan bölümlerin ayarlı trafik sıklığı
+korunur (`eskiHava`); `LV.HAVA_OLAYLARI = true` eski havaları geri getirir. Aşağıdaki anlatım havalar açıkken geçerlidir.
 Kritik bölümler (bölge sınavları) ve adı uyan bazı bölümler **akşam**, **gece**, **yağmur**, **kar**, **sis** ya da
 **fırtınalı gece** geçer (`js/lv-kent.js` HAVA_ATA). Görünüm `js/lv-view.js` HAVA: gökyüzü, ışık, kameraya göre
 ayarlanan sis (tahtanın yakın yanı net kalır), karda mavi-gri kar zemini, yağmurda ıslak asfalt ve yağmur çizgileri,
