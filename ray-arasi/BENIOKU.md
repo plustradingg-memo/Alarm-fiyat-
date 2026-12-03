@@ -495,7 +495,7 @@ Büyükşehir hepsi. Bulutlu bölgeye çizim yapılmaz.
 
 **Gemiler:** Liman bağlanınca bir kargo gemisi denizden gelir, limana yanaşır, yük boşaltır ve açık denize döner.
 
-**Hava:** Her gün 06.00'da hava belirlenir (ilk gün hep açık): açık, yağmur, sis ya da kar. Yağmurda araçlar %15,
+**Hava:** Hava olayları atölyede kapalıdır, hava hep açıktır (`WS.City.havaOlaylari = true` ile yeniden açılır). Açıkken: her gün 06.00'da hava belirlenir (ilk gün hep açık): açık, yağmur, sis ya da kar. Yağmurda araçlar %15,
 siste %20, karda %32 yavaşlar. Yağmurda gök gri, zemin ıslak ve koyu, ekranın önünden yağmur akar; karda zemin
 beyazlar, kar taneleri düşer; siste uzaklar puslanır. Üst şeritteki saatin yanında hava simgesi görünür, hava
 değişince söylenir.

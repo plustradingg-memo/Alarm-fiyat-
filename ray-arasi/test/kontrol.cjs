@@ -632,7 +632,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     c.havaZorla = null; c.update(0.05); ws.frame(0.016);
     return r;
   });
-  ok(hv.ilk === 'acik' && ['acik', 'yagmur', 'sis', 'kar'].every((k) => hv.say[k] > 0), 'her gün 06.00\'da hava değişiyor; ilk gün açık, 80 günde ' + Object.entries(hv.say).map(([k, v]) => k + ' ' + v).join(', '));
+  ok(hv.ilk === 'acik' && hv.say.acik === 80, 'hava olayları kapalı: 80 günün hepsinde hava açık');
   ok(hv.k < 0.75 && hv.enHizli <= hv.k + 0.02, 'karda araçlar yavaşlıyor (en hızlı araç azami hızının %' + Math.round(hv.enHizli * 100) + '\'i)');
   ok(/Kar yağıyor/.test(hv.toast) && hv.cip === 'kar' && /kar/.test(hv.katman), 'kar başlayınca söylendi, saatte kar simgesi ve ekranda kar taneleri var: "' + hv.toast + '"');
   ok(/Yağmur başladı/.test(hv.yagmur), 'yağmur başlayınca söylendi: "' + hv.yagmur + '"');
@@ -661,7 +661,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     return r;
   });
   ok(mv.sira === 'ilkbahar,yaz,sonbahar,kis,ilkbahar', 'mevsimler üçer günde bir değişiyor: ' + mv.sira.replace(/,/g, ' → '));
-  ok(mv.yazKar === 0 && mv.kisKar > 0 && mv.yazAcik > mv.kisAcik, 'yazın kar yok, açık hava çok; kışın kar yağıyor (yaz açık ' + mv.yazAcik + ', kış kar ' + mv.kisKar + ' gün)');
+  ok(mv.yazKar === 0 && mv.kisKar === 0, 'hava olayları kapalı: mevsimler değişse de yağmur ve kar yok');
   ok(mv.yaz[0] < mv.kis[0] && mv.yaz[1] > mv.kis[1] * 5, 'yazın okul tatil (trafik ' + mv.yaz[0].toFixed(2) + '), plaj dolu (' + mv.yaz[1].toFixed(2) + '); kışın plaj boş');
   ok(mv.gunYaz < 0.3 && mv.gunKis > 0.9 && mv.sabahKis > 0.3 && mv.sabahYaz === 0, 'yazın günler uzun, kışın kısa (19.36\'da yaz ışığı ' + mv.gunYaz.toFixed(2) + ', kış ' + mv.gunKis.toFixed(2) + ')');
   ok(mv.guzR[0] > mv.yazR[0] + 0.15 && mv.guzR[0] > mv.guzR[1] && Math.abs(mv.kisR[0] - mv.kisR[1]) < 0.12, 'ağaçlar sonbaharda sarı-turuncu, kışın yapraksız (gri-kahve)');

@@ -329,8 +329,10 @@
     mevsimK(type) { const k = this.mevsim().k[type]; return k == null ? 1 : k; }
     // gün numarası 06.00'da artar; havası tohumla belirlenir (ilk gün açık)
     gunNo() { return Math.floor(this.t / GUN + (SAAT0 - 6) / 24); }
+    // hava olayları (yağmur, sis, kar) atölyede kapalı: hava hep açık (testler havaZorla ile deneyebilir)
     hava() {
       if (this.havaZorla) return this.havaZorla;
+      if (!City.havaOlaylari) return 'acik';
       const d = this.gunNo(); if (d <= 0) return 'acik';
       let r = RA.rng(this.havaTohum * 31 + d * 7919)(); r = RA.rng(Math.floor(r * 1e9) + d)();
       const P = (this.mevsimZorla ? this.mevsim() : MEVSIM[Math.floor(d / MEVSIM_GUN) % 4]).p;
