@@ -1374,6 +1374,51 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       }, 'pet');
       await ap.context().close();
     }
+    for (const [w, h, dark] of [[375, 548, false], [667, 320, true]]){
+      const PET0 = { kind: 'puppy', day: 3, step: 4, days: 2, v: 2, treats: 2, items: ['🧸', '🪴'], closet: ['clothes:hat', 'clothes:cap'], style: ['clothes:hat'] };
+      const wp = await openPage(browser, { viewport: { width: w, height: h }, dark, save: { ...OLD_SAVE, pet: { ...PET0 } } });
+      await step(`${w}×${h}${dark ? ' koyu' : ''}: odadaki "dostlarım" düğmesi yedi hayvanı yeniden gösterir; yalnızca hayvan değişir, kazanılanlar kalır`, async () => {
+        const kept = p => JSON.stringify(['day', 'step', 'days', 'treats', 'items', 'closet', 'style'].map(k => p[k]));
+        const pick = async () => { await tap(wp, '#pals'); await waitFor(wp, '#adopt[data-mine]'); await wp.waitForTimeout(700); };
+        await tap(wp, '[data-act="pet"]'); await waitFor(wp, '.pet-scene.room'); await wp.waitForTimeout(600);
+        const stepWas = await wp.$eval('#acts', e => e.dataset.step);
+        const pb = await wp.$eval('#pals', e => { const r = e.getBoundingClientRect(), s = e.closest('.pet-scene').getBoundingClientRect();
+          const hit = sel => [...document.querySelectorAll(sel)].some(o => { const q = o.getBoundingClientRect(); return q.width && !(q.left >= r.right || q.right <= r.left || q.top >= r.bottom || q.bottom <= r.top); });
+          return { size: Math.round(Math.min(r.width, r.height)), inside: r.left >= s.left && r.right <= s.right && r.top >= s.top && r.bottom <= s.bottom, onTools: hit('.room-tools .tool-round, #treat') }; });
+        assert.ok(pb.size >= 50 && pb.inside && !pb.onTools, '"dostlarım" düğmesi: ' + JSON.stringify(pb));
+        // 1) Seçim ekranı: yedi hayvan, şimdiki dost işaretli; geri düğmesi hiçbir şeyi değiştirmeden odaya döner.
+        await pick();
+        await waitFor(wp, '#adopt .adopt-card.lit', 8000);                 // tanıtılan kart yerinde büyür; sıradan çıkıp ötekilerin üstüne binmez
+        const lit = await wp.$$eval('#adopt .adopt-card', els => { const ws = els.map(e => e.offsetWidth); return { min: Math.min(...ws), max: Math.max(...ws), pos: els.map(e => getComputedStyle(e).position) }; });
+        assert.ok(lit.max - lit.min <= 2 && lit.pos.every(p => p === 'relative'), 'tanıtılan kart yerinden çıkmamalı: ' + JSON.stringify(lit));
+        const cards = await wp.$$eval('#adopt .adopt-card', els => els.map(e => { const r = e.getBoundingClientRect(); return { kind: e.dataset.kind, mine: e.classList.contains('mine'), in: r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 }; }));
+        assert.equal(cards.length, 7); assert.ok(cards.every(c => c.in), 'ekran dışında kart var');
+        assert.deepEqual(cards.filter(c => c.mine).map(c => c.kind), ['puppy'], 'şimdiki dost işaretli olmalı');
+        const f = await fits(wp); assert.ok(f.docOverflow <= 0 && f.wide <= 0, 'seçim ' + JSON.stringify(f));
+        await wp.screenshot({ path: path.join(SHOTS, `pet-switch-${w}x${h}${dark ? '-dark' : ''}.png`) });
+        assert.equal(await wp.locator('.act-bar [data-act="exit"]').count(), 0, 'seçimden çıkış odaya olmalı');
+        await tap(wp, '.act-bar [data-act="petroom"]'); await waitFor(wp, '.pet-scene.room'); await wp.waitForTimeout(700);
+        assert.equal((await store(wp)).pet.kind, 'puppy');
+        // 2) Aynı dosta dokunmak: hiçbir şey değişmez.
+        await pick(); await clearSpoken(wp);
+        await tap(wp, '.adopt-card.mine'); await waitFor(wp, '.pet-scene.room'); await wp.waitForTimeout(700);
+        let pet = (await store(wp)).pet, said = (await spoken(wp)).map(x => x.text);
+        assert.equal(pet.kind, 'puppy'); assert.equal(kept(pet), kept(PET0));
+        assert.ok(said.includes("Hi! I'm Max!") && !said.includes("Let's be friends!"), 'aynı dost: ' + said.join(' | '));
+        // 3) Başka dost: tür ve ad değişir; gün, adım, mama, eşyalar, kıyafetler kalır.
+        await pick(); await clearSpoken(wp);
+        await tap(wp, '.adopt-card[data-kind="pony"]'); await waitFor(wp, '.pet-scene.room'); await wp.waitForTimeout(500);
+        pet = (await store(wp)).pet; said = (await spoken(wp)).map(x => x.text);
+        assert.equal(pet.kind, 'pony'); assert.equal(pet.name, 'Star'); assert.equal(kept(pet), kept(PET0), 'kazanılanlar korunmalı');
+        assert.ok(said.includes("Hi! I'm Star!") && said.includes("Let's be friends!"), 'yeni dost: ' + said.join(' | '));
+        assert.equal(await wp.$eval('#pet', e => e.dataset.kind), 'pony', 'yeni tür çizilmeli');
+        assert.equal(await wp.$eval('#acts', e => e.dataset.step), stepWas, 'gün kaldığı adımdan sürmeli');
+        assert.equal(await wp.locator('.room-tools .tool-round').count(), 2, 'gardırop ve oda düzeni yerinde olmalı');
+        assert.equal((await wp.textContent('#treat-n')).trim(), '2');
+        assert.deepEqual(wp.__errors, []);
+      }, 'pet');
+      await wp.context().close();
+    }
     const mp0 = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'kitten', day: 2, step: 4, days: 1 } } });
     await step('eski kayıt: 6 adımlı günün "akşam yemeği" adımı yeni günde akşam yemeğine denk gelir', async () => {
       await tap(mp0, '[data-act="pet"]'); await mp0.waitForSelector('#acts[data-now]');

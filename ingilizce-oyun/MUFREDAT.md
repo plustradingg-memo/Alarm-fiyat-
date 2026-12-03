@@ -39,7 +39,7 @@
 
 ## Minik Dostum: günlük rutinin içinde dil
 
-Çocuk bir hayvan seçer (köpek yavrusu, kedi yavrusu, tavşan, muhabbet kuşu, ördek yavrusu, midilli, hamster) ve onun gününü yaşatır. Burada yeni kelime "ders" olarak sunulmaz: duraklarda öğrenilen kelimeler gerçek bir ihtiyacın içinde yeniden kullanılır. Hayvan ihtiyacını birinci ağızdan söyler ("I'm hungry!"), çocuk dört resimden doğru işi seçer, sonra işi kendisi yapar. Bir gün 9 adımdır (sabah · öğle · akşam; her bölümden sonra bırakılabilir) ve dört günlük bir döngüyle değişir; aynı etkinlik her gelişte başka içerikle açılır.
+Çocuk bir hayvan seçer (köpek yavrusu, kedi yavrusu, tavşan, muhabbet kuşu, ördek yavrusu, midilli, hamster) ve onun gününü yaşatır. Burada yeni kelime "ders" olarak sunulmaz: duraklarda öğrenilen kelimeler gerçek bir ihtiyacın içinde yeniden kullanılır. Hayvan ihtiyacını birinci ağızdan söyler ("I'm hungry!"), çocuk dört resimden doğru işi seçer, sonra işi kendisi yapar. Bir gün 9 adımdır (sabah · öğle · akşam; her bölümden sonra bırakılabilir) ve dört günlük bir döngüyle değişir; aynı etkinlik her gelişte başka içerikle açılır. Çocuk odadaki pati düğmesiyle dostunu istediği zaman değiştirebilir ("Choose your pet!" · "A pony!" · "Hi! I'm Star!"); gün, mamalar, eşyalar ve kıyafetler kalır, böylece değiştirmek hiçbir şey kaybettirmez ve yedi hayvanın adı yeniden duyulur.
 
 | Etkinlik | Çocuğun yaptığı | Duyduğu kalıp | Pekişen alan |
 |---|---|---|---|

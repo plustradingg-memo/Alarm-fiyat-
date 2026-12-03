@@ -702,10 +702,15 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .adopt-pet{display:block;width:100%;aspect-ratio:200/210}
 .adopt-pet svg{width:100%;height:100%;overflow:visible}
 .adopt-card b{font-family:var(--font-display);font-size:clamp(12px,3.9vw,17px)}
-@media (orientation:landscape) and (max-height:540px){.adopt{flex-wrap:nowrap;max-width:none}.adopt-card{flex:1 1 0}}
-.adopt-card.spot{transform:scale(1.06);box-shadow:0 5px 0 var(--lip),0 0 0 6px var(--hl)}
+/* Yatay telefonda yedi kart tek sırada, bütün genişlikte durur (balonun altında); böylece her kart rahat dokunulacak kadar geniş kalır. */
+@media (orientation:landscape) and (max-height:540px){.adopt{flex-wrap:nowrap;max-width:760px}.adopt-card{flex:1 1 0}.act-body > .act-main.adopt-main{grid-column:1 / -1;grid-row:2}.act-body > .adopt-main ~ .go-row{display:none}}
+.adopt-card.lit{transform:scale(1.06);box-shadow:0 5px 0 var(--lip),0 0 0 6px var(--hl)}
 .adopt-card.chosen{background:var(--good-soft);transform:scale(1.06)}
 .adopt-card:disabled{opacity:.35}
+.adopt-card{position:relative}
+.adopt-card.mine{background:var(--good-soft)}
+.adopt-card.mine::after{content:"♥";position:absolute;top:-9px;right:-7px;width:26px;height:26px;border-radius:50%;background:#FF5E7E;color:#fff;border:2px solid var(--edge);display:grid;place-items:center;font-size:15px;line-height:1;font-family:system-ui,sans-serif}
+.tool-round.pals-btn{position:absolute;z-index:3;right:5%;bottom:5%;background:#FFF3DC}   /* pati izi koyu renkli: gece görünümünde de açık zeminde dursun */
 /* mutfak: kâse */
 .bowl{position:absolute;z-index:3;right:8%;bottom:6%;width:30%;max-width:130px;aspect-ratio:2/1;border:0;padding:0;background:none;border-radius:0 0 60px 60px}
 .bowl::before{content:"";position:absolute;inset:30% 0 0;border:2px solid var(--edge);border-radius:6px 6px 60px 60px;background:linear-gradient(#FF8A7A,#F26B5B)}
@@ -4095,7 +4100,7 @@ function viewPet(){
   }
   function render(name){
     T.clearStep();
-    app.innerHTML = `<div class="act pet-act" id="act">${bar(name === 'room' || name === 'adopt' || name === 'rest')}<div class="act-body" id="pb" tabindex="-1"></div></div>`;
+    app.innerHTML = `<div class="act pet-act" id="act">${bar(name === 'room' || (name === 'adopt' && !R.kind) || name === 'rest')}<div class="act-body" id="pb" tabindex="-1"></div></div>`;
     T.guard(name === 'adopt' ? 700 : 500);
     T.checkPic();
     wearAll = ['room', 'rest', 'closet', 'decor', 'night', 'adopt', 'feel', 'groom', 'shop'].indexOf(name) > -1;
@@ -4129,30 +4134,36 @@ function viewPet(){
   // Fırça, sünger gibi aletler hayvanın üstünde gezdirilir.
   const scrubOn = (html, cls, ms) => { const sc = $('#scrubber'); if (!sc) return; sc.innerHTML = html; sc.className = 'scrubber ' + cls; sc.hidden = false; T.later(() => { const x = $('#scrubber'); if (x) x.hidden = true; }, ms); };
   const SCREEN = {
+    // Hayvan seçimi. İlk girişte dost seçilir; sonra odadaki "dostlarım" düğmesiyle yeniden açılır ve dost değiştirilir.
+    // Değişimde yalnızca hayvan değişir: gün, mama, oda eşyaları ve kıyafetler aynen kalır (çocuk hiçbir şey kaybetmez).
     adopt(b){
-      const kinds = Object.keys(PET_KINDS);
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="adopt" id="adopt">${kinds.map(k => `<button class="adopt-card" data-act="adopt" data-kind="${k}" aria-label="${PET_KINDS[k].en}"><span class="adopt-pet">${petSVG(k)}</span><b lang="en">${PET_KINDS[k].en}</b></button>`).join('')}</div></div>` + emptyRow;
+      const kinds = Object.keys(PET_KINDS), mine = R.kind;
+      b.innerHTML = tellHTML() + `<div class="act-main adopt-main"><div class="adopt" id="adopt"${mine ? ` data-mine="${mine}"` : ''}>${kinds.map(k => `<button class="adopt-card${k === mine ? ' mine' : ''}" data-act="adopt" data-kind="${k}" aria-label="${PET_KINDS[k].en}${k === mine ? ' (şimdiki dostun)' : ''}"><span class="adopt-pet">${petSVG(k)}</span><b lang="en">${PET_KINDS[k].en}</b></button>`).join('')}</div></div>` + emptyRow;
       T.bubble('<span lang="tr">Minik Dostum</span>');
       const names = kinds.map(k => ['en', `A ${PET_KINDS[k].en}!`]);
       const full = [['en', 'Choose your pet!']].concat(names);
+      let picked = false;
       (async () => {
-        const tok = T.step, live = () => T.alive && tok === T.step && !R.kind;
+        const tok = T.step, live = () => T.alive && tok === T.step && !picked;
         if (!(await T.talk([full[0]], full)) || !live()) return;
         const els = $$('#adopt .adopt-card');
         for (let k = 0; k < els.length; k++){
           if (!live()) return;
-          els[k].classList.add('spot'); sfx.pet(kinds[k]);
+          els[k].classList.add('lit'); sfx.pet(kinds[k]);
           const r = await Promise.all([T.talk([names[k]], full), wait(700)]);
-          els[k].classList.remove('spot');
+          els[k].classList.remove('lit');
           if (!r[0]) return;
         }
       })();
       viewActs.adopt = el => {
-        if (R.kind || !T.ready()) return;
-        R.kind = el.dataset.kind; R.name = K().name; R.day = 1; R.step = 0; R.days = 0; R.outfit = []; R.muddy = false; save();
-        sfx.pet(R.kind); T.later(() => sfx.win(), 450); confettiAt(el, 50);
-        el.classList.add('chosen'); $$('#adopt .adopt-card').forEach(x => { if (x !== el) x.disabled = true; });
-        doneThen(T.talk([['en', `Hi! I'm ${R.name}!`], ['en', "Let's be friends!"]]), () => render('room'));
+        if (picked || !T.ready()) return;
+        picked = true;
+        const k = el.dataset.kind, same = k === mine;
+        if (!mine){ R.day = 1; R.step = 0; R.days = 0; R.outfit = []; R.muddy = false; }      // ilk seçim: gün baştan başlar
+        R.kind = k; R.name = K().name; save();
+        sfx.pet(k); if (!same){ T.later(() => sfx.win(), 450); confettiAt(el, 50); }
+        el.classList.add('chosen'); $$('#adopt .adopt-card').forEach(x => { x.classList.remove('lit'); if (x !== el) x.disabled = true; });
+        doneThen(T.talk([['en', `Hi! I'm ${R.name}!`]].concat(same ? [] : [['en', "Let's be friends!"]])), () => render(R.step >= 9 ? 'night' : 'room'));
       };
       T.setIdle([() => { T.talk([['en', 'Tap a pet!']], full); hopSeq($('#adopt')); }]);
     },
@@ -4163,6 +4174,7 @@ function viewPet(){
         ${R.items.map(it => { const at = decorAt(it); return `<span class="decor emo" style="left:${at[0]}%;top:${at[1]}%" aria-hidden="true">${it}</span>`; }).join('')}
         <span class="room-tools">${R.closet.length ? `<button class="tool-round" data-act="petgo" data-to="closet" aria-label="Gardırop"><span class="emo">👚</span></button>` : ''}${R.items.length ? `<button class="tool-round" data-act="petgo" data-to="decor" aria-label="Odayı düzenle"><span class="emo">🪄</span></button>` : ''}</span>
         <button class="treat-btn" data-act="treat" id="treat"${R.treats ? '' : ' hidden'} aria-label="Mama ver"><span class="emo">🦴</span><b id="treat-n">${R.treats}</b></button>
+        <button class="tool-round pals-btn" data-act="petgo" data-to="adopt" id="pals" aria-label="Dostunu değiştir"><span class="emo">🐾</span></button>
         <button class="pet-tap" data-act="pettap" aria-label="${R.name}">${petHTML(R)}</button></div></div>
         <div class="go-row pet-actions" id="acts" data-now="${st.act}" data-step="${petStep(R)}">${petActs(R, st.act).map(a => `<button class="pet-do" data-act="petdo" data-do="${a.id}" aria-label="${a.label}"><span class="emo">${a.icon}</span></button>`).join('')}</div>`;
       T.bubble(`<b lang="en">${st.need[0]}</b>`);
