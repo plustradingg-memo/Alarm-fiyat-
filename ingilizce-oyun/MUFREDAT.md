@@ -1,4 +1,4 @@
-# 4–6 yaş müfredatı (16 konu, 150 durak)
+# 4–6 yaş müfredatı (16 konu, 160 durak)
 
 ## Öğretim yaklaşımı
 
@@ -15,6 +15,15 @@
 - **Sınıflandırma.** Resim iki kutudan doğru olana konur; kelime bir kategoriyle ve tam cümleyle bağlanır ("The cow lives on the farm.").
 - **Sayarak alışveriş.** "Three apples, please!": ürünler tek tek sepete konur, Bubu her birinde sayar (birebir eşleme).
 - **Boyama.** "Colour the apple red!": renk ve nesne aynı cümlede; doğru renk seçilince çizim boyanır.
+- **Sayılar: önce say, sonra rakam.** Sayı kartında rakam tek başına durmaz: yanında parmaklarla gösterimi ve o kadar nesne vardır ("It's number three. Three apples!"). Sayma önce elle yapılır, rakam sonra gelir:
+  - *Dokunarak say:* çocuk her resme bir kez dokunur, Bubu sayar ("One! Two! Three!"), dokunulan resmin üstünde sayısı kalır (birebir eşleme); sonra "How many ducks?" sorusunun rakamı seçilir.
+  - *Sayı kitabı:* on sayfa, her sayfada bir sayı ("Three red apples."); çocuk resimdekilere dokunarak sayar. Saymak isteğe bağlıdır, sayfa saymadan da çevrilir.
+  - *Doğum günü pastası:* "I am three!" → pastaya üç mum konur, sonra mumlar üflenir (sayı = yaş, gerçek hayattan bir durum).
+  - *Sayı treni:* vagonlar sırayla sayılır, boş vagona gelen sayı seçilir ("What comes next?" / "What is missing?") — sayı sırası.
+  - *Roket geri sayımı:* 3, 5 ve 10'dan geriye; Bubu sayıyı söyler, çocuk rakama dokunur, "one"dan sonra roket kalkar ("Blast off!").
+  - *Renkli balonlar:* "Pop three red balloons!" — renk ve sayı aynı cümlede, iki bilgiyi birlikte dinleme.
+  - *Rakam çizme:* rakamın üstündeki noktalar yazılış yönünde parmakla izlenir (ya da sırayla dokunulur); bitince o kadar nesne belirir. Yanlış çizgi yoktur, yalnızca sıradaki nokta ilerler.
+  - *Ksilofon şarkısı:* Bubu "One, two, three, four, five!" derken çubuklar sırayla çalar; sonra çocuk birden ona kendi çalar. Her sayının kendi notası vardır (kalın → ince), sıra kulakla da duyulur.
 - **Melodi.** Tekerlemelerde her satırın dört notalık ezgisi ve ritmi vardır; sözler ritmin üstüne söylenir (şarkıcı sesi değil).
 - **Günün ısınması.** Günde bir kez, bütün konulardan en zayıf ve en uzun süredir sorulmamış 5 kelimelik kısa tekrar (aralıklı tekrar).
 - **Ev bağlantısı.** Durak sonunda ebeveyne Türkçe küçük bir öneri ("Evde deneyin"); ebeveyn raporu konu ilerlemesini ve zorlanılan kelimeleri gösterir.
@@ -121,18 +130,28 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 13 | Lunch Time (Öğle yemeği) | Kısa resimli kitap (resimde bul) | soup, cheese, ice cream | Bubu is hungry! It's time for lunch! |
 | 14 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Sayılar (Numbers) — 8 durak
+### Sayılar (Numbers) — 18 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
 | 1 | Sayılar | Öğren + eşleştirme | one, two, three, four | It's number one. |
-| 2 | Sayılar 2 | Öğren + kutuya koy | five, six, seven, eight | It's number five. |
-| 3 | Kaç tane? | Soru-cevap | three, one, five, two, six, four | How many apples? Two apples! / How many …? |
-| 4 | Say ve koy | Sayarak alışveriş | apple, banana, egg, carrot, cookie | Three apples, please! |
-| 5 | Sayılar 3 | Öğren + eşleştirme | nine, ten, one, five | It's number nine. |
-| 6 | Counting chant | Tekerleme | five, ten | One, two, three, four, five! |
-| 7 | Kaç tane? 2 | Soru-cevap | eight, ten, three, nine, seven, one | How many stars? Seven stars! / How many …? |
-| 8 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+| 2 | Dokun ve say | Dokunarak say | three, two, four, one | How many ducks? Three ducks! |
+| 3 | Sayılar 2 | Öğren + kutuya koy | five, six, seven, eight | It's number five. |
+| 4 | Rakam çiz | Rakam çizme | one, two, three, four, five | Draw number one! / It's number one. |
+| 5 | Kaç tane? | Soru-cevap | three, one, five, two, six, four | How many apples? Two apples! / How many …? |
+| 6 | Say ve koy | Sayarak alışveriş | apple, banana, egg, carrot, cookie | Three apples, please! |
+| 7 | Doğum günü pastası | Doğum günü pastası | three, five, four, six | Three candles, please! / I am three! |
+| 8 | Sayılar 3 | Öğren + eşleştirme | nine, ten, one, five | It's number nine. |
+| 9 | Dokun ve say 2 | Dokunarak say | six, eight, seven, ten, nine | How many eggs? Six eggs! |
+| 10 | Counting chant | Tekerleme | five, ten | One, two, three, four, five! |
+| 11 | Sayı treni | Sıradaki sayı (tren) | four, five, six, eight, ten | What comes next? / One, two, three, four! |
+| 12 | Rakam çiz 2 | Rakam çizme | six, seven, eight, nine, ten | Draw number six! / It's number six. |
+| 13 | The Number Song | Şarkı (ksilofon) | one … ten | One, two, three, four, five! Six, seven, eight, nine, ten! I can count from one to ten! |
+| 14 | Bubu Counts to Ten (Sayı kitabı) | Sayı kitabı (resimde say) | one … ten | Three red apples. Tap and count! Three apples! |
+| 15 | Renkli balonlar | Renk + sayı (balon) | red, blue, yellow, green, pink | Pop three red balloons! / Three red balloons! |
+| 16 | Kaç tane? 2 | Soru-cevap | eight, ten, three, nine, seven, one | How many stars? Seven stars! / How many …? |
+| 17 | Roket geri sayımı | Geri sayım (roket) | three, five, ten | 3→1, 5→1, 10→1 / Blast off! |
+| 18 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Vücudum ve ailem (My body and family) — 10 durak
 
@@ -284,8 +303,8 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 9 | The Snow Day (Karlı Gün) | Resimli kitap | carrot, hat | It is snowing! Everything is white. |
 | 10 | The Birthday Surprise (Doğum Günü Sürprizi) | Resimli kitap | — | Today is Max's birthday. Shh! It is a surprise. |
 
-Toplam: 16 konu, 150 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, kısa resimli kitap, tekrarlı resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
+Toplam: 16 konu, 160 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, kısa resimli kitap, tekrarlı resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, dokunarak say, sayı treni, geri sayım, doğum günü pastası, renkli balonlar, rakam çizme, ksilofon şarkısı, sayı kitabı, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
 
 ## Yeni durak eklemek
 
-`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `SB_MINI_STOP` kısa resimli kitap, `QA` soru-cevap, `SAYS` Bubu says, `BOOK` resimli kitap, `SORT` sınıflandırma, `COUNT` sayarak alışveriş, `PAINT` boyama, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.
+`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `SB_MINI_STOP` kısa resimli kitap, `QA` soru-cevap, `SAYS` Bubu says, `BOOK` resimli kitap, `SORT` sınıflandırma, `COUNT` sayarak alışveriş, `PAINT` boyama, `TOUCH` dokunarak say, `TRAIN` sayı treni, `ROCKET` geri sayım, `CAKE` pasta, `POP` renkli balonlar, `TRACE` rakam çizme, `SONG` ksilofon şarkısı, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.

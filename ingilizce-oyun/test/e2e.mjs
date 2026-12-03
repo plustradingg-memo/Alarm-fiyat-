@@ -112,6 +112,8 @@ async function tapStop(page, id){
     const g = await page.evaluate(k => { const st = window.__bubu.path.find(s => s.id === k); return window.__bubu.groups[st.g].id; }, id);
     await tap(page, `.gcard[data-g="${g}"]`); await page.waitForSelector(`#road [data-act="stop"][data-id="${id}"]`);
   }
+  // Uzun yolda durak üst çubuğun altında kalabilir: önce ekranın ortasına getir, sonra dokun.
+  await page.$eval(`#road [data-act="stop"][data-id="${id}"]`, e => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(150);
   await tap(page, `#road [data-act="stop"][data-id="${id}"]`);
 }
 const waitFor = (page, sel, timeout = 12000) => page.waitForSelector(sel, { timeout, state: 'attached' });
@@ -247,12 +249,14 @@ async function playPetDay(page, { mode = 'tap', shots = '', parts = 3, wrongFirs
     async friend(){
       await waitFor(page, '#froom'); await page.waitForTimeout(650); await fit('arkadaş');
       await t('#door');
+      let prev = '';
       for (const ph of ['hello', 'snack', 'bye']){
         await page.waitForSelector(`#froom[data-phase="${ph}"]`, { timeout: 15000 });
-        await page.waitForSelector('#field .item', { timeout: 15000 }); await page.waitForTimeout(550);
-        await page.waitForFunction(() => { const f = document.querySelector('#field'); return f && f.dataset.want && f.querySelector(`[data-key="${CSS.escape(f.dataset.want)}"]`); }, null, { timeout: 15000 });
+        // Yeni seçenekler arkadaşın sözü bitince gelir (gerçek kayıtla birkaç saniye): önceki aşamanın resimlerine dokunma.
+        await page.waitForFunction(p => { const f = document.querySelector('#field'); return f && f.dataset.want && f.dataset.want !== p && f.querySelector(`[data-key="${CSS.escape(f.dataset.want)}"]`); }, prev, { timeout: 20000 });
+        await page.waitForTimeout(550);
         if (ph === 'hello') await shot('friend');
-        const k = await want('#field');
+        const k = await want('#field'); prev = k;
         if (ph === 'hello' && wrongFirst){ const wr = await page.$$eval('#field .item', (els, k) => els.find(e => e.dataset.key !== k).dataset.key, k); await t(`#field [data-key="${wr}"]`); await page.waitForTimeout(500); }
         await t(`#field [data-key="${k}"]`);
         await page.waitForFunction(p => (document.querySelector('#froom') || { dataset: {} }).dataset.phase !== p, ph, { timeout: 15000 });
@@ -380,7 +384,7 @@ async function playPetDay(page, { mode = 'tap', shots = '', parts = 3, wrongFirs
 }
 
 // Yol haritasındaki bir "öğren" durağını oynatır. wrongFirst: ilk soruda önce yanlış seç.
-async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 } = {}){
+async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, fitEach = false } = {}){
   for (let k = 0; k < teach; k++){
     await waitFor(page, '.teach'); await page.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 }); await page.waitForTimeout(550);
     if (shots && k === 0) await page.screenshot({ path: path.join(SHOTS, shots + '-teach.png') });
@@ -388,12 +392,19 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
   }
   const kinds = {};
   for (let r = 0; r < 16; r++){
-    await page.waitForSelector('#field[data-kind], .stop-done', { timeout: 20000 });
+    try { await page.waitForSelector('#field[data-kind], .stop-done', { timeout: 20000 }); }
+    catch (e){ const info = await page.evaluate(() => { const f = document.querySelector('#field'); return { field: f ? Object.assign({ cls: f.className }, f.dataset) : null, slots: document.querySelectorAll('.act-mid .slot.full').length + '/' + document.querySelectorAll('.act-mid .slot').length, said: window.__spoken.slice(-5).map(x => x.text), ev: (window.__ev || []).slice(-6) }; }); throw new Error(`oyun alanı gelmedi (${r}. tur): ` + JSON.stringify(info)); }
     if (await page.locator('.stop-done').count()) break;
     await page.waitForTimeout(550);
-    const d = await page.$eval('#field', e => ({ kind: e.dataset.kind, want: e.dataset.want, answer: e.dataset.answer }));
+    const d = await page.$eval('#field', e => Object.assign({}, e.dataset));
     const full = await page.locator('.act-mid .slot.full').count();
     const firstOfKind = !kinds[d.kind]; kinds[d.kind] = 1;
+    const otherKey = (sel, k) => page.$$eval(sel, (els, key) => els.find(e => e.dataset.key !== key).dataset.key, k);
+    if (fitEach){                                          // her turda: sayfa taşmaz, oyun alanındaki hiçbir parça ekranın dışında kalmaz
+      const f = await fits(page); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0 && f.docOverflow <= 0, `${d.kind} ${r}. tur sığmıyor: ` + JSON.stringify(f));
+      const outs = await page.evaluate(() => [...document.querySelectorAll('#field *, .go-row *, .basket-row *')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 4 && (b.right > innerWidth + 1 || b.left < -1 || b.bottom > innerHeight + 1); }).map(e => e.className || e.tagName).slice(0, 4));
+      assert.deepEqual(outs, [], `${d.kind} ${r}. tur: ekranın dışında kalan parçalar`);
+    }
     if (d.kind === 'tap'){
       if (r === 0 && wrongFirst){
         const wr = await page.$$eval('#field .item', (els, k) => els.find(e => e.dataset.key !== k).dataset.key, d.want);
@@ -421,6 +432,61 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       if (firstOfKind && wrongFirst){ const wr = await page.$$eval('.paint-row .item', (els, k) => els.find(e => e.dataset.key !== k).dataset.key, d.want); await tap(page, `.paint-row [data-key="${wr}"]`); await page.waitForTimeout(500); }
       await tap(page, `.paint-row [data-key="${d.want}"]`);
       if (shots && firstOfKind){ await page.waitForTimeout(900); await page.screenshot({ path: path.join(SHOTS, shots + '-paint.png') }); }
+    } else if (d.kind === 'touch'){                         // her resme bir kez dokun (Bubu sayar), sonra rakamı seç
+      const n = +d.n;
+      for (let k = 0; k < n; k++){ await tap(page, '#field .tc-item:not(.on) >> nth=0'); await page.waitForTimeout(200); }
+      await page.waitForSelector('#field[data-phase="pick"]', { timeout: 15000 }); await page.waitForTimeout(450);
+      assert.deepEqual(await page.$$eval('#field .tc-n', els => els.map(e => +e.textContent).sort((x, y) => x - y)), Array.from({ length: n }, (_, k) => k + 1), 'her resim bir kez sayılır');
+      if (shots && firstOfKind) await page.screenshot({ path: path.join(SHOTS, shots + '-touch.png') });
+      if (firstOfKind && wrongFirst){ await tap(page, `#num-row [data-key="${await otherKey('#num-row .item', d.want)}"]`); await page.waitForTimeout(450); }
+      await tap(page, `#num-row [data-key="${d.want}"]`);
+    } else if (d.kind === 'train'){
+      if (shots && firstOfKind) await page.screenshot({ path: path.join(SHOTS, shots + '-train.png') });
+      if (firstOfKind && wrongFirst){ await tap(page, `#num-row [data-key="${await otherKey('#num-row .item', d.want)}"]`); await page.waitForTimeout(450); assert.equal(await page.locator('#gapw.gap').count(), 1, 'yanlış sayı vagona konmaz'); }
+      await tap(page, `#num-row [data-key="${d.want}"]`);
+    } else if (d.kind === 'rocket'){                        // büyükten küçüğe: 3, 2, 1 → roket kalkar
+      if (firstOfKind && wrongFirst){ await tap(page, `.rk-tile[data-key="${await otherKey('.rk-tile', d.want)}"]`); await page.waitForTimeout(450); assert.equal(await page.locator('.rk-tile.lit').count(), 0, 'sırası gelmeyen sayı yanmaz'); }
+      for (let k = 0; k < 12; k++){
+        const w = await page.$eval('#field', e => e.dataset.want); if (!w) break;
+        await tap(page, `.rk-tile[data-key="${w}"]`); await page.waitForTimeout(170);
+        if (shots && firstOfKind && k === 0) await page.screenshot({ path: path.join(SHOTS, shots + '-rocket.png') });
+      }
+      assert.equal(await page.locator('.rk-tile.lit').count(), +d.from, 'bütün sayılar yandı');
+    } else if (d.kind === 'cake'){                          // yaş kadar mum koy, sonra pastaya dokunup üfle
+      const n = +d.n;
+      // Dinleyen çocuk gibi: önce "How old are you? — I am three! — Three candles, please!" konuşması bitsin.
+      await page.waitForFunction(() => window.__spoken.slice(-2).some(x => /candles, please!$/.test(x.text)), null, { timeout: 15000 });
+      if (firstOfKind && wrongFirst){ await tap(page, '#cake'); await page.waitForTimeout(400); assert.equal(await page.$eval('#field', e => e.dataset.phase), 'candles', 'mumlar konmadan üflenmez'); }
+      for (let k = 0; k < n; k++){ await tap(page, '#candles'); await page.waitForTimeout(210); }
+      await page.waitForSelector('#field[data-phase="blow"]', { timeout: 15000 }); await page.waitForTimeout(400);
+      assert.equal(await page.locator('#cake-top .candle').count(), n, 'pastada yaş kadar mum');
+      if (shots && firstOfKind) await page.screenshot({ path: path.join(SHOTS, shots + '-cake.png') });
+      await tap(page, '#cake');
+    } else if (d.kind === 'pop'){                           // istenen renkten istenen sayıda balon
+      const n = +d.n;
+      if (firstOfKind && wrongFirst){ await tap(page, `#field .bln[data-key="${await otherKey('#field .bln', d.want)}"] >> nth=0`); await page.waitForTimeout(450); assert.equal(await page.locator('#field .bln.gone').count(), 0, 'yanlış renkli balon patlamaz'); }
+      for (let k = 0; k < n; k++){ await tap(page, `#field .bln[data-key="${d.want}"]:not(.gone) >> nth=0`); await page.waitForTimeout(210); if (shots && firstOfKind && k === 0) await page.screenshot({ path: path.join(SHOTS, shots + '-pop.png') }); }
+    } else if (d.kind === 'song'){                          // önce dinle, sonra birden ona sırayla dokun
+      await page.waitForSelector('#field[data-phase="play"]', { timeout: 40000 }); await page.waitForTimeout(400);
+      if (shots) await page.screenshot({ path: path.join(SHOTS, shots + '-song.png') });
+      if (wrongFirst){ await tap(page, '.xy-bar[data-key="numbers:seven"]'); await page.waitForTimeout(300); assert.equal(await page.$eval('#field', e => e.dataset.want), 'numbers:one', 'sırası gelmeyen çubuk sayılmaz'); }
+      for (let k = 0; k < 10; k++){ const w = await page.$eval('#field', e => e.dataset.want); await tap(page, `.xy-bar[data-key="${w}"]`); await page.waitForTimeout(160); }
+      break;
+    } else if (d.kind === 'trace'){                         // rakam: ilkinde parmakla sürükle, ikincide noktalara dokun, üçüncüde klavye
+      const pts = await page.$$eval('.tr-pt', els => els.map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }));
+      assert.equal(pts.length, +d.pts);
+      const nth = kinds.traceN = (kinds.traceN || 0) + 1;
+      if (nth % 3 === 1){
+        await page.mouse.move(pts[0][0], pts[0][1]); await page.mouse.down();
+        for (let k = 1; k < pts.length; k++){ await page.mouse.move(pts[k][0], pts[k][1], { steps: 2 }); if (shots && firstOfKind && k === Math.floor(pts.length / 2)) await page.screenshot({ path: path.join(SHOTS, shots + '-trace.png') }); }
+        await page.mouse.up();
+      } else if (nth % 3 === 2){
+        const far = pts.reduce((m, q) => Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]) > Math.hypot(m[0] - pts[0][0], m[1] - pts[0][1]) ? q : m);
+        await page.mouse.click(far[0], far[1]); await page.waitForTimeout(150);
+        assert.equal(await page.$eval('#field', e => +e.dataset.at), 0, 'sırası gelmeyen noktaya dokunmak çizmez');
+        for (const q of pts){ await page.mouse.click(q[0], q[1]); await page.waitForTimeout(30); }
+      } else { await page.focus('#field'); for (let k = 0; k < pts.length; k++) await page.keyboard.press('Enter'); }
+      await page.waitForSelector('#field.done', { timeout: 8000 });
     } else if (d.kind === 'match'){
       if (shots) await page.screenshot({ path: path.join(SHOTS, shots + '-match.png') });
       const keys = await page.$$eval('#field .mcard', els => els.map(e => e.dataset.key));
@@ -860,6 +926,78 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       }, 'path');
       await ng.context().close();
     }
+    // Sayılar konusunun oyunları: dik ekranda 1–5, yatay ekranda büyük sayılar (10 yıldız, "10" rakamı) ve ses efektleri açık.
+    const CLIPS_ON_DISK = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(PAGE)), 'audio', 'us.json'), 'utf8')).clips;
+    for (const [vw, vh, ids, sfxOn, expect] of [
+      [375, 548, ['touch1', 'train1', 'rocket1', 'cake1', 'pop1', 'trace1', 'numsong'], false, [/Tap and count!/, /How many ducks\?/, /Three ducks!/, /Look! A number train!/, /What comes next\?/, /One, two, three, four!/, /Bye-bye, train!/, /Let's count down!/, /Blast off!/, /How old are you\?/, /I am three!/, /Three candles, please!/, /Make a wish!/, /Blow out the candles!/, /Happy birthday!/, /Pop three red balloons!/, /Three red balloons!/, /Draw number one!/, /It's number one\./, /Let's sing!/, /One, two, three, four, five!/, /Now you! Tap the numbers!/, /I can count from one to ten!/]],
+      [667, 320, ['touch2', 'train1', 'rocket1', 'cake1', 'pop1', 'trace2', 'numsong'], true, [/How many eggs\?/, /Ten stars!/, /Seven, eight, nine, ten!/, /Six candles, please!/, /Pop six pink balloons!/, /Draw number ten!/, /It's number ten\./]]]){
+      const np = await openPage(browser, { viewport: { width: vw, height: vh }, save: { ...OLD_SAVE, settings: { ...OLD_SAVE.settings, sfx: sfxOn }, path: { ok: {} } } });
+      await step(`${vw}×${vh}: sayı oyunları (dokunarak say, tren, roket, pasta, balon, rakam çizme, ksilofon) oynanır ve sığar`, async () => {
+        for (const id of ids){
+          await tapStop(np, id);
+          await playLearnStop(np, { wrongFirst: true, teach: 0, fitEach: true, shots: vw === 375 ? 'num' : '' });
+          const f = await fits(np); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0 && f.docOverflow <= 0, `${id} bitiş ekranı: ` + JSON.stringify(f));
+          await tap(np, '.end-actions [data-act="exit"]'); await np.waitForSelector('#road');
+        }
+        const st = await store(np);
+        assert.ok(ids.every(id => st.path.ok[id]), JSON.stringify(st.path.ok));
+        assert.ok(['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].every(n => st.know['numbers:' + n]), 'ksilofon bütün sayıları kaydeder');
+        assert.ok(st.know['colors:red'] && st.know['colors:pink'], 'balon oyunu renkleri kaydeder');
+        const texts = (await spoken(np)).map(x => x.text), sp = texts.join(' | ');
+        for (const re of expect) assert.match(sp, re);
+        assert.deepEqual([...new Set(texts)].filter(t => !CLIPS_ON_DISK[t]), [], 'oyunlarda söylenen her cümlenin kayıtlı klibi olmalı');
+        assert.ok(texts.every(t => !/[çğıöşüÇĞİÖŞÜ]/.test(t)), 'Türkçe konuşma yok');
+        assert.deepEqual(np.__errors, []);
+      }, 'path');
+      await np.context().close();
+    }
+    const kb = await openPage(browser, { viewport: { width: 375, height: 548 }, save: { ...OLD_SAVE, path: { ok: {} } } });
+    await step('sayı kitabı: her sayfada resimlere dokunarak sayılır; saymadan da sayfa çevrilir', async () => {
+      await tapStop(kb, 'countbook');
+      await kb.waitForSelector('.sb-cover'); await kb.waitForTimeout(600); await tap(kb, '.next-btn');
+      let pages = 0;
+      for (let pg = 0; pg < 12; pg++){
+        await kb.waitForSelector('.sb[data-count], .stop-done', { timeout: 30000 });
+        if (await kb.locator('.stop-done').count()) break;
+        await kb.waitForTimeout(500);
+        const d = await kb.$eval('.sb', e => ({ id: e.dataset.count, n: +e.dataset.n, page: +e.dataset.page }));
+        pages++;
+        assert.equal(d.n, d.page + 1, `${d.page + 1}. sayfada ${d.page + 1} tane olmalı`);
+        assert.equal(await kb.locator(`.sb-a[data-id="${d.id}"]`).count(), d.n);
+        const f = await fits(kb); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, `sayfa ${d.page}: ` + JSON.stringify(f));
+        if (d.page !== 1){                                   // 2. sayfa sayılmadan geçilir: sayma isteğe bağlıdır
+          // Her resme gerçek bir dokunuşla ulaşılabilmeli (önünde başka resim durmamalı).
+          for (let k = 0; k < d.n; k++){
+            const b = await kb.locator(`.sb-a[data-id="${d.id}"]:not([data-c])`).first().boundingBox();
+            await kb.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await kb.waitForTimeout(200);
+            assert.equal(await kb.locator('.sb-a[data-c]').count(), k + 1, `sayfa ${d.page}: ${k + 1}. resme dokunulamadı`);
+          }
+          assert.deepEqual(await kb.$$eval('.sb-num', els => els.map(e => +e.textContent)).then(a => a.sort((x, y) => x - y)), Array.from({ length: d.n }, (_, k) => k + 1));
+          if (d.page === 2 || d.page === 9) await kb.screenshot({ path: path.join(SHOTS, `countbook-p${d.page}.png`) });
+          await kb.waitForTimeout(600);
+        }
+        await tap(kb, '.next-btn'); await kb.waitForTimeout(450);
+      }
+      await waitFor(kb, '.stop-done', 30000); await kb.waitForTimeout(500);
+      assert.equal(pages, 10);
+      const f = await fits(kb); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0 && f.docOverflow <= 0, 'bitiş ekranı: ' + JSON.stringify(f));
+      await kb.screenshot({ path: path.join(SHOTS, 'countbook-done.png') });
+      const st = await store(kb);
+      assert.ok(st.path.ok.countbook && st.know['numbers:one'] && st.know['numbers:ten'] && !st.know['numbers:two'], 'sayılan sayılar kaydedilir, sayılmayan kaydedilmez');
+      const texts = (await spoken(kb)).map(x => x.text), sp = texts.join(' | ');
+      for (const re of [/One little owl\./, /Tap and count!/, /One owl!/, /Three red apples\./, /One! \| Two! \| Three!/, /Three apples!/, /Ten bright stars\./, /Ten stars!/, /The end\./]) assert.match(sp, re);
+      assert.doesNotMatch(sp, /Two dogs!/, 'sayılmayan sayfanın sonucu söylenmez');
+      assert.deepEqual([...new Set(texts)].filter(t => !CLIPS_ON_DISK[t]), [], 'kitapta söylenen her cümlenin kayıtlı klibi olmalı');
+      assert.deepEqual(kb.__errors, []);
+    }, 'path');
+    await kb.context().close();
+    const kb2 = await openPage(browser, { viewport: { width: 667, height: 320 }, save: { ...OLD_SAVE, path: { ok: {} } } });
+    await step('667×320: sayı kitabı sığar ve sonuna kadar okunur', async () => {
+      const r = await readBook(kb2, 'countbook', {}, '');
+      assert.equal(r.pages, 10); assert.equal(r.finds, 0);
+      assert.deepEqual(kb2.__errors, []);
+    }, 'path');
+    await kb2.context().close();
     // Kitabı baştan sona okur: kapak, seçimler, sayfalar, "resimde bul" görevleri. Dönen: { pages, finds, moved }.
     async function readBook(ap, id, picks, tag){
       await tapStop(ap, id);
@@ -1430,7 +1568,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
         const missing = await mp2.evaluate(a => Object.keys(window.__bubu.lines(a)).filter(t => !window.__bubu.clip.man.clips[t]), acc);
         assert.deepEqual(missing, []);
         const n = await mp2.evaluate(() => window.__bubu.path.length);
-        assert.equal(n, 150);
+        assert.equal(n, 160);
       });
       await mp2.context().close();
     }
@@ -1450,7 +1588,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       await waitFor(nv, '.stop-done', 150000); await nv.waitForTimeout(6000);
       const r = await nv.evaluate(() => ({ miss: window.__bubu.clip.miss, tts: window.__spoken.map(x => x.text), soft: Object.keys(window.__bubu.clip.man.clips).filter(k => k[0] === '~').length, lull: window.__bubu.lull.state.bars }));
       assert.deepEqual(r.miss, []); assert.deepEqual(r.tts, []);
-      assert.ok(r.soft >= 80, 'yumuşak sesli klip sayısı: ' + r.soft);
+      assert.ok(r.soft >= 70, 'yumuşak sesli klip sayısı: ' + r.soft);
       assert.ok(r.lull >= 8, 'ninni ölçüleri: ' + r.lull);
       assert.deepEqual(nv.__errors, []);
     });

@@ -19,10 +19,18 @@ const rows = await p.evaluate(() => {
     else if (s.type === 'book'){ kind = 'Resimli kitap'; name = s.title; pat = s.pages[0].lines.join(' '); }
     else if (s.type === 'adventure'){ const B = s.story; name = B.title + ' (' + s.tr + ')'; const finds = uniq((B.pages || []).map(pg => pg.find && (pg.a.find(a => a[4] && a[4].id === pg.find.id) || [])[4]).filter(o => o && o.k).map(o => en(o.k)));
       kind = B.places ? 'Resimli kitap (seçimli)' : B.calm ? 'Uyku masalı (resimli, yumuşak ses)' : ['adventure', 'bedtime'].indexOf(window.__bubu.groups[s.g].id) < 0 ? 'Kısa resimli kitap (resimde bul)' : 'Resimli kitap'; words = B.places ? B.places.map(P => P.id).join(', ') : finds.join(', ') || '—'; pat = (B.pages ? B.pages[0].t : B.open[0].t).slice(0, 2).join(' ').replace(/\{N\}/g, 'Bubu'); }
-    else if (s.type === 'listen'){ kind = 'Uyku masalı (dinleme)'; name = s.title; pat = s.pages[0].lines.join(' '); }
+    if (s.type === 'adventure' && (s.story.pages || []).some(pg => pg.cnt)){ kind = 'Sayı kitabı (resimde say)'; words = 'one … ten'; pat = s.story.pages[2].t[0] + ' Tap and count! ' + s.story.pages[2].cnt.say; }
+    if (s.type === 'listen'){ kind = 'Uyku masalı (dinleme)'; name = s.title; pat = s.pages[0].lines.join(' '); }
     else if (s.type === 'sort'){ kind = 'Sınıflandırma'; pat = s.ask + ' / ' + s.items[0][2]; }
     else if (s.type === 'count'){ kind = 'Sayarak alışveriş'; pat = s.items[0][2]; }
     else if (s.type === 'paint'){ kind = 'Boyama'; pat = s.items[0][2]; }
+    else if (s.type === 'touch'){ kind = 'Dokunarak say'; pat = s.items[0][2] + ' ' + s.items[0][3]; }
+    else if (s.type === 'train'){ kind = 'Sıradaki sayı (tren)'; pat = 'What comes next? / ' + s.lines[0][1]; }
+    else if (s.type === 'rocket'){ kind = 'Geri sayım (roket)'; pat = s.items.map(n => n + '→1').join(', ') + ' / Blast off!'; }
+    else if (s.type === 'cake'){ kind = 'Doğum günü pastası'; pat = s.say.find(t => /candles/.test(t)) + ' / ' + s.lines[0][1]; }
+    else if (s.type === 'pop'){ kind = 'Renk + sayı (balon)'; pat = s.say[0] + ' / ' + s.lines[0][1]; }
+    else if (s.type === 'trace'){ kind = 'Rakam çizme'; pat = s.say[0] + ' / ' + s.lines[0][1]; }
+    else if (s.type === 'song'){ kind = 'Şarkı (ksilofon)'; name = s.title; words = 'one … ten'; pat = s.lines.map(l => l[1]).join(' '); }
     else if (s.type === 'review'){ kind = 'Tekrar'; words = 'grubun en zayıf 6 kelimesi'; name = '**Tekrar**'; }
     else if (s.type === 'story'){ kind = 'Hikâye'; name = "Bubu'nun Pikniği"; words = 'apple, red, rabbit'; pat = 'Put the apple in the basket!'; }
     else if (s.type === 'market'){ kind = 'Oyun'; name = 'Minik Market'; words = 'meyve ve sebzeler'; pat = 'Banana, please! / Thank you!'; }

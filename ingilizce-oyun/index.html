@@ -845,6 +845,10 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .stop-done{display:grid;justify-items:center;gap:10px}
 .stop-done-ico{font-size:clamp(64px,20vw,96px);line-height:1;animation:hop 1.2s ease-in-out 2}
 .learned-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.done-main .learned-row.many.lots{gap:5px}
+.done-main .learned-row.many.lots .r-item{width:calc((min(100vw,430px) - 64px) / 5);max-width:66px;padding:4px 1px 3px;border-radius:14px}
+.done-main .learned-row.many.lots .r-item .pic{font-size:calc(var(--item) * .3)}
+.done-main .learned-row.many.lots .r-item b{font-size:11px}
 @media (prefers-reduced-motion:reduce){ .stop.now{box-shadow:0 5px 0 var(--lip),0 0 0 8px var(--sun)} }
 
 /* ---------- durak oyunları ve hediyeler ---------- */
@@ -1077,6 +1081,31 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
   .done-main .learned-row.many .r-item .pic{font-size:calc(var(--item) * .36)}
   .done-main .learned-row.many .r-item b{font-size:12px}
 }
+/* çok kısa dik ekran (küçük telefon + tarayıcı çubukları): büyük resim gizlenir ki düğmeler ekranda kalsın */
+@media (orientation:portrait) and (max-height:520px){
+  #act:not(.nightly) .done-main .stop-done-ico{display:none}
+  #act:not(.nightly) .done-main .rating svg{width:34px;height:34px}
+  #act:not(.nightly) .done-main .gift{padding:5px 14px;font-size:18px}
+  #act:not(.nightly) .done-main .learned-row .r-item{padding:4px 1px 3px}
+  #act:not(.nightly) .done-main .learned-row .r-item .pic{font-size:calc(var(--item) * .32)}
+}
+/* yatay ve kısa ekran: bitiş kartı iki sütun (solda resim ve yıldızlar, sağda hediye ve öğrenilen kelimeler) */
+@media (orientation:landscape) and (max-height:540px){
+  #act:not(.nightly) .done-main .stop-done{grid-template-columns:auto auto;grid-template-areas:"ico gift" "stars learned";align-items:center;justify-content:center;gap:6px 16px}
+  #act:not(.nightly) .done-main .stop-done-ico{grid-area:ico;font-size:clamp(38px,15svh,56px)}
+  #act:not(.nightly) .done-main .rating{grid-area:stars;gap:4px}
+  #act:not(.nightly) .done-main .rating svg{width:32px;height:32px}
+  #act:not(.nightly) .done-main .gift{grid-area:gift;padding:5px 14px;font-size:18px}
+  #act:not(.nightly) .done-main .learned-row{grid-area:learned;gap:5px;max-width:calc(var(--item) * 3.4)}
+  #act:not(.nightly) .done-main .learned-row .r-item{flex:0 0 auto;width:calc(var(--item) * .62);padding:4px 1px 3px;border-radius:14px}
+  #act:not(.nightly) .done-main .learned-row .r-item .pic{font-size:calc(var(--item) * .3)}
+  #act:not(.nightly) .done-main .learned-row .r-item b{font-size:11px}
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:620px){
+  .end-actions{gap:4px}
+  .end-actions .big-round{width:52px;height:52px}
+  .end-actions .big-act{font-size:12px}
+}
 .task-text{font-weight:800;font-size:17px;line-height:1.4;margin:6px 0 10px;color:var(--text)}
 .report-btn{width:100%;margin:10px 0 4px}
 .report-modal h3{font-size:17px;margin:16px 0 8px}
@@ -1128,6 +1157,8 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .sort-bin.chosen{border-style:solid;box-shadow:0 5px 0 var(--lip),0 0 0 7px var(--sun)}
 .sort-bin.hint-glow{box-shadow:0 5px 0 var(--lip),0 0 0 9px var(--sun)}
 .field.count .item.gone{visibility:hidden}
+.field.four.count{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:10px}
+@media (orientation:landscape) and (max-height:540px){.field.four.count{grid-template-columns:repeat(4,auto);gap:6px 10px}.field.four.count .item{width:calc(var(--item) * .7);height:calc(var(--item) * .7);font-size:calc(var(--item) * .42)}}
 .count-box{position:relative;display:grid;place-items:center;width:clamp(120px,min(40vw,24svh),180px);aspect-ratio:1.2;font-size:clamp(84px,min(30vw,18svh),140px);line-height:1}
 .count-in{position:absolute;inset:6% 12% 34%;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:0 2px;font-size:.2em;z-index:1}
 .count-num{position:absolute;right:-6%;top:-6%;min-width:44px;height:44px;padding:0 8px;border-radius:999px;background:var(--sun);color:var(--on-candy);border:2px solid var(--edge);box-shadow:0 3px 0 var(--lip);display:grid;place-items:center;font-family:var(--font-display);font-size:26px;line-height:1}
@@ -1146,6 +1177,143 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
   .sort-bin{width:min(20vw,36svh,150px);font-size:min(11vw,20svh,80px)}
   .paint-pic{width:min(34vw,56svh,240px)}
   .count-box{width:min(22vw,40svh,150px);font-size:min(16vw,30svh,110px)}
+}
+/* ---- sayılar: sayı kartı, dokunarak say, tren, roket, pasta, balonlar, ksilofon, rakam çizme ---- */
+.teach.num .teach-pic{font-size:min(30vw,15svh,140px)}
+.numcard{display:grid;justify-items:center;gap:.05em}
+.nc-top{display:flex;align-items:center;gap:.16em}
+.nc-top .digit{font-size:1em}
+.nc-hands{display:flex;gap:.03em}
+.hand-n{display:block;width:.5em;height:.6em;overflow:visible}
+.nc-objs{display:flex;flex-wrap:wrap;justify-content:center;gap:.04em .06em;font-size:.25em;max-width:5.6em;line-height:1.1}
+.nc-objs span{display:grid;animation:pop-in .3s calc(.4s + var(--k) * 90ms) both}
+.teach.num .teach-line b{display:block;color:var(--text);font-weight:800}
+.num-row{gap:14px}
+.num-row.wait{visibility:hidden}
+.num-row .item{width:calc(var(--item) * .88);height:calc(var(--item) * .88);font-size:calc(var(--item) * .6)}
+.tc{--cols:3;--rows:1;--tch:36svh;--tc:min(calc((min(100vw,560px) - 44px - (var(--cols) - 1) * 10px) / var(--cols)),calc((var(--tch) - (var(--rows) - 1) * 10px) / var(--rows)),124px);
+  display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:10px;width:calc(var(--cols) * var(--tc) + (var(--cols) - 1) * 10px + 4px);max-width:100%}
+.tc.n1{--cols:1}.tc.n2{--cols:2}.tc.n4{--cols:2;--rows:2}.tc.n5,.tc.n6{--rows:2}.tc.n7,.tc.n8{--cols:4;--rows:2}.tc.n9{--rows:3}.tc.n10{--cols:5;--rows:2}
+.tc-item{position:relative;width:var(--tc);height:var(--tc);flex:none;padding:0;border:0;background:none;border-radius:22px;font-size:calc(var(--tc) * .8);line-height:1;display:grid;place-items:center;rotate:var(--r);filter:drop-shadow(0 3px 2px rgba(20,30,60,.18));-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tc-item.soft{animation:boing .5s}
+.tc-n{position:absolute;right:0;top:0;min-width:calc(var(--tc) * .38);height:calc(var(--tc) * .38);padding:0 4px;border-radius:999px;background:var(--sun);color:var(--on-candy);border:2px solid var(--edge);box-shadow:0 2px 0 var(--lip);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;font-size:calc(var(--tc) * .24);line-height:1;rotate:calc(var(--r) * -1);animation:pop-in .25s both}
+.tc-n:empty{display:none}
+.train{position:relative;width:100%;display:grid;justify-items:center;overflow:hidden;padding:10px 0 4px}
+.tr-set{display:flex;align-items:flex-end;gap:5px;--w:clamp(44px,min(14vw,13svh),92px);animation:train-in .9s cubic-bezier(.2,.8,.3,1) both}
+.tr-loco{font-size:calc(var(--w) * 1.1);line-height:1;margin-bottom:calc(var(--w) * .02)}
+.wagon{position:relative;flex:none;width:var(--w);height:calc(var(--w) * .92);margin-bottom:calc(var(--w) * .2);border-radius:16px 16px 10px 10px;border:3px solid var(--line);background:linear-gradient(to top,var(--d) 0 16%,var(--paper) 16%);display:grid;place-items:center;font-size:calc(var(--w) * .62);line-height:1}
+.wagon::before,.wagon::after{content:"";position:absolute;bottom:calc(var(--w) * -.25);width:calc(var(--w) * .3);aspect-ratio:1;border-radius:50%;background:#9AA6C8;border:3px solid var(--line);box-sizing:border-box}
+.wagon::before{left:9%}.wagon::after{right:9%}
+.wagon.gap{border-style:dashed;background:var(--paper-2)}
+.wagon.gap .digit{color:var(--text-soft);-webkit-text-stroke:0}
+.wagon.soft{animation:boing .5s}
+.tr-rail{width:100%;height:8px;border-top:4px solid #8A7A66;background:repeating-linear-gradient(90deg,#A8947A 0 10px,transparent 10px 26px);opacity:.85}
+.train.go .tr-set{animation:train-out 1.5s cubic-bezier(.5,0,.9,.5) forwards}
+@keyframes train-in{from{transform:translateX(110vw)}}
+@keyframes train-out{to{transform:translateX(-125vw)}}
+.rk{display:grid;gap:10px;justify-items:center;width:100%}
+.rk-pad{position:relative;display:grid;place-items:center;width:min(60vw,24svh,220px);aspect-ratio:1.3}
+.rk-ship{position:relative;display:grid;place-items:center;font-size:min(30vw,15svh,120px);line-height:1}
+.rk-ship .emo{display:block;rotate:-45deg}
+.rk-fire{position:absolute;left:50%;top:88%;width:.24em;height:.46em;translate:-50% 0;border-radius:50%/30% 30% 70% 70%;background:linear-gradient(#FFD23F,#FF8C1A 55%,#F2453D);opacity:0;transform-origin:50% 0}
+.rk-now{position:absolute;right:0;top:2%;font-size:min(14vw,7.5svh,60px)}
+.rk-now:empty{display:none}
+.rk-now.bump{animation:bump .3s}
+.rk.go .rk-ship{animation:rk-shake .12s linear 4,rk-up 1.7s .5s cubic-bezier(.6,0,.9,.4) forwards}
+.rk.go .rk-fire{opacity:1;animation:rk-flame .12s linear infinite alternate}
+@keyframes rk-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes rk-up{to{transform:translateY(-130svh)}}
+@keyframes rk-flame{to{transform:scaleY(1.35)}}
+.rk-tiles{--c:5;--t:clamp(50px,min(16.5vw,10.5svh),84px);display:grid;grid-template-columns:repeat(var(--c),var(--t));gap:8px;justify-content:center}
+.rk-tiles.n3{--c:3;--t:clamp(60px,min(22vw,12svh),96px)}
+.rk-tile{width:var(--t);height:var(--t);padding:0;border-radius:18px;border:2px solid var(--edge);background:var(--paper);box-shadow:0 4px 0 var(--lip);display:grid;place-items:center;font-size:calc(var(--t) * .62);line-height:1;touch-action:manipulation}
+.rk-tile.soft{animation:boing .5s}
+.rk-tile.lit{background:var(--d);box-shadow:0 4px 0 var(--lip),0 0 0 4px var(--sun)}
+.rk-tile.lit .digit{color:#FFFFFF}
+.cake-scene{display:flex;align-items:flex-end;justify-content:center;gap:min(4vw,18px);width:100%}
+.cake-pal{display:grid;font-size:min(26vw,13svh,116px);line-height:1}
+.cake-pal.soft{animation:boing .5s}
+.cake{position:relative;display:block;width:min(56vw,30svh,270px);padding:0;border:0;background:none;border-radius:20px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cake-svg{display:block;width:100%;height:auto;overflow:visible}
+.cake-top{display:flex;justify-content:center;align-items:flex-end;gap:5%;height:min(15vw,8svh,68px);padding:0 14%;margin-bottom:-1.5%}
+.candle{position:relative;display:block;flex:none;width:8%;min-width:8px;height:74%;border-radius:4px 4px 2px 2px;background:repeating-linear-gradient(135deg,var(--cc) 0 5px,#FFFFFF 5px 9px);border:2px solid var(--line);box-sizing:border-box}
+.candle.in{transform-origin:50% 100%;animation:pop-in .3s both}
+.flame{position:absolute;left:50%;bottom:100%;width:120%;aspect-ratio:.62;translate:-50% 0;border-radius:50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 70%,#FFF3A8 0 28%,#FFB21F 60%,#F26A1B);transform-origin:50% 100%;animation:flick .5s ease-in-out infinite alternate}
+@keyframes flick{to{transform:scale(.86,1.12) rotate(-4deg)}}
+.cake.out .flame{animation:puff .45s forwards}
+@keyframes puff{to{opacity:0;transform:translateY(-14px) scale(.3)}}
+.cake.soft{animation:boing .5s}
+.cake.hint-glow{box-shadow:0 0 0 8px var(--sun)}
+.candle-box{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:10px;width:clamp(100px,min(30vw,17svh),140px);height:clamp(74px,min(22vw,12svh),100px);padding:16px 12px 8px;border-radius:22px;border:2px solid var(--edge);background:var(--paper);box-shadow:0 5px 0 var(--lip);touch-action:manipulation}
+.candle-box .candle{width:15%;height:80%}
+.candle-box .flame{animation:none}
+.candle-box.done{opacity:.4}
+.pop{--cols:3;--rows:3;--bw:min(calc((min(100vw,520px) - 88px) / var(--cols)),calc(50svh / (var(--rows) * 1.6)),104px);display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;width:calc(var(--cols) * var(--bw) + (var(--cols) - 1) * 12px + 4px);max-width:100%}
+.pop.n6{--rows:2}.pop.n7,.pop.n8{--cols:4;--rows:2}
+.bln{position:relative;flex:none;width:var(--bw);aspect-ratio:60/92;padding:0;border:0;background:none;animation:bfloat 2.6s ease-in-out var(--bd) infinite alternate;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.bln svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 2px rgba(20,30,60,.18))}
+@keyframes bfloat{to{transform:translateY(-7px) rotate(2deg)}}
+.bln.soft{animation:shake .5s}
+.bln.gone{animation:bpop .22s forwards;pointer-events:none}
+@keyframes bpop{to{transform:scale(1.5);opacity:0}}
+.bln.hint-glow{box-shadow:none}
+.bln.hint-glow svg{filter:drop-shadow(0 0 6px var(--sun)) drop-shadow(0 0 4px var(--sun))}
+.pop.done .bln:not(.gone){animation:bup 1.3s ease-in forwards}
+@keyframes bup{to{transform:translateY(-80svh);opacity:0}}
+.pop-n{font-size:clamp(44px,min(14vw,8svh),72px)}
+.pop-n.bump{animation:bump .3s}
+.xylo{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr;gap:10px 8px;align-items:end;width:min(100%,460px);height:min(46svh,380px)}
+.xy-bar{position:relative;height:var(--h);padding:8px 0 0;border-radius:14px;border:3px solid var(--line);background:var(--d);box-shadow:inset 0 -7px 0 rgba(0,0,0,.14),0 4px 0 var(--lip);display:grid;justify-items:center;align-content:start;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.xy-bar::after{content:"";position:absolute;left:50%;bottom:12px;width:9px;height:9px;translate:-50% 0;border-radius:50%;background:rgba(255,255,255,.75);border:2px solid var(--line)}
+.xy-bar .digit{display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#FFFFFF;border:2px solid var(--line);color:#23284A;-webkit-text-stroke:0;font-size:clamp(18px,min(6vw,3.6svh),28px);line-height:1}
+.xy-bar.ding{animation:ding .32s}
+@keyframes ding{30%{transform:translateY(5px) scale(.96);filter:brightness(1.25)}}
+.xy-bar.now{box-shadow:inset 0 -7px 0 rgba(0,0,0,.14),0 4px 0 var(--lip),0 0 0 5px var(--sun)}
+.xy-bar.lit .digit{background:var(--sun)}
+.trace{display:grid;place-items:center;width:min(70vw,calc(44svh * .77),300px);aspect-ratio:200/260;padding:8px;background:var(--paper);border:2px solid var(--edge);border-radius:28px;box-shadow:0 6px 0 var(--lip);outline-offset:4px}
+.trace.wide{width:min(88vw,calc(40svh * 1.27),400px);aspect-ratio:330/260}
+.tr-svg{display:block;width:100%;height:100%;overflow:visible;touch-action:none}
+.tr-guide{fill:none;stroke:var(--edge);stroke-opacity:.75;stroke-width:34;stroke-linecap:round;stroke-linejoin:round}
+.tr-ink{fill:none;stroke-width:26;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:stroke-dashoffset .12s linear}
+.tr-ink.on{opacity:1}
+.tr-pt{fill:#FFFFFF;stroke:var(--line);stroke-width:1.5;pointer-events:none}
+.tr-pt.ok{opacity:0}
+.tr-start{fill:var(--go);fill-opacity:.25;stroke:var(--go);stroke-width:5;pointer-events:none;animation:trpulse .9s ease-in-out infinite alternate}
+.tr-start.begin{fill-opacity:.6}
+@keyframes trpulse{to{stroke-width:10;stroke-opacity:.5}}
+.tr-ghost{fill:#FFFFFF;stroke:var(--line);stroke-width:4;opacity:0;pointer-events:none;transition:opacity .2s}
+.tr-ghost.on{opacity:.95}
+.trace.done .tr-pt,.trace.done .tr-start{opacity:0}
+.trace.done{animation:boing .6s}
+.tr-objs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;font-size:clamp(24px,min(7.4vw,4.6svh),38px);max-width:min(92vw,330px);line-height:1}
+.tr-objs.many{font-size:clamp(17px,min(5.6vw,3.6svh),28px)}
+.tr-objs span{display:grid;animation:pop-in .3s calc(var(--k) * 70ms) both}
+.sb-num{position:absolute;right:-6%;top:-10%;min-width:40%;aspect-ratio:1;border-radius:999px;background:var(--sun);color:var(--on-candy);border:2px solid var(--edge);box-shadow:0 2px 0 var(--lip);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;font-size:clamp(13px,3.6vw,20px);line-height:1;pointer-events:none;animation:pop-in .25s both}
+@media (orientation:landscape) and (max-height:540px){
+  .teach.num{grid-template-columns:auto minmax(0,auto);grid-template-areas:"pic word" "pic tr" "pic line";align-items:center;column-gap:14px;padding:8px 16px 10px}
+  .teach.num .teach-pic{grid-area:pic;font-size:min(12vw,28svh,100px);padding:2px}
+  .teach.num .teach-word{grid-area:word;align-self:end}
+  .teach.num .teach-tr{grid-area:tr}
+  .teach.num .teach-line{grid-area:line;align-self:start;margin-top:2px;font-size:clamp(16px,2.9vw,20px)}
+  .num-row{gap:6px;--nr:min(calc(var(--item) * .88),calc((max(170px,32vw - 12px) - 14px) / 3))}
+  .num-row .item{width:var(--nr);height:var(--nr);font-size:calc(var(--nr) * .68)}
+  .tc{--tch:54svh;--tc:min(calc((56vw - (var(--cols) - 1) * 10px) / var(--cols)),calc((var(--tch) - (var(--rows) - 1) * 10px) / var(--rows)),110px)}
+  .tc.n4{--cols:4;--rows:1}.tc.n5{--cols:5;--rows:1}.tc.n9{--cols:5;--rows:2}
+  .tr-set{--w:clamp(44px,min(10vw,20svh),80px)}
+  .rk{grid-template-columns:auto auto;align-items:center;justify-content:center;gap:18px}
+  .rk-pad{width:min(22vw,50svh,170px)}
+  .rk-ship{font-size:min(14vw,32svh,96px)}
+  .rk-tiles{--t:clamp(40px,min(8.2vw,21svh),68px)}
+  .rk-tiles.n3{--t:clamp(48px,min(10vw,24svh),80px)}
+  .cake{width:min(30vw,60svh,240px)}
+  .cake-top{height:min(7vw,15svh,54px)}
+  .cake-pal{font-size:min(13vw,30svh,100px)}
+  .pop{--bw:min(calc((56vw - 48px) / var(--cols)),calc(60svh / (var(--rows) * 1.6)),90px)}
+  .pop.n6,.pop.n7,.pop.n8,.pop.n9{--rows:2}.pop.n9{--cols:5}
+  .xylo{grid-template-columns:repeat(10,1fr);grid-template-rows:1fr;width:100%;height:58svh;gap:6px}
+  .trace{width:min(34vw,calc(64svh * .77),240px)}
+  .trace.wide{width:min(48vw,calc(60svh * 1.27),340px)}
+  .tr-objs{max-width:30vw}
 }
 /* harf resmi */
 .letterpic .letter{position:absolute;left:0;top:0;width:100%;height:100%;display:grid;grid-auto-flow:column;place-content:center;align-items:baseline;gap:.02em;font-family:var(--font-display);font-weight:800;font-size:.74em;line-height:1;color:var(--c-violet);-webkit-text-stroke:.03em var(--line);paint-order:stroke fill}
@@ -2428,6 +2596,8 @@ const sfx = {
   beat(strong){ tone(strong ? 150 : 220, 0, .09, { type:'triangle', vol: strong ? .16 : .09, to: strong ? 70 : 160 }); },
   hmm(){ tone(440, 0, .1, { type:'triangle', vol:.07 }); tone(554, .1, .14, { type:'triangle', vol:.07 }); },
   pop(){ noise(0, .12, .3); tone(900, 0, .1, { type:'square', vol:.05, to:200 }); },
+  bar(f, soft){ tone(f, 0, soft ? .22 : .55, { vol: soft ? .05 : .13 }); tone(f * 3, 0, .09, { vol: soft ? .012 : .03 }); },          // ksilofon çubuğu
+  blow(){ hiss(0, .5, { type: 'bandpass', f: 1400, f2: 500, q: .7, vol: .16, attack: .06 }); },
   star(){ tone(1568, 0, .09, { vol:.09 }); tone(2093, .07, .15, { vol:.09 }); },
   unlock(){ [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .08, .18, { type:'triangle', vol:.14 })); },
   win(){ [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => tone(f, i * .11, .24, { type:'triangle', vol:.14 })); },
@@ -5560,7 +5730,7 @@ const SB_STORY = {
       t: ['{N} is at home.', '“I helped a friend today!” says {N}.', 'Good night, {N}. Sweet dreams.', 'The end.'], c: [[2, 'zzz', 'show']] }
   ]
 };
-const SB_END = 'The end.';
+const SB_END = 'The end.', SB_COUNT = 'Tap and count!';
 // Doğrusal kitaplar: kapak + 6 sayfa.
 const SB_BOOKS = [
   { id: 'bk_rocket', tr: 'Ay’a Yolculuk', icon: '🚀', story: { title: 'Rocket to the Moon',
@@ -5818,6 +5988,36 @@ const SB_NIGHT = [
 // Konuların içindeki kısa kitaplar: kapak + 4 sayfa, üç "resimde bul" görevi; o konunun kelimeleriyle. Kahraman Bubu'dur.
 const SB_SUNSET_BYE = (t, extra) => ({ bg: 'sunset', a: [['🦉', 14, 95, 23, { id: 'bubu' }]].concat(extra || []), t, c: [[0, 'bubu', 'wave'], [1, 'bubu', 'to', 52, 95]] });
 const SB_MINI = {
+  // Sayı kitabı: her sayfada bir sayı ve o kadar canlı/nesne. Okuma bitince "Tap and count!" — dokunulan her resim sırayla sayılır (isteğe bağlı).
+  countbook: { tr: 'Sayı kitabı', icon: '📖', story: { title: 'Bubu Counts to Ten',
+    cover: { bg: 'park', a: SB_TREES.concat([['🦉', 30, 93, 26, {}], ['🎈', 58, 52, 12, { sh: 0 }], ['🎈', 70, 40, 12, { sh: 0 }], ['🎈', 82, 54, 12, { sh: 0 }]]) },
+    pages: [
+      { bg: 'park', a: SB_TREES.concat([['🦉', 50, 93, 28, { id: 'owl', in: 'l' }]]),
+        t: ['One little owl.', 'Hello, Bubu!'], c: [[1, 'owl', 'wave']], cnt: { id: 'owl', say: 'One owl!' } },
+      { bg: 'park', a: SB_TREES.concat([['🦉', 10, 93, 15, { id: 'bubu' }], ['🐕', 38, 95, 23, { id: 'dog', k: 'animals:dog' }], ['🐕', 70, 95, 23, { id: 'dog', k: 'animals:dog', f: 1 }]]),
+        t: ['Two happy dogs.', 'Woof, woof!'], c: [[1, 'snd', 'animals:dog'], [1, 'dog', 'hop']], cnt: { id: 'dog', say: 'Two dogs!' } },
+      { bg: 'bigtree', a: [['🦉', 12, 95, 16, { id: 'bubu' }], ['🍎', 40, 96, 12, { id: 'apple', k: 'fruits:apple' }], ['🍎', 58, 98, 12, { id: 'apple', k: 'fruits:apple' }], ['🍎', 76, 96, 12, { id: 'apple', k: 'fruits:apple' }]],
+        t: ['Three red apples.', 'Yum, yum!'], c: [[1, 'bubu', 'cheer']], cnt: { id: 'apple', say: 'Three apples!' } },
+      { bg: 'pond', a: [['🦉', 10, 97, 15, { id: 'bubu' }], ['🦆', 30, 84, 15, { id: 'duck', k: 'animals:duck', sh: 0, m: 'bob' }], ['🦆', 48, 78, 13, { id: 'duck', k: 'animals:duck', sh: 0, m: 'bob' }], ['🦆', 66, 86, 15, { id: 'duck', k: 'animals:duck', sh: 0, m: 'bob' }], ['🦆', 84, 79, 13, { id: 'duck', k: 'animals:duck', sh: 0, m: 'bob' }]],
+        t: ['Four little ducks.', 'Quack, quack!'], c: [[1, 'snd', 'animals:duck']], cnt: { id: 'duck', say: 'Four ducks!' } },
+      { bg: 'pond', a: [['🐸', 14, 97, 14, { id: 'frog', k: 'animals:frog' }], ['🐸', 32, 99, 14, { id: 'frog', k: 'animals:frog' }], ['🐸', 50, 97, 14, { id: 'frog', k: 'animals:frog' }], ['🐸', 68, 99, 14, { id: 'frog', k: 'animals:frog' }], ['🐸', 86, 97, 14, { id: 'frog', k: 'animals:frog' }]],
+        t: ['Five green frogs.', 'Jump, jump, jump!'], c: [[0, 'snd', 'animals:frog'], [1, 'frog', 'hop']], cnt: { id: 'frog', say: 'Five frogs!' } },
+      { bg: 'meadow', a: [['🦉', 10, 95, 15, { id: 'bubu' }], ['🌷', 28, 92, 11, { id: 'flower', k: 'nature:flower', m: 'sway' }], ['🌷', 41, 98, 11, { id: 'flower', k: 'nature:flower', m: 'sway' }], ['🌷', 54, 92, 11, { id: 'flower', k: 'nature:flower', m: 'sway' }],
+          ['🌷', 67, 98, 11, { id: 'flower', k: 'nature:flower', m: 'sway' }], ['🌷', 80, 92, 11, { id: 'flower', k: 'nature:flower', m: 'sway' }], ['🌷', 92, 98, 11, { id: 'flower', k: 'nature:flower', m: 'sway' }]],
+        t: ['Six pretty flowers.', 'Bubu likes flowers.'], c: [[1, 'bubu', 'cheer']], cnt: { id: 'flower', say: 'Six flowers!' } },
+      { bg: 'meadow', a: [['🌷', 16, 97, 10, { m: 'sway' }], ['🌷', 84, 97, 10, { m: 'sway' }], ['🐝', 14, 52, 11, { id: 'bee', sh: 0, m: 'fly' }], ['🐝', 30, 34, 11, { id: 'bee', sh: 0, m: 'fly' }], ['🐝', 44, 58, 11, { id: 'bee', sh: 0, m: 'fly' }],
+          ['🐝', 56, 30, 11, { id: 'bee', sh: 0, m: 'fly' }], ['🐝', 68, 54, 11, { id: 'bee', sh: 0, m: 'fly' }], ['🐝', 82, 36, 11, { id: 'bee', sh: 0, m: 'fly' }], ['🐝', 92, 62, 11, { id: 'bee', sh: 0, m: 'fly' }]],
+        t: ['Seven busy bees.', 'Buzz, buzz, buzz!'], c: [[1, 'bee', 'shake']], cnt: { id: 'bee', say: 'Seven bees!' } },
+      { bg: 'park', a: SB_TREES.concat([['🐦', 32, 42, 10, { id: 'bird', k: 'animals:bird', sh: 0, z: 300 }], ['🐦', 44, 28, 10, { id: 'bird', k: 'animals:bird', sh: 0, f: 1, z: 300 }], ['🐦', 56, 40, 10, { id: 'bird', k: 'animals:bird', sh: 0, z: 300 }], ['🐦', 67, 27, 10, { id: 'bird', k: 'animals:bird', sh: 0, f: 1, z: 300 }],
+          ['🐦', 26, 96, 11, { id: 'bird', k: 'animals:bird' }], ['🐦', 42, 98, 11, { id: 'bird', k: 'animals:bird', f: 1 }], ['🐦', 58, 96, 11, { id: 'bird', k: 'animals:bird' }], ['🐦', 74, 98, 11, { id: 'bird', k: 'animals:bird', f: 1 }]]),
+        t: ['Eight little birds.', 'Tweet, tweet!'], c: [[1, 'snd', 'animals:bird'], [1, 'bird', 'hop']], cnt: { id: 'bird', say: 'Eight birds!' } },
+      { bg: 'sky', a: [['🎈', 14, 44, 13, { id: 'balloon', k: 'toys:balloon', sh: 0, m: 'bob' }], ['🎈', 32, 36, 13, { id: 'balloon', k: 'toys:balloon', sh: 0, m: 'bob' }], ['🎈', 50, 46, 13, { id: 'balloon', k: 'toys:balloon', sh: 0, m: 'bob' }],
+          ['🎈', 68, 36, 13, { id: 'balloon', k: 'toys:balloon', sh: 0, m: 'bob' }], ['🎈', 86, 44, 13, { id: 'balloon', k: 'toys:balloon', sh: 0, m: 'bob' }], ['🎈', 22, 84, 13, { id: 'balloon', k: 'toys:balloon', sh: 0, m: 'bob' }],
+          ['🎈', 41, 92, 13, { id: 'balloon', k: 'toys:balloon', sh: 0, m: 'bob' }], ['🎈', 60, 84, 13, { id: 'balloon', k: 'toys:balloon', sh: 0, m: 'bob' }], ['🎈', 79, 92, 13, { id: 'balloon', k: 'toys:balloon', sh: 0, m: 'bob' }]],
+        t: ['Nine big balloons.', 'Up, up, up!'], c: [[1, 'balloon', 'hop']], cnt: { id: 'balloon', say: 'Nine balloons!' } },
+      { bg: 'park', dusk: [334, 52], a: SB_TREES.concat([['🦉', 50, 93, 22, { id: 'bubu' }]], [[12, 14], [30, 12], [48, 14], [64, 12], [20, 28], [38, 29], [56, 28], [70, 31], [44, 44], [60, 45]].map(q => ['⭐', q[0], q[1], 9, { id: 'star', k: 'nature:star', sh: 0, z: 400, m: 'twinkle' }])),
+        t: ['Ten bright stars.', 'Bubu can count to ten!', 'Good night, Bubu!'], c: [[1, 'bubu', 'cheer']], cnt: { id: 'star', say: 'Ten stars!' } }
+    ] } },
   farm: { tr: 'Çiftlikte', icon: '🚜', story: { title: 'Bubu on the Farm',
     cover: { bg: 'farm', a: [['🦉', 22, 93, 24, {}], ['🐄', 60, 88, 28, {}]] },
     pages: [
@@ -5989,7 +6189,7 @@ const SB_SHELVES = [
   { tr: 'Ev ve arkadaşlar', en: 'Home and friends', books: ['bk_teddy', 'bk_snow', 'bk_party'] }
 ];
 /*SB-END*/
-const SBART = {"☂":[0,0,0],"☔":[0,1,0],"⚽":[0,2,0],"⛄":[0,3,0],"⛱":[0,4,0],"⛵":[0,5,0],"✨":[0,6,0],"❄":[0,7,0],"❓":[0,0,1],"❗":[0,1,1],"❤":[0,2,1],"⭐":[0,3,1],"🌈":[0,4,1],"🌕":[0,5,1],"🌙":[0,6,1],"🌜":[0,7,1],"🌧":[0,0,2],"🌲":[0,1,2],"🌳":[0,2,2],"🌴":[0,3,2],"🌵":[0,4,2],"🌷":[0,5,2],"🌸":[0,6,2],"🌻":[0,7,2],"🌼":[0,0,3],"🌿":[0,1,3],"🍄":[0,2,3],"🍌":[0,3,3],"🍎":[0,4,3],"🍞":[0,5,3],"🍦":[0,6,3],"🍪":[0,7,3],"🍯":[0,0,4],"🍰":[0,1,4],"🍲":[0,2,4],"🎁":[0,3,4],"🎂":[0,4,4],"🎈":[0,5,4],"🎒":[0,6,4],"🎩":[0,7,4],"🎵":[0,0,5],"🏝":[0,1,5],"🐁":[0,2,5],"🐄":[0,3,5],"🐇":[0,4,5],"🐈":[0,5,5],"🐉":[0,6,5],"🐎":[0,7,5],"🐑":[0,0,6],"🐒":[0,1,6],"🐔":[0,2,6],"🐕":[0,3,6],"🐖":[0,4,6],"🐘":[0,5,6],"🐙":[0,6,6],"🐚":[0,7,6],"🐝":[0,0,7],"🐟":[0,1,7],"🐠":[0,2,7],"🐢":[0,3,7],"🐥":[0,4,7],"🐦":[0,5,7],"🐧":[0,6,7],"🐪":[0,7,7],"🐫":[1,0,0],"🐳":[1,1,0],"🐸":[1,2,0],"🐿":[1,3,0],"👑":[1,4,0],"👒":[1,5,0],"👗":[1,6,0],"👟":[1,7,0],"👢":[1,0,1],"💎":[1,1,1],"💤":[1,2,1],"💧":[1,3,1],"📦":[1,4,1],"🔥":[1,5,1],"🗺":[1,6,1],"🚀":[1,7,1],"🚂":[1,0,2],"🚌":[1,1,2],"🚗":[1,2,2],"🚜":[1,3,2],"🚲":[1,4,2],"🛷":[1,5,2],"🥕":[1,6,2],"🥚":[1,7,2],"🥛":[1,0,3],"🦀":[1,1,3],"🦁":[1,2,3],"🦆":[1,3,3],"🦉":[1,4,3],"🦋":[1,5,3],"🦒":[1,6,3],"🦔":[1,7,3],"🦜":[1,0,4],"🧀":[1,1,4],"🧣":[1,2,4],"🧤":[1,3,4],"🧥":[1,4,4],"🧦":[1,5,4],"🧸":[1,6,4],"🪁":[1,7,4],"🪙":[1,0,5],"🪨":[1,1,5],"🪵":[1,2,5]};/*END-SBART*/
+const SBART = {"☂":[0,0,0],"☔":[0,1,0],"⚽":[0,2,0],"⛄":[0,3,0],"⛱":[0,4,0],"⛵":[0,5,0],"✨":[0,6,0],"❄":[0,7,0],"❓":[0,0,1],"❗":[0,1,1],"❤":[0,2,1],"⭐":[0,3,1],"🌈":[0,4,1],"🌕":[0,5,1],"🌙":[0,6,1],"🌜":[0,7,1],"🌧":[0,0,2],"🌲":[0,1,2],"🌳":[0,2,2],"🌴":[0,3,2],"🌵":[0,4,2],"🌷":[0,5,2],"🌸":[0,6,2],"🌻":[0,7,2],"🌼":[0,0,3],"🌿":[0,1,3],"🍄":[0,2,3],"🍌":[0,3,3],"🍎":[0,4,3],"🍞":[0,5,3],"🍦":[0,6,3],"🍪":[0,7,3],"🍯":[0,0,4],"🍰":[0,1,4],"🍲":[0,2,4],"🎁":[0,3,4],"🎂":[0,4,4],"🎈":[0,5,4],"🎒":[0,6,4],"🎩":[0,7,4],"🎵":[0,0,5],"🏝":[0,1,5],"🐁":[0,2,5],"🐄":[0,3,5],"🐇":[0,4,5],"🐈":[0,5,5],"🐉":[0,6,5],"🐎":[0,7,5],"🐑":[0,0,6],"🐒":[0,1,6],"🐔":[0,2,6],"🐕":[0,3,6],"🐖":[0,4,6],"🐘":[0,5,6],"🐙":[0,6,6],"🐚":[0,7,6],"🐝":[0,0,7],"🐟":[0,1,7],"🐠":[0,2,7],"🐢":[0,3,7],"🐥":[0,4,7],"🐦":[0,5,7],"🐧":[0,6,7],"🐪":[0,7,7],"🐫":[1,0,0],"🐳":[1,1,0],"🐸":[1,2,0],"🐿":[1,3,0],"👑":[1,4,0],"👒":[1,5,0],"👗":[1,6,0],"👟":[1,7,0],"👢":[1,0,1],"💎":[1,1,1],"💤":[1,2,1],"💧":[1,3,1],"📖":[1,4,1],"📦":[1,5,1],"🔥":[1,6,1],"🗺":[1,7,1],"🚀":[1,0,2],"🚂":[1,1,2],"🚌":[1,2,2],"🚗":[1,3,2],"🚜":[1,4,2],"🚲":[1,5,2],"🛷":[1,6,2],"🥕":[1,7,2],"🥚":[1,0,3],"🥛":[1,1,3],"🦀":[1,2,3],"🦁":[1,3,3],"🦆":[1,4,3],"🦉":[1,5,3],"🦋":[1,6,3],"🦒":[1,7,3],"🦔":[1,0,4],"🦜":[1,1,4],"🧀":[1,2,4],"🧣":[1,3,4],"🧤":[1,4,4],"🧥":[1,5,4],"🧦":[1,6,4],"🧸":[1,7,4],"🪁":[1,0,5],"🪙":[1,1,5],"🪨":[1,2,5],"🪵":[1,3,5]};/*END-SBART*/
 const SB_MINI_STOP = id => ({ id, type: 'adventure', tr: SB_MINI[id].tr, icon: SB_MINI[id].icon, lines: [], story: SB_MINI[id].story });
 const SB_NIGHT_STOPS = SB_NIGHT.map(B => ({ id: B.id, type: 'adventure', tr: B.tr, icon: B.icon, lines: [], story: B.story }));
 const SB_STOPS = [{ id: 'adv1', type: 'adventure', tr: 'Büyük Macera', icon: '🗺️', lines: [], story: SB_STORY }].concat(SB_BOOKS.map(B => ({ id: B.id, type: 'adventure', tr: B.tr, icon: B.icon, lines: [], story: B.story })));
@@ -6020,7 +6220,7 @@ function sbLines(st){
   const out = st.calm ? [st.title] : [st.title, SB_END];
   const withHero = s => /\{N\}/.test(s) ? SB_HEROES.map(H => s.replace(/\{N\}/g, H.n)) : [s];
   const add = s => withHero(s).forEach(x => { if (out.indexOf(x) < 0) out.push(x); });
-  sbPagesOf(st).forEach(pg => { pg.t.forEach(add); if (pg.find){ add(pg.find.ask); add(pg.find.yes); } });
+  sbPagesOf(st).forEach(pg => { pg.t.forEach(add); if (pg.find){ add(pg.find.ask); add(pg.find.yes); } if (pg.cnt){ add(SB_COUNT); add(pg.cnt.say); } });
   if (st.places){
     add(st.heroAsk); add(st.placeAsk);
     SB_HEROES.forEach(H => out.push(H.say));
@@ -6063,6 +6263,59 @@ const SORT = (id, tr, icon, bins, ask, items) => ({ id, type: 'sort', tr, icon, 
 const COUNT = (id, tr, icon, items) => ({ id, type: 'count', tr, icon, items, lines: items.map(it => [it[0], it[3]]) });
 // Boyama: "Colour the apple red!" → çocuk doğru rengi seçer, resim boyanır.  items: [çizim, renk, istek, sonuç]
 const PAINT = (id, tr, icon, items) => ({ id, type: 'paint', tr, icon, items, lines: items.map(it => [it[1], it[3]]) });
+// ---- Sayılar konusunun oyunları ----
+const NUM_EN = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const NUMK = n => 'numbers:' + NUM_EN[n];
+const NUMSAY = n => capital(NUM_EN[n]) + '!';
+const NUM_NOTE = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25, 587.33, 659.25];      // do majör: her sayının kendi notası
+// Sayı kartı: rakamın yanında o kadar parmak ve o kadar nesne gösterilir ("Three apples!").
+const NUM_TYPES = /^(touch|train|rocket|cake|pop|song|trace)$/;      // Sayılar konusunun oyun türleri
+const NUM_OBJ = ['', 'nature:sun', 'animals:cat', 'fruits:apple', 'vehicles:car', 'nature:star', 'food:egg', 'nature:flower', 'toys:balloon', 'food:cookie', 'animals:duck'];
+const numObjLine = n => `${capital(NUM_EN[n])} ${say(WORD[NUM_OBJ[n]])}${n > 1 ? 's' : ''}!`;
+// Parmakla sayı: bir el 0–5 parmak gösterir; 6–10 için iki el.
+function handSVG(k){
+  const L = 'stroke="var(--line)" stroke-width="3.5" stroke-linejoin="round"', up = [k >= 1, k >= 2, k >= 3, k >= 4], top = [16, 8, 14, 28];
+  return `<svg class="hand-n" viewBox="0 0 100 120" aria-hidden="true">${k >= 5 ? `<rect x="-2" y="52" width="15" height="42" rx="7.5" fill="#FFD25E" ${L} transform="rotate(-38 14 92)"/>` : ''}
+    ${[26, 40, 54, 68].map((x, i) => `<rect x="${x}" y="${up[i] ? top[i] : 52}" width="13" height="${up[i] ? 70 - top[i] : 20}" rx="6.5" fill="${up[i] ? '#FFD25E' : '#F2B544'}" ${L}/>`).join('')}
+    <rect x="22" y="60" width="62" height="52" rx="20" fill="#FFD25E" ${L}/>${k >= 5 ? '' : `<rect x="26" y="74" width="36" height="14" rx="7" fill="#F2B544" ${L} transform="rotate(-14 44 81)"/>`}</svg>`;
+}
+const handsHTML = n => `<span class="nc-hands">${n > 5 ? handSVG(5) : ''}${handSVG(n > 5 ? n - 5 : n)}</span>`;
+// Dokunarak say: her resme bir kez dokunulur, Bubu sayar; sonra kaç tane olduğu rakamla gösterilir.  items: [kelime, adet, soru, sonuç]
+const TOUCH = (id, tr, icon, items) => ({ id, type: 'touch', tr, icon, items, lines: items.map(it => [NUMK(it[1]), it[3]]), say: items.map(it => it[2]).concat(['Tap and count!']) });
+// Sayı treni: boş vagona doğru sayı konur.  items: [[vagonlardaki sayılar], boş vagonun sırası]
+const TRAIN = (id, tr, icon, items) => ({ id, type: 'train', tr, icon, items, lines: items.map(it => [NUMK(it[0][it[1]]), capital(it[0].map(n => NUM_EN[n]).join(', ')) + '!']),
+  say: ['Look! A number train!', 'What comes next?', 'What is missing?', 'Bye-bye, train!'] });
+// Geri sayım: sayılara büyükten küçüğe dokunulur; "one"dan sonra roket kalkar.  items: [başlangıç sayısı]
+const ROCKET = (id, tr, icon, items) => ({ id, type: 'rocket', tr, icon, items, lines: items.map(n => [NUMK(n), 'Blast off!']), say: ["Let's count down!", 'Three, two, one!', 'Now you!'] });
+// Doğum günü pastası: yaş kadar mum konur, sonra mumlar üflenir (pastaya dokunulur).  items: [arkadaş, yaş]
+const CAKE = (id, tr, icon, items) => ({ id, type: 'cake', tr, icon, items, lines: items.map(it => [NUMK(it[1]), `I am ${NUM_EN[it[1]]}!`]),
+  say: items.map(it => `${capital(NUM_EN[it[1]])} candles, please!`).concat(["It's a birthday party!", 'How old are you?', 'Make a wish!', 'Blow out the candles!', 'Happy birthday!']) });
+// Renk + sayı: istenen renkten istenen sayıda balon patlatılır.  items: [renk, adet]
+const popText = (it, ask) => `${ask ? 'Pop ' + NUM_EN[it[1]] : capital(NUM_EN[it[1]])} ${WORD[it[0]].en} balloon${it[1] > 1 ? 's' : ''}!`;
+const POP = (id, tr, icon, items) => ({ id, type: 'pop', tr, icon, items, lines: items.map(it => [it[0], popText(it)]), say: items.map(it => popText(it, true)).concat(["Let's pop balloons!"]) });
+// Rakam çizme: rakamın üstündeki noktalar parmakla izlenir (ya da sırayla noktalara dokunulur).  items: [sayı]
+const TRACE = (id, tr, icon, items) => ({ id, type: 'trace', tr, icon, items, lines: items.map(n => [NUMK(n), `It's number ${NUM_EN[n]}.`]), say: items.map(n => `Draw number ${NUM_EN[n]}!`).concat(["Let's draw!"]) });
+// Rakamların çizgileri (200×260'lık alanda; "10" için 330×260). Her rakam bir ya da iki çizgidir; çizgi, yazılış yönündedir.
+const DIGIT_PATHS = {
+  1: ['M66 78L110 34L110 230'],
+  2: ['M54 86C54 18 150 18 150 84C150 132 78 164 52 230L156 230'],
+  3: ['M56 62C80 18 152 24 148 78C146 110 116 124 92 126C126 126 156 146 154 182C150 240 76 246 52 200'],
+  4: ['M128 32L44 172L164 172', 'M128 32L128 230'],
+  5: ['M70 34L60 120C90 96 154 108 154 166C154 234 80 246 52 202', 'M70 34L150 34'],
+  6: ['M136 36C86 58 52 116 54 172C56 238 148 244 152 180C154 124 80 116 56 166'],
+  7: ['M50 36L154 36L92 230'],
+  8: ['M142 64C130 20 58 24 60 72C62 114 146 126 148 178C150 240 50 240 52 178C54 126 138 112 142 64'],
+  9: ['M148 86C148 18 54 20 54 86C54 142 138 142 148 86L148 150C146 206 118 234 68 228'],
+  0: ['M100 32C38 32 38 228 100 228C162 228 162 32 100 32']
+};
+// Sayı şarkısı (ksilofon): önce Bubu söyler, çubuklar sırayla çalar; sonra çocuk çubuklara birden ona dokunur.
+const SONG = (id, tr, icon, title, lines) => ({ id, type: 'song', tr, icon, title, lines, say: ["Let's sing!", 'Now you! Tap the numbers!'] });
+const CAKE_SVG = `<svg class="cake-svg" viewBox="0 0 240 104" aria-hidden="true"><ellipse cx="120" cy="92" rx="114" ry="11" fill="#FFFFFF" stroke="var(--line)" stroke-width="3"/>
+  <path d="M26 22Q26 6 42 6H198Q214 6 214 22V88H26Z" fill="#F7A8C4" stroke="var(--line)" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M26 24Q26 6 42 6H198Q214 6 214 24Q214 44 198 38Q186 32 176 44Q164 56 152 42Q142 30 130 44Q118 58 106 42Q96 30 84 44Q72 56 62 42Q52 30 42 40Q26 48 26 24Z" fill="#FFF6E8" stroke="var(--line)" stroke-width="3.5" stroke-linejoin="round"/>
+  <g fill="#FF6B5E"><circle cx="52" cy="70" r="5"/><circle cx="120" cy="74" r="5"/><circle cx="188" cy="70" r="5"/></g><g fill="#4C9BFF"><circle cx="86" cy="72" r="5"/><circle cx="154" cy="72" r="5"/></g></svg>`;
+const BALLOON_SVG = `<svg viewBox="0 0 60 92" aria-hidden="true"><path d="M30 70Q23 80 30 90" fill="none" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/><path d="M30 4C13 4 4 18 4 33C4 50 20 63 30 64C40 63 56 50 56 33C56 18 47 4 30 4Z" fill="var(--bc)" stroke="var(--line)" stroke-width="3"/>
+  <path d="M25 64H35L30 71Z" fill="var(--bc)" stroke="var(--line)" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="19" cy="23" rx="6" ry="10" fill="#FFFFFF" opacity=".5" transform="rotate(18 19 23)"/></svg>`;
 // Boyanacak çizgi resimler: .fillme sınıflı parçalar seçilen renge boyanır.
 const DRAW = (() => {
   const o = 'stroke="#2B3760" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"', F = 'class="fillme"';
@@ -6367,6 +6620,18 @@ const PATH = [
     ['vegetables:potato', 1, 'A potato is a vegetable.'], ['fruits:strawberry', 0, 'A strawberry is a fruit.'], ['vegetables:corn', 1, 'Corn is a vegetable.']]),
   SORT('sort_vehicles', 'Yolda mı gökte mi?', '🛣️', ['🛣️', '☁️'], 'Road or sky?', [['vehicles:car', 0, 'A car goes on the road.'], ['vehicles:rocket', 1, 'A rocket goes in the sky.'], ['vehicles:bus', 0, 'A bus goes on the road.'],
     ['vehicles:helicopter', 1, 'A helicopter goes in the sky.'], ['vehicles:bicycle', 0, 'A bicycle goes on the road.'], ['vehicles:airplane', 1, 'An airplane goes in the sky.']]),
+  // ---- Sayılar: dokunarak say, rakam çiz, pasta, tren, şarkı, balonlar, roket ----
+  TOUCH('touch1', 'Dokun ve say', '👆', [['animals:duck', 3, 'How many ducks?', 'Three ducks!'], ['animals:cat', 2, 'How many cats?', 'Two cats!'], ['toys:ball', 4, 'How many balls?', 'Four balls!'], ['nature:sun', 1, 'How many suns?', 'One sun!']]),
+  TOUCH('touch2', 'Dokun ve say 2', '👆', [['food:egg', 6, 'How many eggs?', 'Six eggs!'], ['nature:flower', 8, 'How many flowers?', 'Eight flowers!'], ['vehicles:car', 7, 'How many cars?', 'Seven cars!'], ['nature:star', 10, 'How many stars?', 'Ten stars!'],
+    ['toys:balloon', 9, 'How many balloons?', 'Nine balloons!']]),
+  TRACE('trace1', 'Rakam çiz', '✏️', [1, 2, 3, 4, 5]),
+  TRACE('trace2', 'Rakam çiz 2', '✏️', [6, 7, 8, 9, 10]),
+  CAKE('cake1', 'Doğum günü pastası', '🎂', [['animals:cat', 3], ['animals:dog', 5], ['animals:rabbit', 4], ['animals:bear', 6]]),
+  TRAIN('train1', 'Sayı treni', '🚂', [[[1, 2, 3, 4], 3], [[2, 3, 4, 5], 3], [[4, 5, 6, 7], 2], [[5, 6, 7, 8], 3], [[7, 8, 9, 10], 3]]),
+  SONG('numsong', 'Sayı şarkısı', '🎵', 'The Number Song', [['numbers:five', 'One, two, three, four, five!'], ['numbers:ten', 'Six, seven, eight, nine, ten!'], ['numbers:one', 'I can count from one to ten!']]),
+  SB_MINI_STOP('countbook'),
+  POP('pop1', 'Renkli balonlar', '🎈', [['colors:red', 3], ['colors:blue', 2], ['colors:yellow', 4], ['colors:green', 5], ['colors:pink', 6]]),
+  ROCKET('rocket1', 'Roket geri sayımı', '🚀', [3, 5, 10]),
   COUNT('count1', 'Say ve koy', '🧮', [['fruits:apple', 3, 'Three apples, please!', 'Three apples!'], ['fruits:banana', 2, 'Two bananas, please!', 'Two bananas!'], ['food:egg', 4, 'Four eggs, please!', 'Four eggs!'],
     ['vegetables:carrot', 1, 'One carrot, please!', 'One carrot!'], ['food:cookie', 5, 'Five cookies, please!', 'Five cookies!']]),
   COUNT('count2', 'Markette say', '🛒', [['vegetables:tomato', 2, 'Two tomatoes, please!', 'Two tomatoes!'], ['fruits:strawberry', 4, 'Four strawberries, please!', 'Four strawberries!'], ['fruits:pear', 3, 'Three pears, please!', 'Three pears!'],
@@ -6432,7 +6697,7 @@ const GROUPS = [
   { id: 'food', tr: 'Yiyecekler', en: 'Food', icon: '🍎', color: '--c-red', gift: '🍭',
     stops: ['fruits1', 'picnic', 'food1', 'market', 'veg1', 'chant14', 'q_food', 'sort_food', 'book_hungry', 'fruits2', 'food2', 'count2', 'lunch', 'rv_food'] },
   { id: 'numbers', tr: 'Sayılar', en: 'Numbers', icon: '🔢', color: '--c-blue', gift: '🧮',
-    stops: ['numbers1', 'numbers2', 'q_howmany', 'count1', 'numbers3', 'chant8', 'q_howmany2', 'rv_numbers'] },
+    stops: ['numbers1', 'touch1', 'numbers2', 'trace1', 'q_howmany', 'count1', 'cake1', 'numbers3', 'touch2', 'chant8', 'train1', 'trace2', 'numsong', 'countbook', 'pop1', 'q_howmany2', 'rocket1', 'rv_numbers'] },
   { id: 'body', tr: 'Vücudum ve ailem', en: 'My body and family', icon: '👃', color: '--c-pink', gift: '🪞',
     stops: ['body1', 'body2', 'chant7', 'q_body', 'says_body', 'family1', 'chant15', 'family2', 'q_family', 'rv_body'] },
   { id: 'vehicles', tr: 'Taşıtlar', en: 'Vehicles', icon: '🚗', color: '--c-teal', gift: '🛴',
@@ -6622,7 +6887,7 @@ function stopDoneHTML(i, words, rw){
   const stop = typeof i === 'number' ? PATH[i] : i, nextStop = typeof i === 'number' && nextIdx(i) > -1, task = homeTask(stop);
   return `<div class="act-main done-main"><div class="stop-done"><span class="stop-done-ico emo">${stop.icon}</span><div class="rating">${[0, 1, 2].map(k => `<span class="on" style="animation-delay:${.2 + k * .2}s">${star()}</span>`).join('')}</div>
     ${rw ? `<div class="gift${rw.big ? ' big' : ''}" id="gift">${rw.big ? `<span class="gift-ico gift-big emo">${rw.big}</span>` : ''}<span class="gift-ico emo">${rw.icon}</span>${rw.treat ? `<b>×${rw.treat}</b>` : ''}<span class="gift-to emo">${petRec().kind ? PET_KINDS[petRec().kind].icon : '🐾'}</span></div>` : ''}
-    <div class="learned-row ${(words || []).length > 4 ? 'many' : 'few'}">${(words || []).map(w => `<button class="r-item" data-act="rhear" data-key="${w.key}"><span class="pic" aria-hidden="true">${pic(w)}</span><b lang="en">${say(w)}</b></button>`).join('')}</div></div></div>
+    <div class="learned-row ${(words || []).length > 4 ? 'many' : 'few'}${(words || []).length > 6 ? ' lots' : ''}">${(words || []).map(w => `<button class="r-item" data-act="rhear" data-key="${w.key}"><span class="pic" aria-hidden="true">${pic(w)}</span><b lang="en">${say(w)}</b></button>`).join('')}</div></div></div>
     ${task ? `<button class="home-task" data-act="hometask" data-g="${GROUPS[stop.g].id}" data-n="${stop.gn}" lang="tr"><span class="emo" aria-hidden="true">🏠</span><span>Evde deneyin</span></button>` : ''}
     <div class="go-row end-row"><div class="end-actions"><button class="big-act" data-act="exit"><span class="big-round">${ICON.home}</span><span>Ana sayfa</span></button>
     ${rw ? `<button class="big-act" data-act="pet"><span class="big-round"><span class="emo">${petRec().kind ? PET_KINDS[petRec().kind].icon : '🐾'}</span></span><span>Dostum</span></button>` : ''}
@@ -6651,6 +6916,7 @@ function viewStop(i){
   }
   const lineOf = w => stop.lines.find(l => l[0] === w.key)[1];
   preloadPacks(words.concat((stop.qa || []).reduce((a, r) => a.concat(r.show || [], r.opts || []), []).map(k => WORD[k])).map(w => w.cat && w.cat.id).filter(Boolean));
+  if (NUM_TYPES.test(stop.type)) preloadPacks(['numbers']);
   let phase = 0;
   const slotsHTML = (cur, total) => `<div class="slots${total > 5 ? ' many' : ''}">${Array.from({ length: total }, (_, k) => `<span class="slot${k < cur ? ' full' : ''}${k === cur ? ' now' : ''}">${k < cur ? star() : ''}</span>`).join('')}</div>`;
   const bar = (cur, total) => actBar(slotsHTML(cur, total));
@@ -6666,15 +6932,18 @@ function viewStop(i){
   function teach(){
     const w = words[phase], b = frame(bar(phase, words.length));
     const bg = cardBg(w);
-    b.innerHTML = tellHTML() + `<div class="act-main"><div class="teach"><button class="teach-pic${bg ? ' scened' : ''}" data-act="teachhear" aria-label="${say(w)}: tekrar dinle">${bg ? SCENES[bg]() : ''}${pic(w)}</button>
-      <span class="teach-word" lang="en">${say(w)}</span>${S.settings.showTr ? `<span class="teach-tr">${w.tr}</span>` : ''}<span class="teach-line" lang="en">${lineOf(w)}</span></div></div>` + goRow('Devam', true);
+    // Sayı kartı: rakam + o kadar parmak + o kadar nesne ("It's number three. Three apples!").
+    const nObj = w.num ? numObjLine(w.num) : '';
+    const numCard = () => `<span class="numcard"><span class="nc-top"><span class="digit" style="--d:${DIGIT_COLORS[(w.num - 1) % DIGIT_COLORS.length]}">${w.num}</span>${handsHTML(w.num)}</span><span class="nc-objs n${w.num}">${Array.from({ length: w.num }, (_, k) => `<span style="--k:${k}">${pic(WORD[NUM_OBJ[w.num]], true)}</span>`).join('')}</span></span>`;
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="teach${w.num ? ' num' : ''}"><button class="teach-pic${bg ? ' scened' : ''}" data-act="teachhear" aria-label="${say(w)}: tekrar dinle">${bg ? SCENES[bg]() : ''}${w.num ? numCard() : pic(w)}</button>
+      <span class="teach-word" lang="en">${say(w)}</span>${S.settings.showTr ? `<span class="teach-tr">${w.tr}</span>` : ''}<span class="teach-line" lang="en">${lineOf(w)}${nObj ? ` <b>${nObj}</b>` : ''}</span></div></div>` + goRow('Devam', true);
     T.bubble(word(w));
-    const segs = [['en', phase === 0 ? 'New words!' : 'Look!'], ['en', A(say(w))], ['en', 'Say it!'], ['pause', 1500], ['en', A(say(w))], ['en', lineOf(w)]];
+    const segs = [['en', phase === 0 ? 'New words!' : 'Look!'], ['en', A(say(w))], ['en', 'Say it!'], ['pause', 1500], ['en', A(say(w))], ['en', lineOf(w)]].concat(nObj ? [['en', nObj]] : []);
     let shown = false;
     const showNext = () => { const n = $('.next-btn', b); if (!n || shown) return; shown = true; n.hidden = false; T.demo = () => pointHand(n); if (T.pic) T.later(T.demo, 400); };
     T.talk(segs).then(showNext); T.later(showNext, 9000);
     T.later(() => sfx.of(w.key), 250);
-    viewActs.teachhear = el => { retrigger(el, 'bounce'); if (!sfx.of(w.key)) sfx.tap(); if (!T.speaking) T.later(() => T.say([['en', A(say(w))], ['en', lineOf(w)]]), SOUND_OF[w.key] ? 450 : 0); };
+    viewActs.teachhear = el => { retrigger(el, 'bounce'); if (!sfx.of(w.key)) sfx.tap(); if (!T.speaking) T.later(() => T.say([['en', A(say(w))], ['en', lineOf(w)]].concat(nObj ? [['en', nObj]] : [])), SOUND_OF[w.key] ? 450 : 0); };
     viewActs.next = () => { if (!T.ready()) return; sfx.tap(); phase++; if (phase < words.length) teach(); else quiz(); };
     T.setIdle([() => { T.talk([['en', 'Tap the green button!']], segs); const n = $('.next-btn', b); if (n) retrigger(n, 'hop'); }]);
   }
@@ -7003,6 +7272,330 @@ function viewStop(i){
     }
     round();
   }
+  // ================= Sayılar konusunun oyunları =================
+  const numPic = n => pic(WORD[NUMK(n)]);
+  // Doğru sayı + ona en yakın iki başka sayı (taken: ekranda zaten görünen sayılar).
+  const numOpts = (n, taken) => {
+    const near = Array.from({ length: 10 }, (_, k) => k + 1).filter(x => x !== n && (taken || []).indexOf(x) < 0).sort((x, y) => Math.abs(x - n) - Math.abs(y - n) || x - y).slice(0, 3);
+    return shuffle([n].concat(shuffle(near).slice(0, 2)));
+  };
+  const numRow = (list, wait) => `<div class="go-row num-row${wait ? ' wait' : ''}" id="num-row">${list.map(x => `<button class="item" data-act="npick" data-key="${NUMK(x)}"><span class="ipic" aria-hidden="true">${numPic(x)}</span><span class="sr-only" lang="en">${NUM_EN[x]}</span></button>`).join('')}</div>`;
+  // Dokunarak say: her resme bir kez dokunulur, Bubu sayar ("One! Two! Three!"); sonra kaç tane olduğu rakamla gösterilir.
+  function touchGame(){
+    const R = stop.items, total = R.length;
+    let r = 0;
+    function round(){
+      if (r >= total){ finish(); return; }
+      const [key, n, ask, res] = R[r], w = WORD[key], target = WORD[NUMK(n)], b = frame(bar(r, total));
+      const prompt = [['en', ask]], tried = {};
+      let have = 0, miss = 0, phase = 'count', done = false;
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="tc n${n}" id="field" data-kind="touch" data-phase="count" data-n="${n}" data-have="0" data-want="${target.key}">${Array.from({ length: n }, (_, k) => `<button class="tc-item" data-act="tcount" style="--r:${(k * 37 % 13) - 6}deg"><span class="ipic" aria-hidden="true">${pic(w)}</span><b class="tc-n" aria-hidden="true"></b><span class="sr-only" lang="en">${say(w)}</span></button>`).join('')}</div></div>` + numRow(numOpts(n), true);
+      T.bubble(`<b lang="en">${ask}</b>`);
+      T.talk((r === 0 ? [['en', "Let's count!"], ['en', 'Tap and count!']] : []).concat(prompt), prompt);
+      const f = $('#field'), row = $('#num-row');
+      const tEl = () => $(`#num-row [data-key="${CSS.escape(target.key)}"]`);
+      T.demo = () => hopSeq(phase === 'count' ? f : row);
+      viewActs.tcount = el => {
+        if (done) return;
+        if (el.classList.contains('on')){ retrigger(el, 'soft'); if (!T.speaking) T.say([['en', NUMSAY(+el.dataset.c)]]); return; }
+        if (phase !== 'count') return;
+        have++; el.classList.add('on'); el.classList.remove('hint-glow'); el.dataset.c = have; $('.tc-n', el).textContent = have; retrigger(el, 'soft'); sfx.pop(); sfx.bar(NUM_NOTE[have - 1]);
+        f.dataset.have = have;
+        if (have < n){ T.say([['en', NUMSAY(have)]]); return; }
+        phase = 'pick'; f.dataset.phase = 'pick'; row.classList.remove('wait');
+        T.talk([['en', NUMSAY(n)]].concat(prompt), prompt);
+        T.setIdle([() => { T.talk(prompt); hopSeq(row); }, () => glow(tEl())]);
+      };
+      viewActs.npick = el => {
+        if (done || phase !== 'pick' || !T.ready()) return;
+        const x = WORD[el.dataset.key];
+        if (x !== target){
+          sfx.hmm(); retrigger(el, 'soft');
+          if (tried[x.key]){ if (!T.speaking) T.say([['en', A(say(x))]]); return; }
+          tried[x.key] = 1; miss++; if (miss >= 2) glow(tEl());
+          T.talkSoon([['en', A(say(x))]].concat(prompt), prompt); return;
+        }
+        done = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 24); cheerBubu(); know(target.key, miss === 0); r++;
+        after(T.talk([['en', res]]), round, 450);
+      };
+      T.setIdle([() => { T.talk(prompt); hopSeq(f); }, () => glow($('#field .tc-item:not(.on)'))]);
+    }
+    round();
+  }
+  // Sayı treni: vagonlar sırayla sayılır, boş vagona gelen sayı seçilir; tren düdük çalıp gider.
+  function trainGame(){
+    const R = stop.items, total = R.length;
+    let r = 0;
+    function round(){
+      if (r >= total){ finish(); return; }
+      const [seq, gap] = R[r], ans = seq[gap], target = WORD[NUMK(ans)], b = frame(bar(r, total));
+      const ask = gap === seq.length - 1 ? 'What comes next?' : 'What is missing?', prompt = [['en', ask]], full = stop.lines[r][1], tried = {};
+      let miss = 0, done = false;
+      const wagon = (n, k) => k === gap ? `<span class="wagon gap" id="gapw" data-k="${k}"><b class="digit">?</b></span>` : `<span class="wagon" data-k="${k}" style="--d:${DIGIT_COLORS[(n - 1) % 10]}"><b class="digit">${n}</b></span>`;
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="train" id="field" data-kind="train" data-want="${target.key}"><div class="tr-set"><span class="tr-loco emo" aria-hidden="true">🚂</span>${seq.map(wagon).join('')}</div><span class="tr-rail" aria-hidden="true"></span></div></div>` + numRow(numOpts(ans, seq));
+      T.bubble(`<b lang="en">${ask}</b>`);
+      const row = $('#num-row'), tEl = () => $(`#num-row [data-key="${CSS.escape(target.key)}"]`);
+      T.demo = () => hopSeq(row);
+      T.line = prompt;
+      (async () => {
+        const tok = T.step, live = () => T.alive && tok === T.step && !done;
+        if (r === 0){ await T.beat([['en', 'Look! A number train!']], 300, prompt); if (!live()) return; }
+        for (let k = 0; k < seq.length; k++){
+          const wg = $(`#field .wagon[data-k="${k}"]`); if (!wg) return;
+          retrigger(wg, 'soft');
+          if (k === gap){ sfx.hmm(); await wait(700); }
+          else { sfx.bar(NUM_NOTE[seq[k] - 1]); await T.beat([['en', NUMSAY(seq[k])]], 420, prompt); }
+          if (!live()) return;
+        }
+        T.talk(prompt, prompt);
+      })();
+      viewActs.npick = el => {
+        if (done || !T.ready()) return;
+        const x = WORD[el.dataset.key];
+        if (x !== target){
+          sfx.hmm(); retrigger(el, 'soft');
+          if (tried[x.key]){ if (!T.speaking) T.say([['en', A(say(x))]]); return; }
+          tried[x.key] = 1; miss++; if (miss >= 2) glow(tEl());
+          T.talkSoon([['en', A(say(x))]].concat(prompt), prompt); return;
+        }
+        done = true; el.classList.add('chosen'); sfx.good();
+        const g = $('#gapw'); g.classList.remove('gap'); g.style.setProperty('--d', DIGIT_COLORS[(ans - 1) % 10]); g.innerHTML = `<b class="digit">${ans}</b>`; retrigger(g, 'soft');
+        confettiAt(g, 22); cheerBubu(); know(target.key, miss === 0); r++;
+        after(T.talk([['en', A(say(target))], ['en', full]]), () => {
+          const f = $('#field'); if (f) f.classList.add('go');
+          if (!sfx.of('vehicles:train')) sfx.tap();
+          T.talk([['en', 'Bye-bye, train!']], prompt); T.later(round, reduced ? 900 : 1600);
+        }, 250);
+      };
+      T.setIdle([() => { T.talk(prompt); hopSeq(row); }, () => glow(tEl())]);
+    }
+    round();
+  }
+  // Geri sayım: Bubu sayıyı söyler, çocuk o rakama dokunur ("Five! Four! Three! Two! One!"); sonra roket kalkar.
+  function rocketGame(){
+    const R = stop.items, total = R.length;
+    let r = 0;
+    function round(){
+      if (r >= total){ finish(); return; }
+      const from = R[r], b = frame(bar(r, total));
+      let cur = from, miss = 0, done = false;
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="rk" id="field" data-kind="rocket" data-from="${from}" data-want="${NUMK(from)}">
+        <div class="rk-pad"><span class="rk-ship" id="ship"><span class="emo" aria-hidden="true">🚀</span><i class="rk-fire" aria-hidden="true"></i></span><b class="rk-now digit" id="rk-now" aria-hidden="true"></b></div>
+        <div class="rk-tiles n${from}">${shuffle(Array.from({ length: from }, (_, k) => k + 1)).map(x => `<button class="rk-tile" data-act="rk" data-key="${NUMK(x)}" style="--d:${DIGIT_COLORS[(x - 1) % 10]}"><span class="digit" aria-hidden="true">${x}</span><span class="sr-only" lang="en">${NUM_EN[x]}</span></button>`).join('')}</div></div></div>` + emptyRow;
+      const now = () => [['en', NUMSAY(cur)]], tEl = () => $(`.rk-tile[data-key="${NUMK(cur)}"]`), f = $('#field');
+      const idle = () => [() => { T.talk(now()); hopSeq($('.rk-tiles')); }, () => glow(tEl())];
+      const word = () => T.bubble(`<b lang="en">${capital(NUM_EN[cur])}</b>`);
+      word();
+      T.talk((r === 0 ? [['en', "Let's count down!"], ['en', 'Three, two, one!'], ['en', 'Blast off!'], ['en', 'Now you!']] : []).concat(now()), now());
+      T.demo = () => hopSeq($('.rk-tiles'));
+      viewActs.rk = el => {
+        if (done || el.classList.contains('lit')) return;
+        const x = WORD[el.dataset.key];
+        if (x.num !== cur){ sfx.hmm(); retrigger(el, 'soft'); miss++; if (miss >= 2) glow(tEl()); T.talkSoon([['en', askText(x.cat, WORD[NUMK(cur)])]], now()); return; }
+        el.classList.add('lit'); el.classList.remove('hint-glow'); sfx.bar(NUM_NOTE[cur - 1]); miss = 0;
+        const d = $('#rk-now'); d.textContent = cur; d.style.setProperty('--d', DIGIT_COLORS[(cur - 1) % 10]); retrigger(d, 'bump');
+        cur--;
+        f.dataset.want = cur ? NUMK(cur) : '';
+        if (cur > 0){ word(); T.talk(now(), now()); T.setIdle(idle()); return; }
+        done = true; know(NUMK(from), true); r++;
+        T.bubble('<b lang="en">Blast off!</b>');
+        f.classList.add('go'); if (!sfx.of('vehicles:rocket')) sfx.tap(); cheerBubu();
+        T.later(() => { const p = $('.rk-pad'); if (p) confettiAt(p, 30); }, 600);
+        after(Promise.all([T.talk([['en', 'Blast off!']]), wait(reduced ? 1000 : 2200)]).then(v => v[0]), round, 300);
+      };
+      T.setIdle(idle());
+    }
+    round();
+  }
+  // Doğum günü pastası: "I am three!" → pastaya üç mum konur (Bubu sayar), sonra pastaya dokunup mumlar üflenir.
+  function cakeGame(){
+    const R = stop.items, total = R.length, CC = ['#FF6B5E', '#4C9BFF', '#FFD23F', '#3DC46A', '#9B6BFF', '#FF9A1F'];
+    let r = 0;
+    function round(){
+      if (r >= total){ finish(); return; }
+      const [key, n] = R[r], w = WORD[key], target = WORD[NUMK(n)], b = frame(bar(r, total));
+      const iam = stop.lines[r][1], ask = `${capital(NUM_EN[n])} candles, please!`, prompt = [['en', ask]], blowQ = [['en', 'Blow out the candles!']];
+      let have = 0, phase = 'candles', done = false;
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="cake-scene" id="field" data-kind="cake" data-phase="candles" data-n="${n}" data-have="0" data-want="${target.key}">
+          <span class="cake-pal" id="pal" aria-hidden="true">${pic(w)}</span>
+          <button class="cake" id="cake" data-act="blow" aria-label="Pasta: mumları üfle"><span class="cake-top" id="cake-top"></span>${CAKE_SVG}</button></div></div>
+        <div class="basket-row"><button class="candle-box" id="candles" data-act="candle" aria-label="Pastaya bir mum koy">${[0, 1, 2].map(k => `<i class="candle" style="--cc:${CC[k]}"><b class="flame"></b></i>`).join('')}<b class="count-num" id="count-num" aria-live="polite"></b></button></div>`;
+      T.bubble(`<b lang="en">${ask}</b>`);
+      T.line = prompt;
+      const f = $('#field');
+      (async () => {
+        const tok = T.step, live = () => T.alive && tok === T.step && phase === 'candles' && have === 0;
+        if (r === 0){ await T.beat([['en', "It's a birthday party!"]], 300, prompt); if (!live()) return; }
+        await T.beat([['en', 'How old are you?']], 500, prompt); if (!live()) return;
+        const pal = $('#pal'); if (pal) retrigger(pal, 'soft');
+        await T.beat([['en', iam]], 500, prompt); if (!live()) return;
+        T.talk(prompt, prompt);
+      })();
+      T.demo = () => pointHand($('#candles'));
+      viewActs.candle = el => {
+        if (done || phase !== 'candles') return;
+        have++; sfx.pop(); sfx.bar(NUM_NOTE[have - 1]); el.classList.remove('hint-glow');
+        $('#cake-top').insertAdjacentHTML('beforeend', `<i class="candle in" style="--cc:${CC[(have - 1) % CC.length]}"><b class="flame"></b></i>`);
+        f.dataset.have = have; const cn = $('#count-num'); cn.textContent = have; retrigger(cn, 'bump');
+        if (have < n){ T.say([['en', NUMSAY(have)]]); return; }
+        phase = 'blow'; f.dataset.phase = 'blow'; el.classList.add('done'); el.disabled = true;
+        T.bubble('<b lang="en">Blow out the candles!</b>');
+        T.talk([['en', NUMSAY(n)], ['en', 'Make a wish!']].concat(blowQ), blowQ);
+        T.demo = () => pointHand($('#cake'));
+        if (r === 0) T.later(() => { if (!done) pointHand($('#cake')); }, 2800);
+        T.setIdle([() => { T.talk(blowQ); pointHand($('#cake')); }, () => glow($('#cake'))]);
+      };
+      viewActs.blow = el => {
+        if (done) return;
+        if (phase !== 'blow'){ retrigger(el, 'soft'); sfx.tap(); if (!T.speaking) T.say(prompt); return; }
+        done = true; el.classList.add('out'); el.classList.remove('hint-glow'); sfx.blow(); know(target.key, true); r++;
+        T.later(() => { sfx.good(); confettiAt(el, 30); cheerBubu(); const pal = $('#pal'); if (pal) retrigger(pal, 'soft'); sfx.of(key); }, 500);
+        after(Promise.all([T.talk([['en', 'Happy birthday!']]), wait(1800)]).then(v => v[0]), round, 300);
+      };
+      T.setIdle([() => { T.talk(prompt); pointHand($('#candles')); }, () => glow($('#candles'))]);
+    }
+    round();
+  }
+  // Renk + sayı: "Pop three red balloons!" → doğru renkteki balonlar patlatılır, Bubu sayar.
+  function popGame(){
+    const R = stop.items, total = R.length, COLS = R.map(it => it[0]).concat(['colors:orange', 'colors:purple']);
+    let r = 0;
+    function round(){
+      if (r >= total){ finish(); return; }
+      const [ckey, n] = R[r], c = WORD[ckey], b = frame(bar(r, total));
+      const ask = popText(R[r], true), res = stop.lines[r][1], prompt = [['en', ask]];
+      const others = shuffle(COLS.filter(k => k !== ckey)).slice(0, 2).map(k => WORD[k]);
+      const list = shuffle(Array.from({ length: n }, () => c).concat(Array.from({ length: Math.max(3, Math.min(4, 9 - n)) }, (_, k) => others[k % 2])));
+      let have = 0, miss = 0, done = false;
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pop n${list.length}" id="field" data-kind="pop" data-want="${c.key}" data-n="${n}" data-have="0">${list.map((x, k) => `<button class="bln" data-act="bpop" data-key="${x.key}" style="--bc:${x.color};--bd:${(k * .37 % 1.4).toFixed(2)}s">${BALLOON_SVG}<span class="sr-only" lang="en">${x.en} balloon</span></button>`).join('')}</div></div>
+        <div class="go-row"><b class="pop-n digit" id="count-num" aria-live="polite"></b></div>`;
+      T.bubble(`<b lang="en">${ask}</b>`);
+      T.talk((r === 0 ? [['en', "Let's pop balloons!"]] : []).concat(prompt), prompt);
+      const f = $('#field'), tEl = () => $(`#field .bln[data-key="${CSS.escape(c.key)}"]:not(.gone)`);
+      T.demo = () => hopSeq(f);
+      viewActs.bpop = el => {
+        if (done || el.classList.contains('gone')) return;
+        const x = WORD[el.dataset.key];
+        if (x !== c){ sfx.hmm(); retrigger(el, 'soft'); miss++; if (miss >= 2) glow(tEl()); T.talkSoon([['en', thatIs(x)]].concat(prompt), prompt); return; }
+        have++; el.classList.add('gone'); el.classList.remove('hint-glow'); sfx.pop(); confettiAt(el, 8);
+        f.dataset.have = have; const cn = $('#count-num'); cn.textContent = have; cn.style.setProperty('--d', c.color); retrigger(cn, 'bump');
+        if (have < n){ T.say([['en', NUMSAY(have)]]); return; }
+        done = true; f.classList.add('done'); sfx.good(); cheerBubu(); know(c.key, miss === 0); r++;
+        after(T.talk([['en', NUMSAY(n)], ['en', res]]), round, 450);
+      };
+      T.setIdle([() => { T.talk(prompt); hopSeq(f); }, () => glow(tEl())]);
+    }
+    round();
+  }
+  // Sayı şarkısı (ksilofon): Bubu söylerken çubuklar sırayla çalar; sonra çocuk birden ona sırayla dokunur. Her çubuğun kendi notası vardır.
+  function songGame(){
+    const b = frame(bar(0, 2));
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="xylo" id="field" data-kind="song" data-phase="listen" data-want="">${Array.from({ length: 10 }, (_, k) => `<button class="xy-bar" data-act="xy" data-key="${NUMK(k + 1)}" style="--d:${DIGIT_COLORS[k]};--h:${55 + k * 5}%"><span class="digit" aria-hidden="true">${k + 1}</span><span class="sr-only" lang="en">${NUM_EN[k + 1]}</span></button>`).join('')}</div></div>` + emptyRow;
+    T.bubble(`<b lang="en">${stop.title}</b>`);
+    const f = $('#field'), bars = () => $$('#field .xy-bar'), invite = [['en', 'Now you! Tap the numbers!']];
+    const hit = k => { const el = bars()[k]; if (!el) return; retrigger(el, 'ding'); sfx.bar(NUM_NOTE[k]); };
+    const run = (from, to, gapMs) => { for (let k = from; k <= to; k++) T.later(() => hit(k - 1), (k - from) * gapMs); };
+    let phase = 'listen', next = 1, miss = 0;
+    const want = () => bars()[next - 1];
+    const mark = () => { bars().forEach(x => x.classList.remove('now')); const x = want(); if (x && phase === 'play') x.classList.add('now'); };
+    const idle = () => [() => { T.talk(invite); const x = want(); if (x) retrigger(x, 'ding'); }, () => glow(want())];
+    T.line = [['en', stop.lines[0][1]], ['en', stop.lines[1][1]]];
+    (async () => {
+      const tok = T.step, live = () => T.alive && tok === T.step;
+      sfx.jingle();
+      await T.beat([['en', "Let's sing!"]], 800, T.line); if (!live()) return;
+      run(1, 5, 430); await T.beat([['en', stop.lines[0][1]]], 2300, T.line); if (!live()) return;
+      run(6, 10, 430); await T.beat([['en', stop.lines[1][1]]], 2300, T.line); if (!live()) return;
+      run(1, 10, 170); await T.beat([['en', stop.lines[2][1]]], 1900, T.line); if (!live()) return;
+      const mid = $('.act-mid'); if (mid) mid.innerHTML = slotsHTML(1, 2);
+      phase = 'play'; f.dataset.phase = 'play'; f.dataset.want = NUMK(1); mark();
+      T.talk(invite, invite); T.demo = () => pointHand(want());
+      if (T.pic) T.later(T.demo, 400);
+      T.setIdle(idle());
+    })();
+    viewActs.xy = el => {
+      const k = WORD[el.dataset.key].num;
+      hit(k - 1);
+      if (phase !== 'play') return;
+      if (k !== next){ miss++; if (miss >= 2) glow(want()); if (!T.speaking) T.say([['en', NUMSAY(k)]]); return; }
+      miss = 0; el.classList.add('lit'); el.classList.remove('hint-glow'); next++;
+      f.dataset.want = next <= 10 ? NUMK(next) : '';
+      if (next <= 10){ mark(); T.say([['en', NUMSAY(k)]]); T.setIdle(idle()); return; }
+      phase = 'done'; f.dataset.phase = 'done'; mark(); cheerBubu();
+      NUM_EN.slice(1).forEach(e => know('numbers:' + e, true));
+      T.later(() => { sfx.good(); confettiAt(f, 30); run(1, 10, 90); }, 700);
+      after(Promise.all([T.talk([['en', NUMSAY(10)], ['en', stop.lines[2][1]]]), wait(1900)]).then(v => v[0]), finish, 400);
+    };
+  }
+  // Rakam çizme: rakamın üstündeki noktalar parmakla sırayla izlenir; geçilen yer boyanır. Sürüklemeden, noktalara sırayla dokunarak da çizilir.
+  function traceGame(){
+    const R = stop.items, total = R.length;
+    let r = 0;
+    function round(){
+      if (r >= total){ finish(); return; }
+      const n = R[r], target = WORD[NUMK(n)], b = frame(bar(r, total));
+      const ask = `Draw number ${NUM_EN[n]}!`, prompt = [['en', ask]], col = DIGIT_COLORS[(n - 1) % 10];
+      const strokes = (n === 10 ? [[1, 0], [0, 130]] : [[n, 0]]).reduce((a, g) => a.concat(DIGIT_PATHS[g[0]].map(d => ({ d, dx: g[1] }))), []);
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="trace${n === 10 ? ' wide' : ''}" id="field" data-kind="trace" data-want="${target.key}" data-at="0" data-pts="0" tabindex="0" role="button" aria-label="${n} rakamını çiz (Enter: sıradaki nokta)">
+        <svg class="tr-svg" id="tr-svg" viewBox="0 0 ${n === 10 ? 330 : 200} 260" aria-hidden="true">${strokes.map(s => `<path class="tr-guide" transform="translate(${s.dx} 0)" d="${s.d}"/>`).join('')}${strokes.map(s => `<path class="tr-ink" transform="translate(${s.dx} 0)" d="${s.d}" style="stroke:${col}"/>`).join('')}<g id="tr-pts"></g><circle class="tr-start" id="tr-start" r="15"/><circle class="tr-ghost" id="tr-ghost" r="13"/></svg></div></div>
+        <div class="go-row"><span class="tr-objs${n > 6 ? ' many' : ''}" id="tr-objs" aria-hidden="true"></span></div>`;
+      const f = $('#field'), svg = $('#tr-svg'), inks = $$('.tr-ink', svg), startDot = $('#tr-start'), pts = [];
+      inks.forEach((p, s) => {
+        const len = p.getTotalLength(), cnt = Math.max(2, Math.round(len / 34));
+        p.dataset.len = len; p.style.strokeDasharray = len + ' ' + (len + 40); p.style.strokeDashoffset = len;
+        for (let k = 0; k <= cnt; k++){ const q = p.getPointAtLength(len * k / cnt); pts.push({ x: q.x + strokes[s].dx, y: q.y, s, at: len * k / cnt, first: k === 0 }); }
+      });
+      $('#tr-pts').innerHTML = pts.map((q, k) => `<circle class="tr-pt" data-k="${k}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="6"/>`).join('');
+      f.dataset.pts = pts.length;
+      let at = 0, done = false, down = false, lastTick = 0;
+      const show = () => {
+        f.dataset.at = at;
+        $$('.tr-pt', svg).forEach((c, k) => { c.classList.toggle('ok', k < at); });
+        inks.forEach((p, s) => { const got = pts.slice(0, at).filter(q => q.s === s), L = +p.dataset.len; p.classList.toggle('on', got.length > 0); p.style.strokeDashoffset = got.length ? L - got[got.length - 1].at : L; });
+        const nx = pts[at];
+        if (nx){ startDot.setAttribute('cx', nx.x.toFixed(1)); startDot.setAttribute('cy', nx.y.toFixed(1)); startDot.classList.toggle('begin', nx.first); } else startDot.style.display = 'none';
+      };
+      const win = () => {
+        done = true; f.classList.add('done'); sfx.good(); confettiAt(svg, 26); cheerBubu(); know(target.key, true); r++;
+        $('#tr-objs').innerHTML = Array.from({ length: n }, (_, k) => `<span style="--k:${k}">${pic(WORD[NUM_OBJ[n]], true)}</span>`).join('');
+        after(T.talk([['en', A(say(target))], ['en', stop.lines[r - 1][1]]]), round, 700);
+      };
+      const step = k => {                                    // k nokta ilerle
+        if (done) return;
+        at = Math.min(pts.length, at + k);
+        const now = performance.now(); if (now - lastTick > 70){ lastTick = now; sfx.bar(NUM_NOTE[at % 8] * 2, true); }
+        show(); if (at >= pts.length) win();
+      };
+      const toSvg = e => { const m = svg.getScreenCTM(); if (!m) return null; const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m.inverse()); };
+      const reach = e => {
+        if (done) return;
+        const p = toSvg(e); if (!p) return;
+        let k = 0; while (at + k < pts.length && Math.hypot(pts[at + k].x - p.x, pts[at + k].y - p.y) <= 30) k++;
+        if (k) step(k);
+      };
+      svg.addEventListener('pointerdown', e => { down = true; try { svg.setPointerCapture(e.pointerId); } catch (x) {} reach(e); });
+      svg.addEventListener('pointermove', e => { if (down) reach(e); });
+      ['pointerup', 'pointercancel'].forEach(t => svg.addEventListener(t, () => { down = false; }));
+      f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); step(1); } });
+      // Gösterim: bir nokta, çizginin üstünde yazılış yönünde yürür.
+      const ghost = () => {
+        const g = $('#tr-ghost'); if (!g || done) return;
+        let k = at; const tok = T.step;
+        const tick = () => {
+          if (!T.alive || tok !== T.step || done || down || k >= pts.length || (k > at && pts[k].first)){ g.classList.remove('on'); return; }
+          const q = pts[k++]; g.setAttribute('cx', q.x.toFixed(1)); g.setAttribute('cy', q.y.toFixed(1)); g.classList.add('on');
+          T.later(tick, reduced ? 260 : 150);
+        };
+        tick();
+      };
+      show();
+      T.bubble(`<b lang="en">${ask}</b>`);
+      T.talk((r === 0 ? [['en', "Let's draw!"]] : []).concat(prompt), prompt);
+      T.demo = ghost; T.later(ghost, r === 0 ? 1500 : 700);
+      T.setIdle([() => { T.talk(prompt); ghost(); }, ghost]);
+    }
+    round();
+  }
   // Boyama: doğru renk seçilince resim boyanır.
   function paintGame(){
     const R = stop.items, total = R.length, palette = stop.items.map(it => it[1]).concat(['colors:blue', 'colors:green', 'colors:red', 'colors:yellow']).filter((k, i, a) => a.indexOf(k) === i);
@@ -7047,7 +7640,7 @@ function viewStop(i){
     const TOTAL = branch ? ST.open.length + ST.places[0].pages.length + ST.places[0].fork.a.pages.length + ST.close.length : ST.pages.length;
     let H = SB_HEROES[0], pageNo = 0;
     const got = [];
-    preloadPacks(calm ? ['night'] : ['story', 'animals', 'food', 'fruits', 'toys', 'clothes', 'nature', 'vehicles', 'vegetables']);
+    preloadPacks(calm ? ['night'] : ['story', 'animals', 'food', 'fruits', 'toys', 'clothes', 'nature', 'vehicles', 'vegetables', 'numbers']);
     const tx = s => s.replace(/\{N\}/g, H.n);
     const plate = (pg, dead) => sbPlate(pg, dead, H);
     // Sayfa çevrilirken eski resim bir kâğıt yaprağı gibi sola doğru döner; altından yeni sayfa görünür.
@@ -7084,9 +7677,10 @@ function viewStop(i){
     }
     function page(pg, next){
       leaf();
-      const b = frame(bar(pageNo, TOTAL)), lines = pg.t.map(tx), F = calm ? null : pg.find;
+      const b = frame(bar(pageNo, TOTAL)), lines = pg.t.map(tx), F = calm ? null : pg.find, C = calm ? null : pg.cnt;
+      const CN = C ? pg.a.filter(a => (a[4] || {}).id === C.id).length : 0; let counted = 0;
       nightly();
-      b.innerHTML = `<div class="sb turn" data-page="${pageNo}">${plate(pg)}<div class="sb-side"><button class="sb-text" data-act="sbread" lang="en" data-pg="${pageNo + 1} / ${TOTAL}" aria-label="Sayfayı tekrar dinle">${calm ? '<span class="sb-tale">' : ''}${lines.map((l, k) => `<span class="l${l === SB_END ? ' fin' : ''}" data-l="${k}">${calm ? l.replace(/^Once upon a time,/, '<i class="once">Once upon a time,</i>') : l} </span>`).join('')}${F ? `<span class="l q" data-l="q" hidden>${tx(F.ask)}</span><span class="l" data-l="y" hidden>${tx(F.yes)}</span>` : ''}${calm ? '</span>' : ''}</button>
+      b.innerHTML = `<div class="sb turn" data-page="${pageNo}">${plate(pg)}<div class="sb-side"><button class="sb-text" data-act="sbread" lang="en" data-pg="${pageNo + 1} / ${TOTAL}" aria-label="Sayfayı tekrar dinle">${calm ? '<span class="sb-tale">' : ''}${lines.map((l, k) => `<span class="l${l === SB_END ? ' fin' : ''}" data-l="${k}">${calm ? l.replace(/^Once upon a time,/, '<i class="once">Once upon a time,</i>') : l} </span>`).join('')}${F ? `<span class="l q" data-l="q" hidden>${tx(F.ask)}</span><span class="l" data-l="y" hidden>${tx(F.yes)}</span>` : ''}${C ? `<span class="l q" data-l="q" hidden>${SB_COUNT}</span><span class="l" data-l="y" hidden>${C.say}</span>` : ''}${calm ? '</span>' : ''}</button>
         ${calm ? '' : `<div class="go-row sb-ctl"><button class="next-btn" data-act="next" aria-label="Sonraki sayfa" hidden>${ICON.play}</button></div>`}</div></div>`;
       if (!calm) sfx.flip();
       const box = $('.sb-text', b), nextBtn = $('.next-btn', b), all = lines.map((l, k) => [String(k), l]);
@@ -7151,15 +7745,41 @@ function viewStop(i){
         if (T.pic) T.later(T.demo, 500);
         T.setIdle([() => T.talk(q, q), hint]);
       }
-      T.later(() => read(all).then(ok => { if (!ok || !T.alive) return; if (F) askFind(); else showNext(); }), calm ? 420 : 500);
+      // Sayma sayfası: düğme hemen gelir (sayma isteğe bağlıdır); dokunulan her resim sırayla sayılır.
+      const cnts = () => C ? $$(`.sb-a[data-id="${C.id}"]`, b) : [];
+      function askCount(){
+        mode = 'count'; mark('q'); nextBtn.hidden = false; $('.sb', b).dataset.count = C.id; $('.sb', b).dataset.n = CN;
+        const q = [['en', SB_COUNT]];
+        T.talk(q, q);
+        T.demo = () => pointHand(cnts()[0]);
+        if (T.pic) T.later(T.demo, 500);
+        T.setIdle([() => { T.talk(q, q); cnts().forEach((el, k) => T.later(() => retrigger(el, 'poke'), k * 140)); }, () => retrigger(nextBtn, 'hop')]);
+      }
+      T.later(() => read(all).then(ok => { if (!ok || !T.alive) return; if (F) askFind(); else if (C) askCount(); else showNext(); }), calm ? 420 : 500);
       viewActs.replay = viewActs.sbread = () => {             // metne ya da hoparlöre dokununca sayfa baştan okunur
         if (calm || mode === 'read' || mode === 'won' || !T.ready()) return;
         sfx.tap(); T.resume();
         if (mode === 'find') read(all.concat([['q', tx(F.ask)]]));
+        else if (mode === 'count') read(all.concat([['q', SB_COUNT]]));
+        else if (mode === 'counted') read(all.concat([['y', C.say]])).then(ok => { if (ok) mark(-1); });
         else read(all.concat(F ? [['y', tx(F.yes)]] : [])).then(ok => { if (ok) mark(-1); });
       };
       viewActs.sbtap = el => {
         const o = pg.a[+el.dataset.n][4] || {}, w = o.k && WORD[o.k];
+        if (C && el.dataset.id === C.id && (mode === 'count' || mode === 'counted')){
+          retrigger(el, 'poke');
+          if (el.dataset.c){ sfx.bar(NUM_NOTE[+el.dataset.c - 1]); if (!T.speaking) T.say([['en', NUMSAY(+el.dataset.c)]]); return; }
+          const k = ++counted; el.dataset.c = k; el.insertAdjacentHTML('beforeend', `<b class="sb-num">${k}</b>`); sfx.pop(); sfx.bar(NUM_NOTE[k - 1]); rd++;
+          $('.sb', b).dataset.counted = k;
+          if (k < CN){ T.say([['en', NUMSAY(k)]]); return; }
+          mode = 'counted'; mark('y'); sfx.good(); confettiAt(el, 18); cnts().forEach(x => fx.sparkles(x, 3));
+          const nw = WORD[NUMK(CN)]; know(nw.key, true); if (got.indexOf(nw) < 0) got.push(nw);
+          const y = [['en', NUMSAY(k)], ['en', C.say]];
+          T.talk(y, y).then(ok => { if (ok && T.alive && mode === 'counted') mark(-1); });
+          T.demo = () => pointHand(nextBtn);
+          T.setIdle([() => retrigger(nextBtn, 'hop'), () => pointHand(nextBtn)]);
+          return;
+        }
         if (mode === 'find' && el.dataset.id === F.id){
           if (!T.ready()) return;
           mode = 'won'; rd++; delete $('.sb', b).dataset.want; sfx.good(); targets().forEach(t => t.classList.remove('hint'));
@@ -7192,7 +7812,7 @@ function viewStop(i){
         }
         if (w && !T.speaking) T.say([['en', A(say(w))]]);
       };
-      viewActs.next = () => { if (mode !== 'done' || !T.ready()) return; sfx.tap(); pageNo++; next(); };
+      viewActs.next = () => { if ((mode !== 'done' && mode !== 'count' && mode !== 'counted') || !T.ready()) return; sfx.tap(); pageNo++; next(); };
     }
     // Seçim sayfası: resimli kartlar; hangisine dokunulursa hikâye oradan sürer (yanlış seçenek yoktur).
     function choose(kind, ask, opts, card, then){
@@ -7239,7 +7859,8 @@ function viewStop(i){
     T.talk(line, line);
     T.demo = () => pointHand($('.big-round.go'));
   }
-  if (stop.type === 'chant') chant(); else if (stop.type === 'review') quiz(); else if (stop.type === 'qa') qa(); else if (stop.type === 'says') says(); else if (stop.type === 'book') book(); else if (stop.type === 'sort') sortGame(); else if (stop.type === 'count') countGame(); else if (stop.type === 'paint') paintGame(); else if (stop.type === 'adventure') adventure(); else teach();
+  if (stop.type === 'chant') chant(); else if (stop.type === 'review') quiz(); else if (stop.type === 'qa') qa(); else if (stop.type === 'says') says(); else if (stop.type === 'book') book(); else if (stop.type === 'sort') sortGame(); else if (stop.type === 'count') countGame(); else if (stop.type === 'paint') paintGame(); else if (stop.type === 'adventure') adventure();
+  else if (stop.type === 'touch') touchGame(); else if (stop.type === 'train') trainGame(); else if (stop.type === 'rocket') rocketGame(); else if (stop.type === 'cake') cakeGame(); else if (stop.type === 'pop') popGame(); else if (stop.type === 'song') songGame(); else if (stop.type === 'trace') traceGame(); else teach();
 }
 
 /* ---------- kayıtlı ses için cümle listesi ----------
@@ -7277,7 +7898,7 @@ function allLines(){
   SHOP_GOODS.forEach(k => [1, 2, 3].forEach(n => { add(`${SHOP_NUM[n]} ${shopNoun(k, n)}, please!`, 'core'); add(`${SHOP_NUM[n]} ${shopNoun(k, n)}!`, 'core'); }));
   SPECIALS.concat(STORY_STICKERS).forEach(w => { add(say(w), 'core'); add(A(say(w)), 'core'); });
   STOP_LINES.forEach(t => add(t, 'core'));
-  PATH.forEach(st => (st.lines || []).forEach(l => add(l[1], 'core')));
+  PATH.forEach(st => { if (!NUM_TYPES.test(st.type)) (st.lines || []).forEach(l => add(l[1], 'core')); });
   if (PATH.some(st => st.tricks && st.tricks.length)) ['No Bubu says? Tap the hand!', "Bubu didn't say!", 'Tap the hand!'].forEach(t => add(t, 'core'));
   PATH.forEach(st => { if (st.type === 'says') st.items.forEach(it => add(A(it[1].slice(0, -1)), 'core')); if (st.pages){ add(st.title, 'core'); st.pages.forEach(pg => pg.lines.forEach(t => add(t, 'core'))); } });
   PATH.forEach(st => { if (st.type !== 'adventure') return;
@@ -7285,6 +7906,11 @@ function allLines(){
     else { const V = sbVoices(st.story); sbLines(st.story).forEach(t => add(t, 'story' + (V[t] ? '@' + V[t] : ''))); } });
   PATH.forEach(st => { if (st.type === 'sort') add(st.ask, 'core'); if (st.type === 'count' || st.type === 'paint') st.items.forEach(it => add(it[2], 'core')); });
   PATH.forEach(st => { if (st.qa) [st.model.q, st.model.ans].concat(st.qa.map(r => r.q)).forEach(t => add(t, 'core')); });
+  // Sayı oyunlarının cümleleri kendi paketindedir (durak açılırken yüklenir); başka yerde de geçenler eski paketinde kalır.
+  // Kitaplarla ortak olanlar ("Blast off!", "Tap and count!") da buraya alınır: oyun açılırken koca hikâye paketi beklenmesin (kitaplar sayı paketini de yükler).
+  PATH.forEach(st => { const N = NUM_TYPES.test(st.type);
+    (st.say || []).concat(N ? (st.lines || []).map(l => l[1]) : []).forEach(t => { if (N && L[t] === 'story') L[t] = 'numbers'; else add(t, N ? 'numbers' : 'core'); }); });
+  for (let n = 1; n <= 10; n++) add(numObjLine(n), 'numbers');
   const PLEASE = { fruits: 1, vegetables: 1, food: 1 }, THAT = { fruits: 1, vegetables: 1, food: 1, clothes: 1, colors: 1 };
   const AN = ['animals:bird', 'animals:frog', 'animals:butterfly', 'nature:flower', 'nature:tree'];
   CATS.forEach(c => c.words.forEach(w => {
