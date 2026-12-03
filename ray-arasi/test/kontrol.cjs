@@ -1324,6 +1324,40 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await page.evaluate(() => { RA.app.manual = false; });
   }
 
+  console.log('\nOTOYOL BAĞLANTI RAMPALARI');
+  {
+  await page.evaluate(() => { RA.app.manual = false; RA.app.showMenu(); RA.WS.City.seed = 7; RA.store.set('ws.sehir.3', null); RA.store.set('ws.city.sehir.3', null); RA.store.set('ws.yuva', 3); });
+  await atolye('road');
+  const rp = await page.evaluate(() => {
+    const ws = RA.app.ws, c = ws.city, r = {}, t = () => document.getElementById('ws-toast').textContent; RA.app.manual = true; ws.acilKapali = true; c.nextT = 1e9; ws.kartKapat();
+    const g = () => ws.grid, tek = (i, j) => { const cl = g().cell(i, j); return cl.pieces.length === 1 ? cl.pieces[0] : null; };
+    ws.setTool('otoyol'); ws.applyStroke(Array.from({ length: 19 }, (_, k) => ({ i: 14, j: 22 + k })));
+    r.kopru = g().cell(14, 28).pieces.some((q) => q.lv === 1 && q.hw) && g().cell(14, 28).pieces.some((q) => q.lv === 0);
+    const k0 = ws.kartBilgi({ i: 14, j: 28 }); r.kart = k0.baslik + ':' + k0.dugmeler.map((d) => d.ad).join('/');
+    const un0 = ws.undoStack.length;
+    k0.dugmeler[0].yap(); r.t1 = t(); r.un = ws.undoStack.length - un0;
+    const h1 = tek(14, 30), h2 = tek(14, 26); r.h = [h1, h2].every((h) => h && h.hw === 2 && RA.WS.portCount(h.m) === 3);
+    r.bag = [[15, 29], [15, 30], [13, 27], [13, 26]].every(([i, j]) => tek(i, j) && tek(i, j).type === 'road');
+    r.yield = ['14,30,0', '14,26,0'].every((k) => (ws.net.yieldAt.get(k) || {}).otoyol); r.isik = ['14,30,0', '14,26,0'].some((k) => ws.sim.jc.has(k));
+    const k1 = ws.kartBilgi({ i: 14, j: 28 }); r.kart2 = k1.dugmeler.length; ws.rampaYap({ i: 14, j: 28 }); r.tekrar = t();
+    // Otoyol aracıyla öbür köprüye dokunmak
+    ws.view.t.set(ws.net.cx(14), 0, ws.net.cz(34)); ws.view.d = 20; ws.applyCam(); RA.app.advance(0.05);
+    const e = RA.project(new THREE.Vector3(ws.net.cx(14), 0, ws.net.cz(34)), ws.camera, RA.app.w, RA.app.h, {}); ws.setTool('otoyol'); ws.tapAt(e.x, e.y); r.t2 = t();
+    r.h3 = [tek(14, 32), tek(14, 36)].every((h) => h && h.hw === 2);
+    ws.setTool('look'); for (const j of [22, 40]) for (const q of g().cell(14, j).pieces) delete q.cu; ws.rebuild(); ws.setDensity(5);
+    const bag = new Set(['15,29', '15,30', '13,27', '13,26', '15,35', '15,36', '13,33', '13,32']), gor = new Set();
+    for (let k = 0; k < 1200; k++) { RA.app.advance(0.25); for (const car of ws.sim.cars) if (car.mv && bag.has(car.mv.i + ',' + car.mv.j)) gor.add(car); }
+    r.arac = gor.size;
+    ws.undo(); ws.undo(); r.geri = !tek(14, 30) || tek(14, 30).hw !== 2;
+    RA.app.manual = false;
+    return r;
+  });
+  ok(rp.kopru && rp.kart === 'Otoyol köprüsü:Otoyola bağla', 'otoyolun köprüyle geçtiği yola dokununca kartta "Otoyola bağla" var');
+  ok(/2 bağlantı yolu/.test(rp.t1) && rp.h && rp.bag && rp.yield && !rp.isik && rp.un === 1, 'Otoyola bağla: iki yana bağlantı yolu kuruldu; otoyol kavşaklarında ışık yok, yan yol yol veriyor (tek geri alma)');
+  ok(rp.kart2 === 0 && /zaten var/.test(rp.tekrar) && /bağlantı yolu/.test(rp.t2) && rp.h3, 'bağlandıktan sonra kart düğmesiz; Otoyol aracıyla köprüye dokunmak da bağlıyor');
+  ok(rp.arac >= 10 && rp.geri, 'araçlar bağlantı yollarından otoyola girip çıkıyor (' + rp.arac + ' araç); ↶ geri alıyor');
+  }
+
   console.log('\nÜÇ FARKLI HARİTA');
   {
   await page.evaluate(() => { RA.app.showMenu(); window.haritaSerbest = true; RA.WS.City.seed = 7; for (const n of [2, 3]) { RA.store.set('ws.sehir.' + n, null); RA.store.set('ws.city.sehir.' + n, null); } });

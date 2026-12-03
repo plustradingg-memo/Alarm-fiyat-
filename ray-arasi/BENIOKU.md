@@ -606,6 +606,11 @@ bunların üstünden geçer; çift hatlı kavşak böylece karmaşık görünmez
   zeminde yarı saydam renkle (Bölge aracında daha belirgin) ve mini haritada görünür, şehir kaydında (`bolge`) ve
   geri alma anlığında saklanır.
 
+**Otoyol bağlantı rampaları:** Otoyolun köprüyle geçtiği yola dokununca kartta **Otoyola bağla** çıkar (Otoyol aracıyla
+köprüye dokunmak da aynı işi yapar). Köprünün iki yanında, çapraz köşelerde birer bağlantı yolu kurulur: yan yoldan
+çıkıp köprünün iki kare ötesinde otoyola katılır. O otoyol kareleri otoyol kavşağı olur (`hw: 2`, ışık yok, yan yol
+yol verir); yoldaki binalar yana kayar. Böylece her yönden otoyola girilip çıkılabilir (`otoyolKoprusu`, `rampaYap`).
+
 **Ses düğmesi üstte:** Atölyenin üst sırasında YZ düğmesinin yerinde üç durumlu ses düğmesi var (ses ve müzik → müzik
 kapalı → sessiz); dokununca durumu üstte yazar. Yapay zekâ ayarı ⋯ menüsüne taşındı.
 

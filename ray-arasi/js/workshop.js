@@ -986,6 +986,45 @@
       this.undoStack.push(before); if (this.undoStack.length > 30) this.undoStack.shift(); $('ws-undo').disabled = false;
       this.commit(RA.t('Sokak ızgarası çizildi ({n} sokak). Arsalara bölge boyarsan talepler oraya gelir.', { n }));
     }
+    // otoyolun (lv 1) altından yol geçen kare mi? Bağlantı yollarının hücreleri ve kurulu olup olmadığı
+    otoyolKoprusu(c) {
+      const g = this.grid, cl = g.cell(c.i, c.j); if (!cl) return null;
+      const ust = cl.pieces.find((p) => p.type === 'road' && p.lv === 1 && p.hw), alt = cl.pieces.find((p) => p.type === 'road' && p.lv === 0);
+      if (!ust || !alt) return null;
+      const DV = WS.DV, OPP = WS.OPP, ax = WS.axisOf(ust.m); if (!ax) return null;
+      const dA = ax === 'NS' ? 'S' : 'E', dB = ax === 'NS' ? 'E' : 'S', at = (k, d, n) => ({ i: k.i + DV[d].x * n, j: k.j + DV[d].z * n });
+      const yollar = [[dB, dA], [OPP[dB], OPP[dA]]].map(([b, a]) => { const S = at(c, b, 1); return { S, C1: at(S, a, 1), C2: at(S, a, 2), H: at(c, a, 2), a, b }; });
+      const tek = (k) => { const q = g.cell(k.i, k.j); return q && q.pieces.length === 1 ? q.pieces[0] : null; };
+      const bagli = yollar.some((y) => { const h = tek(y.H); return h && h.hw === 2 && (h.m & WS.BIT[y.b]); });
+      return { yollar, bagli, tek };
+    }
+    // Otoyola bağla: köprünün iki yanında, çapraz köşelerde birer bağlantı yolu (yan yol → otoyol); otoyol kavşağında yan yol yol verir
+    rampaYap(c) {
+      const K = this.otoyolKoprusu(c); if (!K) return false;
+      const g = this.grid, W = this.world, A = WS.A, red = (m, yer) => { if (yer) this.halkaGoster(yer); this.toast(RA.t(m), true); RA.audio.play('denied'); return false; };
+      if (K.bagli) return red('Bu köprüde bağlantı yolları zaten var.');
+      const uygun = [], neden = [];
+      for (const y of K.yollar) {
+        const s = K.tek(y.S), h = K.tek(y.H);
+        if (!s || s.type !== 'road' || s.lv !== 0 || s.rd) { neden.push(['Köprünün yanındaki yol düz olmalı.', y.S]); continue; }
+        if (!h || h.type !== 'road' || h.lv !== 0 || !h.hw || WS.portCount(h.m) !== 2 || h.rd) { neden.push(['Bağlantı için köprünün iki kare ötesinde düz otoyol gerekir.', y.H]); continue; }
+        const bos = [y.C1, y.C2].every((q) => { const cl = g.cell(q.i, q.j); if (!cl || !W.acikMi(q.i, q.j) || g.halkaAt(q.i, q.j)) return false; const t = W.tur(q.i, q.j); return t !== A.DENIZ && t !== A.NEHIR && t !== A.DAG && !cl.pieces.length; });
+        if (!bos) { neden.push(['Bağlantı yolu için köprünün çaprazında iki boş kare gerekir.', y.C1]); continue; }
+        uygun.push(y);
+      }
+      if (!uygun.length) return red(neden[0][0], neden[0][1]);
+      const before = this.anlik(), uc0 = this.ucSet();
+      const hucre = [].concat(...uygun.map((y) => [y.C1, y.C2])), icinde = (i, j) => hucre.some((q) => q.i === i && q.j === j);
+      const ky = this.binaKaydir(hucre, icinde, 'Bağlantı yolundaki binayı kaydıracak boş yer yok.'); if (!ky.ok) return red(ky.neden, ky.yer);
+      const g2 = g.clone(); let n = 0;
+      for (const y of uygun) { const r = WS.applyStroke(g2, [y.S, y.C1, y.C2, y.H], 'road', 'grade'); if (r.ok) { n++; const h = g2.cell(y.H.i, y.H.j).pieces.find((p) => p.lv === 0); if (h) h.hw = 2; for (const q of [y.C1, y.C2]) for (const p of g2.cell(q.i, q.j).pieces) delete p.hw; } }
+      if (!n) { this.geriYukle(before); this.rebuild(); return red('Bağlantı yolu kurulamadı.'); }
+      g.cells = g2.cells; g.halkalar = g2.halkalar; WS.normalize(g);
+      this.ucIsaretle(uc0);
+      this.undoStack.push(before); if (this.undoStack.length > 30) this.undoStack.shift(); $('ws-undo').disabled = false;
+      this.commit(RA.t('Otoyol bağlantısı kuruldu: {n} bağlantı yolu. Yan yoldan gelenler otoyola yandan katılır, otoyoldan inenler yan yola geçer.', { n }) + (ky.tasinan.length ? ' ' + RA.t('Yolundaki {n} bina yana kaydırıldı ve yola bağlandı.', { n: ky.tasinan.length }) : ''));
+      return true;
+    }
     // kur + geri al + bildirim
     halkaYap(i0, j0, n) {
       const before = this.anlik(), uc0 = this.ucSet();
@@ -1128,6 +1167,7 @@
       if (this.tasi) { const ct = this.cellAt(x, y); if (ct && this.grid.inside(ct.i, ct.j)) { if (this.tasi.halka) this.halkaTasi(ct); else this.tasiYap(ct); } return; }
       if (this.tool === 'otoyol') { // Otoyol aracıyla yola dokunmak: o yol (kavşaktan kavşağa) doğrudan otoyol olur
         const c0 = this.cellAt(x, y), cl0 = c0 && this.grid.cell(c0.i, c0.j), p0 = cl0 && cl0.pieces.find((q) => q.type === 'road' && !q.rd);
+        if (p0 && this.otoyolKoprusu(c0)) { this.rampaYap(c0); return; } // köprüyle geçilen yola dokunmak: bağlantı yolları
         if (p0) { this.otoyolYap(c0, p0); return; }
         this.toast(RA.t('Otoyol: bir yola dokun, o yol otoyola döner. Yeni otoyol için sürükle.')); return;
       }
@@ -1214,6 +1254,8 @@
       if (cu) return { baslik: t('Çıkmaz yol'), metin: t('Yol burada bitiyor. Uzatmak için buradan çizmeye devam et. Araçlar buraya park etsin istersen otopark yap.'), dugmeler: [{ ad: t('Otopark yap'), yap: () => { this.pushUndo(); delete cu.cu; this.commit(t('Otopark eklendi: araçlar buraya park edecek, sonra buradan çıkacak.')); } }] };
       const hz = this.hazirBul(c);
       if (hz) return { baslik: t(hz.lv > 0 ? 'Hazır köprü' : 'Hazır alt geçit'), metin: t('Henüz yola bağlı değil. İki ucuna yol çiz; altından ya da üstünden geçecek yolu ortadaki kareden dik geçir.'), dugmeler: [{ ad: t('Çevir'), yap: () => this.hazirCevir(hz) }, { ad: t('Kaldır'), yap: () => this.hazirKaldir(hz), ana: false }], yer };
+      const ok0 = this.otoyolKoprusu(c);
+      if (ok0) return { baslik: t('Otoyol köprüsü'), metin: ok0.bagli ? t('Otoyol bu yolun üstünden geçiyor; bağlantı yolları kurulu. Yan yoldan gelenler otoyola yandan katılır.') : t('Otoyol bu yolun üstünden geçiyor ama aralarında bağlantı yok. "Otoyola bağla" iki yana bağlantı yolu kurar; yoldaki binalar yana kayar.'), dugmeler: ok0.bagli ? [] : [{ ad: t('Otoyola bağla'), yap: () => this.rampaYap(c) }] };
       const yol = cell.pieces.find((p) => p.type === 'road' && p.lv === 0), ray = cell.pieces.find((p) => p.type === 'rail');
       const sikisik = city.jams.find((e) => e.i === c.i && e.j === c.j);
       if (yol && yol.rd) {
