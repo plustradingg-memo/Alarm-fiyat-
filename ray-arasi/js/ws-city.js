@@ -235,6 +235,10 @@
   }
   function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
+  // Bölgeler (oyuncu boyar): k konut, i iş, t ticaret. Talepler kendi bölgesine gelir, başka bölgeye konmaz;
+  // binalar bölgelerinin içinde büyür. Bölgesi olmayan türler (liman, gar, havalimanı…) bölgeli karelere konmaz.
+  const BOLGE_TUR = { mahalle: 'k', okul: 'k', hastane: 'k', itfaiye: 'k', fabrika: 'i', ofis: 'i', avm: 't', stadyum: 't' };
+  const BOLGE_RENK = { k: 0x3fbf5a, i: 0xf2a52f, t: 0x3a86e8 };
   /* ================= Şehir ================= */
   class City {
     constructor(ws) {
@@ -252,6 +256,7 @@
       this.gorev = { tamam: [], ozel: {}, ucak: 0, mem: 0 }; this.gorevT = 0; this.sonInis = null;
       this.havaSon = null; this.havaZorla = null; this.mevsimSon = null; this.mevsimZorla = null;
       if (this.ekVar) { this.ekVar = new Map(); this.ekImza = null; this.ekIlk = false; if (this.ekIm) for (const k in this.ekIm) this.ekIm[k].count = 0; }
+      this.bolge = new Map();
       this.yanginT = 240; this.yanginSay = 0; this.hatlar = []; this.metrolar = []; this.metroYolcu = 0; this.trenler = [];
       if (this.ws.world) this.ws.world.reset();
       this.jams = []; this.jt = 0; this.saveT = 0; this.jamHintT = 0; this.gateHintT = 0; this.focusN = 0;
@@ -266,6 +271,7 @@
       this.genis = data.genis || 0;
       if (data.havaTohum != null) this.havaTohum = data.havaTohum;
       this.yanginSay = data.yanginSay || 0;
+      if (Array.isArray(data.bolge)) for (const [i, j, z] of data.bolge) if (z === 'k' || z === 'i' || z === 't') this.bolge.set(i + ',' + j, z);
       this.hatlar = Array.isArray(data.hatlar) ? data.hatlar.filter((h) => h && Array.isArray(h.duraklar)) : [];
       this.metrolar = Array.isArray(data.metrolar) ? data.metrolar.filter((h) => h && Array.isArray(h.duraklar)) : [];
       this.metroYolcu = data.metroYolcu || 0;
@@ -276,7 +282,7 @@
       this.lvl = this.levelOf(this.residents());
     }
     serialize() {
-      return { v: 3, harita: WS.haritaNo, havaTohum: this.havaTohum, yanginSay: this.yanginSay, hatlar: this.hatlar, metrolar: this.metrolar, metroYolcu: this.metroYolcu, ozet: { lvl: this.lvl, nufus: this.population(), gorev: this.gorev.tamam.length, harita: WS.haritaNo }, acik: this.ws.world ? this.ws.world.serialize() : [], genis: this.genis, gorev: { tamam: this.gorev.tamam, ozel: this.gorev.ozel, ucak: this.gorev.ucak, mem: Math.round(this.gorev.mem) }, t: Math.round(this.t), nextT: Math.round(this.nextT * 10) / 10, mood: Math.round(this.mood), ema: Math.round(this.ema * 100) / 100, places: this.places.map((p) => ({ i: p.i, j: p.j, type: p.type, age: Math.round(p.age), cAge: Math.round(p.cAge), conn: p.conn, face: p.face, grow: Math.round(p.grow * 1000) / 1000 })) };
+      return { v: 3, bolge: [...this.bolge].map(([k, z]) => k.split(',').map(Number).concat(z)), harita: WS.haritaNo, havaTohum: this.havaTohum, yanginSay: this.yanginSay, hatlar: this.hatlar, metrolar: this.metrolar, metroYolcu: this.metroYolcu, ozet: { lvl: this.lvl, nufus: this.population(), gorev: this.gorev.tamam.length, harita: WS.haritaNo }, acik: this.ws.world ? this.ws.world.serialize() : [], genis: this.genis, gorev: { tamam: this.gorev.tamam, ozel: this.gorev.ozel, ucak: this.gorev.ucak, mem: Math.round(this.gorev.mem) }, t: Math.round(this.t), nextT: Math.round(this.nextT * 10) / 10, mood: Math.round(this.mood), ema: Math.round(this.ema * 100) / 100, places: this.places.map((p) => ({ i: p.i, j: p.j, type: p.type, age: Math.round(p.age), cAge: Math.round(p.cAge), conn: p.conn, face: p.face, grow: Math.round(p.grow * 1000) / 1000 })) };
     }
     type(p) { return TYPES[p.type]; }
     // bir yer bu kareye konabilir mi? (taşıma): boş, açık, türüne uygun arazi
@@ -447,6 +453,7 @@
         if (c.pieces.length || taken.has(i + ',' + j) || g.halkaIc(i, j)) return;
         if (i < 1 || j < 1 || i > W - 2 || j > H - 2) return; // dünyanın kenarına bina konmaz
         if (!arazi(i, j)) return;
+        const bz = this.bolge.get(i + ',' + j); if (bz && bz !== BOLGE_TUR[type]) return; // başka bölgeye ayrılmış kare
         if (near(i, j, 1)) return; // başka bir yerin dibine konmaz
         let sinir = false, ch = null;
         if (wd && !wd.acikMi(i, j)) {
@@ -470,6 +477,7 @@
         else if (role === 'event') zone = 1 + (edge <= 2 ? 0.6 : 0);
         else zone = 1 + 0.3 * Mh + (type === 'istasyon' ? 0.5 * near(i, j, 5, ['mahalle']) : 0); // gar, mahallelerin yakınına
         const s = sinir && need === 'road' ? (1 / (1 + 0.3 * uzak[j * W + i])) : (d === 1 ? 2.5 : 1);
+        if (bz) zone *= 5; // kendi bölgesindeki kare çok daha çekici
         cand.push({ i, j, d, sinir, ch, face: face[j * W + i] || this.yuzOf(i, j, uzak, W), s: s * Math.max(0.1, zone) * (0.6 + this.rnd() * 0.8) });
       });
       if (!cand.length) return null;
@@ -651,16 +659,17 @@
       const g = this.ws.grid, W = this.ws.world, A = WS.A, al = new Set(), out = [];
       if (!g || !W) return out;
       const bekleyen = new Set(this.places.filter((p) => !p.conn).map((p) => p.i + ',' + p.j));
-      const uygun = (i, j) => {
+      const uygun = (i, j, p) => {
         const k = i + ',' + j, c = g.cell(i, j);
         if (!c || c.pieces.length || bekleyen.has(k) || al.has(k) || this.placeAt(i, j) || !W.acikMi(i, j)) return false;
+        const bz = this.bolge.get(k); if (bz && p && bz !== BOLGE_TUR[p.type]) return false; // binalar kendi bölgesinde büyür
         const a = W.tur(i, j); return a === A.CIM || a === A.TARLA || a === A.OVA || a === A.ORMAN || a === A.KUM;
       };
       for (const p of this.places.filter((q) => q.conn).sort((a, b) => a.id - b.id)) {
         if (p.type === 'istasyon') {
           // büyük gar: istasyonun iki yanındaki kareler peronlu hatlar ve gar binasının kanatları olur
           const d = this.garYon(p); if (!d) continue;
-          for (const sg of [-1, 1]) { const q = { i: p.i + sg * (DV[d].z ? 1 : 0), j: p.j + sg * (DV[d].x ? 1 : 0) }; if (uygun(q.i, q.j)) { al.add(q.i + ',' + q.j); out.push({ p, i: q.i, j: q.j, n: sg > 0 ? 1 : 0, v: 0 }); } }
+          for (const sg of [-1, 1]) { const q = { i: p.i + sg * (DV[d].z ? 1 : 0), j: p.j + sg * (DV[d].x ? 1 : 0) }; if (uygun(q.i, q.j, p)) { al.add(q.i + ',' + q.j); out.push({ p, i: q.i, j: q.j, n: sg > 0 ? 1 : 0, v: 0 }); } }
           continue;
         }
         const s = this.asama(p), n = this.ekSay(p, s); if (!n) continue;
@@ -670,7 +679,7 @@
         let k = 0;
         for (const q of kom) {
           if (k >= n || out.length >= 260) break;
-          if (!uygun(q.i, q.j)) continue;
+          if (!uygun(q.i, q.j, p)) continue;
           // bir kare ötedeki kare ancak aradaki komşusu bu yerin olduysa (site bitişik büyür)
           if (Math.max(Math.abs(q.i - p.i), Math.abs(q.j - p.j)) > 1 && !out.some((e) => e.p === p && Math.abs(e.i - q.i) <= 1 && Math.abs(e.j - q.j) <= 1)) continue;
           al.add(q.i + ',' + q.j);
@@ -886,6 +895,17 @@
         this.trenYerlestir(tr);
       }
     }
+    bolgeGorsel(net) {
+      const g = this.ws.grid, L = [];
+      for (const [k, z] of this.bolge) { const [i, j] = k.split(',').map(Number); const cl = g.cell(i, j); if (!cl || cl.pieces.length || this.placeAt(i, j)) continue; L.push([i, j, z]); }
+      if (!L.length) return;
+      this.bolgeMat = this.bolgeMat || new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.26, depthWrite: false });
+      this.bolgeMat.opacity = this.ws.tool === 'bolge' ? 0.5 : 0.26;
+      const im = new T.InstancedMesh(RA.geo('wsBolge', () => { const q = new T.PlaneGeometry(WS.S * 0.9, WS.S * 0.9); q.rotateX(-Math.PI / 2); return q; }), this.bolgeMat, L.length);
+      const o = new T.Object3D(), col = new T.Color();
+      L.forEach(([i, j, z], n) => { o.position.set(net.cx(i), 0.035, net.cz(j)); o.updateMatrix(); im.setMatrixAt(n, o.matrix); im.setColorAt(n, col.setHex(BOLGE_RENK[z])); });
+      im.renderOrder = 3; im.frustumCulled = false; this.g.add(im); this.bolgeIm = im;
+    }
     rebuildVisuals(net) {
       this.clearVisuals();
       for (const p of this.places) {
@@ -913,6 +933,7 @@
         sp.center.set(0.5, 0); sp.scale.set(0.75, 0.75, 1); sp.renderOrder = 19; sp.position.set(net.cx(i) + 0.55, 1.1, net.cz(j) + 0.55); this.g.add(sp);
       }));
       this.metroGorsel(net);
+      this.bolgeGorsel(net);
       this.ekGuncelle(net, true);
       if (this.ws.hatDuzen) for (const k of this.ws.hatDuzen.duraklar) {
         const [i, j] = k.split(',').map(Number);
@@ -976,4 +997,5 @@
   City.GOREV = GOREV;
   City.HAVA = HAVA;
   WS.City = City;
+  City.BOLGE_TUR = BOLGE_TUR; City.BOLGE_RENK = BOLGE_RENK;
 })();

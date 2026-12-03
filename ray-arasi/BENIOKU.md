@@ -595,6 +595,17 @@ binalar geri alınınca eski yerlerine döner; otobüs ve metro durakları da on
 makastaki gibi tek bir balast yatağı ve ana hatta dik, düzenli uzun traversler vardır (`uzunTravers`). Viraj rayları
 bunların üstünden geçer; çift hatlı kavşak böylece karmaşık görünmez.
 
+**Planlama araçları:**
+- **Izgara:** Bir dikdörtgen sürüklenir (en az 4×4, en çok 21×21 kare); kenarlarına ve içine her üç karede bir sokak
+  çizilir, aralarda ikişer karelik arsa sıraları kalır. Sokaklar bulut, su, dağ, bina, döner kavşak ve pist
+  karelerinde kesilir; açıkta biten uçlar otopark olmaz.
+- **Bölge:** Alt sırada tür seçilir: **Konut** (mahalle, okul, hastane, itfaiye), **İş** (fabrika, ofis),
+  **Ticaret** (AVM, stadyum) ya da **Kaldır**; haritada sürükleyerek boyanır (yalnızca bulutsuz, düz, boş kareler).
+  Talepler kendi bölgesine gelir (o karelerin seçilme ağırlığı 5 kat), başka bir bölgeye konmaz; bölgesi olmayan
+  türler (liman, gar, havalimanı…) bölgeli karelere konmaz. Binaların ek kareleri de kendi bölgesinde büyür. Bölgeler
+  zeminde yarı saydam renkle (Bölge aracında daha belirgin) ve mini haritada görünür, şehir kaydında (`bolge`) ve
+  geri alma anlığında saklanır.
+
 **Ses düğmesi üstte:** Atölyenin üst sırasında YZ düğmesinin yerinde üç durumlu ses düğmesi var (ses ve müzik → müzik
 kapalı → sessiz); dokununca durumu üstte yazar. Yapay zekâ ayarı ⋯ menüsüne taşındı.
 

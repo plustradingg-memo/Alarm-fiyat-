@@ -107,6 +107,8 @@
         <div class="ws-row ws-tools" role="toolbar" aria-label="Çizim aracı">
           <button type="button" data-tool="look" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>İzle</button>
           <button type="button" data-tool="road" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 3L4 21M16 3l4 18"/><path d="M12 4v3M12 10v4M12 17v3"/></svg>Yol</button>
+          <button type="button" data-tool="izgara" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Izgara</button>
+          <button type="button" data-tool="bolge" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l4-12 8-4 4 8-8 8z"/><path d="M8 8l4 4 8 0M12 12l-8 8"/></svg>Bölge</button>
           <button type="button" data-tool="rail" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 2v20M15 2v20"/><path d="M6 6h12M6 11h12M6 16h12"/></svg>Ray</button>
           <button type="button" data-tool="taxi" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3c.8 0 1.2.8 1.2 1.8V9l5.8 3.4v1.8l-5.8-1.7v3.8l1.8 1.4V19l-3-.8-3 .8v-1.3l1.8-1.4v-3.8L5 14.2v-1.8L10.8 9V4.8C10.8 3.8 11.2 3 12 3z"/></svg>Taksi yolu</button>
           <button type="button" data-tool="runway" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="1.5"/><path d="M12 5v3M12 11v3M12 17v2"/></svg>Pist</button>
@@ -125,6 +127,12 @@
             <button type="button" data-style="grade" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>Kavşak</button>
             <button type="button" data-style="bridge" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 8h20"/><path d="M5 21v-7a7 7 0 0 1 14 0v7"/><path d="M5 8v4M19 8v4"/></svg>Köprü</button>
             <button type="button" data-style="tunnel" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 9h20"/><path d="M6 21v-6a6 6 0 0 1 12 0v6"/><path d="M2 21h20"/></svg>Alt geçit</button>
+          </div>
+          <div id="ws-bolgeler" class="ws-styles ws-bolgeler" role="toolbar" aria-label="Bölge türü" hidden>
+            <button type="button" data-bolge="k" aria-pressed="true"><i class="bz" style="background:#3fbf5a"></i>Konut</button>
+            <button type="button" data-bolge="i" aria-pressed="false"><i class="bz" style="background:#f2a52f"></i>İş</button>
+            <button type="button" data-bolge="t" aria-pressed="false"><i class="bz" style="background:#3a86e8"></i>Ticaret</button>
+            <button type="button" data-bolge="sil" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 16l9-9 7 7-6 6H8z"/><path d="M9 20h11"/></svg>Kaldır</button>
           </div>
           <button id="ws-undo" class="ws-icon" type="button" aria-label="Geri al" disabled><svg viewBox="0 0 24 24"><path d="M9 7H4V2"/><path d="M4.5 7.5A8 8 0 1 1 6 18"/></svg></button>
           <div class="ws-dens" aria-label="Trafik yoğunluğu">

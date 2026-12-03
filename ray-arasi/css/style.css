@@ -660,3 +660,11 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 .ws-alt .ws-dem svg { width: 20px; height: 20px; }
 #stage[data-genis] .ws-alt { left: calc(var(--yan) + 10px); right: calc(var(--yan) + 66px); }
 #stage[data-genis] .ws-alt > * { max-width: 560px; }
+
+/* bölge aracı: ikinci sırada bölge türleri (konut yeşil, iş turuncu, ticaret mavi) */
+.ws-bolgeler[hidden] { display: none; }
+.ws-bolgeler .bz { flex: none; width: 14px; height: 14px; border-radius: 4px; display: inline-block; box-shadow: inset 0 0 0 2px rgba(0,0,0,0.12); }
+.ws-bolgeler svg { flex: none; }
+.ws-bolgeler button.on { background: var(--sign-yellow); border-color: #d9a300; }
+.ws-bolgeler button { gap: 3px; padding: 0 3px; font-size: 12px; }
+.ws-bolgeler .bz { width: 12px; height: 12px; }

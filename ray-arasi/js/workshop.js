@@ -7,7 +7,7 @@
   const $ = (id) => document.getElementById(id);
   const TITLES = { road: 'Karayolu', rail: 'Demiryolu', air: 'Havalimanı' };
   const DEF_TOOL = { road: 'road', rail: 'rail', air: 'taxi' };
-  const TOOL_COL = { road: 0x5b6270, rail: 0x9a6b43, taxi: 0xf2c230, runway: 0x2c2f36, erase: 0xe5372d, lot: 0x1f5fc8, oneway: 0xffffff, otoyol: 0x3a3f4a, doner: 0x2fbf71, bus: 0x2f6fd6, feribot: 0x1d4e89, metro: 0xd8432f, viyaduk: 0x8f98a3 };
+  const TOOL_COL = { road: 0x5b6270, rail: 0x9a6b43, taxi: 0xf2c230, runway: 0x2c2f36, erase: 0xe5372d, lot: 0x1f5fc8, oneway: 0xffffff, otoyol: 0x3a3f4a, doner: 0x2fbf71, bus: 0x2f6fd6, feribot: 0x1d4e89, metro: 0xd8432f, viyaduk: 0x8f98a3, izgara: 0x5b6270, bolge: 0x3fbf5a };
   const HAT_RENK = [0x2f6fd6, 0xe0662a, 0x1f9d61, 0x7a4fc2];
   const METRO_RENK = [0xd8432f, 0x8e44ad, 0x0f9b8e];
   const METRO_SEVIYE = 2; // metro İlçe olunca açılır
@@ -43,6 +43,7 @@
     bindUI() {
       document.querySelectorAll('#ws [data-tool]').forEach((b) => b.addEventListener('click', () => this.setTool(b.dataset.tool)));
       document.querySelectorAll('#ws [data-style]').forEach((b) => b.addEventListener('click', () => this.setStyle(b.dataset.style)));
+      document.querySelectorAll('#ws [data-bolge]').forEach((b) => b.addEventListener('click', () => this.setBolge(b.dataset.bolge)));
       $('ws-back').addEventListener('click', () => this.app.showMenu());
       $('ws-ai').addEventListener('click', () => { $('ws-pop').hidden = true; this.setAI(!this.sim.ai); });
       $('ws-play').addEventListener('click', () => this.setPaused(!this.paused));
@@ -84,6 +85,9 @@
       if (this.rehber === 2 && t === 'road') this.rehberIlerle(3);
       document.querySelectorAll('#ws [data-tool]').forEach((b) => { const on = b.dataset.tool === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       $('ws-styles').classList.toggle('dim', !(t === 'road' || t === 'rail' || t === 'taxi' || t === 'otoyol'));
+      $('ws-styles').hidden = t === 'bolge'; $('ws-bolgeler').hidden = t !== 'bolge';
+      if (t === 'bolge' && !this.bolgeTur) { this.bolgeTur = 'k'; document.querySelectorAll('#ws [data-bolge]').forEach((b) => b.classList.toggle('on', b.dataset.bolge === 'k')); }
+      if ((onceki === 'bolge') !== (t === 'bolge') && this.city.bolgeMat) this.city.bolgeMat.opacity = t === 'bolge' ? 0.5 : 0.26;
       if (this.builder.gridLines) this.builder.gridLines.visible = t !== 'look';
       const tips = {
         look: this.sim.ai ? 'İzle: tek parmakla kaydır, iki parmakla yakınlaştır. Bir yere dokun: ne olduğunu ve ne yapabileceğini gösterir.' : 'Elle yönet: kavşağa, makasa ya da bekleyen uçağa dokun. Tek parmakla kaydır.',
@@ -95,6 +99,8 @@
         erase: 'Sil: üzerinden geçtiğin kareler temizlenir.',
         oneway: 'Tek yön: yolun üstünde gitmesini istediğin yöne sürükle. Tek yönlü yola dokununca yönü değişir, bir daha dokununca iki yönlü olur.',
         viyaduk: 'Viyadük: düz bir çizgi sürükle (en az 5 kare). Yol havadan geçer: altındaki yolların, rayların ve nehrin üstünden; yoldaki binalar yana kayar.',
+        izgara: 'Izgara: bir dikdörtgen sürükle; içine düzenli sokaklar çizilir (her üç karede bir sokak). Planlı bir mahalle için en kolay yol.',
+        bolge: 'Bölge: aşağıdan türü seç (konut, iş, ticaret), haritada sürükleyerek boya. Talepler kendi bölgesine gelir; yolu bölgenin kenarına götür.',
         otoyol: 'Otoyol: bir yola dokun, o yol doğrudan dört şeritli otoyola döner. Yeni otoyol için sürükle.',
         doner: 'Döner kavşak: bir kareye dokun, ortası orası olan büyük döner kavşak kurulur (boş araziye de). Alanını kendin seçmek için sürükle. Kenarına değen yollar bağlanır.',
         feribot: 'Feribot: yolu deniz kıyısına kadar çiz, sonra kıyıdaki yol karesine dokun. İskele kurulur; feribot denizden araç getirip götürür. İskeleye yeniden dokununca kalkar.',
@@ -102,6 +108,11 @@
         bus: 'Otobüs hattı: duraklara sırayla dokun (otopark ya da bağlı yerler). Başka bir araç seçince hat kurulur.',
       };
       if (!hatMesaj) this.toast(RA.t(tips[t])); // hat kurulduysa onun notu kalsın
+    }
+    setBolge(z) {
+      this.bolgeTur = z;
+      document.querySelectorAll('#ws [data-bolge]').forEach((b) => { const on = b.dataset.bolge === z; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      this.toast(RA.t({ k: 'Konut bölgesi: mahalleler, okul, hastane ve itfaiye buraya gelir.', i: 'İş bölgesi: fabrika ve ofisler buraya gelir.', t: 'Ticaret bölgesi: AVM ve stadyum buraya gelir.', sil: 'Bölge kaldır: sürüklediğin yerlerin bölgesi silinir.' }[z]));
     }
     setStyle(s) {
       this.style = s;
@@ -385,6 +396,8 @@
       const M = this.mini, z = M.zemin.getContext('2d'), K = M.K, W = this.world, A = WS.A;
       const RENK = { [A.CIM]: '#86b85e', [A.KUM]: '#e3d197', [A.DENIZ]: '#3f86c6', [A.NEHIR]: '#5aa3de', [A.DAG]: '#9d9284', [A.ORMAN]: '#4a8441', [A.TARLA]: '#cdb45e', [A.OVA]: '#a8c66c' };
       for (let j = 0; j < WS.ROWS; j++) for (let i = 0; i < WS.COLS; i++) { z.fillStyle = RENK[W.tur(i, j)] || '#86b85e'; z.fillRect(i * K, j * K, K, K); }
+      const BR = { k: 'rgba(63,191,90,0.55)', i: 'rgba(242,165,47,0.6)', t: 'rgba(58,134,232,0.55)' }; // bölgeler
+      for (const [k, b] of this.city.bolge || []) { const [i, j] = k.split(',').map(Number); z.fillStyle = BR[b]; z.fillRect(i * K, j * K, K, K); }
       const kol = (i, j, d, w, renk) => { const v = WS.DV[d], cx = (i + 0.5) * K, cz = (j + 0.5) * K; z.fillStyle = renk; if (v.x) z.fillRect(Math.min(cx, cx + v.x * K / 2), cz - w / 2, K / 2, w); else z.fillRect(cx - w / 2, Math.min(cz, cz + v.z * K / 2), w, K / 2); };
       this.grid.each((cl, i, j) => {
         for (const p of cl.pieces) {
@@ -533,9 +546,10 @@
       RA.audio.play('tap');
     }
     // geri alma anlığı: ızgara ve binaların yeri (döner kavşak, viyadük ya da taşıma binaları kaydırabilir)
-    anlik() { const o = this.grid.serialize(); o.yerler = this.city.places.map((p) => [p.id, p.i, p.j, p.face]); return JSON.stringify(o); }
+    anlik() { const o = this.grid.serialize(); o.yerler = this.city.places.map((p) => [p.id, p.i, p.j, p.face]); o.bolge = [...this.city.bolge]; return JSON.stringify(o); }
     geriYukle(s) {
       const o = JSON.parse(s); this.grid = WS.Grid.load(o);
+      if (Array.isArray(o.bolge)) this.city.bolge = new Map(o.bolge);
       if (Array.isArray(o.yerler)) for (const [id, i, j, face] of o.yerler) {
         const p = this.city.places.find((q) => q.id === id); if (!p || (p.i === i && p.j === j)) continue;
         const eski = p.i + ',' + p.j, yeni = i + ',' + j;
@@ -691,7 +705,7 @@
     updatePreview() {
       const d = this.drag;
       if (!d || this.tool === 'look') { this.prev.count = 0; return; }
-      const seq = WS.strokeCells(d.cells.map((c) => ({ i: c.i, j: c.j })));
+      const seq = this.tool === 'bolge' ? this.dikdortgen(d.cells) : this.tool === 'izgara' ? this.izgaraHatlar(d.cells).flat() : WS.strokeCells(d.cells.map((c) => ({ i: c.i, j: c.j })));
       const o = new T.Object3D();
       let n = 0;
       for (const c of seq) {
@@ -732,6 +746,8 @@
       this.prev.count = 0;
       if (this.tool === 'oneway') { this.tekYon(seq); return; }
       if (this.tool === 'doner') { this.donerAlan(seq); return; }
+      if (this.tool === 'bolge') { this.bolgeBoya(cells); return; }
+      if (this.tool === 'izgara') { this.izgaraCiz(cells); return; }
       if (this.tool === 'viyaduk') { this.viyadukYap(seq); return; } // sürüklenen alan döner kavşak olur
       if (this.tool === 'bus') return; // dokunma aracı
       if (this.tool === 'erase') {
@@ -924,6 +940,52 @@
       this.city.gorev.ozel.kopru = true;
       this.commit(RA.t('Viyadük kuruldu: yol {n} kare boyunca havadan geçiyor.', { n: n - 4 }) + (ky.tasinan.length ? ' ' + RA.t('Yolundaki {n} bina yana kaydırıldı ve yola bağlandı.', { n: ky.tasinan.length }) : ''));
     }
+    // sürüklenen hücrelerin kutusu (bölge, ızgara)
+    kutuOf(cells) { const ic = cells.filter((c) => this.grid.inside(c.i, c.j)); if (!ic.length) return null; return { i0: Math.min(...ic.map((c) => c.i)), j0: Math.min(...ic.map((c) => c.j)), i1: Math.max(...ic.map((c) => c.i)), j1: Math.max(...ic.map((c) => c.j)) }; }
+    dikdortgen(cells) { const b = this.kutuOf(cells), out = []; if (!b) return out; for (let j = b.j0; j <= b.j1; j++) for (let i = b.i0; i <= b.i1; i++) out.push({ i, j }); return out; }
+    // Bölge boyama: dikdörtgendeki açık, düz ve boş kareler seçilen bölge olur (ya da bölgesi silinir)
+    bolgeBoya(cells) {
+      const z = this.bolgeTur || 'k', W = this.world, A = WS.A, before = this.anlik(); let n = 0, kapali = 0;
+      for (const c of this.dikdortgen(cells)) {
+        const k = c.i + ',' + c.j;
+        if (z === 'sil') { if (this.city.bolge.delete(k)) n++; continue; }
+        if (!W.acikMi(c.i, c.j)) { kapali++; continue; }
+        const t = W.tur(c.i, c.j); if (t === A.DENIZ || t === A.NEHIR || t === A.DAG) continue;
+        const cl = this.grid.cell(c.i, c.j); if (cl.pieces.length || this.grid.halkaAt(c.i, c.j)) continue;
+        if (this.city.bolge.get(k) !== z) { this.city.bolge.set(k, z); n++; }
+      }
+      if (!n) { this.toast(RA.t(kapali ? 'Bölge yalnızca bulutsuz, düz ve boş karelere boyanır.' : z === 'sil' ? 'Burada silinecek bölge yok.' : 'Bu karelerde zaten bu bölge var ya da yol/su var.'), true); return; }
+      this.undoStack.push(before); if (this.undoStack.length > 30) this.undoStack.shift(); $('ws-undo').disabled = false;
+      this.city.rebuildVisuals(this.net); this.saveCity(); this.miniKirli = true; RA.audio.play('tap');
+      this.toast(z === 'sil' ? RA.t('{n} karenin bölgesi kaldırıldı.', { n }) : RA.t({ k: '{n} kare konut bölgesi oldu. Mahalleler buraya gelir; yolu bölgenin kenarına götür.', i: '{n} kare iş bölgesi oldu. Fabrika ve ofisler buraya gelir; yolu bölgenin kenarına götür.', t: '{n} kare ticaret bölgesi oldu. AVM ve stadyum buraya gelir; yolu bölgenin kenarına götür.' }[z], { n }));
+    }
+    // Sokak ızgarası: dikdörtgenin kenarlarına ve içine her üç karede bir sokak (aralarda ikişer karelik arsa sıraları)
+    izgaraHatlar(cells) {
+      const b = this.kutuOf(cells); if (!b) return [];
+      const sira = (a0, a1) => { const L = []; for (let a = a0; a <= a1; a += 3) L.push(a); if (L[L.length - 1] !== a1) { if (a1 - L[L.length - 1] >= 2) L.push(a1); else L[L.length - 1] = a1; } return L; };
+      const out = [];
+      for (const i of sira(b.i0, b.i1)) { const s = []; for (let j = b.j0; j <= b.j1; j++) s.push({ i, j }); out.push(s); }
+      for (const j of sira(b.j0, b.j1)) { const s = []; for (let i = b.i0; i <= b.i1; i++) s.push({ i, j }); out.push(s); }
+      return out;
+    }
+    izgaraCiz(cells) {
+      const b = this.kutuOf(cells), W = this.world, A = WS.A, g = this.grid;
+      if (!b || b.i1 - b.i0 < 3 || b.j1 - b.j0 < 3) { this.toast(RA.t('Izgara için en az 4×4 karelik bir alan sürükle.'), true); RA.audio.play('denied'); return; }
+      if (b.i1 - b.i0 > 20 || b.j1 - b.j0 > 20) { this.toast(RA.t('Izgara en çok 21×21 kare olabilir; daha küçük bir alan sürükle.'), true); RA.audio.play('denied'); return; }
+      // sokak geçemeyen kareler: bulut, deniz, nehir, dağ, bina, döner kavşak, pist ve taksi yolu (sokak oralarda kesilir)
+      const gecer = (i, j) => { if (!W.cizilir(i, j)) return false; const t = W.tur(i, j); if (t === A.DENIZ || t === A.NEHIR || t === A.DAG) return false; if (this.city.placeAt(i, j) || g.halkaAt(i, j)) return false; const cl = g.cell(i, j); return !cl.pieces.some((p) => p.type === 'runway' || p.type === 'taxi' || p.lv !== 0); };
+      const before = this.anlik(), uc0 = this.ucSet(); let n = 0;
+      for (const hat of this.izgaraHatlar(cells)) {
+        let par = [];
+        const bitir = () => { if (par.length >= 2) { const g2 = g.clone(); if (WS.applyStroke(g2, par, 'road', 'grade').ok) { g.cells = g2.cells; g.halkalar = g2.halkalar; n++; } } par = []; };
+        for (const c of hat) { if (gecer(c.i, c.j)) par.push(c); else bitir(); }
+        bitir();
+      }
+      if (!n) { this.toast(RA.t('Burada sokak çizilecek yer yok: bulutsuz, düz ve boş bir alan seç.'), true); RA.audio.play('denied'); return; }
+      this.ucIsaretle(uc0);
+      this.undoStack.push(before); if (this.undoStack.length > 30) this.undoStack.shift(); $('ws-undo').disabled = false;
+      this.commit(RA.t('Sokak ızgarası çizildi ({n} sokak). Arsalara bölge boyarsan talepler oraya gelir.', { n }));
+    }
     // kur + geri al + bildirim
     halkaYap(i0, j0, n) {
       const before = this.anlik(), uc0 = this.ucSet();
@@ -1069,6 +1131,8 @@
         if (p0) { this.otoyolYap(c0, p0); return; }
         this.toast(RA.t('Otoyol: bir yola dokun, o yol otoyola döner. Yeni otoyol için sürükle.')); return;
       }
+      if (this.tool === 'bolge') { const c0 = this.cellAt(x, y); if (c0 && this.grid.inside(c0.i, c0.j)) this.bolgeBoya([c0]); return; }
+      if (this.tool === 'izgara') { this.toast(RA.t('Izgara: bir dikdörtgen sürükle; içine düzenli sokaklar çizilir (her üç karede bir sokak). Planlı bir mahalle için en kolay yol.')); return; }
       if (this.tool === 'doner' || this.tool === 'bus' || this.tool === 'oneway' || this.tool === 'feribot' || this.tool === 'metro') {
         const c0 = this.cellAt(x, y); if (!c0 || !this.grid.inside(c0.i, c0.j)) return;
         if (this.tool === 'doner') this.donerYap(c0); else if (this.tool === 'bus') this.durakEkle(c0); else if (this.tool === 'feribot') this.iskeleYap(c0); else if (this.tool === 'metro') this.istasyonEkle(c0); else this.tekYon([c0]);

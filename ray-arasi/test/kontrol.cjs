@@ -1290,6 +1290,40 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(/en az 5 kare|düz bir çizgi/.test(vy.kisa), 'kısa ya da eğri viyadük reddediliyor ve nedeni yazıyor');
   }
 
+  console.log('\nPLANLAMA: SOKAK IZGARASI VE BÖLGELER');
+  {
+  await page.evaluate(() => { RA.app.manual = false; RA.app.showMenu(); RA.WS.City.seed = 7; RA.store.set('ws.sehir.3', null); RA.store.set('ws.city.sehir.3', null); RA.store.set('ws.yuva', 3); });
+  await atolye('road');
+  const pl = await page.evaluate(() => {
+    const ws = RA.app.ws, c = ws.city, r = {}, t = () => document.getElementById('ws-toast').textContent; RA.app.manual = true; ws.acilKapali = true; c.nextT = 1e9; ws.kartKapat();
+    const kut = (a, b) => { const L = []; for (let j = a[1]; j <= b[1]; j++) for (let i = a[0]; i <= b[0]; i++) L.push({ i, j }); return L; };
+    ws.setTool('izgara'); r.kucuk = (ws.applyStroke([{ i: 9, j: 36 }, { i: 11, j: 38 }]), t());
+    ws.applyStroke([{ i: 9, j: 36 }, { i: 18, j: 45 }]); r.iz = t();
+    let yol = 0, kav = 0; for (const q of kut([9, 36], [18, 45])) { const cl = ws.grid.cell(q.i, q.j); if (cl.pieces.length) yol++; if (cl.pieces.length === 1 && RA.WS.portCount(cl.pieces[0].m) >= 3) kav++; } r.yol = yol; r.kav = kav;
+    r.bos = kut([10, 37], [11, 38]).every((q) => !ws.grid.cell(q.i, q.j).pieces.length);
+    ws.setTool('road'); ws.applyStroke([18, 19, 20].map((i) => ({ i, j: 36 })));
+    ws.setTool('bolge'); r.satir = document.getElementById('ws-styles').hidden && !document.getElementById('ws-bolgeler').hidden;
+    ws.setBolge('k'); ws.applyStroke([{ i: 9, j: 36 }, { i: 15, j: 45 }]); r.k = t();
+    ws.setBolge('i'); ws.applyStroke([{ i: 16, j: 36 }, { i: 18, j: 45 }]); r.i = t(); r.say = c.bolge.size;
+    r.yoldaYok = [...c.bolge.keys()].every((k) => { const [i, j] = k.split(',').map(Number); return !ws.grid.cell(i, j).pieces.length; });
+    // talepler kendi bölgesine gelir, başka bölgeye konmaz
+    let mK = 0, mI = 0, fK = 0, fI = 0;
+    for (let n = 0; n < 12; n++) { const a = c.pickCell('mahalle', false), b = c.pickCell('fabrika', false); const za = a && c.bolge.get(a.i + ',' + a.j), zb = b && c.bolge.get(b.i + ',' + b.j); if (za === 'k') mK++; if (za === 'i') mI++; if (zb === 'k') fK++; if (zb === 'i') fI++; }
+    Object.assign(r, { mK, mI, fK, fI });
+    ws.setBolge('sil'); ws.applyStroke([{ i: 16, j: 36 }, { i: 18, j: 45 }]); r.sil = c.bolge.size; ws.undo(); r.geri = c.bolge.size;
+    ws.save(); const d = RA.store.get(ws.ck(), null); r.kayit = d.bolge && d.bolge.length;
+    ws.setTool('look');
+    return r;
+  });
+  ok(/en az 4×4/.test(pl.kucuk) && /Sokak ızgarası çizildi \(8 sokak\)/.test(pl.iz) && pl.yol === 64 && pl.kav >= 12 && pl.bos, 'Izgara aracı sürüklenen alana her üç karede bir sokak çiziyor (8 sokak, 64 kare); aralarda ikişer karelik arsalar boş kalıyor');
+  ok(pl.satir && /24 kare konut/.test(pl.k) && /12 kare iş/.test(pl.i) && pl.say === 36 && pl.yoldaYok, 'Bölge aracında alt sırada bölge türleri çıkıyor; konut ve iş bölgesi boyandı, yol karelerine bölge konmadı');
+  ok(pl.mI === 0 && pl.fK === 0 && pl.mK >= 8 && pl.fI >= 8, 'talepler kendi bölgesine geliyor: 12 denemede mahalle ' + pl.mK + ' kez konut bölgesine, fabrika ' + pl.fI + ' kez iş bölgesine; hiçbiri başka bölgeye konmadı');
+  ok(pl.sil === 24 && pl.geri === 36 && pl.kayit === 36, 'bölge silinebiliyor, ↶ geri getiriyor ve bölgeler şehir kaydında saklanıyor');
+  const plY = await page.evaluate(() => { const ws = RA.app.ws; ws.open('road'); return { say: ws.city.bolge.size, im: !!ws.city.bolgeIm }; });
+  ok(plY.say === 36 && plY.im, 'şehir yeniden açılınca bölgeler yerinde ve boyalı görünüyor');
+  await page.evaluate(() => { RA.app.manual = false; });
+  }
+
   console.log('\nÜÇ FARKLI HARİTA');
   {
   await page.evaluate(() => { RA.app.showMenu(); window.haritaSerbest = true; RA.WS.City.seed = 7; for (const n of [2, 3]) { RA.store.set('ws.sehir.' + n, null); RA.store.set('ws.city.sehir.' + n, null); } });
