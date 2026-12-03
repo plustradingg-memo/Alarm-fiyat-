@@ -340,6 +340,11 @@ h1,h2,h3{font-family:var(--font-display);line-height:1.05;margin:0;text-wrap:bal
 .seg button[aria-pressed="true"]{background:var(--sun);color:var(--on-candy)}
 .voice-box{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--paper-2);border-radius:14px;padding:10px 12px}
 .voice-box p{font-size:14px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.credits{background:var(--paper-2);border-radius:14px;padding:8px 12px;font-size:13px;line-height:1.45;text-align:left}
+.credits summary{font-weight:800;font-size:14px;cursor:pointer;padding:4px 0;min-height:32px}
+.credits p{margin:6px 0 0;overflow-wrap:anywhere}
+.credits ul{margin:4px 0 0;padding-left:18px}
+.credits li{overflow-wrap:anywhere}
 .note{font-size:14px;color:var(--text-soft);font-weight:700}
 .tally{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;font-weight:700;color:var(--text-soft)}
 .tally b{color:var(--text);font-size:17px;font-variant-numeric:tabular-nums}
@@ -1999,6 +2004,46 @@ let speechPrimed = false;
 /* ================= ses: efektler ================= */
 let AC = null;
 function ac(){ return S.settings.sfx ? audioCtx() : null; }
+/* Gerçek hayvan sesleri: audio/fx.mp3 içinde art arda duran kısa kayıtlar, audio/fx.json dizini (tools/make-fx.py üretir).
+   Her sesin birkaç çeşidi vardır; aynı çeşit art arda çalınmaz. Kayıtların sahipleri Ebeveyn Köşesi'nde listelenir. */
+const FX = { man: null, pack: null, bufs: {}, last: {}, asked: false, played: [] };
+function loadFx(){
+  if (FX.asked || !window.fetch || location.protocol === 'file:') return;
+  FX.asked = true;
+  fetch('audio/fx.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(m => {
+    if (!m || !m.clips) return;
+    // Paketin boyutu dizindekiyle tutmuyorsa eski bir kopyadır: yeniden istenir; yine tutmazsa kayıt hiç kullanılmaz (yanlış yerden kesmemek için).
+    const get = opt => fetch('audio/fx.mp3', opt).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && b.byteLength === m.size ? b : null);
+    return get().then(b => b || get({ cache: 'reload' })).then(b => { if (b){ FX.pack = b; FX.man = m; } });
+  }).catch(() => {});
+}
+// Kaydı çalar; kayıt yoksa false döner (çağıran sentez sese düşer). o: { rate: perde/hız, vol, at: gecikme sn }
+function playFx(name, o){
+  const m = FX.man, vs = m && m.clips[name];
+  if (!vs || !vs.length) return false;
+  const a = ac(); if (!a) return true;                       // ses kapalı: kayıt var sayılır, hiçbir şey çalınmaz
+  o = o || {};
+  let i = Math.floor(Math.random() * vs.length);
+  if (vs.length > 1 && i === FX.last[name]) i = (i + 1) % vs.length;
+  FX.last[name] = i;
+  const key = name + '#' + i, e = vs[i];
+  FX.played.push(key); if (FX.played.length > 40) FX.played.shift();
+  const start = buf => {
+    try {
+      const src = a.createBufferSource(), g = a.createGain();
+      src.buffer = buf; src.playbackRate.value = o.rate || 1; g.gain.value = (o.vol || 1) * .85;
+      src.connect(g); g.connect(a.destination); src.start(a.currentTime + (o.at || 0));
+    } catch (err) {}
+  };
+  if (FX.bufs[key]) start(FX.bufs[key]);
+  else {
+    try {
+      const pr = a.decodeAudioData(FX.pack.slice(e[0], e[0] + e[1]), buf => { FX.bufs[key] = buf; start(buf); }, () => {});
+      if (pr && pr.catch) pr.catch(() => {});
+    } catch (err) {}
+  }
+  return true;
+}
 function tone(f, t0, dur, o){
   const a = ac(); if (!a) return;
   o = o || {};
@@ -2054,15 +2099,22 @@ const SOUND = {
   meow(){ voice(0, .55, { type: 'sawtooth', f: [640, 930, 780, 470], vol: .1, formant: 1150, q: 2.2, vib: [6, 12] }); },
   bark(p){ p = p || 1; [0, .21].forEach(d => { voice(d, .13, { type: 'sawtooth', f: [540 * p, 300 * p], vol: .15, formant: 850 * p, q: 1.3 }); hiss(d, .07, { f: 1300, vol: .05 }); }); },
   yip(){ SOUND.bark(1.55); },
+  mew(){ voice(0, .42, { type: 'sawtooth', f: [820, 1180, 960, 640], vol: .09, formant: 1500, q: 2.2, vib: [7, 14] }); },
+  purr(){ voice(0, 1.6, { type: 'sawtooth', f: [27, 25], vol: .16, formant: 220, q: .8, trem: [24, .9] }); },
   squeak(){ voice(0, .09, { f: [1700, 2400], vol: .07 }); voice(.14, .1, { f: [1900, 2600], vol: .07 }); },
+  sniff(){ [0, .17, .36].forEach(d => hiss(d, .1, { f: 2400, f2: 3900, q: 1.2, vol: .07, attack: .035 })); },
   chirp(){ [0, .13, .27].forEach((d, i) => voice(d, .09, { f: i === 1 ? [3300, 2500, 3600] : [2600, 3900, 3100], vol: .06 })); },
   moo(){ voice(0, .95, { type: 'sawtooth', f: [150, 172, 118], vol: .14, formant: 520, q: 2.6, vib: [5, 4] }); },
   neigh(){ voice(0, .85, { type: 'sawtooth', f: [1050, 760, 430], vol: .09, formant: 1350, q: 2, vib: [17, 70] }); },
   baa(){ voice(0, .65, { type: 'sawtooth', f: [440, 415], vol: .11, formant: 1050, q: 3, trem: [11, .75] }); },
   quack(){ [0, .2].forEach(d => voice(d, .14, { type: 'square', f: [640, 430], vol: .07, formant: 1500, q: 4 })); },
+  cluck(){ [0, .16, .3].forEach(d => voice(d, .07, { type: 'square', f: [520, 380], vol: .06, formant: 1300, q: 3 })); },
+  crow(){ voice(0, 1.1, { type: 'sawtooth', f: [520, 880, 820, 900, 600], vol: .08, formant: 1500, q: 2.5 }); },
+  clop(){ [0, .17, .5, .67].forEach((d, i) => hiss(d, .05, { f: i % 2 ? 1500 : 1100, q: 3, vol: .16, attack: .003 })); },
   ribbit(){ [0, .24].forEach(d => voice(d, .16, { type: 'sawtooth', f: [165, 215], vol: .12, formant: 720, q: 3, trem: [46, .85] })); },
   roar(){ voice(0, .95, { type: 'sawtooth', f: [150, 112, 78], vol: .16, formant: 420, q: 1.4, trem: [29, .5] }); hiss(0, .8, { type: 'lowpass', f: 500, vol: .06, attack: .1 }); },
   growl(){ voice(0, .6, { type: 'sawtooth', f: [120, 95], vol: .14, formant: 380, q: 1.4, trem: [33, .6] }); },
+  grunt(){ voice(0, .7, { type: 'sawtooth', f: [135, 110, 90], vol: .13, formant: 420, q: 1.3, trem: [27, .55] }); },
   ooh(){ voice(0, .12, { f: [480, 720], vol: .09 }); voice(.17, .12, { f: [500, 760], vol: .09 }); voice(.36, .2, { f: [940, 620], vol: .1 }); },
   trumpet(){ voice(0, .75, { type: 'sawtooth', f: [520, 940, 820], vol: .09, formant: 1650, q: 3, vib: [21, 45] }); },
   blub(){ [0, .17, .31].forEach((d, i) => voice(d, .09, { f: [280 + i * 60, 720 + i * 80], vol: .09 })); },
@@ -2082,12 +2134,19 @@ const SOUND = {
   patter(){ for (let i = 0; i < 9; i++) hiss(Math.random() * .7, .04, { type: 'highpass', f: 4500, vol: .05 }); },
   drip(){ voice(0, .08, { f: [900, 1700], vol: .07 }); }
 };
-const SOUND_OF = { 'animals:cat': 'meow', 'animals:dog': 'bark', 'animals:bird': 'chirp', 'animals:cow': 'moo', 'animals:horse': 'neigh', 'animals:sheep': 'baa', 'animals:duck': 'quack', 'animals:chicken': 'chirp',
-  'animals:frog': 'ribbit', 'animals:lion': 'roar', 'animals:bear': 'growl', 'animals:monkey': 'ooh', 'animals:elephant': 'trumpet', 'animals:fish': 'blub', 'animals:rabbit': 'squeak', 'animals:butterfly': 'flutter', 'animals:camel': 'growl',
+// Gerçek kaydı olan hayvan sesleri önce kayıttan çalınır (audio/fx.mp3); kayıt yüklenemediyse yukarıdaki sentez ses yedektir.
+// Fil ve maymun için güvenilir, serbest lisanslı gerçek kayıt bulunamadı: onlar sentez kalır. Tavşan gerçekte ses çıkarmaz: burnunu çeker.
+const REAL_SOUNDS = ['meow', 'mew', 'purr', 'bark', 'yip', 'chirp', 'moo', 'neigh', 'clop', 'baa', 'quack', 'cluck', 'crow', 'ribbit', 'roar', 'growl', 'squeak'];
+REAL_SOUNDS.forEach(n => { const synth = SOUND[n]; SOUND[n] = o => { if (!playFx(n, o)) synth(); }; });
+SOUND.budgie = () => { if (!playFx('budgie')) SOUND.chirp(); };
+SOUND.peep = () => { if (!playFx('quack', { rate: 1.32 })) SOUND.quack(); };       // ördek yavrusu: gerçek ördek sesi, daha ince
+SOUND.whinny = () => { if (!playFx('neigh', { rate: 1.12 })) SOUND.neigh(); };     // midilli: at kişnemesi, biraz daha ince
+const SOUND_OF = { 'animals:cat': 'meow', 'animals:dog': 'bark', 'animals:bird': 'chirp', 'animals:cow': 'moo', 'animals:horse': 'neigh', 'animals:sheep': 'baa', 'animals:duck': 'quack', 'animals:chicken': 'cluck',
+  'animals:frog': 'ribbit', 'animals:lion': 'roar', 'animals:bear': 'growl', 'animals:monkey': 'ooh', 'animals:elephant': 'trumpet', 'animals:fish': 'blub', 'animals:rabbit': 'sniff', 'animals:butterfly': 'flutter', 'animals:camel': 'grunt',
   'nature:tree': 'rustle', 'nature:leaf': 'rustle', 'nature:flower': 'bell', 'nature:sea': 'waves', 'nature:sun': 'shine', 'nature:star': 'shine', 'nature:rain': 'patter', 'nature:cloud': 'whoosh', 'nature:rainbow': 'shine', 'nature:moon': 'bell', 'nature:cactus': 'boing',
   'vegetables:mushroom': 'boing', 'vehicles:boat': 'horn', 'vehicles:ship': 'horn', 'vehicles:car': 'beep', 'vehicles:bus': 'vroom', 'vehicles:train': 'choo', 'vehicles:bicycle': 'ring', 'vehicles:rocket': 'whoosh', 'vehicles:helicopter': 'chop', 'vehicles:tractor': 'vroom',
   'food:water': 'drip', 'toys:ball': 'boing', 'toys:drum': 'boing', 'home:clock': 'ring', 'home:key': 'ring' };
-const PET_SOUND = { puppy: 'yip', kitten: 'meow', bunny: 'squeak' };
+const PET_SOUND = { puppy: 'yip', kitten: 'mew', bunny: 'sniff', budgie: 'budgie', duckling: 'peep', pony: 'whinny', hamster: 'squeak' };
 // Yeme-içme: yiyeceğe göre ses ve kırıntı rengi. drink: yudum · slurp: höpürdetme · crunch: çıtır · soft: yumuşak çiğneme
 const FOOD_FX = { 'food:milk': ['drink', '#FFFFFF'], 'food:water': ['drink', '#8FD0FF'], 'food:juice': ['drink', '#FFB347'], 'food:soup': ['slurp', '#E98B3A'],
   'vegetables:carrot': ['crunch', '#F58A1F'], 'fruits:apple': ['crunch', '#F2453D'], 'food:cookie': ['crunch', '#C98B4B'], 'vegetables:lettuce': ['crunch', '#7CCB5A'], 'vegetables:corn': ['crunch', '#FFD23F'], 'fruits:pear': ['crunch', '#C9D94A'],
@@ -2096,6 +2155,9 @@ const FOOD_FX = { 'food:milk': ['drink', '#FFFFFF'], 'food:water': ['drink', '#8
 const sfx = {
   of(key){ const n = SOUND_OF[key]; if (n && S.settings.sfx) SOUND[n](); return !!n; },
   pet(kind){ const n = PET_SOUND[kind]; if (n && S.settings.sfx) SOUND[n](); },
+  purr(){ if (S.settings.sfx) SOUND.purr(); },
+  clop(){ if (S.settings.sfx) SOUND.clop(); },
+  crow(){ if (S.settings.sfx) SOUND.crow(); },
   crunch(n){ for (let k = 0; k < (n || 3); k++){ hiss(k * .3, .09, { type: 'highpass', f: 2100, vol: .2, attack: .004 }); hiss(k * .3 + .05, .05, { type: 'highpass', f: 5200, vol: .1, attack: .004 }); } },
   munch(n){ for (let k = 0; k < (n || 3); k++){ hiss(k * .32, .13, { type: 'lowpass', f: 650, vol: .2, attack: .02 }); voice(k * .32, .1, { f: [170, 115], vol: .07 }); } },
   slurp(){ hiss(0, .55, { f: 850, f2: 3300, q: 3.5, vol: .15, attack: .25 }); hiss(.65, .45, { f: 900, f2: 3000, q: 3.5, vol: .12, attack: .2 }); },
@@ -2345,6 +2407,16 @@ function openWho(){
     <div class="who-list">${profiles().map(q => `<button class="who-card" data-act="prof" data-id="${q.id}" aria-pressed="${q.id === S.me}"><span class="emo" aria-hidden="true">${q.icon}</span><b>${profName(q)}</b></button>`).join('')}</div>
     <div class="modal-actions"><button class="btn primary" data-act="close">Kapat</button></div>`, 'who-modal');
 }
+// Hayvan seslerinin sahipleri. CC BY kayıtlarda ad göstermek lisans gereğidir; CC0 kayıtların sahiplerine de teşekkür edilir.
+function fxCredits(){
+  const c = FX.man && FX.man.credits; if (!c || !c.length) return '';
+  const h = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const by = c.filter(x => x.license !== 'CC0'), free = [...new Set(c.filter(x => x.license === 'CC0').map(x => x.by))];
+  return `<details class="credits"><summary>Hayvan sesleri: gerçek kayıtlar</summary>
+    <p>Kedi, köpek, kuş, inek, at ve öteki hayvanların sesleri gerçek kayıtlardır (Freesound topluluğu, FSD50K derlemesi). Kayıtlar kısaltıldı, ses düzeyleri eşitlendi.</p>
+    ${by.length ? `<p><b>Atıf (CC BY):</b></p><ul>${by.map(x => `<li>“${h(x.title)}” — ${h(x.by)}, freesound.org, ${h(x.license)}</li>`).join('')}</ul>` : ''}
+    ${free.length ? `<p><b>Kamu malı (CC0) kayıtlar için teşekkürler:</b> ${free.map(h).join(', ')}.</p>` : ''}</details>`;
+}
 function renderSettings(){
   const mb0 = $('.settings-modal') && $('.modal-back');
   const keepScroll = mb0 ? mb0.scrollTop : 0;
@@ -2369,6 +2441,7 @@ function renderSettings(){
         <button class="btn small" data-act="profname">Adı kaydet</button>${profiles().length < AVATARS.length ? '<button class="btn small" data-act="profadd">+ Çocuk ekle</button>' : ''}</div>
       ${profiles().length > 1 ? `<button class="btn small danger ${profDelArmed ? 'armed' : ''}" data-act="profdel">${profDelArmed ? `Emin misiniz? “${profName(me())}” silinsin` : `“${profName(me())}” profilini sil`}</button>` : ''}
     </div>
+    ${fxCredits()}
     <button class="btn report-btn" data-act="report">📊 İlerleme raporu</button>
     <div class="modal-actions"><button class="btn small danger ${resetArmed ? 'armed' : ''}" data-act="reset">${resetArmed ? 'Emin misiniz? Evet, sıfırla' : 'İlerlemeyi sıfırla'}</button><button class="btn primary" data-act="close">Kapat</button></div>`, 'settings-modal');
   const mb = $('.modal-back'); if (mb && keepScroll) mb.scrollTop = keepScroll;
@@ -6265,7 +6338,7 @@ function allLines(){
   }));
   return L;
 }
-window.__bubu = { accents: UK_ENABLED ? ['us', 'uk'] : ['us'], go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
+window.__bubu = { accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];
@@ -6364,6 +6437,7 @@ document.addEventListener('click', e => {
 $('#logo-owl').innerHTML = owlSVG();
 updateStats();
 loadManifest();
+loadFx();
 startArt();
 go('home');
 })();
