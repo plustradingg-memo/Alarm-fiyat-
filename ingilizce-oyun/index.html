@@ -2560,7 +2560,7 @@ const SOUND = {
 };
 // Gerçek kaydı olan hayvan sesleri önce kayıttan çalınır (audio/fx.mp3); kayıt yüklenemediyse yukarıdaki sentez ses yedektir.
 // Fil ve maymun için güvenilir, serbest lisanslı gerçek kayıt bulunamadı: onlar sentez kalır. Tavşan gerçekte ses çıkarmaz: burnunu çeker.
-const REAL_SOUNDS = ['meow', 'mew', 'purr', 'bark', 'yip', 'chirp', 'moo', 'neigh', 'clop', 'baa', 'quack', 'cluck', 'crow', 'ribbit', 'roar', 'growl', 'squeak'];
+const REAL_SOUNDS = ['meow', 'mew', 'purr', 'bark', 'yip', 'chirp', 'moo', 'neigh', 'clop', 'baa', 'quack', 'cluck', 'crow', 'ribbit', 'roar', 'growl', 'squeak', 'trumpet', 'ooh'];
 REAL_SOUNDS.forEach(n => { const synth = SOUND[n]; SOUND[n] = o => { if (!playFx(n, o)) synth(); }; });
 SOUND.budgie = () => { if (!playFx('budgie')) SOUND.chirp(); };
 SOUND.peep = () => { if (!playFx('quack', { rate: 1.32 })) SOUND.quack(); };       // ördek yavrusu: gerçek ördek sesi, daha ince
@@ -2839,7 +2839,7 @@ function fxCredits(){
   const h = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const by = c.filter(x => x.license !== 'CC0'), free = [...new Set(c.filter(x => x.license === 'CC0').map(x => x.by))];
   return `<details class="credits"><summary>Hayvan sesleri: gerçek kayıtlar</summary>
-    <p>Kedi, köpek, kuş, inek, at ve öteki hayvanların sesleri gerçek kayıtlardır (Freesound topluluğu, FSD50K derlemesi). Kayıtlar kısaltıldı, ses düzeyleri eşitlendi.</p>
+    <p>Kedi, köpek, kuş, inek, at ve öteki hayvanların sesleri gerçek kayıtlardır (Freesound topluluğu; FSD50K ve LAION-Freesound derlemeleri). Kayıtlar kısaltıldı, ses düzeyleri eşitlendi.</p>
     ${by.length ? `<p><b>Atıf (CC BY):</b></p><ul>${by.map(x => `<li>“${h(x.title)}” — ${h(x.by)}, freesound.org, ${h(x.license)}</li>`).join('')}</ul>` : ''}
     ${free.length ? `<p><b>Kamu malı (CC0) kayıtlar için teşekkürler:</b> ${free.map(h).join(', ')}.</p>` : ''}</details>`;
 }

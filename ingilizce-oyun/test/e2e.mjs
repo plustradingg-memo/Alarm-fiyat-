@@ -1663,7 +1663,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         return { out, size: B.fx.pack.byteLength, want: B.fx.man.size, credits: B.fx.man.credits.length };
       });
       assert.deepEqual(r.out, { puppy: 'yip', kitten: 'mew', bunny: '', budgie: 'budgie', duckling: 'quack', pony: 'neigh', hamster: 'squeak',
-        cat: 'meow', dog: 'bark', bird: 'chirp', cow: 'moo', horse: 'neigh', sheep: 'baa', duck: 'quack', chicken: 'cluck', frog: 'ribbit', lion: 'roar', bear: 'growl', elephant: '', monkey: '' });
+        cat: 'meow', dog: 'bark', bird: 'chirp', cow: 'moo', horse: 'neigh', sheep: 'baa', duck: 'quack', chicken: 'cluck', frog: 'ribbit', lion: 'roar', bear: 'growl', elephant: 'trumpet', monkey: 'ooh' });
       assert.equal(r.size, r.want, 'paket boyutu dizinle tutmalı');
       assert.ok(r.credits > 10, 'kayıt sahipleri listesi boş');
       // Odada hayvana dokununca da kendi sesi gelir (muhabbet kuşu: gerçek muhabbet kuşu kaydı).

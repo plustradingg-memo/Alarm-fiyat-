@@ -10,6 +10,8 @@ Kullanım:
   python tools/make-fx.py <wav-klasörü> [çıktı-klasörü=audio] [yamnet-klasörü]
 
 <wav-klasörü> içinde <kayıt no>.wav yoksa kayıt FSD50K derlemesinden indirilir (Hugging Face: Fhrozen/FSD50k).
+FSD50K'de olmayan kayıtlar (kaynakta "laion": [parça, satır grubu, satır]) LAION'un Freesound derlemesinden
+<kayıt no>.flac olarak alınır (Hugging Face: benjamin-paine/freesound-laion-640k; pip install pyarrow).
 [yamnet-klasörü] verilirse (yamnet.onnx + yamnet_class_map.csv; pip install onnxruntime) her kesit bir ses
 sınıflandırıcısına dinletilir ve "bu gerçekten miyav mı?" puanı fx-denetim.json dosyasına yazılır.
 
@@ -28,13 +30,56 @@ PEAK = 10 ** (-1.5 / 20)      # tepe sınırı
 HF = 'https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/{split}/{id}.wav'
 
 
-def fetch(wavdir, cid, split):
-    path = os.path.join(wavdir, cid + '.wav')
+LAION = 'https://huggingface.co/datasets/benjamin-paine/freesound-laion-640k/resolve/main/'
+
+
+class RangeFile:
+    """Uzaktaki büyük dosyanın yalnızca okunan baytlarını indirir (HTTP Range). Parquet dipnotu için dosyanın sonu bir kerede alınır."""
+    def __init__(self, url, tail=1 << 20):
+        self.url, self.pos, self.closed = url, 0, False
+        self.size = int(self._get(0, 0)[1]['Content-Range'].split('/')[1])
+        self.tail_at = self.size - min(tail, self.size); self.tail = self._get(self.tail_at, self.size - 1)[0]
+
+    def _get(self, a, b):
+        req = urllib.request.Request(self.url, headers={'Range': f'bytes={a}-{b}'})
+        with urllib.request.urlopen(req, timeout=300) as r: return r.read(), r.headers
+
+    def readable(self): return True
+    def seekable(self): return True
+    def tell(self): return self.pos
+
+    def seek(self, off, whence=0):
+        self.pos = off if whence == 0 else self.pos + off if whence == 1 else self.size + off
+        return self.pos
+
+    def read(self, n=-1):
+        n = self.size - self.pos if n is None or n < 0 else min(n, self.size - self.pos)
+        if n <= 0: return b''
+        a = self.pos; self.pos += n
+        return self.tail[a - self.tail_at:a - self.tail_at + n] if a >= self.tail_at else self._get(a, a + n - 1)[0]
+
+
+def fetch_laion(path, cid, where):
+    """FSD50K'de olmayan Freesound kayıtları: LAION'un Freesound derlemesinden (lisans bilgisi satırda yazılıdır) tek satır okunur.
+    Derleme parça başına ≈500 MB'tır; yalnızca kaydın bulunduğu satır grubunun ses sütunu (≈100 MB) indirilir. pip install pyarrow"""
+    import pyarrow.parquet as pq
+    shard, group, row = where
+    t = pq.ParquetFile(RangeFile(LAION + shard)).read_row_group(group, columns=['audio', 'freesound_id', 'commercial_use']).slice(row, 1).to_pylist()[0]
+    if str(t['freesound_id']) != cid or not t['commercial_use']: sys.exit(f'{cid}: derlemedeki satır beklenen kayıt değil ya da ticari kullanıma kapalı')
+    with open(path + '.part', 'wb') as f: f.write(t['audio']['bytes'])
+    os.replace(path + '.part', path)
+
+
+def fetch(wavdir, cid, src):
+    laion = src.get('laion')
+    path = os.path.join(wavdir, cid + ('.flac' if laion else '.wav'))
     if not os.path.exists(path) or not os.path.getsize(path):
         os.makedirs(wavdir, exist_ok=True)
         print('  indiriliyor', cid, flush=True)
-        urllib.request.urlretrieve(HF.format(split=split, id=cid), path + '.part')
-        os.replace(path + '.part', path)
+        if laion: fetch_laion(path, cid, laion)
+        else:
+            urllib.request.urlretrieve(HF.format(split=src['split'], id=cid), path + '.part')
+            os.replace(path + '.part', path)
     return path
 
 
@@ -112,7 +157,7 @@ def main():
         for vi, parts in enumerate(snd['variants']):
             segs = []
             for cid, a, b in parts:
-                w = highpass(load(fetch(wavdir, cid, src[cid]['split']), a, b))
+                w = highpass(load(fetch(wavdir, cid, src[cid]), a, b))
                 segs.append(fade(w, .15 if long else .012, .4 if long else .07))
             w = segs[0]
             for s in segs[1:]: w = np.concatenate([w, np.zeros(int(GAP * SR)), s])
@@ -137,7 +182,7 @@ def main():
     with open(os.path.join(outdir, 'fx-kaynaklar.md'), 'w') as f:
         f.write('# Hayvan seslerinin kaynakları\n\nBu dosyayı `tools/make-fx.py` üretir; elle düzenlemeyin.\n\n')
         f.write('Uygulamadaki hayvan sesleri gerçek kayıtlardır. Kayıtlar [Freesound](https://freesound.org) topluluğuna aittir ve '
-                'FSD50K derlemesi üzerinden alınmıştır. Kesitler kısaltılmış ve ses düzeyleri eşitlenmiştir.\n\n')
+                'FSD50K ve LAION-Freesound derlemeleri üzerinden alınmıştır. Kesitler kısaltılmış ve ses düzeyleri eşitlenmiştir.\n\n')
         f.write('**CC BY** lisanslı kayıtlarda sahibinin adını göstermek zorunludur (uygulamada Ebeveyn Köşesi → Ses kayıtları). '
                 '**CC0** kayıtlar kamu malıdır; teşekkür için listelenmiştir.\n\n| Ses | Kayıt | Sahibi | Lisans |\n|---|---|---|---|\n')
         for c in credits: f.write(f"| {', '.join(c['sounds'])} | [{c['title']}]({c['url']}) | {c['by']} | {c['license']} |\n")

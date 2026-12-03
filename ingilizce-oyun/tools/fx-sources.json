@@ -1,5 +1,5 @@
 {
- "about": "Hayvan sesleri: Freesound topluluğunun kayıtları (FSD50K derlemesi üzerinden). Yalnızca CC0 ve CC BY kayıtlar; taklit ya da yapay sesler alınmadı.",
+ "about": "Hayvan sesleri: Freesound topluluğunun kayıtları (FSD50K derlemesi; fil ve gibon için LAION-Freesound derlemesi üzerinden). Yalnızca CC0 ve CC BY kayıtlar; taklit ya da yapay sesler alınmadı.",
  "sounds": {
   "meow": {"check": ["Meow", "Cat"], "level": -21, "variants": [[["214759", 14.17, 14.78]], [["145046", 9.59, 10.16]], [["173117", 2.48, 3.04]]]},
   "mew": {"check": ["Meow", "Cat"], "level": -21, "variants": [[["159177", 0.18, 0.87]], [["149191", 3.4, 3.75]], [["196251", 0.48, 1.01]]]},
@@ -18,7 +18,9 @@
   "ribbit": {"check": ["Croak", "Frog"], "level": -21, "variants": [[["149092", 11.6, 12.6]], [["149092", 25.04, 26.16]]]},
   "roar": {"check": ["Roar", "Roaring cats (lions, tigers)"], "level": -19, "variants": [[["223978", 10.53, 12.18]], [["69571", 10.09, 11.05]]]},
   "growl": {"check": ["Growling", "Roar", "Roaring cats (lions, tigers)", "Grunt"], "level": -19, "variants": [[["210170", 10.92, 11.7]]]},
-  "squeak": {"check": ["Squeak", "Mouse", "Rodents, rats, mice"], "level": -21, "variants": [[["217767", 6.38, 6.53], ["217767", 7.24, 7.37]], [["217767", 10.2, 10.43], ["217767", 12.21, 12.37]], [["217767", 5.52, 5.62], ["217767", 6.38, 6.53]]]}
+  "squeak": {"check": ["Squeak", "Mouse", "Rodents, rats, mice"], "level": -21, "variants": [[["217767", 6.38, 6.53], ["217767", 7.24, 7.37]], [["217767", 10.2, 10.43], ["217767", 12.21, 12.37]], [["217767", 5.52, 5.62], ["217767", 6.38, 6.53]]]},
+  "trumpet": {"check": ["Animal", "Wild animals"], "level": -22, "variants": [[["437949", 7.45, 8.98]], [["437949", 9.58, 10.86]], [["437949", 12.69, 14.23]]]},
+  "ooh": {"check": ["Animal", "Wild animals"], "level": -21, "variants": [[["437955", 3.54, 4.8]], [["437955", 1.62, 3.36]]]}
  },
  "sources": {
   "31835": {"split": "dev", "title": "20070303.duck.wav", "by": "dobroide", "license": "CC BY 3.0", "license_url": "http://creativecommons.org/licenses/by/3.0/", "url": "https://freesound.org/s/31835/"},
@@ -59,6 +61,8 @@
   "393828": {"split": "eval", "title": "Dog bark.wav", "by": "fantasma", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/393828/"},
   "414541": {"split": "dev", "title": "Sheep Baa", "by": "emilyws", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/414541/"},
   "420887": {"split": "eval", "title": "Cat Purring.wav", "by": "Skijaramaz", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/420887/"},
-  "428103": {"split": "eval", "title": "sheep bleat sound", "by": "Garuda1982", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/428103/"}
+  "428103": {"split": "eval", "title": "sheep bleat sound", "by": "Garuda1982", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/428103/"},
+  "437949": {"laion": ["data/train-01129-of-01352.parquet", 2, 61], "title": "G12-17-Elephant Trumpeting.wav", "by": "craigsmith", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/437949/"},
+  "437955": {"laion": ["data/train-00815-of-01352.parquet", 3, 21], "title": "G12-23-Gibbons Hooting.wav", "by": "craigsmith", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/437955/"}
  }
 }

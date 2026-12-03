@@ -2,7 +2,7 @@
 
 Bu dosyayı `tools/make-fx.py` üretir; elle düzenlemeyin.
 
-Uygulamadaki hayvan sesleri gerçek kayıtlardır. Kayıtlar [Freesound](https://freesound.org) topluluğuna aittir ve FSD50K derlemesi üzerinden alınmıştır. Kesitler kısaltılmış ve ses düzeyleri eşitlenmiştir.
+Uygulamadaki hayvan sesleri gerçek kayıtlardır. Kayıtlar [Freesound](https://freesound.org) topluluğuna aittir ve FSD50K ve LAION-Freesound derlemeleri üzerinden alınmıştır. Kesitler kısaltılmış ve ses düzeyleri eşitlenmiştir.
 
 **CC BY** lisanslı kayıtlarda sahibinin adını göstermek zorunludur (uygulamada Ebeveyn Köşesi → Ses kayıtları). **CC0** kayıtlar kamu malıdır; teşekkür için listelenmiştir.
 
@@ -47,3 +47,5 @@ Uygulamadaki hayvan sesleri gerçek kayıtlardır. Kayıtlar [Freesound](https:/
 | baa | [Sheep Baa](https://freesound.org/s/414541/) | emilyws | CC0 |
 | purr | [Cat Purring.wav](https://freesound.org/s/420887/) | Skijaramaz | CC0 |
 | baa | [sheep bleat sound](https://freesound.org/s/428103/) | Garuda1982 | CC0 |
+| trumpet | [G12-17-Elephant Trumpeting.wav](https://freesound.org/s/437949/) | craigsmith | CC0 |
+| ooh | [G12-23-Gibbons Hooting.wav](https://freesound.org/s/437955/) | craigsmith | CC0 |
