@@ -108,7 +108,8 @@ async function drag(page, fromSel, toSel){
 // Durağı kimliğiyle açar: gerekirse önce konu kartına girer.
 async function tapStop(page, id){
   if (!(await page.locator(`#road [data-act="stop"][data-id="${id}"]`).count())){
-    if (!(await page.locator('#groups').count())){ await tap(page, '.back-btn'); await page.waitForSelector('#groups'); }
+    // Konu sayfası sıradaki durağa kaymış olabilir (geri düğmesi üst çubuğun altında kalır): önce en üste çık.
+    if (!(await page.locator('#groups').count())){ await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(120); await tap(page, '.back-btn'); await page.waitForSelector('#groups'); }
     const g = await page.evaluate(k => { const st = window.__bubu.path.find(s => s.id === k); return window.__bubu.groups[st.g].id; }, id);
     await tap(page, `.gcard[data-g="${g}"]`); await page.waitForSelector(`#road [data-act="stop"][data-id="${id}"]`);
   }
