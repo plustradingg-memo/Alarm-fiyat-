@@ -668,3 +668,5 @@ svg.star { width: 20px; height: 20px; fill: #ffc531; stroke: #d99a00; stroke-wid
 .ws-bolgeler button.on { background: var(--sign-yellow); border-color: #d9a300; }
 .ws-bolgeler button { gap: 3px; padding: 0 3px; font-size: 12px; }
 .ws-bolgeler .bz { width: 12px; height: 12px; }
+/* geniş ekranda (tablet) 17 araç tek sıraya sığsın */
+#stage[data-genis] #ws .ws-tools > button { min-width: 48px; }
