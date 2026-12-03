@@ -154,3 +154,8 @@ Görselleri yeniden üretmek için (Playwright ve Chromium gerekir):
 ```bash
 npm run paketle && node scripts/magaza.cjs
 ```
+
+Sekiz sahne (dosya adındaki sayı mağazadaki sırayı belirler): 1-sehir (atölye: sokak ızgarası, bölgeler, büyük döner
+kavşak), 2-bolumler, 3-ciz, 4-otoyol (atölye: otoyol, bağlantı rampası, viyadük), 5-kesisim, 6-demiryolu,
+7-havalimani, 8-yildiz. Atölye sahneleri her seferinde temiz bir şehir kurup zamanı elle ilerletir; bekleyen talepleri
+`../ray-arasi/test/baglan.js` bağlar.
