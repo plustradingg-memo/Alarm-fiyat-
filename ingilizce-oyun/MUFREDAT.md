@@ -1,8 +1,9 @@
-# 4–6 yaş müfredatı (16 konu, 139 durak)
+# 4–6 yaş müfredatı (16 konu, 148 durak)
 
 ## Öğretim yaklaşımı
 
 - **Sun → uygula → kullan.** Her öğren durağı önce 4 kelimeyi tek tek sunar (resim, kelime, "Say it!", kalıp cümle), sonra oyunla uygulatır.
+- **Kelime kendi yerinde görünür.** Somut kelimelerin kartında resim, geçtiği yerin önünde durur: inek çiftlikte, aslan ormanda, elma mutfak masasında, otobüs yolda, tren raylarda, gemi denizde, roket uzayda, şapka ve oyuncak sade bir oda köşesinde. Arka planda kelime listesinden başka bir şey bulunmaz (yatak kartında ikinci bir yatak yoktur); soyut kelimelerde (renk, sayı, duygu, fiil) arka plan yoktur.
 - **Kelime tek başına kalmaz.** Her kelime bir kalıp cümleyle öğretilir: "It's a cat.", "I like apples!", "I can run.".
 - **Sarmal tekrar.** Her kelimenin ne kadar bilindiği izlenir (güç 0–5). Her durağın oyununa önceki duraklardan en zayıf 2 kelime karışır; her konunun sonundaki tekrar durağı o konunun en zayıf 6 kelimesini sorar.
 - **Üç oyun türü.** Dinle-dokun (anlama), kutuya koy (dinle ve yap), eşleştirme (hafıza). Evet/hayır oyunu kaldırıldı: 4–6 yaşta resme bakıp "yanlış cümleyi" reddetmek kafa karıştırıyor; çocuk her zaman doğru cümleyi duyar ve doğru resmi seçer.
@@ -15,10 +16,11 @@
 - **Sayarak alışveriş.** "Three apples, please!": ürünler tek tek sepete konur, Bubu her birinde sayar (birebir eşleme).
 - **Boyama.** "Colour the apple red!": renk ve nesne aynı cümlede; doğru renk seçilince çizim boyanır.
 - **Melodi.** Tekerlemelerde her satırın dört notalık ezgisi ve ritmi vardır; sözler ritmin üstüne söylenir (şarkıcı sesi değil).
-- **Uyku masalı.** Dokunma gerektirmeyen, loş ve yavaş akan dinleme; sayfalar kendiliğinden ilerler.
 - **Günün ısınması.** Günde bir kez, bütün konulardan en zayıf ve en uzun süredir sorulmamış 5 kelimelik kısa tekrar (aralıklı tekrar).
 - **Ev bağlantısı.** Durak sonunda ebeveyne Türkçe küçük bir öneri ("Evde deneyin"); ebeveyn raporu konu ilerlemesini ve zorlanılan kelimeleri gösterir.
 - **Hikâye kitaplığı.** Üç rafta 10 resimli kitap (Büyük maceralar, Doğa ve hayvanlar, Ev ve arkadaşlar); hepsi her zaman açıktır. Her kitap baştan sona bağlı bir maceradır: bir dert ortaya çıkar, kahramanlar yardım eder, mutlu biter. Cümleler 4–5 yaş için kısa ve yalındır (ortalama 5 kelime, bir cümlede tek düşünce, bol tekrar ve ses taklidi). Tam sayfa boyalı resimler; okunan cümle işaretlenir ve o cümleyle birlikte resimdekiler hareket eder (yürür, zıplar, uçar). Her kitapta bir-iki “resimde bul” görevi vardır; resimdeki her şeye dokunulabilir. “Büyük Macera”da çocuk kahramanı, yeri ve yolu seçer (24 farklı okuyuş). Konuşan karakterin üstünde konuşma balonu, üzgün ya da şaşkın olanın üstünde küçük bir işaret (damla, ünlem, soru işareti) belirir; böylece çocuk kimin konuştuğunu ve ne hissettiğini resimden anlar.
+- **Kısa resimli kitaplar.** Her konunun içindeki hikâye durağı da bir kitaptır: kapak + 4 sayfa. Sayfada kısa bir olay anlatılır, sonra konunun bir kelimesi resimde bulunur (“Where is the cow?”, “Give the horse an apple!”); bulunan şey hikâyeye katılır (at elmayı yer, ördek yüzer). Bulunan kelimeler tekrar motoruna işlenir.
+- **Karakter sesleri.** Kitaplarda anlatıcı aynıdır (Bubu’nun sesi), ama tırnak içindeki sözleri karakterler kendi sesleriyle söyler: Mimi, Max, ördek, kaplumbağa, ejderha, balina… Her birinin ayrı sesi ve perdesi vardır (küçük hayvanlar ince, büyükler kalın). Kitap anlatımı oyundaki konuşmadan biraz daha yavaştır.
 - **Uyku masalları.** Aynı resimli kitap biçimi, ama sakin: resimler geceye çevrilir (ay, yıldızlar), metin yumuşak ve yavaş bir sesle tane tane okunur, sayfalar kendiliğinden çevrilir. Çocuk yalnızca dinler; düğme, görev ve kutlama yoktur.
 - **Ana sayfa.** Hikâyeler (Maceralar ve Uyku masalları) ayrı ve en üsttedir. Konular dört başlık altında toplanır: Ben ve duygularım · Evim ve günüm · Doğa ve canlılar · Renkler, sayılar, harfler.
 - **Canlı sesleri.** Hayvan resmi görününce ve dokununca kendi sesi duyulur (miyav, möö, cıvıltı); kelime sesle eşleşir.
@@ -50,16 +52,16 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 3 | Çiftlik | Öğren + eşleştirme | cow, horse, sheep, duck | It's a cow. |
 | 4 | Farm chant | Tekerleme | cow, horse, sheep, duck | Cow, cow, moo, moo, moo! |
 | 5 | Bu ne? | Soru-cevap | dog, fish, horse, cow, sheep, duck | What is it? It's a cat. / It says woof. What is it? / It can swim. What is it? / Where is …? |
-| 6 | Bubu is on the farm! | Hikâye | cow, horse, duck | Where is the cow? / The horse is hungry! Give the horse an apple! / Quack, quack! Find the duck! |
+| 6 | Bubu on the Farm (Çiftlikte) | Kısa resimli kitap (resimde bul) | cow, apple, duck | Bubu is on the farm. Hello, animals! |
 | 7 | Orman | Öğren + eşleştirme | lion, elephant, monkey, giraffe | It's a lion. |
 | 8 | Jungle chant | Tekerleme | lion, monkey, elephant, giraffe | Lion, lion, roar, roar, roar! |
-| 9 | Bubu is at the zoo! | Hikâye | lion, monkey, elephant | Where is the lion? / The monkey is hungry! Give the monkey a banana! / Who is big? Find the elephant! |
+| 9 | Bubu at the Zoo (Hayvanat bahçesi) | Kısa resimli kitap (resimde bul) | lion, banana, elephant | Bubu is at the zoo. So many animals! |
 | 10 | Kim? | Soru-cevap | cow, dog, cat, duck, lion, sheep | Who says tweet? The bird says tweet! / Who says …? |
 | 11 | Nerede yaşar? | Sınıflandırma | cow, lion, horse, monkey, sheep, elephant | Farm or jungle? / The cow lives on the farm. |
 | 12 | Hayvanlar 4 | Öğren + eşleştirme | rabbit, frog, bear, turtle | It's a rabbit. |
 | 13 | Forest chant | Tekerleme | rabbit, frog, bear, turtle | Rabbit, rabbit, hop, hop, hop! |
 | 14 | What do you see? | Resimli kitap | cat, dog, duck, frog, rabbit | Bubu, Bubu, what do you see? I see a cat looking at me. |
-| 15 | Bubu is at the pond! | Hikâye | frog, rabbit, turtle | Where is the frog? / The rabbit is hungry! Give the rabbit a carrot! / Who is slow? Find the turtle! |
+| 15 | Bubu at the Pond (Gölette) | Kısa resimli kitap (resimde bul) | frog, carrot, turtle | Bubu is at the pond. Ribbit, ribbit! Who is it? |
 | 16 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Renkler ve şekiller (Colours and shapes) — 11 durak
@@ -94,7 +96,7 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 10 | Meyveler 2 | Öğren + kutuya koy | grapes, watermelon, pear, lemon | I like grapes! |
 | 11 | Yiyecekler 2 | Öğren + eşleştirme | cheese, soup, cake, ice cream | I want cheese. |
 | 12 | Markette say | Sayarak alışveriş | tomato, strawberry, pear, potato, lemon | Two tomatoes, please! |
-| 13 | Bubu is hungry! | Hikâye | soup, cheese, ice cream | Find the soup! / Give Bubu the cheese! / Where is the ice cream? |
+| 13 | Lunch Time (Öğle yemeği) | Kısa resimli kitap (resimde bul) | soup, cheese, ice cream | Bubu is hungry! It's time for lunch! |
 | 14 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Sayılar (Numbers) — 8 durak
@@ -131,12 +133,12 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 |---|---|---|---|---|
 | 1 | Taşıtlar | Öğren + kutuya koy | car, bus, train, bicycle | It's a car. |
 | 2 | Wheels chant | Tekerleme | car, bus, train, bicycle | Car, car, beep, beep, beep! |
-| 3 | Let's go to the park! | Hikâye | bus, train, bicycle | Find the bus! / Where is the train? / Give Bubu the bicycle! |
+| 3 | The Bus Trip (Otobüs gezisi) | Kısa resimli kitap (resimde bul) | bus, train, bicycle | Let's go to the park! How do we go? |
 | 4 | Taşıtlar 2 | Öğren + eşleştirme | boat, ship, rocket, helicopter | It's a boat. |
 | 5 | Sky and sea chant | Tekerleme | rocket, boat, helicopter, ship | Rocket, rocket, zoom, zoom, zoom! |
 | 6 | Bu ne? (taşıt) | Soru-cevap | train, car, rocket, bicycle, helicopter, boat | What is it? It's a car. / It says choo, choo. What is it? / It says beep, beep. What is it? / Where is …? |
 | 7 | Yolda mı gökte mi? | Sınıflandırma | car, rocket, bus, helicopter, bicycle, airplane | Road or sky? / A car goes on the road. |
-| 8 | Bubu is going to space! | Hikâye | rocket, star, moon | Find the rocket! / Where is the star? / Find the moon! |
+| 8 | Bubu in Space (Uzayda) | Kısa resimli kitap (resimde bul) | rocket, star, moon | Bubu is going to space! Three, two, one, go! |
 | 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Evim ve kıyafetler (My home and clothes) — 9 durak
@@ -144,13 +146,13 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
 | 1 | Evim | Öğren + eşleştirme | house, door, bed, chair | It's a house. |
-| 2 | Bubu is sleepy! | Hikâye | bed, teddy bear, moon | Find the bed! / Give Bubu the teddy bear! / Where is the moon? |
+| 2 | Time for Bed (Uyku vakti) | Kısa resimli kitap (resimde bul) | teddy bear | Bubu is sleepy! It's time for bed! |
 | 3 | Evim 2 | Öğren + kutuya koy | window, clock, key, book | It's a window. |
 | 4 | Nerede? (ev) | Soru-cevap | key, bed, chair, window, book, clock | What is it? It's a door. / Where is …? |
 | 5 | Kıyafetler | Öğren + kutuya koy | hat, shoes, socks, coat | Put on your hat. |
 | 6 | Getting dressed chant | Tekerleme | hat, shoes, gloves, coat | Hat, hat, on my head! |
 | 7 | Kıyafetler 2 | Öğren + eşleştirme | dress, scarf, gloves, boots | I'm wearing a dress. |
-| 8 | It's cold today! | Hikâye | hat, coat, shoes | Find the hat! / Give Bubu the coat! / Where are the shoes? |
+| 8 | Getting Dressed (Giyinelim) | Kısa resimli kitap (resimde bul) | hat, coat, shoes | It's cold today! Let's help Bubu get dressed! |
 | 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Doğa ve hava (Nature and weather) — 7 durak
@@ -162,7 +164,7 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 3 | Hava | Öğren + kutuya koy | rain, snow, cloud, rainbow | It's rainy. |
 | 4 | Weather chant | Tekerleme | rain, snow, sun, rainbow | Rain, rain, drip, drip, drip! |
 | 5 | Hava nasıl? | Soru-cevap | rain, snow, rainbow, cloud, sun, moon | What's the weather like? It's sunny. / It's rainy. Find it! / It's snowy. Find it! / Where is …? |
-| 6 | It's rainy today! | Hikâye | boots, coat, rainbow | Find the boots! / Give Bubu the coat! / Where is the rainbow? |
+| 6 | A Rainy Day (Yağmurlu gün) | Kısa resimli kitap (resimde bul) | boots, coat, rainbow | It's rainy today! Let's get ready! |
 | 7 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Oyun ve duygular (Play and feelings) — 14 durak
@@ -170,7 +172,7 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
 | 1 | Oyuncaklar | Öğren + eşleştirme | ball, teddy bear, kite, balloon | I have a ball. |
-| 2 | It's Bubu's birthday! | Hikâye | cake, balloon, gift | Find the cake! / Give Bubu a balloon! / Where is the gift? |
+| 2 | Bubu’s Birthday (Doğum günü) | Kısa resimli kitap (resimde bul) | cake, balloon, gift | It's Bubu's birthday! Let's have a party! |
 | 3 | Hareketler | Öğren + eşleştirme | run, swim, dance, sing | I can run. |
 | 4 | Hareketler 2 | Öğren + kutuya koy | read, sleep, eat, drink | I can read. |
 | 5 | Action chant | Tekerleme | run, dance, sing, swim | Run, run, run with me! |
@@ -216,7 +218,7 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 2 | Seasons chant | Tekerleme | spring, summer, fall, winter | Spring, spring, flowers grow! |
 | 3 | Hangi mevsim? | Soru-cevap | winter, summer, spring, fall | What season is it? It's spring. / It is snowy. What season is it? / It is hot. What season is it? / Flowers grow. What season is it? |
 | 4 | Özel günler | Öğren + eşleştirme | birthday, party, candle, umbrella | It's my birthday! |
-| 5 | It's winter! | Hikâye | gloves, winter, snow | Find the gloves! / The snowman needs a nose! Give the snowman a carrot! / Where is the snow? |
+| 5 | A Snowy Day (Karlı gün) | Kısa resimli kitap (resimde bul) | gloves, carrot, snow | It's winter! Let's play in the snow! |
 | 6 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Harfler (Letters) — 11 durak
@@ -248,18 +250,18 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
 | 1 | The Big Adventure (Büyük Macera) | Resimli kitap (seçimli) | park, beach, desert, forest | It is morning. The sun is up. Bubu wakes up. |
-| 2 | Rocket to the Moon (Ay’a Yolculuk) | Resimli kitap | — | Bubu has a big rocket. “Let's go to the moon!” says Bubu. |
+| 2 | Rocket to the Moon (Ay’a Yolculuk) | Resimli kitap | rocket, star | Bubu has a big rocket. “Let's go to the moon!” says Bubu. |
 | 3 | The Pirate Treasure (Korsan Hazinesi) | Resimli kitap | — | Max finds a map on the beach. “It is a treasure map!” says Max. |
 | 4 | The Little Dragon (Küçük Ejderha) | Resimli kitap | — | Bubu, Mimi and Max walk in the forest. They hear a big sound. Roar! |
 | 5 | Under the Sea (Denizin Altında) | Resimli kitap | — | Max is at the beach. Max jumps into the sea. |
-| 6 | The Monkey and the River (Maymun ve Nehir) | Resimli kitap | — | Mimi is in the jungle. It is hot and green. |
+| 6 | The Monkey and the River (Maymun ve Nehir) | Resimli kitap | elephant | Mimi is in the jungle. It is hot and green. |
 | 7 | The Lost Chick (Kayıp Civciv) | Resimli kitap | — | Mother hen is sad. “Where is my baby chick?” |
-| 8 | The Lost Teddy (Kayıp Ayıcık) | Resimli kitap | — | Mimi is sad. “Where is my teddy?” says Mimi. |
-| 9 | The Snow Day (Karlı Gün) | Resimli kitap | — | It is snowing! Everything is white. |
+| 8 | The Lost Teddy (Kayıp Ayıcık) | Resimli kitap | teddy bear | Mimi is sad. “Where is my teddy?” says Mimi. |
+| 9 | The Snow Day (Karlı Gün) | Resimli kitap | carrot, hat | It is snowing! Everything is white. |
 | 10 | The Birthday Surprise (Doğum Günü Sürprizi) | Resimli kitap | — | Today is Max's birthday. Shh! It is a surprise. |
 
-Toplam: 16 konu, 148 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, hikâye, resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
+Toplam: 16 konu, 148 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, kısa resimli kitap, tekrarlı resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
 
 ## Yeni durak eklemek
 
-`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `TALE` hikâye, `QA` soru-cevap, `SAYS` Bubu says, `BOOK` resimli kitap, `SORT` sınıflandırma, `COUNT` sayarak alışveriş, `PAINT` boyama, `LISTEN` uyku masalı, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.
+`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `SB_MINI_STOP` kısa resimli kitap, `QA` soru-cevap, `SAYS` Bubu says, `BOOK` resimli kitap, `SORT` sınıflandırma, `COUNT` sayarak alışveriş, `PAINT` boyama, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.

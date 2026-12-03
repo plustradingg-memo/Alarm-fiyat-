@@ -41,6 +41,7 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 4o. ✅ Hikâye kitaplığı: 10 kitap üç rafta; okunan cümleye bağlı hareketler, sayfaya yürüyerek giriş, kar/baloncuk/yıldız; metinler 4–5 yaşa göre sadeleştirildi
 4p. ✅ Ana sayfa toparlandı (hikâyeler ayrı, konular dört başlık altında); uyku masalları resimli kitap oldu: gece resimleri, yumuşak ve yavaş ses
 4q. ✅ İçerik taraması + grafik ve konuşma iyileştirmeleri: sahne ayrıntıları ve hafif hareket, konuşma balonu ve duygu işaretleri, eski hikâye durakları ve resimli kitaplara boyalı sahne, kayıtlar arası ses düzeyi eşitlemesi
+4r. ✅ Kitaplarda karakter sesleri ve daha yavaş anlatım; İngiliz aksanı gizlendi (kayıtları net değildi); konulardaki 11 kısa hikâye kapaklı, hareketli, “resimde bul”lu kitaba çevrildi; kelime kartlarına konuya uygun boyalı arka plan; kâğıt gibi dönen sayfa, kitap kapağı, nefes alan karakterler
 5. Çocuk profilleri + ebeveyn paneli + yaş grubu seçimi (henüz değil)
 6. Uygulama olarak paketleme ve mağaza hazırlığı
 7. Sıradaki yaş grubu

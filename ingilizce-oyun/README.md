@@ -3,7 +3,7 @@
 4–6 yaş, henüz okuma bilmeyen çocuklar için resimli İngilizce oyunu.
 
 - `index.html`: uygulamanın tamamı.
-- `audio/`: önceden kaydedilmiş doğal ses klipleri (ABD ve İngiliz aksanı, ~2100 klip, ~12 MB; gerektikçe yüklenir).
+- `audio/`: önceden kaydedilmiş doğal ses klipleri (Amerikan aksanı, ~2300 klip, ~30 MB; konu konu, gerektikçe yüklenir).
 - `art/`: 3B resim atlasları (Microsoft Fluent Emoji 3D, MIT).
 
 Ses ve resim dosyaları için sayfanın bir **web adresinden** açılması gerekir (ör. GitHub Pages ya da aşağıdaki yerel sunucu). `index.html` dosyaya çift tıklanarak açılırsa uygulama yine çalışır ama cihazın kendi sesine ve emojilerine düşer. İnternete yalnızca Google Fonts yazı tipi için gidilir.
@@ -26,7 +26,7 @@ Eski kayıtlar (yıldız, kelimeler, hazineler, ayarlar) olduğu gibi korunur. K
 
 ## Gerçek telefonda ses testi
 
-Uygulama, bütün İngilizce cümleleri **önceden kaydedilmiş doğal ses klipleriyle** söyler (Kokoro-82M sinir ağı sesi, Apache-2.0; ABD: `af_heart`, İngiliz: `bf_emma`). Klipler bu depoda durur; oyun oynanırken hiçbir metin dışarı gönderilmez. Klibi olmayan bir cümle çıkarsa cihazın kendi sesi kullanılır (bulut sesleri yalnızca Ebeveyn köşesinde “Çevrim içi ses” açıksa).
+Uygulama, bütün İngilizce cümleleri **önceden kaydedilmiş doğal ses klipleriyle** söyler (Kokoro-82M sinir ağı sesi, Apache-2.0; anlatıcı: `af_heart`). Hikâye kitaplarında tırnak içindeki sözleri karakterler kendi sesleriyle söyler (kedi, köpek, ördek, ejderha… her birine ayrı ses ve perde; `tools/make-voice.py` içindeki `CAST`), anlatım oyundakinden biraz daha yavaştır; uyku masalları yumuşak ve daha da yavaş bir sesle okunur. İngiliz aksanı şimdilik kapalıdır (kayıtları yeterince net çıkmadı; `index.html` içinde `UK_ENABLED`). Klipler bu depoda durur; oyun oynanırken hiçbir metin dışarı gönderilmez. Klibi olmayan bir cümle çıkarsa cihazın kendi sesi kullanılır (bulut sesleri yalnızca Ebeveyn köşesinde “Çevrim içi ses” açıksa).
 
 Yeni kelime ya da cümle eklenince klipler yeniden üretilir:
 ```bash
@@ -51,7 +51,7 @@ Resim atlasları: `python3 ingilizce-oyun/tools/make-art.py <fluent-emoji-3d/ass
    - [ ] Tekrar dinle düğmesine hızlıca 10 kez basın; ses kilitlenmemeli.
    - [ ] Sürükleyerek ve dokun-seç / dokun-bırak ile oynayın; iki parmakla ve ekran kenarından başlayan sürükleme denenmeli.
    - [ ] Minik Dostum’da bütün bir gün oynayın (kahvaltı → uyku → güneşe dokun); sabah hayvan büyümeli.
-   - [ ] Ayarlardan “Yavaş” konuşma ve “İngiliz” aksanı (çıkartma adı “Ladybird!”) deneyin.
+   - [ ] Ayarlardan “Yavaş” konuşmayı deneyin; bir hikâye kitabında karakter seslerini dinleyin.
 
 ## Otomatik test
 

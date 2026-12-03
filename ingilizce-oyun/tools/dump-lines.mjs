@@ -15,7 +15,7 @@ const b = await chromium.launch();
 const p = await b.newPage();
 await p.goto(pathToFileURL(file).href);
 const out = {};
-for (const acc of ['us', 'uk']){
+for (const acc of await p.evaluate(() => window.__bubu.accents)){        // şimdilik yalnızca 'us' (İngiliz aksanı kapalı)
   const L = await p.evaluate(a => window.__bubu.lines(a), acc);
   for (const t of fixed) if (!L[t]) L[t] = 'core';
   out[acc] = L;

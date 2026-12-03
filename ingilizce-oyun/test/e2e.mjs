@@ -83,11 +83,20 @@ const spoken = page => page.evaluate(() => window.__spoken.slice());
 const clearSpoken = page => page.evaluate(() => { window.__spoken.length = 0; });
 const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('bubu-english-v1')));
 const tap = (page, sel) => page.click(sel, { force: true });
+// Ekrana sığma ölçümü. Zıplama gibi kısa hareketler ölçüyü birkaç piksel şişirebilir; taşma görülürse hareket bitince yeniden ölçülür
+// (kalıcı taşma her ölçümde aynı çıkar, geçici olan kaybolur).
 async function fits(page){
-  return page.evaluate(() => {
+  const once = () => page.evaluate(() => {
     const d = document.scrollingElement, body = document.querySelector('.act-body');
     return { docOverflow: d.scrollHeight - innerHeight, bodyOverflow: body ? body.scrollHeight - body.clientHeight : 0, wide: d.scrollWidth - innerWidth };
   });
+  let f = await once();
+  for (let k = 0; k < 2 && (f.bodyOverflow > 0 || f.docOverflow > 0); k++){
+    await page.waitForTimeout(450);
+    const g = await once();
+    f = { docOverflow: Math.min(f.docOverflow, g.docOverflow), bodyOverflow: Math.min(f.bodyOverflow, g.bodyOverflow), wide: Math.max(f.wide, g.wide) };
+  }
+  return f;
 }
 async function drag(page, fromSel, toSel){
   const a = await page.locator(fromSel).boundingBox(), b = await page.locator(toSel).boundingBox();
@@ -580,42 +589,42 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
     }, 'path');
     await rp.context().close();
     const tp2 = await openPage(browser, { save: { ...OLD_SAVE, path: { done: 20 }, pet: { kind: 'puppy', day: 1, step: 0, days: 0 } } });
-    await step('hikâye durakları: doğum günü ve hayvanat bahçesi (bul, seç, ver)', async () => {
-      const playTale = async (shots) => {
-        for (let n = 0; n < 60; n++){
-          if (await tp2.locator('.stop-done').count()) return;
-          const f = await tp2.$('#field[data-kind]');
-          if (f){
-            await tp2.waitForTimeout(600);
-            const d = await tp2.$eval('#field', e => ({ kind: e.dataset.kind, want: e.dataset.want })).catch(() => null);
-            if (!d) continue;
-            if (shots) await tp2.screenshot({ path: path.join(SHOTS, `${shots}-${d.kind}.png`) });
-            if (d.kind === 'find'){ const wr = await tp2.$$eval('#field .bush', (els, k) => els.find(e => e.dataset.key !== k).dataset.key, d.want); await tap(tp2, `#field .bush[data-key="${wr}"]`); await tp2.waitForTimeout(500); await tap(tp2, `#field .bush[data-key="${d.want}"]`); }
-            else if (d.kind === 'drag'){ await tap(tp2, `#field [data-key="${d.want}"]`); await tap(tp2, '#dropbox'); }
-            else await tap(tp2, `#field [data-key="${d.want}"]`);
-            await tp2.waitForFunction(k => !document.querySelector(`#field[data-want="${k}"]`), d.want, { timeout: 15000 });
-          } else if (await tp2.locator('.next-btn:not([hidden])').count()){ await tp2.waitForTimeout(550); await tap(tp2, '.next-btn'); await tp2.waitForTimeout(300); }
-          else await tp2.waitForTimeout(400);
-        }
-        throw new Error('hikâye bitmedi');
-      };
-      await tapStop(tp2, 'birthday'); await waitFor(tp2, '.tale-stage');
-      await tp2.screenshot({ path: path.join(SHOTS, 'tale-intro.png') });
-      await playTale('tale');
+    await step('kısa kitaplar: doğum günü ve hayvanat bahçesi (kapak, üç "resimde bul", konu kelimeleri)', async () => {
+      let r = await readBook(tp2, 'birthday', {}, 'mini');
+      assert.equal(r.pages, 4); assert.equal(r.finds, 3);
       let st = await store(tp2);
       assert.equal(st.path.done, 21);
       assert.equal(st.pet.closet.length, 1, '21. durak (i=20) kıyafet kazandırır');
-      assert.ok(st.know['food:cake'] && st.know['toys:gift']);
+      assert.ok(st.know['food:cake'] && st.know['toys:gift'] && st.know['toys:balloon'], 'bulunan konu kelimeleri kaydedilir');
       const sp = (await spoken(tp2)).map(x => x.text).join(' | ');
-      assert.match(sp, /It's Bubu's birthday!/); assert.match(sp, /Happy birthday, Bubu!/);
+      assert.match(sp, /It's Bubu's birthday!/); assert.match(sp, /Find the cake!/); assert.match(sp, /Happy birthday, Bubu!/);
       await tap(tp2, '.end-actions [data-act="exit"]'); await tp2.waitForSelector('#road'); await tp2.waitForTimeout(300);
-      await tapStop(tp2, 'zoo'); await waitFor(tp2, '.tale-stage');
-      await playTale('');
+      r = await readBook(tp2, 'zoo', {}, '');
+      assert.equal(r.pages, 4); assert.equal(r.finds, 3);
       st = await store(tp2);
-      assert.ok(st.path.ok.zoo && st.path.ok.birthday);
+      assert.ok(st.path.ok.zoo && st.path.ok.birthday && st.know['animals:lion'] && st.know['animals:elephant']);
       assert.deepEqual(tp2.__errors, []);
     }, 'path');
     await tp2.context().close();
+    await step('kelime kartı: somut kelime kendi yerinin önünde durur (kedi parkta), soyut kelimede arka plan yoktur; her ekrana sığar', async () => {
+      for (const vp of [{ width: 375, height: 667 }, { width: 320, height: 568 }, { width: 667, height: 375 }]){
+        const cp = await openPage(browser, { viewport: vp, save: { ...OLD_SAVE, settings: { ...OLD_SAVE.settings, openAll: true } } });
+        for (const [id, word, scened] of [['animals1', 'cat', true], ['vehicles1', 'car', true], ['colors1', 'red', false]]){
+          await cp.evaluate(k => window.__bubu.go('stop', window.__bubu.path.findIndex(s => s.id === k)), id);
+          await cp.waitForFunction(w => { const e = document.querySelector('.teach-word'); return e && e.textContent === w; }, word, { timeout: 15000 });
+          await cp.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 }); await cp.waitForTimeout(400);
+          const c = await cp.$eval('.teach-pic', e => { const r = e.getBoundingClientRect(), g = e.querySelector('.sb-bg'), f = e.querySelector(':scope > :not(.sb-bg)').getBoundingClientRect();
+            return { scened: e.classList.contains('scened'), bg: !!g, w: r.width, h: r.height, inside: f.left >= r.left - 1 && f.right <= r.right + 1 && f.bottom <= r.bottom + 1 }; });
+          assert.equal(c.scened, scened, `${id} ${JSON.stringify(vp)}`); assert.equal(c.bg, scened);
+          if (scened) assert.ok(c.inside && c.w > 90 && c.h > 70, 'resim çerçevenin içinde: ' + JSON.stringify(c));
+          const f = await fits(cp); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, `${id} ${vp.width}×${vp.height}: ` + JSON.stringify(f));
+          if (vp.width === 375 && id !== 'colors1') await cp.screenshot({ path: path.join(SHOTS, `card-${id}.png`) });
+          await cp.evaluate(() => window.__bubu.go('home')); await cp.waitForTimeout(250);
+        }
+        assert.deepEqual(cp.__errors, []);
+        await cp.context().close();
+      }
+    }, 'path');
     const qp = await openPage(browser, { save: { ...OLD_SAVE, path: { done: 11 } } });
     await step('soru-cevap durağı: "It says woof. What is it?" / "Where is the horse?" oynanır; evet/hayır yok', async () => {
       await tapStop(qp, 'q_what');
@@ -1239,7 +1248,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
     });
     await new Promise(r => srv.listen(0, '127.0.0.1', r));
     const url = `http://127.0.0.1:${srv.address().port}/index.html`;
-    for (const acc of ['us', 'uk']){
+    for (const acc of ['us']){            // İngiliz aksanı şimdilik kapalı (UK_ENABLED)
       const vp = await openPage(browser, { url, save: { ...OLD_SAVE, settings: { ...OLD_SAVE.settings, accent: acc } } });
       await vp.addInitScript(() => { window.__clipStarts = 0; const st = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function(){ window.__clipStarts++; return st.apply(this, arguments); }; });
       await vp.reload(); await vp.waitForTimeout(500);
@@ -1277,7 +1286,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       assert.deepEqual(r.miss, []); assert.deepEqual(r.tts, []);
     });
     await sv.context().close();
-    for (const acc of ['us', 'uk']){
+    for (const acc of ['us']){            // İngiliz aksanı şimdilik kapalı (UK_ENABLED)
       const mp2 = await openPage(browser, { url, save: { ...OLD_SAVE, settings: { ...OLD_SAVE.settings, accent: acc } } });
       await step(`${acc}: uygulamanın söyleyebildiği her cümlenin kayıtlı klibi var`, async () => {
         await mp2.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 8000 });

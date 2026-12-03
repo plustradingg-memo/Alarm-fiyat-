@@ -36,6 +36,19 @@ MIX = {}              # main() doldurur: {'styles': karıştırılacak sesin bi�
 # Uyku masalları: metni "~" ile başlayan satırlar yumuşak, fısıltıya yakın bir sesle ve daha yavaş okunur (dosyası varsa).
 NIGHT_VOICE, NIGHT_MIX, NIGHT_SPEED = 'af_nicole', 0.7, 0.8
 NIGHT = {'on': False, 'styles': None}
+# Paketlere özgü hız: resimli kitaplar biraz daha yavaş okunur (4–5 yaş için tane tane).
+PACK_SPEED = {'story': 0.84}
+CUR = {'pack': 'core'}
+# Karakter sesleri: hikâyelerde tırnak içindeki söz karakterin sesiyle, gerisi anlatıcının sesiyle okunur.
+# kim: (ses dosyası, perde oranı). Perde, hızı değiştirmeden kaydırılır (küçük hayvanlar ince, büyükler kalın). Bubu anlatıcının sesidir.
+CAST = {'mimi': ('af_bella', 1.06), 'max': ('am_puck', 1.04), 'duck': ('af_nova', 1.14), 'rabbit': ('af_sky', 1.18), 'turtle': ('am_michael', 0.94),
+        'crab': ('am_liam', 1.16), 'camel': ('am_fenrir', 0.9), 'hedgehog': ('af_jessica', 1.18), 'bees': ('af_aoede', 1.22), 'mouse': ('af_sky', 1.24),
+        'parrot': ('am_puck', 1.22), 'dragon': ('am_liam', 1.08), 'whale': ('am_fenrir', 0.84), 'elephant': ('am_michael', 0.86), 'monkey': ('am_puck', 1.16),
+        'hen': ('af_sarah', 1.06), 'cow': ('am_michael', 0.9), 'pig': ('am_liam', 0.96), 'sheep': ('af_aoede', 1.12), 'penguin': ('af_nova', 1.2),
+        'baby': ('af_sky', 1.26), 'mum': ('af_sarah', 1.0)}
+CAST_VER = 1          # CAST değişince artırılır: karakter sesli klipler yeniden üretilir
+VOX = {'on': False, 'pitch': 1.0}
+STYLES = {}
 SR = 24000
 SPEED = 0.9           # dinleyenin duyduğu hız. Model doğal hızda (1.0) üretir, ses sonra perde bozulmadan yavaşlatılır:
                       # modeli doğrudan yavaşlatmak kısa kelimelerin başını bozuyor (140 cümlede 118 yerine 132 doğru tanınıyor).
@@ -47,7 +60,7 @@ HOMO = [('two', 'to', 'too', '2'), ('four', 'for', '4'), ('eight', 'ate', '8'), 
         ('bubu', 'boo boo', 'booboo', 'boubou', 'bobo', 'boobu', 'boo-boo', 'bu bu', 'bubo', 'booba', 'buba', 'boba'), ('three', '3'), ('five', '5'), ('six', '6'), ('seven', '7'), ('nine', '9'), ('ten', '10'),
         ('ok', 'okay'), ('hooray', 'hurray', 'hurrah', 'horay'), ('t shirt', 'tshirt', 't-shirt'), ('grey', 'gray'), ('colour', 'color'), ('aeroplane', 'airplane'), ('yoyo', 'yo yo', 'yo-yo'),
         ('im', "i'm", 'i am'), ('its', "it's", 'it is'), ('lets', "let's"), ('whats', "what's", 'what is'), ('thats', "that's", 'that is'), ('youre', "you're", 'you are'),
-        ('mimi', 'mimie', 'mimmy', 'me me', 'meme', 'mimi\'s'), ('max', 'macs', 'maxx'), ('whee', 'we', 'wee'), ('cheep', 'cheap'), ('brr', 'burr', 'bur', 'brrr'), ('bzz', 'buzz'), ('grr', 'gurr', 'gur', 'grrr', 'ger'), ('aww', 'aw', 'awe', 'ah'), ('didnt', "didn't"), ('dont', "don't"), ('isnt', "isn't"), ('cant', "can't"), ('hee hee', 'hehe', 'he he'), ('oops', 'whoops'), ('mum', 'mom'), ('meow', 'miaow'),
+        ('mimi', 'mimie', 'mimmy', 'me me', 'meme', 'mimi\'s'), ('max', 'macs', 'maxx'), ('whee', 'we', 'wee'), ('wheres', "where's", 'where is'), ('cheep', 'cheap'), ('brr', 'burr', 'bur', 'brrr'), ('bzz', 'buzz'), ('grr', 'gurr', 'gur', 'grrr', 'ger'), ('aww', 'aw', 'awe', 'ah'), ('didnt', "didn't"), ('dont', "don't"), ('isnt', "isn't"), ('cant', "can't"), ('hee hee', 'hehe', 'he he'), ('oops', 'whoops'), ('mum', 'mom'), ('meow', 'miaow'),
         ('goodbye', 'good bye', 'good-bye'), ('bye bye', 'bye-bye', 'byebye'), ('teddy bear', 'teddybear'), ('ice cream', 'icecream', 'ice-cream'), ('good night', 'goodnight'),
         # harf adları: tanıma modeli "B"yi "be/bee", "R"yi "are" diye yazabilir
         ('a', 'ay'), ('b', 'be', 'bee'), ('d', 'dee'), ('e', 'ee'), ('f', 'eff', 'ef'), ('g', 'gee', 'jee'), ('h', 'aitch', 'eich', 'age'), ('j', 'jay'), ('k', 'kay'),
@@ -87,8 +100,15 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
         MIX['styles'] = np.fromfile(bpath, dtype=np.float32).reshape(-1, 1, 256) if os.path.exists(bpath) else None
         npath = os.path.join(model_dir, 'voices', NIGHT_VOICE + '.bin')
         NIGHT['styles'] = np.fromfile(npath, dtype=np.float32).reshape(-1, 1, 256) if os.path.exists(npath) else None
-        by_pack = {}
-        for text, pack in lines[acc].items(): by_pack.setdefault(pack, []).append(text)
+        by_pack, who_of = {}, {}
+        for text, spec in lines[acc].items():
+            pack, _, who = spec.partition('@')                                   # "story@duck": paket + konuşan karakter
+            by_pack.setdefault(pack, []).append(text)
+            vfile = os.path.join(model_dir, 'voices', CAST.get(who, ('',))[0] + '.bin')
+            if who in CAST and '“' in text and os.path.exists(vfile): who_of[text] = who
+        def sty(name):
+            if name not in STYLES: STYLES[name] = np.fromfile(os.path.join(model_dir, 'voices', name + '.bin'), dtype=np.float32).reshape(-1, 1, 256)
+            return STYLES[name]
         packs = ['core'] + sorted(k for k in by_pack if k != 'core')
         # Daha önce üretilmiş klipler yeniden kullanılır; yalnızca yeni cümleler seslendirilir.
         old, gains = {}, {}
@@ -101,6 +121,9 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
                 blobs = {}
                 for text, entry in m['clips'].items():
                     pi, off, ln = entry[:3]
+                    pname = m['packs'][pi]
+                    if m.get('pack_speed', {}).get(pname, SPEED) != PACK_SPEED.get(pname, SPEED): continue       # bu paketin hızı değişti
+                    if (text in who_of) != (text in m.get('voiced', [])) or (text in who_of and m.get('cast') != CAST_VER): continue   # karakter sesi değişti
                     f = os.path.join(out_dir, f"{acc}-{m['packs'][pi]}.mp3")
                     if f not in blobs: blobs[f] = open(f, 'rb').read() if os.path.exists(f) else b''
                     if blobs[f]:
@@ -117,8 +140,9 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
                         if same(report[text].get('duyulan', ''), text): del report[text]      # eşitleme kuralı genişlediyse artık tutuyor
                         else: old.pop(text, None); gains.pop(text, None)
         clips, t0, n, made = {}, time.time(), 0, 0
+        meta = {'voice': voice, 'speed': SPEED, 'fmt': FMT, 'pack_speed': PACK_SPEED, 'cast': CAST_VER, 'voiced': sorted(who_of)}
         for pi, pack in enumerate(packs):
-            blob = bytearray()
+            blob = bytearray(); CUR['pack'] = pack
             for text in sorted(by_pack.get(pack, [])):
                 mp3 = old.get(text)
                 NIGHT['on'] = text.startswith('~')
@@ -127,7 +151,9 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
                     if same(heard, text): report.pop(text, None)
                     else: report[text] = {'yöntem': '?', 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': False}
                 if mp3 is None:
-                    mp3, info = best(sess, tok, styles, lang, text, asr); made += 1
+                    if text in who_of: mp3, info = voiced(sess, tok, styles, sty(CAST[who_of[text]][0]), CAST[who_of[text]][1], lang, text, asr)
+                    else: mp3, info = best(sess, tok, styles, lang, text, asr)
+                    made += 1
                     if info: report[text] = info
                     elif text in report: del report[text]
                 if mp3 is not old.get(text) or text not in gains: gains[text] = level_gain(mp3)
@@ -136,11 +162,10 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
                 if n % 100 == 0: print(f'{acc}: {n}/{len(lines[acc])}  {time.time() - t0:.0f}s  denetimde tutmayan: {len(report)}', flush=True)
             open(os.path.join(out_dir, f'{acc}-{pack}.mp3'), 'wb').write(blob)
             # Ara kayıt: üretim yarıda kesilirse (elektrik, yeniden başlatma) biten paketler yeniden kullanılır.
-            json.dump({'voice': voice, 'speed': SPEED, 'fmt': FMT, 'partial': True, 'packs': packs, 'clips': clips}, open(mpath, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+            json.dump(dict(meta, partial=True, packs=packs, clips=clips), open(mpath, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
             if asr or report: json.dump(report, open(rpath, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         sizes = [os.path.getsize(os.path.join(out_dir, f'{acc}-{p}.mp3')) for p in packs]     # uygulama, eski kalmış paketi boyutundan tanır
-        json.dump({'voice': voice, 'speed': SPEED, 'fmt': FMT, 'packs': packs, 'sizes': sizes, 'clips': clips}, open(mpath, 'w', encoding='utf-8'),
-                  ensure_ascii=False, separators=(',', ':'))
+        json.dump(dict(meta, packs=packs, sizes=sizes, clips=clips), open(mpath, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         report = {k: v for k, v in report.items() if k in clips}
         if asr or report: json.dump(report, open(rpath, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print(f'{acc}: {made} yeni klip üretildi; denetimde tutmayan: {len(report)}')
@@ -236,7 +261,14 @@ def finish(audio):
     # Baş ve sona sessizlik: çözücü ya da ses donanımı ilk/son kareleri yutsa bile söz tam duyulur.
     return np.concatenate([np.zeros(int(SR * 0.06), dtype=np.float32), audio, np.zeros(int(SR * 0.22), dtype=np.float32)])
 
-def target_speed(): return NIGHT_SPEED if NIGHT['on'] else SPEED
+def target_speed(): return NIGHT_SPEED if NIGHT['on'] else PACK_SPEED.get(CUR['pack'], SPEED)
+
+def pitch(audio, ratio):
+    """Hızı değiştirmeden perdeyi kaydırır (karakter sesleri için)."""
+    if abs(ratio - 1) < 0.005: return audio
+    p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'pipe:0', '-filter:a', f'rubberband=pitch={ratio:.3f}:formant=preserved',
+                        '-f', 'f32le', '-ar', str(SR), '-ac', '1', 'pipe:1'], input=audio.astype(np.float32).tobytes(), capture_output=True, check=True)
+    return np.frombuffer(p.stdout, dtype=np.float32)
 
 def candidates(sess, tok, styles, lang, text):
     # Tek kelimeler düz bir cümle gibi okunsun diye nokta eklenir ("cat" -> "Cat.")
@@ -247,7 +279,7 @@ def candidates(sess, tok, styles, lang, text):
     def first2(speed):
         a = run(sess, tok, styles, lang, ' '.join([spoken] * 2), speed)
         return None if a is None else cut_part(a, 2, 0)
-    slow = lambda a, model_speed: None if a is None else stretch(a, target_speed() / model_speed)
+    slow = lambda a, model_speed: None if a is None else pitch(stretch(a, target_speed() / model_speed), VOX['pitch'])
     yield 'düz', lambda: slow(run(sess, tok, styles, lang, spoken, 1.0), 1.0)
     yield 'orta', lambda: slow(mid3(1.0), 1.0)
     yield 'düz-canlı', lambda: slow(run(sess, tok, styles, lang, spoken, 1.06), 1.06)
@@ -266,7 +298,7 @@ def candidates(sess, tok, styles, lang, text):
     alt = bare + ('.' if spoken[-1] == '!' else '!')
     yield 'hızlı-ünlem', lambda: slow(run(sess, tok, styles, lang, alt, 1.15), 1.15)
     yield 'biçem-ünlem', lambda: slow(run(sess, tok, styles, lang, alt, 1.0, 25), 1.0)
-    if ' ' not in text.strip() and MIX.get('styles') is not None:
+    if ' ' not in text.strip() and MIX.get('styles') is not None and not VOX['on']:
         for w in (0.25, 0.5):
             yield f'karışım-{w}', lambda w=w: slow(run(sess, tok, styles, lang, bare, 1.0, 0, w), 1.0)
             yield f'karışım-{w}-nokta', lambda w=w: slow(run(sess, tok, styles, lang, spoken, 1.0, 0, w), 1.0)
@@ -298,7 +330,7 @@ def decode(mp3):
     p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', 'pipe:0', '-f', 'f32le', '-ar', str(SR), '-ac', '1', 'pipe:1'], input=mp3, capture_output=True, check=True)
     return np.frombuffer(p.stdout, dtype=np.float32)
 
-def best(sess, tok, styles, lang, text, asr):
+def best(sess, tok, styles, lang, text, asr, want_pcm=False):
     """En iyi söyleyişi seçer ve MP3 olarak döndürür. Dönen bilgi None ise klip denetimi geçti (ya da denetim yok).
     Denetim, uygulamanın çalacağı dosyanın kendisi üzerinde yapılır: ses önce MP3'e çevrilir, sonra o MP3 dinlenir."""
     top = None
@@ -306,21 +338,45 @@ def best(sess, tok, styles, lang, text, asr):
     for name, make in candidates(sess, tok, styles, lang, text):
         raw = make()
         if raw is None or len(raw) < SR * 0.12: continue
-        mp3 = encode(finish(raw))
-        if asr is None: return mp3, None
+        pcm = finish(raw); mp3 = encode(pcm)
+        done = lambda info: (pcm, info) if want_pcm else (mp3, info)
+        if asr is None: return done(None)
         audio = decode(mp3)
         if isinstance(asr, tuple):
             heard, lp = hear(asr[0], audio, 1)
-            if same(heard, text) and lp > -0.9: return mp3, None
+            if same(heard, text) and lp > -0.9: return done(None)
             heard, lp = hear(asr[1], audio)
         else: heard, lp = hear(asr, audio)
         ok = same(heard, text)
-        if ok and lp > -0.75: return mp3, None
+        if ok and lp > -0.75: return done(None)
         # Hiçbiri tutmazsa: istenen metne en çok benzeyen söyleyiş seçilir (tanımanın kendine güveni değil; emin olunan yanlış daha kötüdür).
         score = (1 if ok else 0, lp if ok else round(difflib.SequenceMatcher(None, norm(heard), norm(text)).ratio(), 2), lp)
-        if top is None or score > top[0]: top = (score, mp3, {'yöntem': name, 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': ok})
-    if top is None: return encode(finish(stretch(run(sess, tok, styles, lang, text, 1.0), target_speed()))), {'yöntem': 'düz', 'duyulan': '', 'güven': -9, 'tuttu': False}
+        if top is None or score > top[0]: top = (score, pcm if want_pcm else mp3, {'yöntem': name, 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': ok})
+    if top is None:
+        pcm = finish(pitch(stretch(run(sess, tok, styles, lang, text, 1.0), target_speed()), VOX['pitch']))
+        return (pcm if want_pcm else encode(pcm)), {'yöntem': 'düz', 'duyulan': '', 'güven': -9, 'tuttu': False}
     return top[1], (None if top[2]['tuttu'] else top[2])
+
+def voiced(sess, tok, styles, cstyles, cpitch, lang, text, asr):
+    """Karakter sesli cümle: tırnak içindeki söz karakterin sesiyle (cstyles, cpitch), gerisi anlatıcının sesiyle okunur;
+    parçalar kısa bir nefesle birleştirilir. Her parça ayrı ayrı, sonra bütün klip tanımayla denetlenir."""
+    segs = [p.strip() for p in re.split(r'(“[^”]*”)', text.lstrip('~')) if p.strip()]
+    out, bad = [], None
+    for k, seg in enumerate(segs):
+        quote = seg.startswith('“')
+        VOX.update(on=quote, pitch=cpitch if quote else 1.0)
+        try: pcm, info = best(sess, tok, cstyles if quote else styles, lang, seg.strip('“”').strip() if quote else seg, asr, want_pcm=True)
+        finally: VOX.update(on=False, pitch=1.0)
+        bad = bad or info
+        head, tail = int(SR * 0.06), int(SR * 0.22)                      # finish() baş ve sona bu kadar sessizlik ekler
+        if k > 0: pcm = pcm[head:]
+        if k < len(segs) - 1: pcm = pcm[:len(pcm) - tail + int(SR * 0.13)]   # parçalar arasında ~130 ms nefes
+        out.append(pcm)
+    mp3 = encode(np.concatenate(out))
+    if asr is None: return mp3, None
+    heard, lp = listen(asr, decode(mp3), text)
+    if same(heard, text): return mp3, None
+    return mp3, (bad or {'yöntem': 'karakter', 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': False})
 
 def encode(audio):
     p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'pipe:0',
