@@ -281,7 +281,7 @@
     g.add(mesh(rb(L, 0.27, W, 0.09), mat(color, { roughness: 0.35, metalness: 0.1 }), 0, 0.27, 0));
     g.add(mesh(rb(0.8, 0.25, W - 0.08, 0.08), mat(color, { roughness: 0.35, metalness: 0.1 }), -0.08, 0.5, 0));
     g.add(mesh(rb(0.72, 0.17, W - 0.04, 0.05), GLASS, -0.08, 0.5, 0, false));
-    g.add(mesh(rb(0.62, 0.05, W - 0.14, 0.03), mat(color, { roughness: 0.35 }), -0.1, 0.63, 0));
+    g.add(mesh(rb(0.62, 0.05, W - 0.14, 0.03), mat(color, { roughness: 0.35, metalness: 0.1 }), -0.1, 0.63, 0)); // tavan gövdeyle aynı malzeme: tek çizim
     addLights(g, L, W, 0.3, 0.07);
     return g;
   };

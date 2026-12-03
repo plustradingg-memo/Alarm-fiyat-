@@ -458,24 +458,44 @@
       if (!o.isMesh || o.userData.keep || o.isInstancedMesh) return;
       if (Array.isArray(o.material)) return;
       const key = o.material.uuid + '|' + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0);
-      if (!groups.has(key)) groups.set(key, { mat: o.material, cast: o.castShadow, recv: o.receiveShadow, geos: [] });
-      let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
-      if (!g.attributes.uv) { g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); }
-      if (!g.attributes.normal) g.computeVertexNormals();
-      g.applyMatrix4(o.matrixWorld);
-      groups.get(key).geos.push(g);
+      if (!groups.has(key)) groups.set(key, { mat: o.material, cast: o.castShadow, recv: o.receiveShadow, list: [], total: 0 });
+      const gr = groups.get(key), g = o.geometry;
+      gr.list.push(o); gr.total += g.index ? g.index.count : g.attributes.position.count;
       remove.push(o);
     });
     remove.forEach((o) => o.parent && o.parent.remove(o));
+    // Kopya geometri üretmeden doğrudan birleşik dizilere yazılır (eskisi her parça için toNonIndexed + clone yapıyordu):
+    // köşe konumu dünya matrisiyle, normal normal matrisiyle dönüştürülür; normali olmayan geometride yüz normali kullanılır.
+    const nm = new T.Matrix3();
     const out = new T.Group();
     groups.forEach((gr) => {
-      let total = 0; gr.geos.forEach((g) => (total += g.attributes.position.count));
-      const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), uv = new Float32Array(total * 2);
-      let o3 = 0, o2 = 0;
-      gr.geos.forEach((g) => {
-        pos.set(g.attributes.position.array, o3); nor.set(g.attributes.normal.array, o3); uv.set(g.attributes.uv.array.subarray(0, g.attributes.position.count * 2), o2);
-        o3 += g.attributes.position.count * 3; o2 += g.attributes.position.count * 2; g.dispose();
-      });
+      const pos = new Float32Array(gr.total * 3), nor = new Float32Array(gr.total * 3), uv = new Float32Array(gr.total * 2);
+      let v = 0;
+      for (const o of gr.list) {
+        const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index;
+        const pa = P.array, ps = P.itemSize, na = N && N.array, ns = N && N.itemSize, ua = U && U.array, us = U && U.itemSize, ia = I && I.array;
+        const e = o.matrixWorld.elements; nm.getNormalMatrix(o.matrixWorld); const n = nm.elements;
+        const cnt = I ? I.count : P.count;
+        for (let k = 0; k < cnt; k++) {
+          const q = ia ? ia[k] : k, x = pa[q * ps], y = pa[q * ps + 1], z = pa[q * ps + 2], o3 = v * 3;
+          pos[o3] = e[0] * x + e[4] * y + e[8] * z + e[12]; pos[o3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; pos[o3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+          if (na) {
+            const a = na[q * ns], b = na[q * ns + 1], c = na[q * ns + 2];
+            let nx = n[0] * a + n[3] * b + n[6] * c, ny = n[1] * a + n[4] * b + n[7] * c, nz = n[2] * a + n[5] * b + n[8] * c; const l = Math.hypot(nx, ny, nz) || 1;
+            nor[o3] = nx / l; nor[o3 + 1] = ny / l; nor[o3 + 2] = nz / l;
+          } else if (k % 3 === 2) {
+            // normal yok: üçgenin yüz normali (yerel), normal matrisiyle
+            const q0 = ia ? ia[k - 2] : k - 2, q1 = ia ? ia[k - 1] : k - 1;
+            const ax = pa[q1 * ps] - pa[q0 * ps], ay = pa[q1 * ps + 1] - pa[q0 * ps + 1], az = pa[q1 * ps + 2] - pa[q0 * ps + 2];
+            const bx = x - pa[q0 * ps], by = y - pa[q0 * ps + 1], bz = z - pa[q0 * ps + 2];
+            const a = ay * bz - az * by, b = az * bx - ax * bz, c = ax * by - ay * bx;
+            let nx = n[0] * a + n[3] * b + n[6] * c, ny = n[1] * a + n[4] * b + n[7] * c, nz = n[2] * a + n[5] * b + n[8] * c; const l = Math.hypot(nx, ny, nz) || 1;
+            for (let t = 0; t < 3; t++) { const w = (v - t) * 3; nor[w] = nx / l; nor[w + 1] = ny / l; nor[w + 2] = nz / l; }
+          }
+          if (ua) { uv[v * 2] = ua[q * us]; uv[v * 2 + 1] = ua[q * us + 1]; }
+          v++;
+        }
+      }
       const bg = new T.BufferGeometry();
       bg.setAttribute('position', new T.BufferAttribute(pos, 3));
       bg.setAttribute('normal', new T.BufferAttribute(nor, 3));

@@ -393,7 +393,7 @@
     /* ---------- süsler: ağaç, ev, tarla, şemsiye, kaya (manzara dahil; bir kez planlanır) ---------- */
     plan() {
       const G = {
-        govde: (() => { const g = new T.CylinderGeometry(0.07, 0.08, 0.5, 6); g.translate(0, 0.25, 0); return g; })(),
+        govde: (() => { const g = new T.CylinderGeometry(0.07, 0.08, 0.5, 5, 1, true); g.translate(0, 0.25, 0); return g; })(), // gövde ince: 5 yüz, kapaksız (az üçgen)
         yuvarlak: new T.IcosahedronGeometry(0.42, 1),
         koni: new T.ConeGeometry(0.36, 1.0, 7),
         cali: new T.IcosahedronGeometry(0.25, 1),

@@ -614,6 +614,13 @@ köprüye dokunmak da aynı işi yapar). Köprünün iki yanında, çapraz köş
 çıkıp köprünün iki kare ötesinde otoyola katılır. O otoyol kareleri otoyol kavşağı olur (`hw: 2`, ışık yok, yan yol
 yol verir); yoldaki binalar yana kayar. Böylece her yönden otoyola girilip çıkılabilir (`otoyolKoprusu`, `rampaYap`).
 
+**Performans (ölçüm, büyümüş şehir: Şehir aşaması, 26 yer, 44 araba, 7 tren):** benzetim adımı ~0,1 ms, görsel
+güncelleme ~1,6 ms. Çizim çağrısı 994 → 807: otoparkların bariyer direği, levha direği ve levhası birleşik yapıya
+alındı (levha malzemesi türe ve dile göre ortak), bariyer kolu iki parça, kavşak ışık direkleri birleşik yapıda, araba
+tavanı gövdeyle aynı malzeme. Üçgen 729 bin → 673 bin (ağaç gövdesi 5 yüzlü, kapaksız). Birleştirme
+(`RA.mergeStatic`) kopya geometri üretmeden doğrudan birleşik dizilere yazar: yol çizince yeniden kurulum ~95 ms →
+~80 ms (birleştirme 52 → 31 ms). Zayıf telefonda çözünürlük zaten kendiliğinden bir kademe düşer (`olc`).
+
 **Ses düğmesi üstte:** Atölyenin üst sırasında YZ düğmesinin yerinde üç durumlu ses düğmesi var (ses ve müzik → müzik
 kapalı → sessiz); dokununca durumu üstte yazar. Yapay zekâ ayarı ⋯ menüsüne taşındı.
 

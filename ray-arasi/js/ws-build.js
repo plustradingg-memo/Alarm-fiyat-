@@ -116,7 +116,7 @@
       const place = this.places && this.places.get(i + ',' + j);
       if (place && WS.placeModel) { g.add(WS.placeModel(place.type, i * 31 + j * 7)); stat.add(g); }
       else this.garage(g, stat);
-      this.lotDyn(root, dyn, g, i, j, k, d, m, place);
+      this.lotDyn(root, dyn, g, i, j, k, d, m, place, stat);
     }
     // feribot iskelesi: kıyıdan denize uzanan beton rıhtım, sarı kenar çizgileri, babalar ve levha
     iskele(root, stat, x, z, d, m) {
@@ -170,9 +170,10 @@
       g.add(mesh(rb(1.6, 0.012, 0.95, 0.01), RA.mat(0x3a3d44), 0, 0.02, 0, false));
       stat.add(g);
     }
-    lotDyn(root, dyn, g, i, j, k, d, m, place) {
-      // dinamik parçalar (aynı yerel çerçevede)
+    lotDyn(root, dyn, g, i, j, k, d, m, place, stat) {
+      // dinamik parçalar (aynı yerel çerçevede); kıpırdamayan parçalar (direkler, levha) birleşik yapıya gider: çizim çağrısı azalır
       const dg = new T.Group(); dg.position.copy(g.position); dg.rotation.copy(g.rotation);
+      const sg = new T.Group(); sg.position.copy(g.position); sg.rotation.copy(g.rotation); (stat || dg).add(sg);
       // çatıdaki park yerleri: doluluk kadar araba görünür (yerlerde yalnızca sayaç)
       let inst = { count: 0 };
       if (!place) {
@@ -184,16 +185,20 @@
         inst.count = 0; inst.castShadow = true; dg.add(inst);
       }
       // giriş bariyeri (iki şeridi birden kapatır)
-      const post = mesh(rb(0.08, 0.3, 0.08, 0.02), RA.mat(0xf2f2ec), 0.9, 0.15, 0.78); dg.add(post);
-      const arm = new T.Group(); arm.position.set(0.9, 0.28, 0.78);
-      const armM = new T.Mesh(RA.geo('lotarm', () => { const b = new T.BoxGeometry(1.72, 0.045, 0.04); b.translate(-0.86, 0, 0); return b; }), RA.mat(0xf2f2ec)); arm.add(armM);
-      for (const ox of [-0.3, -0.75, -1.2, -1.6]) arm.add(mesh(RA.geo('lotst', () => new T.BoxGeometry(0.14, 0.05, 0.045)), RA.mat(0xd23b2f), ox, 0, 0, false));
-      dg.add(arm);
+      const post = mesh(rb(0.08, 0.3, 0.08, 0.02), RA.mat(0xf2f2ec), 0.9, 0.15, 0.78); sg.add(post);
+      const arm = new T.Group();
+      // kol: beyaz çubuk ve dört kırmızı şerit; şeritler bir kez birleştirilmiş ortak geometri (her otoparkta iki çizim)
+      arm.add(new T.Mesh(RA.geo('lotarm', () => { const b = new T.BoxGeometry(1.72, 0.045, 0.04); b.translate(-0.86, 0, 0); return b; }), RA.mat(0xf2f2ec)));
+      arm.add(new T.Mesh(RA.geo('lotSeritler', () => { const ak = new T.Group(); for (const ox of [-0.3, -0.75, -1.2, -1.6]) ak.add(mesh(new T.BoxGeometry(0.14, 0.05, 0.045), RA.mat(0xd23b2f), ox, 0, 0, false)); return RA.mergeStatic(ak).children[0].geometry; }), RA.mat(0xd23b2f)));
+      arm.position.set(0.9, 0.28, 0.78); dg.add(arm);
       // P levhası ve doluluk lambası
       const sp = new T.Group(); sp.position.set(-0.95, 0, 0.7);
-      sp.add(mesh(RA.geo('lotpole', () => new T.CylinderGeometry(0.025, 0.025, 0.9, 6)), m.rail, 0, 0.45, 0));
-      const pm = place ? new T.Mesh(new T.PlaneGeometry(0.74, 0.28), new T.MeshBasicMaterial({ map: WS.placeSignTex(place.type), side: T.DoubleSide })) : new T.Mesh(new T.PlaneGeometry(0.42, 0.42), new T.MeshBasicMaterial({ map: lotSignTex(), side: T.DoubleSide }));
-      pm.position.set(place ? 0.12 : 0, place ? 1.02 : 0.98, 0); pm.rotation.x = -0.6; sp.add(pm);
+      const ss = new T.Group(); ss.position.set(-0.95, 0, 0.7); sg.add(ss);
+      ss.add(mesh(RA.geo('lotpole', () => new T.CylinderGeometry(0.025, 0.025, 0.9, 6)), m.rail, 0, 0.45, 0));
+      const LM = (this.levhaMat = this.levhaMat || {}), lk = (place ? place.type : '_lot') + '|' + RA.dil; // levha malzemesi türe göre ortak: hepsi tek çizimde
+      LM[lk] = LM[lk] || new T.MeshBasicMaterial({ map: place ? WS.placeSignTex(place.type) : lotSignTex(), side: T.DoubleSide });
+      const pm = place ? new T.Mesh(RA.geo('lotLevhaY', () => new T.PlaneGeometry(0.74, 0.28)), LM[lk]) : new T.Mesh(RA.geo('lotLevhaP', () => new T.PlaneGeometry(0.42, 0.42)), LM[lk]); 
+      pm.position.set(place ? 0.12 : 0, place ? 1.02 : 0.98, 0); pm.rotation.x = -0.6; ss.add(pm);
       const lm = new T.MeshStandardMaterial({ color: 0x111111, emissive: 0x2bff6a, emissiveIntensity: 2.2 });
       const lamp = new T.Mesh(RA.geo('lamp', () => new T.SphereGeometry(0.055, 12, 8)), lm); lamp.position.set(0, 1.24, 0); sp.add(lamp);
       dg.add(sp);
@@ -444,7 +449,7 @@
         if (jn) {
           const head = M.trafficLightLite(); head.scale.setScalar(0.42); head.position.set(x + 0.9, 1.0, z + 0.9);
           root.add(head);
-          const pole = mesh(RA.geo('jpole', () => new T.CylinderGeometry(0.03, 0.035, 1.0, 8)), m.rail, x + 0.9, 0.5, z + 0.9); root.add(pole);
+          const pole = mesh(RA.geo('jpole', () => new T.CylinderGeometry(0.03, 0.035, 1.0, 8)), m.rail, x + 0.9, 0.5, z + 0.9); stat.add(pole); // direk kıpırdamaz: birleşik yapıya
           const bars = {};
           const axM = { NS: new T.MeshBasicMaterial({ color: 0xff3020, transparent: true, opacity: 0.85, depthWrite: false }), EW: new T.MeshBasicMaterial({ color: 0xff3020, transparent: true, opacity: 0.85, depthWrite: false }) };
           const bg = new T.Group();
