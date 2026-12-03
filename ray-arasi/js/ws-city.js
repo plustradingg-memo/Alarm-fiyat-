@@ -56,10 +56,10 @@
   // kışın kayak) ve görünüş (ağaç renkleri, zemin, gün uzunluğu) mevsime göre değişir.
   const MEVSIM_GUN = 3;
   const MEVSIM = [
-    { id: 'ilkbahar', ad: 'İlkbahar', p: { acik: 0.55, yagmur: 0.3, sis: 0.15, kar: 0 }, k: { plaj: 0.6, otel: 0.7 }, olay: 'İlkbahar geldi: ağaçlar yeşerdi, çiçekler açtı. Yağmur sık yağar.' },
+    { id: 'ilkbahar', ad: 'İlkbahar', p: { acik: 0.55, yagmur: 0.3, sis: 0.15, kar: 0 }, k: { plaj: 0.6, otel: 0.7 }, olay: 'İlkbahar geldi: ağaçlar yeşerdi, çiçekler açtı. Plaj ve dağ oteli yavaş yavaş canlanıyor.' },
     { id: 'yaz', ad: 'Yaz', p: { acik: 0.82, yagmur: 0.13, sis: 0.05, kar: 0 }, k: { okul: 0.3, plaj: 2.2, otel: 0.6 }, olay: 'Yaz geldi: okullar tatilde, herkes plaja gidiyor. Günler uzun.' },
-    { id: 'sonbahar', ad: 'Sonbahar', p: { acik: 0.45, yagmur: 0.32, sis: 0.23, kar: 0 }, k: { okul: 1.15, plaj: 0.4 }, olay: 'Sonbahar geldi: yapraklar sarardı, okullar açıldı. Sis ve yağmur artar.' },
-    { id: 'kis', ad: 'Kış', p: { acik: 0.36, yagmur: 0.12, sis: 0.17, kar: 0.35 }, k: { plaj: 0.15, otel: 2.0 }, olay: 'Kış geldi: günler kısa, kar yağabilir. Dağ otelinde kayak sezonu açıldı.' },
+    { id: 'sonbahar', ad: 'Sonbahar', p: { acik: 0.45, yagmur: 0.32, sis: 0.23, kar: 0 }, k: { okul: 1.15, plaj: 0.4 }, olay: 'Sonbahar geldi: yapraklar sarardı, okullar açıldı. Sabah trafiği yine yoğun.' },
+    { id: 'kis', ad: 'Kış', p: { acik: 0.36, yagmur: 0.12, sis: 0.17, kar: 0.35 }, k: { plaj: 0.15, otel: 2.0 }, olay: 'Kış geldi: günler kısa, ağaçlar yapraksız. Dağ otelinde kayak sezonu açıldı.' },
   ];
   const DILIM = { sabah: 'Sabah trafiği: herkes evden işe ve okula gidiyor.', gunduz: 'Gündüz: alışveriş, iş ve gezme.', aksam: 'Akşam trafiği: herkes işten eve dönüyor.', gece: 'Gece: yollar sakin, sokak lambaları yanıyor.' };
   const EK_COK = 2400; // ek bina örnek sınırı (parça türü başına)

@@ -17,20 +17,51 @@ const DILLER = process.argv[2] ? [process.argv[2]] : ['tr', 'en'];
 const klasor = (ad, dil) => (dil === 'tr' ? ad : ad + '-' + dil);
 // sahneler: başlık (dile göre) + oyunda kurulacak durum
 const BASLIK = {
-  '1-bolumler': { tr: ['Üç dünya, 120 bölüm', 'Karayolu, demiryolu ve havalimanı'], en: ['Three worlds, 120 levels', 'Roads, railways and airports'] },
-  '2-ciz': { tr: ['Yolu parmağınla çiz', 'Evleri iş yerlerine bağla, trafiği akıt'], en: ['Draw roads with your finger', 'Connect homes to workplaces, keep traffic flowing'] },
-  '3-kesisim': { tr: ['Kesişimde sen seç', 'Kavşak mı, köprü mü, alt geçit mi?'], en: ['You decide at every crossing', 'Junction, bridge or underpass?'] },
-  '4-demiryolu': { tr: ['Hatları birleştir', 'Tek köprüden geç, makasla ayır'], en: ['Merge the lines', 'Share one bridge, split at the switches'] },
-  '5-havalimani': { tr: ['Uçakları kapıya yanaştır', 'Pist geçişleri ve taksi köprüleri'], en: ['Taxi planes to their gates', 'Runway crossings and taxiway bridges'] },
-  '6-yildiz': { tr: ['Yıldız topla, bölge aç', 'Her bölgenin sonunda bir yıldız kapısı'], en: ['Collect stars, unlock regions', 'A star gate at the end of every region'] },
+  '1-sehir': { tr: ['Kendi şehrini kur', 'Sokak ızgarası, bölgeler, büyük döner kavşak'], en: ['Build your own city', 'Street grids, zones and big roundabouts'] },
+  '2-bolumler': { tr: ['Üç dünya, 120 bölüm', 'Karayolu, demiryolu ve havalimanı'], en: ['Three worlds, 120 levels', 'Roads, railways and airports'] },
+  '3-ciz': { tr: ['Yolu parmağınla çiz', 'Evleri iş yerlerine bağla, trafiği akıt'], en: ['Draw roads with your finger', 'Connect homes to workplaces, keep traffic flowing'] },
+  '4-otoyol': { tr: ['Otoyol, rampa ve viyadük', 'Dört şerit, yandan katılım, havadan geçen yol'], en: ['Highways, ramps and viaducts', 'Four lanes, smooth merges, roads in the air'] },
+  '5-kesisim': { tr: ['Kesişimde sen seç', 'Kavşak mı, köprü mü, alt geçit mi?'], en: ['You decide at every crossing', 'Junction, bridge or underpass?'] },
+  '6-demiryolu': { tr: ['Hatları birleştir', 'Tek köprüden geç, makasla ayır'], en: ['Merge the lines', 'Share one bridge, split at the switches'] },
+  '7-havalimani': { tr: ['Uçakları kapıya yanaştır', 'Pist geçişleri ve taksi köprüleri'], en: ['Taxi planes to their gates', 'Runway crossings and taxiway bridges'] },
+  '8-yildiz': { tr: ['Yıldız topla, bölge aç', 'Her bölgenin sonunda bir yıldız kapısı'], en: ['Collect stars, unlock regions', 'A star gate at the end of every region'] },
 };
+// atölye sahneleri: her seferinde temiz bir şehir (1. yuva, Körfez haritası) kurulur, zaman elle ilerletilir
+const ATOLYE = (kur) => `(() => {
+  RA.app.manual = true; RA.app.showMenu(); // önce menüye dön (açık şehir kaydedilir), sonra kayıt silinir: her sahne temiz şehir
+  RA.store.set('ws.yuva', 1); RA.store.set('ws.sehir', null); RA.store.set('ws.city.sehir', null);
+  RA.store.set('ws.rehber', 9); RA.store.set('ws.miniGordu', true); RA.store.set('ws.haritaGordu', true);
+  RA.WS.City.seed = 7; RA.WS.haritaZorla = 0; RA.app.openWorkshop('road'); RA.app.manual = true;
+  const ws = RA.app.ws, c = ws.city; ws.acilKapali = true; ws.kartKapat();
+  ${kur}
+  c.t = 2 * 300 / 24; c.havaZorla = 'acik'; RA.app.advance(0.1); ws.balonKapat(); ws.kartKapat(); ws.setTool('look');
+  document.getElementById('ws-toast').hidden = true; ws.clampView(); ws.applyCam();
+})()`;
+const SEHIR = ATOLYE(`
+  ws.setTool('izgara'); ws.applyStroke([{ i: 9, j: 36 }, { i: 18, j: 45 }]);
+  ws.setTool('road'); ws.applyStroke([18, 19, 20].map((i) => ({ i, j: 36 }))); ws.applyStroke([{ i: 12, j: 34 }, { i: 12, j: 35 }, { i: 12, j: 36 }]); ws.applyStroke([{ i: 15, j: 34 }, { i: 15, j: 35 }, { i: 15, j: 36 }]); ws.applyStroke([18, 19, 20].map((i) => ({ i, j: 45 }))); ws.applyStroke([18, 19, 20].map((i) => ({ i, j: 42 })));
+  ws.setTool('bolge'); ws.setBolge('k'); ws.applyStroke([{ i: 9, j: 36 }, { i: 15, j: 45 }]); ws.setBolge('i'); ws.applyStroke([{ i: 16, j: 36 }, { i: 18, j: 45 }]);
+  ws.setTool('doner'); ws.donerYap({ i: 16, j: 28 }); ws.setTool('look');
+  for (let k = 0; k < 2000; k++) { RA.app.advance(0.5); if (k % 8 === 0) window.__baglan(); }
+  ws.setDensity(1); for (let k = 0; k < 900; k++) { RA.app.advance(0.5); if (k % 8 === 0) window.__baglan(); } c.jams = [];
+  ws.view.t.set(ws.net.cx(15), 0, ws.net.cz(33)); ws.view.d = 32; ws.userView = true;`);
+const OTOYOL = ATOLYE(`
+  ws.setTool('otoyol'); ws.applyStroke(Array.from({ length: 19 }, (_, k) => ({ i: 14, j: 22 + k })));
+  ws.rampaYap({ i: 14, j: 28 }); ws.rampaYap({ i: 14, j: 34 });
+  ws.viyadukYap([17, 18, 19, 20, 21, 22, 23, 24, 25].map((i) => ({ i, j: 31 })));
+  for (const j of [22, 40]) for (const q of ws.grid.cell(14, j).pieces) delete q.cu; ws.rebuild(); ws.setTool('look');
+  for (let k = 0; k < 1500; k++) { RA.app.advance(0.5); if (k % 8 === 0) window.__baglan(); }
+  ws.setDensity(1); for (let k = 0; k < 900; k++) { RA.app.advance(0.5); if (k % 8 === 0) window.__baglan(); } c.jams = [];
+  ws.view.t.set(ws.net.cx(16), 0, ws.net.cz(31)); ws.view.d = 21; ws.userView = true;`);
 const SAHNE = [
-  ['1-bolumler', '', '', () => { [[1, 3], [21, 3], [2, 3], [22, 2], [3, 3], [4, 3], [5, 2], [6, 3], [23, 1]].forEach(([i, s]) => RA.LV.progress.set(i, s)); RA.store.set('lv.set', 'road'); RA.app.menu.set = 'road'; RA.app.showMenu(); RA.app.menu.t = 2.4; }, 0],
-  ['2-ciz', '', '', () => { RA.app.openLevel(10); }, 16],
-  ['3-kesisim', '', '', 'pick', 0],
-  ['4-demiryolu', '', '', () => { RA.app.openLevel(120); }, 18],
-  ['5-havalimani', '', '', () => { RA.app.openLevel(204); }, 26],
-  ['6-yildiz', '', '', 'win', 0],
+  ['1-sehir', '', '', SEHIR, 0],
+  ['2-bolumler', '', '', () => { [[1, 3], [21, 3], [2, 3], [22, 2], [3, 3], [4, 3], [5, 2], [6, 3], [23, 1]].forEach(([i, s]) => RA.LV.progress.set(i, s)); RA.store.set('lv.set', 'road'); RA.app.menu.set = 'road'; RA.app.showMenu(); RA.app.menu.t = 2.4; }, 0],
+  ['3-ciz', '', '', () => { RA.app.openLevel(10); }, 16],
+  ['4-otoyol', '', '', OTOYOL, 0],
+  ['5-kesisim', '', '', 'pick', 0],
+  ['6-demiryolu', '', '', () => { RA.app.openLevel(120); }, 18],
+  ['7-havalimani', '', '', () => { RA.app.openLevel(204); }, 26],
+  ['8-yildiz', '', '', 'win', 0],
 ];
 const HEDEF = {
   ios: { vw: 440, vh: 816, band: 140, dpr: 3 }, // 1320 × 2868 (iPhone 6,9")
@@ -58,6 +89,7 @@ const cerceve = (b64, t, alt, H) => `<html><head><style>${fontCss}
     const p = await ctx.newPage();
     await p.route('**/*', (r) => (r.request().url() === ADRES ? r.fulfill({ body: html, contentType: 'text/html; charset=utf-8' }) : r.abort()));
     await p.goto(ADRES); await p.waitForFunction(() => window.RA && RA.app); await p.waitForTimeout(800);
+    await p.addScriptTag({ content: fs.readFileSync(path.join(KOK, '..', 'ray-arasi', 'test', 'baglan.js'), 'utf8') });
     const cp = await (await b.newContext({ viewport: { width: H.vw, height: H.vh + H.band }, deviceScaleFactor: H.dpr })).newPage();
     for (const [dosya, , , kur, sn] of SAHNE) {
       const [t, alt] = BASLIK[dosya][dil];
@@ -69,7 +101,7 @@ const cerceve = (b64, t, alt, H) => `<html><head><style>${fontCss}
         await p.evaluate(() => { RA.app.openLevel(10); RA.app.manual = true; const g = RA.app.lv; g.hideCard(); g.playSolution(); g.togglePlay(); for (let t = 0; t < 300 && !g.ended; t += 0.5) RA.app.advance(0.5); });
         await p.waitForTimeout(1400);
       } else {
-        await p.evaluate(kur);
+        if (typeof kur === 'string') { await p.evaluate(kur); await p.waitForTimeout(500); await p.evaluate(() => { const ws = RA.app.ws, t = document.getElementById('ws-toast'); if (t) t.hidden = true; ws.balonKapat(); ws.kartKapat(); }); } else await p.evaluate(kur);
         if (sn) {
           await p.evaluate(() => { RA.app.manual = true; const g = RA.app.lv; g.hideCard(); g.playSolution(); });
           await p.waitForTimeout(1200);
