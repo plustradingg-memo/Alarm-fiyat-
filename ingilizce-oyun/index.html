@@ -697,11 +697,12 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .pet-do:active{transform:translateY(3px);box-shadow:0 1px 0 var(--lip)}
 .pet-do.now{background:var(--go);box-shadow:0 4px 0 var(--lip),0 0 0 5px var(--sun);animation:breathe 1.6s ease-in-out infinite}
 /* sahiplenme */
-.adopt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:460px}
-.adopt-card{display:grid;justify-items:center;gap:4px;padding:10px 4px 10px;background:var(--paper);border:2px solid var(--edge);border-radius:22px;box-shadow:0 5px 0 var(--lip);min-width:0;transition:transform .2s,opacity .2s}
+.adopt{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;max-width:520px}
+.adopt-card{flex:0 0 calc((100% - 30px) / 4);display:grid;justify-items:center;gap:2px;padding:8px 2px 8px;background:var(--paper);border:2px solid var(--edge);border-radius:22px;box-shadow:0 5px 0 var(--lip);min-width:0;transition:transform .2s,opacity .2s}
 .adopt-pet{display:block;width:100%;aspect-ratio:200/210}
 .adopt-pet svg{width:100%;height:100%;overflow:visible}
-.adopt-card b{font-family:var(--font-display);font-size:17px}
+.adopt-card b{font-family:var(--font-display);font-size:clamp(12px,3.9vw,17px)}
+@media (orientation:landscape) and (max-height:540px){.adopt{flex-wrap:nowrap;max-width:none}.adopt-card{flex:1 1 0}}
 .adopt-card.spot{transform:scale(1.06);box-shadow:0 5px 0 var(--lip),0 0 0 6px var(--hl)}
 .adopt-card.chosen{background:var(--good-soft);transform:scale(1.06)}
 .adopt-card:disabled{opacity:.35}
@@ -713,6 +714,8 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .field.four{gap:10px}
 .field.four{flex-wrap:nowrap}
 .field.four .item{width:calc(var(--item) * .78);height:calc(var(--item) * .78);font-size:calc(var(--item) * .46)}
+/* Yatay telefonda yan sütun dört öğeyi yan yana almaz: ikişerli iki sıra olur (dördüncü öğe kenarda kesilmesin). */
+@media (orientation:landscape) and (max-height:540px){.field.four{display:grid;grid-template-columns:auto auto;justify-content:center;gap:8px 12px}.field.four .item{width:calc(var(--item) * .86);height:calc(var(--item) * .86);font-size:calc(var(--item) * .5)}}
 /* park */
 .pet-scene.park{background:linear-gradient(#9ED8FF,#D6F0FF 62%,#8BD873 62%)}
 .park-obj{position:absolute;z-index:2;background:none;border:0;padding:4px;border-radius:18px;font-size:clamp(36px,11vw,58px);line-height:1}
@@ -882,7 +885,8 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .g-gift{position:absolute;top:-12px;right:-8px;font-size:34px;line-height:1;filter:drop-shadow(0 2px 0 var(--lip))}
 /* evcil dost: altı düğme, gezi yerleri, saklambaç, arkadaş ziyareti */
 .pet-actions{gap:6px}
-.pet-do{width:min(62px,calc((100vw - 32px - 30px) / 6));height:min(62px,calc((100vw - 32px - 30px) / 6))}
+.pet-do{width:min(74px,calc((100vw - 32px - 30px) / 4));height:min(74px,calc((100vw - 32px - 30px) / 4));font-size:36px;border-radius:22px}
+.pet-actions{gap:12px}
 .pet-do.soft{animation:boing .5s}
 .step:empty{filter:none}
 @media (orientation:landscape) and (max-height:540px){ .pet-actions{flex-wrap:wrap;justify-content:center;align-content:center;gap:6px} .pet-do{width:56px;height:56px} }
@@ -1474,6 +1478,95 @@ span.sb-a{cursor:inherit}
 .pet-act .act-main{align-content:center}
 .pet-scene{align-self:center;width:100%;height:clamp(230px,46vh,460px);height:clamp(230px,46svh,460px)}
 .pet-box::after{content:"";position:absolute;left:18%;right:18%;bottom:-2%;height:8%;border-radius:50%;background:rgba(20,30,60,.18);z-index:-1}
+/* boyalı arka plan + günün saatine göre renk perdesi */
+.pet-bgw{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.pet-bgw > svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pet-bgw > i{position:absolute;inset:0}
+.pet-scene[data-time="evening"] .pet-bgw > i{background:linear-gradient(rgba(255,140,70,.26),rgba(255,110,90,.14))}
+.pet-scene[data-time="night"]:not(.bedroom) .pet-bgw > i{background:rgba(16,24,66,.42)}
+.pet-scene.park::before,.pet-scene.park.p-beach::after{display:none}
+.pet-scene .rug{border:0;height:13%;background:radial-gradient(ellipse at center,#FF8FB8 0 26%,#FFA9CB 26% 50%,#FFC8DF 50% 76%,#FF8FB8 76%);box-shadow:0 3px 0 rgba(60,30,20,.16);opacity:1}
+.pet-scene > .pet-tap,.pet-scene > .pet-drop,.pet-scene > .pet-box,.pet-scene > .walker{z-index:2}
+@media (orientation:landscape) and (max-height:540px){.pet-actions{display:grid;grid-template-columns:auto auto;justify-content:center;gap:10px}.adopt{gap:6px}.adopt-card b{font-size:12px}}
+/* yeni etkinlikler */
+.pet-box.smudge .pet .head .mud{display:inline}
+.pet .arm{display:none}
+/* veteriner: masa, dokunma noktaları, yara bandı, dinleme aleti */
+.pet-scene.vet{padding-bottom:9%}
+.vet-table{position:absolute;z-index:1;left:10%;right:10%;bottom:4%;height:9.5%;border-radius:12px;background:linear-gradient(#9BDCFF,#5FB4EA);box-shadow:0 4px 0 rgba(20,50,90,.28),inset 0 5px 0 rgba(255,255,255,.45)}
+.vet-table::before,.vet-table::after{content:"";position:absolute;top:96%;width:5%;height:60%;background:#9FB2C4;border-radius:0 0 4px 4px}
+.vet-table::before{left:8%}.vet-table::after{right:8%}
+.spot{position:absolute;z-index:3;width:24%;min-width:44px;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:0;background:none;padding:0;display:grid;place-items:center;font-size:calc(var(--pw) * .15);line-height:1;touch-action:manipulation}
+.spot.hint-glow{background:rgba(255,220,90,.35);box-shadow:0 0 0 4px var(--paper),0 0 0 9px var(--sun)!important}
+.spot.fixed{pointer-events:none;opacity:1}
+.spot.fixed .emo{animation:pop-in .4s;filter:drop-shadow(0 2px 1px rgba(20,30,60,.25))}
+.steth-on{position:absolute;left:50%;top:76%;translate:-50% -50%;z-index:3;font-size:calc(var(--pw) * .3);line-height:1;animation:breathe .6s ease-in-out infinite;pointer-events:none}
+.item.tool-btn .tool-svg{width:70%;height:70%}
+/* numaralar ve dans: do-* büyük hayvanda bir kez, mv-* karttaki küçük hayvanda sürekli oynar */
+.item.pose{overflow:hidden;touch-action:manipulation}
+.pose-pet{display:block;width:62%;--pw:100%}
+.pose-pet .pet-box{--grow:1;width:100%}
+.pet-box.do-jump > svg.pet{animation:mvjump .7s cubic-bezier(.3,0,.4,1) 2}
+.pet-box.mv-jump > svg.pet{animation:mvjump .9s cubic-bezier(.3,0,.4,1) infinite}
+.pet-box.do-spin > svg.pet{animation:mvspin 1.3s ease-in-out}
+.pet-box.mv-spin > svg.pet{animation:mvspin 1.7s ease-in-out infinite}
+.pet-box.do-roll > svg.pet,.pet-box.mv-roll > svg.pet{transform-origin:50% 62%}
+.pet-box.do-roll > svg.pet{animation:mvroll 1.4s ease-in-out}
+.pet-box.mv-roll > svg.pet{animation:mvroll 1.9s ease-in-out infinite}
+.pet-box.do-lie > svg.pet,.pet-box.mv-lie > svg.pet{transform-origin:50% 100%}
+.pet-box.do-lie > svg.pet{animation:mvlie 1.6s ease-in-out}
+.pet-box.mv-lie > svg.pet{animation:mvlie 2.2s ease-in-out infinite}
+.pet-box.do-shake > svg.pet,.pet-box.mv-shake > svg.pet{transform-origin:50% 92%}
+.pet-box.do-shake > svg.pet{animation:mvshake .36s ease-in-out 4}
+.pet-box.mv-shake > svg.pet{animation:mvshake .46s ease-in-out infinite}
+.pet-box.do-wave .pet .arm-r,.pet-box.mv-wave .pet .arm-r{display:inline;animation:mvwave .42s ease-in-out infinite alternate}
+.pet-box.do-wave .pet .wing-r,.pet-box.mv-wave .pet .wing-r{animation:mvwing .42s ease-in-out infinite alternate}
+.pet-box.do-clap .pet .arm,.pet-box.mv-clap .pet .arm{display:inline}
+.pet-box.do-clap .pet .arm-l,.pet-box.mv-clap .pet .arm-l{animation:mvclapl .36s ease-in-out infinite}
+.pet-box.do-clap .pet .arm-r,.pet-box.mv-clap .pet .arm-r{animation:mvclapr .36s ease-in-out infinite}
+.pet-box.do-clap .pet .wing-l,.pet-box.mv-clap .pet .wing-l{animation:flapl .36s ease-in-out infinite}
+.pet-box.do-clap .pet .wing-r,.pet-box.mv-clap .pet .wing-r{animation:flapr .36s ease-in-out infinite}
+@keyframes mvjump{0%,100%{transform:translateY(0) scale(1.05,.94)}45%{transform:translateY(-24%) scale(.96,1.05)}}
+@keyframes mvspin{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
+@keyframes mvroll{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes mvlie{0%,100%{transform:none}22%,78%{transform:scale(1.2,.58)}}
+@keyframes mvshake{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes mvwave{from{transform:rotate(-152deg)}to{transform:rotate(-112deg)}}
+@keyframes mvwing{from{transform:rotate(-70deg)}to{transform:rotate(-30deg)}}
+@keyframes mvclapl{0%,100%{transform:rotate(-50deg)}50%{transform:rotate(-78deg)}}
+@keyframes mvclapr{0%,100%{transform:rotate(50deg)}50%{transform:rotate(78deg)}}
+@media (prefers-reduced-motion:reduce){
+  .pet-box.mv-jump > svg.pet{transform:translateY(-20%)}.pet-box.mv-spin > svg.pet{transform:scaleX(.42)}.pet-box.mv-roll > svg.pet{transform:rotate(180deg)}.pet-box.mv-lie > svg.pet{transform:scale(1.2,.58)}.pet-box.mv-shake > svg.pet{transform:rotate(-13deg)}
+  .pet-box.mv-wave .pet .arm-r{transform:rotate(-140deg)}.pet-box.mv-wave .pet .wing-r{transform:rotate(-60deg)}.pet-box.mv-clap .pet .arm-l{transform:rotate(-74deg)}.pet-box.mv-clap .pet .arm-r{transform:rotate(74deg)}
+}
+.band-inst{position:absolute;z-index:2;left:7%;bottom:8%;font-size:clamp(44px,14vw,80px);line-height:1;filter:drop-shadow(0 3px 2px rgba(20,30,60,.25))}
+.band-inst.soft > *{animation:boing .24s}
+.band-inst:empty{display:none}
+/* bahçe: tarh, fideler, sepet, yağmur ve güneş */
+.pet-scene.garden,.pet-scene.shop{justify-content:flex-start;padding-left:3%;--pw:min(34vw,22vh,170px);--pw:min(34vw,22svh,170px)}
+.plots{position:absolute;z-index:2;left:36%;right:19%;bottom:4%;display:flex;justify-content:space-between;align-items:flex-end}
+.plot{position:relative;width:31%;aspect-ratio:1/1.15;border:0;background:none;padding:0;border-radius:16px;font-size:clamp(30px,9.5vw,54px);line-height:1;display:grid;place-items:end center;touch-action:manipulation}
+.plot::before{content:"";position:absolute;left:4%;right:4%;bottom:0;height:24%;border-radius:50%;background:#6B4222;box-shadow:inset 0 3px 0 #94643A,0 2px 0 rgba(40,20,5,.3)}
+.plot:disabled{opacity:1}
+.plot-in{position:relative;z-index:1;display:grid;place-items:center;margin-bottom:12%}
+.plot.seeded .plot-in:empty::after{content:"";display:block;width:.26em;height:.2em;border-radius:50%;background:#F4E3B5;border:2px solid #B8843A;animation:pop-in .35s}
+.plot.sprout .plot-in{font-size:.62em;animation:pop-in .45s}
+.plot.grown .plot-in{animation:pop-in .5s cubic-bezier(.3,1.6,.5,1)}
+.plot.picked .plot-in{visibility:hidden}
+.plot.hint-glow{background:rgba(255,255,255,.35);box-shadow:0 0 0 4px var(--paper),0 0 0 9px var(--sun)!important}
+.g-basket{position:absolute;z-index:2;right:1.5%;bottom:4%;font-size:clamp(34px,10.5vw,58px);line-height:1}
+.g-in{position:absolute;left:8%;right:8%;bottom:52%;display:flex;justify-content:center;align-items:flex-end;font-size:.42em;z-index:1}
+.g-in > span{margin:0 -6%}
+.g-rain{position:absolute;z-index:3;left:34%;right:17%;top:8%;bottom:16%;pointer-events:none;opacity:0;background:repeating-linear-gradient(100deg,transparent 0 13px,rgba(80,170,255,.8) 13px 16px)}
+.g-rain.on{animation:rain 1.3s linear}
+.g-sun{position:absolute;z-index:1;right:9%;top:7%;width:17%;max-width:86px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#FFF7B8 0 38%,#FFD23F 40% 62%,rgba(255,210,63,0) 64%);opacity:0;transform:scale(.4);transition:opacity .5s,transform .7s cubic-bezier(.3,1.6,.5,1)}
+.g-sun.on{opacity:1;transform:scale(1);box-shadow:0 0 0 12px rgba(255,236,150,.4),0 0 60px 30px rgba(255,236,150,.55)}
+/* dükkân: raf, ürünler, sepet */
+.shop-shelf{position:absolute;z-index:2;left:5%;right:5%;top:8%;display:flex;justify-content:space-around;align-items:flex-end;padding:2.5% 2% 1.5%;background:linear-gradient(rgba(255,250,240,.95),rgba(255,240,214,.95));border:2px solid #C98F52;border-bottom:10px solid #B67A45;box-shadow:0 5px 0 rgba(60,30,10,.28);border-radius:16px 16px 6px 6px}
+.shop-good{border:0;background:none;padding:2px 4px;border-radius:16px;font-size:clamp(40px,13vw,66px);line-height:1;touch-action:manipulation}
+.shop-good.bounce > *{animation:boing .5s}
+.shop-good.hint-glow{background:rgba(255,255,255,.5);box-shadow:0 0 0 4px var(--paper),0 0 0 9px var(--sun)!important}
+.pet-scene .shop-basket{position:absolute;z-index:2;right:5%;bottom:3%;width:clamp(96px,30%,150px);font-size:clamp(64px,20vw,104px)}
 </style>
 
 <div class="scene" aria-hidden="true"><span class="cloud k1"></span><span class="cloud k2"></span><span class="cloud k3"></span><span class="hill h1"></span><span class="hill h2"></span></div>
@@ -1784,7 +1877,7 @@ function shapeSVG(s, fill){
 /* ---------- resimler: her cihazda aynı görünen 3B çizimler ----------
    Emojiler art/ klasöründeki atlaslardan (Microsoft Fluent Emoji 3D, MIT) çizilir. Atlas yüklenemezse
    (ör. sayfa tek dosya olarak açıldıysa) cihazın kendi emojisi görünür. Harita: tools/make-art.py */
-const ART = {"⏰":[0,0,0],"▶":[0,1,0],"☀":[0,2,0],"☁":[0,3,0],"☂":[0,5,0],"☕":[0,6,0],"⚖":[0,7,0],"⚡":[0,0,1],"⚽":[0,1,1],"⛄":[0,2,1],"⛅":[0,3,1],"⛰":[0,4,1],"⛱":[0,6,1],"⛵":[0,7,1],"✈":[0,0,2],"✋":[0,1,2],"✏":[0,2,2],"✨":[0,3,2],"❄":[0,4,2],"❓":[0,5,2],"❗":[0,6,2],"❤":[0,7,2],"⬆":[0,0,3],"⬇":[0,1,3],"⭐":[0,2,3],"🃏":[0,3,3],"🌃":[0,4,3],"🌅":[0,5,3],"🌈":[0,6,3],"🌊":[0,7,3],"🌋":[0,0,4],"🌙":[0,1,4],"🌜":[0,2,4],"🌟":[0,3,4],"🌦":[0,4,4],"🌧":[0,6,4],"🌲":[0,7,4],"🌳":[0,0,5],"🌴":[0,1,5],"🌵":[0,2,5],"🌶":[0,3,5],"🌷":[0,4,5],"🌸":[0,5,5],"🌻":[0,6,5],"🌼":[0,7,5],"🌽":[0,0,6],"🌿":[0,1,6],"🍁":[0,2,6],"🍂":[0,3,6],"🍄":[0,4,6],"🍅":[0,5,6],"🍆":[0,6,6],"🍇":[0,7,6],"🍉":[0,0,7],"🍊":[0,1,7],"🍋":[0,2,7],"🍌":[0,3,7],"🍍":[0,4,7],"🍎":[0,5,7],"🍐":[0,6,7],"🍑":[0,7,7],"🍒":[1,0,0],"🍓":[1,1,0],"🍕":[1,2,0],"🍚":[1,3,0],"🍞":[1,4,0],"🍦":[1,5,0],"🍪":[1,6,0],"🍫":[1,7,0],"🍭":[1,0,1],"🍯":[1,1,1],"🍰":[1,2,1],"🍲":[1,3,1],"🍽":[1,4,1],"🎁":[1,5,1],"🎂":[1,6,1],"🎈":[1,7,1],"🎉":[1,0,2],"🎒":[1,1,2],"🎠":[1,2,2],"🎡":[1,3,2],"🎨":[1,4,2],"🎩":[1,5,2],"🎲":[1,6,2],"🎵":[1,7,2],"🎸":[1,0,3],"🎹":[1,1,3],"🎺":[1,2,3],"🎻":[1,3,3],"🏃":[1,4,3],"🏆":[1,5,3],"🏊":[1,6,3],"🏍":[1,7,3],"🏎":[1,0,4],"🏖":[1,1,4],"🏝":[1,2,4],"🏠":[1,3,4],"🏡":[1,4,4],"🏫":[1,5,4],"🏰":[1,6,4],"🐁":[1,7,4],"🐄":[1,0,5],"🐇":[1,1,5],"🐈":[1,2,5],"🐉":[1,3,5],"🐌":[1,4,5],"🐎":[1,5,5],"🐑":[1,6,5],"🐒":[1,7,5],"🐔":[1,0,6],"🐕":[1,1,6],"🐖":[1,2,6],"🐘":[1,3,6],"🐙":[1,4,6],"🐚":[1,5,6],"🐝":[1,6,6],"🐞":[1,7,6],"🐟":[1,0,7],"🐠":[1,1,7],"🐢":[1,2,7],"🐥":[1,3,7],"🐦":[1,4,7],"🐧":[1,5,7],"🐨":[1,6,7],"🐪":[1,7,7],"🐫":[2,0,0],"🐬":[2,1,0],"🐮":[2,2,0],"🐯":[2,3,0],"🐰":[2,4,0],"🐱":[2,5,0],"🐳":[2,6,0],"🐴":[2,7,0],"🐵":[2,0,1],"🐶":[2,1,1],"🐸":[2,2,1],"🐻":[2,3,1],"🐼":[2,4,1],"🐾":[2,5,1],"🐿":[2,6,1],"👀":[2,7,1],"👁":[2,0,2],"👂":[2,1,2],"👃":[2,2,2],"👄":[2,3,2],"👅":[2,4,2],"👆":[2,5,2],"👋":[2,6,2],"👏":[2,7,2],"👐":[2,0,3],"👑":[2,1,3],"👒":[2,2,3],"👓":[2,3,3],"👕":[2,4,3],"👖":[2,5,3],"👗":[2,6,3],"👚":[2,7,3],"👟":[2,0,4],"👢":[2,1,4],"👦":[2,2,4],"👧":[2,3,4],"👨":[2,4,4],"👨‍👩‍👧":[2,5,4],"👩":[2,6,4],"👮":[2,7,4],"👴":[2,0,5],"👵":[2,1,5],"👶":[2,2,5],"👸":[2,3,5],"👻":[2,4,5],"👽":[2,5,5],"💃":[2,6,5],"💌":[2,7,5],"💎":[2,0,6],"💡":[2,1,6],"💤":[2,2,6],"💧":[2,3,6],"💨":[2,4,6],"💪":[2,5,6],"💬":[2,6,6],"📊":[2,7,6],"📕":[2,0,7],"📖":[2,1,7],"📗":[2,2,7],"📘":[2,3,7],"📙":[2,4,7],"📚":[2,5,7],"📦":[2,6,7],"📱":[2,7,7],"📺":[3,0,0],"🔍":[3,1,0],"🔎":[3,2,0],"🔑":[3,3,0],"🔟":[3,4,0],"🔠":[3,5,0],"🔡":[3,6,0],"🔢":[3,7,0],"🔤":[3,0,1],"🔥":[3,1,1],"🔺":[3,2,1],"🕯":[3,3,1],"🕰":[3,4,1],"🖍":[3,5,1],"🖼":[3,6,1],"🗺":[3,0,2],"😀":[3,1,2],"😊":[3,2,2],"😋":[3,3,2],"😔":[3,4,2],"😠":[3,5,2],"😢":[3,6,2],"😨":[3,7,2],"😲":[3,0,3],"😴":[3,1,3],"🙂":[3,2,3],"🙈":[3,3,3],"🙌":[3,4,3],"🙏":[3,5,3],"🚀":[3,6,3],"🚁":[3,7,3],"🚂":[3,0,4],"🚌":[3,1,4],"🚑":[3,2,4],"🚒":[3,3,4],"🚓":[3,4,4],"🚕":[3,5,4],"🚗":[3,6,4],"🚚":[3,7,4],"🚜":[3,0,5],"🚢":[3,1,5],"🚦":[3,2,5],"🚪":[3,3,5],"🚲":[3,4,5],"🚶":[3,5,5],"🚿":[3,6,5],"🛁":[3,7,5],"🛋":[3,0,6],"🛌":[3,1,6],"🛎":[3,2,6],"🛏":[3,3,6],"🛒":[3,4,6],"🛣":[3,5,6],"🛴":[3,6,6],"🛷":[3,7,6],"🤒":[3,0,7],"🤔":[3,1,7],"🤖":[3,2,7],"🤗":[3,3,7],"🤪":[3,4,7],"🤾":[3,5,7],"🥁":[3,6,7],"🥄":[3,7,7],"🥐":[4,0,0],"🥒":[4,1,0],"🥔":[4,2,0],"🥕":[4,3,0],"🥚":[4,4,0],"🥛":[4,5,0],"🥝":[4,6,0],"🥣":[4,7,0],"🥤":[4,0,1],"🥦":[4,1,1],"🥪":[4,2,1],"🥬":[4,3,1],"🥱":[4,4,1],"🥵":[4,5,1],"🥶":[4,6,1],"🦀":[4,7,1],"🦁":[4,0,2],"🦄":[4,1,2],"🦆":[4,2,2],"🦈":[4,3,2],"🦉":[4,4,2],"🦊":[4,5,2],"🦋":[4,6,2],"🦒":[4,7,2],"🦓":[4,0,3],"🦔":[4,1,3],"🦖":[4,2,3],"🦚":[4,3,3],"🦜":[4,4,3],"🦩":[4,5,3],"🦴":[4,6,3],"🦵":[4,7,3],"🦶":[4,0,4],"🦷":[4,1,4],"🧀":[4,2,4],"🧃":[4,3,4],"🧄":[4,4,4],"🧅":[4,5,4],"🧑‍⚕":[4,6,4],"🧑‍🎤":[4,7,4],"🧑‍🏫":[4,0,5],"🧑‍🤝‍🧑":[4,1,5],"🧗":[4,2,5],"🧠":[4,3,5],"🧢":[4,4,5],"🧣":[4,5,5],"🧤":[4,6,5],"🧥":[4,7,5],"🧦":[4,0,6],"🧩":[4,1,6],"🧭":[4,2,6],"🧮":[4,3,6],"🧸":[4,4,6],"🧺":[4,5,6],"🧼":[4,6,6],"🪀":[4,7,6],"🪁":[4,0,7],"🪄":[4,1,7],"🪅":[4,2,7],"🪐":[4,3,7],"🪑":[4,4,7],"🪙":[4,5,7],"🪞":[4,6,7],"🪟":[4,7,7],"🪣":[5,0,0],"🪥":[5,1,0],"🪨":[5,2,0],"🪴":[5,3,0],"🪵":[5,4,0]};/*END-ART*/
+const ART = {"⏰":[0,0,0],"▶":[0,1,0],"☀":[0,2,0],"☁":[0,3,0],"☂":[0,5,0],"☔":[0,6,0],"☕":[0,7,0],"⚖":[0,0,1],"⚡":[0,1,1],"⚽":[0,2,1],"⛄":[0,3,1],"⛅":[0,4,1],"⛰":[0,5,1],"⛱":[0,7,1],"⛵":[0,0,2],"✈":[0,1,2],"✋":[0,2,2],"✏":[0,3,2],"✨":[0,4,2],"❄":[0,6,2],"❓":[0,7,2],"❗":[0,0,3],"❤":[0,1,3],"⬆":[0,2,3],"⬇":[0,3,3],"⭐":[0,4,3],"🃏":[0,5,3],"🌃":[0,6,3],"🌅":[0,7,3],"🌈":[0,0,4],"🌊":[0,1,4],"🌋":[0,2,4],"🌕":[0,3,4],"🌙":[0,4,4],"🌜":[0,5,4],"🌟":[0,6,4],"🌦":[0,7,4],"🌧":[0,1,5],"🌱":[0,2,5],"🌲":[0,3,5],"🌳":[0,4,5],"🌴":[0,5,5],"🌵":[0,6,5],"🌶":[0,7,5],"🌷":[0,0,6],"🌸":[0,1,6],"🌻":[0,2,6],"🌼":[0,3,6],"🌽":[0,4,6],"🌿":[0,5,6],"🍁":[0,6,6],"🍂":[0,7,6],"🍄":[0,0,7],"🍅":[0,1,7],"🍆":[0,2,7],"🍇":[0,3,7],"🍉":[0,4,7],"🍊":[0,5,7],"🍋":[0,6,7],"🍌":[0,7,7],"🍍":[1,0,0],"🍎":[1,1,0],"🍐":[1,2,0],"🍑":[1,3,0],"🍒":[1,4,0],"🍓":[1,5,0],"🍕":[1,6,0],"🍚":[1,7,0],"🍞":[1,0,1],"🍦":[1,1,1],"🍪":[1,2,1],"🍫":[1,3,1],"🍭":[1,4,1],"🍯":[1,5,1],"🍰":[1,6,1],"🍲":[1,7,1],"🍽":[1,0,2],"🎀":[1,1,2],"🎁":[1,2,2],"🎂":[1,3,2],"🎈":[1,4,2],"🎉":[1,5,2],"🎒":[1,6,2],"🎓":[1,7,2],"🎠":[1,0,3],"🎡":[1,1,3],"🎨":[1,2,3],"🎩":[1,3,3],"🎲":[1,4,3],"🎵":[1,5,3],"🎸":[1,6,3],"🎹":[1,7,3],"🎺":[1,0,4],"🎻":[1,1,4],"🏃":[1,2,4],"🏆":[1,3,4],"🏊":[1,4,4],"🏍":[1,5,4],"🏎":[1,6,4],"🏖":[1,7,4],"🏝":[1,0,5],"🏠":[1,1,5],"🏡":[1,2,5],"🏫":[1,3,5],"🏰":[1,4,5],"🐁":[1,5,5],"🐄":[1,6,5],"🐇":[1,7,5],"🐈":[1,0,6],"🐉":[1,1,6],"🐌":[1,2,6],"🐎":[1,3,6],"🐑":[1,4,6],"🐒":[1,5,6],"🐔":[1,6,6],"🐕":[1,7,6],"🐖":[1,0,7],"🐘":[1,1,7],"🐙":[1,2,7],"🐚":[1,3,7],"🐝":[1,4,7],"🐞":[1,5,7],"🐟":[1,6,7],"🐠":[1,7,7],"🐢":[2,0,0],"🐥":[2,1,0],"🐦":[2,2,0],"🐧":[2,3,0],"🐨":[2,4,0],"🐪":[2,5,0],"🐫":[2,6,0],"🐬":[2,7,0],"🐮":[2,0,1],"🐯":[2,1,1],"🐰":[2,2,1],"🐱":[2,3,1],"🐳":[2,4,1],"🐴":[2,5,1],"🐵":[2,6,1],"🐶":[2,7,1],"🐸":[2,0,2],"🐹":[2,1,2],"🐻":[2,2,2],"🐼":[2,3,2],"🐾":[2,4,2],"🐿":[2,5,2],"👀":[2,6,2],"👁":[2,7,2],"👂":[2,0,3],"👃":[2,1,3],"👄":[2,2,3],"👅":[2,3,3],"👆":[2,4,3],"👋":[2,5,3],"👏":[2,6,3],"👐":[2,7,3],"👑":[2,0,4],"👒":[2,1,4],"👓":[2,2,4],"👕":[2,3,4],"👖":[2,4,4],"👗":[2,5,4],"👚":[2,6,4],"👟":[2,7,4],"👢":[2,0,5],"👦":[2,1,5],"👧":[2,2,5],"👨":[2,3,5],"👨‍👩‍👧":[2,4,5],"👩":[2,5,5],"👮":[2,6,5],"👴":[2,7,5],"👵":[2,0,6],"👶":[2,1,6],"👸":[2,2,6],"👻":[2,3,6],"👽":[2,4,6],"💃":[2,5,6],"💌":[2,6,6],"💎":[2,7,6],"💗":[2,0,7],"💡":[2,1,7],"💤":[2,2,7],"💧":[2,3,7],"💨":[2,4,7],"💪":[2,5,7],"💬":[2,6,7],"📊":[2,7,7],"📕":[3,0,0],"📖":[3,1,0],"📗":[3,2,0],"📘":[3,3,0],"📙":[3,4,0],"📚":[3,5,0],"📦":[3,6,0],"📱":[3,7,0],"📺":[3,0,1],"🔍":[3,1,1],"🔎":[3,2,1],"🔑":[3,3,1],"🔟":[3,4,1],"🔠":[3,5,1],"🔡":[3,6,1],"🔢":[3,7,1],"🔤":[3,0,2],"🔥":[3,1,2],"🔺":[3,2,2],"🕯":[3,3,2],"🕰":[3,4,2],"🖍":[3,5,2],"🖼":[3,6,2],"🗺":[3,0,3],"😀":[3,1,3],"😊":[3,2,3],"😋":[3,3,3],"😔":[3,4,3],"😠":[3,5,3],"😢":[3,6,3],"😨":[3,7,3],"😲":[3,0,4],"😴":[3,1,4],"🙂":[3,2,4],"🙈":[3,3,4],"🙌":[3,4,4],"🙏":[3,5,4],"🚀":[3,6,4],"🚁":[3,7,4],"🚂":[3,0,5],"🚌":[3,1,5],"🚑":[3,2,5],"🚒":[3,3,5],"🚓":[3,4,5],"🚕":[3,5,5],"🚗":[3,6,5],"🚚":[3,7,5],"🚜":[3,0,6],"🚢":[3,1,6],"🚦":[3,2,6],"🚪":[3,3,6],"🚲":[3,4,6],"🚶":[3,5,6],"🚿":[3,6,6],"🛁":[3,7,6],"🛋":[3,0,7],"🛌":[3,1,7],"🛎":[3,2,7],"🛏":[3,3,7],"🛒":[3,4,7],"🛣":[3,5,7],"🛴":[3,6,7],"🛷":[3,7,7],"🤒":[4,0,0],"🤔":[4,1,0],"🤖":[4,2,0],"🤗":[4,3,0],"🤪":[4,4,0],"🤾":[4,5,0],"🥁":[4,6,0],"🥄":[4,7,0],"🥐":[4,0,1],"🥒":[4,1,1],"🥔":[4,2,1],"🥕":[4,3,1],"🥚":[4,4,1],"🥛":[4,5,1],"🥝":[4,6,1],"🥣":[4,7,1],"🥤":[4,0,2],"🥦":[4,1,2],"🥪":[4,2,2],"🥬":[4,3,2],"🥱":[4,4,2],"🥵":[4,5,2],"🥶":[4,6,2],"🦀":[4,7,2],"🦁":[4,0,3],"🦄":[4,1,3],"🦆":[4,2,3],"🦈":[4,3,3],"🦉":[4,4,3],"🦊":[4,5,3],"🦋":[4,6,3],"🦒":[4,7,3],"🦓":[4,0,4],"🦔":[4,1,4],"🦖":[4,2,4],"🦚":[4,3,4],"🦜":[4,4,4],"🦩":[4,5,4],"🦴":[4,6,4],"🦵":[4,7,4],"🦶":[4,0,5],"🦷":[4,1,5],"🧀":[4,2,5],"🧃":[4,3,5],"🧄":[4,4,5],"🧅":[4,5,5],"🧑‍⚕":[4,6,5],"🧑‍🎤":[4,7,5],"🧑‍🏫":[4,0,6],"🧑‍🤝‍🧑":[4,1,6],"🧗":[4,2,6],"🧠":[4,3,6],"🧢":[4,4,6],"🧣":[4,5,6],"🧤":[4,6,6],"🧥":[4,7,6],"🧦":[4,0,7],"🧩":[4,1,7],"🧭":[4,2,7],"🧮":[4,3,7],"🧸":[4,4,7],"🧺":[4,5,7],"🧼":[4,6,7],"🧽":[4,7,7],"🩹":[5,0,0],"🩺":[5,1,0],"🪀":[5,2,0],"🪁":[5,3,0],"🪄":[5,4,0],"🪅":[5,5,0],"🪐":[5,6,0],"🪑":[5,7,0],"🪙":[5,0,1],"🪞":[5,1,1],"🪟":[5,2,1],"🪣":[5,3,1],"🪥":[5,4,1],"🪨":[5,5,1],"🪮":[5,6,1],"🪴":[5,7,1],"🪵":[5,0,2]};/*END-ART*/
 function artify(el){
   if (el.classList.contains('art')) return;
   const m = ART[el.textContent.trim().replace(/\uFE0F/g, '')];
@@ -2178,7 +2271,7 @@ const PET_SOUND = { puppy: 'yip', kitten: 'mew', bunny: 'sniff', budgie: 'budgie
 const FOOD_FX = { 'food:milk': ['drink', '#FFFFFF'], 'food:water': ['drink', '#8FD0FF'], 'food:juice': ['drink', '#FFB347'], 'food:soup': ['slurp', '#E98B3A'],
   'vegetables:carrot': ['crunch', '#F58A1F'], 'fruits:apple': ['crunch', '#F2453D'], 'food:cookie': ['crunch', '#C98B4B'], 'vegetables:lettuce': ['crunch', '#7CCB5A'], 'vegetables:corn': ['crunch', '#FFD23F'], 'fruits:pear': ['crunch', '#C9D94A'],
   'fruits:watermelon': ['slurp', '#F0596B'], 'vegetables:tomato': ['soft', '#E8453C'], 'food:bread': ['soft', '#D9A566'], 'food:rice': ['soft', '#F4EFE2'], 'food:egg': ['soft', '#F6D48A'], 'food:cheese': ['soft', '#FFD23F'],
-  'fruits:banana': ['soft', '#FFE27A'], 'fruits:strawberry': ['soft', '#F0455A'], 'fruits:grapes': ['soft', '#8E4FD6'], 'animals:fish': ['soft', '#7FB7E8'] };
+  'fruits:banana': ['soft', '#FFE27A'], 'food:ice cream': ['soft', '#FFE6F0'], 'fruits:strawberry': ['soft', '#F0455A'], 'fruits:grapes': ['soft', '#8E4FD6'], 'animals:fish': ['soft', '#7FB7E8'] };
 const sfx = {
   of(key){ const n = SOUND_OF[key]; if (n && S.settings.sfx) SOUND[n](); return !!n; },
   pet(kind){ const n = PET_SOUND[kind]; if (n && S.settings.sfx) SOUND[n](); },
@@ -3345,19 +3438,45 @@ const PET_STEPS = {
   toys:      { act: 'play', icon: '⚽', need: ["Let's play!"] },
   hide:      { act: 'play', icon: '🙈', need: ["Let's play!"] },
   friend:    { act: 'play', icon: '🚪', need: ["Let's play!"] },
+  tricks:    { act: 'play', icon: '🎓', need: ["Let's play!"] },
+  vet:       { act: 'vet', icon: '🩺', need: ['I feel sick!', "Let's go to the vet!"] },
+  groom:     { act: 'groom', icon: '🪮', need: ["I'm messy!", 'Brush me, please!'] },
+  garden:    { act: 'garden', icon: '🌱', need: ["Let's go to the garden!"] },
+  shop:      { act: 'shop', icon: '🛒', need: ['We need food!', "Let's go to the pet shop!"] },
+  feel:      { act: 'care', icon: '💗', need: ['I need you!'] },
+  dance:     { act: 'music', icon: '🎵', need: ["Let's dance!"] },
   sleep:     { act: 'sleep', icon: '🌙', need: ["I'm sleepy!", 'Bedtime!'] }
 };
-const PET_GAMES = ['toys', 'hide', 'friend'];
-function petPlan(day){
-  const d = day - 1, g1 = PET_GAMES[d % 3], g2 = PET_GAMES[(d + 1) % 3];
-  return ['breakfast', 'dress', 'trip'].concat(d % 2 ? ['bath', 'snack', g1] : ['bath', g1, 'snack'], ['dinner', g2, 'sleep']);
-}
+// Dört günlük döngü: her gün üç bölüm, her bölüm üç adım. Öğünler ve uyku her gün vardır; aradaki etkinlikler gün gün değişir.
+const PET_DAYS = [
+  ['breakfast', 'dress', 'trip',    'bath', 'groom', 'snack',   'dinner', 'tricks', 'sleep'],
+  ['breakfast', 'garden', 'feel',   'shop', 'snack', 'hide',    'dinner', 'dance', 'sleep'],
+  ['breakfast', 'dress', 'trip',    'bath', 'vet', 'snack',     'dinner', 'friend', 'sleep'],
+  ['breakfast', 'groom', 'shop',    'feel', 'toys', 'snack',    'dinner', 'dance', 'sleep']
+];
+const petPlan = day => PET_DAYS[(day - 1) % PET_DAYS.length];
+const petRound = r => Math.floor((r.day - 1) / PET_DAYS.length);      // kaçıncı döngü: aynı etkinlik her gelişinde başka içerikle açılır
 const petStep = r => petPlan(r.day)[r.step];
 const petTime = r => ['morning', 'noon', 'evening', 'night'][Math.min(3, Math.floor(r.step / 3))];
 const PET_ACTS = [
   { id: 'feed', icon: '🥣', label: 'Besle' }, { id: 'dress', icon: '👕', label: 'Giydir' }, { id: 'walk', icon: '🌳', label: 'Gezdir' },
-  { id: 'play', icon: '⚽', label: 'Oyna' }, { id: 'bath', icon: '🛁', label: 'Yıka' }, { id: 'sleep', icon: '🛏️', label: 'Uyut' }
+  { id: 'play', icon: '⚽', label: 'Oyna' }, { id: 'bath', icon: '🛁', label: 'Yıka' }, { id: 'sleep', icon: '🛏️', label: 'Uyut' },
+  { id: 'vet', icon: '🩺', label: 'Veteriner' }, { id: 'groom', icon: '🪮', label: 'Tara' }, { id: 'garden', icon: '🌱', label: 'Bahçe' },
+  { id: 'shop', icon: '🛒', label: 'Alışveriş' }, { id: 'care', icon: '💗', label: 'İlgilen' }, { id: 'music', icon: '🎵', label: 'Dans' }
 ];
+// Odada dört düğme görünür: hayvanın isteğine uyan + üç çeldirici. Anlamı yakın olanlar (banyo–tarama gibi) yan yana gelmez.
+// Seçim güne ve adıma bağlıdır: aynı adıma dönünce düğmeler yer değiştirmez.
+const PET_ACT_CLASH = { bath: 'groom', groom: 'bath', vet: 'care', care: 'vet', feed: 'shop', shop: 'feed', walk: 'garden', garden: 'walk', play: 'music', music: 'play' };
+function petActs(r, now){
+  let seed = ((r.day * 9 + r.step) * 7919 + 13) % 2147483647 || 7;
+  const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+  const pick = a => a.splice(Math.floor(rnd() * a.length), 1)[0];
+  rnd(); rnd();
+  const pool = PET_ACTS.filter(a => a.id !== now && a.id !== PET_ACT_CLASH[now]);
+  const four = [PET_ACTS.find(a => a.id === now), pick(pool), pick(pool), pick(pool)], out = [];
+  while (four.length) out.push(pick(four));
+  return out;
+}
 // Gezi yeri her gün değişir; her yerde o yere özgü dört şey bulunur, sonra bir oyun oynanır.
 const PET_PLACES = [
   { id: 'park', icon: '🌳', go: "Let's go to the park!", toy: '⚽', play: 'Throw the ball!', act: 'Fetch!', mess: 'Splash!',
@@ -3369,7 +3488,7 @@ const PET_PLACES = [
   { id: 'forest', icon: '🌲', go: "Let's go to the forest!", toy: '🍂', play: 'Jump in the leaves!', act: 'Jump, jump, jump!', mess: 'Oops!',
     finds: [['nature:tree', 'A tree!'], ['animals:frog', 'A frog!'], ['vegetables:mushroom', 'A mushroom!'], ['animals:rabbit', 'A rabbit!']] }
 ];
-const petPlace = r => PET_PLACES[(r.day - 1) % PET_PLACES.length];
+const petPlace = r => PET_PLACES[Math.floor((r.day - 1) / 2) % PET_PLACES.length];      // gezi iki günde bir: her gezide başka yer
 // Oyuncak oyunu: Bubu komutu söyler, çocuk doğru oyuncağa dokunur.
 const PET_TOYS = [
   { k: 'toys:ball', cmd: 'Throw the ball!', re: 'Fetch!' }, { k: 'toys:kite', cmd: 'Fly the kite!', re: 'Up, up, up!' },
@@ -3423,6 +3542,57 @@ const WEAR_AT = {
     <path d="M${x - 10} 181h20M${x - 10} 187h20" fill="none" stroke="#F0596B" stroke-width="3"/></g>`).join(''),
   'clothes:shoes': () => [74, 126].map(x => `<g stroke="#1F5FA8" stroke-width="3" stroke-linejoin="round"><path d="M${x - 17} 196q0-11 13-12h8q13 1 13 12q0 8-9 8h-16q-9 0-9-8z" fill="#3F8FE8"/>
     <path d="M${x - 16} 200Q${x} 206 ${x + 16} 200" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><path d="M${x - 5} 188l10 0M${x - 4} 192l8 0" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/></g>`).join('')
+};
+// ---- Yeni etkinliklerin içerikleri ----
+// Bir etkinliğe daha önce kaç kez gelindiği: içerik (istenen çalgı, ürün, duygu…) her gelişte değişsin diye.
+function petVisit(r, step){
+  const per = PET_DAYS.filter(d => d.indexOf(step) > -1).length, d = (r.day - 1) % PET_DAYS.length;
+  let n = petRound(r) * per;
+  for (let i = 0; i < d; i++) if (PET_DAYS[i].indexOf(step) > -1) n++;
+  return n;
+}
+// Veteriner: hayvanın dokunulan yerleri (çizim ölçüsü 200×210). Her muayenede birbirinden uzak dört nokta seçilir.
+const PET_SPOTS = {
+  puppy:    { ear: [48, 92], nose: [100, 106], tummy: [100, 160], leg: [66, 198], tail: [168, 120], head: [100, 54] },
+  kitten:   { ear: [70, 48], nose: [100, 108], tummy: [100, 160], leg: [66, 198], tail: [180, 130], head: [100, 60] },
+  bunny:    { ear: [78, 26], nose: [100, 106], tummy: [100, 160], leg: [66, 198], tail: [152, 168], head: [100, 68] },
+  budgie:   { wing: [44, 162], beak: [100, 112], tummy: [100, 162], leg: [70, 200], tail: [160, 192], head: [100, 58] },
+  duckling: { wing: [44, 162], beak: [100, 110], tummy: [100, 162], leg: [70, 200], tail: [160, 146], head: [100, 60] },
+  pony:     { ear: [70, 40], nose: [100, 116], tummy: [100, 164], leg: [66, 198], tail: [172, 180] },
+  hamster:  { ear: [62, 54], nose: [100, 106], tummy: [100, 164], leg: [66, 198], head: [100, 70] }
+};
+function vetSpots(kind, n){
+  const P = PET_SPOTS[kind], keys = Object.keys(P), out = [];
+  for (let i = 0; i < keys.length && out.length < 4; i++){
+    const k = keys[(i + n * 2) % keys.length];
+    if (out.every(o => Math.hypot(P[o][0] - P[k][0], P[o][1] - P[k][1]) >= 46)) out.push(k);
+  }
+  return out;
+}
+// Numaralar ve dans hareketleri: kartlardaki küçük hayvan hareketi kendisi gösterir.
+const PET_TRICKS = [{ id: 'jump', cmd: 'Jump!' }, { id: 'spin', cmd: 'Spin!' }, { id: 'roll', cmd: 'Roll over!' }, { id: 'lie', cmd: 'Lie down!' }, { id: 'wave', cmd: 'Wave!' }];
+const PET_MOVES = [{ id: 'clap', cmd: 'Clap your hands!' }, { id: 'spin', cmd: 'Turn around!' }, { id: 'jump', cmd: 'Jump, jump, jump!' }, { id: 'shake', cmd: 'Shake, shake, shake!' }];
+const MOVE_MS = { jump: 1500, spin: 1400, roll: 1500, lie: 1700, wave: 1500, clap: 1500, shake: 1500 };
+const PET_BAND = ['toys:drum', 'toys:guitar', 'toys:piano', 'toys:trumpet'];
+// Duygular ve ihtiyaçlar: hayvan nasıl hissettiğini söyler, çocuk ona iyi gelecek şeyi verir.
+const PET_FEELS = [
+  { id: 'cold', say: "I'm cold!", k: 'clothes:scarf', fx: 'wear', ok: "I'm warm now!" },
+  { id: 'thirsty', say: "I'm thirsty!", k: 'food:water', fx: 'eat', ok: 'Yum!' },
+  { id: 'sad', say: "I'm sad!", k: 'toys:teddy bear', fx: 'hug', ok: "I'm happy now!" },
+  { id: 'hot', say: "I'm hot!", k: 'food:ice cream', fx: 'eat', ok: "I'm cool now!" },
+  { id: 'bored', say: "I'm bored!", k: 'toys:ball', fx: 'play', ok: "Let's play!" },
+  { id: 'hungry', cls: 'bored', say: "I'm hungry!", k: 'fruits:apple', fx: 'eat', ok: 'Yum!' }
+];
+// Bahçede yetişenler ve dükkânda sayılarak alınanlar (sayılabilen yiyecekler: "Two apples, please!").
+const PET_CROPS = ['vegetables:carrot', 'vegetables:tomato', 'fruits:strawberry', 'vegetables:corn'];
+const SHOP_GOODS = ['food:egg', 'food:cookie', 'fruits:apple', 'fruits:banana', 'fruits:strawberry', 'fruits:pear', 'vegetables:carrot', 'vegetables:tomato'];
+const SHOP_NUM = ['', 'One', 'Two', 'Three'];
+const shopNoun = (k, n) => n > 1 ? FOOD_LIKE[k] : say(WORD[k]);
+const capital = t => t[0].toUpperCase() + t.slice(1);
+// Tohum paketi ve sulama kabı: resim setinde yok, elle çizilir.
+const TOOL_SVG = {
+  seed: '<svg class="tool-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 10h36l-3 46H17z" fill="#FFF3D6" stroke="#B8843A" stroke-width="3" stroke-linejoin="round"/><path d="M14 10h36l-1 11H15z" fill="#F2A65A" stroke="#B8843A" stroke-width="3" stroke-linejoin="round"/><path d="M32 49V35" stroke="#3F9238" stroke-width="3.5" stroke-linecap="round"/><path d="M32 41q-10-1-11-10q10 0 11 10zM32 38q9-2 10-11q-10 1-10 11z" fill="#6FCF5A" stroke="#3F9238" stroke-width="2" stroke-linejoin="round"/></svg>',
+  water: '<svg class="tool-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M24 26h24v24a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4z" fill="#5FB4EA" stroke="#2F78B4" stroke-width="3" stroke-linejoin="round"/><path d="M48 32c11-2 13 14 0 14" fill="none" stroke="#2F78B4" stroke-width="4" stroke-linecap="round"/><path d="M24 36L10 22" stroke="#2F78B4" stroke-width="5" stroke-linecap="round"/><path d="M5 25l9-9" stroke="#2F78B4" stroke-width="6" stroke-linecap="round"/><path d="M26 26q10-9 20 0" fill="none" stroke="#2F78B4" stroke-width="3"/><path d="M5 33v4M11 38v4M2 41v4" stroke="#6DB6F5" stroke-width="2.6" stroke-linecap="round"/></svg>'
 };
 const PET_LOVE = ['Hi!', 'I love you!', 'Hee hee!', 'That tickles!'];
 const pleaseLine = w => ['en', `${A(say(w)).slice(0, -1)}, please!`];
@@ -3483,6 +3653,8 @@ function petSVG(kind, wear){
   const feet = bird
     ? pair(d => `<g style="fill:#F5A742;stroke:#C4761A" stroke-width="3.5" stroke-linejoin="round"><path d="M${X(d, 74) - 15} 199Q${X(d, 74)} 181 ${X(d, 74) + 15} 199Q${X(d, 74)} 206 ${X(d, 74) - 15} 199Z"/><path d="M${X(d, 74) - 5} 196v6M${X(d, 74) + 5} 196v6" fill="none" stroke-linecap="round"/></g>`)
     : pair(d => `<ellipse cx="${X(d, 74)}" cy="194" rx="15" ry="10" style="fill:${K.foot || K.light};${ln}" stroke-width="4"/>`);
+  // Kollar yalnızca el sallarken ve alkışlarken görünür (kuşlarda bu işi kanatlar yapar).
+  const arms = bird ? '' : pair(d => `<g class="arm arm-${d > 0 ? 'l' : 'r'}" style="transform-origin:${X(d, 62)}px 142px"><ellipse cx="${X(d, 62)}" cy="160" rx="10" ry="21" style="fill:${B};${ln}" stroke-width="4.5"/><ellipse cx="${X(d, 62)}" cy="174" rx="6.5" ry="5" style="fill:${K.foot || K.light}"/></g>`);
   const whiskers = (kind === 'kitten' || kind === 'hamster') ? `<path d="M76 112H54M76 118L56 124M124 112H146M124 118L144 124" style="${ln}" stroke-width="2.5" stroke-linecap="round"/>` : '';
   // Yüzün alt yarısı: burun / gaga + ağız (kapalı ve açık).
   const face = {
@@ -3524,6 +3696,7 @@ ${tail}
 <ellipse cx="100" cy="166" rx="${kind === 'hamster' ? 35 : 30}" ry="${kind === 'hamster' ? 27 : 24}" style="fill:${K.light}"/><ellipse cx="100" cy="134" rx="38" ry="9" style="fill:${K.dark};opacity:.16"/></g>
 ${wings}${feet}
 <g class="wear" id="wear">${wear.body}</g>
+${arms}
 <g class="head">${ears}
 <circle cx="100" cy="92" r="48" style="fill:${H};${ln}" stroke-width="5"/>
 <ellipse cx="80" cy="60" rx="22" ry="11" transform="rotate(-24 80 60)" style="fill:#FFFFFF;opacity:.2"/>
@@ -3581,6 +3754,20 @@ function eatFx(box, w){
   setTimeout(() => { m.remove(); box.classList.remove('eating'); if (w.key === 'food:milk'){ box.classList.add('milky'); setTimeout(() => box.classList.remove('milky'), 2600); } }, 1250);
   return 1300;
 }
+// Sahne arka planı: boyalı tablo (SCENES) + günün saatine göre renk perdesi. Tablo, zemin çizgisi (y = 205) sahnenin
+// %72'sine gelecek biçimde kırpılır; böylece hayvan dar ya da geniş her ekranda zeminde durur.
+const petBg = (name, opt) => `<span class="pet-bgw" aria-hidden="true">${SCENES[name](opt)}<i></i></span>`;
+function fitPetBg(){
+  $$('.pet-bgw > svg').forEach(svg => {
+    const r = svg.parentNode.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const A = r.width / r.height; let W = 400, H = 400 / A;
+    if (H > 300){ H = 300; W = 300 * A; }
+    const y0 = Math.max(0, Math.min(300 - H, 205 - .72 * H));
+    svg.setAttribute('viewBox', `${((400 - W) / 2).toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+  });
+}
+addEventListener('resize', fitPetBg);
 function petHTML(r, extra){
   return `<span class="pet-box stage-${petStage(r)}${r.muddy ? ' muddy' : ''} ${extra || ''}" id="pet" data-kind="${r.kind}">${petSVG(r.kind, wearParts(r))}</span>`;
 }
@@ -3609,8 +3796,9 @@ function viewPet(){
     app.innerHTML = `<div class="act pet-act" id="act">${bar(name === 'room' || name === 'adopt' || name === 'rest')}<div class="act-body" id="pb" tabindex="-1"></div></div>`;
     T.guard(name === 'adopt' ? 700 : 500);
     T.checkPic();
-    wearAll = ['room', 'rest', 'closet', 'decor', 'night', 'adopt'].indexOf(name) > -1;
+    wearAll = ['room', 'rest', 'closet', 'decor', 'night', 'adopt', 'feel', 'groom', 'shop'].indexOf(name) > -1;
     SCREEN[name]($('#pb'));
+    fitPetBg();
     try { $('#pb').focus({ preventScroll: true }); } catch (e) {}
   }
   // Bölümün üçüncü adımı bitince kısa bir kutlama ekranı gelir; çocuk orada bırakabilir ya da devam edebilir.
@@ -3621,7 +3809,8 @@ function viewPet(){
   viewActs.petroom = () => { sfx.tap(); render(R.step >= 9 ? 'night' : 'room'); };
   viewActs.pettap = el => {
     if (!T.ready()) return;
-    sfx.pet(R.kind); petClass('happy', 700); fx.hearts(pet(), 5);
+    if (R.kind === 'kitten' && love % 2) sfx.purr(); else sfx.pet(R.kind);      // kedi yavrusu sevilince mırlar
+    petClass('happy', 700); fx.hearts(pet(), 5);
     T.say([['en', PET_LOVE[love++ % PET_LOVE.length]]]);
   };
   // Yerleştirme ortak yardımcıları: yanlışta aynı nesne tekrar konursa yalnızca adı söylenir.
@@ -3632,6 +3821,11 @@ function viewPet(){
     if (st.miss === 1 && !T.pic) T.talkSoon(segsL1, st.replay);
     else { const t = $(`#field [data-key="${CSS.escape(target.key)}"]`); glow(t); T.talkSoon([['en', 'Look!'], ['en', A(say(target))]], st.replay); }
   }
+  // Numara ve dans kartı: küçük hayvan hareketi sürekli gösterir (resim yerine hareketin kendisi).
+  const poseCard = (mv, act) => `<button class="item pose" data-act="${act}" data-key="${mv.id}" aria-label="${mv.cmd.replace(/!/g, '')}"><span class="pose-pet" aria-hidden="true"><span class="pet-box mv-${mv.id}">${petSVG(R.kind)}</span></span></button>`;
+  const doMove = id => { const p = pet(); if (!p) return 0; retrigger(p, 'do-' + id); T.later(() => { const q = pet(); if (q) q.classList.remove('do-' + id); }, MOVE_MS[id]); return MOVE_MS[id]; };
+  // Fırça, sünger gibi aletler hayvanın üstünde gezdirilir.
+  const scrubOn = (html, cls, ms) => { const sc = $('#scrubber'); if (!sc) return; sc.innerHTML = html; sc.className = 'scrubber ' + cls; sc.hidden = false; T.later(() => { const x = $('#scrubber'); if (x) x.hidden = true; }, ms); };
   const SCREEN = {
     adopt(b){
       const kinds = Object.keys(PET_KINDS);
@@ -3663,12 +3857,12 @@ function viewPet(){
     room(b){
       if (R.step >= 9){ render('night'); return; }
       const st = cur(), wx = petWeather(R), time = petTime(R);
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="${time}"><span class="window" data-wx="${wx.id}"><span class="emo">${wx.icon}</span></span><span class="rug"></span>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="${time}">${petBg('petroom', { rug: false })}<span class="window" data-wx="${wx.id}"><span class="emo">${wx.icon}</span></span><span class="rug"></span>
         ${R.items.map(it => { const at = decorAt(it); return `<span class="decor emo" style="left:${at[0]}%;top:${at[1]}%" aria-hidden="true">${it}</span>`; }).join('')}
         <span class="room-tools">${R.closet.length ? `<button class="tool-round" data-act="petgo" data-to="closet" aria-label="Gardırop"><span class="emo">👚</span></button>` : ''}${R.items.length ? `<button class="tool-round" data-act="petgo" data-to="decor" aria-label="Odayı düzenle"><span class="emo">🪄</span></button>` : ''}</span>
         <button class="treat-btn" data-act="treat" id="treat"${R.treats ? '' : ' hidden'} aria-label="Mama ver"><span class="emo">🦴</span><b id="treat-n">${R.treats}</b></button>
         <button class="pet-tap" data-act="pettap" aria-label="${R.name}">${petHTML(R)}</button></div></div>
-        <div class="go-row pet-actions" id="acts" data-now="${st.act}" data-step="${petStep(R)}">${PET_ACTS.map(a => `<button class="pet-do" data-act="petdo" data-do="${a.id}" aria-label="${a.label}"><span class="emo">${a.icon}</span></button>`).join('')}</div>`;
+        <div class="go-row pet-actions" id="acts" data-now="${st.act}" data-step="${petStep(R)}">${petActs(R, st.act).map(a => `<button class="pet-do" data-act="petdo" data-do="${a.id}" aria-label="${a.label}"><span class="emo">${a.icon}</span></button>`).join('')}</div>`;
       T.bubble(`<b lang="en">${st.need[0]}</b>`);
       const need = roomNeed();
       T.talk(need);
@@ -3687,7 +3881,7 @@ function viewPet(){
       };
       viewActs.petdo = el => {
         if (!T.ready()) return;
-        if (el.dataset.do === st.act){ sfx.tap(); render(st.act === 'play' ? petStep(R) : st.act); return; }
+        if (el.dataset.do === st.act){ sfx.tap(); render(SCREEN[petStep(R)] ? petStep(R) : st.act); return; }
         sfx.hmm(); retrigger(el, 'soft'); show();
         T.talk([['en', 'Not now!']].concat(need), need);
       };
@@ -3695,7 +3889,7 @@ function viewPet(){
     },
     // Bölüm sonu: kısa kutlama; çocuk burada bırakabilir.
     rest(b){
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room pet-rest" data-time="${petTime(R)}"><span class="window" data-wx="${petWeather(R).id}"><span class="emo">${petWeather(R).icon}</span></span><span class="rug"></span>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room pet-rest" data-time="${petTime(R)}">${petBg('petroom', { rug: false })}<span class="window" data-wx="${petWeather(R).id}"><span class="emo">${petWeather(R).icon}</span></span><span class="rug"></span>
         ${R.items.map(it => { const at = decorAt(it); return `<span class="decor emo" style="left:${at[0]}%;top:${at[1]}%" aria-hidden="true">${it}</span>`; }).join('')}
         <button class="pet-tap" data-act="pettap" aria-label="${R.name}">${petHTML(R)}</button></div></div>
         <div class="go-row end-row"><div class="end-actions"><button class="big-act" data-act="exit"><span class="big-round">${ICON.home}</span><span>Ana sayfa</span></button>
@@ -3710,7 +3904,7 @@ function viewPet(){
       const foods = petMenu(R, meal).map(k => WORD[k]);
       const extras = shuffle(PET_FOOD_POOL.filter(k => !foods.some(f => f.key === k))).slice(0, 2).map(k => WORD[k]);
       const table = shuffle(foods.concat(extras));
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene kitchen" data-time="${petTime(R)}">${petHTML(R)}<button class="bowl" data-drop id="bowl" aria-label="Kâse"><span class="bowl-in" id="bowl-in"></span></button></div></div>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene kitchen" data-time="${petTime(R)}">${petBg('kitchen')}${petHTML(R)}<button class="bowl" data-drop id="bowl" aria-label="Kâse"><span class="bowl-in" id="bowl-in"></span></button></div></div>
         <div class="basket-row"><div class="field four" id="field" data-want="${foods[0].key}">${table.map(w => itemBtn(w)).join('')}</div></div>`;
       let idx = 0, busy = false;
       const st = { miss: 0, tried: {}, replay: [pleaseLine(foods[0])] };
@@ -3749,7 +3943,7 @@ function viewPet(){
       const others = shuffle(WEATHERS.filter(x => x !== wx).reduce((a, x) => a.concat(x.clothes), []).filter((k, i, a) => a.indexOf(k) === i && !want.some(w => w.key === k))).slice(0, 2).map(k => WORD[k]);
       const items = shuffle(want.concat(others));
       R.outfit = []; save();
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="morning"><span class="window big" data-wx="${wx.id}"><span class="emo">${wx.icon}</span></span>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="morning">${petBg('petroom', { rug: false })}<span class="window big" data-wx="${wx.id}"><span class="emo">${wx.icon}</span></span>
         <button class="pet-drop" data-drop id="petdrop" aria-label="${R.name}">${petHTML(R)}</button></div></div>
         <div class="basket-row"><div class="field four" id="field" data-want="${want[0].key}">${items.map(w => itemBtn(w)).join('')}</div></div>`;
       let idx = 0, busy = false;
@@ -3789,7 +3983,7 @@ function viewPet(){
       const P = petPlace(R), all = P.finds.map(f => ({ w: WORD[f[0]], yes: f[1] }));
       const finds = shuffle(all).slice(0, 3);
       const pos = ['left:2%;bottom:22%', 'left:36%;top:5%', 'left:4%;bottom:3%', 'right:5%;top:14%'];
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene park p-${P.id}" id="park" data-time="noon" data-place="${P.id}" data-want="${finds[0].w.key}">
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene park p-${P.id}" id="park" data-time="noon" data-place="${P.id}" data-want="${finds[0].w.key}">${petBg(P.id)}
         ${all.map((f, k) => `<button class="park-obj${k === 0 ? ' big' : ''}" data-act="parkobj" data-key="${f.w.key}" style="${pos[k]}" aria-label="${say(f.w)}">${pic(f.w)}</button>`).join('')}
         <span class="puddle" aria-hidden="true"></span>
         <button class="park-obj ball" data-act="ball" style="right:4%;bottom:4%" aria-label="${P.play}" disabled><span class="emo">${P.toy}</span></button>
@@ -3851,8 +4045,8 @@ function viewPet(){
     },
     // Oyuncak oyunu: "Throw the ball!" → topa dokun; hayvan o oyuncakla sahnede gerçekten oynar.
     toys(b){
-      const d = R.day - 1, set = [0, 1, 2].map(k => PET_TOYS[(d * 2 + k) % PET_TOYS.length]), rounds = shuffle(set);
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene park p-yard" id="yard" data-time="${petTime(R)}"><svg class="play-strings" id="strings" aria-hidden="true"></svg>
+      const d = petRound(R), set = [0, 1, 2].map(k => PET_TOYS[(d * 2 + k) % PET_TOYS.length]), rounds = shuffle(set);
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene park p-yard" id="yard" data-time="${petTime(R)}">${petBg('yard')}<svg class="play-strings" id="strings" aria-hidden="true"></svg>
         <span class="walker" id="walker">${petHTML(R)}</span><span class="play-layer" id="play" aria-hidden="true"></span></div></div>
         <div class="basket-row"><div class="field" id="field" data-kind="toys" data-want="${rounds[0].k}">${shuffle(set).map(t => { const w = WORD[t.k]; return `<button class="item" data-act="toy" data-key="${w.key}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`; }).join('')}</div></div>`;
       let r = 0, busy = false;
@@ -3973,8 +4167,8 @@ function viewPet(){
     },
     // Saklambaç: "Where is Max? Under the bed!" → yatağa dokun; hayvan oradan çıkar.
     hide(b){
-      const d = R.day - 1, rounds = [0, 1, 2].map(k => HIDE_SPOTS[((d % 2) * 3 + k) % HIDE_SPOTS.length]);
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room hide-room" id="hide" data-time="${petTime(R)}" data-want="${rounds[0].o}">
+      const rounds = [0, 1, 2].map(k => HIDE_SPOTS[((petRound(R) % 2) * 3 + k) % HIDE_SPOTS.length]);
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room hide-room" id="hide" data-time="${petTime(R)}" data-want="${rounds[0].o}">${petBg('petroom', { rug: false })}
         ${Object.keys(HIDE_OBJS).map(o => `<button class="hide-obj" data-act="hideobj" data-o="${o}" aria-label="${o}"><span class="emo">${HIDE_OBJS[o]}</span></button>`).join('')}</div></div>` + emptyRow;
       let r = 0, busy = false, miss = 0;
       const where = [['en', `Where is ${R.name}?`]];
@@ -4010,11 +4204,11 @@ function viewPet(){
     },
     // Arkadaş ziyareti: kapı çalar → "Hello!" → arkadaşa yiyecek ver → "Goodbye!".
     friend(b){
-      const kinds = Object.keys(PET_KINDS), fk = kinds[(kinds.indexOf(R.kind) + 1 + ((R.day - 1) % 2)) % kinds.length], F = PET_KINDS[fk];
-      const food = WORD[F.pool[(R.day - 1) % F.pool.length]];
+      const kinds = Object.keys(PET_KINDS), fk = kinds[(kinds.indexOf(R.kind) + 1 + petRound(R) % (kinds.length - 1)) % kinds.length], F = PET_KINDS[fk];
+      const food = WORD[F.pool[petRound(R) % F.pool.length]];
       const G = k => WORD['greetings:' + k];
       const fieldHTML = (ws, want) => { const f = $('#field'); f.dataset.want = want.key; f.innerHTML = shuffle(ws).map(w => `<button class="item" data-act="fpick" data-key="${w.key}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`).join(''); T.checkPic(); };
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room friend-room" id="froom" data-time="${petTime(R)}" data-phase="door"><span class="rug"></span>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room friend-room" id="froom" data-time="${petTime(R)}" data-phase="door">${petBg('petroom', { rug: false })}<span class="rug"></span>
         <button class="door" data-act="door" id="door" aria-label="door"><span class="emo">🚪</span></button><span class="friend" id="friend" hidden>${petHTML({ kind: fk, outfit: [], style: [], days: R.days, muddy: false })}</span>
         <span class="pet-tap host">${petHTML(R)}</span></div></div>
         <div class="basket-row"><div class="field" id="field" data-kind="friend"></div></div>`;
@@ -4071,7 +4265,7 @@ function viewPet(){
     },
     bath(b){
       R.outfit = []; R.muddy = true; save();
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene bathroom" data-time="${petTime(R)}"><span class="showerhead" aria-hidden="true"></span><span class="tub" aria-hidden="true"></span>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene bathroom" data-time="${petTime(R)}">${petBg('bathroom')}<span class="showerhead" aria-hidden="true"></span><span class="tub" aria-hidden="true"></span>
         <button class="pet-drop in-tub" data-drop id="petdrop" aria-label="${R.name}">${petHTML(R)}</button><span class="rain" id="rain" aria-hidden="true"></span>
         <span class="scrubber" id="scrubber" hidden aria-hidden="true"></span></div></div>
         <div class="basket-row"><div class="field" id="field">
@@ -4146,7 +4340,7 @@ function viewPet(){
     },
     sleep(b){
       R.outfit = []; save();
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene bedroom" id="bedroom" data-time="night"><span class="window"><span class="emo">🌙</span></span>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene bedroom" id="bedroom" data-time="night">${petBg('petroom', { night: true, rug: false })}<span class="window"><span class="emo">🌙</span></span>
         <button class="lamp" data-act="lamp" id="lamp" aria-label="light" disabled><span class="emo">💡</span></button>
         <span class="sky-stars" id="stars">${[0, 1, 2, 3, 4].map(k => `<button class="star-btn" data-act="star" data-i="${k}" aria-label="star" disabled>${star('off')}</button>`).join('')}</span>
         <button class="pet-drop sleeper" data-drop data-key="pet:${R.kind}" data-name="${R.name}" id="petdrop" aria-pressed="false" aria-label="${R.name}">${petHTML(R)}</button>
@@ -4217,10 +4411,399 @@ function viewPet(){
         if (t) glow(t);
       }]);
     },
+    // ---- Veteriner: "My ear hurts!" → hayvanın kulağına dokun → yara bandı. Sonra kalbi dinlenir. ----
+    vet(b){
+      const P = PET_SPOTS[R.kind], spots = vetSpots(R.kind, petVisit(R, 'vet')), rounds = shuffle(spots.slice()).slice(0, 3);
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene vet" id="vet" data-time="${petTime(R)}" data-want="${rounds[0]}">${petBg('vet')}<span class="vet-table" aria-hidden="true"></span>
+        ${petHTML(R, 'hurt')}</div></div>
+        <div class="go-row"><button class="item tool-btn" data-act="steth" id="steth" aria-label="stethoscope" disabled><span class="emo">🩺</span></button></div>`;
+      pet().insertAdjacentHTML('beforeend', spots.map(k => `<button class="spot" data-act="spot" data-part="${k}" style="left:${P[k][0] / 2}%;top:${(P[k][1] / 2.1).toFixed(1)}%" aria-label="${k}"></button>`).join(''));
+      let r = 0, busy = false, miss = 0, phase = 'spots';
+      const tried = {};
+      const hurts = () => [['en', `My ${rounds[r]} hurts!`]], heart = [['en', 'Listen to my heart!']];
+      const tEl = () => phase === 'spots' ? $(`#pet [data-part="${rounds[r]}"]`) : $('#steth');
+      T.bubble(`<b lang="en">My ${rounds[0]} hurts!</b>`);
+      T.talk([['en', 'Hello, doctor!']].concat(hurts()), hurts());
+      T.demo = () => { const t = tEl(); if (t) pointHand(t); };
+      if (T.pic) T.later(T.demo, 900);
+      viewActs.spot = el => {
+        if (busy || phase !== 'spots' || !T.ready()) return;
+        const k = el.dataset.part;
+        if (k !== rounds[r]){
+          sfx.hmm(); petClass('nope', 600);
+          if (tried[k]){ if (!T.speaking) T.say([['en', `That's my ${k}!`]]); return; }
+          tried[k] = 1; miss++;
+          if (miss >= 2) glow(tEl());
+          T.talkSoon([['en', `That's my ${k}!`]].concat(hurts()), hurts());
+          return;
+        }
+        busy = true; sfx.good(); el.classList.remove('hint-glow'); el.classList.add('fixed'); el.disabled = true;
+        el.innerHTML = '<span class="emo">🩹</span>'; confettiAt(el, 14); fx.hearts(pet(), 3);
+        r++;
+        doneThen(T.talk([['en', 'All better!']]), () => {
+          miss = 0; Object.keys(tried).forEach(x => delete tried[x]);
+          if (r < rounds.length){
+            busy = false; $('#vet').dataset.want = rounds[r];
+            T.bubble(`<b lang="en">My ${rounds[r]} hurts!</b>`);
+            T.talk(hurts(), hurts());
+            return;
+          }
+          phase = 'heart'; busy = false; $('#vet').dataset.want = 'steth';
+          const p = pet(); if (p) p.classList.remove('hurt');
+          $$('#pet .spot:not(.fixed)').forEach(x => x.remove());
+          const sb = $('#steth'); sb.disabled = false; glow(sb);
+          T.bubble('<b lang="en">Listen to my heart!</b>');
+          T.talk(heart, heart);
+          if (T.pic) T.later(T.demo, 600);
+        });
+      };
+      viewActs.steth = el => {
+        if (phase !== 'heart' || !T.ready()) return;
+        phase = 'done'; sfx.tap(); el.classList.remove('hint-glow'); el.classList.add('gone');
+        const p = pet(); if (p) p.insertAdjacentHTML('beforeend', '<span class="steth-on emo" aria-hidden="true">🩺</span>');
+        [0, 280, 900, 1180, 1800, 2080].forEach((d, i) => T.later(() => { sfx.beat(i % 2 === 0); const q = pet(); if (q && i % 2 === 0){ retrigger(q, 'tapping'); fx.hearts(q, 1); } }, d + 300));
+        T.later(() => {
+          const q = pet(); if (!q || !T.alive) return;
+          $$('#pet .steth-on').forEach(x => x.remove());
+          petClass('happy', 800); confettiAt(q, 30); sfx.good();
+          doneThen(T.talk([['en', 'You are healthy!'], ['en', 'Thank you, doctor!']]), nextStep);
+        }, 2800);
+      };
+      T.setIdle([() => { T.talk(phase === 'spots' ? hurts() : heart); T.demo(); }, () => { const t = tEl(); if (t) glow(t); }]);
+    },
+    // ---- Numara öğret: "Roll over!" → o hareketi yapan karta dokun; hayvan numarayı yapar ve ödül mamasını yer. ----
+    tricks(b){
+      const v = petVisit(R, 'tricks'), set = [0, 1, 2].map(k => PET_TRICKS[(v * 2 + k) % PET_TRICKS.length]), rounds = shuffle(set);
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene park p-yard" id="yard" data-time="${petTime(R)}">${petBg('yard')}<span class="walker" id="walker">${petHTML(R)}</span></div></div>
+        <div class="basket-row"><div class="field" id="field" data-kind="tricks" data-want="${rounds[0].id}">${shuffle(set).map(m => poseCard(m, 'trick')).join('')}</div></div>`;
+      let r = 0, busy = false, miss = 0;
+      const cmd = () => [['en', rounds[r].cmd]];
+      const tEl = () => $(`#field [data-key="${rounds[r].id}"]`);
+      T.bubble(`<b lang="en">${rounds[0].cmd}</b>`);
+      T.talk([['en', "Let's learn a trick!"]].concat(cmd()), cmd());
+      T.demo = () => hopSeq($('#field'));
+      viewActs.trick = el => {
+        if (busy || !T.ready()) return;
+        const q = rounds[r];
+        if (el.dataset.key !== q.id){
+          sfx.hmm(); retrigger(el, 'soft'); miss++;
+          if (miss >= 2) glow(tEl());
+          T.talkSoon([['en', 'Try again!']].concat(cmd()), cmd());
+          return;
+        }
+        busy = true; sfx.good(); el.classList.remove('hint-glow'); el.classList.add('chosen'); confettiAt(el, 14);
+        const ms = doMove(q.id);
+        r++;
+        doneThen(Promise.all([T.talk([['en', praise()]]), wait(ms + 150)]).then(x => x[0]), () => {
+          el.classList.remove('chosen');
+          if (r >= rounds.length){
+            confettiAt(pet(), 30); eatFx(pet(), WORD['food:cookie']);
+            doneThen(Promise.all([T.talk([['en', K().good], ['en', 'A treat for you!']]), wait(1400)]).then(x => x[0]), nextStep);
+            return;
+          }
+          busy = false; miss = 0; $('#field').dataset.want = rounds[r].id;
+          T.bubble(`<b lang="en">${rounds[r].cmd}</b>`);
+          T.talk(cmd(), cmd());
+        });
+      };
+      T.setIdle([() => { T.talk(cmd()); hopSeq($('#field')); }, () => glow(tEl())]);
+    },
+    // ---- Duygular ve ihtiyaçlar: "I'm cold!" → atkı. Önce yalnızca duygu söylenir; çocuk bulamazsa ne istediği de söylenir. ----
+    feel(b){
+      const v = petVisit(R, 'feel'), set = [0, 1, 2].map(k => PET_FEELS[(v * 2 + k) % PET_FEELS.length]), rounds = shuffle(set);
+      const W = f => WORD[f.k], cls = f => f.cls || f.id;
+      const items = shuffle(set.concat([PET_FEELS[(v * 2 + 3) % PET_FEELS.length]]).map(W));
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene care" id="care" data-time="${petTime(R)}">${petBg('petroom', { rug: false })}<span class="rug"></span>
+        <button class="pet-drop" data-drop id="petdrop" aria-label="${R.name}">${petHTML(R, cls(rounds[0]))}</button></div></div>
+        <div class="basket-row"><div class="field four" id="field" data-kind="feel" data-want="${rounds[0].k}">${items.map(w => itemBtn(w)).join('')}</div></div>`;
+      let r = 0, busy = false;
+      const st = { miss: 0, tried: {}, replay: [['en', rounds[0].say]] };
+      T.bubble(`<b lang="en">${rounds[0].say}</b>`);
+      T.talk(st.replay, st.replay);
+      T.demo = () => demoRow($('#field'), $('#petdrop'));
+      T.placer = makePlacer(b, {
+        target: $('#petdrop'),
+        locked: () => busy || !T.ready(),
+        onSelect: el => { sfx.tap(); if (!T.speaking) T.say([['en', A(say(WORD[el.dataset.key]))]]); },
+        onSelectIdle: el => { demoMove(el, $('#petdrop')); T.talk([['en', `Now tap ${R.name}!`]], st.replay); },
+        onEmptyTarget: () => { hopSeq($('#field')); T.talk([['en', 'Tap a picture first!']].concat(st.replay), st.replay); },
+        onPlace: (el, from) => {
+          const w = WORD[el.dataset.key], f = rounds[r];
+          if (w.key !== f.k){ retrigger(el, 'soft'); petClass('nope', 600); wrongPick(st, w, W(f), [['en', f.say], pleaseLine(W(f))]); return false; }
+          busy = true; el.classList.add('gone'); sfx.good();
+          T.fly(from, $('#petdrop'), w, null);
+          T.later(() => {
+            const q = pet(); if (!q) return;
+            q.classList.remove(cls(f));
+            if (f.fx === 'eat') eatFx(q, w);
+            else if (f.fx === 'hug'){ q.classList.add('hugging'); fx.hearts(q, 7); sfx.star(); T.later(() => { const z = pet(); if (z) z.classList.remove('hugging'); }, 1400); }
+            else if (f.fx === 'wear'){ const wr = $('#pet #wear'); if (wr) wr.insertAdjacentHTML('beforeend', `<g class="wear-item temp">${WEAR_AT[w.key]()}</g>`); petClass('happy', 700); }
+            else { sfx.of(w.key); petClass('happy', 700); T.later(() => petClass('happy', 700), 750); }
+          }, 480);
+          r++;
+          doneThen(Promise.all([T.talk([['en', 'Thank you!'], ['en', f.ok]]), wait(1600)]).then(x => x[0]), () => {
+            if (r >= rounds.length){ confettiAt(pet(), 30); fx.hearts(pet(), 6); petClass('happy', 800); doneThen(T.talk([['en', 'I love you!']]), nextStep); return; }
+            $$('#pet .wear-item.temp').forEach(x => x.remove());
+            const q = pet(); if (q) q.classList.add(cls(rounds[r]));
+            busy = false; st.miss = 0; st.tried = {}; st.replay = [['en', rounds[r].say]];
+            $('#field').dataset.want = rounds[r].k;
+            T.bubble(`<b lang="en">${rounds[r].say}</b>`);
+            T.talk(st.replay, st.replay);
+          });
+          return true;
+        }
+      });
+      T.setIdle([() => { T.talk(st.replay); demoRow($('#field'), $('#petdrop')); }, () => glow($(`#field [data-key="${CSS.escape(rounds[r].k)}"]`))]);
+    },
+    // ---- Bahçe: tohum → su → güneş; ürün büyür, üçü sayılarak toplanır ve hayvan birini yer. ----
+    garden(b){
+      const crop = WORD[PET_CROPS[petVisit(R, 'garden') % PET_CROPS.length]], many = FOOD_LIKE[crop.key];
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene garden" id="garden" data-time="${petTime(R)}" data-want="seed">${petBg('garden')}<span class="g-sun" id="gsun" aria-hidden="true"></span>
+        <span class="walker" id="walker">${petHTML(R)}</span>
+        <span class="plots" id="plots">${[0, 1, 2].map(k => `<button class="plot" data-act="plot" data-i="${k}" aria-label="${say(crop)}" disabled><span class="plot-in"></span></button>`).join('')}</span>
+        <span class="g-rain" id="grain" aria-hidden="true"></span>
+        <span class="g-basket" id="gbasket" aria-hidden="true"><span class="emo">🧺</span><span class="g-in" id="gin"></span></span></div></div>
+        <div class="basket-row"><div class="field" id="field" data-kind="garden">
+          <button class="item tool-btn" data-act="gtool" data-tool="seed" aria-label="seeds">${TOOL_SVG.seed}</button>
+          <button class="item tool-btn" data-act="gtool" data-tool="water" aria-label="water">${TOOL_SVG.water}</button>
+          <button class="item tool-btn" data-act="gtool" data-tool="sun" aria-label="sun"><span class="emo">☀️</span></button></div></div>`;
+      let phase = 'seed', count = 0, miss = 0;
+      const lines = { seed: [['en', 'Plant the seeds!']], water: [['en', 'Now the water!']], sun: [['en', 'Now the sun!']], pick: [['en', `Pick the ${many}!`]] };
+      const NUMS = ['One!', 'Two!', 'Three!'];
+      const toolEl = () => $(`#field [data-tool="${phase}"]`);
+      const plots = () => $$('#plots .plot');
+      const setPhase = ph => { phase = ph; miss = 0; const g = $('#garden'); if (g) g.dataset.want = ph; };
+      const each = (fn, gap) => plots().forEach((pl, i) => T.later(() => { if (pl.isConnected) fn(pl, i); }, i * gap));
+      T.bubble('<b lang="en">Plant the seeds!</b>');
+      T.talk([['en', "Let's grow some food!"]].concat(lines.seed), lines.seed);
+      T.demo = () => { if (phase === 'pick') hopSeq($('#plots')); else { const t = toolEl(); if (t) pointHand(t); } };
+      if (T.pic) T.later(T.demo, 900);
+      viewActs.gtool = el => {
+        if (!lines[phase] || phase === 'pick' || !T.ready()) return;
+        const tool = el.dataset.tool;
+        if (tool !== phase){
+          sfx.hmm(); retrigger(el, 'soft'); miss++;
+          if (miss >= 2) glow(toolEl());
+          T.talkSoon(lines[phase], lines[phase]);
+          return;
+        }
+        el.classList.remove('hint-glow'); el.classList.add('gone'); sfx.good();
+        if (tool === 'seed'){
+          phase = 'busy';
+          each(pl => { pl.classList.add('seeded'); sfx.pop(); }, 260);
+          T.later(() => { setPhase('water'); T.bubble('<b lang="en">Now the water!</b>'); T.talk([['en', 'Good!']].concat(lines.water), lines.water); if (T.pic) T.later(T.demo, 600); }, 950);
+        } else if (tool === 'water'){
+          phase = 'busy'; sfx.shower(1.2);
+          const rn = $('#grain'); if (rn) retrigger(rn, 'on');
+          each(pl => { pl.classList.add('sprout'); pl.querySelector('.plot-in').innerHTML = '<span class="emo">🌱</span>'; }, 300);
+          T.later(() => { setPhase('sun'); T.bubble('<b lang="en">Now the sun!</b>'); T.talk([['en', 'Splash!']].concat(lines.sun), lines.sun); if (T.pic) T.later(T.demo, 600); }, 1500);
+        } else {
+          phase = 'busy'; sfx.star();
+          const sn = $('#gsun'); if (sn) sn.classList.add('on');
+          each(pl => { pl.classList.remove('sprout'); pl.classList.add('grown'); pl.querySelector('.plot-in').innerHTML = pic(crop); fx.sparkles(pl, 6); sfx.pop(); }, 380);
+          T.checkPic();
+          T.later(() => {
+            doneThen(T.talk([['en', 'Look!'], ['en', capital(many) + '!']]), () => {
+              setPhase('pick'); plots().forEach(pl => { pl.disabled = false; });
+              T.bubble(`<b lang="en">Pick the ${many}!</b>`);
+              T.talk(lines.pick, lines.pick); T.later(() => hopSeq($('#plots')), 400);
+            });
+          }, 1300);
+        }
+      };
+      viewActs.plot = el => {
+        if (phase !== 'pick' || el.classList.contains('picked')) return;
+        el.classList.add('picked'); el.disabled = true; sfx.pop();
+        T.fly(el.getBoundingClientRect(), $('#gbasket'), crop, $('#gin'));
+        const n = count++;
+        if (count < 3){ T.say([['en', NUMS[n]]]); return; }
+        phase = 'done'; $('#garden').dataset.want = 'done';
+        doneThen(T.talk([['en', NUMS[n]]]), () => {
+          sfx.good(); confettiAt($('#gbasket'), 24); eatFx(pet(), crop);
+          doneThen(Promise.all([T.talk([['en', 'Yum!'], ['en', `I like ${many}!`]]), wait(1400)]).then(x => x[0]), nextStep);
+        });
+      };
+      T.setIdle([() => { T.talk(lines[phase] || []); T.demo(); }, () => { if (phase === 'pick') glow($('#plots .plot:not(.picked)')); else { const t = toolEl(); if (t) glow(t); } }]);
+    },
+    // ---- Bakım: dağınık tüyler taranır, yüz silinir, fiyonk takılır. Hangi alet isteniyorsa o seçilir. ----
+    groom(b){
+      const TOOLS = {
+        brush: { e: '🪮', cmd: `Brush my ${K().coat}!`, name: 'A brush!' }, sponge: { e: '🧽', cmd: 'Wash my face!', name: 'A sponge!' },
+        bow: { e: '🎀', cmd: 'Put on the bow!', name: 'A bow!' }, toothbrush: { e: '🪥', name: 'A toothbrush!' }
+      };
+      const rounds = petVisit(R, 'groom') % 2 ? ['sponge', 'brush', 'bow'] : ['brush', 'sponge', 'bow'];
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene care" id="groom" data-time="${petTime(R)}" data-want="${rounds[0]}">${petBg('bathroom')}
+        <button class="pet-drop" data-drop id="petdrop" aria-label="${R.name}">${petHTML(R, 'messy smudge')}</button><span class="scrubber" id="scrubber" hidden aria-hidden="true"></span></div></div>
+        <div class="basket-row"><div class="field four" id="field" data-kind="groom">${shuffle(Object.keys(TOOLS)).map(k => `<button class="item" data-item data-key="tool:${k}" data-name="${k}" aria-pressed="false"><span class="ipic" aria-hidden="true"><span class="emo">${TOOLS[k].e}</span></span><span class="sr-only" lang="en">${k}</span></button>`).join('')}</div></div>`;
+      let r = 0, busy = false, miss = 0;
+      const cmd = () => [['en', TOOLS[rounds[r]].cmd]];
+      const tEl = () => $(`#field [data-key="tool:${rounds[r]}"]`);
+      T.bubble(`<b lang="en">${TOOLS[rounds[0]].cmd}</b>`);
+      T.talk([['en', "I'm messy!"]].concat(cmd()), cmd());
+      T.demo = () => { const t = tEl(); if (t) demoMove(t, $('#petdrop')); };
+      T.placer = makePlacer(b, {
+        target: $('#petdrop'),
+        locked: () => busy || !T.ready(),
+        onSelect: el => { sfx.tap(); if (!T.speaking) T.say([['en', TOOLS[el.dataset.name].name]]); },
+        onSelectIdle: el => { demoMove(el, $('#petdrop')); T.talk([['en', `Now tap ${R.name}!`]], cmd()); },
+        onEmptyTarget: () => { const t = tEl(); if (t) pointHand(t); T.talk(cmd(), cmd()); },
+        onPlace: el => {
+          const k = el.dataset.name;
+          if (k !== rounds[r]){
+            sfx.hmm(); retrigger(el, 'soft'); miss++;
+            if (miss >= 2) glow(tEl());
+            T.talkSoon([['en', TOOLS[k].name]].concat(cmd()), cmd());
+            return false;
+          }
+          busy = true; el.classList.remove('hint-glow'); el.classList.add('gone'); sfx.good();
+          let said, ms = 1400;
+          if (k === 'brush'){
+            scrubOn('<span class="emo">🪮</span>', 'toweling', 1300); [0, 420, 840].forEach(d => T.later(() => sfx.scrub(), d));
+            T.later(() => { const p = pet(); if (p){ p.classList.remove('messy'); p.classList.add('fluffy'); fx.sparkles(p, 10); } }, 1000);
+            said = [['en', 'Brush, brush!'], ['en', 'So soft!']];
+          } else if (k === 'sponge'){
+            scrubOn('<span class="emo">🧽</span>', 'soaping', 1900); ms = 2000;
+            [0, 1, 2].forEach(i => T.later(() => { sfx.scrub(); sfx.bubble(); const p = pet(); if (p) fx.bubbles(p, 5); }, 150 + i * 480));
+            T.later(() => { const p = pet(); if (p){ p.classList.remove('smudge'); fx.sparkles(p, 8, '#FFFFFF'); } }, 1500);
+            said = [['en', 'Scrub, scrub!'], ['en', 'Clean face!']];
+          } else {
+            T.later(() => { const p = pet(); if (p){ p.classList.add('bowed'); confettiAt(p, 20); } petClass('happy', 800); sfx.star(); }, 350);
+            said = [['en', 'A bow!'], ['en', 'So pretty!']];
+          }
+          r++;
+          doneThen(Promise.all([T.talk(said), wait(ms)]).then(x => x[0]), () => {
+            if (r >= rounds.length){ const p = pet(); if (p) p.classList.add('shiny'); confettiAt(pet(), 30); petClass('happy', 800); doneThen(T.talk([['en', 'Look at me!'], ['en', 'Thank you!']]), nextStep); return; }
+            busy = false; miss = 0; $('#groom').dataset.want = rounds[r];
+            T.bubble(`<b lang="en">${TOOLS[rounds[r]].cmd}</b>`);
+            T.talk(cmd(), cmd());
+          });
+          return true;
+        }
+      });
+      T.setIdle([() => { T.talk(cmd()); T.demo(); }, () => { const t = tEl(); if (t) glow(t); }]);
+    },
+    // ---- Müzik ve dans: önce çalgı seçilir, sonra söylenen hareket yapılır; her doğru harekette müzik çalar. ----
+    dance(b){
+      const v = petVisit(R, 'dance'), inst = WORD[PET_BAND[v % PET_BAND.length]];
+      const insts = shuffle([inst].concat(shuffle(PET_BAND.filter(k => k !== inst.key)).slice(0, 2).map(k => WORD[k])));
+      const set = [0, 1, 2].map(k => PET_MOVES[(v + k) % PET_MOVES.length]), rounds = shuffle(set);
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene park p-yard" id="dance" data-time="${petTime(R)}" data-phase="band" data-want="${inst.key}">${petBg('yard', { party: true })}
+        <span class="band-inst" id="bandinst" aria-hidden="true"></span><span class="walker" id="walker">${petHTML(R)}</span></div></div>
+        <div class="basket-row"><div class="field" id="field" data-kind="dance">${insts.map(w => `<button class="item" data-act="band" data-key="${w.key}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`).join('')}</div></div>`;
+      let phase = 'band', r = 0, busy = false, miss = 0;
+      const tried = {};
+      const playIt = [['en', `Play the ${say(inst)}!`]], cmd = () => [['en', rounds[r].cmd]];
+      const TUNE = [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 587.33];
+      const wave = { 'toys:guitar': 'triangle', 'toys:piano': 'sine', 'toys:trumpet': 'sawtooth' }[inst.key];
+      // Kısa bir ezgi: seçilen çalgının tınısıyla (davulda yalnızca vuruş).
+      const music = ms => { for (let i = 0; i * 250 < ms; i++) T.later(() => {
+        if (wave) tone(TUNE[i % TUNE.length], 0, .24, { type: wave, vol: wave === 'sawtooth' ? .045 : .09 });
+        if (!wave || i % 2 === 0) sfx.beat(i % 4 === 0);
+        const bi = $('#bandinst'); if (bi){ retrigger(bi, 'soft'); if (i % 2 === 0) fx.notes(bi, 1); }
+      }, i * 250); };
+      const tEl = () => phase === 'band' ? $(`#field [data-key="${CSS.escape(inst.key)}"]`) : $(`#field [data-key="${rounds[r].id}"]`);
+      T.bubble(`<b lang="en">${playIt[0][1]}</b>`);
+      T.talk([['en', "Let's dance!"], ['en', 'We need music!']].concat(playIt), playIt);
+      T.demo = () => hopSeq($('#field'));
+      viewActs.band = el => {
+        if (phase !== 'band' || busy || !T.ready()) return;
+        const w = WORD[el.dataset.key];
+        if (w !== inst){
+          sfx.hmm(); retrigger(el, 'soft');
+          if (tried[w.key]){ if (!T.speaking) T.say([['en', A(say(w))]]); return; }
+          tried[w.key] = 1; miss++;
+          if (miss >= 2) glow(tEl());
+          T.talkSoon([['en', A(say(w))]].concat(playIt), playIt);
+          return;
+        }
+        busy = true; sfx.good(); el.classList.remove('hint-glow'); el.classList.add('gone'); confettiAt(el, 16);
+        $('#bandinst').innerHTML = pic(w); T.checkPic();
+        music(1700); doMove('shake');
+        doneThen(Promise.all([T.talk([['en', A(say(w))], ['en', 'I like the music!']]), wait(1900)]).then(x => x[0]), () => {
+          phase = 'move'; busy = false; miss = 0;
+          const d = $('#dance'); d.dataset.phase = 'move'; d.dataset.want = rounds[0].id;
+          $('#field').innerHTML = shuffle(set).map(m => poseCard(m, 'move')).join('');
+          T.bubble(`<b lang="en">${rounds[0].cmd}</b>`);
+          T.talk([['en', 'Now dance with me!']].concat(cmd()), cmd());
+        });
+      };
+      viewActs.move = el => {
+        if (phase !== 'move' || busy || !T.ready()) return;
+        const q = rounds[r];
+        if (el.dataset.key !== q.id){
+          sfx.hmm(); retrigger(el, 'soft'); miss++;
+          if (miss >= 2) glow(tEl());
+          T.talkSoon([['en', 'Try again!']].concat(cmd()), cmd());
+          return;
+        }
+        busy = true; sfx.good(); el.classList.remove('hint-glow'); el.classList.add('chosen'); confettiAt(el, 14);
+        const ms = doMove(q.id); music(ms);
+        r++;
+        doneThen(Promise.all([T.talk([['en', praise()]]), wait(ms + 150)]).then(x => x[0]), () => {
+          el.classList.remove('chosen');
+          if (r >= rounds.length){
+            $('#dance').dataset.phase = 'done'; confettiBig(); music(1500); doMove('jump');
+            doneThen(Promise.all([T.talk([['en', 'What a great dance!']]), wait(1600)]).then(x => x[0]), nextStep);
+            return;
+          }
+          busy = false; miss = 0; $('#dance').dataset.want = rounds[r].id;
+          T.bubble(`<b lang="en">${rounds[r].cmd}</b>`);
+          T.talk(cmd(), cmd());
+        });
+      };
+      T.setIdle([() => { T.talk(phase === 'band' ? playIt : cmd()); hopSeq($('#field')); }, () => { const t = tEl(); if (t) glow(t); }]);
+    },
+    // ---- Alışveriş: "Two apples, please!" → raftaki elmaya iki kez dokun; her biri sayılarak sepete girer. ----
+    shop(b){
+      const v = petVisit(R, 'shop'), pool = K().pool.filter(k => SHOP_GOODS.indexOf(k) > -1);
+      const goods = [0, 1, 2].map(k => WORD[pool[(v + k) % pool.length]]), counts = [[2, 1, 3], [3, 2, 1], [1, 3, 2]][v % 3];
+      const NUMW = ['One!', 'Two!', 'Three!'];
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene shop" id="shop" data-time="${petTime(R)}" data-want="${goods[0].key}" data-n="${counts[0]}" data-have="0">${petBg('shop')}
+        <span class="shop-shelf" id="shelf">${shuffle(goods.slice()).map(w => `<button class="shop-good" data-act="good" data-key="${w.key}" aria-label="${say(w)}">${pic(w)}</button>`).join('')}</span>
+        <span class="walker" id="walker">${petHTML(R)}</span>
+        <span class="count-box shop-basket" id="sbasket"><span class="emo" aria-hidden="true">🧺</span><span class="count-in" id="sin"></span><b class="count-num" id="snum" aria-live="polite"></b></span></div></div>` + emptyRow;
+      let r = 0, have = 0, miss = 0, busy = false;
+      const ask = () => [['en', `${SHOP_NUM[counts[r]]} ${shopNoun(goods[r].key, counts[r])}, please!`]];
+      const tEl = () => $(`#shelf [data-key="${CSS.escape(goods[r].key)}"]`);
+      T.bubble(`<b lang="en">${ask()[0][1]}</b>`);
+      T.talk([['en', "Let's go shopping!"]].concat(ask()), ask());
+      T.demo = () => hopSeq($('#shelf'));
+      viewActs.good = el => {
+        if (busy || !T.ready()) return;
+        const w = WORD[el.dataset.key], want = goods[r], n = counts[r];
+        retrigger(el, 'bounce');
+        if (w !== want){
+          sfx.hmm(); miss++;
+          if (miss >= 2) glow(tEl());
+          T.talkSoon([['en', A(say(w))]].concat(ask()), ask());
+          return;
+        }
+        have++; sfx.pop(); el.classList.remove('hint-glow');
+        T.fly(el.getBoundingClientRect(), $('#sbasket'), w, $('#sin'));
+        $('#shop').dataset.have = have; $('#snum').textContent = have; retrigger($('#snum'), 'bump');
+        if (have < n){ T.say([['en', NUMW[have - 1]]]); return; }
+        busy = true; sfx.good(); confettiAt($('#sbasket'), 24); petClass('happy', 700);
+        const res = `${SHOP_NUM[n]} ${shopNoun(want.key, n)}!`;
+        r++;
+        doneThen(T.talk([['en', NUMW[have - 1]], ['en', res], ['en', 'Thank you!']]), () => {
+          if (r >= goods.length){
+            R.treats += 1; save(); $('#shop').dataset.want = 'done';
+            doneThen(T.talk([['en', "Let's go home!"]]), nextStep);
+            return;
+          }
+          busy = false; have = 0; miss = 0;
+          const s = $('#shop'); s.dataset.want = goods[r].key; s.dataset.n = counts[r]; s.dataset.have = 0;
+          $('#sin').innerHTML = ''; $('#snum').textContent = '';
+          T.bubble(`<b lang="en">${ask()[0][1]}</b>`);
+          T.talk(ask(), ask());
+        });
+      };
+      T.setIdle([() => { T.talk(ask()); hopSeq($('#shelf')); }, () => glow(tEl())]);
+    },
     // Gardırop: kazanılan kıyafetlere dokununca hayvan giyer ya da çıkarır; kıyafetin adı söylenir.
     closet(b){
       const items = R.closet.map(k => WORD[k]);
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="morning"><span class="rug"></span><span class="pet-tap">${petHTML(R)}</span></div></div>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="morning">${petBg('petroom', { rug: false })}<span class="rug"></span><span class="pet-tap">${petHTML(R)}</span></div></div>
         <div class="basket-row"><div class="field four closet" id="field">${items.map(w => `<button class="item${R.style.indexOf(w.key) > -1 ? ' worn' : ''}" data-act="wear" data-key="${w.key}" aria-pressed="${R.style.indexOf(w.key) > -1}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`).join('')}</div></div>`;
       T.bubble('<b lang="en">Dress up</b>');
       T.talk([['en', "Let's dress up!"]]);
@@ -4237,7 +4820,7 @@ function viewPet(){
     },
     // Odayı düzenle: eşyayı sürükle ya da önce eşyaya, sonra odada bir yere dokun.
     decor(b){
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room decorating" id="droom" data-time="noon"><span class="rug"></span><span class="pet-tap ghosted">${petHTML(R)}</span>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room decorating" id="droom" data-time="noon">${petBg('petroom', { rug: false })}<span class="rug"></span><span class="pet-tap ghosted">${petHTML(R)}</span>
         ${R.items.map(it => { const at = decorAt(it); return `<button class="decor decor-btn" data-it="${it}" style="left:${at[0]}%;top:${at[1]}%" aria-label="Eşya" aria-pressed="false"><span class="emo">${it}</span></button>`; }).join('')}</div></div>` + emptyRow;
       T.bubble('<b lang="en">My room</b>');
       T.talk([['en', "Let's decorate!"]]);
@@ -4278,7 +4861,7 @@ function viewPet(){
       T.setIdle([() => { T.talk([['en', "Let's decorate!"]]); T.demo(); }]);
     },
     night(b){
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene bedroom dark" data-time="night"><span class="window"><span class="emo">🌙</span></span>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene bedroom dark" data-time="night">${petBg('petroom', { night: true, rug: false })}<span class="window"><span class="emo">🌙</span></span>
         <span class="sky-stars lit-all">${[0, 1, 2, 3, 4].map(() => `<span class="star-btn lit">${star()}</span>`).join('')}</span>
         <span class="pet-drop sleeper in-bed">${petHTML(R, 'sleeping')}</span><span class="bed"><span class="bed-blanket"></span></span></div></div>
         <div class="go-row"><button class="sun-btn" data-act="morning" aria-label="Günaydın"><span class="emo">☀️</span></button></div>`;
@@ -4613,14 +5196,13 @@ const SCENES = (() => {
     <path d="M24,34 Q110,58 200,34 T376,34" stroke="#c98a4c" stroke-width="2" fill="none"/>
     ${[[52, 42, '#ff8a8a'], [92, 47, '#ffd24a'], [132, 46, '#8fdc9a'], [172, 40, '#7fc6f5'], [228, 39, '#d6a3f0'], [268, 30, '#ff8a8a'], [308, 27, '#ffd24a'], [348, 30, '#8fdc9a']].map(q => `<path d="M${q[0] - 9},${q[1]} h18 l-9,17Z" fill="${q[2]}"/>`).join('')}`);
   // ---- Minik Dostum'un sahneleri ----
-  // Bu sahneler alttan hizalanır (hayvan her ekranda zeminde dursun diye); geniş ekranda üst bölüm kırpılır.
-  // Bu yüzden önemli ayrıntılar alt yarıda durur. Pencere, yatak, küvet gibi dokunulan şeyler ayrı katmandır.
-  const low = f => o => f(o).replace('xMidYMid slice', 'xMidYMax slice');
+  // Zemin çizgisi hepsinde y ≈ 205'tedir; fitPetBg tabloyu, bu çizgi sahnenin %72'sine gelecek biçimde kırpar
+  // (hayvan her ekranda zeminde dursun diye). Pencere, halı, yatak, küvet gibi dokunulan şeyler ayrı katmandır.
   const planks = (g, y, a, b, line) => `<rect y="${y}" width="400" height="${300 - y}" fill="${g.lg([[0, a], [1, b]])}"/>${[y + 24, y + 52, y + 80].map((yy, k) => `<path d="M0,${yy} H400" stroke="${line}" stroke-width="1.2" opacity=".5"/>${[0, 1, 2, 3].map(i => `<path d="M${40 + i * 104 + k * 37},${yy - (k ? 28 : 24)} V${yy}" stroke="${line}" stroke-width="1" opacity=".35"/>`).join('')}`).join('')}`;
   const rugOval = (g, cx, cy, rx, ry, a, b, c) => `<ellipse cx="${cx}" cy="${cy + 3}" rx="${rx}" ry="${ry}" fill="#000" opacity=".12"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${a}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx * .8}" ry="${ry * .76}" fill="${b}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx * .56}" ry="${ry * .5}" fill="${c}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx * .3}" ry="${ry * .24}" fill="${a}"/>`;
   const pawPrint = (x, y, s, c, o) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}" opacity="${o == null ? 1 : o}"><ellipse cx="0" cy="4" rx="7" ry="6"/><circle cx="-8" cy="-4" r="3.2"/><circle cx="-3" cy="-9" r="3.2"/><circle cx="3" cy="-9" r="3.2"/><circle cx="8" cy="-4" r="3.2"/></g>`;
   // Oda: gündüz sıcak duvar kâğıdı, ahşap zemin, oyuncak rafı, halı. o.night: gece renkleri. o.rug === false: halısız.
-  const petroom = low(make((g, o) => {
+  const petroom = make((g, o) => {
     const N = !!o.night, wall = N ? ['#2b356f', '#1e2552'] : ['#ffe9c8', '#ffd9a8'];
     return `<rect width="400" height="206" fill="${g.lg([[0, wall[0]], [1, wall[1]]])}"/>
       ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => [0, 1, 2, 3].map(j => `<circle cx="${k * 44 + (j % 2 ? 26 : 4)}" cy="${22 + j * 36}" r="3.2" fill="${N ? '#3a4688' : '#ffcf96'}" opacity=".8"/>`).join('')).join('')}
@@ -4636,9 +5218,9 @@ const SCENES = (() => {
         <path d="M14,104 l10,-26 l10,26Z" fill="${N ? '#4a7a5a' : '#6fd08a'}"/><rect x="42" y="82" width="22" height="22" rx="4" fill="${N ? '#7a5a8a' : '#c98aee'}"/><circle cx="76" cy="94" r="10" fill="${N ? '#8a7a4a' : '#ffb347'}"/></g>
       <g transform="translate(208 54)"><rect x="-4" y="-4" width="58" height="50" rx="5" fill="${N ? '#7a5a34' : '#b98044'}"/><rect x="2" y="2" width="46" height="38" fill="${N ? '#2f3a78' : '#fff7ea'}"/>${pawPrint(25, 22, 1.25, N ? '#6a78c4' : '#ff9db0')}</g>
       ${o.rug === false ? '' : rugOval(g, 200, 274, 132, 20, N ? '#5a4a8a' : '#ff8fb8', N ? '#6d5bb5' : '#ffc4dc', N ? '#4a3d8a' : '#ffa3c6')}`;
-  }));
+  });
   // Mutfak: karo duvar, dolaplar, tezgâh, buzdolabı, damalı zemin.
-  const kitchen = low(make(g => `<rect width="400" height="206" fill="${g.lg([[0, '#e9f6ff'], [1, '#d3ecfb']])}"/>
+  const kitchen = make(g => `<rect width="400" height="206" fill="${g.lg([[0, '#e9f6ff'], [1, '#d3ecfb']])}"/>
       ${[0, 1, 2, 3, 4].map(j => `<path d="M0,${28 + j * 30} H400" stroke="#b9dcf2" stroke-width="1.4"/>`).join('')}${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(k => `<path d="M${k * 30 + 8},0 V150" stroke="#b9dcf2" stroke-width="1.4"/>`).join('')}
       <g><rect x="150" y="14" width="250" height="62" rx="6" fill="${g.lg([[0, '#ffd27a'], [1, '#f6b550']])}"/>${[0, 1, 2].map(k => `<rect x="${158 + k * 80}" y="20" width="72" height="50" rx="5" fill="#ffe0a0"/><circle cx="${222 + k * 80}" cy="46" r="3.4" fill="#c98a2c"/>`).join('')}</g>
       <g transform="translate(14 44)"><rect x="0" y="0" width="92" height="166" rx="10" fill="${g.lg([[0, '#ffffff'], [1, '#dbe7f2']])}"/><path d="M0,62 H92" stroke="#b5c6d6" stroke-width="2.4"/><rect x="74" y="20" width="6" height="30" rx="3" fill="#9fb2c4"/><rect x="74" y="74" width="6" height="44" rx="3" fill="#9fb2c4"/>
@@ -4650,9 +5232,9 @@ const SCENES = (() => {
       <g transform="translate(180 96)"><rect x="0" y="6" width="22" height="24" rx="5" fill="#8fd0ff"/><rect x="4" y="0" width="14" height="8" rx="3" fill="#5aaee6"/><rect x="32" y="2" width="20" height="28" rx="5" fill="#ffe27a"/><circle cx="76" cy="20" r="11" fill="#ff8f5a"/><path d="M76,9 q3,-6 8,-5" stroke="#3f9238" stroke-width="2.4" fill="none"/></g>
       <rect y="204" width="400" height="96" fill="#fff6e6"/>
       ${[0, 1, 2].map(j => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => (j + k) % 2 ? '' : `<path d="M${k * 50 - j * 14},${204 + j * 32} h50 l-14,32 h-50Z" fill="#ffcf96" opacity=".75"/>`).join('')).join('')}
-      <rect y="200" width="400" height="7" fill="#e89a52"/>`));
+      <rect y="200" width="400" height="7" fill="#e89a52"/>`);
   // Banyo: açık turkuaz karo, ayna, raf, havlu, paspas.
-  const bathroom = low(make(g => `<rect width="400" height="210" fill="${g.lg([[0, '#dff6f4'], [1, '#c6ece9']])}"/>
+  const bathroom = make(g => `<rect width="400" height="210" fill="${g.lg([[0, '#dff6f4'], [1, '#c6ece9']])}"/>
       ${[0, 1, 2, 3, 4, 5].map(j => `<path d="M0,${20 + j * 34} H400" stroke="#a9dcd8" stroke-width="1.4"/>`).join('')}${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => `<path d="M${k * 34 + 10},0 V206" stroke="#a9dcd8" stroke-width="1.4"/>`).join('')}
       <rect y="92" width="400" height="12" fill="#7fcfc8"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => `<circle cx="${k * 34 + 27}" cy="98" r="3" fill="#fff" opacity=".8"/>`).join('')}
       <g transform="translate(300 34)"><ellipse cx="34" cy="42" rx="34" ry="42" fill="#fff"/><ellipse cx="34" cy="42" rx="28" ry="36" fill="${g.lg([[0, '#bfe8ff'], [1, '#eaf8ff']])}"/><path d="M18,26 q8,-12 20,-12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/></g>
@@ -4660,9 +5242,9 @@ const SCENES = (() => {
       <g transform="translate(316 132)"><rect x="-6" y="0" width="76" height="6" rx="3" fill="#9fb2c4"/><path d="M4,4 h50 v52 q-25,8 -50,0Z" fill="${g.lg([[0, '#ffd24a'], [1, '#f6b93c']])}"/><path d="M4,40 h50" stroke="#fff" stroke-width="5" opacity=".8"/></g>
       <rect y="206" width="400" height="94" fill="${g.lg([[0, '#bfe6f2'], [1, '#8fcbe0']])}"/>
       ${[0, 1, 2].map(j => `<path d="M0,${232 + j * 26} H400" stroke="#7bbdd4" stroke-width="1.2" opacity=".7"/>`).join('')}${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => `<path d="M${k * 50 + 20},206 L${k * 62 - 30},300" stroke="#7bbdd4" stroke-width="1.2" opacity=".7"/>`).join('')}
-      <rect y="202" width="400" height="7" fill="#fff"/>`));
+      <rect y="202" width="400" height="7" fill="#fff"/>`);
   // Arka bahçe: çit, çalılar, ev duvarı, çimen. Oyuncak, numara ve dans oyunları burada oynanır.
-  const yard = low(make((g, o) => `${daySky(g)}${rays(338, 46)}${sun(g, 338, 46, 18, '#ffc531', '#fff2a6')}${cloud(90, 46, .8, .95, 'slow')}${cloud(220, 78, .55, .8)}${birds(96)}
+  const yard = make((g, o) => `${daySky(g)}${rays(338, 46)}${sun(g, 338, 46, 18, '#ffc531', '#fff2a6')}${cloud(90, 46, .8, .95, 'slow')}${cloud(220, 78, .55, .8)}${birds(96)}
       ${treeline(g, 150, '#5fae5a', '#79c267', 5)}
       <g>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(k => `<path d="M${k * 25 - 4},206 V150 l9,-10 l9,10 V206Z" fill="${k % 2 ? '#fff6e6' : '#ffeed2'}"/>`).join('')}<rect y="164" width="400" height="7" fill="#f3d9b0"/><rect y="188" width="400" height="7" fill="#f3d9b0"/></g>
       ${land(g, 'M0,202 C100,194 260,198 400,192 V300 H0Z', '#9be070', '#58b446')}
@@ -4670,9 +5252,9 @@ const SCENES = (() => {
       ${o.party ? `<path d="M0,96 Q100,128 200,100 T400,96" stroke="#fff" stroke-width="2" fill="none"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<path d="M${14 + k * 40},${106 + Math.round(Math.sin(k * 1.1) * 9)} l11,0 l-5.5,16Z" fill="${['#ff6b6b', '#ffd24a', '#4aa6ee', '#6fd08a', '#c98aee'][k % 5]}"/>`).join('')}
         <g transform="translate(18 180)"><rect x="0" y="0" width="46" height="62" rx="6" fill="#3d4466"/><circle cx="23" cy="20" r="11" fill="#22263f"/><circle cx="23" cy="20" r="5" fill="#6f7ab0"/><circle cx="23" cy="45" r="8" fill="#22263f"/><circle cx="23" cy="45" r="3.4" fill="#6f7ab0"/></g>
         <g transform="translate(336 180)"><rect x="0" y="0" width="46" height="62" rx="6" fill="#3d4466"/><circle cx="23" cy="20" r="11" fill="#22263f"/><circle cx="23" cy="20" r="5" fill="#6f7ab0"/><circle cx="23" cy="45" r="8" fill="#22263f"/><circle cx="23" cy="45" r="3.4" fill="#6f7ab0"/></g>
-        <ellipse cx="200" cy="278" rx="120" ry="16" fill="#fff" opacity=".28"/>` : ''}`));
+        <ellipse cx="200" cy="278" rx="120" ry="16" fill="#fff" opacity=".28"/>` : ''}`);
   // Veteriner: ferah duvar, pati afişi, ilaç dolabı, muayene masası (hayvan masanın üstünde durur).
-  const vet = low(make(g => `<rect width="400" height="212" fill="${g.lg([[0, '#e6f7ee'], [1, '#cfeedd']])}"/>
+  const vet = make(g => `<rect width="400" height="212" fill="${g.lg([[0, '#e6f7ee'], [1, '#cfeedd']])}"/>
       <rect y="140" width="400" height="72" fill="${g.lg([[0, '#b9e6d0'], [1, '#a2dcc0']])}"/><rect y="136" width="400" height="6" fill="#fff"/>
       <g transform="translate(22 30)"><rect x="0" y="0" width="84" height="100" rx="6" fill="#fff"/><rect x="0" y="0" width="84" height="18" rx="6" fill="#7fcfc8"/>${pawPrint(22, 44, 1.1, '#ff9db0')}${pawPrint(60, 46, .85, '#8fd0ff')}${pawPrint(26, 78, .7, '#ffd24a')}${pawPrint(60, 80, .95, '#b7f0c6')}</g>
       <g transform="translate(296 24)"><rect x="0" y="0" width="86" height="104" rx="8" fill="${g.lg([[0, '#ffffff'], [1, '#e3edf5']])}"/><rect x="8" y="8" width="70" height="40" rx="4" fill="#d6ecf7"/><path d="M43,16 v24 M31,28 h24" stroke="#ff6b6b" stroke-width="8" stroke-linecap="round"/>
@@ -4680,27 +5262,26 @@ const SCENES = (() => {
       <g transform="translate(140 40)"><rect x="0" y="0" width="120" height="74" rx="6" fill="#fff"/><path d="M12,54 l18,-22 l14,12 l20,-28 l16,20 l18,-10" stroke="#ff6b6b" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M94,20 c-6,-8 -18,-2 -12,8 l12,12 l12,-12 c6,-10 -6,-16 -12,-8Z" fill="#ff8fa8"/></g>
       <rect y="210" width="400" height="90" fill="${g.lg([[0, '#f4fbff'], [1, '#d8ebf5']])}"/>
       ${[0, 1, 2].map(j => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => (j + k) % 2 ? '' : `<path d="M${k * 50 - j * 14},${210 + j * 30} h50 l-14,30 h-50Z" fill="#bfe0ee" opacity=".7"/>`).join('')).join('')}
-      <rect y="206" width="400" height="7" fill="#fff"/>
-      <g><rect x="70" y="282" width="12" height="18" fill="#9fb2c4"/><rect x="318" y="282" width="12" height="18" fill="#9fb2c4"/><rect x="52" y="262" width="296" height="24" rx="10" fill="${g.lg([[0, '#8fd6ff'], [1, '#5fb4ea']])}"/><rect x="52" y="262" width="296" height="8" rx="4" fill="#fff" opacity=".45"/></g>`));
+      <rect y="206" width="400" height="7" fill="#fff"/>`);
   // Sebze bahçesi: gökyüzü, çit, kulübe, toprak tarhı (fideler ayrı katmandır).
-  const garden = low(make(g => `${daySky(g)}${cloud(70, 44, .8, .95, 'slow')}${cloud(250, 70, .55, .8)}${birds(92)}
+  const garden = make(g => `${daySky(g)}${cloud(70, 44, .8, .95, 'slow')}${cloud(250, 70, .55, .8)}${birds(92)}
       ${treeline(g, 146, '#5fae5a', '#79c267', 9)}
       <g>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(k => `<path d="M${k * 25 - 4},200 V152 l9,-10 l9,10 V200Z" fill="${k % 2 ? '#e9c48f' : '#deb47a'}"/>`).join('')}<rect y="164" width="400" height="6" fill="#c99a5c"/><rect y="184" width="400" height="6" fill="#c99a5c"/></g>
       <g transform="translate(300 96)"><rect x="0" y="34" width="92" height="76" fill="${g.lg([[0, '#ff9a6b'], [1, '#e8734a']])}"/><path d="M-10,38 L46,0 L102,38Z" fill="#8a4a3a"/><rect x="34" y="62" width="26" height="48" rx="3" fill="#7a4a2a"/><circle cx="54" cy="88" r="2.4" fill="#ffd24a"/><rect x="66" y="52" width="18" height="16" rx="2" fill="#bfe8ff"/></g>
       ${land(g, 'M0,196 C120,188 280,192 400,186 V300 H0Z', '#9be070', '#5cb648')}
       <path d="M26,236 Q200,214 374,236 L392,300 H8Z" fill="${g.lg([[0, '#a06a3c'], [1, '#7a4c26']])}"/>
       ${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M${42 + k * 44},${244 - (k === 3 || k === 4 ? 6 : 0)} q10,-7 22,0" stroke="#5e3a1c" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".6"/><path d="M${30 + k * 46},${272} q12,-7 26,0" stroke="#5e3a1c" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".5"/>`).join('')}
-      ${bush(18, 206, .9)}${blooms([[14, 240], [390, 232], [384, 206], [8, 276]])}${sunflower(274, 204)}${sunflower(26, 196)}`));
+      ${bush(18, 206, .9)}${blooms([[14, 240], [390, 232], [384, 206], [8, 276]])}${sunflower(274, 204)}${sunflower(26, 196)}`);
   // Pet shop: raflarda mama ve oyuncaklar, çizgili tente, tezgâh.
-  const shop = low(make(g => `<rect width="400" height="300" fill="${g.lg([[0, '#fff1d8'], [1, '#ffe0b4']])}"/>
+  const shop = make(g => `<rect width="400" height="300" fill="${g.lg([[0, '#fff1d8'], [1, '#ffe0b4']])}"/>
       ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<path d="M${k * 40},0 h40 v22 q-20,16 -40,0Z" fill="${k % 2 ? '#ff7a6b' : '#fff'}"/>`).join('')}<rect y="0" width="400" height="6" fill="#e85b4d"/>
       ${[92, 160].map((y, r) => `<rect x="14" y="${y}" width="372" height="8" rx="3" fill="${g.lg([[0, '#c98f52'], [1, '#a56c36']])}"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(k => { const x = 26 + k * 46, c = ['#ff9db0', '#8fd0ff', '#ffd24a', '#b7f0c6', '#c98aee', '#ffb347'][(k + r * 2) % 6];
         return (k + r) % 3 === 0 ? `<rect x="${x}" y="${y - 40}" width="30" height="40" rx="5" fill="${c}"/><rect x="${x + 5}" y="${y - 30}" width="20" height="14" rx="3" fill="#fff" opacity=".85"/>` : (k + r) % 3 === 1 ? `<path d="M${x},${y} v-30 q15,-14 30,0 v30Z" fill="${c}"/><rect x="${x + 6}" y="${y - 44}" width="18" height="8" rx="3" fill="#8a5628"/>` : `<circle cx="${x + 15}" cy="${y - 16}" r="15" fill="${c}"/><path d="M${x + 4},${y - 20} q11,-8 22,0" stroke="#fff" stroke-width="2.4" fill="none" opacity=".8"/>`; }).join('')}`).join('')}
       <rect y="206" width="400" height="94" fill="${g.lg([[0, '#e2a868'], [1, '#bd7d42']])}"/>
       ${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M${k * 54 + 10},206 L${k * 66 - 30},300" stroke="#96592f" stroke-width="1.2" opacity=".4"/>`).join('')}
       <rect y="202" width="400" height="7" fill="#fff6e6"/>
-      ${pawPrint(200, 60, 1.5, '#ff9db0', .5)}`));
-  return { petroom, kitchen, bathroom, yard, vet, garden, shop, low, room, nook, table, road, rails, water, sky: skyOnly, party: o => room({ party: true }), space, moon, sea, snow, cave, island, farm, jungle, night: o => room({ night: true }), park, pond, bigtree, beach, castle, desert, pyramids, oasis, forest, meadow, sunset };
+      ${pawPrint(200, 60, 1.5, '#ff9db0', .5)}`);
+  return { petroom, kitchen, bathroom, yard, vet, garden, shop, room, nook, table, road, rails, water, sky: skyOnly, party: o => room({ party: true }), space, moon, sea, snow, cave, island, farm, jungle, night: o => room({ night: true }), park, pond, bigtree, beach, castle, desert, pyramids, oasis, forest, meadow, sunset };
 })();
 // Su şişesi: resim setinde yok, elle çizilir.
 const SB_SVG = {
@@ -6498,6 +7079,16 @@ function allLines(){
   PET_TOYS.forEach(t => { add(t.cmd, 'core'); add(t.re, 'core'); });
   HIDE_SPOTS.forEach(h => { add(h.hint, 'core'); add(h.me, 'core'); });
   Object.keys(PET_KINDS).forEach(k => add(`Where is ${PET_KINDS[k].name}?`, 'core'));
+  // veteriner, numara, duygular, bahçe, bakım, dans, alışveriş
+  Object.keys(PET_SPOTS).forEach(k => Object.keys(PET_SPOTS[k]).forEach(pt => { add(`My ${pt} hurts!`, 'core'); add(`That's my ${pt}!`, 'core'); }));
+  ['Hello, doctor!', 'All better!', 'Listen to my heart!', 'You are healthy!', 'Thank you, doctor!', "Let's learn a trick!", 'Try again!', 'A treat for you!', 'Tap a picture first!',
+    "Let's grow some food!", 'Plant the seeds!', 'Now the water!', 'Now the sun!', 'Good!', 'Splash!', 'Yum!', 'Brush, brush!', 'So soft!', 'Scrub, scrub!', 'Clean face!', 'A bow!', 'So pretty!', 'Look at me!', 'A brush!', 'A sponge!', 'A toothbrush!',
+    'Wash my face!', 'Put on the bow!', 'Brush my fur!', 'Brush my feathers!', 'Brush my mane!', 'We need music!', 'I like the music!', 'Now dance with me!', 'What a great dance!', "Let's go shopping!", "Let's go home!"].forEach(t => add(t, 'core'));
+  PET_TRICKS.concat(PET_MOVES).forEach(m => add(m.cmd, 'core'));
+  PET_FEELS.forEach(f => { add(f.say, 'core'); add(f.ok, 'core'); add(pleaseLine(WORD[f.k])[1], WORD[f.k].cat.id); });
+  PET_CROPS.forEach(k => { add(`Pick the ${FOOD_LIKE[k]}!`, 'core'); add(capital(FOOD_LIKE[k]) + '!', 'core'); });
+  PET_BAND.forEach(k => add(`Play the ${say(WORD[k])}!`, 'core'));
+  SHOP_GOODS.forEach(k => [1, 2, 3].forEach(n => { add(`${SHOP_NUM[n]} ${shopNoun(k, n)}, please!`, 'core'); add(`${SHOP_NUM[n]} ${shopNoun(k, n)}!`, 'core'); }));
   SPECIALS.concat(STORY_STICKERS).forEach(w => { add(say(w), 'core'); add(A(say(w)), 'core'); });
   STOP_LINES.forEach(t => add(t, 'core'));
   PATH.forEach(st => (st.lines || []).forEach(l => add(l[1], 'core')));

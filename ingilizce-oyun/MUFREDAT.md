@@ -23,10 +23,32 @@
 - **Karakter sesleri.** Kitaplarda anlatıcı aynıdır (Bubu’nun sesi), ama tırnak içindeki sözleri karakterler kendi sesleriyle söyler: Mimi, Max, ördek, kaplumbağa, ejderha, balina… Her birinin ayrı sesi ve perdesi vardır (küçük hayvanlar ince, büyükler kalın). Kitap anlatımı oyundaki konuşmadan biraz daha yavaştır.
 - **Uyku masalları.** Aynı resimli kitap biçimi, ama sakin: resimler geceye çevrilir (ay, yıldızlar), metin yumuşak ve yavaş bir sesle tane tane okunur, sayfalar kendiliğinden çevrilir. Çocuk yalnızca dinler; düğme, görev ve kutlama yoktur.
 - **Ana sayfa.** Hikâyeler (Maceralar ve Uyku masalları) ayrı ve en üsttedir. Konular dört başlık altında toplanır: Ben ve duygularım · Evim ve günüm · Doğa ve canlılar · Renkler, sayılar, harfler.
-- **Canlı sesleri.** Hayvan resmi görününce ve dokununca kendi sesi duyulur (miyav, möö, cıvıltı); kelime sesle eşleşir.
+- **Canlı sesleri.** Hayvan resmi görününce ve dokununca kendi sesi duyulur (miyav, möö, cıvıltı); kelime sesle eşleşir. Sesler gerçek hayvan kayıtlarıdır (fil ve maymun dışında); her sesin birkaç çeşidi vardır, aynısı art arda çalınmaz.
 - **Ritim ve hikâye.** Tekerlemeler kelimeleri sesle ve hareketle pekiştirir; hikâyeler kelimeleri bir bağlamda kullandırır.
 - **Ceza yok.** Yanlışta ne seçildiği söylenir, ipucu adım adım artar; hiçbir şey kaybedilmez.
 - **Ödül.** Her durak evcil hayvana mama, oda eşyası ya da kıyafet kazandırır (sırayla, rastgele değil).
+
+## Minik Dostum: günlük rutinin içinde dil
+
+Çocuk bir hayvan seçer (köpek yavrusu, kedi yavrusu, tavşan, muhabbet kuşu, ördek yavrusu, midilli, hamster) ve onun gününü yaşatır. Burada yeni kelime "ders" olarak sunulmaz: duraklarda öğrenilen kelimeler gerçek bir ihtiyacın içinde yeniden kullanılır. Hayvan ihtiyacını birinci ağızdan söyler ("I'm hungry!"), çocuk dört resimden doğru işi seçer, sonra işi kendisi yapar. Bir gün 9 adımdır (sabah · öğle · akşam; her bölümden sonra bırakılabilir) ve dört günlük bir döngüyle değişir; aynı etkinlik her gelişte başka içerikle açılır.
+
+| Etkinlik | Çocuğun yaptığı | Duyduğu kalıp | Pekişen alan |
+|---|---|---|---|
+| Yemek (kahvaltı, ara öğün, akşam) | İstenen yiyeceği kaba koyar | "Apple, please!" · "I like apples!" | Yiyecekler, rica |
+| Giyinme | Havaya uygun kıyafeti giydirir | "It's cold today!" · "Scarf, please!" | Kıyafetler, hava |
+| Gezinti (park, plaj, çiftlik, orman) | Sorulan şeyi resimde bulur | "Where is the tree?" | Doğa, hayvanlar, yerler |
+| Banyo | Sabun, duş, havlu sırasını izler | "Use the soap!" · "Now the towel!" · "All dry!" | Temizlik, sıra |
+| Bakım | Tarar, siler, diş fırçalar, kurdele takar | "Brush my fur!" · "Look at me!" | Günlük bakım fiilleri |
+| Veteriner | Ağrıyan yere dokunur, yara bandı yapıştırır, kalbi dinler | "My ear hurts!" · "That's my nose!" · "You are healthy!" | Vücudun bölümleri |
+| Numara öğret | Söylenen hareketin kartına dokunur; hayvan yapar | "Jump!" · "Spin!" · "Roll over!" · "Lie down!" · "Wave!" | Hareket fiilleri, emir kipi |
+| Duygular ve ihtiyaçlar | Hayvana iyi gelecek şeyi verir | "I'm cold!" → "Scarf, please!" → "I'm warm now!" | Duygular, neden–sonuç |
+| Bahçe | Tohum eker, sular, güneşi bekler, sayarak toplar | "Plant the seeds!" · "Now the sun!" · "Pick the carrots!" · "One! Two! Three!" | Doğa, sayılar, sıra |
+| Pet shop | Söylenen sayıda ürünü sepete koyar | "Two apples, please!" · "One apple! Two apples!" | Sayılar (1–3), çoğul |
+| Müzik ve dans | İstenen çalgıyı, sonra söylenen dans hareketini seçer | "Play the drum!" · "Clap your hands!" · "Turn around!" | Çalgılar, hareketler |
+| Oyun (oyuncak, saklambaç, arkadaş) | Oyuncağı verir, saklananı bulur, arkadaşa pay eder | "Ball, please!" · "Where is the teddy bear?" | Oyuncaklar, yer bildirme |
+| Uyku | Işığı kapatır, iyi geceler der | "Good night!" | Günün kapanışı |
+
+Kurallar duraklardakiyle aynıdır: yanlış seçim cezalandırılmaz (hayvan ne istediğini yeniden söyler, ipucu adım adım artar), her sürüklemenin dokun-seç / dokun-bırak karşılığı vardır, ödül rastgele değildir. Hayvana dokununca kendi sesi duyulur.
 
 ## Konu grupları
 

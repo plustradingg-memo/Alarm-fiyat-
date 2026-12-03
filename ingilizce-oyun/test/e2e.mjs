@@ -258,6 +258,86 @@ async function playPetDay(page, { mode = 'tap', shots = '', parts = 3, wrongFirs
         await page.waitForFunction(p => (document.querySelector('#froom') || { dataset: {} }).dataset.phase !== p, ph, { timeout: 15000 });
       }
     },
+    async vet(){
+      await waitFor(page, '#vet'); await page.waitForTimeout(650); await fit('veteriner'); await shot('vet');
+      for (let r = 0; r < 3; r++){
+        const k = await want('#vet');
+        if (r === 0 && wrongFirst){ const wr = await page.$$eval('#pet .spot', (els, k) => els.find(e => e.dataset.part !== k).dataset.part, k); await t(`#pet .spot[data-part="${wr}"]`); await page.waitForTimeout(500); assert.equal(await page.locator('#pet .spot.fixed').count(), 0, 'yanlış yere yara bandı yapışmamalı'); }
+        await t(`#pet .spot[data-part="${k}"]`);
+        await wantChanges('#vet', k); await page.waitForTimeout(400);
+      }
+      assert.equal(await page.locator('#pet .spot.fixed').count(), 3, 'üç yara bandı');
+      await page.waitForSelector('#steth:not([disabled])', { timeout: 8000 }); await page.waitForTimeout(300);
+      await t('#steth');
+    },
+    async tricks(){
+      await waitFor(page, '#field[data-kind="tricks"]'); await page.waitForTimeout(650); await fit('numara');
+      for (let r = 0; r < 3; r++){
+        const k = await want('#field');
+        if (r === 0 && wrongFirst){ const wr = await page.$$eval('#field .item', (els, k) => els.find(e => e.dataset.key !== k).dataset.key, k); await t(`#field [data-key="${wr}"]`); await page.waitForTimeout(500); }
+        await shot('tricks');
+        await t(`#field [data-key="${k}"]`);
+        await page.waitForFunction(k => document.querySelector('#pet').classList.contains('do-' + k), k, { timeout: 4000 });
+        if (r < 2) await wantChanges('#field', k);
+        await page.waitForTimeout(400);
+      }
+    },
+    async feel(){
+      await waitFor(page, '#field[data-kind="feel"]'); await page.waitForTimeout(650); await fit('duygular'); await shot('feel');
+      for (let r = 0; r < 3; r++){
+        const k = await want('#field');
+        if (r === 0 && wrongFirst){ const wr = await page.$$eval('#field .item', (els, k) => els.find(e => e.dataset.key !== k).dataset.key, k); await place(`#field [data-key="${wr}"]`, '#petdrop'); await page.waitForTimeout(600); assert.equal(await page.locator('#field .item.gone').count(), 0, 'yanlış şey verilmemeli'); }
+        await place(`#field [data-key="${k}"]`, '#petdrop');
+        await page.waitForFunction(n => document.querySelectorAll('#field .item.gone').length >= n, r + 1, { timeout: 6000 });
+        if (r < 2) await wantChanges('#field', k);
+        await page.waitForTimeout(500);
+      }
+    },
+    async garden(){
+      await waitFor(page, '#garden'); await page.waitForTimeout(650); await fit('bahçe');
+      for (const tool of ['seed', 'water', 'sun']){
+        await page.waitForSelector(`#garden[data-want="${tool}"]`, { timeout: 15000 }); await page.waitForTimeout(500);
+        if (tool === 'seed' && wrongFirst){ await t('#field [data-tool="sun"]'); await page.waitForTimeout(500); assert.equal(await page.locator('.plot.seeded').count(), 0, 'yanlış alet bir şey yapmamalı'); }
+        await t(`#field [data-tool="${tool}"]`);
+      }
+      await page.waitForSelector('#garden[data-want="pick"]', { timeout: 15000 }); await page.waitForTimeout(400);
+      await shot('garden');
+      for (let k = 0; k < 3; k++){ await t(`.plot[data-i="${k}"]`); await page.waitForTimeout(300); }
+    },
+    async groom(){
+      await waitFor(page, '#groom'); await page.waitForTimeout(650); await fit('bakım'); await shot('groom');
+      assert.ok(await page.$eval('#pet', e => e.classList.contains('messy')), 'bakımdan önce tüyler dağınık');
+      for (let r = 0; r < 3; r++){
+        const k = await want('#groom');
+        if (r === 0 && wrongFirst){ await place('#field [data-key="tool:toothbrush"]', '#petdrop'); await page.waitForTimeout(600); assert.equal(await page.locator('#field .item.gone').count(), 0); }
+        await place(`#field [data-key="tool:${k}"]`, '#petdrop');
+        if (r < 2) await wantChanges('#groom', k);
+        await page.waitForTimeout(500);
+      }
+      await page.waitForFunction(() => { const p = document.querySelector('#pet'); return !p || (p.classList.contains('bowed') && !p.classList.contains('messy')); }, null, { timeout: 6000 });
+    },
+    async dance(){
+      await waitFor(page, '#dance'); await page.waitForTimeout(650); await fit('dans');
+      const inst = await want('#dance');
+      await t(`#field [data-key="${inst}"]`);
+      await page.waitForSelector('#dance[data-phase="move"]', { timeout: 15000 }); await page.waitForTimeout(500);
+      for (let r = 0; r < 3; r++){
+        const k = await want('#dance');
+        await shot('dance');
+        await t(`#field [data-key="${k}"]`);
+        if (r < 2) await wantChanges('#dance', k);
+        await page.waitForTimeout(400);
+      }
+    },
+    async shop(){
+      await waitFor(page, '#shop'); await page.waitForTimeout(650); await fit('dükkân'); await shot('shop');
+      for (let r = 0; r < 3; r++){
+        const k = await want('#shop'), n = +(await page.$eval('#shop', e => e.dataset.n));
+        for (let i = 0; i < n; i++){ await t(`#shelf [data-key="${k}"]`); await page.waitForTimeout(350); }
+        await wantChanges('#shop', k);
+        await page.waitForTimeout(400);
+      }
+    },
     async sleep(){
       await waitFor(page, '.pet-scene.bedroom'); await page.waitForTimeout(650); await fit('yatak odası');
       await place('#brush', '#petdrop'); await page.waitForTimeout(2800);
@@ -282,7 +362,7 @@ async function playPetDay(page, { mode = 'tap', shots = '', parts = 3, wrongFirs
       }
       await t(`#acts [data-do="${cur.now}"]`);
       played.push(cur.step);
-      await SCREENS[cur.now === 'play' ? cur.step : cur.now]();
+      await (SCREENS[cur.step] || SCREENS[cur.now])();
     }
     if (part < 2){
       await page.waitForSelector('.pet-rest', { timeout: 25000 }); await page.waitForTimeout(700);
@@ -1056,7 +1136,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       await pp.screenshot({ path: path.join(SHOTS, 'pet-0-adopt.png') });
       await tap(pp, '.adopt-card[data-kind="kitten"]');
       const played = await playPetDay(pp, { mode: 'tap', shots: 'pet-light', wrongFirst: true });
-      assert.deepEqual(played, ['breakfast', 'dress', 'trip', 'bath', 'toys', 'snack', 'dinner', 'hide', 'sleep'], 'ilk günün planı');
+      assert.deepEqual(played, ['breakfast', 'dress', 'trip', 'bath', 'groom', 'snack', 'dinner', 'tricks', 'sleep'], 'ilk günün planı');
       const st = await store(pp);
       assert.equal(st.pet.kind, 'kitten'); assert.equal(st.pet.day, 2); assert.equal(st.pet.days, 1); assert.equal(st.pet.step, 0);
       assert.ok(await pp.$eval('#pet', e => e.classList.contains('stage-kid')), 'bir günden sonra büyümüş olmalı');
@@ -1081,22 +1161,49 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       assert.match(await pp.textContent('[data-act="pet"] small'), /2\. gün/);
       await tap(pp, '[data-act="pet"]');
       const played2 = await playPetDay(pp, { mode: 'drag', shots: 'pet-day2' });
-      assert.deepEqual(played2, ['breakfast', 'dress', 'trip', 'bath', 'snack', 'hide', 'dinner', 'friend', 'sleep'], 'ikinci gün farklı sıra ve farklı oyun');
-      assert.equal((await store(pp)).pet.days, 2);
+      assert.deepEqual(played2, ['breakfast', 'garden', 'feel', 'shop', 'snack', 'hide', 'dinner', 'dance', 'sleep'], 'ikinci gün başka etkinlikler');
+      const st2 = await store(pp);
+      assert.equal(st2.pet.days, 2); assert.equal(st2.pet.treats, 1, 'alışveriş bir ödül maması kazandırır');
       const said = (await spoken(pp)).map(x => x.text).join(' | ');
-      assert.match(said, /Let's go to the beach!/, 'ikinci gün gezi yeri sahil'); assert.match(said, /I like \w+!/); assert.match(said, /Knock, knock!/); assert.match(said, /Goodbye!/);
+      assert.match(said, /Plant the seeds!/); assert.match(said, /Pick the carrots!/); assert.match(said, /I like \w+!/); assert.match(said, /I'm (cold|thirsty|sad)!/);
+      assert.match(said, /(One|Two|Three) \w+, please!/); assert.match(said, /Play the drum!/); assert.match(said, /What a great dance!/);
       assert.deepEqual(pp.__errors, []);
     }, 'pet');
     await pp.context().close();
-    for (const [w, h, day] of [[375, 548, 3], [667, 320, 4]]){
-      const dp = await openPage(browser, { viewport: { width: w, height: h }, save: { ...OLD_SAVE, pet: { kind: 'puppy', day, step: 0, days: 1, v: 2 } } });
-      await step(`${w}×${h}: ${day}. günün bütün ekranları sığar (gezi, oyunlar, bölüm sonu)`, async () => {
+    for (const [w, h, day, kind] of [[375, 548, 3, 'hamster'], [667, 320, 4, 'budgie'], [667, 320, 2, 'pony'], [320, 568, 1, 'duckling']]){
+      const dp = await openPage(browser, { viewport: { width: w, height: h }, save: { ...OLD_SAVE, pet: { kind, day, step: 0, days: 1, v: 2 } } });
+      await step(`${w}×${h}: ${day}. günün bütün ekranları sığar (${kind})`, async () => {
         await tap(dp, '[data-act="pet"]');
         const played = await playPetDay(dp, { mode: 'tap', shots: `pet-d${day}-${w}x${h}` });
         assert.equal(played.length, 9);
         assert.deepEqual(dp.__errors, []);
       }, 'pet');
       await dp.context().close();
+    }
+    for (const [w, h, kind, name] of [[375, 548, 'budgie', 'Kiwi'], [667, 320, 'hamster', 'Nibbles'], [320, 460, 'pony', 'Star'], [390, 844, 'duckling', 'Sunny']]){
+      const ap = await openPage(browser, { viewport: { width: w, height: h }, save: { ...OLD_SAVE } });
+      await step(`${w}×${h}: sahiplenme ekranında yedi hayvan da görünür; ${kind} seçilir`, async () => {
+        await tap(ap, '[data-act="pet"]'); await waitFor(ap, '#adopt'); await ap.waitForTimeout(900);
+        const cards = await ap.$$eval('#adopt .adopt-card', els => els.map(e => { const r = e.getBoundingClientRect(), b = e.querySelector('b').getBoundingClientRect();
+          return { kind: e.dataset.kind, in: r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, w: Math.round(r.width), h: Math.round(r.height), label: b.left >= r.left - 1 && b.right <= r.right + 1 }; }));
+        assert.deepEqual(cards.map(c => c.kind).sort(), ['budgie', 'bunny', 'duckling', 'hamster', 'kitten', 'pony', 'puppy']);
+        assert.ok(cards.every(c => c.in), 'ekran dışında kart var: ' + JSON.stringify(cards.filter(c => !c.in)));
+        assert.ok(cards.every(c => c.label), 'yazısı karttan taşan hayvan var: ' + JSON.stringify(cards.filter(c => !c.label)));
+        assert.ok(Math.min(...cards.map(c => Math.min(c.w, c.h))) >= 56, 'kart çok küçük: ' + JSON.stringify(cards.map(c => [c.w, c.h])));
+        const f = await fits(ap); assert.ok(f.docOverflow <= 0 && f.wide <= 0, 'sahiplenme ' + JSON.stringify(f));
+        await ap.screenshot({ path: path.join(SHOTS, `pet-adopt-${w}x${h}.png`) });
+        await clearSpoken(ap);
+        await tap(ap, `.adopt-card[data-kind="${kind}"]`); await waitFor(ap, '.pet-scene.room'); await ap.waitForTimeout(500);
+        assert.ok((await spoken(ap)).some(x => x.text === `Hi! I'm ${name}!`), 'hayvan kendini tanıtmalı');
+        assert.equal((await store(ap)).pet.kind, kind);
+        assert.equal(await ap.$eval('#pet', e => e.dataset.kind), kind, 'seçilen tür çizilmeli');
+        const btns = await ap.$$eval('#acts .pet-do', els => els.map(e => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), in: r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 }; }));
+        assert.equal(btns.length, 4, 'odada dört seçenek olmalı');
+        assert.ok(btns.every(x => x.in && Math.min(x.w, x.h) >= 50), 'oda düğmeleri: ' + JSON.stringify(btns));
+        await ap.screenshot({ path: path.join(SHOTS, `pet-room-new-${w}x${h}.png`) });
+        assert.deepEqual(ap.__errors, []);
+      }, 'pet');
+      await ap.context().close();
     }
     const mp0 = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'kitten', day: 2, step: 4, days: 1 } } });
     await step('eski kayıt: 6 adımlı günün "akşam yemeği" adımı yeni günde akşam yemeğine denk gelir', async () => {
@@ -1306,6 +1413,45 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4 }
       assert.deepEqual(r.miss, []); assert.deepEqual(r.tts, []);
     });
     await pv.context().close();
+    // Yeni etkinliklerin (bahçe, duygular, dükkân, dans, veteriner, bakım…) cümleleri de kayıttan gelmeli: 2., 3. ve 4. günler, yeni hayvanlarla.
+    for (const [day, kind] of [[2, 'budgie'], [3, 'pony'], [4, 'hamster']]){
+      const pv2 = await openPage(browser, { url, save: { ...OLD_SAVE, pet: { kind, day, step: 0, days: 1, v: 2 } } });
+      await step(`hayvanın ${day}. günü (${kind}): bütün cümlelerin klibi var`, async () => {
+        await pv2.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 8000 });
+        await tap(pv2, '[data-act="pet"]');
+        await playPetDay(pv2, { mode: 'tap', wrongFirst: true });
+        const r = await pv2.evaluate(() => ({ miss: window.__bubu.clip.miss, tts: window.__spoken.map(x => x.text) }));
+        assert.deepEqual(r.miss, []); assert.deepEqual(r.tts, []);
+        assert.deepEqual(pv2.__errors, []);
+      });
+      await pv2.context().close();
+    }
+    const fxp = await openPage(browser, { url, save: { ...OLD_SAVE, settings: { ...OLD_SAVE.settings, sfx: true }, pet: { kind: 'budgie', day: 1, step: 0, days: 1, v: 2 } } });
+    await step('gerçek hayvan sesleri: paket yüklenir, her evcil hayvan ve çiftlik hayvanı kendi kaydını çalar', async () => {
+      await fxp.waitForFunction(() => window.__bubu.fx.man && window.__bubu.fx.pack, null, { timeout: 8000 });
+      const r = await fxp.evaluate(() => {
+        const B = window.__bubu, out = {};
+        const last = fn => { B.fx.played.length = 0; fn(); return (B.fx.played[0] || '').split('#')[0]; };
+        ['puppy', 'kitten', 'bunny', 'budgie', 'duckling', 'pony', 'hamster'].forEach(k => { out[k] = last(() => B.sfx.pet(k)); });
+        ['cat', 'dog', 'bird', 'cow', 'horse', 'sheep', 'duck', 'chicken', 'frog', 'lion', 'bear', 'elephant', 'monkey'].forEach(k => { out[k] = last(() => B.sfx.of('animals:' + k)); });
+        return { out, size: B.fx.pack.byteLength, want: B.fx.man.size, credits: B.fx.man.credits.length };
+      });
+      assert.deepEqual(r.out, { puppy: 'yip', kitten: 'mew', bunny: '', budgie: 'budgie', duckling: 'quack', pony: 'neigh', hamster: 'squeak',
+        cat: 'meow', dog: 'bark', bird: 'chirp', cow: 'moo', horse: 'neigh', sheep: 'baa', duck: 'quack', chicken: 'cluck', frog: 'ribbit', lion: 'roar', bear: 'growl', elephant: '', monkey: '' });
+      assert.equal(r.size, r.want, 'paket boyutu dizinle tutmalı');
+      assert.ok(r.credits > 10, 'kayıt sahipleri listesi boş');
+      // Odada hayvana dokununca da kendi sesi gelir (muhabbet kuşu: gerçek muhabbet kuşu kaydı).
+      await tap(fxp, '[data-act="pet"]'); await waitFor(fxp, '.pet-scene.room'); await fxp.waitForTimeout(900);
+      await fxp.evaluate(() => { window.__bubu.fx.played.length = 0; });
+      await tap(fxp, '#pet'); await fxp.waitForTimeout(500);
+      assert.ok((await fxp.evaluate(() => window.__bubu.fx.played.slice())).some(k => k.startsWith('budgie#')), 'kuşa dokununca kuş sesi gelmeli');
+      await tap(fxp, '[data-act="exit"]'); await fxp.waitForSelector('.feature, #road');
+      await fxp.evaluate(() => window.__bubu.settings()); await fxp.waitForSelector('.settings-modal .credits');
+      const cr = await fxp.$eval('.settings-modal .credits', e => e.textContent);
+      assert.match(cr, /gerçek kayıtlar/); assert.match(cr, /CC BY/); assert.match(cr, /freesound\.org/);
+      assert.deepEqual(fxp.__errors, []);
+    });
+    await fxp.context().close();
     srv.close();
   }
 
