@@ -14,7 +14,7 @@ Kullanım:
   Üretim yarıda kesilirse aynı komut yeniden çalıştırılır: biten paketler yeniden kullanılır.
   Ortam değişkenleri: BUBU_REDO=1 (denetimi geçemeyenleri yeniden dene), BUBU_AUDIT=1 (hazır klipleri yeniden dinle).
 
-Çıktı (her aksan için): audio/us.json  = { packs: [...], sizes: [...], clips: { "metin": [paketNo, başlangıç, uzunluk] } }
+Çıktı (her aksan için): audio/us.json  = { packs: [...], sizes: [...], clips: { "metin": [paketNo, başlangıç, uzunluk, kazanç] } }
                         audio/us-<paket>.mp3 = art arda eklenmiş MP3 klipleri
 
 Neden "üç kez söylet, ortadakini al": model çok kısa metinlerde ("two", "six") cümlenin başına ve sonuna
@@ -47,7 +47,7 @@ HOMO = [('two', 'to', 'too', '2'), ('four', 'for', '4'), ('eight', 'ate', '8'), 
         ('bubu', 'boo boo', 'booboo', 'boubou', 'bobo', 'boobu', 'boo-boo', 'bu bu', 'bubo', 'booba', 'buba', 'boba'), ('three', '3'), ('five', '5'), ('six', '6'), ('seven', '7'), ('nine', '9'), ('ten', '10'),
         ('ok', 'okay'), ('hooray', 'hurray', 'hurrah', 'horay'), ('t shirt', 'tshirt', 't-shirt'), ('grey', 'gray'), ('colour', 'color'), ('aeroplane', 'airplane'), ('yoyo', 'yo yo', 'yo-yo'),
         ('im', "i'm", 'i am'), ('its', "it's", 'it is'), ('lets', "let's"), ('whats', "what's", 'what is'), ('thats', "that's", 'that is'), ('youre', "you're", 'you are'),
-        ('mimi', 'mimie', 'mimmy', 'me me', 'meme', 'mimi\'s'), ('max', 'macs', 'maxx'), ('brr', 'burr', 'bur', 'brrr'), ('bzz', 'buzz'), ('grr', 'gurr', 'gur', 'grrr', 'ger'), ('aww', 'aw', 'awe', 'ah'), ('didnt', "didn't"), ('dont', "don't"), ('isnt', "isn't"), ('cant', "can't"), ('hee hee', 'hehe', 'he he'), ('oops', 'whoops'), ('mum', 'mom'), ('meow', 'miaow'),
+        ('mimi', 'mimie', 'mimmy', 'me me', 'meme', 'mimi\'s'), ('max', 'macs', 'maxx'), ('whee', 'we', 'wee'), ('cheep', 'cheap'), ('brr', 'burr', 'bur', 'brrr'), ('bzz', 'buzz'), ('grr', 'gurr', 'gur', 'grrr', 'ger'), ('aww', 'aw', 'awe', 'ah'), ('didnt', "didn't"), ('dont', "don't"), ('isnt', "isn't"), ('cant', "can't"), ('hee hee', 'hehe', 'he he'), ('oops', 'whoops'), ('mum', 'mom'), ('meow', 'miaow'),
         ('goodbye', 'good bye', 'good-bye'), ('bye bye', 'bye-bye', 'byebye'), ('teddy bear', 'teddybear'), ('ice cream', 'icecream', 'ice-cream'), ('good night', 'goodnight'),
         # harf adları: tanıma modeli "B"yi "be/bee", "R"yi "are" diye yazabilir
         ('a', 'ay'), ('b', 'be', 'bee'), ('d', 'dee'), ('e', 'ee'), ('f', 'eff', 'ef'), ('g', 'gee', 'jee'), ('h', 'aitch', 'eich', 'age'), ('j', 'jay'), ('k', 'kay'),
@@ -91,7 +91,7 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
         for text, pack in lines[acc].items(): by_pack.setdefault(pack, []).append(text)
         packs = ['core'] + sorted(k for k in by_pack if k != 'core')
         # Daha önce üretilmiş klipler yeniden kullanılır; yalnızca yeni cümleler seslendirilir.
-        old = {}
+        old, gains = {}, {}
         mpath = os.path.join(out_dir, acc + '.json')
         rpath = os.path.join(os.path.dirname(os.path.abspath(out_dir)), f'{acc}-denetim.json')
         report = {}
@@ -99,20 +99,23 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
             m = json.load(open(mpath, encoding='utf-8'))
             if m.get('voice') == voice and m.get('speed') == SPEED and m.get('fmt') == FMT:
                 blobs = {}
-                for text, (pi, off, ln) in m['clips'].items():
+                for text, entry in m['clips'].items():
+                    pi, off, ln = entry[:3]
                     f = os.path.join(out_dir, f"{acc}-{m['packs'][pi]}.mp3")
                     if f not in blobs: blobs[f] = open(f, 'rb').read() if os.path.exists(f) else b''
-                    if blobs[f]: old[text] = blobs[f][off:off + ln]
+                    if blobs[f]:
+                        old[text] = blobs[f][off:off + ln]
+                        if len(entry) > 3: gains[text] = entry[3]
                 if os.path.exists(rpath): report = json.load(open(rpath, encoding='utf-8'))
                 # BUBU_REDO=1: önceki denetimi geçemeyen klipler yeniden denenir (yeni söyletme yolları eklendiyse işe yarar).
                 # BUBU_REDO=<ifade>: ayrıca "metin | ses simgeleri" bu düzenli ifadeye uyan cümleler de yeniden üretilir (örn. BUBU_REDO='(?i)bzz').
                 redo = os.environ.get('BUBU_REDO')
                 if redo and redo != '1':
-                    for text in [t for t in old if re.search(redo, t + ' | ' + phon(tok, t, lang))]: del old[text]
+                    for text in [t for t in old if re.search(redo, t + ' | ' + phon(tok, t, lang))]: del old[text]; gains.pop(text, None)
                 if redo:
                     for text in list(report):
                         if same(report[text].get('duyulan', ''), text): del report[text]      # eşitleme kuralı genişlediyse artık tutuyor
-                        else: old.pop(text, None)
+                        else: old.pop(text, None); gains.pop(text, None)
         clips, t0, n, made = {}, time.time(), 0, 0
         for pi, pack in enumerate(packs):
             blob = bytearray()
@@ -127,7 +130,8 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
                     mp3, info = best(sess, tok, styles, lang, text, asr); made += 1
                     if info: report[text] = info
                     elif text in report: del report[text]
-                clips[text] = [pi, len(blob), len(mp3)]
+                if mp3 is not old.get(text) or text not in gains: gains[text] = level_gain(mp3)
+                clips[text] = [pi, len(blob), len(mp3), gains[text]]
                 blob += mp3; n += 1
                 if n % 100 == 0: print(f'{acc}: {n}/{len(lines[acc])}  {time.time() - t0:.0f}s  denetimde tutmayan: {len(report)}', flush=True)
             open(os.path.join(out_dir, f'{acc}-{pack}.mp3'), 'wb').write(blob)
@@ -272,6 +276,16 @@ def hear(asr, audio, beam=3):
     a16 = np.interp(np.arange(0, len(audio), 1.5), np.arange(len(audio)), audio).astype(np.float32)   # 24 kHz -> 16 kHz
     segs = list(asr.transcribe(a16, language='en', beam_size=beam, condition_on_previous_text=False, without_timestamps=True)[0])
     return ' '.join(s.text.strip() for s in segs), min([s.avg_logprob for s in segs], default=-9.0)
+
+TARGET_DB = -18.5     # konuşulan kısmın hedef düzeyi; uygulama her klibi bu düzeye getiren kazançla çalar
+def level_gain(mp3):
+    """Klibin çalınma kazancı: kayıtlar arasındaki ses düzeyi farkını (ölçülen: 6 dB'e kadar) giderir. Tepe değeri taşmaz."""
+    a = decode(mp3); n = len(a) // 480
+    if n < 3: return 1
+    f = np.sort(np.sqrt(np.mean(a[:n * 480].reshape(n, 480) ** 2, axis=1) + 1e-12))[int(n * .4):]      # en yüksek %60: sessizlik sayılmaz
+    level = 20 * np.log10(float(np.sqrt(np.mean(f ** 2))) + 1e-9)
+    gain = min(10 ** ((TARGET_DB - level) / 20), 0.98 / (float(np.max(np.abs(a))) or 1))
+    return round(float(min(1.6, max(0.5, gain))), 2)
 
 def listen(asr, audio, text):
     """İki aşamalı dinleme: önce küçük model; o tutturamazsa büyük model."""
