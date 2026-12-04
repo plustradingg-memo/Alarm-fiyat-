@@ -543,7 +543,8 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .ring-all > .bush .leaves svg{filter:drop-shadow(0 0 5px var(--sun)) drop-shadow(0 0 3px var(--sun))}
 
 /* örtüler: öğretilen renkler tema renkleri değil, gerçek kırmızı/mavi/sarı */
-.blankets{display:grid;grid-template-columns:repeat(3,var(--item));gap:14px;justify-content:center}
+.blankets{--bk:min(var(--item),calc((100vw - 86px) / 3));display:grid;grid-template-columns:repeat(3,var(--bk));gap:10px;justify-content:center;padding:12px;border:3px solid #4E9F45;border-radius:28px;background:radial-gradient(ellipse at 50% 40%,#A6E07E,#72C25A 80%);box-shadow:0 6px 0 rgba(40,60,30,.16)}   /* örtüler çimende */
+.blankets .blanket{width:var(--bk);height:var(--bk)}
 .blanket{width:var(--item);height:var(--item);border:2px solid var(--edge);border-radius:20px;box-shadow:0 5px 0 var(--lip);background:repeating-conic-gradient(var(--b) 0 25%,#FFFFFF 0 50%) 50% 50%/34px 34px;padding:0;transition:transform .15s}
 .blanket.soft{animation:boing .5s}
 .blanket.chosen{transform:scale(1.08) rotate(-3deg);box-shadow:0 5px 0 var(--lip),0 0 0 7px var(--go)}
@@ -1303,7 +1304,8 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .sort-bin.chosen{border-style:solid;box-shadow:0 5px 0 var(--lip),0 0 0 7px var(--sun)}
 .sort-bin.hint-glow{box-shadow:0 5px 0 var(--lip),0 0 0 9px var(--sun)}
 .field.count .item.gone{visibility:hidden}
-.field.four.count{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:10px}
+.field.four.count{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:8px;padding:8px 8px 10px;border:2px solid var(--edge);border-radius:22px;box-shadow:0 6px 0 var(--lip);background:linear-gradient(transparent calc(50% - 3px),var(--wood-2) calc(50% - 3px),var(--wood-2) calc(50% + 3px),transparent calc(50% + 3px)),var(--wood)}   /* ürünler market rafında */
+.field.four.count .item{--t:min(calc(var(--item) * .78),calc((100vw - 84px) / 4));width:var(--t);height:var(--t);font-size:calc(var(--t) * .59)}   /* raf dar ekrana sığar */
 @media (orientation:landscape) and (max-height:540px){.field.four.count{grid-template-columns:repeat(4,auto);gap:6px 10px}.field.four.count .item{width:calc(var(--item) * .7);height:calc(var(--item) * .7);font-size:calc(var(--item) * .42)}}
 .count-box{position:relative;display:grid;place-items:center;width:clamp(120px,min(40vw,24svh),180px);aspect-ratio:1.2;font-size:clamp(84px,min(30vw,18svh),140px);line-height:1}
 .count-in{position:absolute;inset:6% 12% 34%;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:0 2px;font-size:.2em;z-index:1}
@@ -1342,9 +1344,17 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .tc.n1{--cols:1}.tc.n2{--cols:2}.tc.n4{--cols:2;--rows:2}.tc.n5,.tc.n6{--rows:2}.tc.n7,.tc.n8{--cols:4;--rows:2}.tc.n9{--rows:3}.tc.n10{--cols:5;--rows:2}
 .tc-item{position:relative;width:var(--tc);height:var(--tc);flex:none;padding:0;border:0;background:none;border-radius:22px;font-size:calc(var(--tc) * .8);line-height:1;display:grid;place-items:center;rotate:var(--r);filter:drop-shadow(0 3px 2px rgba(20,30,60,.18));-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .tc-item.soft{animation:boing .5s}
+/* zemin: nesneler kendi yerlerinde durur (çimen, gölet, yol, saman) */
+.tc.gr{--tc:min(calc((min(100vw,560px) - 84px - (var(--cols) - 1) * 10px) / var(--cols)),calc((var(--tch) - 30px - (var(--rows) - 1) * 10px) / var(--rows)),118px);
+  width:calc(var(--cols) * var(--tc) + (var(--cols) - 1) * 10px + 40px);padding:12px 15px 18px;border-radius:38px;border:3px solid;box-shadow:0 6px 0 rgba(40,60,30,.16)}
+.tc.gr-grass{border-color:#4E9F45;background:radial-gradient(ellipse at 50% 30%,#A6E07E,#72C25A 75%)}
+.tc.gr-pond{border-color:#3C9ED3;background:radial-gradient(ellipse at 50% 35%,#B4ECFF,#62C3EE 78%)}
+.tc.gr-road{border-color:#5B636E;background:repeating-linear-gradient(90deg,#F4F1E6 0 16px,transparent 16px 32px) 0 50%/100% 4px no-repeat,#7E8793}
+.tc.gr-hay{border-color:#C1923C;background:repeating-linear-gradient(-24deg,#F2D57E 0 6px,#E4BC5E 6px 9px)}
 .tc-n{position:absolute;right:0;top:0;min-width:calc(var(--tc) * .38);height:calc(var(--tc) * .38);padding:0 4px;border-radius:999px;background:var(--sun);color:var(--on-candy);border:2px solid var(--edge);box-shadow:0 2px 0 var(--lip);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;font-size:calc(var(--tc) * .24);line-height:1;rotate:calc(var(--r) * -1);animation:pop-in .25s both}
 .tc-n:empty{display:none}
-.train{position:relative;width:100%;display:grid;justify-items:center;overflow:hidden;padding:10px 0 4px}
+.train{position:relative;width:100%;display:grid;justify-items:center;overflow:hidden;padding:14px 0 0;border:2px solid var(--edge);border-radius:var(--r-lg);box-shadow:0 6px 0 var(--lip);background:linear-gradient(var(--sky-deep),var(--sky))}
+.train::after{content:"";width:100%;height:clamp(16px,4svh,30px);background:var(--hill-1)}   /* raylar çimenin üstünde */
 .tr-set{display:flex;align-items:flex-end;gap:5px;--w:clamp(44px,min(14vw,13svh),92px);animation:train-in .9s cubic-bezier(.2,.8,.3,1) both}
 .tr-loco{font-size:calc(var(--w) * 1.1);line-height:1;margin-bottom:calc(var(--w) * .02)}
 .wagon{position:relative;flex:none;width:var(--w);height:calc(var(--w) * .92);margin-bottom:calc(var(--w) * .2);border-radius:16px 16px 10px 10px;border:3px solid var(--line);background:linear-gradient(to top,var(--d) 0 16%,var(--paper) 16%);display:grid;place-items:center;font-size:calc(var(--w) * .62);line-height:1}
@@ -1376,10 +1386,11 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .rk-tile.soft{animation:boing .5s}
 .rk-tile.lit{background:var(--d);box-shadow:0 4px 0 var(--lip),0 0 0 4px var(--sun)}
 .rk-tile.lit .digit{color:#FFFFFF}
-.cake-scene{display:flex;align-items:flex-end;justify-content:center;gap:min(4vw,18px);width:100%}
-.cake-pal{display:grid;font-size:min(26vw,13svh,116px);line-height:1}
+.cake-scene{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:min(4vw,18px);width:100%;padding:0 0 26px}
+.cake-scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:32px;z-index:1;border:2px solid var(--edge);border-radius:14px;box-shadow:0 5px 0 var(--lip);background:linear-gradient(var(--wood) 0 58%,var(--wood-2) 58%)}   /* masa */
+.cake-pal{position:relative;z-index:0;display:grid;font-size:min(26vw,13svh,116px);line-height:1;margin-bottom:-12px}   /* misafir masanın arkasında */
 .cake-pal.soft{animation:boing .5s}
-.cake{position:relative;display:block;width:min(56vw,30svh,270px);padding:0;border:0;background:none;border-radius:20px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cake{position:relative;z-index:2;display:block;width:min(56vw,30svh,270px);padding:0;border:0;background:none;border-radius:20px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .cake-svg{display:block;width:100%;height:auto;overflow:visible}
 .cake-top{display:flex;justify-content:center;align-items:flex-end;gap:5%;height:min(15vw,8svh,68px);padding:0 14%;margin-bottom:-1.5%}
 .candle{position:relative;display:block;flex:none;width:8%;min-width:8px;height:74%;border-radius:4px 4px 2px 2px;background:repeating-linear-gradient(135deg,var(--cc) 0 5px,#FFFFFF 5px 9px);border:2px solid var(--line);box-sizing:border-box}
@@ -1410,6 +1421,8 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .pop-n.bump{animation:bump .3s}
 .xylo{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr;gap:10px 8px;align-items:end;width:min(100%,460px);height:min(46svh,380px)}
 .xy-bar{position:relative;height:var(--h);padding:8px 0 0;border-radius:14px;border:3px solid var(--line);background:var(--d);box-shadow:inset 0 -7px 0 rgba(0,0,0,.14),0 4px 0 var(--lip);display:grid;justify-items:center;align-content:start;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.xylo{container-type:size}
+.xy-bar::before{content:"";position:absolute;left:-7px;right:-7px;bottom:12px;height:56px;height:calc((100cqh - 10px) / 2 * .42);z-index:-1;background:linear-gradient(var(--wood-2) 0 8px,transparent 8px calc(100% - 8px),var(--wood-2) calc(100% - 8px))}   /* çerçevenin iki rayı */
 .xy-bar::after{content:"";position:absolute;left:50%;bottom:12px;width:9px;height:9px;translate:-50% 0;border-radius:50%;background:rgba(255,255,255,.75);border:2px solid var(--line)}
 .xy-bar .digit{display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#FFFFFF;border:2px solid var(--line);color:#23284A;-webkit-text-stroke:0;font-size:clamp(18px,min(6vw,3.6svh),28px);line-height:1}
 .xy-bar.ding{animation:ding .32s}
@@ -1492,6 +1505,11 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 /* onluk kutusu (yumurta kolisi / elma kasası): kutular solda alt alta, büyük düğme sağda */
 .tenfill{display:flex;align-items:center;justify-content:center;gap:14px;--src:clamp(80px,min(26vw,17svh),120px)}
 .tenfill .tenfr{flex-direction:column;flex-wrap:nowrap;--c:clamp(20px,min(7vw,5.4svh),34px)}
+/* yumurtalar samanlıkta, elmalar çimende: kutular ve tavuk/ağaç havada durmaz */
+.tenfill.eggs,.tenfill.apples{padding:12px 14px 16px;border-radius:30px;border:3px solid;box-shadow:0 6px 0 rgba(60,40,10,.16)}
+.tenfill.eggs{border-color:#C1923C;background:repeating-linear-gradient(-24deg,#F2D57E 0 6px,#E4BC5E 6px 9px)}
+.tenfill.apples{border-color:#4E9F45;background:radial-gradient(ellipse at 50% 30%,#A6E07E,#72C25A 75%)}
+@media (orientation:landscape) and (max-height:540px){ .tenfill.eggs,.tenfill.apples{padding:7px 12px 9px} }
 .fill-src{position:relative;flex:none;width:var(--src);height:var(--src);font-size:calc(var(--src) * .62);border-radius:28px;background:var(--paper);border:2px solid var(--edge);box-shadow:0 5px 0 var(--lip);display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .fill-src.soft{animation:boing .45s}
 .fill-src:disabled{opacity:.55}
@@ -1507,6 +1525,10 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .np-pad,.np-end{position:relative;z-index:1;width:var(--p);height:var(--p);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--p) * .4)}
 .np-pad{background:var(--c-green);border:3px solid var(--line);box-shadow:0 4px 0 var(--lip);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .npath.garden .np-pad{background:var(--empty)}
+.npath.pond,.npath.garden{--p:clamp(52px,min(calc((100vw - 86px) / 4),calc((100svh - 330px) / 3)),92px);padding:12px;border:3px solid;border-radius:34px;box-shadow:0 6px 0 rgba(40,60,30,.16)}
+.npath.pond{border-color:#3C9ED3;background:radial-gradient(ellipse at 50% 40%,#B4ECFF,#62C3EE 80%)}
+.npath.garden{border-color:#4E9F45;background:radial-gradient(ellipse at 50% 40%,#A6E07E,#72C25A 80%)}
+.npath.pond .np-line,.npath.garden .np-line{inset:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
 .np-end .emo{font-size:1.3em}
 .np-end .hop-home{width:100%;height:auto;display:block}
 .np-end b{position:absolute;right:-2%;bottom:-4%;font-size:.55em;font-family:var(--font-display);color:var(--text)}
@@ -2199,7 +2221,7 @@ const CATS = [
     W('cat','kedi','🐱'), W('dog','köpek','🐶'), W('cow','inek','🐮'), W('horse','at','🐴'), W('sheep','koyun','🐑'),
     W('chicken','tavuk','🐔'), W('duck','ördek','🦆'), W('rabbit','tavşan','🐰'), W('frog','kurbağa','🐸'), W('monkey','maymun','🐵'),
     W('lion','aslan','🦁'), W('elephant','fil','🐘'), W('giraffe','zürafa','🦒'), W('bear','ayı','🐻'), W('fish','balık','🐟'),
-    W('bird','kuş','🐦'), W('turtle','kaplumbağa','🐢'), W('butterfly','kelebek','🦋') ]},
+    W('bird','kuş','🐦'), W('turtle','kaplumbağa','🐢'), W('butterfly','kelebek','🦋'), W('tiger','kaplan','🐯') ]},
   { id:'fruits', tr:'Meyveler', en:'Fruits', icon:'🍓', color:'--c-red', words:[
     W('apple','elma','🍎'), W('banana','muz','🍌'), W('grapes','üzüm','🍇',{pl:1}), W('strawberry','çilek','🍓'), W('orange','portakal','🍊'),
     W('watermelon','karpuz','🍉'), W('cherries','kiraz','🍒',{pl:1}), W('pear','armut','🍐'), W('pineapple','ananas','🍍'), W('lemon','limon','🍋'),
@@ -3004,7 +3026,7 @@ SOUND.budgie = () => { if (!playFx('budgie')) SOUND.chirp(); };
 SOUND.peep = () => { if (!playFx('quack', { rate: 1.32 })) SOUND.quack(); };       // ördek yavrusu: gerçek ördek sesi, daha ince
 SOUND.whinny = () => { if (!playFx('neigh', { rate: 1.12 })) SOUND.neigh(); };     // midilli: at kişnemesi, biraz daha ince
 const SOUND_OF = { 'animals:cat': 'meow', 'animals:dog': 'bark', 'animals:bird': 'chirp', 'animals:cow': 'moo', 'animals:horse': 'neigh', 'animals:sheep': 'baa', 'animals:duck': 'quack', 'animals:chicken': 'cluck',
-  'animals:frog': 'ribbit', 'animals:lion': 'roar', 'animals:bear': 'growl', 'animals:monkey': 'ooh', 'animals:elephant': 'trumpet', 'animals:fish': 'blub', 'animals:rabbit': 'sniff', 'animals:butterfly': 'flutter', 'animals:camel': 'grunt',
+  'animals:frog': 'ribbit', 'animals:lion': 'roar', 'animals:tiger': 'roar', 'animals:bear': 'growl', 'animals:monkey': 'ooh', 'animals:elephant': 'trumpet', 'animals:fish': 'blub', 'animals:rabbit': 'sniff', 'animals:butterfly': 'flutter', 'animals:camel': 'grunt',
   'nature:tree': 'rustle', 'nature:leaf': 'rustle', 'nature:flower': 'bell', 'nature:sea': 'waves', 'nature:sun': 'shine', 'nature:star': 'shine', 'nature:rain': 'patter', 'nature:cloud': 'whoosh', 'nature:rainbow': 'shine', 'nature:moon': 'bell', 'nature:cactus': 'boing',
   'vegetables:mushroom': 'boing', 'vehicles:boat': 'horn', 'vehicles:ship': 'horn', 'vehicles:car': 'beep', 'vehicles:bus': 'vroom', 'vehicles:train': 'choo', 'vehicles:bicycle': 'ring', 'vehicles:rocket': 'whoosh', 'vehicles:helicopter': 'chop', 'vehicles:tractor': 'vroom',
   'food:water': 'drip', 'toys:ball': 'boing', 'toys:drum': 'boom', 'home:clock': 'ring', 'home:key': 'jingle' };
@@ -7181,7 +7203,7 @@ function sbLines(st){
 /* ---------- kelime kartı: konuya uygun boyalı arka plan ---------- */
 // Somut kelimelerde resim, geçtiği yerin önünde durur (inek çiftlikte, elma masada, otobüs yolda). Soyut kelimelerde (renk, sayı, duygu…) arka plan yoktur.
 const CARD_BG = { animals: 'park', fruits: 'table', vegetables: 'table', food: 'table', vehicles: 'road', clothes: 'nook', toys: 'nook', home: 'nook' };
-const CARD_BG_WORD = { cow: 'farm', horse: 'farm', sheep: 'farm', chicken: 'farm', pig: 'farm', duck: 'pond', frog: 'pond', turtle: 'pond', fish: 'sea', lion: 'savanna', elephant: 'savanna', monkey: 'jungle', giraffe: 'savanna',
+const CARD_BG_WORD = { cow: 'farm', horse: 'farm', sheep: 'farm', chicken: 'farm', pig: 'farm', duck: 'pond', frog: 'pond', turtle: 'pond', fish: 'sea', lion: 'savanna', tiger: 'jungle', elephant: 'savanna', monkey: 'jungle', giraffe: 'savanna',
   bear: 'forest', rabbit: 'meadow', boat: 'water', ship: 'water', train: 'rails', rocket: 'space', airplane: 'sky', helicopter: 'sky', kite: 'sky', tree: 'meadow', flower: 'meadow', leaf: 'meadow', house: 'park',
   camel: 'desert', butterfly: 'meadow', tractor: 'farm', door: '', window: '', bathtub: '' };   // deve parkta, traktör şehir yolunda değil; kapı/pencere/küvet halıda tek başına durmaz
 const cardBg = w => { if (!w || !w.key || !w.e || w.b || w.pair || w.prep || w.letter) return ''; const q = w.key.split(':'); return q[1] in CARD_BG_WORD ? CARD_BG_WORD[q[1]] : CARD_BG[q[0]] || ''; };
@@ -7250,6 +7272,8 @@ function handSVG(k){
 }
 const handsHTML = n => `<span class="nc-hands">${n > 5 ? handSVG(5) : ''}${handSVG(n > 5 ? n - 5 : n)}</span>`;
 // Dokunarak say: her resme bir kez dokunulur, Bubu sayar; sonra kaç tane olduğu rakamla gösterilir.  items: [kelime, adet, soru, sonuç]
+// Dokunarak sayılan nesneler havada durmaz: her biri kendi zemininde (ördek gölette, araba yolda...). Güneş, yıldız, balon gökyüzünde kalır.
+const TC_GROUND = { 'animals:duck': 'pond', 'animals:cat': 'grass', 'toys:ball': 'grass', 'nature:flower': 'grass', 'food:egg': 'hay', 'vehicles:car': 'road' };
 const TOUCH = (id, tr, icon, items) => ({ id, type: 'touch', tr, icon, items, lines: items.map(it => [NUMK(it[1]), it[3]]), say: items.map(it => it[2]).concat(['Tap and count!']) });
 // Sayı treni: boş vagona doğru sayı konur.  items: [[vagonlardaki sayılar], boş vagonun sırası]
 const TRAIN = (id, tr, icon, items) => ({ id, type: 'train', tr, icon, items, lines: items.map(it => [NUMK(it[0][it[1]]), capital(it[0].map(n => NUM_EN[n]).join(', ')) + '!']),
@@ -8144,7 +8168,7 @@ const PATH = [
     { e: ['🦉'], lines: ['Now Bubu is full!', 'Yummy!'] }
   ]),
   // ---- Sınıflandırma, sayarak alışveriş, boyama ----
-  SORT('sort_animals', 'Nerede yaşar?', '🏡', [BIN_BARN, '🌴'], 'Farm or jungle?', [['animals:cow', 0, 'The cow lives on the farm.'], ['animals:lion', 1, 'The lion lives in the jungle.'], ['animals:horse', 0, 'The horse lives on the farm.'],
+  SORT('sort_animals', 'Nerede yaşar?', '🏡', [BIN_BARN, '🌴'], 'Farm or jungle?', [['animals:cow', 0, 'The cow lives on the farm.'], ['animals:tiger', 1, 'The tiger lives in the jungle.'], ['animals:horse', 0, 'The horse lives on the farm.'],
     ['animals:monkey', 1, 'The monkey lives in the jungle.'], ['animals:sheep', 0, 'The sheep lives on the farm.'], ['animals:elephant', 1, 'The elephant lives in the jungle.']]),
   SORT('sort_food', 'Meyve mi sebze mi?', '🧺', ['🍇', '🥦'], 'Fruit or vegetable?', [['fruits:apple', 0, 'An apple is a fruit.'], ['vegetables:carrot', 1, 'A carrot is a vegetable.'], ['fruits:banana', 0, 'A banana is a fruit.'],
     ['vegetables:potato', 1, 'A potato is a vegetable.'], ['fruits:strawberry', 0, 'A strawberry is a fruit.'], ['vegetables:corn', 1, 'Corn is a vegetable.']]),
@@ -8990,7 +9014,7 @@ function viewStop(i){
       const [key, n, ask, res] = R[r], w = WORD[key], target = WORD[NUMK(n)], b = frame(bar(r, total));
       const prompt = [['en', ask]], tried = {};
       let have = 0, miss = 0, phase = 'count', done = false;
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="tc n${n}" id="field" data-kind="touch" data-phase="count" data-n="${n}" data-have="0" data-want="${target.key}">${Array.from({ length: n }, (_, k) => `<button class="tc-item" data-act="tcount" style="--r:${(k * 37 % 13) - 6}deg"><span class="ipic" aria-hidden="true">${pic(w)}</span><b class="tc-n" aria-hidden="true"></b><span class="sr-only" lang="en">${say(w)}</span></button>`).join('')}</div></div>` + numRow(numOpts(n), true);
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="tc n${n}${TC_GROUND[key] ? ' gr gr-' + TC_GROUND[key] : ''}" id="field" data-kind="touch" data-phase="count" data-n="${n}" data-have="0" data-want="${target.key}">${Array.from({ length: n }, (_, k) => `<button class="tc-item" data-act="tcount" style="--r:${(k * 37 % 13) - 6}deg"><span class="ipic" aria-hidden="true">${pic(w)}</span><b class="tc-n" aria-hidden="true"></b><span class="sr-only" lang="en">${say(w)}</span></button>`).join('')}</div></div>` + numRow(numOpts(n), true);
       T.bubble(`<b lang="en">${ask}</b>`);
       T.talk((r === 0 ? [['en', "Let's count!"], ['en', 'Tap and count!']] : []).concat(prompt), prompt);
       const f = $('#field'), row = $('#num-row');
@@ -9306,7 +9330,7 @@ function viewStop(i){
     const b = frame(bar(0, 2));
     // F: ilk çubuğun sayısı (1, 11, 21); G: Bubu söylerken çubuklar arası süre; Lb: bir satırın en kısa süresi (uzun sayı adları daha uzun sürer).
     const F = stop.from || 1, G = stop.gap || 430, Lb = F > 1 ? Math.max(2300, 5 * G + 300) : 2300;      // 1–10 şarkısının zamanlaması aynı kalır
-    b.innerHTML = tellHTML() + `<div class="act-main"><div class="xylo${F > 1 ? ' two' : ''}" id="field" data-kind="song" data-phase="listen" data-want="">${Array.from({ length: 10 }, (_, k) => `<button class="xy-bar" data-act="xy" data-key="${NUMK(F + k)}" style="--d:${DIGIT_COLORS[k]};--h:${55 + k * 5}%"><span class="digit" aria-hidden="true">${F + k}</span><span class="sr-only" lang="en">${NUM_EN[F + k]}</span></button>`).join('')}</div></div>` + emptyRow;
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="xylo${F > 1 ? ' two' : ''}" id="field" data-kind="song" data-phase="listen" data-want="">${Array.from({ length: 10 }, (_, k) => `<button class="xy-bar" data-act="xy" data-key="${NUMK(F + k)}" style="--d:${DIGIT_COLORS[k]};--h:${100 - k * 5}%"><span class="digit" aria-hidden="true">${F + k}</span><span class="sr-only" lang="en">${NUM_EN[F + k]}</span></button>`).join('')}</div></div>` + emptyRow;
     T.bubble(`<b lang="en">${stop.title}</b>`);
     const f = $('#field'), bars = () => $$('#field .xy-bar'), invite = [['en', 'Now you! Tap the numbers!']];
     const hit = k => { const el = bars()[k]; if (!el) return; retrigger(el, 'ding'); sfx.bar(numNote(F + k)); };

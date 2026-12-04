@@ -95,7 +95,7 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 8 | Jungle chant | Tekerleme | lion, monkey, elephant, giraffe | Lion, lion, roar, roar, roar! |
 | 9 | Bubu at the Zoo (Hayvanat bahçesi) | Kısa resimli kitap (resimde bul) | lion, banana, elephant | Bubu is at the zoo. So many animals! |
 | 10 | Kim? | Soru-cevap | cow, dog, cat, duck, lion, sheep | Who says tweet? The bird says tweet! / Who says …? |
-| 11 | Nerede yaşar? | Sınıflandırma | cow, lion, horse, monkey, sheep, elephant | Farm or jungle? / The cow lives on the farm. |
+| 11 | Nerede yaşar? | Sınıflandırma | cow, tiger, horse, monkey, sheep, elephant | Farm or jungle? / The cow lives on the farm. |
 | 12 | Hayvanlar 4 | Öğren + eşleştirme | rabbit, frog, bear, turtle | It's a rabbit. |
 | 13 | Forest chant | Tekerleme | rabbit, frog, bear, turtle | Rabbit, rabbit, hop, hop, hop! |
 | 14 | What do you see? | Resimli kitap | cat, dog, duck, frog, rabbit | Bubu, Bubu, what do you see? I see a cat looking at me. |
