@@ -1012,6 +1012,27 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       }, 'path');
       await np.context().close();
     }
+    const tp = await openPage(browser, { viewport: { width: 375, height: 667 }, dark: true, save: { ...OLD_SAVE, path: { ok: { numbers1: 1, touch1: 1, numbers2: 1, trace1: 1, q_howmany: 1 } } } });
+    await step('konu yolu: kıvrılan patika, Bubu sıradaki durağın önünde; durak bitince bir sonrakine yürür (koyu modda da gündüz)', async () => {
+      await tp.evaluate(() => window.__bubu.go('group', 'numbers')); await tp.waitForSelector('#road.trail'); await tp.waitForTimeout(400);
+      const near = () => tp.evaluate(() => { const b = document.querySelector('#trail-bubu').getBoundingClientRect(), s = document.querySelector('#road .stop.now').getBoundingClientRect();
+        return { d: Math.round(Math.hypot((b.left + b.width / 2) - (s.left + s.width / 2), b.bottom - (s.top + s.height / 2))), now: document.querySelector('#road .stop.now').dataset.id, walk: document.querySelector('#trail-bubu').classList.contains('walk') }; });
+      assert.ok((await tp.getAttribute('#road .tp-fill', 'd') || '').split('C').length >= 18, 'patika her duraktan geçer');
+      let r = await near(); assert.equal(r.now, 'count1'); assert.ok(r.d < 110, 'Bubu sıradaki durağın yanında: ' + JSON.stringify(r));
+      const vis = await tp.evaluate(() => { const b = document.querySelector('#road .stop.now').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; });
+      assert.ok(vis, 'sayfa sıradaki durağa kayar');
+      assert.equal(await tp.$eval('#road .stop.open', e => getComputedStyle(e).backgroundColor), 'rgb(255, 255, 255)', 'koyu modda da duraklar aydınlık manzarada beyaz');
+      assert.equal(await tp.evaluate(() => document.scrollingElement.scrollWidth - innerWidth), 0, 'yan kaydırma yok');
+      await tp.screenshot({ path: path.join(SHOTS, 'trail-dark.png') });
+      await tp.evaluate(() => { window.__bubu.markDone('count1'); window.__bubu.go('home'); window.__bubu.go('group', 'numbers'); });
+      await tp.waitForTimeout(150);
+      assert.equal((await near()).walk, true, 'Bubu yürüyor');
+      await tp.waitForFunction(() => !document.querySelector('#trail-bubu').classList.contains('walk'), null, { timeout: 5000 });
+      r = await near(); assert.equal(r.now, 'cake1'); assert.ok(r.d < 110, 'Bubu yeni durağa vardı: ' + JSON.stringify(r));
+      await tap(tp, '#road .stop.now'); await tp.waitForSelector('#field, .teach, .act-main', { timeout: 8000 });
+      assert.deepEqual(tp.__errors, []);
+    }, 'path');
+    await tp.context().close();
     const ep = await openPage(browser, { viewport: { width: 375, height: 548 }, save: { ...OLD_SAVE, path: { ok: {} } } });
     await step('onluk kutusu: Bubu sayarken hemen dokunan çocuk istenen sayıyı yine duyar', async () => {
       await tapStop(ep, 'apples2');

@@ -926,13 +926,45 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .g-n{font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
 .group-head{display:flex;align-items:center;gap:12px;margin-block:4px 10px;padding:10px 14px;border-radius:24px;border:2px solid var(--edge);background:var(--cat);color:var(--on-candy);box-shadow:0 5px 0 var(--lip)}
 .group-head .g-ico{font-size:44px;line-height:1}
-.group-head h2{font-size:24px;line-height:1.1;color:inherit}
+.group-head h2{font-size:clamp(19px,6.4vw,24px);line-height:1.1;color:inherit;overflow-wrap:anywhere}
 .group-head .en{font-family:var(--font-display);font-weight:700;font-size:15px;opacity:.85}
 .group-head .g-title{min-width:0;flex:1}
 .group-head .learned{font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .back-btn{flex:none;width:52px;height:52px;border-radius:18px;border:2px solid var(--edge);background:var(--paper);color:var(--text);box-shadow:0 3px 0 var(--lip);display:grid;place-items:center;padding:0}
 .back-btn svg{width:28px;height:28px}
 .road.wrap{flex-wrap:wrap;overflow:visible;row-gap:22px;padding:18px 6px 26px;margin:0}
+/* konu yolu: manzaranın içinden kıvrılan patika. Koyu modda da gündüz renkleri (yerel açık renk değişkenleri). */
+.road.trail{display:block;position:relative;overflow:hidden;padding:0;margin:0 auto 12px;max-width:640px;border-radius:28px;border:3px solid rgba(255,255,255,.85);box-shadow:0 5px 0 rgba(30,42,74,.2);background:var(--ground);isolation:isolate;
+  --paper:#FFFFFF;--paper-2:#EAF4FF;--edge:rgba(30,42,74,.13);--lip:rgba(30,42,74,.2);--line:#2B3760;--text:#1E2A4A;--text-soft:#4D5C82;--good-soft:#C9F3D9;--hl:#FFE27A;--sun:#FFC52E;--go:#3CC46E;--on-candy:#1E2A4A;color:#1E2A4A;
+  --rf:#F8E4B4;--re:#DDB877;--rd:rgba(176,124,62,.55);--dash:2 17;--amp:min(28%,150px)}
+.road.trail::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,rgba(46,120,40,.16) 0 2.5px,transparent 3.5px),radial-gradient(circle,rgba(255,255,255,.3) 0 2px,transparent 3px);background-size:44px 44px,58px 58px;background-position:8px 12px,30px 34px}
+.road.trail.asphalt{--rf:#7A8496;--re:#545D70;--rd:#FFFFFF;--dash:14 16}
+.trail-sky{position:absolute;left:0;right:0;top:0;height:150px;overflow:hidden;pointer-events:none}
+.trail-sky::after{content:'';position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(transparent,var(--g1))}
+.trail-path{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.trail-path path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tp-edge{stroke:var(--re);stroke-width:50}
+.tp-fill{stroke:var(--rf);stroke-width:40}
+.tp-dash{stroke:var(--rd);stroke-width:5;stroke-dasharray:var(--dash)}
+.tp-meas{stroke:none}
+.trail .stop{position:absolute;left:calc(50% + var(--o) * var(--amp));top:var(--y);margin:-38px 0 0 -38px;z-index:2}
+.trail .stop.now{margin:-46px 0 0 -46px}
+.trail .stop.locked{opacity:.75}
+.tdec{position:absolute;left:calc(50% + var(--s) * (var(--amp) + 40px) + var(--j));top:var(--y);transform:translate(-50%,-50%);font-size:44px;line-height:1;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 0 rgba(30,70,30,.16))}
+.tdec.sm{font-size:30px}
+.tdec.far{display:none;left:calc(50% + var(--s) * (var(--amp) + 40px + (50% - var(--amp) - 40px) * .58))}
+.tdec.sway{animation:tsway 4.5s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes tsway{0%,100%{transform:translate(-50%,-50%) rotate(-4deg)}50%{transform:translate(-50%,-50%) rotate(4deg)}}
+@media (min-width:640px){ .tdec.far{display:block} }
+.trail-bubu{position:absolute;left:0;top:0;width:52px;z-index:3;pointer-events:none;transform:translate(var(--bx,-200px),var(--by,0)) translate(-50%,-86%)}
+.trail-bubu::after{content:'';position:absolute;left:12%;right:12%;bottom:-2px;height:9px;border-radius:50%;background:rgba(40,60,30,.22);z-index:-1}
+.tb-in{display:block}
+.tb-in.flip{transform:scaleX(-1)}
+.trail-bubu .owl{display:block;width:100%;height:auto;animation:bob 2.6s ease-in-out infinite}
+.trail-bubu.walk .owl{animation:twaddle .3s ease-in-out infinite alternate}
+.trail-bubu.cheer .owl{animation:hop 1.2s ease-in-out 3}
+@keyframes twaddle{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){ .tdec.sway,.trail-bubu .owl,.trail-bubu.cheer .owl{animation:none} }
 /* büyük-küçük, yer bildirme resimleri; Bubu says; kitap; konu hediyesi */
 .prep{position:relative;display:inline-block;width:1.12em;height:1.12em;vertical-align:middle}
 .prep .emo{position:absolute;transform:translate(-50%,-50%)}
@@ -7235,14 +7267,102 @@ function reviewWords(n, exclude){
     .map(k => ({ k, score: (Number(K[k].s) || 0) - Math.min(3, (now - (K[k].t || 0)) / 864e5) + Math.random() * .5 }))
     .sort((a, b) => a.score - b.score).slice(0, n).map(x => WORD[x.k]);
 }
+// Konu yolu: duraklar manzaranın içinden kıvrılarak geçen bir patikanın üstündedir; Bubu sıradaki durağın önünde bekler.
+// Manzara her konuya özeldir ve koyu modda da gündüzdür (çocuk için hep neşeli). sc: üstteki boyalı sahne, g: çimen renkleri,
+// big / small: patikanın boş yanına sırayla konan süsler (seq: sırayla ilerler; mevsimlerde ilkbahardan kışa), road: yol türü.
+const TRAIL = {
+  greetings: { sc: 'park', big: ['🏡', '🌳', '🎈', '🌳'], small: ['🌷', '🐦', '🌼', '🌸'] },
+  animals: { sc: 'farm', big: ['🌳', '🐄', '🌻', '🐑'], small: ['🌾', '🐔', '🌼', '🐤'] },
+  colors: { sc: 'meadow', big: ['🌈', '🌳', '🎨', '🌳'], small: ['🌷', '🦋', '🌼', '🌸'] },
+  food: { sc: 'garden', big: ['🍎', '🌳', '🧺', '🌻'], small: ['🥕', '🍓', '🌼', '🌷'] },
+  numbers: { sc: 'park', big: ['🎈', '🌳', '🧸', '🪁'], small: ['🎲', '⚽', '🌼', '🌷'] },
+  body: { sc: 'yard', big: ['🏡', '🌳', '🎈', '🌳'], small: ['🌷', '🐶', '🌼', '🌸'] },
+  vehicles: { sc: 'road', road: 'asphalt', big: ['🌳', '🏠', '🚦', '🏪'], small: ['🌼', '🚧', '🌷', '⛽'] },
+  home: { sc: 'yard', big: ['🏡', '🌳', '🧺', '🌳'], small: ['🌷', '🐈', '🌼', '🌸'] },
+  nature: { sc: 'forest', big: ['🌲', '🌳', '🌲', '🌳'], small: ['🍄', '🦋', '🌼', '🐿️'] },
+  play: { sc: 'park', big: ['🎈', '🌳', '🪁', '🎠'], small: ['⚽', '🧸', '🌼', '🌷'] },
+  opposites: { sc: 'meadow', big: ['🌳', '🏠', '🌳', '🎈'], small: ['🐢', '🐇', '🌷', '🌼'] },
+  routine: { sc: 'yard', big: ['🏡', '🌳', '🌻', '🌳'], small: ['🐓', '🌷', '☀️', '🌼'] },
+  seasons: { sc: 'meadow', seq: true, g: ['#C9EFA6', '#A9E07E 30%', '#E9C978 64%', '#E6F2FF'], big: ['🌸', '🌳', '🌻', '🍂', '⛄'], small: ['🌷', '🦋', '☀️', '🍁', '❄️'] },
+  letters: { sc: 'park', big: ['🏫', '🌳', '📚', '🌳'], small: ['✏️', '🎒', '🌷', '🌼'] },
+  numbers20: { sc: 'pond', big: ['🌳', '🦆', '🌾', '🐸'], small: ['🌿', '🌼', '🐌', '🌸'] },
+  numbers30: { sc: 'meadow', big: ['🍎', '🌳', '🥕', '🌳'], small: ['🐇', '🌼', '🍓', '🌷'] }
+};
+const TRAIL_SKY = 150, TRAIL_TOP = TRAIL_SKY + 56, TRAIL_DY = 100, TRAIL_BACK = 62;      // durak aralığı; Bubu durağın 62 px önünde durur
+const trailO = k => [0, 1, 0, -1][k % 4];                     // patika: orta → sağ → orta → sol
+const trailAt = {};                                           // her konuda Bubu'nun son durduğu yer (yürüyüş buradan başlar)
 function roadHTML(g){
-  const now = groupNow(g);
-  return `<div class="road wrap" id="road">${PATH.map((st, i) => {
-    if (st.g !== g) return '';
-    const c = isDone(i) ? 'done' : i === now ? 'now' : openAll() ? 'open' : 'locked';
-    return `<button class="stop ${c} t-${st.type}" data-act="stop" data-i="${i}" data-id="${st.id}" aria-label="${st.gn + 1}. durak: ${st.tr}${c === 'locked' ? ' (kilitli)' : ''}">
+  const now = groupNow(g), G = GROUPS[g], th = TRAIL[G.id] || TRAIL.greetings, ids = PATH.map((st, i) => st.g === g ? i : -1).filter(i => i > -1), n = ids.length;
+  const y = k => TRAIL_TOP + k * TRAIL_DY, H = y(n - 1) + 120, pick = (list, k) => th.seq ? list[Math.min(list.length - 1, Math.floor(k / Math.max(1, n - 1) * list.length))] : list[(k >> 1) % list.length];
+  const asphalt = th.road === 'asphalt';
+  const stops = ids.map((i, k) => {
+    const st = PATH[i], c = isDone(i) ? 'done' : i === now ? 'now' : openAll() ? 'open' : 'locked';
+    return `<button class="stop ${c} t-${st.type}" style="--o:${trailO(k)};--y:${y(k)}px" data-act="stop" data-i="${i}" data-id="${st.id}" aria-label="${st.gn + 1}. durak: ${st.tr}${c === 'locked' ? ' (kilitli)' : ''}">
       <span class="stop-ico emo" aria-hidden="true">${st.icon}</span>${c === 'done' ? `<span class="stop-ok">${ICON.check}</span>` : ''}<span class="stop-n">${st.gn + 1}</span></button>`;
-  }).filter(Boolean).join('<span class="road-line" aria-hidden="true"></span>')}</div>`;
+  }).join('');
+  // süsler: her iki durak arasında patikanın boş tarafına bir tane (biri büyük, biri küçük); geniş ekranda uzak kenarlara da
+  const decor = ids.slice(0, -1).map((_, k) => {
+    const s = trailO(k) + trailO(k + 1) > 0 ? -1 : 1, sm = k % 2 === 1, yy = y(k) + TRAIL_DY / 2;
+    return `<span class="tdec${sm ? ' sm' : ''}${k % 3 === 1 ? ' sway' : ''}" style="--s:${s};--y:${yy}px;--j:${(k * 37) % 21 - 10}px">${pick(sm ? th.small : th.big, k)}</span>`
+      + `<span class="tdec far${sm ? '' : ' sm'}" style="--s:${-s};--y:${yy + 18}px;--j:0px">${pick(sm ? th.big : th.small, k + 1)}</span>`;
+  }).join('');
+  const g2 = th.g ? th.g.join(',') : '#C2EDA0,#97D873';
+  return `<div class="road trail th-${G.id}${asphalt ? ' asphalt' : ''}" id="road" data-g="${g}" data-n="${n}" style="height:${H}px;--ground:linear-gradient(${g2});--g1:${(th.g || ['#C2EDA0'])[0].split(' ')[0]}">
+    <div class="trail-sky" aria-hidden="true">${SCENES[th.sc] ? SCENES[th.sc]() : ''}</div>
+    <svg class="trail-path" height="${H}" aria-hidden="true"><path class="tp-edge"/><path class="tp-fill"/><path class="tp-dash"/><path class="tp-meas"/></svg>
+    ${decor}${stops}<span class="trail-bubu" id="trail-bubu" aria-hidden="true"><span class="tb-in">${owlSVG()}</span></span></div>`;
+}
+// Patikayı çizer, Bubu'yu yerleştirir; Bubu son görüldüğü yerden ilerideyse yeni durağa yürür. Genişlik değişince yeniden çizer.
+function initTrail(){
+  const road = $('#road.trail'); if (!road) return;
+  const g = +road.dataset.g, n = +road.dataset.n, svg = road.querySelector('.trail-path'), bub = $('#trail-bubu'), [edge, fill, dash, meas] = svg.querySelectorAll('path');
+  const ids = PATH.map((st, i) => st.g === g ? i : -1).filter(i => i > -1), now = groupNow(g), kNow = now < 0 ? n : ids.indexOf(now);
+  let L = [];
+  const draw = () => {
+    if (!road.isConnected) return;
+    const W = road.clientWidth, H = +svg.getAttribute('height'), A = Math.min(.28 * W, 150);
+    const pt = k => [W / 2 + trailO(k) * A, TRAIL_TOP + k * TRAIL_DY];
+    const seg = (a, b) => { const m = (b[1] - a[1]) / 2; return ` C${a[0].toFixed(1)},${(a[1] + m).toFixed(1)} ${b[0].toFixed(1)},${(b[1] - m).toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}`; };
+    const parts = [`M${(W / 2).toFixed(1)},${TRAIL_SKY - 30}`]; let prev = [W / 2, TRAIL_SKY - 30];
+    for (let k = 0; k < n; k++){ const p = pt(k); parts.push(seg(prev, p)); prev = p; }
+    parts.push(seg(prev, [prev[0], prev[1] + 90]));
+    svg.setAttribute('width', W); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const d = parts.join('');
+    [edge, fill, dash].forEach(p => p.setAttribute('d', d));
+    L = [];
+    for (let k = 0; k <= n; k++){ meas.setAttribute('d', parts.slice(0, k + 2).join('')); L.push(meas.getTotalLength()); }      // L[k]: durak k'ye kadar; L[n]: yolun sonu
+    meas.setAttribute('d', d);
+  };
+  const restAt = k => k >= n ? L[n - 1] + (L[n] - L[n - 1]) * .7 : Math.max(8, L[k] - TRAIL_BACK);
+  const place = (l, dx) => { const p = meas.getPointAtLength(l); bub.style.setProperty('--bx', p.x.toFixed(1) + 'px'); bub.style.setProperty('--by', p.y.toFixed(1) + 'px'); if (dx) bub.firstElementChild.classList.toggle('flip', dx < 0); };
+  draw();
+  const from = trailAt[g]; trailAt[g] = kNow;
+  bub.classList.toggle('cheer', kNow >= n);
+  const target = restAt(kNow);
+  // Bubu (ve yürüyorsa gideceği yer) ekranda değilse sayfa oraya kayar; sayfa açılışındaki en üste kaydırmadan sonra çalışır.
+  const absY = l => road.getBoundingClientRect().top + window.scrollY + meas.getPointAtLength(l).y;
+  const frameTo = (a, b) => setTimeout(() => {
+    if (!road.isConnected) return;
+    const y0 = Math.min(absY(a), absY(b)) - 90, y1 = Math.max(absY(a), absY(b)) + 40;
+    if (y0 >= window.scrollY + 70 && y1 <= window.scrollY + innerHeight - 20) return;
+    window.scrollTo(0, Math.max(0, (y0 + y1) / 2 - innerHeight / 2));
+  }, 30);
+  if (from == null || from >= kNow || reduced){ place(target); frameTo(target, target); }
+  else {
+    // Bubu bir önceki durağın önünden yeni durağın önüne patika boyunca yürür (yavaşça başlar, yavaşça durur).
+    const l0 = restAt(from), dur = Math.min(2600, Math.max(1000, 750 * (kNow - from))), t0 = performance.now();
+    place(l0); bub.classList.add('walk'); frameTo(l0, target);
+    let last = l0;
+    const step = t => {
+      if (!road.isConnected) return;
+      const u = Math.min(1, (t - t0) / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, l = l0 + (target - l0) * e;
+      const a = meas.getPointAtLength(last), b = meas.getPointAtLength(l); place(l, Math.abs(b.x - a.x) > .3 ? b.x - a.x : 0); last = l;
+      if (u < 1) requestAnimationFrame(step);
+      else { bub.classList.remove('walk'); bub.firstElementChild.classList.remove('flip'); const st = road.querySelector('.stop.now'); if (st) retrigger(st, 'soft'); sfx.pop(); }
+    };
+    requestAnimationFrame(step);
+  }
+  if (window.ResizeObserver){ let w0 = road.clientWidth; const ro = new ResizeObserver(() => { if (!road.isConnected){ ro.disconnect(); return; } if (road.clientWidth === w0) return; w0 = road.clientWidth; draw(); if (!bub.classList.contains('walk')) place(restAt(kNow)); }); ro.observe(road); }
 }
 // Ana sayfa: hikâyeler (maceralar ve uyku masalları) ayrı ve öndedir; konular benzerleriyle başlıklar altında toplanır.
 const HOME_SECTIONS = [
@@ -7275,6 +7395,7 @@ function viewGroup(gid){
   app.innerHTML = `<div class="group-head" style="--cat:var(${G.color})"><button class="back-btn" data-act="home" aria-label="Konulara dön">${ICON.back}</button>
     <span class="g-ico emo" aria-hidden="true">${G.icon}</span><div class="g-title"><h2>${G.tr}</h2><span class="en" lang="en">${G.en}</span></div><span class="learned">${d} / ${G.stops.length}</span></div>
     ${gid === 'adventure' || gid === 'bedtime' ? libraryHTML(gid) : roadHTML(G.k)}`;
+  initTrail();
 }
 // Evde görevler: ekrandaki İngilizceyi günlük hayata taşıyan küçük öneriler. Ebeveyn içindir; seslendirilmez.
 const HOME_TASKS = {
@@ -8497,7 +8618,7 @@ function allLines(){
   }));
   return L;
 }
-window.__bubu = { lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
+window.__bubu = { lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];
@@ -8576,7 +8697,7 @@ const ACT = {
     const k = t.dataset.k; let v = t.dataset.v;
     if (v === 'true') v = true; else if (v === 'false') v = false;
     S.settings[k] = v; save(); renderSettings();
-    if (k === 'openAll' && current.name === 'group' && $('#road.road')){ const r = $('#road'); if (r) r.outerHTML = roadHTML(GROUPS.find(x => x.id === current.arg).k); }
+    if (k === 'openAll' && current.name === 'group' && $('#road.road')){ const r = $('#road'); if (r){ r.outerHTML = roadHTML(GROUPS.find(x => x.id === current.arg).k); initTrail(); } }
     if (k === 'sfx' && v) sfx.tap();
     if (k === 'music' && !v) lullStop(.6);
     if (k === 'accent') loadManifest();

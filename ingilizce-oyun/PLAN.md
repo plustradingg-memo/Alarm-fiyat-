@@ -50,6 +50,7 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 4x. ✅ Telefona kurulabilir, internetsiz çalışan sürüm: simge ve iPhone/iPad açılış ekranları (Bubu), manifest, çevrimdışı çalışma (`sw.js`; temel dosyalar ilk açılışta, ses paketleri kurulu uygulamada kendiliğinden ya da “Hepsini indir” ile; güncellemede yalnızca değişen dosya iner), yazı tipleri sayfaya gömüldü (dışarıya hiç istek yok), Ebeveyn köşesinde kurulum ve internetsiz durum. Minik Dostum'da hayvanlar tek tek tanıtılır (önce sesi, sonra adı).
 4y. ✅ Uyku masalları uzadı ve sürükleyici oldu: beş masal 15–16 sayfa (yumuşak sesle yaklaşık 3 dakika), küçük bir dert, nakarat, tahmin ettiren sesler; her masalın sesleri ayrı pakette
 4z. ✅ Sayılar 11–20 ve 21–30: iki yeni konu (12 + 12 durak), onluk mantığı (onlar mavi, birler turuncu, 2×5 onluk kutuları, “Ten and three make thirteen!”), iki yeni oyun (onluk kutusu: yumurta kolisi / elma kasası; sayı yolu: “Hop to fifteen!”), iki basamaklı tren, rakam çizme ve ksilofon, “On üç mü, otuz mu?” dinleme turu (18 konu, 184 durak)
+4aa. ✅ Konu yolu: konu sayfasındaki duraklar kıvrılan bir patikanın üstünde; her konunun kendi gündüz manzarası (çiftlik, gölet, orman, park, taşıtlarda asfalt yol, mevsimlerde ilkbahardan kışa renk değişimi), yol kenarında süsler; Bubu sıradaki durağın önünde bekler, durak bitince bir sonrakine yürür. Gece düzeninde de patika gündüz ve neşeli kalır.
 5. Çocuk profilleri + ebeveyn paneli + yaş grubu seçimi (henüz değil)
 6. Uygulama olarak paketleme ve mağaza hazırlığı
 7. Sıradaki yaş grubu

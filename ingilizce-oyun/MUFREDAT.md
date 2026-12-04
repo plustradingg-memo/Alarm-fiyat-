@@ -68,6 +68,8 @@ Kurallar duraklardakiyle aynıdır: yanlış seçim cezalandırılmaz (hayvan ne
 
 Ana sayfada 18 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
 
+Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner, arkada konuya uygun neşeli bir gündüz manzarası vardır (Hayvanlar: çiftlik, Sayılar 11–20: gölet, Taşıtlar: asfalt yol, Mevsimler: yeşilden sarıya, sonra kara dönen çimen). Bubu sıradaki durağın önünde bekler; bir durak bitince çocuk konuya döndüğünde Bubu yürüyerek bir sonraki durağa gider. Böylece çocuk okumadan “sırada ne var, ne kadar yol kaldı” bilgisini görür. Hareket azaltma ayarında Bubu yürümeden yerini alır.
+
 ### Selamlaşma (Hello!) — 6 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
