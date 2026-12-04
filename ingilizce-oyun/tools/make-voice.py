@@ -130,6 +130,7 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
                     pname = m['packs'][pi]
                     if m.get('pack_speed', {}).get(pname, SPEED) != PACK_SPEED.get(pname, SPEED): continue       # bu paketin hızı değişti
                     if (text in who_of) != (text in m.get('voiced', [])) or (text in who_of and m.get('cast') != CAST_VER): continue   # karakter sesi değişti
+                    if re.fullmatch(r'/.+/', text) and m.get('phonics') != PHONIC_VER: continue                   # harf sesi yöntemi değişti
                     f = os.path.join(out_dir, f"{acc}-{m['packs'][pi]}.mp3")
                     if f not in blobs: blobs[f] = open(f, 'rb').read() if os.path.exists(f) else b''
                     if blobs[f]:
@@ -146,7 +147,7 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
                         if same(report[text].get('duyulan', ''), text): del report[text]      # eşitleme kuralı genişlediyse artık tutuyor
                         else: old.pop(text, None); gains.pop(text, None)
         clips, t0, n, made = {}, time.time(), 0, 0
-        meta = {'voice': voice, 'speed': SPEED, 'fmt': FMT, 'pack_speed': PACK_SPEED, 'cast': CAST_VER, 'voiced': sorted(who_of)}
+        meta = {'voice': voice, 'speed': SPEED, 'fmt': FMT, 'pack_speed': PACK_SPEED, 'cast': CAST_VER, 'phonics': PHONIC_VER, 'voiced': sorted(who_of)}
         for pi, pack in enumerate(packs):
             blob = bytearray(); CUR['pack'] = pack
             for text in sorted(by_pack.get(pack, [])):
@@ -341,6 +342,10 @@ def best(sess, tok, styles, lang, text, asr, want_pcm=False):
     Denetim, uygulamanın çalacağı dosyanın kendisi üzerinde yapılır: ses önce MP3'e çevrilir, sonra o MP3 dinlenir."""
     top = None
     text = text.lstrip('~')
+    ph = re.fullmatch(r'/(.+)/', text)
+    if ph and ph.group(1) in PHONICS:
+        pcm = phonic(sess, tok, styles, ph.group(1))
+        return (pcm if want_pcm else encode(pcm)), None
     for name, make in candidates(sess, tok, styles, lang, text):
         raw = make()
         if raw is None or len(raw) < SR * 0.12: continue
@@ -383,6 +388,71 @@ def voiced(sess, tok, styles, cstyles, cpitch, lang, text, asr):
     heard, lp = listen(asr, decode(mp3), text)
     if same(heard, text): return mp3, None
     return mp3, (bad or {'yöntem': 'karakter', 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': False})
+
+# Harf sesleri ("/m/", "/e/"): okuma oyunları harfin adını ("em") değil sesini çalar. Metinden okutulamaz (okutucu "mmm"
+# yazısını "em em em" diye heceler); tek başına verilen ses simgesini de model ünlüyle sarar ("ˈsːː" -> "e-s-e").
+# Bu yüzden her ses, modelin doğal söylediği kısa bir kelimenin içinden kesilip alınır:
+#   'tail'  sürdürülebilen ünsüzler (m, n, l, s, f): "um", "un", "all", "is", "uff" kelimesinin sonundaki ünsüz; uzatılır ("mmm")
+#   'vowel' ünlüler (e, i, a, r, ə): "et", "it", "at", "ert", "up" kelimesinde t/p kapanışının sessizliğinden önceki ünlü
+#   'clip'  patlamalı sesler (t, p, k, b, d, g, h): patlama + çok kısa ünlü başlangıcı (uzun "tı" değil, kısa "t")
+# Kareler kaba ses sınıflarına ayrılır (V ünlü, N burun/yan ses, S sızıcı, . sessiz) ve istenen sınıfın en uzun dizisi kesilir.
+# Tanıma modeli tek sesleri denetleyemez; bu kliplerin dinlenerek onaylanması gerekir.
+PHONICS = {'m': ('tail', 'ˈʌm', 'N'), 'n': ('tail', 'ˈʌn', 'N'), 'l': ('tail', 'ˈɔl', 'N'), 's': ('tail', 'ˈɪs', 'S'), 'f': ('tail', 'ˈʌf', 'S'),
+           'e': ('vowel', 'ˈɛt'), 'i': ('vowel', 'ˈɪt'), 'a': ('vowel', 'ˈæt'), 'r': ('vowel', 'ˈɜɹt'), 'ə': ('vowel', 'ˈʌp'),
+           't': ('clip', 'tə'), 'p': ('clip', 'pə'), 'k': ('clip', 'kə'), 'b': ('clip', 'bə'), 'd': ('clip', 'də'), 'g': ('clip', 'ɡə'), 'h': ('clip', 'hə')}
+PHONIC_VER = 2
+
+def frame_classes(a, win=480, hop=240):
+    n = max(0, (len(a) - win) // hop)
+    if not n: return ''
+    F = np.stack([a[i * hop:i * hop + win] * np.hanning(win) for i in range(n)])
+    S = np.abs(np.fft.rfft(F, axis=1)) ** 2; f = np.fft.rfftfreq(win, 1 / SR)
+    tot = S.sum(1) + 1e-12; low = S[:, f < 500].sum(1) / tot; mid = S[:, (f >= 500) & (f < 3000)].sum(1) / tot; hi = S[:, f >= 3500].sum(1) / tot
+    E = 10 * np.log10(tot); top = E.max(); out = []
+    for t in range(n):
+        if E[t] < top - 45: out.append('.')
+        elif hi[t] > 0.5: out.append('S')
+        elif low[t] > 0.8: out.append('N')
+        elif mid[t] > 0.35 and E[t] > top - 20: out.append('V')
+        else: out.append('w')
+    return ''.join(out)
+
+def runs_of(lab, ch, start=0):
+    return [(m.start(), m.end()) for m in re.finditer(re.escape(ch) + '+', lab) if m.start() >= start]
+
+def stretch_to(seg, secs):
+    """Sesi perdesini bozmadan yaklaşık `secs` saniyeye uzatır (gerekirse atempo art arda)."""
+    tempo = len(seg) / SR / secs
+    if tempo >= 0.95: return seg
+    chain = []
+    while tempo < 0.5: chain.append('atempo=0.5'); tempo /= 0.5
+    chain.append(f'atempo={tempo:.3f}')
+    p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'pipe:0', '-filter:a', ','.join(chain),
+                        '-f', 'f32le', '-ar', str(SR), '-ac', '1', 'pipe:1'], input=seg.astype(np.float32).tobytes(), capture_output=True, check=True)
+    return np.frombuffer(p.stdout, dtype=np.float32)
+
+def phonic(sess, tok, styles, sym):
+    kind, ph, *cls = PHONICS[sym]
+    ids = tok.tokenize(ph)
+    a = sess.run(None, {'input_ids': np.array([[0, *ids, 0]], dtype=np.int64), 'style': styles[min(len(styles) - 1, len(ids))],
+                        'speed': np.array([1.0], dtype=np.float32)})[0].reshape(-1)
+    env = envelope(a); peak = float(env.max())
+    on = np.where(env > 0.05 * peak)[0]; i0, i1 = int(on[0]), int(on[-1]) + 1
+    if kind == 'tail':
+        lab = frame_classes(a)
+        vow = max(runs_of(lab, 'V'), key=lambda r: r[1] - r[0])
+        s0, s1 = max(runs_of(lab, cls[0], vow[1]), key=lambda r: r[1] - r[0])
+        seg = stretch_to(a[(s0 + 1) * 240:s1 * 240 + 240], 0.45)
+    elif kind == 'vowel':
+        k = i0 + int(np.argmax(env[i0:i1]))
+        while k < i1 and env[k] > 0.12 * peak: k += 1
+        seg = stretch_to(a[i0 * 240:k * 240], 0.4)
+    else: seg = a[max(0, i0 - 2) * 240:i0 * 240 + int(SR * 0.17)]
+    seg = seg.astype(np.float32).copy()
+    fi, fo = min(len(seg) // 6, int(SR * 0.02)), min(len(seg) // 3, int(SR * 0.07))
+    if kind == 'tail': seg[:fi] *= np.linspace(0, 1, fi)
+    seg[-fo:] *= np.linspace(1, 0, fo)
+    return finish(seg)
 
 def encode(audio):
     p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'pipe:0',

@@ -1,0 +1,80 @@
+// Mağaza ekran görüntüleri: Google Play telefon (1080×1920), App Store iPhone 6,9" (1320×2868) ve iPad 13" (2064×2752).
+// Kullanım (ingilizce-oyun klasöründen):  node mobil/make-store-shots.mjs [çıktı-klasörü]
+// Oyun yerel bir sunucudan açılır (resimler ve sesler yüklensin diye), örnek bir çocuğun kaydı yüklenir ve sekiz sahne çekilir.
+// Çıktı varsayılan olarak mobil/store-shots/ klasörüne yazılır (depoya eklenmez).
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.join(here, '..');
+const OUT = path.resolve(process.argv[2] || path.join(here, 'store-shots'));
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.png': 'image/png', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, r) => {
+  const rel = decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html');
+  const f = path.join(root, path.normalize(rel));
+  if (!f.startsWith(root)){ r.writeHead(403); r.end(); return; }
+  fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
+}).listen(0, '127.0.0.1');
+const URL_ = `http://127.0.0.1:${srv.address().port}/index.html`;
+
+const DEVICES = [
+  { dir: 'google-play-telefon', w: 360, h: 640, scale: 3 },     // 1080×1920
+  { dir: 'app-store-iphone-6.9', w: 440, h: 956, scale: 3 },    // 1320×2868
+  { dir: 'app-store-ipad-13', w: 1032, h: 1376, scale: 2 }      // 2064×2752
+];
+
+// Örnek çocuk: birkaç konuda ilerlemiş, evcil dostu var. Gerçek bir kişiye ait bilgi yok.
+const done = ['animals1', 'colors1', 'chant1', 'fruits1', 'picnic', 'chant2', 'food1', 'market', 'numbers1'];
+const BASE = {
+  stars: 46, chest: 46, specials: [],
+  settings: { slow: false, accent: 'us', showTr: true, sfx: false, music: false, trVoice: false, openAll: true },
+  pet: { kind: 'puppy', day: 3, step: 0, days: 3, v: 2, outfit: [] },
+  path: { ok: Object.fromEntries(done.map(id => [id, 1])) }
+};
+const S46 = { ...BASE, profiles: [{ id: 'p1', name: 'Ada', icon: '🦊' }], me: 'p1' };
+const S79 = { ...BASE, profiles: [{ id: 'p1', name: 'Ada', icon: '🦊', age: '79' }], me: 'p1', path: { ok: { ...BASE.path.ok, r1_snd1: 1, r1_snd2: 1 } } };
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const stopIndex = (p, id) => p.evaluate(id => window.__bubu.path.findIndex(st => st.id === id), id);
+async function openStop(p, id){ await p.evaluate(i => window.__bubu.go('stop', i), await stopIndex(p, id)); await p.waitForSelector('.act-body'); }
+async function next(p){ await p.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 }); await sleep(600); await p.click('.next-btn', { force: true }); }
+
+const SCENES = [
+  { name: '01-ana-sayfa', save: S46, act: async p => { await p.waitForSelector('#groups'); await sleep(900); } },
+  { name: '02-konu-yolu', save: S46, act: async p => { await p.evaluate(() => window.__bubu.go('group', 'animals')); await p.waitForSelector('#road'); await sleep(1500); } },
+  { name: '03-kelime-karti', save: S46, act: async p => { await openStop(p, 'animals2'); await p.waitForSelector('.teach'); await sleep(1800); } },
+  { name: '04-resimli-kitap', save: S46, act: async p => { await openStop(p, 'book_see'); await next(p); await p.waitForSelector('.book-page'); await sleep(1500); } },
+  { name: '05-evcil-dost', save: S46, act: async p => { await p.evaluate(() => window.__bubu.go('pet')); await sleep(2500); } },
+  { name: '06-dogum-gunu-pastasi', save: S46, act: async p => { await openStop(p, 'cake1'); await sleep(600); if (await p.locator('.next-btn:not([hidden])').count()) await next(p); await sleep(1800); } },
+  { name: '07-okuma-7-9-yas', save: S79, act: async p => { await p.waitForSelector('#groups.age79'); await sleep(900); } },
+  { name: '08-okuma-kitabi', save: S79, act: async p => { await openStop(p, 'cls_book'); await p.waitForSelector('[data-act="rbmode"]'); await sleep(700); await p.click('[data-act="rbmode"][data-m="self"]', { force: true }); await p.waitForSelector('.rbook'); await sleep(1200); } }
+];
+
+const browser = await chromium.launch();
+const problems = [];
+for (const d of DEVICES){
+  fs.mkdirSync(path.join(OUT, d.dir), { recursive: true });
+  for (const sc of SCENES){
+    const ctx = await browser.newContext({ viewport: { width: d.w, height: d.h }, deviceScaleFactor: d.scale, hasTouch: true, isMobile: d.w < 800, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    const p = await ctx.newPage();
+    p.on('pageerror', e => problems.push(`${d.dir}/${sc.name}: ${e.message}`));
+    await p.addInitScript(s => { localStorage.setItem('bubu-english-v1', JSON.stringify(s)); }, sc.save);
+    await p.goto(URL_);
+    try {
+      await sc.act(p);
+      await p.evaluate(() => document.querySelectorAll('body > .hand').forEach(e => e.remove()));
+      const file = path.join(OUT, d.dir, sc.name + '.png');
+      await p.screenshot({ path: file });
+      console.log('✓', path.relative(process.cwd(), file));
+    } catch (e){ problems.push(`${d.dir}/${sc.name}: ${e.message.split('\n')[0]}`); }
+    await ctx.close();
+  }
+}
+await browser.close(); srv.close();
+if (problems.length){ console.log('\nSorunlar:\n' + problems.join('\n')); process.exit(1); }
+console.log(`\n${DEVICES.length * SCENES.length} görüntü: ${OUT}`);

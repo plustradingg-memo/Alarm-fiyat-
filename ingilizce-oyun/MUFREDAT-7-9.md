@@ -88,7 +88,7 @@ b, d, k, l, f, g, h Türkçedeki gibidir. İngilizce **r** dili titretmeden, yuv
 **Kelimeler:** school 🏫, teacher 🧑‍🏫, friend 🧒, classroom, library 📚, playground 🛝, garden 🌳, bus 🚌. Ayrıca haftanın günleri: Monday … Sunday 📅.
 
 **Kalıplar:**
-- Hello! I'm Bubu. What's your name? — My name is Ece. — Nice to meet you! — Nice to meet you, too!
+- Hello! I'm Bubu. What's your name? — My name is Ela. — Nice to meet you! — Nice to meet you, too!
 - Good morning! — Good morning, teacher! · Goodbye! See you tomorrow!
 - Who is she? — She is my teacher. · Who is he? — He is my friend.
 - Where is the library? — It's here. / It's there.
@@ -143,23 +143,30 @@ Okuma bölümlerinin kitapları **yalnızca öğrenilmiş seslerle ve ezber keli
 3. The hen has a bag.
 4. In the bag? A map and milk.
 5. The pig is sad. The pig has no hat. Burada “no” ezber kelime olarak altı çizili.
-6. The hen gets the pig a hat. The pig is glad! — Soru: Domuz neden üzgündü? (şapkası yok / sütü yok / çantası yok)
+6. The hen gets the pig a hat. The pig is glad! — Soru: What does the pig need? (şapka / süt / çanta)
 
 **Bubu's First Day** (School Life)
 1. It is Monday. Bubu goes to school.
 2. “Good morning!” says the teacher.
-3. “Hello! I'm Bubu. What's your name?” — “My name is Ece.”
-4. “Nice to meet you, Ece!” Ece is Bubu's new friend.
+3. “Hello! I'm Bubu. What's your name?” — “My name is Ela.”
+4. “Nice to meet you, Ela!” Ela is Bubu's new friend.
 5. “Where is the library?” — “It's there!”
-6. Bubu and Ece read books. “See you tomorrow!” — Soru: Bubu'nun yeni arkadaşının adı ne?
+6. Bubu and Ela read books. “See you tomorrow!” — Soru: Bubu'nun yeni arkadaşının adı ne?
 
 **Where Is My Pencil?** (Classroom Life)
 1. Bubu has a blue bag.
 2. “Open your book,” says the teacher.
 3. Oh no! Where is my pencil?
 4. It is not on the desk. It is not in the bag.
-5. “Can I have a pencil, please?” — “Here you are,” says Ece.
+5. “Can I have a pencil, please?” — “Here you are,” says Ela.
 6. “Thank you!” Look! The pencil is under the chair! — Soru: Kalem nereden çıktı?
+
+## Seslendirme
+- Bütün cümleler ve kelimeler 4–6 bölümüyle aynı anlatıcı sesiyle (Kokoro `af_heart`) üretilir ve ayrı bir ses paketine (`audio/us-r79.mp3`) konur; 4–6 paketleri değişmez. Çocuk 7–9 durağına girince paket inmeye başlar.
+- **Harf sesleri** (/m/, /s/, /e/ …) yazıdan okutulamaz: okutucu “mmm” yazısını “em em em” diye heceler. Bu yüzden her ses, modelin doğal söylediği kısa bir kelimenin içinden kesilir: sürdürülebilen ünsüzler kelime sonundan (um → /m/, is → /s/), ünlüler t/p kapanışından önce (et → /e/, it → /i/, at → /a/), patlamalı sesler patlama + çok kısa ünlü başlangıcı olarak (/t/, /b/). Yöntem `tools/make-voice.py` içindeki `PHONICS` tablosundadır.
+- Konuşma tanıma tek sesleri denetleyemez: harf sesleri **kulakla dinlenip onaylanmalıdır**. Beğenilmeyen bir ses için `PHONICS` tablosunda kaynak kelime değiştirilir, `PHONIC_VER` artırılır ve araç yeniden çalıştırılır (yalnızca harf sesleri yeniden üretilir).
+- Kitabın “Bubu okusun” kipinde kelimeler, klibin süresi hecelere paylaştırılarak sırayla yakılır. Ses klibi yoksa (cihaz sesi) cümle bütün olarak yanar.
+- Arkadaşın adı **Ela**: İngilizce seslendirmede “Ece”den daha doğru okunur.
 
 ## Sonraki sürümler
 - **Okuma 3:** Türkçede böyle, İngilizcede böyle (c, j, w, y, x, o, u).

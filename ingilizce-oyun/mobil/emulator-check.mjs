@@ -17,7 +17,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8' });
 const results = [];
 const note = (level, msg) => console.log(`::${level} title=Emülatör${level === 'error' ? ' HATA' : ''}::${String(msg).replace(/\r?\n/g, ' ').slice(0, 900)}`);
-const check = (name, ok, info = '') => { results.push({ name, ok }); note(ok ? 'notice' : 'error', `${ok ? '✓' : '✗'} ${name}${info ? ' — ' + info : ''}`); };
+// GitHub bir adımda en çok 10 bilgi notu gösterir: geçen denetimler sonda tek notta toplanır, hatalar hemen yazılır.
+const check = (name, ok, info = '') => { results.push({ name, ok, info }); if (!ok) note('error', `✗ ${name}${info ? ' — ' + info : ''}`); else console.log(`✓ ${name}${info ? ' — ' + info : ''}`); };
 // Bir bölüm çökerse öbürleri yine çalışsın; çöküş nedeni not olarak yazılır.
 const part = async (name, fn) => { try { await fn(); } catch (e) { check(name + ' (çöktü)', false, e && e.message ? e.message.split('\n')[0] : String(e)); } };
 const focusLine = () => { try { return (adb('shell', 'dumpsys', 'window').split('\n').find(l => /mCurrentFocus/.test(l)) || '').trim(); } catch (e) { return 'odak okunamadı'; } };
@@ -158,5 +159,5 @@ await part('ekran görüntüleri', async () => {
 check('hiç sayfa hatası yok', errors.length === 0, errors.slice(0, 3).join(' | '));
 try { await dev.close(); } catch (e) {}
 const bad = results.filter(r => !r.ok).length;
-console.log(`${results.length - bad}/${results.length} denetim geçti`);
+note(bad ? 'warning' : 'notice', `${results.length - bad}/${results.length} denetim geçti: ` + results.filter(r => r.ok).map(r => '✓ ' + r.name).join(' · '));
 process.exit(bad ? 1 : 0);

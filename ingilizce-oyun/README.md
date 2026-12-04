@@ -1,6 +1,6 @@
 # Bubu ile İngilizce
 
-4–6 yaş, henüz okuma bilmeyen çocuklar için resimli İngilizce oyunu.
+4–6 yaş, henüz okuma bilmeyen çocuklar için resimli İngilizce oyunu. Aynı uygulamada **7–9 yaş** (okumaya başlayan çocuklar) bölümü de vardır: ebeveyn, çocuğun profilinde yaş grubunu seçer (ayrıntılar: `MUFREDAT-7-9.md`).
 
 - `index.html`: uygulamanın tamamı.
 - `audio/`: önceden kaydedilmiş doğal ses klipleri (Amerikan aksanı, ~2300 klip, ~30 MB; konu konu, gerektikçe yüklenir).
@@ -19,6 +19,7 @@ Ses ve resim dosyaları ve telefona kurulum için sayfanın bir **web adresinden
 - **Sayılar konusu (18 durak).** Sayı kartında rakamın yanında parmaklar ve o kadar nesne durur (“It’s number three. Three apples!”). Yedi oyun: **Dokun ve say** (her resme dokun, Bubu saysın, sonra rakamı seç), **Sayı treni** (boş vagona gelen sayı), **Roket geri sayımı** (3, 5 ve 10’dan geriye; “Blast off!”), **Doğum günü pastası** (“I am three!” → üç mum koy, üfle), **Renkli balonlar** (“Pop three red balloons!”), **Rakam çiz** (rakam parmakla noktaların üstünden izlenir; noktalara sırayla dokunarak ya da klavyede Enter ile de çizilir) ve **ksilofon şarkısı** (her sayının kendi notası vardır). Ayrıca on sayfalık **sayı kitabı** “Bubu Counts to Ten”: her sayfada resimdekilere dokunarak sayılır.
 - **Sayılar 11–20 ve 21–30 (12 + 12 durak).** Büyük sayılar onluk mantığıyla öğretilir: onlar her yerde mavi, birler turuncu; sayı kartında rakamın altında 2×5’lik **onluk kutuları** durur ve Bubu kalıbı söyler (“Ten and three make thirteen!”, “Two tens make twenty!”, “Twenty and three make twenty-three!”). İki yeni oyun: **Onluk kutusu** (yumurta kolisi ve elma kasası: on hazır gelir, çocuk tavuğa / ağaca dokunarak istenen sayıya kadar tek tek ekler, Bubu sayar, sonra rakam seçilir; 20. yumurtadan bir civciv çıkar) ve **Sayı yolu** (“Hop to fifteen!”: kurbağa ya da tavşan taş taş zıplar, Bubu her zıplayışı sayar; yalnızca söylenen taş yürütür, başka taşa dokununca o sayı söylenir). Ayrıca iki basamaklı sayı treni, rakam çizme, ksilofon şarkısı (“Count to Twenty”, “Count to Thirty”), tekerleme ve “On üç mü, otuz mu?” dinleme turu (thirteen / thirty gibi karışan çiftler).
 - **Konu yolu.** Konu sayfasında duraklar kıvrılan bir patikanın üstündedir; her konunun kendi gündüz manzarası ve yol kenarı süsleri vardır (gece düzeninde de gündüz kalır). Bubu sıradaki durağın önünde bekler, durak bitince bir sonrakine yürür (`index.html` içinde `TRAIL`, `roadHTML`, `initTrail`).
+- **7–9 yaş: okuma ve yazma (33 durak).** Ebeveyn köşesinde çocuğun profilinde “yaş grubu: 7–9” seçilince ana sayfa **Okuma**, **Temalar** ve **Tekrar** (4–6 konuları, hikâyeler, uyku masalları) bölümlerine ayrılır. İki okuma bölümü (önce Türkçedeki gibi okunan sesler m s t p n e i, sonra b d k l f g h r ve a), MEB 2.–3. sınıfa paralel iki tema (School Life, Classroom Life) ve dört okuma kitabı. Yedi yeni oyun: **Sesleri tanı** (harf + anahtar resim + sesi), **Sesi duy, harfi bul**, **Birleştir** (harflere dokun, harfler kayarak birleşir, resmi bul), **Oku, resmi bul** (yazılı kelime; yanlışta harf harf seslendirilir), **Kelimeyi yaz** ve **Cümle kur** (dokunarak ya da sürükleyerek sıraya dizme), **Konuşalım** (örnek diyalog, sonra karakterin sorusuna Bubu için cevap seçme). Okuma kitaplarında “Bubu okusun” (kelimeler okundukça yanar) ya da “Ben okuyayım” (takılınan kelimeye dokununca okunur) seçilir; sonunda bir anlama sorusu. Ekranda kısa Türkçe ipuçları “Türkçe anlamı” ayarıyla kapanır; konuşma yine yalnızca İngilizcedir. Sesler ayrı pakettedir (`audio/us-r79.mp3`); harf sesleri (/m/, /e/ …) kısa kelimelerin içinden kesilerek üretilir (`tools/make-voice.py`, `PHONICS`).
 - Sürüklenen her şey **dokun-seç, sonra sepete dokun** yoluyla da yapılabilir (klavyede Enter/Boşluk).
 - Yanlış cevapta ceza yok: nesne yerine süzülür, Bubu ne seçildiğini ve ipucunu söyler; yardım adım adım artar.
 - Uygulama **yalnızca İngilizce konuşur**. Yönlendirmeler kısa İngilizce cümleler, el işareti ve resimlerle verilir; büyük düğmeler, sağ üstte **tekrar dinle**, sol üstte **ana sayfa**; telefonun “geri” hareketi ve Escape de çıkış yapar.
@@ -40,7 +41,7 @@ Simgeler ve açılış ekranları `node ingilizce-oyun/tools/make-icons.mjs`, ya
 ## Kayıt
 
 Tarayıcının `localStorage` alanında `bubu-english-v1` anahtarı. Yeni alanlar eskilerin yanına eklenir:
-`story.picnic { plays, stickers[], last }`, `market { visits, bought{} }`, `pet { kind, day, step, days, outfit[], muddy }`, `settings.onlineVoice`.
+`story.picnic { plays, stickers[], last }`, `market { visits, bought{} }`, `pet { kind, day, step, days, outfit[], muddy }`, `settings.onlineVoice`, `profiles[].age` (`'79'`: 7–9 yaş; alan yoksa 4–6).
 Eski kayıtlar (yıldız, kelimeler, hazineler, ayarlar) olduğu gibi korunur. Kayıt yalnızca o cihazdadır; adrese göre ayrı tutulur.
 
 ## Gerçek telefonda ses testi
