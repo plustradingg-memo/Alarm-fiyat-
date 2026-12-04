@@ -15,6 +15,8 @@ const { chromium } = require('playwright');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PAGE = pathToFileURL(path.join(here, '..', 'index.html')).href;
 const SHOTS = path.join(here, 'shots');
+// Yerel test sunucusunun dosya türleri (sw.js doğru türle sunulmazsa tarayıcı konsola hata yazar).
+const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.png': 'image/png', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json' };
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // --- sahte konuşma motoru (sayfa betiklerinden önce yüklenir) ---
@@ -1571,7 +1573,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
   console.log('Kayıtlı doğal ses (http üzerinden)');
   if (want('voice') && fs.existsSync(path.join(here, '..', 'audio', 'us.json'))){
     const root = path.join(here, '..');
-    const types = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp' };
+    const types = TYPES;
     const srv = http.createServer((q, r) => {
       const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
       if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); r.end(); return; }
@@ -1688,6 +1690,104 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.deepEqual(fxp.__errors, []);
     });
     await fxp.context().close();
+    srv.close();
+  }
+
+  console.log('Telefona kurma ve internetsiz kullanım (http üzerinden)');
+  if (want('pwa')){
+    const root = path.join(here, '..');
+    const crypto = require('node:crypto');
+    const sha = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 12);
+    const pngSize = f => { const b = fs.readFileSync(path.join(root, f)); assert.equal(b.toString('latin1', 1, 4), 'PNG', f + ' PNG değil'); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+    const swText = () => fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+    const swConst = (t, n) => JSON.parse(t.match(new RegExp(`^const ${n} = (.*);$`, 'm'))[1]);
+    await step('sw.js güncel: dosya listesi, parmak izleri ve boyutlar dosyalarla aynı (değilse: node tools/make-sw.mjs)', async () => {
+      const t = swText(), files = swConst(t, 'FILES'), core = swConst(t, 'CORE'), more = swConst(t, 'MORE');
+      assert.deepEqual(Object.keys(files).sort(), [...core, ...more].sort());
+      for (const [f, [h, n]] of Object.entries(files)){ const b = fs.readFileSync(path.join(root, f)); assert.equal(n, b.length, f + ' boyutu'); assert.equal(h, sha(b), f + ' parmak izi eski'); }
+      const packs = fs.readdirSync(path.join(root, 'audio')).filter(f => /^us-.+\.mp3$/.test(f)).map(f => 'audio/' + f).sort();
+      assert.deepEqual([...core, ...more].filter(f => f.startsWith('audio/us-')).sort(), packs, 'her ses paketi listede olmalı');
+      for (const f of ['index.html', 'audio/us.json', 'audio/fx.json', 'audio/fx.mp3', 'audio/us-core.mp3', 'manifest.webmanifest']) assert.ok(core.includes(f), f);
+    });
+    await step('manifest ve simgeler: ad, başlangıç adresi, tam ekran; simgeler doğru boyutta; iPhone açılış ekranları sayfada', async () => {
+      const m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+      assert.equal(m.name, 'Bubu ile İngilizce'); assert.equal(m.short_name, 'Bubu'); assert.equal(m.start_url, './'); assert.equal(m.scope, './'); assert.equal(m.display, 'standalone'); assert.equal(m.lang, 'tr');
+      for (const ic of m.icons){ const [w, h] = pngSize(ic.src); assert.equal(`${w}x${h}`, ic.sizes, ic.src); }
+      assert.ok(m.icons.some(i => i.purpose === 'maskable' && i.sizes === '512x512') && m.icons.some(i => i.purpose === 'any' && i.sizes === '192x192'));
+      assert.deepEqual(pngSize('icons/apple-touch-icon.png'), [180, 180]); assert.deepEqual(pngSize('icons/favicon-32.png'), [32, 32]);
+      const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), head = html.slice(0, html.indexOf('</head>'));
+      for (const s of ['rel="manifest" href="manifest.webmanifest"', 'rel="apple-touch-icon" href="icons/apple-touch-icon.png"', 'name="apple-mobile-web-app-capable" content="yes"']) assert.ok(head.includes(s), s);
+      const splash = JSON.parse(fs.readFileSync(path.join(root, 'icons', 'splash.json'), 'utf8'));
+      assert.ok(splash.length >= 30);
+      for (const s of splash){
+        assert.ok(head.includes(`<link rel="apple-touch-startup-image" media="${s.media}" href="icons/${s.file}">`), s.file + ' sayfada yok');
+        const [w, h] = pngSize('icons/' + s.file), m2 = s.media.match(/device-width: (\d+)px\) and \(device-height: (\d+)px\) and \(-webkit-device-pixel-ratio: (\d)\) and \(orientation: (\w+)/);
+        const [cw, ch, r] = [+m2[1], +m2[2], +m2[3]], want = m2[4] === 'portrait' ? [cw * r, ch * r] : [ch * r, cw * r];
+        assert.deepEqual([w, h], want, s.file + ' boyutu');
+      }
+    });
+    // Sunucu: istekleri kaydeder; "yeni sürüm" denemesinde index.html ve sw.js yerine verilen metni döndürür.
+    const log = [], over = {};
+    const srv = http.createServer((q, r) => {
+      const u = decodeURIComponent(q.url.split('?')[0]), rel = u.replace(/^\/+/, '') || 'index.html';
+      log.push(rel);
+      if (over[rel] != null){ r.writeHead(200, { 'content-type': TYPES[path.extname(rel)] }); r.end(over[rel]); return; }
+      const f = path.join(root, rel);
+      if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); r.end(); return; }
+      r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+    });
+    await new Promise(r => srv.listen(0, '127.0.0.1', r));
+    const url = `http://127.0.0.1:${srv.address().port}/index.html`;
+    const ap = await openPage(browser, { url, save: { ...OLD_SAVE } });
+    const cached = () => ap.evaluate(async () => (await caches.has('bubu-files')) ? (await (await caches.open('bubu-files')).keys()).map(k => new URL(k.url).pathname.slice(1) + new URL(k.url).search) : []);
+    const core = swConst(swText(), 'CORE'), more = swConst(swText(), 'MORE');
+    await step('web adresinden açılınca kurulur: oyun, resimler ve temel sesler saklanır; internet kesilince de açılır, resimli ve sesli çalışır', async () => {
+      await ap.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 });
+      await ap.waitForFunction(n => caches.open('bubu-files').then(c => c.keys()).then(k => k.length >= n), core.length, { timeout: 30000 });
+      const keys = await cached();
+      assert.equal(keys.length, core.length, keys.join('\n'));
+      for (const f of core) assert.ok(keys.some(k => k.startsWith(f + '?v=')), f + ' saklanmadı');
+      await ap.context().setOffline(true);
+      await ap.reload(); await ap.waitForSelector('.feature, #road', { timeout: 10000 });
+      // İnternet yokken: konuşma dizini, temel ses paketi, hayvan sesleri ve resim atlası cihazdan gelir.
+      await ap.waitForFunction(() => window.__bubu.clip.man && window.__bubu.clip.packs['us-core'] && window.__bubu.fx.pack && document.body.classList.contains('has-art'), null, { timeout: 10000 });
+      const r = await ap.evaluate(() => ({ fonts: document.fonts.check('800 24px "Baloo 2"'), title: document.title }));
+      assert.ok(r.fonts); assert.equal(r.title, 'Bubu ile İngilizce');
+      await ap.context().setOffline(false);
+      assert.deepEqual(ap.__errors.filter(e => !/ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e)), []);
+    });
+    await step('Ebeveyn Köşesi: kurulum yolu ve internetsiz durum yazar; "Hepsini indir" bütün ses paketlerini cihaza alır', async () => {
+      await ap.evaluate(() => window.__bubu.settings()); await ap.waitForSelector('#offline-box');
+      await ap.waitForFunction(() => /Oyun internetsiz de açılır/.test(document.querySelector('#offline-box').textContent), null, { timeout: 8000 });
+      const t0 = await ap.$eval('#offline-box', e => e.textContent);
+      assert.match(t0, /Telefona kurma/); assert.match(t0, /Ana ekrana ekle|Ana Ekrana Ekle|Uygulamayı yükle/); assert.match(t0, new RegExp(`\\d+/${more.length} paket`));
+      await tap(ap, '#offline-box [data-act="pullall"]');
+      await ap.waitForFunction(() => /bütün sesler bu cihazda/.test(document.querySelector('#offline-box').textContent), null, { timeout: 60000 });
+      const keys = await cached();
+      assert.equal(keys.length, core.length + more.length);
+      await ap.screenshot({ path: path.join(SHOTS, 'pwa-parent.png') });
+      await tap(ap, '[data-act="close"]');
+    });
+    await step('yeni sürüm: yalnızca değişen dosya iner (13 MB\'lık paket yeniden inmez); oynamaya başlamadan açılınca yeni sürüm hemen gelir', async () => {
+      const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('</body>', '<!-- yeni sürüm -->\n</body>');
+      let sw = swText();
+      const old = swConst(sw, 'FILES')['index.html'];
+      sw = sw.replace(`"index.html":${JSON.stringify(old)}`, `"index.html":${JSON.stringify([sha(Buffer.from(html)), Buffer.byteLength(html)])}`).replace(/^const VERSION = ".*";$/m, 'const VERSION = "deneme";');
+      assert.ok(sw !== swText());
+      over['index.html'] = html; over['sw.js'] = sw;
+      log.length = 0;
+      await ap.reload();                                        // eski sürüm açılır, tarayıcı arkada sw.js'i yoklar, yenisini kurar
+      await ap.waitForFunction(() => document.documentElement.innerHTML.includes('<!-- yeni sürüm -->'), null, { timeout: 20000 });
+      await ap.waitForSelector('.feature, #road');
+      await ap.waitForFunction(() => caches.open('bubu-files').then(c => c.keys()).then(k => k.filter(x => x.url.includes('index.html')).length === 1), null, { timeout: 10000 });
+      const keys = await cached();
+      assert.equal(keys.length, core.length + more.length, 'eski index.html silinmeli, öteki dosyalar kalmalı');
+      assert.ok(!log.includes('audio/us-core.mp3') && !log.some(f => f.startsWith('audio/us-') || f.startsWith('art/')), 'değişmeyen dosyalar yeniden indi: ' + log.join(', '));
+      assert.ok(log.includes('sw.js') && log.includes('index.html'));
+      delete over['index.html']; delete over['sw.js'];
+      assert.deepEqual(ap.__errors, []);
+    });
+    await ap.context().close();
     srv.close();
   }
 
