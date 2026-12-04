@@ -1144,9 +1144,9 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.equal(await lp.locator('.act.nightly .sb-plate.dusk .sb-stars').count(), 1, 'gece resmi: ay ve yıldızlar');
       const f = await fits(lp); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, 'uyku masalı: ' + JSON.stringify(f));
       await lp.screenshot({ path: path.join(SHOTS, 'night-page.png') });
-      await waitFor(lp, '.stop-done', 90000);
+      await waitFor(lp, '.stop-done', 180000);
       const took = (Date.now() - t0) / 1000;
-      assert.ok(took < 34, 'cümle ve sayfa aralarında uzun bekleme olmamalı (7 sayfa ' + took.toFixed(1) + ' sn sürdü)');
+      assert.ok(took < 75, 'cümle ve sayfa aralarında uzun bekleme olmamalı (16 sayfa ' + took.toFixed(1) + ' sn sürdü)');
       await lp.waitForFunction(() => window.__spoken.some(x => x.text === 'Sweet dreams!'), null, { timeout: 10000 });
       sp = (await spoken(lp)).map(x => x.text).join(' | ');
       assert.match(sp, /It's story time\./); assert.match(sp, /Once upon a time, there was a little owl\./); assert.match(sp, /“Close your eyes, little owl,” said the moon\./);
@@ -1643,10 +1643,12 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     await step('uyku masalı (Ay Kayığı): bütün cümleler yumuşak sesli kayıttan gelir, ninni çalar', async () => {
       await nv.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 8000 });
       await tapStop(nv, 'night4');
-      await waitFor(nv, '.stop-done', 150000); await nv.waitForTimeout(6000);
-      const r = await nv.evaluate(() => ({ miss: window.__bubu.clip.miss, tts: window.__spoken.map(x => x.text), soft: Object.keys(window.__bubu.clip.man.clips).filter(k => k[0] === '~').length, lull: window.__bubu.lull.state.bars }));
+      await waitFor(nv, '.stop-done', 300000); await nv.waitForTimeout(6000);
+      const r = await nv.evaluate(() => ({ miss: window.__bubu.clip.miss, tts: window.__spoken.map(x => x.text), soft: Object.keys(window.__bubu.clip.man.clips).filter(k => k[0] === '~').length, lull: window.__bubu.lull.state.bars,
+        night: Object.keys(window.__bubu.clip.packs).filter(k => /night/.test(k)).sort() }));
       assert.deepEqual(r.miss, []); assert.deepEqual(r.tts, []);
-      assert.ok(r.soft >= 70, 'yumuşak sesli klip sayısı: ' + r.soft);
+      assert.ok(r.soft >= 200, 'yumuşak sesli klip sayısı: ' + r.soft);
+      assert.deepEqual(r.night, ['us-night', 'us-night4'], 'masal açılınca yalnızca ortak gece paketi ile o masalın paketi iner');
       assert.ok(r.lull >= 8, 'ninni ölçüleri: ' + r.lull);
       assert.deepEqual(nv.__errors, []);
     });
