@@ -41,6 +41,9 @@
 
     bindUI() {
       this.stage.addEventListener('contextmenu', (e) => e.preventDefault());
+      // son dokunuş zamanı: kare hızı oyuncu dokunurken hep tam (bkz. durgun)
+      const girdi = () => { this.sonGirdi = performance.now(); };
+      ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart'].forEach((t) => document.addEventListener(t, girdi, { capture: true, passive: true }));
       document.addEventListener('pointerdown', () => RA.audio.unlock(), { capture: true });
       // ses düğmesi üç durumlu: ses ve müzik → yalnız ses (müzik kapalı) → sessiz → ses ve müzik
       const sesDurum = () => (!RA.audio.enabled ? 'kapali' : RA.muzik && RA.muzik.acik ? 'hepsi' : 'ses');
@@ -86,6 +89,7 @@
 
     showScreen(name) { ['menu', 'ws', 'lv'].forEach((s) => { $(s).hidden = s !== name; }); }
     showMenu() {
+      this.sonGirdi = performance.now();
       if (this.lv) clearTimeout(this.lv.endT);
       if (this.kaydet) this.kaydet(); // atölyeden çıkarken şehir kaydedilir
       this.state = 'menu';
@@ -95,6 +99,7 @@
       if (RA.baslikSigdir) RA.baslikSigdir();
     }
     openLevel(id) {
+      this.sonGirdi = performance.now();
       RA.audio.unlock();
       if (!this.lv) this.lv = new RA.LV.Game(this);
       this.state = 'level';
@@ -106,6 +111,7 @@
       this.acc = 0; this.last = performance.now();
     }
     openWorkshop(domain) {
+      this.sonGirdi = performance.now();
       RA.audio.unlock();
       if (!this.ws) this.ws = new RA.Workshop(this);
       this.state = 'workshop';
@@ -126,10 +132,32 @@
       scr.frame(0);
     }
 
+    // Kare hızı (pil ve ısınma için): ekran 90/120/144 Hz olsa da en çok ~60 kare çizilir (simülasyon zaten 60'ta
+    // ilerler). Ekranda bir şey kıpırdamıyorsa (ana ekran, duraklatılmış atölye, bölümde yol çizme aşaması) ve oyuncu
+    // 2,5 sn dokunmadıysa 30 kare yeter. Dokunur dokunmaz tam hıza döner. Kareler ekranın kendi aralığına göre eşit
+    // atlanır (120 Hz'de her ikinci kare), böylece akıcılık bozulmaz.
+    durgun(now) {
+      if (this.manual || now - (this.sonGirdi || 0) < 2500) return false;
+      if (this.state === 'menu') return true;
+      if (this.state === 'workshop') return !!(this.ws && this.ws.paused);
+      if (this.state === 'level') return !!(this.lv && !this.lv.running);
+      return false;
+    }
+    kareAtla(now) {
+      const ham = now - (this.sonTik || now); this.sonTik = now;
+      if (ham > 2 && ham < 50) this.rafAralik = this.rafAralik ? this.rafAralik * 0.9 + ham * 0.1 : ham; // ekranın yenileme aralığı (ms)
+      const durgun = this.durgun(now), hedef = durgun ? 1000 / 30 : 1000 / 60;
+      const n = Math.max(1, Math.floor(hedef / (this.rafAralik || 16.7) + 0.1));
+      this.kareBolen = n; this.sakin = durgun;
+      this.tikSay = ((this.tikSay || 0) + 1) % n;
+      return this.tikSay !== 0;
+    }
+
     loop(now) {
       requestAnimationFrame((t) => this.loop(t));
+      if (this.kareAtla(now)) return; // bu kare çizilmez; geçen süre bir sonraki çizilen kareye eklenir
       let dt = (now - this.last) / 1000; this.last = now;
-      if (dt < 0.1) this.olc(dt); // uzun aralar (arka plan, yükleme) ölçülmez
+      if (dt < 0.1 && !this.sakin) this.olc(dt); // uzun aralar (arka plan, yükleme) ve bilerek yavaşlatılan kareler ölçülmez
       if (dt > 0.1) dt = 0.1;
       if (RA.muzik) { const ws = this.ws, lv = this.lv; RA.muzik.adim(dt, this.state === 'workshop' && ws ? { ekran: 'workshop', gece: ws.world ? ws.world.night : 0, mevsim: ws.city && ws.city.mevsim ? ws.city.mevsim().id : '' } : this.state === 'level' && lv ? { ekran: 'level', gece: lv.view && lv.view.hv && lv.view.hv.gece ? 1 : 0 } : { ekran: 'menu' }); }
       if (RA.ortam) { RA.ortam.ayarla(this.state === 'menu' ? { kus: 0.45, ruzgar: 0.12 } : this.state === 'workshop' ? this.ws.ortamDurum() : this.state === 'level' && this.lv.ortamDurum ? this.lv.ortamDurum() : null); RA.ortam.adim(dt); }
@@ -153,7 +181,8 @@
     const p = this.perf; p.t += dt; p.n++;
     if (p.t < 2) return;
     const ort = p.t / p.n; p.t = 0; p.n = 0;
-    p.yavas = ort > 1 / 40 ? p.yavas + 1 : 0;
+    const beklenen = ((this.kareBolen || 1) * (this.rafAralik || 16.7)) / 1000; // 120 Hz ekranda bilerek atlanan kare yavaşlık sayılmaz
+    p.yavas = ort > Math.max(1 / 40, beklenen * 1.5) ? p.yavas + 1 : 0;
     if (p.yavas >= 2 && this.dpr > 1.5) {
       p.yavas = 0; this.dpr = Math.max(1.5, this.dpr - 0.5);
       this.renderer.setPixelRatio(this.dpr); this.resize(); RA.store.set('dpr', this.dpr);

@@ -46,6 +46,11 @@
       document.querySelectorAll('#ws [data-bolge]').forEach((b) => b.addEventListener('click', () => this.setBolge(b.dataset.bolge)));
       $('ws-back').addEventListener('click', () => this.app.showMenu());
       $('ws-ai').addEventListener('click', () => { $('ws-pop').hidden = true; this.setAI(!this.sim.ai); });
+      // titreşim aç/kapat (bütün oyun için; telefonun kendi titreşim ayarı kapalıysa zaten titremez)
+      this.titresimEtiket = () => { const b = $('ws-titresim'); if (!b) return; const on = RA.titresim.acik; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.querySelector('span.lbl').textContent = RA.t(on ? 'Titreşim: açık' : 'Titreşim: kapalı'); };
+      $('ws-titresim').addEventListener('click', () => { $('ws-pop').hidden = true; RA.titresimAyarla(!RA.titresim.acik); this.titresimEtiket(); this.toast(RA.t(RA.titresim.acik ? 'Titreşim açık: yol çizerken, bağlantıda ve uyarılarda telefon hafifçe titrer.' : 'Titreşim kapalı.')); if (RA.titresim.acik) RA.titret('orta'); RA.audio.play('tap'); });
+      window.addEventListener('ra-dil', () => this.titresimEtiket());
+      this.titresimEtiket();
       $('ws-play').addEventListener('click', () => this.setPaused(!this.paused));
       $('ws-undo').addEventListener('click', () => this.undo());
       $('ws-less').addEventListener('click', () => this.setDensity(this.sim.density - 1));
@@ -184,7 +189,7 @@
     }
     rehberBak(dt) {
       const r = this.rehber; if (r == null || r >= 9) return;
-      if ((this.rehberT = (this.rehberT || 0) - dt) > 0 || this.balonAcik() || this.gorevPanelAcik) return;
+      if ((this.rehberT = (this.rehberT || 0) - dt) > 0 || this.balonAcik() || this.gorevPanelAcik || this.kartAcik()) return; // kart açıkken bekler: aynı anda tek yönerge
       this.rehberT = 0.4;
       const goster = (el, metin, yon, tap) => { if (this.balon(el, RA.t('Rehber'), metin, yon, { mavi: true, sure: 0, tap })) el.dataset.rehber = '1'; };
       if (r === 0 && this.city.waiting().length) { this.rehber = 1; RA.store.set('ws.rehber', 1); }
@@ -382,7 +387,9 @@
     // harita açılmaya başlayınca (ilk yeni bölge) ve rehber bitince görünür
     miniGoster() {
       const M = this.mini; if (!M) return;
-      const goster = this.app.state === 'workshop' && this.world.acikSayi() > 4 && !(this.rehber >= 1 && this.rehber < 9) && !this.kartAcik();
+      // başlangıç bölgeleri (3×3) dışında yeni bir bölge açılmış ve rehber bitmiş olmalı: yeni oyuncuya ilk balon rehberden gelsin
+      const basSayi = (WS.harita().bas || []).length || 4;
+      const goster = this.app.state === 'workshop' && this.world.acikSayi() > basSayi && !(this.rehber != null && this.rehber < 9) && !this.kartAcik();
       if (M.kap.hidden === goster) M.kap.hidden = !goster;
       const ust = $('ws-ust'); if (ust) ust.classList.toggle('mini', goster && this.miniAcik);
       M.kap.classList.toggle('kucuk', !this.miniAcik);
@@ -500,7 +507,9 @@
     }
     onDemand(p, why) {
       const t = WS.City.TYPES[p.type];
-      this.toast(why ? RA.t('{why}: {ask}. Alttaki talep düğmesi seni oraya götürür.', { why: RA.t(why), ask: RA.t(t.ask) }) : RA.t('Yeni talep: {ask}. Alttaki talep düğmesi seni oraya götürür.', { ask: RA.t(t.ask) }));
+      const rehberGosterir = this.rehber != null && this.rehber <= 1; // rehber balonu zaten "bu düğmeye dokun" diyecek
+      if (rehberGosterir) this.toast(why ? RA.t('{why}: {ask}.', { why: RA.t(why), ask: RA.t(t.ask) }) : RA.t('Yeni talep: {ask}.', { ask: RA.t(t.ask) }));
+      else this.toast(why ? RA.t('{why}: {ask}. Alttaki talep düğmesi seni oraya götürür.', { why: RA.t(why), ask: RA.t(t.ask) }) : RA.t('Yeni talep: {ask}. Alttaki talep düğmesi seni oraya götürür.', { ask: RA.t(t.ask) }));
       RA.audio.play('point');
       const b = $('ws-dem'); b.classList.remove('ping'); void b.offsetWidth; b.classList.add('ping');
     }
@@ -624,7 +633,7 @@
           const c = this.cellAt(p.x, p.y);
           if (!c) return;
           const last = this.drag.cells[this.drag.cells.length - 1];
-          if (!last || last.i !== c.i || last.j !== c.j) { this.drag.cells.push(c); this.updatePreview(); }
+          if (!last || last.i !== c.i || last.j !== c.j) { this.drag.cells.push(c); this.updatePreview(); RA.titret('secim'); } // her yeni karede hafif tık
         }
       });
       const end = (e) => {
@@ -769,7 +778,7 @@
         return;
       }
       // bulutlu bölgeye ve denize çizilmez
-      const red = (msg, yer) => { if (yer) this.halkaGoster(yer); this.toast(RA.t(msg), true); RA.audio.play('denied'); RA.vibrate([20, 40, 20]); };
+      const red = (msg, yer) => { if (yer) this.halkaGoster(yer); this.toast(RA.t(msg), true); RA.audio.play('denied'); };
       const A = WS.A, W0 = this.world;
       for (const c of seq) {
         if (!this.grid.inside(c.i, c.j)) continue;
@@ -798,7 +807,7 @@
       }
       if (!r) r = WS.applyStroke(g2, seq, this.tool === 'otoyol' ? 'road' : this.tool, this.style);
       if (r.ok && this.tool === 'otoyol') { for (const c of seq) { const cl = g2.cell(c.i, c.j); if (cl) for (const p of cl.pieces) if (p.type === 'road' && (cl.pieces.length === 1 || p.lv !== 0)) p.hw = 1; } if (!r.info) r.info = RA.t('Otoyol çizildi: araçlar burada çok daha hızlı gider.'); }
-      if (!r.ok) { if (r.msg) { this.toast(r.msg, true); RA.audio.play('denied'); RA.vibrate([20, 40, 20]); } return; }
+      if (!r.ok) { if (r.msg) { this.toast(r.msg, true); RA.audio.play('denied'); } return; }
       // nehrin üstünde yalnızca düz köprü, dağın içinde yalnızca tünel (kavşak ve çıkmaz yok)
       for (const c of seq) {
         if (!g2.inside(c.i, c.j)) continue;
@@ -1525,6 +1534,7 @@
     }
     resize(w, h) {
       this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+      if (this.world) this.world.pikselBirim = h / 2 / Math.tan(T.MathUtils.degToRad(this.camera.fov / 2)); // 1 birim, d uzaklıkta pikselBirim / d piksel
       const top = $('ws-gorev') && $('ws-gorev').offsetHeight ? $('ws-gorev') : $('ws-city') && $('ws-city').offsetHeight ? $('ws-city') : $('ws').querySelector('.ws-top'), bar = $('ws').querySelector('.ws-bar');
       const tb = top && top.offsetHeight ? top.getBoundingClientRect().bottom - this.app.stage.getBoundingClientRect().top + 6 : 70;
       const zm = $('ws').querySelector('.ws-zoom');

@@ -764,8 +764,10 @@
         this.anims = this.anims.filter((a) => now - a.t0 <= 1.7);
         if (bitti) { this.dirty = true; this.bulutlar(); } else this.bulutYerlestir();
       }
-      const s = RA.clamp(viewD / 60, 0.9, 2.6);
-      for (const sp of this.levhalar || []) sp.scale.set(2.6 * s, 2.6 * s * (112 / 384), 1);
+      // bölge levhaları ekranda okunur boyda kalır (yaklaşık 110 piksel genişlik, yazı ~11 piksel); yan yana iki
+      // bölgenin levhası birbirine değmesin diye en çok 15 birim (bölge 16 birim)
+      const gen = RA.clamp((110 * (viewD || 60)) / (this.pikselBirim || 1700), 2.4, 15);
+      for (const sp of this.levhalar || []) sp.scale.set(gen, gen * (112 / 384), 1);
     }
   }
   WS.World = World;

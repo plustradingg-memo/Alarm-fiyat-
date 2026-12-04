@@ -112,6 +112,9 @@
       s.connect(f); f.connect(g); g.connect(this.master); s.start(t0); s.stop(t0 + dur + 0.05);
     },
     play(name) {
+      // titreşim sesten bağımsızdır: ses kapalıyken de çalışır (bkz. RA.titret)
+      const h = { switch: 'hafif', record: 'basari', clear: 'basari', denied: 'uyari', locked: 'uyari', end: 'hata', light: 'secim', select: 'secim' }[name];
+      if (h && RA.titret) RA.titret(h);
       if (!this.ctx || !this.enabled) return;
       switch (name) {
         case 'switch': this.noise(0.09, 1800, 2, 0.35); this.tone(140, 0.12, 'square', 0.12); this.noise(0.06, 900, 3, 0.25, 0.07); break;
@@ -135,7 +138,28 @@
       }
     },
   });
-  RA.vibrate = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* yok */ } };
+  /* ---------- dokunsal geri bildirim (titreşim) ----------
+   * Uygulamada telefonun kendi titreşim motoru çalışır (iPhone'da Taptic Engine, Android'de sistemin dokunma geri
+   * bildirimi; mobil kabuk 'titresim:<tür>' mesajını alır). Tarayıcıda navigator.vibrate (yalnızca oyuncu sayfaya
+   * dokunduktan sonra). Telefonun titreşim ayarı kapalıysa titremez; oyundan da kapatılır (Atölye → ⋯ → Titreşim).
+   * Türler: secim (çok hafif tık: yol çizerken her kare), hafif (çizim tamam), orta (köprü kuruldu), basari (bağlandı,
+   * kazandın, görev), uyari (olmaz / reddedildi), hata (kaybettin). */
+  const TITRESIM_MS = { secim: 5, hafif: 10, orta: 18, basari: [12, 50, 18], uyari: [18, 40, 18], hata: [26, 45, 26] };
+  const titresimSon = {};
+  RA.titresim = { acik: RA.store.get('titresim', true) !== false, sayac: 0, son: '' };
+  RA.titresimAyarla = (on) => { RA.titresim.acik = !!on; RA.store.set('titresim', !!on); };
+  RA.titret = (tur) => {
+    if (!RA.titresim.acik || !TITRESIM_MS[tur]) return false;
+    const now = performance.now();
+    if (now - (titresimSon[tur] || -1e9) < (tur === 'secim' ? 40 : 120)) return false; // aynı tür üst üste binmez
+    titresimSon[tur] = now; RA.titresim.sayac++; RA.titresim.son = tur;
+    try {
+      if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage('titresim:' + tur);
+      else if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(TITRESIM_MS[tur]);
+    } catch (e) { /* yok */ }
+    return true;
+  };
+  RA.vibrate = (ms) => RA.titret(Array.isArray(ms) ? 'uyari' : 'hafif'); // eski çağrılar
 
   /* ---------- yol (eşit aralıklı örneklenmiş çoklu çizgi) ---------- */
   const STEP = 0.05;

@@ -906,11 +906,17 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await atolye('road');
   await page.evaluate(require('fs').readFileSync(path.join(__dirname, 'baglan.js'), 'utf8')); // sayfa yenilendiği için yardımcı yeniden yüklenir
   const rh = async () => page.evaluate(() => { const ws = RA.app.ws; ws.rehberT = 0; ws.frame(0.5); const b = document.getElementById('ws-balon'); return { r: ws.rehber, b: b && !b.hidden ? b.textContent : '', yon: b && b.dataset.yon, toast: document.getElementById('ws-toast').textContent }; });
+  const ilkEkran = await page.evaluate(() => { const ws = RA.app.ws; ws.frame(0.05); const k = document.getElementById('ws-mini'), b = document.getElementById('ws-balon'); return { mini: !k.hidden, balon: b && !b.hidden ? b.textContent : '' }; });
+  ok(!ilkEkran.mini && !/Mini harita/.test(ilkEkran.balon), 'yeni oyuncu: mini harita ve balonu rehberden önce çıkmadı (ilk balon rehberin)');
   await page.evaluate(() => { RA.app.manual = true; RA.app.advance(9); });
   let rhD = await rh();
   ok(rhD.r === 1 && rhD.yon === 'alt' && /Yeni talep geldi/.test(rhD.b), 'ilk talep gelince rehber talep düğmesini gösterdi: "' + rhD.b.replace(/^Rehber/, '') + '"');
+  ok(!/talep düğmesi/.test(rhD.toast), 'rehber düğmeyi gösterirken üstteki yazı aynı şeyi tekrar etmedi: "' + rhD.toast + '"');
   await page.locator('#ws-dem').tap(); rhD = await rh();
-  ok(rhD.r === 2 && rhD.yon === 'alt' && /Yol aracını seç/.test(rhD.b), 'talebe gidince Yol aracını gösterdi');
+  const kartRehber = await page.evaluate(() => ({ kart: RA.app.ws.kartAcik(), dugme: [...document.querySelectorAll('#ws-kart .dugmeler button')].map((b) => b.textContent).join('|') }));
+  ok(rhD.r === 2 && kartRehber.kart && /Yol aracını seç/.test(kartRehber.dugme) && !rhD.b, 'talebe gidince tek yönerge: kart "Yol aracını seç" diyor, rehber balonu kartın üstüne binmedi');
+  await page.evaluate(() => RA.app.ws.kartKapat()); rhD = await rh();
+  ok(rhD.r === 2 && rhD.yon === 'alt' && /Yol aracını seç/.test(rhD.b), 'kart kapanınca rehber Yol aracını gösterdi');
   await page.locator('#ws [data-tool="road"]').tap(); rhD = await rh();
   ok(rhD.r === 3 && /sürükle/.test(rhD.toast), 'Yol seçilince ne yapacağını yazdı: "' + rhD.toast + '"');
   await page.evaluate(() => { window.__baglan(); RA.app.ws.setTool('look'); }); rhD = await rh();

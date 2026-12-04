@@ -116,7 +116,7 @@
         if (res.usage.bridges + this.planCount(plans, 'bridge') > (L.bridges || 0)) res = LV.fail('Köprü hakkın bitti ({n}).', { n: L.bridges || 0 });
         else if (res.usage.tunnels + this.planCount(plans, 'tunnel') > (L.tunnels || 0)) res = LV.fail(this.mode === 'rail' ? 'Tünel hakkın bitti ({n}).' : 'Alt geçit hakkın bitti ({n}).', { n: L.tunnels || 0 });
       }
-      if (!res.ok) { this.lastFail = res; if (!silent) { this.toast(this.failText(res), true); RA.audio.play('denied'); RA.vibrate([20, 40, 20]); if (res.at) this.flash(res.at); } return false; }
+      if (!res.ok) { this.lastFail = res; if (!silent) { this.toast(this.failText(res), true); RA.audio.play('denied'); if (res.at) this.flash(res.at); } return false; }
       // yolların kavuştuğu yeni noktalar (kavşak, birleşme, bina girişi): öpüşme animasyonu
       const old = this.net, kisses = [];
       for (const n of res.nodes) {
@@ -881,7 +881,7 @@
       const l = Math.hypot(dir.x, dir.z) || 1;
       const pl = { id: (this.planId = (this.planId || 0) + 1), x: P.x, z: P.z, dx: dir.x / l, dz: dir.z / l, type: kind };
       if (this.tryCommit(this.strokes, this.choices, this.txt(kind === 'bridge' ? '{Name} kuruldu! Şimdi buradan geçen yolları çiz: köprü yönündeki yol üstten, onu kesen yol alttan geçer.' : '{Name} kuruldu! Şimdi buradan geçen yolları çiz: alt geçit yönündeki yol alttan, onu kesen yol üstten geçer.', kw), null, false, (this.plans || []).concat([pl]))) {
-        this.view.kiss(P.x, P.z, 1.3); RA.vibrate(15); RA.audio.play('point');
+        this.view.kiss(P.x, P.z, 1.3); RA.titret('orta'); RA.audio.play('point');
       }
     }
     useSpot(sp) {
@@ -893,7 +893,7 @@
         const left = ((kind === 'bridge' ? this.level.bridges : this.level.tunnels) || 0) - (kind === 'bridge' ? this.net.usage.bridges : this.net.usage.tunnels) - this.planCount(this.plans, kind) - 1;
         const done = sp.act !== 'merge' ? '{Name} yapıldı.' : kind === 'bridge' ? '{Name} yapıldı: iki yol birleşip üstten geçiyor.' : '{Name} yapıldı: iki yol birleşip alttan geçiyor.';
         if (this.tryCommit(strokes, sp.choices, this.txt(done, kw) + ' ' + (left > 0 ? this.txt('Kalan hak: {n}.', { n: left }) : this.txt('Hakkın bitti.')))) {
-          this.view.kiss(sp.x, sp.z, 1.4); RA.vibrate(15);
+          this.view.kiss(sp.x, sp.z, 1.4); RA.titret('orta');
         }
         return;
       }
@@ -1272,6 +1272,7 @@
         if (!last || Math.hypot(g.x - last.x, g.z - last.z) > 0.12) d.raw.push({ x: RA.clamp(g.x, -LV.C.BX, LV.C.BX), z: RA.clamp(g.z, -LV.C.BZ, LV.C.BZ) });
         let L = 0; for (let k = 1; k < d.raw.length; k++) L += Math.hypot(d.raw[k].x - d.raw[k - 1].x, d.raw[k].z - d.raw[k - 1].z);
         this.view.preview(d.raw, this.net.usage.len + L * 0.95 <= this.level.budget);
+        const adim = Math.floor(L / 1.5); if (adim > (d.tik || 0)) { d.tik = adim; RA.titret('secim'); } // çizilen yol uzadıkça hafif tık
       });
       const end = (e) => {
         this.ptrs.delete(e.pointerId);

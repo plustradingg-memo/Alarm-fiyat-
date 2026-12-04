@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import * as StoreReview from 'expo-store-review';
+import * as Haptics from 'expo-haptics';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import OYUN from './oyun/oyun';
 import UYGULAMA from './app.json';
@@ -24,6 +25,23 @@ const CIHAZ_DILI = (() => { try { return Intl.DateTimeFormat().resolvedOptions()
 const SURUM = (UYGULAMA.expo && UYGULAMA.expo.version) || '';
 // mağazanın kendi puan penceresi (Apple/Google kuralı: önce soru sorup süzmeyiz; görünüp görünmeyeceğine mağaza karar verir)
 const puanIste = () => { StoreReview.isAvailableAsync().then((olur) => (olur ? StoreReview.requestReview() : null)).catch(() => {}); };
+// dokunsal geri bildirim: oyun 'titresim:<tür>' mesajı gönderir. iPhone'da Taptic Engine, Android'de sistemin dokunma
+// geri bildirimi (telefonun titreşim/dokunma ayarı kapalıysa titremez). Eski Android'de desteklenmeyen tür yedeğe düşer.
+const A = Haptics.AndroidHaptics;
+const ANDROID_TITRESIM = {
+  secim: [A.Clock_Tick], hafif: [A.Context_Click], orta: [A.Virtual_Key],
+  basari: [A.Confirm, A.Virtual_Key], uyari: [A.Reject, A.Long_Press], hata: [A.Reject, A.Long_Press],
+};
+const titret = (tur) => {
+  try {
+    if (Platform.OS === 'android') {
+      const [ana, yedek] = ANDROID_TITRESIM[tur] || [A.Context_Click];
+      Haptics.performAndroidHapticsAsync(ana).catch(() => { if (yedek) Haptics.performAndroidHapticsAsync(yedek).catch(() => {}); });
+    } else if (tur === 'secim') Haptics.selectionAsync().catch(() => {});
+    else if (tur === 'hafif' || tur === 'orta') Haptics.impactAsync(tur === 'orta' ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    else Haptics.notificationAsync(tur === 'basari' ? Haptics.NotificationFeedbackType.Success : tur === 'hata' ? Haptics.NotificationFeedbackType.Error : Haptics.NotificationFeedbackType.Warning).catch(() => {});
+  } catch (e) {}
+};
 // her ekranın üst (çentik) ve alt (sistem çubuğu) rengi
 const RENK = {
   menu: { ust: '#87c3e1', alt: '#8cc966', yazi: 'dark' },
@@ -61,6 +79,7 @@ function Oyun() {
     else if (m === 'cik') BackHandler.exitApp();
     else if (m.startsWith('ekran:')) setEkran(m.slice(6));
     else if (m === 'puan') puanIste();
+    else if (m.startsWith('titresim:')) titret(m.slice(9));
   }, []);
 
   return (
