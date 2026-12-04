@@ -6461,7 +6461,9 @@ const SB_STORY = {
     { bg: 'room', a: [['H', 47, 93, 26, { id: 'hero', in: 'r' }]],
       t: ['It is morning. The sun is up.', '{N} wakes up.', '“What a nice day!” says {N}. “Let\'s go out!”'], c: [[1, 'hero', 'hop'], [2, 'hero', 'talk']] },
     { bg: 'room', a: [['H', 24, 93, 25, { id: 'hero', f: 1 }], ['🎒', 50, 94, 19, { id: 'bag' }], ['🍎', 66, 93, 10, { id: 'i1', k: 'fruits:apple' }], ['🍞', 78, 95, 11, { id: 'i2', k: 'food:bread' }], ['bottle', 90, 94, 7, { id: 'i3', k: 'food:water' }]],
-      t: ['{N} takes a little bag.', 'An apple, some bread and water.', '“I am ready!” says {N}.'], c: [[0, 'bag', 'hop'], [1, 'i1', 'hop'], [1, 'i2', 'hop'], [1, 'i3', 'hop'], [2, 'hero', 'hop']] }
+      t: ['{N} takes a little bag.', 'An apple, some bread and water.', '“I am ready!” says {N}.'], c: [[0, 'bag', 'hop'],   // elma, ekmek ve su sırayla çantaya girer; "Hazırım!"da çanta kahramanın yanına gelir
+        [1, 'i1', 'go', 50, 90, 200], [1, 'i1', 'hide', 1100], [1, 'i2', 'go', 50, 90, 800], [1, 'i2', 'hide', 1700], [1, 'i3', 'go', 50, 90, 1400], [1, 'i3', 'hide', 2300],
+        [2, 'bag', 'to', 37, 95], [2, 'hero', 'hop']] }
   ],
   places: [
     { id: 'park', say: 'The park!', label: 'The park', card: { bg: 'park', a: SB_TREES.concat([['🌷', 40, 88, 12, {}], ['🌻', 64, 90, 13, {}]]) },
@@ -6569,7 +6571,7 @@ const SB_STORY = {
     { bg: 'sunset', a: [['H', 16, 95, 23, { id: 'hero', f: 1 }], ['🐦', 72, 30, 6, { sh: 0, m: 'fly' }]],
       t: ['The sun goes down.', '“It is time to go home,” says {N}.', '{N} walks home.'], c: [[2, 'hero', 'to', 52, 95]] },
     { bg: 'night', a: [['H', 76, 62, 21, { id: 'hero' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['💤', 64, 32, 8, { id: 'zzz', sh: 0, m: 'fly', hid: 1 }]],
-      t: ['{N} is at home.', '“I helped a friend today!” says {N}.', 'Good night, {N}. Sweet dreams.', 'The end.'], c: [[2, 'zzz', 'show']] }
+      t: ['{N} is at home.', '“I helped a friend today!” says {N}.', 'Good night, {N}. Sweet dreams.', 'The end.'], c: [[2, 'hero', 'nap', 300], [2, 'zzz', 'show']] }   // "iyi geceler"de kahramanın gözleri kapanır
   ]
 };
 const SB_END = 'The end.', SB_COUNT = 'Tap and count!';
