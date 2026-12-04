@@ -8667,7 +8667,7 @@ function allLines(){
   }));
   return L;
 }
-window.__bubu = { lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
+window.__bubu = { native: NATIVE, lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];

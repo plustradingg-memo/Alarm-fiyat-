@@ -38,12 +38,13 @@ await shot(dev, '01-ana-sayfa');
 
 // 1) Uygulama kendini yerel uygulama olarak tanıyor; service worker yok
 const env = await page.evaluate(async () => ({
-  native: typeof NATIVE !== 'undefined' && NATIVE,
+  native: window.__bubu.native,
+  cap: window.Capacitor ? `${window.Capacitor.getPlatform && window.Capacitor.getPlatform()} isNative=${window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()} eklentiler=${Object.keys(window.Capacitor.Plugins || {}).join('/')}` : 'Capacitor yok',
   sw: 'serviceWorker' in navigator ? (await navigator.serviceWorker.getRegistrations()).length : 0,
   proto: location.protocol + '//' + location.host,
   ua: navigator.userAgent.replace(/.*Chrome\/([\d.]+).*/, 'Chrome $1')
 }));
-check('yerel uygulama olarak açıldı, service worker yok', env.native === true && env.sw === 0, `${env.proto}, ${env.ua}`);
+check('yerel uygulama olarak açıldı, service worker yok', env.native === true && env.sw === 0, `native=${env.native}, sw=${env.sw}, ${env.cap}, ${env.proto}, ${env.ua}`);
 
 // 2) Sesler uygulamanın içinden okunuyor ve çözülüyor
 const audio = await page.evaluate(async () => {
@@ -75,10 +76,16 @@ await shot(dev, '03-durak');
 const inStop = await page.evaluate(() => document.body.classList.contains('focus-mode'));
 check('durak açılıyor', inStop);
 
+// 5a) Tanı: geri tuşu olayı JavaScript'e ulaşıyor mu? (sayaç dinleyicisi; oyunun kendi dinleyicisine dokunmaz)
+const diag = async () => page.evaluate(() => ({ bk: window.__bk || 0, doc: window.__bkDoc || 0, focus: document.body.classList.contains('focus-mode'), road: !!document.querySelector('#road'), groups: !!document.querySelector('#groups'), hist: history.length, state: JSON.stringify(history.state) }));
+await page.evaluate(() => { try { window.Capacitor.Plugins.App.addListener('backButton', () => { window.__bk = (window.__bk || 0) + 1; }); } catch (e) { window.__bkErr = String(e); } document.addEventListener('backbutton', () => { window.__bkDoc = (window.__bkDoc || 0) + 1; }); });
+await sleep(500);
+const focusWin = (adb('shell', 'dumpsys', 'window').split('\n').find(l => /mCurrentFocus/.test(l)) || '').trim();
+console.log('odak:', focusWin, 'önce:', JSON.stringify(await diag()));
 // 5) Android geri tuşu: duraktan konuya, konudan ana sayfaya; ana sayfada uygulama kapanmaz, arka plana alınır
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); await sleep(1200);
-const b1 = await page.evaluate(() => ({ focus: document.body.classList.contains('focus-mode'), road: !!document.querySelector('#road') }));
-check('geri tuşu: duraktan konuya döner', !b1.focus && b1.road);
+const b1 = await diag();
+check('geri tuşu: duraktan konuya döner', !b1.focus && b1.road, JSON.stringify(b1) + ' ' + focusWin.slice(0, 80));
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); await sleep(1000);
 check('geri tuşu: konudan ana sayfaya döner', await page.evaluate(() => !!document.querySelector('#groups')));
 await page.evaluate(() => window.__bubu.settings()); await sleep(800);
