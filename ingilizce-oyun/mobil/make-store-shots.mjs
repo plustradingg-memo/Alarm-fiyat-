@@ -19,7 +19,8 @@ const srv = http.createServer((q, r) => {
   const f = path.join(root, path.normalize(rel));
   if (!f.startsWith(root)){ r.writeHead(403); r.end(); return; }
   fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
-}).listen(0, '127.0.0.1');
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const URL_ = `http://127.0.0.1:${srv.address().port}/index.html`;
 
 const DEVICES = [
