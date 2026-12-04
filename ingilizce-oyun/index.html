@@ -7786,7 +7786,7 @@ function viewStop(i){
     const TOTAL = branch ? ST.open.length + ST.places[0].pages.length + ST.places[0].fork.a.pages.length + ST.close.length : ST.pages.length;
     let H = SB_HEROES[0], pageNo = 0;
     const got = [];
-    preloadPacks(calm ? ['night'] : ['story', 'animals', 'food', 'fruits', 'toys', 'clothes', 'nature', 'vehicles', 'vegetables', 'numbers']);
+    preloadPacks(calm ? ['night', stop.id] : ['story', 'animals', 'food', 'fruits', 'toys', 'clothes', 'nature', 'vehicles', 'vegetables', 'numbers']);
     const tx = s => s.replace(/\{N\}/g, H.n);
     const plate = (pg, dead) => sbPlate(pg, dead, H);
     // Sayfa çevrilirken eski resim bir kâğıt yaprağı gibi sola doğru döner; altından yeni sayfa görünür.
@@ -8047,9 +8047,14 @@ function allLines(){
   PATH.forEach(st => { if (!NUM_TYPES.test(st.type)) (st.lines || []).forEach(l => add(l[1], 'core')); });
   if (PATH.some(st => st.tricks && st.tricks.length)) ['No Bubu says? Tap the hand!', "Bubu didn't say!", 'Tap the hand!'].forEach(t => add(t, 'core'));
   PATH.forEach(st => { if (st.type === 'says') st.items.forEach(it => add(A(it[1].slice(0, -1)), 'core')); if (st.pages){ add(st.title, 'core'); st.pages.forEach(pg => pg.lines.forEach(t => add(t, 'core'))); } });
-  PATH.forEach(st => { if (st.type !== 'adventure') return;
-    if (st.story.calm) sbLines(st.story).concat(["It's story time.", 'Listen.', SB_END, 'Good night!', 'Sweet dreams!']).forEach(t => add('~' + t, 'night'));     // yumuşak sesle okunacaklar
-    else { const V = sbVoices(st.story); sbLines(st.story).forEach(t => add(t, 'story' + (V[t] ? '@' + V[t] : ''))); } });
+  // Uyku masalları yumuşak sesle okunur ("~"). Her masalın kendi paketi vardır (night1…): uzun masal açılırken yalnızca onun sesleri iner.
+  // Kapak ve son cümleleri ile birden çok masalda geçen cümleler ortak 'night' paketindedir.
+  const CALM = PATH.filter(st => st.type === 'adventure' && st.story.calm), inTales = {};
+  CALM.forEach(st => new Set(sbLines(st.story)).forEach(t => { inTales[t] = (inTales[t] || 0) + 1; }));
+  ["It's story time.", 'Listen.', SB_END, 'Good night!', 'Sweet dreams!'].concat(Object.keys(inTales).filter(t => inTales[t] > 1)).forEach(t => add('~' + t, 'night'));
+  CALM.forEach(st => sbLines(st.story).forEach(t => add('~' + t, st.id)));
+  PATH.forEach(st => { if (st.type !== 'adventure' || st.story.calm) return;
+    const V = sbVoices(st.story); sbLines(st.story).forEach(t => add(t, 'story' + (V[t] ? '@' + V[t] : ''))); });
   PATH.forEach(st => { if (st.type === 'sort') add(st.ask, 'core'); if (st.type === 'count' || st.type === 'paint') st.items.forEach(it => add(it[2], 'core')); });
   PATH.forEach(st => { if (st.qa) [st.model.q, st.model.ans].concat(st.qa.map(r => r.q)).forEach(t => add(t, 'core')); });
   // Sayı oyunlarının cümleleri kendi paketindedir (durak açılırken yüklenir); başka yerde de geçenler eski paketinde kalır.
