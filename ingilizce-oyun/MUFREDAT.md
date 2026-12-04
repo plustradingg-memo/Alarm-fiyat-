@@ -3,7 +3,7 @@
 ## Öğretim yaklaşımı
 
 - **Sun → uygula → kullan.** Her öğren durağı önce 4 kelimeyi tek tek sunar (resim, kelime, "Say it!", kalıp cümle), sonra oyunla uygulatır.
-- **Kelime kendi yerinde görünür.** Somut kelimelerin kartında resim, geçtiği yerin önünde durur: inek çiftlikte, aslan ormanda, elma mutfak masasında, otobüs yolda, tren raylarda, gemi denizde, roket uzayda, şapka ve oyuncak sade bir oda köşesinde. Arka planda kelime listesinden başka bir şey bulunmaz (yatak kartında ikinci bir yatak yoktur); soyut kelimelerde (renk, sayı, duygu, fiil) arka plan yoktur.
+- **Kelime kendi yerinde görünür.** Somut kelimelerin kartında resim, geçtiği yerin önünde durur: inek çiftlikte, aslan savanda, elma mutfak masasında, otobüs yolda, tren raylarda, gemi denizde, roket uzayda, şapka ve oyuncak sade bir oda köşesinde. Arka planda kelime listesinden başka bir şey bulunmaz (yatak kartında ikinci bir yatak yoktur); soyut kelimelerde (renk, sayı, duygu, fiil) arka plan yoktur.
 - **Kelime tek başına kalmaz.** Her kelime bir kalıp cümleyle öğretilir: "It's a cat.", "I like apples!", "I can run.".
 - **Sarmal tekrar.** Her kelimenin ne kadar bilindiği izlenir (güç 0–5). Her durağın oyununa önceki duraklardan en zayıf 2 kelime karışır; her konunun sonundaki tekrar durağı o konunun en zayıf 6 kelimesini sorar.
 - **Üç oyun türü.** Dinle-dokun (anlama), kutuya koy (dinle ve yap), eşleştirme (hafıza). Evet/hayır oyunu kaldırıldı: 4–6 yaşta resme bakıp "yanlış cümleyi" reddetmek kafa karıştırıyor; çocuk her zaman doğru cümleyi duyar ve doğru resmi seçer.
@@ -91,8 +91,8 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 4 | Farm chant | Tekerleme | cow, horse, sheep, duck | Cow, cow, moo, moo, moo! |
 | 5 | Bu ne? | Soru-cevap | dog, fish, horse, cow, sheep, duck | What is it? It's a cat. / It says woof. What is it? / It can swim. What is it? / Where is …? |
 | 6 | Bubu on the Farm (Çiftlikte) | Kısa resimli kitap (resimde bul) | cow, apple, duck | Bubu is on the farm. Hello, animals! |
-| 7 | Orman | Öğren + eşleştirme | lion, elephant, monkey, giraffe | It's a lion. |
-| 8 | Jungle chant | Tekerleme | lion, monkey, elephant, giraffe | Lion, lion, roar, roar, roar! |
+| 7 | Vahşi hayvanlar | Öğren + eşleştirme | lion, elephant, monkey, giraffe | It's a lion. |
+| 8 | Wild animal chant | Tekerleme | lion, monkey, elephant, giraffe | Lion, lion, roar, roar, roar! |
 | 9 | Bubu at the Zoo (Hayvanat bahçesi) | Kısa resimli kitap (resimde bul) | lion, banana, elephant | Bubu is at the zoo. So many animals! |
 | 10 | Kim? | Soru-cevap | cow, dog, cat, duck, lion, sheep | Who says tweet? The bird says tweet! / Who says …? |
 | 11 | Nerede yaşar? | Sınıflandırma | cow, tiger, horse, monkey, sheep, elephant | Farm or jungle? / The cow lives on the farm. |
