@@ -68,8 +68,14 @@ HOMO = [('two', 'to', 'too', '2'), ('four', 'for', '4'), ('eight', 'ate', '8'), 
         ('t', 'tea', 'tee'), ('u', 'you'), ('v', 'vee'), ('w', 'double u', 'double you', 'double-u'), ('x', 'ex'), ('y', 'why'), ('z', 'zee', 'zed')]
 MAP = {w: g[0] for g in HOMO for w in g}
 DIGITS = dict(zip('0123456789', 'zero one two three four five six seven eight nine'.split()))
+TEENS = 'ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
+TENS = dict(zip(range(2, 10), 'twenty thirty forty fifty sixty seventy eighty ninety'.split()))
+def numword(n):
+    """10–99 arası sayının İngilizcesi: 13 -> thirteen, 21 -> twenty one, 30 -> thirty."""
+    return TEENS[n - 10] if n < 20 else TENS[n // 10] + ('' if n % 10 == 0 else ' ' + DIGITS[str(n % 10)])
 def norm(t):
-    t = re.sub(r'\d', lambda m: ' ' + DIGITS[m.group()] + ' ', t.lower().replace('10', ' ten '))     # "678-910" -> six seven eight nine ten
+    t = re.sub(r'(?<!\d)([1-9]\d)(?!\d)', lambda m: ' ' + numword(int(m.group(1))) + ' ', t.lower())   # tek başına iki basamaklı sayı: "21" -> twenty one
+    t = re.sub(r'\d', lambda m: ' ' + DIGITS[m.group()] + ' ', t.replace('10', ' ten '))     # "678-910" -> six seven eight nine ten
     t = re.sub(r"[^a-z0-9' -]+", ' ', t.lower().replace('’', "'"))
     for k in sorted(MAP, key=len, reverse=True):
         if ' ' in k or "'" in k or '-' in k: t = re.sub(r'(?<![a-z0-9])' + re.escape(k) + r'(?![a-z0-9])', MAP[k], t)

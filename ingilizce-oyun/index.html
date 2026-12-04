@@ -6412,6 +6412,8 @@ const NUM_EN = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eigh
 const NUMK = n => 'numbers:' + NUM_EN[n];
 const NUMSAY = n => capital(NUM_EN[n]) + '!';
 const NUM_NOTE = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25, 587.33, 659.25];      // do majör: her sayının kendi notası
+// 10'dan büyük sayılar: birler basamağının notası, bir oktav yukarıda (11 ve 21 → 1'in notası; 20 ve 30 → 10'un notası).
+const numNote = n => NUM_NOTE[((n - 1) % 10 + 10) % 10] * (n > 10 ? 2 : 1);
 // Sayı kartı: rakamın yanında o kadar parmak ve o kadar nesne gösterilir ("Three apples!").
 const NUM_TYPES = /^(touch|train|rocket|cake|pop|song|trace)$/;      // Sayılar konusunun oyun türleri
 const NUM_OBJ = ['', 'nature:sun', 'animals:cat', 'fruits:apple', 'vehicles:car', 'nature:star', 'food:egg', 'nature:flower', 'toys:balloon', 'food:cookie', 'animals:duck'];
@@ -7443,7 +7445,7 @@ function viewStop(i){
         if (done) return;
         if (el.classList.contains('on')){ retrigger(el, 'soft'); if (!T.speaking) T.say([['en', NUMSAY(+el.dataset.c)]]); return; }
         if (phase !== 'count') return;
-        have++; el.classList.add('on'); el.classList.remove('hint-glow'); el.dataset.c = have; $('.tc-n', el).textContent = have; retrigger(el, 'soft'); sfx.pop(); sfx.bar(NUM_NOTE[have - 1]);
+        have++; el.classList.add('on'); el.classList.remove('hint-glow'); el.dataset.c = have; $('.tc-n', el).textContent = have; retrigger(el, 'soft'); sfx.pop(); sfx.bar(numNote(have));
         f.dataset.have = have;
         if (have < n){ T.say([['en', NUMSAY(have)]]); return; }
         phase = 'pick'; f.dataset.phase = 'pick'; row.classList.remove('wait');
@@ -7488,7 +7490,7 @@ function viewStop(i){
           const wg = $(`#field .wagon[data-k="${k}"]`); if (!wg) return;
           retrigger(wg, 'soft');
           if (k === gap){ sfx.hmm(); await wait(700); }
-          else { sfx.bar(NUM_NOTE[seq[k] - 1]); await T.beat([['en', NUMSAY(seq[k])]], 420, prompt); }
+          else { sfx.bar(numNote(seq[k])); await T.beat([['en', NUMSAY(seq[k])]], 420, prompt); }
           if (!live()) return;
         }
         T.talk(prompt, prompt);
@@ -7536,7 +7538,7 @@ function viewStop(i){
         if (done || el.classList.contains('lit')) return;
         const x = WORD[el.dataset.key];
         if (x.num !== cur){ sfx.hmm(); retrigger(el, 'soft'); miss++; if (miss >= 2) glow(tEl()); T.talkSoon([['en', askText(x.cat, WORD[NUMK(cur)])]], now()); return; }
-        el.classList.add('lit'); el.classList.remove('hint-glow'); sfx.bar(NUM_NOTE[cur - 1]); miss = 0;
+        el.classList.add('lit'); el.classList.remove('hint-glow'); sfx.bar(numNote(cur)); miss = 0;
         const d = $('#rk-now'); d.textContent = cur; d.style.setProperty('--d', DIGIT_COLORS[(cur - 1) % 10]); retrigger(d, 'bump');
         cur--;
         f.dataset.want = cur ? NUMK(cur) : '';
@@ -7578,7 +7580,7 @@ function viewStop(i){
       T.demo = () => pointHand($('#candles'));
       viewActs.candle = el => {
         if (done || phase !== 'candles') return;
-        have++; sfx.pop(); sfx.bar(NUM_NOTE[have - 1]); el.classList.remove('hint-glow');
+        have++; sfx.pop(); sfx.bar(numNote(have)); el.classList.remove('hint-glow');
         $('#cake-top').insertAdjacentHTML('beforeend', `<i class="candle in" style="--cc:${CC[(have - 1) % CC.length]}"><b class="flame"></b></i>`);
         f.dataset.have = have; const cn = $('#count-num'); cn.textContent = have; retrigger(cn, 'bump');
         if (have < n){ T.say([['en', NUMSAY(have)]]); return; }
@@ -7912,8 +7914,8 @@ function viewStop(i){
         const o = pg.a[+el.dataset.n][4] || {}, w = o.k && WORD[o.k];
         if (C && el.dataset.id === C.id && (mode === 'count' || mode === 'counted')){
           retrigger(el, 'poke');
-          if (el.dataset.c){ sfx.bar(NUM_NOTE[+el.dataset.c - 1]); if (!T.speaking) T.say([['en', NUMSAY(+el.dataset.c)]]); return; }
-          const k = ++counted; el.dataset.c = k; el.insertAdjacentHTML('beforeend', `<b class="sb-num">${k}</b>`); sfx.pop(); sfx.bar(NUM_NOTE[k - 1]); rd++;
+          if (el.dataset.c){ sfx.bar(numNote(+el.dataset.c)); if (!T.speaking) T.say([['en', NUMSAY(+el.dataset.c)]]); return; }
+          const k = ++counted; el.dataset.c = k; el.insertAdjacentHTML('beforeend', `<b class="sb-num">${k}</b>`); sfx.pop(); sfx.bar(numNote(k)); rd++;
           $('.sb', b).dataset.counted = k;
           if (k < CN){ T.say([['en', NUMSAY(k)]]); return; }
           mode = 'counted'; mark('y'); sfx.good(); confettiAt(el, 18); cnts().forEach(x => fx.sparkles(x, 3));
