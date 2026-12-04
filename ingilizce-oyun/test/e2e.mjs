@@ -107,12 +107,24 @@ async function drag(page, fromSel, toSel){
   for (let k = 1; k <= 12; k++) await page.mouse.move(x0 + (x1 - x0) * k / 12, y0 + (y1 - y0) * k / 12);
   await page.mouse.up();
 }
+// Konu sayfasından ana sayfaya geri düğmesiyle döner. Konu sayfası açıldıktan kısa süre sonra Bubu'ya doğru kayar;
+// dokunuş o kaymayla çakışırsa düğme ekrandan çıkar ve dokunuş boşa gider. Bu yüzden kayma bitince en üste çıkılıp dokunulur.
+async function backHome(page){
+  await page.waitForSelector('.group-head .back-btn'); await page.waitForTimeout(300);
+  await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(100);
+  await tap(page, '.back-btn'); await page.waitForSelector('#groups');
+}
+// Bir duraktan ana sayfaya: duraktan çıkış bilerek önce o durağın konu sayfasına döner, oradan ana sayfaya geçilir.
+async function goHome(page){
+  await page.evaluate(() => { window.__bubu.go('home'); if (!document.getElementById('groups')) window.__bubu.go('home'); });
+  await page.waitForSelector('#groups');
+}
 // Durağı kimliğiyle açar: gerekirse önce konu kartına girer.
 async function tapStop(page, id){
   await page.waitForSelector('#groups, #road', { timeout: 20000 });   // yavaş makinede ana sayfa henüz çizilmemiş olabilir
   if (!(await page.locator(`#road [data-act="stop"][data-id="${id}"]`).count())){
     // Konu sayfası sıradaki durağa kaymış olabilir (geri düğmesi üst çubuğun altında kalır): önce en üste çık.
-    if (!(await page.locator('#groups').count())){ await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(120); await tap(page, '.back-btn'); await page.waitForSelector('#groups'); }
+    if (!(await page.locator('#groups').count())) await backHome(page);
     const g = await page.evaluate(k => { const st = window.__bubu.path.find(s => s.id === k); return window.__bubu.groups[st.g].id; }, id);
     await tap(page, `.gcard[data-g="${g}"]`); await page.waitForSelector(`#road [data-act="stop"][data-id="${id}"]`);
   }
@@ -725,7 +737,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await rp.screenshot({ path: path.join(SHOTS, 'path-group.png') });
       await tap(rp, '#road .stop[data-id="chant3"]'); await rp.waitForTimeout(400);
       assert.equal(await rp.locator('#road').count(), 1, 'kilitli durak açılmamalı');
-      await tap(rp, '.back-btn'); await rp.waitForSelector('#groups');
+      await backHome(rp);
       await tap(rp, '.gcard[data-g="animals"]'); await rp.waitForSelector('#road');
       await tap(rp, '#road .stop.now');
       assert.equal(await rp.isVisible('.topbar'), false);
@@ -761,7 +773,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.equal(await rp.isVisible('.topbar'), true);
       assert.equal(await rp.locator('#road .stop.done').count(), 3, 'duraktan çıkınca konu sayfasına dönülür');
       assert.equal(await rp.locator('#road .stop.now').getAttribute('data-id'), 'chant3');
-      await tap(rp, '.back-btn'); await rp.waitForSelector('#groups');
+      await backHome(rp);
       assert.match(await rp.locator('.gcard[data-g="animals"] .g-n').innerText(), /3\s*\/\s*16/);
       await tap(rp, '.gcard[data-g="food"]'); await rp.waitForSelector('#road');
       await tap(rp, '#road .stop[data-id="picnic"]'); await rp.waitForTimeout(400);
@@ -937,7 +949,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       const sp = (await spoken(gp)).map(x => x.text).join(' | ');
       assert.match(sp, /You finished it all!/); assert.match(sp, /A big gift for your pet!/); assert.match(sp, /Who says (hello|goodbye|good morning|good night|please|thank you|sorry|you're welcome)\?|Hello! How are you\?|Milk, please!/);
       await tap(gp, '.end-actions [data-act="exit"]'); await gp.waitForSelector('#road');
-      await tap(gp, '.back-btn'); await gp.waitForSelector('#groups');
+      await backHome(gp);
       assert.equal(await gp.locator('.gcard[data-g="greetings"] .g-gift').count(), 1);
       await gp.screenshot({ path: path.join(SHOTS, 'groups-home.png'), fullPage: true });
       await tap(gp, '[data-act="pet"]'); await waitFor(gp, '.pet-scene.room'); await gp.waitForTimeout(600);
@@ -2002,7 +2014,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await tapStop(wp, 'r1_spell');
       for (let r = 0; r < 5; r++) await orderRound(wp, r === 0);
       await doneOk(wp, 'r1_spell');
-      await wp.evaluate(() => window.__bubu.go('home')); await wp.waitForSelector('#groups');
+      await goHome(wp);
       await clearSpoken(wp);
       await tapStop(wp, 'sch_build');
       const first = await orderRound(wp, true);
@@ -2047,7 +2059,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       for (const pg of pages) for (const s of pg.t) assert.ok(said.includes(s), 'okunmadı: ' + s);
       await pickRound(bp, 'tap', 'k', true);
       await doneOk(bp, 'r1_book');
-      await bp.evaluate(() => window.__bubu.go('home')); await bp.waitForSelector('#groups');
+      await goHome(bp);
       await tapStop(bp, 'cls_book');
       await bp.waitForSelector('[data-act="rbmode"][data-m="self"]'); await bp.waitForTimeout(550);
       await tap(bp, '[data-act="rbmode"][data-m="self"]');
@@ -2112,7 +2124,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
           f = await fits(fp); if (f.bodyOverflow > 4 || f.wide > 0 || f.docOverflow > 4) bad.push(id + '-b ' + JSON.stringify(f));
         }
         await fp.screenshot({ path: path.join(SHOTS, `r79-${vw}x${vh}.png`) });
-        assert.deepEqual(bad, []);
+        assert.deepEqual(bad, [], 'taşan ekranlar: ' + bad.join(' | '));
         assert.deepEqual(fp.__errors, []);
       }, 'r79');
       await fp.context().close();
