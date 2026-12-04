@@ -1,0 +1,48 @@
+name: Bubu ile İngilizce sitesi (GitHub Pages)
+
+# Yalnızca ingilizce-oyun/ içindeki uygulama dosyaları yayınlanır
+# (sayfa, service worker, manifest, simgeler, resimler, sesler, yazı tipleri).
+# Testler, araçlar, notlar ve depodaki diğer proje siteye girmez.
+
+on:
+  push:
+    branches: [claude/nice-gates-0qq937]
+    paths:
+      - 'ingilizce-oyun/**'
+      - '.github/workflows/bubu-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: bubu-pages
+  cancel-in-progress: true
+
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Yalnızca uygulama dosyalarını topla
+        run: |
+          mkdir _site
+          cd ingilizce-oyun
+          cp -r index.html sw.js manifest.webmanifest icons art audio fonts ../_site/
+          du -sh ../_site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
