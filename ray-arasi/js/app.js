@@ -19,7 +19,9 @@
       this.renderer.setPixelRatio(RA.quality.dpr);
       this.dpr = RA.quality.dpr;
       RA.maxAniso = Math.min(16, this.renderer.capabilities.getMaxAnisotropy() || 8);
-      this.perf = { t: 0, n: 0, yavas: 0 };
+      // kare ölçümü; deneme: bu açılış önceki oturumun önerdiği bir üst kalite kademesiyle başladı
+      this.perf = { t: 0, n: 0, yavas: 0, hizli: 0, oneri: false, deneme: !!RA.store.get('kaliteDeneme', 0) };
+      RA.store.set('kaliteDeneme', 0);
       this.renderer.outputEncoding = T.sRGBEncoding;
       this.renderer.toneMapping = T.ACESFilmicToneMapping;
       this.renderer.toneMappingExposure = 1.0;
@@ -169,13 +171,15 @@
         this.renderer.toneMappingExposure = (scr === this.lv && scr.view.hv && scr.view.hv.pozlama) || 1;
         this.renderer.setScissorTest(false);
         this.renderer.setViewport(0, 0, this.w, this.h);
+        RA.kaliteSahne(scr.scene);
         this.renderer.render(scr.scene, scr.camera);
       }
     }
   }
 
-  // Kare süresi izlenir: art arda iki 2 sn'lik dilimde ortalama 1/40 sn'den uzunsa çözünürlük bir kademe düşer
-  // (3 → 2,5 → 2 → 1,5) ve sonraki açılışlar için hatırlanır. Böylece güçlü telefon tam keskinlikte, zayıf olan akıcı kalır.
+  // Kare süresi izlenir: art arda iki 2 sn'lik dilimde ortalama 1/40 sn'den uzunsa kalite bir kademe düşer ve sonraki
+  // açılışlar için hatırlanır. Önce çözünürlük (3 → 2,5 → 2 → 1,5); hâlâ yetişemiyorsa ikinci kademe: gölge haritası yarı
+  // boy, çözünürlük 1,25, gölgeler kapalı, en son çözünürlük 1. Güçlü telefon tam kalitede, zayıf olan akıcı kalır.
   App.prototype.olc = function (dt) {
     if (this.manual) return;
     const p = this.perf; p.t += dt; p.n++;
@@ -183,10 +187,37 @@
     const ort = p.t / p.n; p.t = 0; p.n = 0;
     const beklenen = ((this.kareBolen || 1) * (this.rafAralik || 16.7)) / 1000; // 120 Hz ekranda bilerek atlanan kare yavaşlık sayılmaz
     p.yavas = ort > Math.max(1 / 40, beklenen * 1.5) ? p.yavas + 1 : 0;
-    if (p.yavas >= 2 && this.dpr > 1.5) {
-      p.yavas = 0; this.dpr = Math.max(1.5, this.dpr - 0.5);
-      this.renderer.setPixelRatio(this.dpr); this.resize(); RA.store.set('dpr', this.dpr);
+    p.hizli = ort < beklenen * 1.15 ? p.hizli + 1 : 0;
+    if (p.yavas >= 2 && this.kaliteDusur()) {
+      p.yavas = 0; p.hizli = 0; p.oneri = true; // bu oturumda yükseltme önerilmez
+      if (p.deneme) { p.deneme = false; RA.store.set('kaliteBekle', Date.now() + 3 * 864e5); } // denenen üst kademe yetmedi: 3 gün denenmez
+    } else if (p.hizli >= 30 && !p.oneri) {
+      // bir dakika boyunca tam hızda: bir üst kademe sonraki açılışta denenir (oyun ortasında gölge açıp takılma yapmaz)
+      p.oneri = true;
+      const ust = Date.now() > RA.store.get('kaliteBekle', 0) ? this.kaliteUstu() : null;
+      if (ust) { RA.store.set('dpr', ust[0]); RA.store.set('kalite', ust[1]); RA.store.set('kaliteDeneme', 1); }
     }
+  };
+  // bir üst kademe [çözünürlük, kalite] (düşürme sırasının tersi); en üstteyse null
+  App.prototype.kaliteUstu = function () {
+    const Q = RA.quality, d = this.dpr, s = Q.seviye, e = 1e-6;
+    if (s >= 2 && d < Math.min(1.25, Q.dprTam) - e) return [Math.min(1.25, Q.dprTam), 2];
+    if (s >= 2) return [d, 1];
+    if (d < Math.min(1.5, Q.dprTam) - e) return [Math.min(1.5, Q.dprTam), s];
+    if (s >= 1) return [d, 0];
+    if (d < Q.dprTam - e) return [Math.min(Q.dprTam, d + 0.5), 0];
+    return null;
+  };
+  // bir kademe düşür; düşecek kademe kalmadıysa false
+  App.prototype.kaliteDusur = function () {
+    const Q = RA.quality, dpr = (v) => { this.dpr = v; this.renderer.setPixelRatio(v); this.resize(); RA.store.set('dpr', v); };
+    if (this.dpr > 1.5) dpr(Math.max(1.5, this.dpr - 0.5));
+    else if (Q.seviye < 1) RA.kaliteAyarla(1, true);
+    else if (this.dpr > 1.25) dpr(1.25);
+    else if (Q.seviye < 2) RA.kaliteAyarla(2, true);
+    else if (this.dpr > 1) dpr(1);
+    else return false;
+    return true;
   };
   RA.App = App;
   function boot() {

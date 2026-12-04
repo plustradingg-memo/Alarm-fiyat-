@@ -353,23 +353,37 @@
       this.yukseklikHesapla(null);
     }
     // düz kareler (yol, ray, bina) zemine oturur; alt geçit karelerinde zeminde delik açılır
+    // Yükseklikler ve delikler öncekiyle aynıysa (düzenleme düz arazide kaldıysa) zemin ağı yeniden hesaplanmaz: false döner.
     yukseklikHesapla(duz, delik) {
       const VX = this.VX, VZ = this.VZ, EW = this.EW, EH = this.EH, pos = this.zgeo.attributes.position.array;
+      const yeniGeo = this.hsGeo !== this.zgeo || !this.hs;
       const h = (this.hs = this.hs || new Float32Array(VX * VZ));
-      h.set(this.taban);
-      if (duz) for (const n of duz) { const ie = n % EW, je = Math.floor(n / EW); for (let b = 2 * je; b <= 2 * je + 2; b++) for (let a = 2 * ie; a <= 2 * ie + 2; a++) h[b * VX + a] = 0; }
-      for (let n = 0; n < VX * VZ; n++) pos[n * 3 + 1] = h[n];
-      this.zgeo.attributes.position.needsUpdate = true;
-      // üçgenler (alt geçit kareleri hariç)
-      const idx = [];
-      for (let je = 0; je < EH; je++) for (let ie = 0; ie < EW; ie++) {
-        if (delik && delik.has(je * EW + ie)) continue;
-        for (let qb = 0; qb < 2; qb++) for (let qa = 0; qa < 2; qa++) {
-          const a = 2 * ie + qa, b = 2 * je + qb, v0 = b * VX + a, v1 = v0 + 1, v2 = v0 + VX, v3 = v2 + 1;
-          idx.push(v0, v2, v1, v1, v2, v3);
-        }
+      const t = (this.hsT = this.hsT && this.hsT.length === VX * VZ ? this.hsT : new Float32Array(VX * VZ));
+      t.set(this.taban);
+      if (duz) for (const n of duz) { const ie = n % EW, je = Math.floor(n / EW); for (let b = 2 * je; b <= 2 * je + 2; b++) for (let a = 2 * ie; a <= 2 * ie + 2; a++) t[b * VX + a] = 0; }
+      let yukDegisti = yeniGeo;
+      if (!yukDegisti) for (let n = 0; n < t.length; n++) if (t[n] !== h[n]) { yukDegisti = true; break; }
+      const delikK = delik && delik.size ? [...delik].sort((a, b) => a - b).join(',') : '';
+      const delikDegisti = yeniGeo || delikK !== this.delikK;
+      if (!yukDegisti && !delikDegisti) return false;
+      this.hsGeo = this.zgeo; this.delikK = delikK;
+      if (yukDegisti) {
+        h.set(t);
+        for (let n = 0; n < VX * VZ; n++) pos[n * 3 + 1] = h[n];
+        this.zgeo.attributes.position.needsUpdate = true;
       }
-      this.zgeo.setIndex(idx);
+      // üçgenler (alt geçit kareleri hariç): yalnızca delikler değişince
+      if (delikDegisti) {
+        const idx = [];
+        for (let je = 0; je < EH; je++) for (let ie = 0; ie < EW; ie++) {
+          if (delik && delik.has(je * EW + ie)) continue;
+          for (let qb = 0; qb < 2; qb++) for (let qa = 0; qa < 2; qa++) {
+            const a = 2 * ie + qa, b = 2 * je + qb, v0 = b * VX + a, v1 = v0 + 1, v2 = v0 + VX, v3 = v2 + 1;
+            idx.push(v0, v2, v1, v1, v2, v3);
+          }
+        }
+        this.zgeo.setIndex(idx);
+      }
       this.zgeo.computeVertexNormals();
       // su kareleri
       const o = new T.Object3D(); this.suIm.count = 0;
@@ -381,6 +395,7 @@
         this.suIm.setMatrixAt(this.suIm.count++, o.matrix);
       }
       this.suIm.instanceMatrix.needsUpdate = true;
+      return true;
     }
     // bir noktadaki zemin yüksekliği (süsler yokuşa otursun)
     zeminY(x, z) {
@@ -480,15 +495,26 @@
       }
       const delik = new Set(); if (delikIc) for (const s of delikIc) { const [i, j] = s.split(',').map(Number); delik.add((j + PAY) * EW + (i + PAY)); }
       this.yukseklikHesapla(duz, delik);
-      // süsler: boş karelerde, zemine oturarak
+      // süsler: boş karelerde, zemine oturarak. Her süsün matrisi saklanır; yalnızca altındaki zemin yüksekliği değişenler
+      // yeniden hesaplanır (büyük şehirde her düzenlemede on binlerce matris yeniden kurulmasın).
       for (const k in this.ims) this.ims[k].count = 0;
+      if (this.susPer !== this.per) {
+        let top = 0; for (const L of this.per) top += L.length;
+        this.susPer = this.per; this.susM = new Float32Array(top * 16); this.susY = new Float32Array(top).fill(NaN);
+      }
+      const SM = this.susM, SY = this.susY;
+      let di = 0;
       for (let n = 0; n < this.per.length; n++) {
-        if (bos.has(n)) continue;
-        for (const q of this.per[n]) {
-          const im = this.ims[q[0]]; const y = this.zeminY(q[1], q[3]);
-          if (y < SU_Y + 0.05 && q[0] !== 'kaya') continue; // suya düşen süs çizilmez
-          o.position.set(q[1], q[2] + y, q[3]); o.rotation.set(0, q[7] || 0, 0); o.scale.set(q[4], q[5], q[6]); o.updateMatrix();
-          const m = im.count++; im.setMatrixAt(m, o.matrix); if (q[8] != null) im.setColorAt(m, col.setHex(q[8]));
+        const L = this.per[n];
+        if (bos.has(n)) { di += L.length; continue; }
+        for (const q of L) {
+          const im = this.ims[q[0]]; const y = this.zeminY(q[1], q[3]), d16 = di * 16;
+          if (y < SU_Y + 0.05 && q[0] !== 'kaya') { di++; continue; } // suya düşen süs çizilmez
+          if (SY[di] !== y) { o.position.set(q[1], q[2] + y, q[3]); o.rotation.set(0, q[7] || 0, 0); o.scale.set(q[4], q[5], q[6]); o.updateMatrix(); o.matrix.toArray(SM, d16); SY[di] = y; }
+          const m = im.count++, ia = im.instanceMatrix.array, m16 = m * 16;
+          for (let t = 0; t < 16; t++) ia[m16 + t] = SM[d16 + t];
+          if (q[8] != null) im.setColorAt(m, col.setHex(q[8]));
+          di++;
         }
       }
       for (const k in this.ims) { const im = this.ims[k]; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }

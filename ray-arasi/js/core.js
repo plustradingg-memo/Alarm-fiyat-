@@ -352,9 +352,10 @@
       g.translate(0, -(h - 2 * r) / 2, 0);
       g.computeVertexNormals();
     }
+    g.userData.cached = true; // ortak geometri: sahne bırakılırken silinmez (yeniden yüklenmesin)
     geoCache[key] = g; return g;
   };
-  RA.geo = function (key, make) { if (!geoCache[key]) geoCache[key] = make(); return geoCache[key]; };
+  RA.geo = function (key, make) { if (!geoCache[key]) { geoCache[key] = make(); geoCache[key].userData.cached = true; } return geoCache[key]; };
 
   /* ---------- malzemeler ---------- */
   const matCache = {};
@@ -473,8 +474,9 @@
   };
 
   /* ---------- statik geometriyi malzemeye göre birleştir (çizim çağrısı azaltma) ---------- */
-  RA.mergeStatic = function (root, opts) {
-    opts = opts || {};
+  // mergeKovalar: kökün altındaki birleştirilebilir parçaları malzeme anahtarına göre kovalara yazar (parçalar kökten çıkar).
+  // Her kova: { mat, cast, recv, pos, nor, uv, n }. Atölyenin parça önbelleği kovaları saklayıp birleştirir.
+  RA.mergeKovalar = function (root) {
     root.updateMatrixWorld(true);
     const groups = new Map();
     const remove = [];
@@ -491,8 +493,8 @@
     // Kopya geometri üretmeden doğrudan birleşik dizilere yazılır (eskisi her parça için toNonIndexed + clone yapıyordu):
     // köşe konumu dünya matrisiyle, normal normal matrisiyle dönüştürülür; normali olmayan geometride yüz normali kullanılır.
     const nm = new T.Matrix3();
-    const out = new T.Group();
-    groups.forEach((gr) => {
+    const out = new Map();
+    groups.forEach((gr, key) => {
       const pos = new Float32Array(gr.total * 3), nor = new Float32Array(gr.total * 3), uv = new Float32Array(gr.total * 2);
       let v = 0;
       for (const o of gr.list) {
@@ -520,14 +522,23 @@
           v++;
         }
       }
-      const bg = new T.BufferGeometry();
-      bg.setAttribute('position', new T.BufferAttribute(pos, 3));
-      bg.setAttribute('normal', new T.BufferAttribute(nor, 3));
-      bg.setAttribute('uv', new T.BufferAttribute(uv, 2));
-      bg.computeBoundingSphere();
-      const m = new T.Mesh(bg, gr.mat); m.castShadow = gr.cast; m.receiveShadow = gr.recv; m.matrixAutoUpdate = false;
-      out.add(m);
+      out.set(key, { mat: gr.mat, cast: gr.cast, recv: gr.recv, pos, nor, uv, n: gr.total });
     });
+    return out;
+  };
+  // bir kovadan birleşik çizim nesnesi; kutu verilirse sınır küresi ondan çıkar (köşeleri yeniden taramaz)
+  RA.kovaMesh = function (kv, kutu) {
+    const bg = new T.BufferGeometry();
+    bg.setAttribute('position', new T.BufferAttribute(kv.pos, 3));
+    bg.setAttribute('normal', new T.BufferAttribute(kv.nor, 3));
+    bg.setAttribute('uv', new T.BufferAttribute(kv.uv, 2));
+    if (kutu && !kutu.isEmpty()) { bg.boundingBox = kutu.clone(); bg.boundingSphere = kutu.getBoundingSphere(new T.Sphere()); } else bg.computeBoundingSphere();
+    const m = new T.Mesh(bg, kv.mat); m.castShadow = kv.cast; m.receiveShadow = kv.recv; m.matrixAutoUpdate = false;
+    return m;
+  };
+  RA.mergeStatic = function (root) {
+    const out = new T.Group();
+    RA.mergeKovalar(root).forEach((kv) => out.add(RA.kovaMesh(kv)));
     return out;
   };
 
@@ -647,7 +658,8 @@
     const sun = new T.DirectionalLight(o.sun, o.sunI);
     sun.position.set(o.sunPos[0], o.sunPos[1], o.sunPos[2]);
     sun.target.position.set(o.sunTarget ? o.sunTarget[0] : 0, 0, o.sunTarget ? o.sunTarget[2] : 0);
-    sun.castShadow = true;
+    sun.castShadow = RA.quality.golge; sun.userData.golgeli = true; // zayıf telefonda gölge kapalı olabilir (RA.kaliteSahne)
+    scene.userData.kalite = RA.quality.seviye;
     const sz = o.shadowSize || 20;
     const cam = sun.shadow.camera;
     cam.left = -sz; cam.right = sz; cam.top = sz; cam.bottom = -sz; cam.near = 1; cam.far = 120;
@@ -660,9 +672,31 @@
 
   // Mobil cihazlar için kalite ayarı
   const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 820);
-  // Çözünürlük ekranın kendi piksel yoğunluğu (en çok 3); cihaz yetişemezse oyun kendiliğinden bir kademe düşürür
-  // ve bunu hatırlar (app.js). Gölge haritası telefonda 2048, bilgisayarda 4096.
+  // Çözünürlük ekranın kendi piksel yoğunluğu (en çok 3); cihaz yetişemezse oyun kendiliğinden kademe kademe düşürür
+  // ve bunu hatırlar (app.js): çözünürlük 1,5'e kadar, sonra gölge haritası yarı boy, çözünürlük 1,25, gölgeler kapalı,
+  // en son çözünürlük 1. Gölge haritası telefonda 2048, bilgisayarda 4096.
   const dprKayit = RA.store.get('dpr', null);
   const dprTam = Math.min(window.devicePixelRatio || 1, 3);
-  RA.quality = { mobile, shadow: mobile ? 2048 : 4096, dpr: dprKayit ? Math.min(dprTam, dprKayit) : dprTam };
+  const golgeTam = mobile ? 2048 : 4096;
+  RA.quality = { mobile, seviye: 0, shadow: golgeTam, golge: true, dprTam, dpr: dprKayit ? Math.min(dprTam, dprKayit) : dprTam };
+  // kalite kademesi: 0 tam, 1 gölge haritası yarı boy, 2 gölge yok
+  RA.kaliteAyarla = function (seviye, kaydet) {
+    seviye = RA.clamp(seviye | 0, 0, 2);
+    RA.quality.seviye = seviye; RA.quality.shadow = seviye >= 1 ? golgeTam / 2 : golgeTam; RA.quality.golge = seviye < 2;
+    if (kaydet) RA.store.set('kalite', seviye);
+  };
+  RA.kaliteAyarla(RA.store.get('kalite', 0));
+  // sahnenin gölgeli güneşini o anki kaliteye uydur: kalite düşünce her sahne çizilmeden önce bir kez güncellenir.
+  // Gölge kapanınca ışık gölge düşürmez (malzemeler gölgesiz yeniden derlenir), harita küçülünce eski harita bırakılır.
+  RA.kaliteSahne = function (scene) {
+    if (!scene || scene.userData.kalite === RA.quality.seviye) return;
+    scene.userData.kalite = RA.quality.seviye;
+    scene.traverse((o) => {
+      if (!o.isDirectionalLight || !o.userData.golgeli) return;
+      o.castShadow = RA.quality.golge;
+      const n = RA.quality.shadow;
+      if ((o.shadow.mapSize.x !== n || !o.castShadow) && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } // eski harita GPU'da kalmasın
+      o.shadow.mapSize.set(n, n);
+    });
+  };
 })();

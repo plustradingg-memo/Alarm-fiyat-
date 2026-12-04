@@ -269,14 +269,17 @@
       const sk = (q) => q.i + ',' + q.j + ',' + q.k + ',' + q.din;
       const prev = new Map([[sk(start), null]]);
       const queue = [start], dests = [];
-      while (queue.length) {
-        const st = queue.shift();
+      // genişlik öncelikli arama. Kuyruk dizinle okunur (shift büyük ağda her adımda diziyi kaydırıyordu); istenen hedef
+      // (prefer) bulununca arama biter: ilk bulunuşu tam aramadakiyle aynıdır, sonuç değişmez.
+      let bulunan = null;
+      ara: for (let qi = 0; qi < queue.length; qi++) {
+        const st = queue[qi];
         const p = net.piece(st.i, st.j, st.k);
         if (!p) continue;
         const ports = WS.ports(p.m);
         if (st !== start && ports.length === 1 && p.lv === 0) {
           const key = st.i + ',' + st.j; const L = this.lots.get(key);
-          if (L && key !== originKey && (L.count + L.incoming < L.cap || key === zorla)) dests.push({ kind: 'lot', key, st });
+          if (L && key !== originKey && (L.count + L.incoming < L.cap || key === zorla)) { const x = { kind: 'lot', key, st }; dests.push(x); if (prefer && key === prefer) { bulunan = x; break ara; } }
           continue;
         }
         for (const dout of ports) {
@@ -286,7 +289,9 @@
           const a = net.after(m); if (!a) continue;
           if (a.out) {
             if (a.isk) { const F = this.feribotAt(st.i, st.j); if (!F || (F.st !== 'gel' && F.st !== 'yanas')) continue; } // feribot uzaktayken iskeleye gidilmez
-            const key = 'x' + st.i + ',' + st.j + ',' + dout; if (key !== originKey) dests.push({ kind: 'exit', key, st, dout }); continue;
+            const key = 'x' + st.i + ',' + st.j + ',' + dout;
+            if (key !== originKey) { const x = { kind: 'exit', key, st, dout }; dests.push(x); if (prefer && key === prefer) { bulunan = x; break ara; } }
+            continue;
           }
           const ns = { i: a.i, j: a.j, k: a.k, din: a.din, via: dout };
           const k2 = sk(ns); if (prev.has(k2)) continue;
@@ -294,7 +299,7 @@
         }
       }
       if (!dests.length) return null;
-      let d = prefer ? dests.find((x) => x.key === prefer) : null;
+      let d = bulunan || (prefer ? dests.find((x) => x.key === prefer) : null);
       if (!d) {
         // evden işe, okula, alışverişe; oradan eve. Boş yeri çok olan yer daha çok araç çeker.
         // Şehir dışı çıkışları toplamda sınırlı bir pay alır (çok çıkış olsa da araçlar şehir içinde kalır).

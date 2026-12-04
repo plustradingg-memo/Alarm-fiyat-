@@ -282,6 +282,7 @@
         ms.camera.aspect = w / h; ms.camera.updateProjectionMatrix();
         const yb = this.app.h - (y + h);
         r.setViewport(x, yb, w, h); r.setScissor(x, yb, w, h);
+        RA.kaliteSahne(ms.scene);
         r.render(ms.scene, ms.camera);
       });
       r.setScissorTest(false);
