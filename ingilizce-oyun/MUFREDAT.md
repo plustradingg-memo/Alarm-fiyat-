@@ -1,4 +1,4 @@
-# 4–6 yaş müfredatı (16 konu, 160 durak)
+# 4–6 yaş müfredatı (18 konu, 184 durak)
 
 ## Öğretim yaklaşımı
 
@@ -24,6 +24,11 @@
   - *Renkli balonlar:* "Pop three red balloons!" — renk ve sayı aynı cümlede, iki bilgiyi birlikte dinleme.
   - *Rakam çizme:* rakamın üstündeki noktalar yazılış yönünde parmakla izlenir (ya da sırayla dokunulur); bitince o kadar nesne belirir. Yanlış çizgi yoktur, yalnızca sıradaki nokta ilerler.
   - *Ksilofon şarkısı:* Bubu "One, two, three, four, five!" derken çubuklar sırayla çalar; sonra çocuk birden ona kendi çalar. Her sayının kendi notası vardır (kalın → ince), sıra kulakla da duyulur.
+- **Sayılar 11–30: onluk mantığı.** 10'dan büyük sayı ezberlenecek yeni bir isim gibi değil, "on ve birkaç" olarak gösterilir. Onlar her yerde mavi, birler turuncudur (rakamda, kutularda, trende); rakamın altında 2×5'lik onluk kutuları durur. Bubu her sayıyı aynı kalıpla bağlar ve cümle hep sayının adıyla biter: "Ten and three make thirteen!", "Two tens make twenty!", "Twenty and three make twenty-three!", "Three tens make thirty!".
+  - *Onluk kutusu:* yumurta kolisi (11–20) ve elma kasası (21–30). Dolu kutular hazır gelir ve sayılır ("Ten!", "Twenty!"); çocuk tavuğa ya da ağaca dokundukça bir yumurta / elma eklenir, Bubu sayar; istenen sayıya gelince kaynak kapanır (fazlası eklenmez), sonra rakam seçilir. 20. yumurtadan her zaman bir civciv çıkar (rastgele değil).
+  - *Sayı yolu:* kurbağa (10'dan) ya da tavşan (20'den) başlangıç taşında bekler. "Hop to fifteen!" denince çocuk 15'e dokunur; hayvan taş taş zıplar, Bubu her zıplayışı sayar (sayı doğrusu ve "sonra ne gelir" duygusu). Yalnızca söylenen taş yürütür; başka bir taşa dokununca o taşın sayısı söylenir ve soru yinelenir.
+  - *Dinleme:* "On üç mü, otuz mu?" turunda yalnızca iki seçenek vardır ve karışan çiftler sorulur (thirteen / thirty, twelve / twenty, fourteen / twenty-four).
+  - Tren, rakam çizme, ksilofon ve tekerleme aynı oyunların iki basamaklı hâlidir.
 - **Melodi.** Tekerlemelerde her satırın dört notalık ezgisi ve ritmi vardır; sözler ritmin üstüne söylenir (şarkıcı sesi değil).
 - **Günün ısınması.** Günde bir kez, bütün konulardan en zayıf ve en uzun süredir sorulmamış 5 kelimelik kısa tekrar (aralıklı tekrar).
 - **Ev bağlantısı.** Durak sonunda ebeveyne Türkçe küçük bir öneri ("Evde deneyin"); ebeveyn raporu konu ilerlemesini ve zorlanılan kelimeleri gösterir.
@@ -61,7 +66,7 @@ Kurallar duraklardakiyle aynıdır: yanlış seçim cezalandırılmaz (hayvan ne
 
 ## Konu grupları
 
-Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
+Ana sayfada 18 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
 
 ### Selamlaşma (Hello!) — 6 durak
 
@@ -130,7 +135,7 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 13 | Lunch Time (Öğle yemeği) | Kısa resimli kitap (resimde bul) | soup, cheese, ice cream | Bubu is hungry! It's time for lunch! |
 | 14 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Sayılar (Numbers) — 18 durak
+### Sayılar 1–10 (Numbers) — 18 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
@@ -152,6 +157,40 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 16 | Kaç tane? 2 | Soru-cevap | eight, ten, three, nine, seven, one | How many stars? Seven stars! / How many …? |
 | 17 | Roket geri sayımı | Geri sayım (roket) | three, five, ten | 3→1, 5→1, 10→1 / Blast off! |
 | 18 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+
+### Sayılar 11–20 (Numbers 11–20) — 12 durak
+
+| # | Durak | Tür | Kelimeler | Kalıp |
+|---|---|---|---|---|
+| 1 | Sayılar 11–14 | Öğren + eşleştirme | eleven, twelve, thirteen, fourteen | It's number eleven. |
+| 2 | Yumurta kutusu | Onluk kutusu doldur | eleven, thirteen, twelve, fourteen | Eleven eggs, please! / Ten and one make eleven! |
+| 3 | Sayılar 15–18 | Öğren + kutuya koy | fifteen, sixteen, seventeen, eighteen | It's number fifteen. |
+| 4 | Sayı treni 8–20 | Sıradaki sayı (tren) | eleven, twelve, sixteen, seventeen, twenty | What comes next? / Eight, nine, ten, eleven! |
+| 5 | Rakam çiz 11–20 | Rakam çizme | twelve, fourteen, seventeen, twenty | Draw number twelve! / It's number twelve. |
+| 6 | Sayılar 19–20 | Öğren + eşleştirme | nineteen, twenty, eleven, twelve | It's number nineteen. |
+| 7 | Teen chant | Tekerleme | fourteen, sixteen, seventeen | Four, fourteen! Four, fourteen! |
+| 8 | Kurbağa zıplıyor | Sayı yolu (zıpla) | twelve, thirteen, fifteen, sixteen, eighteen, twenty | Hop to twelve! / The frog is home! |
+| 9 | Kaç tane? 11–20 | Soru-cevap | thirteen, fifteen, eleven, eighteen, sixteen | How many stars? Twelve stars! / How many …? |
+| 10 | Yumurta kutusu 2 | Onluk kutusu doldur | fifteen, seventeen, nineteen, twenty | Fifteen eggs, please! / Ten and five make fifteen! |
+| 11 | Count to Twenty | Şarkı (ksilofon) | 11–20 | Eleven, twelve, thirteen, fourteen, fifteen! Sixteen, seventeen, eighteen, nineteen, twenty! I can count to twenty! |
+| 12 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+
+### Sayılar 21–30 (Numbers 21–30) — 12 durak
+
+| # | Durak | Tür | Kelimeler | Kalıp |
+|---|---|---|---|---|
+| 1 | Sayılar 21–24 | Öğren + eşleştirme | twenty-one, twenty-two, twenty-three, twenty-four | It's number twenty-one. |
+| 2 | Elma kasaları | Onluk kutusu doldur | twenty-one, twenty-three, twenty-two, twenty-four | Twenty-one apples, please! / Twenty and one make twenty-one! |
+| 3 | Sayılar 25–28 | Öğren + kutuya koy | twenty-five, twenty-six, twenty-seven, twenty-eight | It's number twenty-five. |
+| 4 | Sayı treni 18–30 | Sıradaki sayı (tren) | twenty-one, twenty-two, twenty-six, twenty-seven, thirty | What comes next? / Eighteen, nineteen, twenty, twenty-one! |
+| 5 | Rakam çiz 21–30 | Rakam çizme | twenty-one, twenty-three, twenty-five, thirty | Draw number twenty-one! / It's number twenty-one. |
+| 6 | Sayılar 29–30 | Öğren + eşleştirme | twenty-nine, thirty, thirteen, twenty | It's number twenty-nine. |
+| 7 | Clap and jump | Tekerleme | twenty-three, twenty-six, thirty | Twenty-one, twenty-two, twenty-three, clap! |
+| 8 | Tavşan zıplıyor | Sayı yolu (zıpla) | twenty-one, twenty-three, twenty-four, twenty-six, twenty-eight, thirty | Hop to twenty-one! / The rabbit is home! |
+| 9 | On üç mü, otuz mu? | Soru-cevap | thirty, twelve, thirteen, twenty, twenty-one, fourteen | Which one is thirteen? Ten and three make thirteen! / Which one is thirty? / Which one is twelve? / Which one is thirteen? |
+| 10 | Elma kasaları 2 | Onluk kutusu doldur | twenty-five, twenty-seven, twenty-nine, thirty | Twenty-five apples, please! / Twenty and five make twenty-five! |
+| 11 | Count to Thirty | Şarkı (ksilofon) | 21–30 | Twenty-one, twenty-two, twenty-three, twenty-four, twenty-five! Twenty-six, twenty-seven, twenty-eight, twenty-nine, thirty! I can count to thirty! |
+| 12 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Vücudum ve ailem (My body and family) — 10 durak
 
@@ -303,7 +342,7 @@ Ana sayfada 16 konu kartı vardır; çocuk istediği konuya girer. Konunun için
 | 9 | The Snow Day (Karlı Gün) | Resimli kitap | carrot, hat | It is snowing! Everything is white. |
 | 10 | The Birthday Surprise (Doğum Günü Sürprizi) | Resimli kitap | — | Today is Max's birthday. Shh! It is a surprise. |
 
-Toplam: 16 konu, 160 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, kısa resimli kitap, tekrarlı resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, dokunarak say, sayı treni, geri sayım, doğum günü pastası, renkli balonlar, rakam çizme, ksilofon şarkısı, sayı kitabı, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
+Toplam: 18 konu, 184 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, kısa resimli kitap, tekrarlı resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, dokunarak say, sayı treni, geri sayım, doğum günü pastası, renkli balonlar, rakam çizme, ksilofon şarkısı, onluk kutusu (yumurta / elma), sayı yolu, sayı kitabı, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
 
 ## Yeni durak eklemek
 
