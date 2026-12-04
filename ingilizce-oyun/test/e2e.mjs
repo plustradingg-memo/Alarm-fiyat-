@@ -315,13 +315,16 @@ async function playPetDay(page, { mode = 'tap', shots = '', parts = 3, wrongFirs
     async groom(){
       await waitFor(page, '#groom'); await page.waitForTimeout(650); await fit('bakım'); await shot('groom');
       assert.ok(await page.$eval('#pet', e => e.classList.contains('messy')), 'bakımdan önce tüyler dağınık');
+      const smudged = await page.$eval('#pet', e => e.classList.contains('smudge')), asked = [];
       for (let r = 0; r < 3; r++){
-        const k = await want('#groom');
+        const k = await want('#groom'); asked.push(k);
         if (r === 0 && wrongFirst){ await place('#field [data-key="tool:toothbrush"]', '#petdrop'); await page.waitForTimeout(600); assert.equal(await page.locator('#field .item.gone').count(), 0); }
         await place(`#field [data-key="tool:${k}"]`, '#petdrop');
-        if (r < 2) await wantChanges('#groom', k);
+        if (k === 'bow') break;                       // kurdele hep son adım (banyodan hemen sonra iki adım: tüy + kurdele)
+        await wantChanges('#groom', k);
         await page.waitForTimeout(500);
       }
+      assert.equal(asked.includes('sponge'), smudged, `yüz yalnızca kirliyse yıkanır (sorulan: ${asked.join(', ')})`);
       await page.waitForFunction(() => { const p = document.querySelector('#pet'); return !p || (p.classList.contains('bowed') && !p.classList.contains('messy')); }, null, { timeout: 6000 });
     },
     async dance(){
