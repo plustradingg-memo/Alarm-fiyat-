@@ -58,7 +58,7 @@ FMT = 4               # 4: doğal hızda üretim + sonradan yavaşlatma + tanım
 HOMO = [('two', 'to', 'too', '2'), ('four', 'for', '4'), ('eight', 'ate', '8'), ('one', 'won', '1'), ('sea', 'see', 'c'), ('bear', 'bare'), ('pear', 'pair', 'pare'), ('pears', 'pairs'), ('baa', 'bah', 'ba'), ('neigh', 'nay'),
         ('flower', 'flour'), ('rustle', 'russell'), ('i', 'eye', 'aye'), ('hi', 'high'), ('bye', 'by', 'buy'), ('sun', 'son'), ('red', 'read'), ('blue', 'blew'), ('no', 'know'), ('yum', 'yam'),
         ('bubu', 'boo boo', 'booboo', 'boubou', 'bobo', 'boobu', 'boo-boo', 'bu bu', 'bubo', 'booba', 'buba', 'boba'), ('three', '3'), ('five', '5'), ('six', '6'), ('seven', '7'), ('nine', '9'), ('ten', '10'),
-        ('ok', 'okay'), ('hooray', 'hurray', 'hurrah', 'horay'), ('t shirt', 'tshirt', 't-shirt'), ('grey', 'gray'), ('colour', 'color'), ('aeroplane', 'airplane'), ('yoyo', 'yo yo', 'yo-yo'),
+        ('ela', 'ella', 'ellar'), ('bubus', 'booboos', 'boobooz', 'boo boos'), ('ok', 'okay'), ('hooray', 'hurray', 'hurrah', 'horay'), ('t shirt', 'tshirt', 't-shirt'), ('grey', 'gray'), ('colour', 'color'), ('aeroplane', 'airplane'), ('yoyo', 'yo yo', 'yo-yo'),
         ('im', "i'm", 'i am'), ('its', "it's", 'it is'), ('lets', "let's"), ('whats', "what's", 'what is'), ('thats', "that's", 'that is'), ('youre', "you're", 'you are'),
         ('mimi', 'mimie', 'mimmy', 'me me', 'meme', 'mimi\'s'), ('max', 'macs', 'maxx'), ('whee', 'we', 'wee'), ('wheres', "where's", 'where is'), ('cheep', 'cheap'), ('brr', 'burr', 'bur', 'brrr'), ('bzz', 'buzz'), ('grr', 'gurr', 'gur', 'grrr', 'ger'), ('aww', 'aw', 'awe', 'ah'), ('didnt', "didn't"), ('dont', "don't"), ('isnt', "isn't"), ('cant', "can't"), ('hee hee', 'hehe', 'he he'), ('oops', 'whoops'), ('mum', 'mom'), ('meow', 'miaow'),
         ('goodbye', 'good bye', 'good-bye'), ('bye bye', 'bye-bye', 'byebye'), ('teddy bear', 'teddybear'), ('ice cream', 'icecream', 'ice-cream'), ('good night', 'goodnight'),
@@ -131,6 +131,7 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
                     if m.get('pack_speed', {}).get(pname, SPEED) != PACK_SPEED.get(pname, SPEED): continue       # bu paketin hızı değişti
                     if (text in who_of) != (text in m.get('voiced', [])) or (text in who_of and m.get('cast') != CAST_VER): continue   # karakter sesi değişti
                     if re.fullmatch(r'/.+/', text) and m.get('phonics') != PHONIC_VER: continue                   # harf sesi yöntemi değişti
+                    if m.get('chosen', {}).get(text) != CHOSEN.get(text): continue                             # seçilen söyleyiş değişti
                     f = os.path.join(out_dir, f"{acc}-{m['packs'][pi]}.mp3")
                     if f not in blobs: blobs[f] = open(f, 'rb').read() if os.path.exists(f) else b''
                     if blobs[f]:
@@ -142,12 +143,11 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
                 redo = os.environ.get('BUBU_REDO')
                 if redo and redo != '1':
                     for text in [t for t in old if re.search(redo, t + ' | ' + phon(tok, t, lang))]: del old[text]; gains.pop(text, None)
-                if redo:
-                    for text in list(report):
-                        if same(report[text].get('duyulan', ''), text): del report[text]      # eşitleme kuralı genişlediyse artık tutuyor
-                        else: old.pop(text, None); gains.pop(text, None)
+                for text in list(report):
+                    if same(report[text].get('duyulan', ''), text): del report[text]          # eşitleme kuralı genişlediyse artık tutuyor
+                    elif redo: old.pop(text, None); gains.pop(text, None)
         clips, t0, n, made = {}, time.time(), 0, 0
-        meta = {'voice': voice, 'speed': SPEED, 'fmt': FMT, 'pack_speed': PACK_SPEED, 'cast': CAST_VER, 'phonics': PHONIC_VER, 'voiced': sorted(who_of)}
+        meta = {'voice': voice, 'speed': SPEED, 'fmt': FMT, 'pack_speed': PACK_SPEED, 'cast': CAST_VER, 'phonics': PHONIC_VER, 'chosen': CHOSEN, 'voiced': sorted(who_of)}
         for pi, pack in enumerate(packs):
             blob = bytearray(); CUR['pack'] = pack
             for text in sorted(by_pack.get(pack, [])):
@@ -190,8 +190,14 @@ RESPELL = {'bzz': 'buzz', 'brr': 'burr', 'grr': 'gurr', 'aww': 'aw'}
 def respell(text):
     return re.sub(r"[A-Za-z]+", lambda m: (lambda w, r: w if r is None else (r.capitalize() if w[0].isupper() else r))(m.group(), RESPELL.get(m.group().lower())), text)
 
+# Tek başına okunan birkaç kelimede model doğru ses simgelerini yanlış seslendiriyor: "Ela" (ˈɛlə) -> "e-ley". Bu kelimeler
+# yalnızca kendi başlarına okunurken elle verilen ses simgeleriyle okunur (cümle içinde doğru çıkıyor). Sondaki a, adın Türkçesine de yakın.
+WORD_PH = {'ela': 'ˈɛlɑ'}
+
 def phon(tok, spoken, lang, native=False):
     """Metni modelin okuyacağı ses simgelerine çevirir."""
+    one = re.fullmatch(r"\s*([A-Za-z']+)([.!?,]?)\s*", spoken.lstrip('~'))
+    if one and one.group(1).lower() in WORD_PH: return WORD_PH[one.group(1).lower()] + one.group(2)
     spoken = respell(spoken.lstrip('~'))
     if not native:
         ph = tok.phonemize(spoken, lang)
@@ -247,6 +253,40 @@ def cut_part(a, parts, which):
         bounds.append(max(near)[1])
     bounds.append(v1)
     return a[int(bounds[which] * 240): int(bounds[which + 1] * 240)]
+
+def from_hiss(a, win=240):
+    """Baştaki /s/ hışırtısının başından sonuna kadar keser ("Mom, sip." -> "sip."). Hışırtı: 4 kHz üstü enerjinin baskın
+    olduğu, en az 60 ms süren bölüm. Bulunamazsa None."""
+    if a is None: return None
+    n = len(a) // win; fr = a[:n * win].reshape(n, win) * np.hanning(win)
+    S = np.abs(np.fft.rfft(fr, axis=1)) ** 2; f = np.fft.rfftfreq(win, 1 / SR)
+    rms = np.sqrt(np.mean(fr ** 2, axis=1))
+    m = (S[:, f > 4000].sum(1) / (S.sum(1) + 1e-12) > 0.55) & (rms > 0.02 * rms.max())
+    i = 0
+    while i < n:
+        if m[i]:
+            j = i
+            while j < n and m[j]: j += 1
+            if j - i >= 6: return a[(i - 1) * win:]
+            i = j
+        else: i += 1
+    return None
+
+def from_gap(a):
+    """İlk iç sessizliğin (patlamalı ünsüzün kapanışı) sonundan keser ("A pig." -> "pig."). Bulunamazsa None."""
+    if a is None: return None
+    env = envelope(a); quiet = env < max(0.006, 0.04 * float(env.max() if len(env) else 0))
+    voiced = np.where(~quiet)[0]
+    if not len(voiced): return None
+    i = voiced[0]
+    while i < voiced[-1]:
+        if quiet[i]:
+            j = i
+            while j < len(quiet) and quiet[j]: j += 1
+            if j - i >= 3: return a[(j - 1) * 240:]
+            i = j
+        else: i += 1
+    return None
 
 def stretch(audio, tempo):
     """Perdeyi değiştirmeden hızı değiştirir (ffmpeg atempo)."""
@@ -310,6 +350,17 @@ def candidates(sess, tok, styles, lang, text):
             yield f'karışım-{w}', lambda w=w: slow(run(sess, tok, styles, lang, bare, 1.0, 0, w), 1.0)
             yield f'karışım-{w}-nokta', lambda w=w: slow(run(sess, tok, styles, lang, spoken, 1.0, 0, w), 1.0)
             yield f'karışım-{w}-ünlem', lambda w=w: slow(run(sess, tok, styles, lang, alt, 1.0, 0, w), 1.0)
+    for sh in (50, 120, 250):                                                   # daha uzun cümlelerin biçemi: tonlama ve ünlü rengi değişir
+        yield f'biçem{sh}', lambda sh=sh: slow(run(sess, tok, styles, lang, spoken, 1.0, sh), 1.0)
+    # "s" ile başlayan tek kelime: tek başına söylenince başına "ən", sonuna ünlü ekleniyor ve ünlü "e"ye kayıyordu ("sip" -> "ən-sep-a").
+    # Önüne bir seslenme konup ("Mom, sip.") kelime /s/ hışırtısından kesilince ünlü de, son ünsüz de temiz çıkıyor.
+    if re.fullmatch(r"[Ss][a-z]+", bare) and MIX.get('styles') is not None and not VOX['on']:
+        end = '!' if spoken[-1] == '!' else '.'
+        yield 'önek', lambda: slow(from_hiss(run(sess, tok, styles, lang, 'Mom, ' + bare.lower() + end, 1.0, 0, 0.5)), 1.0)
+    # Patlamalı ünsüzle başlayan tek kelime ("pig" -> "peg" duyuluyordu): "A pig." söyletilip p'nin kapanış sessizliğinden kesilir.
+    if re.fullmatch(r"[PTKBDGptkbdg][a-z]+", bare) and MIX.get('styles') is not None and not VOX['on']:
+        end = '!' if spoken[-1] == '!' else '.'
+        yield 'önek-a', lambda: slow(from_gap(run(sess, tok, styles, lang, 'A ' + bare.lower() + end, 1.0, 0, 0.5)), 1.0)
 
 def hear(asr, audio, beam=3):
     a16 = np.interp(np.arange(0, len(audio), 1.5), np.arange(len(audio)), audio).astype(np.float32)   # 24 kHz -> 16 kHz
@@ -345,6 +396,9 @@ def best(sess, tok, styles, lang, text, asr, want_pcm=False):
     ph = re.fullmatch(r'/(.+)/', text)
     if ph and ph.group(1) in PHONICS:
         pcm = phonic(sess, tok, styles, ph.group(1))
+        return (pcm if want_pcm else encode(pcm)), None
+    if text in CHOSEN:
+        pcm = finish(dict(candidates(sess, tok, styles, lang, text))[CHOSEN[text]]())
         return (pcm if want_pcm else encode(pcm)), None
     for name, make in candidates(sess, tok, styles, lang, text):
         raw = make()
@@ -401,6 +455,15 @@ PHONICS = {'m': ('tail', 'ˈʌm', 'N'), 'n': ('tail', 'ˈʌn', 'N'), 'l': ('tail
            'e': ('vowel', 'ˈɛt'), 'i': ('vowel', 'ˈɪt'), 'a': ('vowel', 'ˈæt'), 'r': ('vowel', 'ˈɜɹt'), 'ə': ('vowel', 'ˈʌp'),
            't': ('clip', 'tə'), 'p': ('clip', 'pə'), 'k': ('clip', 'kə'), 'b': ('clip', 'bə'), 'd': ('clip', 'də'), 'g': ('clip', 'ɡə'), 'h': ('clip', 'hə')}
 PHONIC_VER = 2
+
+# Okuma kelimelerinde ünlü açık seçik duyulmalı: "pin" ile "pen", "tin" ile "ten" karışmamalı; kelimenin sonunda fazladan
+# bir ünlü ("sip-ı") olmamalı. Tanıma denetimi bunu tek başına sağlayamıyor: tanıma modeli belirsiz seste sık kelimeyi seçiyor
+# ("tin" -> "10") ve ünlünün rengini değil kelimeyi yazıyor. Bu kelimelerin söyleyişi, adayların hepsi üretilip ayrıca sözcük
+# bilgisi kullanmayan bir ses tanıyıcıyla (wav2vec2, IPA çıktısı) ve "pin mi pen mi" türünden iki seçenekli bir tanıma sınavıyla
+# ölçülerek seçildi. metin: candidates() içindeki yöntemin adı. Bir girdi değişirse yalnızca o klip yeniden üretilir.
+CHOSEN = {'pin': 'karışım-0.5', 'Pin!': 'ilk', 'tin': 'düz', 'Tin!': 'düz', 'pig': 'önek-a', 'Pig!': 'önek-a',
+          'sit': 'önek', 'Sit!': 'önek', 'sip': 'önek', 'Sip!': 'önek', 'sits': 'önek', 'mint': 'ünlem',
+          "bubu's": 'karışım-0.5', 'Ela': 'düz', 'ela': 'düz'}
 
 def frame_classes(a, win=480, hop=240):
     n = max(0, (len(a) - win) // hop)

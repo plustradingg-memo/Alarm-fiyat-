@@ -109,6 +109,7 @@ async function drag(page, fromSel, toSel){
 }
 // Durağı kimliğiyle açar: gerekirse önce konu kartına girer.
 async function tapStop(page, id){
+  await page.waitForSelector('#groups, #road', { timeout: 20000 });   // yavaş makinede ana sayfa henüz çizilmemiş olabilir
   if (!(await page.locator(`#road [data-act="stop"][data-id="${id}"]`).count())){
     // Konu sayfası sıradaki durağa kaymış olabilir (geri düğmesi üst çubuğun altında kalır): önce en üste çık.
     if (!(await page.locator('#groups').count())){ await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(120); await tap(page, '.back-btn'); await page.waitForSelector('#groups'); }
@@ -1708,7 +1709,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         const missing = await mp2.evaluate(a => Object.keys(window.__bubu.lines(a)).filter(t => !window.__bubu.clip.man.clips[t]), acc);
         assert.deepEqual(missing, []);
         const n = await mp2.evaluate(() => window.__bubu.path.length);
-        assert.equal(n, 184);
+        assert.equal(n, 217);   // 184 durak 4–6 yaş + 33 durak 7–9 yaş
       });
       await mp2.context().close();
     }
@@ -1958,12 +1959,11 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await tapStop(sp, 'r2_a');
       await waitFor(sp, '.r-teach'); await sp.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 });
       assert.equal(await sp.locator('.r-big span').innerText(), 'a');
-      await sp.waitForTimeout(550); await tap(sp, '.next-btn');
-      await clearSpoken(sp);
+      await sp.waitForTimeout(550); await clearSpoken(sp); await tap(sp, '.next-btn');   // önce temizle: ilk tur sesi dokunur dokunmaz başlar
       for (let r = 0; r < 3; r++) await letterRound(sp, r === 0);
       let said = (await spoken(sp)).map(x => x.text);
       // Test sayfası file:// ile açılır, ses klipleri yüklenmez: harf sesleri cihaz sesine okunabilir yazımla gider ("/m/" -> "mmm").
-      const PH = await sp.evaluate(() => Object.values(SND_TTS));
+      const PH = await sp.evaluate(() => Object.values(window.__bubu.sndTts));
       assert.ok(said.includes('Find this sound!') && said.some(t => PH.includes(t)), 'harf sesi söylenir: ' + said.slice(0, 8).join(' | '));
       for (let r = 0; r < 3; r++) await blendRound(sp, r === 0);
       await doneOk(sp, 'r2_a');
@@ -1983,7 +1983,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await clearSpoken(rp);
       const wrong = await wrongOf(rp, '#field [data-key]', 'key', want);
       await tap(rp, `#field [data-key="${wrong}"]`);
-      await rp.waitForFunction(n => window.__spoken.filter(x => Object.values(SND_TTS).includes(x.text)).length >= n, word.length, { timeout: 15000 });
+      await rp.waitForFunction(n => window.__spoken.filter(x => Object.values(window.__bubu.sndTts).includes(x.text)).length >= n, word.length, { timeout: 15000 });
       const others = await rp.$$eval('#field [data-key]', (els, a) => els.map(e => e.dataset.key).filter(k => k !== a[0] && k !== a[1]), [want, wrong]);
       await tap(rp, `#field [data-key="${others[0]}"]`);
       await rp.waitForSelector(`#field [data-key="${want}"].hint-glow`, { timeout: 8000 });

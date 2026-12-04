@@ -167,6 +167,10 @@ Okuma bölümlerinin kitapları **yalnızca öğrenilmiş seslerle ve ezber keli
 - Konuşma tanıma tek sesleri denetleyemez: harf sesleri **kulakla dinlenip onaylanmalıdır**. Beğenilmeyen bir ses için `PHONICS` tablosunda kaynak kelime değiştirilir, `PHONIC_VER` artırılır ve araç yeniden çalıştırılır (yalnızca harf sesleri yeniden üretilir).
 - Kitabın “Bubu okusun” kipinde kelimeler, klibin süresi hecelere paylaştırılarak sırayla yakılır. Ses klibi yoksa (cihaz sesi) cümle bütün olarak yanar.
 - Arkadaşın adı **Ela**: İngilizce seslendirmede “Ece”den daha doğru okunur.
+- **Okuma kelimelerinde ünlü açık seçik olmalı** (pin ≠ pen, tin ≠ ten, sit ≠ set) ve kelimenin sonunda fazladan bir ünlü olmamalı. Konuşma tanıma bunu tek başına yakalayamaz (belirsiz seste sık kelimeyi seçer: “tin” → “10”). Bu kelimeler için bütün aday söyleyişler üretildi ve ayrıca sözcük bilgisi kullanmayan bir ses tanıyıcıyla (wav2vec2, IPA çıktısı; yalnızca geliştirmede, uygulamaya girmez) ve “pin mi pen mi” türünden iki seçenekli bir tanıma sınavıyla ölçüldü; en iyisi `tools/make-voice.py` içindeki `CHOSEN` tablosuna yazıldı.
+- “s” ile başlayan tek kelimeler (sit, sip, sits) tek başına söylenince başına “ən”, sonuna bir ünlü ekleniyordu. Bunlar önlerine bir seslenme konarak (“Mom, sip.”) söyletilir ve kelime baştaki /s/ hışırtısından kesilir (`önek`). “pig” tek başına “peg”e kayıyordu: “A pig.” söyletilip p’nin kapanış sessizliğinden kesilir (`önek-a`).
+- “Ela” tek başına “E-ley” diye okunuyordu; ses yazımı `WORD_PH` tablosunda sabitlendi.
+- Bu kliplerin de **kulakla dinlenip onaylanması** gerekir.
 
 ## Sonraki sürümler
 - **Okuma 3:** Türkçede böyle, İngilizcede böyle (c, j, w, y, x, o, u).

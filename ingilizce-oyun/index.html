@@ -790,7 +790,7 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .park-obj.ball.back{animation:none;transform:translate(-120px,0)}
 .puddle{position:absolute;left:58%;bottom:7%;width:22%;height:8%;border-radius:50%;background:#5DA9E9;border:2px solid var(--edge);opacity:.85}
 .walker{position:relative;z-index:1;pointer-events:none;transition:transform .8s ease-in-out}
-.walker.run{transform:translateX(60%)}
+.walker.run{transform:translateX(var(--run,60%))}
 .walker.splash{animation:splash 1s ease-in-out forwards}
 /* banyo */
 .pet-scene.bathroom{background:repeating-linear-gradient(0deg,transparent 0 38px,rgba(30,42,74,.12) 38px 40px),repeating-linear-gradient(90deg,transparent 0 38px,rgba(30,42,74,.12) 38px 40px),linear-gradient(#DFF3F7,#EAF8FB)}
@@ -801,7 +801,7 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .towel{display:block;width:62%;height:48%;background:repeating-linear-gradient(90deg,#FF9FCB 0 8px,#FFFFFF 8px 16px);border:2px solid var(--edge);border-radius:8px}
 .item:disabled{opacity:.4}
 /* yatak odası */
-.pet-scene.bedroom{background:linear-gradient(var(--wall),var(--wall2) 68%,var(--floor) 68%);justify-content:flex-start;padding-left:6%}
+.pet-scene.bedroom{background:linear-gradient(var(--wall),var(--wall2) 68%,var(--floor) 68%);justify-content:flex-start;padding-left:6%;--bedw:min(70%,clamp(218px,44vh,437px))}
 .pet-scene.bedroom.dark::after{content:"";position:absolute;inset:0;background:rgba(5,10,30,.45);pointer-events:none;z-index:1}
 .lamp{position:absolute;z-index:3;top:34%;right:5%;width:56px;height:56px;border-radius:50%;border:2px solid var(--edge);background:#FFF3B0;box-shadow:0 0 0 8px rgba(255,230,120,.5);font-size:28px;display:grid;place-items:center;padding:0}
 .lamp.off{background:#7A7F99;box-shadow:none;filter:grayscale(1)}
@@ -812,20 +812,21 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .star-btn:disabled{opacity:.25}
 .star-btn.lit svg{filter:drop-shadow(0 0 6px #FFE27A)}
 /* yatak: arka katman (başlık, şilte, yastık) < dost < ön katman (yorgan, ayak tahtası); bırakma hedefi en üstte, görünmez */
-.bed-wrap{position:absolute;z-index:2;right:3%;bottom:4%;width:66%;max-width:500px;aspect-ratio:200/130}
+.bed-wrap{position:absolute;z-index:2;right:3%;bottom:4%;width:66%;max-width:500px;width:var(--bedw);aspect-ratio:200/130}
 .bed-wrap > svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .bed-back{z-index:1}.bed-front{z-index:3}
 .bed-slot{position:absolute;z-index:2;left:12%;bottom:37%;width:40%}
 .bed-slot .pet-drop{display:block;width:100%}
-.bed-slot .pet-box{width:100%;--grow:1}
+.bed-slot .pet-box{width:100%}
 .bed-slot .pet-box.sleeping{transform:rotate(-7deg)}
 .bed-slot .pet-drop.in-bed{animation:intobed .5s cubic-bezier(.3,1.4,.5,1)}
 @keyframes intobed{0%{transform:translateY(-40%) scale(1.1)}60%{transform:translateY(4%)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){ .bed-slot .pet-drop.in-bed{animation:none} }
 .bed{position:absolute;z-index:4;left:0;right:0;top:4%;bottom:0;border:0;padding:0;background:none;border-radius:18px}
 .bed.awaiting,.bed.hover{outline:4px dashed var(--sun);outline-offset:4px}
-.pet-scene.bedroom > .pet-drop{z-index:3}
-.pet-scene.bedroom > .pet-drop .pet-box{width:calc(var(--pw) * .82)}
+/* yerdeki dost yatağın başucunda durur ve yataktakiyle aynı boydadır (yatağa girince küçülmez, yatağın önüne binmez) */
+.pet-scene.bedroom > .pet-drop{z-index:3;position:absolute;left:2%;bottom:5%;width:calc(var(--bedw) * .4)}
+.pet-scene.bedroom > .pet-drop .pet-box{width:100%}
 .bedroom.dark .bed-wrap{filter:brightness(.74) saturate(.88)}
 .sun-btn{width:96px;height:96px;border-radius:50%;border:2px solid var(--edge);background:var(--sun);box-shadow:0 6px 0 var(--lip);font-size:52px;display:grid;place-items:center;padding:0;animation:breathe 1.6s ease-in-out infinite}
 @media (max-width:400px){
@@ -847,7 +848,6 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 @keyframes nopehead{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
 @keyframes throwball{50%{transform:translate(-60px,-140px) rotate(300deg)}100%{transform:translate(-120px,0) rotate(600deg)}}
 @keyframes splash{50%{transform:translate(30%,-25%)}100%{transform:translate(40%,0)}}
-@keyframes rain{10%,85%{opacity:1}100%{opacity:0;background-position:0 120px}}
 
 /* ---------- animasyonlar ---------- */
 @keyframes breathe{50%{transform:scale(1.07)}}
@@ -1005,22 +1005,36 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .pet-scene.park.p-farm .puddle{background:#8A5A33}
 .pet-scene.park.p-forest .puddle{background:#C9772B}
 .park-obj.big{font-size:clamp(58px,17vw,96px)}
-.hide-room{align-items:flex-end;justify-content:space-around;padding:0 3% 9%}
-.hide-obj{position:relative;z-index:2;background:none;border:0;padding:2px;border-radius:22px;font-size:clamp(64px,22vw,112px);line-height:1}
-.hide-obj.soft > .emo{animation:boing .5s}
+/* saklambaç: eşyaların yeri ve boyu JS ile oda resmine göre verilir (layoutHide → placeOnRoom); yüzdeler eşyanın kendi çiziminin birimidir */
+.hide-room{padding:0}
+.hide-obj{position:absolute;left:30%;bottom:6%;width:30%;aspect-ratio:1;z-index:2;background:none;border:0;padding:0;border-radius:14px;transform-origin:50% 100%}
+.hide-obj > svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ho-back{z-index:1}.ho-front{z-index:3}
+.ho-slot{position:absolute;inset:0;z-index:2;pointer-events:none}
+.hide-obj[data-rel="on"] .ho-slot{z-index:4}
+.hide-obj.soft{animation:boing .5s}
 .hide-obj.hint-glow{box-shadow:0 0 0 4px var(--paper),0 0 0 10px var(--sun);background:rgba(255,255,255,.35)}
-.hide-pet{position:absolute;left:50%;--pw:clamp(44px,15vw,74px);width:var(--pw);transform:translateX(-50%);pointer-events:none;animation:pop-in .4s}
-.hide-pet.rel-on{bottom:74%;z-index:3}
-.hide-pet.rel-in{bottom:62%;z-index:-1}
-.hide-pet.rel-under{bottom:-16%;z-index:3}
-.hide-pet.rel-next{left:104%;bottom:2%;z-index:3}
+.hide-pet{position:absolute;display:block;pointer-events:none;animation:pop-in .4s;transform-origin:50% 100%}
+.hide-pet .pet-box{width:100%}
+/* dostun boyu her yerde aynı (56 birim); altında saklanırken biraz büzülür (45 birim) */
+[data-o="bed"] .rel-under{width:30%;left:33%;bottom:0}
+[data-o="bed"] .rel-on{width:37.3%;left:31%;bottom:62%}
+[data-o="box"] .rel-in{width:80%;left:10%;bottom:23%}
+[data-o="box"] .rel-next{width:80%;left:101%;bottom:-2%}
+[data-o="chair"] .rel-on{width:93.3%;left:3.3%;bottom:43%}
+[data-o="chair"] .rel-under{width:75%;left:12.5%;bottom:0}
 .friend-room{justify-content:flex-start;padding-left:8%}
-.door{position:absolute;right:5%;bottom:8%;z-index:2;background:none;border:0;padding:2px;border-radius:18px;font-size:clamp(84px,30vw,150px);line-height:1}
-.door.open{opacity:.35;pointer-events:none}
+/* kapı duvarın içinde; yeri JS ile oda resmine göre verilir (placeOnRoom) */
+.door{position:absolute;left:43%;top:18%;width:24%;height:51%;z-index:1;background:none;border:0;padding:0;border-radius:8px 8px 0 0}
+.door-art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.door-panel{position:absolute;left:11%;top:6.9%;width:78%;height:93.1%;transform-origin:0 50%;transition:transform .7s cubic-bezier(.3,1.2,.5,1);pointer-events:none}
+.door-panel svg{display:block;width:100%;height:100%}
+.door.open .door-panel{transform:perspective(420px) rotateY(-74deg)}
+.door.open{pointer-events:none}
 .door.hint-glow{box-shadow:0 0 0 4px var(--paper),0 0 0 10px var(--sun)}
-.friend{position:absolute;right:22%;bottom:6%;z-index:3;--pw:clamp(84px,26vw,150px);animation:pop-in .5s;transition:transform .6s ease-in,opacity .6s}
+@media (prefers-reduced-motion:reduce){ .door-panel{transition:none} }
+.friend{position:absolute;right:6%;bottom:6%;z-index:3;--pw:clamp(84px,26vw,150px)}
 .friend[hidden]{display:none}
-.friend.leave{transform:translateX(120%);opacity:0}
 .friend-room .host{--pw:clamp(90px,28vw,160px)}
 /* ---------- hareket: ezilme-uzama, gölge, çevre canlılığı ---------- */
 @keyframes petjump{0%{transform:scale(var(--grow))}14%{transform:scale(calc(var(--grow) * 1.09),calc(var(--grow) * .88))}38%{transform:scale(calc(var(--grow) * .93),calc(var(--grow) * 1.1)) translateY(-17%)}52%{transform:scale(calc(var(--grow) * .96),calc(var(--grow) * 1.05)) translateY(-13%)}70%{transform:scale(calc(var(--grow) * 1.11),calc(var(--grow) * .86))}85%{transform:scale(calc(var(--grow) * .98),calc(var(--grow) * 1.03))}100%{transform:scale(var(--grow))}}
@@ -1145,6 +1159,7 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .play-toy.front{z-index:3}
 .pet-scene .walker{z-index:2}
 .play-layer:has(.front){z-index:3}
+.play-toy.leaving{pointer-events:none}
 .play-strings{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
 .play-strings path{fill:none;stroke:rgba(60,60,80,.75);stroke-width:1.6;stroke-linecap:round}
 .pet-box.lookup .pet .head{animation:none;transform:rotate(-8deg) translateY(-3px)}
@@ -1895,11 +1910,11 @@ span.sb-a{cursor:inherit}
 .pet-box.mv-shake > svg.pet{animation:mvshake .46s ease-in-out infinite}
 .pet-box.do-wave .pet .arm-r,.pet-box.mv-wave .pet .arm-r{display:inline;animation:mvwave .42s ease-in-out infinite alternate}
 .pet-box.do-wave .pet .wing-r,.pet-box.mv-wave .pet .wing-r{animation:mvwing .42s ease-in-out infinite alternate}
-.pet-box.do-clap .pet .arm,.pet-box.mv-clap .pet .arm{display:inline}
-.pet-box.do-clap .pet .arm-l,.pet-box.mv-clap .pet .arm-l{animation:mvclapl .36s ease-in-out infinite}
-.pet-box.do-clap .pet .arm-r,.pet-box.mv-clap .pet .arm-r{animation:mvclapr .36s ease-in-out infinite}
-.pet-box.do-clap .pet .wing-l,.pet-box.mv-clap .pet .wing-l{animation:flapl .36s ease-in-out infinite}
-.pet-box.do-clap .pet .wing-r,.pet-box.mv-clap .pet .wing-r{animation:flapr .36s ease-in-out infinite}
+.pet-box.do-clap .pet .arm,.pet-box.mv-clap .pet .arm,.pet-box.playing .pet .arm{display:inline}
+.pet-box.do-clap .pet .arm-l,.pet-box.mv-clap .pet .arm-l,.pet-box.playing .pet .arm-l{animation:mvclapl .36s ease-in-out infinite}
+.pet-box.do-clap .pet .arm-r,.pet-box.mv-clap .pet .arm-r,.pet-box.playing .pet .arm-r{animation:mvclapr .36s ease-in-out infinite}
+.pet-box.do-clap .pet .wing-l,.pet-box.mv-clap .pet .wing-l,.pet-box.playing .pet .wing-l{animation:flapl .36s ease-in-out infinite}
+.pet-box.do-clap .pet .wing-r,.pet-box.mv-clap .pet .wing-r,.pet-box.playing .pet .wing-r{animation:flapr .36s ease-in-out infinite}
 @keyframes mvjump{0%,100%{transform:translateY(0) scale(1.05,.94)}45%{transform:translateY(-24%) scale(.96,1.05)}}
 @keyframes mvspin{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
 @keyframes mvroll{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
@@ -1913,9 +1928,25 @@ span.sb-a{cursor:inherit}
   .pet-box.mv-jump > svg.pet{transform:translateY(-20%)}.pet-box.mv-spin > svg.pet{transform:scaleX(.42)}.pet-box.mv-roll > svg.pet{transform:rotate(180deg)}.pet-box.mv-lie > svg.pet{transform:scale(1.2,.58)}.pet-box.mv-shake > svg.pet{transform:rotate(-13deg)}
   .pet-box.mv-wave .pet .arm-r{transform:rotate(-140deg)}.pet-box.mv-wave .pet .wing-r{transform:rotate(-60deg)}.pet-box.mv-clap .pet .arm-l{transform:rotate(-74deg)}.pet-box.mv-clap .pet .arm-r{transform:rotate(74deg)}
 }
-.band-inst{position:absolute;z-index:2;left:7%;bottom:8%;font-size:clamp(44px,14vw,80px);line-height:1;filter:drop-shadow(0 3px 2px rgba(20,30,60,.25))}
-.band-inst.soft > *{animation:boing .24s}
+.band-inst{position:absolute;z-index:2;left:7%;bottom:8%;font-size:clamp(44px,14vw,80px);line-height:1;filter:drop-shadow(0 3px 2px rgba(20,30,60,.25));animation:pop-in .35s}
 .band-inst:empty{display:none}
+/* dost çalgıyı çalarken: davul önünde yerde, klavye kucağında, gitar gövdesinin önünde, trompet ağzının yanında */
+.held-inst{position:absolute;z-index:3;left:0;right:0;bottom:0;text-align:center;line-height:1;pointer-events:none;font-size:calc(var(--pw,200px) * .42);filter:drop-shadow(0 3px 2px rgba(20,30,60,.25))}
+.held-inst .hi-in,.held-inst .hi-in > *{display:inline-block}
+.held-inst.soft .hi-in > *{animation:boing .24s}
+.held-inst.i-drum{bottom:-4%}
+.held-inst.i-piano{bottom:4%;font-size:calc(var(--pw,200px) * .46)}
+.held-inst.i-piano .hi-in{transform:scale(1.2,.58);transform-origin:50% 100%}
+.held-inst.i-guitar{bottom:14%;font-size:calc(var(--pw,200px) * .5)}
+.held-inst.i-trumpet{left:32%;bottom:39%;font-size:calc(var(--pw,200px) * .34)}
+.held-inst.i-trumpet .hi-in{transform:rotate(-14deg)}
+.pet-box.playing > svg.pet{transform-origin:50% 92%;animation:playbob .5s ease-in-out infinite}
+@keyframes playbob{50%{transform:translateY(-2.5%) rotate(-2deg)}}
+.spk{position:absolute;z-index:1;left:4%;top:50%;width:12%;height:20%;pointer-events:none;transform-origin:50% 100%}
+.spk > svg{display:block;width:100%;height:100%}
+.spk.thump{animation:thump .24s ease-out}
+@keyframes thump{40%{transform:scale(1.05,1.08)}}
+@media (prefers-reduced-motion:reduce){ .pet-box.playing > svg.pet,.spk.thump,.band-inst{animation:none} }
 /* bahçe: tarh, fideler, sepet, yağmur ve güneş */
 .pet-scene.garden,.pet-scene.shop{justify-content:flex-start;padding-left:3%;--pw:min(34vw,22vh,170px);--pw:min(34vw,22svh,170px)}
 .plots{position:absolute;z-index:2;left:36%;right:19%;bottom:4%;display:flex;justify-content:space-between;align-items:flex-end}
@@ -1931,8 +1962,11 @@ span.sb-a{cursor:inherit}
 .g-basket{position:absolute;z-index:2;right:1.5%;bottom:4%;font-size:clamp(34px,10.5vw,58px);line-height:1}
 .g-in{position:absolute;left:8%;right:8%;bottom:52%;display:flex;justify-content:center;align-items:flex-end;font-size:.42em;z-index:1}
 .g-in > span{margin:0 -6%}
-.g-rain{position:absolute;z-index:3;left:34%;right:17%;top:8%;bottom:16%;pointer-events:none;opacity:0;background:repeating-linear-gradient(100deg,transparent 0 13px,rgba(80,170,255,.8) 13px 16px)}
-.g-rain.on{animation:rain 1.3s linear}
+.g-tool{position:absolute;z-index:4;left:0;top:0;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(20,30,60,.22))}
+.g-tool .tool-svg{display:block;width:100%;height:auto}
+.g-bit{position:absolute;z-index:4;left:0;top:0;pointer-events:none;margin:-5px 0 0 -3px}
+.g-bit.drop{width:7px;height:10px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#5FB4EA;box-shadow:inset -1px -2px 0 rgba(30,90,170,.35)}
+.g-bit.seed{width:7px;height:5px;border-radius:50%;background:#F4E3B5;border:1.5px solid #B8843A}
 .g-sun{position:absolute;z-index:1;right:9%;top:7%;width:17%;max-width:86px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#FFF7B8 0 38%,#FFD23F 40% 62%,rgba(255,210,63,0) 64%);opacity:0;transform:scale(.4);transition:opacity .5s,transform .7s cubic-bezier(.3,1.6,.5,1)}
 .g-sun.on{opacity:1;transform:scale(1);box-shadow:0 0 0 12px rgba(255,236,150,.4),0 0 60px 30px rgba(255,236,150,.55)}
 /* dükkân: raf, ürünler, sepet */
@@ -1992,6 +2026,29 @@ span.sb-a{cursor:inherit}
 .r-pieces{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;max-width:560px}
 .r-card{display:inline-grid;place-items:center;min-height:56px;padding:6px 16px;border-radius:16px;border:2px solid var(--edge);background:var(--paper);box-shadow:0 5px 0 var(--lip);font-family:var(--font-display);font-weight:800;font-size:26px;line-height:1;color:var(--text);touch-action:none;-webkit-touch-callout:none;transition:transform .15s,box-shadow .15s}
 .r-card > *{pointer-events:none}
+/* küçük telefon: harf kartları tek sıraya sığsın, alttaki kartlar ekranın dışına taşmasın */
+@media (max-width:380px), (orientation:portrait) and (max-height:640px){
+  .r-order{gap:10px}
+  .r-show{width:84px;font-size:56px;border-radius:20px}
+  .r-slots{min-height:66px;padding:4px 8px;gap:6px}
+  .r-slot{min-width:48px;height:58px;font-size:36px;border-radius:14px}
+  .r-pieces{gap:8px}
+  .r-order .ltile{min-width:50px;height:58px;padding:0 6px;font-size:36px;border-radius:15px}
+  .r-order.build .r-slot{min-width:44px;height:42px;padding:0 8px;font-size:19px;border-width:2px;border-radius:12px}
+  .r-order.build .r-card{min-height:44px;padding:4px 10px;font-size:20px;border-radius:14px}
+}
+/* yatay ve kısa ekran: resim solda, yuvalar ve kartlar sağda */
+@media (orientation:landscape) and (max-height:540px){
+  .r-order{grid-template-columns:auto auto;grid-template-areas:"pic slots" "pic pieces";justify-content:center;align-items:center;gap:8px 16px}
+  .r-show{grid-area:pic;width:84px;font-size:56px;border-radius:20px}
+  .r-slots{grid-area:slots;min-height:66px;padding:4px 8px;gap:6px}
+  .r-pieces{grid-area:pieces;gap:8px}
+  .r-slot{min-width:48px;height:58px;font-size:36px;border-radius:14px}
+  .r-order .ltile{min-width:50px;height:58px;padding:0 6px;font-size:36px;border-radius:15px}
+  .r-order.build .r-slot{min-width:44px;height:42px;padding:0 8px;font-size:19px;border-width:2px;border-radius:12px}
+  .r-order.build .r-card{min-height:44px;padding:4px 10px;font-size:20px;border-radius:14px}
+  .r-order.build .r-slots{max-width:330px}
+}
 .r-dialog{display:grid;gap:10px;width:min(100%,560px)}
 .r-line{display:flex;align-items:center;gap:10px;transition:opacity .2s}
 .r-line.me{flex-direction:row-reverse}
@@ -2004,6 +2061,11 @@ span.sb-a{cursor:inherit}
 .r-talk{display:grid;justify-items:center;gap:14px;width:min(100%,600px)}
 .r-chat{display:flex;align-items:center;gap:10px;width:100%}
 .r-chat > .r-av{width:66px;height:66px;font-size:50px}
+/* yatay telefon: dört konuşma satırı da sığsın */
+@media (orientation:landscape) and (max-height:540px){
+  .r-line .r-av{width:40px;height:40px;font-size:28px}
+  .r-line .r-say{padding:6px 14px;font-size:19px}
+}
 .r-opts{display:grid;gap:10px;width:100%}
 .r-opt{display:flex;align-items:stretch;gap:8px}
 .r-ans{flex:1;text-align:left;min-height:56px;padding:8px 16px;border-radius:18px;border:2px solid var(--edge);background:var(--paper);box-shadow:0 5px 0 var(--lip);font-family:var(--font-display);font-weight:700;font-size:clamp(19px,5vw,24px);line-height:1.15;color:var(--text)}
@@ -2032,6 +2094,12 @@ span.sb-a{cursor:inherit}
 .rb-jacket{display:grid;justify-items:center;gap:6px;padding:18px 28px;border-radius:26px;border:2px solid var(--edge);background:var(--paper);box-shadow:0 6px 0 var(--lip)}
 .rb-jacket .emo{font-size:84px}
 .rb-jacket b{font-family:var(--font-display);font-weight:800;font-size:clamp(28px,8vw,40px);line-height:1.05;text-align:center}
+/* yatay telefon: kapak ve okuma biçimi düğmeleri yan yana (alt alta sığmıyordu) */
+@media (orientation:landscape) and (max-height:540px){
+  .rb-cover{grid-auto-flow:column;align-items:center;gap:22px}
+  .rb-jacket{padding:10px 22px}
+  .rb-jacket .emo{font-size:60px}
+}
 .r-qopt{display:grid;place-items:center;gap:2px;align-content:center}
 .r-pics.texty .item{width:calc(var(--item) * 1.12);height:auto;min-height:var(--item);padding:6px 4px}
 .r-pics.texty .item b{font-family:var(--font-display);font-size:clamp(17px,4.6vw,22px);line-height:1.05;color:var(--text)}
@@ -2875,6 +2943,7 @@ const SOUND = {
   waves(){ hiss(0, 1.4, { type: 'lowpass', f: 380, f2: 1500, vol: .15, attack: .7 }); hiss(.9, .9, { type: 'highpass', f: 3000, vol: .035, attack: .3 }); },
   shine(){ [1046.5, 1318.5, 1568].forEach((f, i) => tone(f, i * .09, .45, { vol: .045 })); },
   boing(){ voice(0, .32, { f: [190, 520, 260], vol: .12 }); },
+  boom(){ [0, .24, .48].forEach((d, i) => { tone(i === 2 ? 130 : 160, d, .2, { type: 'triangle', vol: .18, to: 62 }); hiss(d, .05, { type: 'lowpass', f: 1200, vol: .07, attack: .002 }); }); },   // davul: güm güm güm
   horn(){ voice(0, .5, { type: 'square', f: [196, 196], vol: .06, formant: 620, q: 1 }); },
   beep(){ [0, .2].forEach(d => tone(466, d, .13, { type: 'square', vol: .045 })); },
   vroom(){ voice(0, .7, { type: 'sawtooth', f: [70, 150, 110], vol: .12, formant: 300, q: 1, trem: [24, .5] }); },
@@ -2896,7 +2965,7 @@ const SOUND_OF = { 'animals:cat': 'meow', 'animals:dog': 'bark', 'animals:bird':
   'animals:frog': 'ribbit', 'animals:lion': 'roar', 'animals:bear': 'growl', 'animals:monkey': 'ooh', 'animals:elephant': 'trumpet', 'animals:fish': 'blub', 'animals:rabbit': 'sniff', 'animals:butterfly': 'flutter', 'animals:camel': 'grunt',
   'nature:tree': 'rustle', 'nature:leaf': 'rustle', 'nature:flower': 'bell', 'nature:sea': 'waves', 'nature:sun': 'shine', 'nature:star': 'shine', 'nature:rain': 'patter', 'nature:cloud': 'whoosh', 'nature:rainbow': 'shine', 'nature:moon': 'bell', 'nature:cactus': 'boing',
   'vegetables:mushroom': 'boing', 'vehicles:boat': 'horn', 'vehicles:ship': 'horn', 'vehicles:car': 'beep', 'vehicles:bus': 'vroom', 'vehicles:train': 'choo', 'vehicles:bicycle': 'ring', 'vehicles:rocket': 'whoosh', 'vehicles:helicopter': 'chop', 'vehicles:tractor': 'vroom',
-  'food:water': 'drip', 'toys:ball': 'boing', 'toys:drum': 'boing', 'home:clock': 'ring', 'home:key': 'ring' };
+  'food:water': 'drip', 'toys:ball': 'boing', 'toys:drum': 'boom', 'home:clock': 'ring', 'home:key': 'ring' };
 const PET_SOUND = { puppy: 'yip', kitten: 'mew', bunny: 'sniff', budgie: 'budgie', duckling: 'peep', pony: 'whinny', hamster: 'squeak' };
 // Yeme-içme: yiyeceğe göre ses ve kırıntı rengi. drink: yudum · slurp: höpürdetme · crunch: çıtır · soft: yumuşak çiğneme
 const FOOD_FX = { 'food:milk': ['drink', '#FFFFFF'], 'food:water': ['drink', '#8FD0FF'], 'food:juice': ['drink', '#FFB347'], 'food:soup': ['slurp', '#E98B3A'],
@@ -4248,7 +4317,38 @@ const PET_TOYS = [
   { k: 'toys:teddy bear', cmd: 'Hug the teddy bear!', re: 'Aww!' }
 ];
 // Saklambaç: hayvan bir eşyanın içinde / üstünde / altında / yanında saklanır.
-const HIDE_OBJS = { bed: '🛏️', box: '📦', chair: '🪑' };
+// Eşyalar katmanlı çizimdir: arka katman < dost < ön katman. Böylece dost yatağın altında örtünün ardından, kutunun içinde
+// ön yüzün ardından, sandalyenin altında oturağın ve ön ayakların ardından görünür; "üstünde" iken en öndedir.
+// Ölçüler oda resminin birimidir (400×300); w × h, [arka, ön].
+const HW = 'fill="#C98645" stroke="#6B3F1D" stroke-width="2.4" stroke-linejoin="round"', HE = 'stroke="#6B3F1D" stroke-width="2.2" stroke-linejoin="round"';
+const HIDE_OBJS = {
+  bed: { w: 150, h: 116, art: [
+    `<ellipse cx="76" cy="113" rx="72" ry="4" fill="rgba(20,20,40,.2)"/><rect x="30" y="62" width="100" height="52" fill="rgba(70,40,20,.2)"/>
+     <path d="M4 114V28Q4 8 18 8Q32 8 32 28V114Z" ${HW}/><rect x="10.5" y="27" width="15" height="40" rx="6" fill="#B06E36"/><circle cx="18" cy="17" r="4" fill="#E9A66B"/>
+     <rect x="28" y="38" width="104" height="20" rx="8" fill="#FFFDF6" ${HE}/>
+     <path d="M36 26Q34 18 44 18H62Q72 18 70 26Q68 33 70 40Q71 46 62 46H44Q34 46 36 40Q38 33 36 26Z" fill="#FFFFFF" ${HE}/>`,
+    `<defs><pattern id="ho-dots" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#8FC2FF"/><circle cx="3" cy="3" r="1.8" fill="#FFF"/><circle cx="9" cy="9" r="1.8" fill="#FFF"/></pattern></defs>
+     <rect x="28" y="54" width="104" height="10" rx="3" ${HW}/>
+     <path d="M30 62H132V68Q126 74 120 69Q114 64 108 69Q102 74 96 69Q90 64 84 69Q78 74 72 69Q66 64 60 69Q54 74 48 69Q42 64 36 69Q32 72 30 69Z" fill="#FFE07A" ${HE}/>
+     <path d="M66 44Q66 36 74 36H124Q132 36 132 44V58Q126 62 120 58Q114 54 108 58Q102 62 96 58Q90 54 84 58Q78 62 72 58Q66 55 66 52Z" fill="url(#ho-dots)" ${HE}/>
+     <path d="M66 44Q66 36 74 36H82V58Q76 60 72 58Q66 55 66 52Z" fill="#F2F7FF" ${HE}/>
+     <path d="M130 114V48Q130 36 139 36Q148 36 148 48V114Z" ${HW}/><rect x="134.5" y="48" width="9" height="40" rx="4" fill="#B06E36"/>`] },
+  box: { w: 70, h: 62, art: [
+    `<ellipse cx="35" cy="60" rx="34" ry="3" fill="rgba(20,20,40,.2)"/>
+     <path d="M12 16L17 2H53L58 16Z" fill="#C98E52" ${HE}/><path d="M6 26L12 16L0 8L-5 20Z" fill="#E0A868" ${HE}/><path d="M64 26L58 16L70 8L75 20Z" fill="#E0A868" ${HE}/>
+     <path d="M6 26L12 16H58L64 26Z" fill="#7A4A22" ${HE}/>`,
+    `<rect x="6" y="25" width="58" height="35" rx="2" fill="#E3AA6C" ${HE}/><rect x="31" y="34" width="8" height="26" fill="rgba(255,244,214,.7)"/>
+     <path d="M6 25.5H64L60 34H10Z" fill="#D29558" ${HE}/><path d="M16 46l3-4 3 4M16 52l3-4 3 4" fill="none" stroke="#8A5A2B" stroke-width="1.6" stroke-linecap="round"/>`] },
+  chair: { w: 60, h: 112, art: [
+    `<ellipse cx="30" cy="110" rx="27" ry="3" fill="rgba(20,20,40,.2)"/>
+     <rect x="12" y="62" width="5" height="44" rx="2" fill="#9A5E2C" stroke="#6B3F1D" stroke-width="2"/><rect x="43" y="62" width="5" height="44" rx="2" fill="#9A5E2C" stroke="#6B3F1D" stroke-width="2"/>
+     <rect x="9" y="6" width="7" height="58" rx="3" ${HW}/><rect x="44" y="6" width="7" height="58" rx="3" ${HW}/>
+     <rect x="5" y="2" width="50" height="12" rx="5" ${HW}/><rect x="13" y="26" width="34" height="7" rx="3" fill="#B06E36" stroke="#6B3F1D" stroke-width="2"/>
+     <path d="M8 56H52L56 64H4Z" fill="#E2A76F" ${HE}/><path d="M12 57.5H48L51 62H9Z" fill="#FF9EC2"/>`,
+    `<rect x="3" y="63" width="54" height="7" rx="3" ${HW}/><rect x="5" y="68" width="6" height="44" rx="2" ${HW}/><rect x="49" y="68" width="6" height="44" rx="2" ${HW}/>`] }
+};
+const hideObjHTML = o => { const d = HIDE_OBJS[o], svg = (c, a) => `<svg class="${c}" viewBox="0 0 ${d.w} ${d.h}" aria-hidden="true">${a}</svg>`;
+  return `<button class="hide-obj" data-act="hideobj" data-o="${o}" aria-label="${o}">${svg('ho-back', d.art[0])}<span class="ho-slot"></span>${svg('ho-front', d.art[1])}</button>`; };
 const HIDE_SPOTS = [
   { o: 'bed', rel: 'under', hint: 'Under the bed!', me: "I'm under the bed!" }, { o: 'box', rel: 'in', hint: 'In the box!', me: "I'm in the box!" },
   { o: 'chair', rel: 'on', hint: 'On the chair!', me: "I'm on the chair!" }, { o: 'bed', rel: 'on', hint: 'On the bed!', me: "I'm on the bed!" },
@@ -4326,6 +4426,8 @@ const PET_TRICKS = [{ id: 'jump', cmd: 'Jump!' }, { id: 'spin', cmd: 'Spin!' }, 
 const PET_MOVES = [{ id: 'clap', cmd: 'Clap your hands!' }, { id: 'spin', cmd: 'Turn around!' }, { id: 'jump', cmd: 'Jump, jump, jump!' }, { id: 'shake', cmd: 'Shake, shake, shake!' }];
 const MOVE_MS = { jump: 1500, spin: 1400, roll: 1500, lie: 1700, wave: 1500, clap: 1500, shake: 1500 };
 const PET_BAND = ['toys:drum', 'toys:guitar', 'toys:piano', 'toys:trumpet'];
+// Dans sahnesinin hoparlörü (önceden arka plan resmindeydi, dar ekranda kenardan kesiliyordu ve müzikte kıpırdamıyordu)
+const SPEAKER_SVG = '<svg viewBox="0 0 46 62" aria-hidden="true"><rect width="46" height="62" rx="6" fill="#3d4466"/><circle cx="23" cy="20" r="11" fill="#22263f"/><circle class="cone" cx="23" cy="20" r="5" fill="#6f7ab0"/><circle cx="23" cy="45" r="8" fill="#22263f"/><circle class="cone" cx="23" cy="45" r="3.4" fill="#6f7ab0"/></svg>';
 // Duygular ve ihtiyaçlar: hayvan nasıl hissettiğini söyler, çocuk ona iyi gelecek şeyi verir.
 const PET_FEELS = [
   { id: 'cold', say: "I'm cold!", k: 'clothes:scarf', fx: 'wear', ok: "I'm warm now!" },
@@ -4527,6 +4629,24 @@ const BED_FRONT = `<svg class="bed-front" viewBox="0 0 200 130" aria-hidden="tru
   <rect x="173" y="112" width="18" height="13" rx="3" fill="#9A5E2C" stroke="#6B3F1D" stroke-width="2.2"/>
   <path d="M170 116V54Q170 40 181 40Q192 40 192 54V116Z" ${BED_WOOD}/><rect x="175.5" y="54" width="11" height="48" rx="5" fill="#B06E36"/></svg>`;
 const bedHTML = (pet, drop) => `<div class="bed-wrap">${BED_BACK}<span class="bed-slot">${pet || ''}</span>${BED_FRONT}${drop ? '<button class="bed" data-drop id="bed" aria-label="bed"></button>' : ''}</div>`;
+// Oda kapısı: duvarın içinde, dostların geçebileceği boyda. Kasa ve dışarısı (gök, çimen, patika) sabit; kanat menteşesinden açılır.
+const DOOR_HTML = `<svg class="door-art" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="door-out" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD3FF"/><stop offset=".62" stop-color="#D8F1FF"/><stop offset=".62" stop-color="#8CD46A"/><stop offset="1" stop-color="#5DB84A"/></linearGradient></defs>
+  <rect x="2" y="2" width="96" height="160" rx="7" fill="#B98044" stroke="#6B3F1D" stroke-width="3"/>
+  <rect x="11" y="11" width="78" height="151" fill="url(#door-out)"/><path d="M42 162L46 105H54L58 162Z" fill="#F4DFA8"/><circle cx="28" cy="40" r="7" fill="#FFF"/><circle cx="35" cy="38" r="9" fill="#FFF"/></svg>
+  <span class="door-panel"><svg viewBox="0 0 78 151" preserveAspectRatio="none" aria-hidden="true"><rect x="1.5" y="1.5" width="75" height="148" rx="3" fill="#E9A15C" stroke="#6B3F1D" stroke-width="3"/>
+  <rect x="11" y="12" width="56" height="54" rx="5" fill="#D98C46" stroke="#A8642C" stroke-width="2.4"/><rect x="11" y="78" width="56" height="60" rx="5" fill="#D98C46" stroke="#A8642C" stroke-width="2.4"/>
+  <circle cx="64" cy="75" r="5" fill="#FFD24A" stroke="#6B3F1D" stroke-width="2"/></svg></span>`;
+// Odadaki bir şeyi, oda resmindeki yerine (400×300'lük çizimde x, y, genişlik, yükseklik) oturtur. Resim sahneyi
+// kırparak doldurduğu için ekranın en-boy oranı değişse de kapı duvarın dibinde kalır.
+function placeOnRoom(scene, el, x, y, w, h){
+  const W = scene.clientWidth, H = scene.clientHeight; if (!W || !H) return;
+  const s = Math.max(W / 400, H / 300), ox = (W - 400 * s) / 2, oy = (H - 300 * s) / 2;
+  Object.assign(el.style, { left: (ox + x * s).toFixed(1) + 'px', top: (oy + y * s).toFixed(1) + 'px', width: (w * s).toFixed(1) + 'px', height: (h * s).toFixed(1) + 'px' });
+}
+function keepOnRoom(scene, el, x, y, w, h){
+  const go = () => placeOnRoom(scene, el, x, y, w, h); go();
+  if (window.ResizeObserver){ const ro = new ResizeObserver(() => { if (!scene.isConnected){ ro.disconnect(); return; } go(); }); ro.observe(scene); }
+}
 function fitPetBg(){
   $$('.pet-bgw > svg').forEach(svg => {
     const r = svg.parentNode.getBoundingClientRect(); if (!r.width || !r.height) return;
@@ -4863,16 +4983,32 @@ function viewPet(){
         requestAnimationFrame(drawStrings);
       }
       const hop = ms => T.later(() => petClass('happy', 700), ms);
+      // Yeni oyuncağa geçerken öncekiler sahneden çekilir: balon ve uçurtma ipinden kurtulup göğe süzülür, top ve davul solar.
+      // (Yoksa balonun ipi hayvan koşarken sahne boyunca uzuyordu.)
+      const releaseToys = () => {
+        const o = box();
+        $$('.play-toy', layer).forEach(e => {
+          const k = strings.findIndex(sg => sg.el === e), tied = k > -1;
+          if (tied){ strings[k].path.remove(); strings.splice(k, 1); }
+          e.classList.remove('front'); e.classList.add('leaving');
+          if (reduced || !e.animate){ e.remove(); return; }
+          const an = e.animate(tied ? [{ translate: '0 0', opacity: 1 }, { translate: `${(o.width * .08).toFixed(0)}px ${(-o.height * .9).toFixed(0)}px`, opacity: 0 }]
+                                    : [{ opacity: 1 }, { opacity: 0 }], { duration: tied ? 1400 : 450, easing: tied ? 'ease-in' : 'ease-out', fill: 'forwards' });
+          an.onfinish = () => e.remove();
+        });
+      };
+      // Koşu payı: hayvan sahnenin kenarından taşmasın (en çok kendi genişliğinin %60'ı kadar sağa koşar).
+      const runRoom = () => { const wk = $('#walker'), o = box(), q = wk.getBoundingClientRect(); return Math.max(0, Math.min(q.width * .6, o.right - 8 - q.right)); };
       // Her oyuncağın oyunu; dönen değer oyunun süresi (ms).
       const PLAY = {
         // Top: zıplaya zıplaya uzaklaşır, hayvan koşar, ağzında geri getirir ve önüne bırakır.
         'toys:ball'(w){
-          const P = petBox(), gy = .86, rx = Math.min(.86, P.x + P.w * .62), my = P.top + P.h * .62, el = spawn(w, .1, gy);
+          const run = runRoom(), P = petBox(), gy = .86, rx = Math.min(.86, P.x + run / box().width), my = P.top + P.h * .62, el = spawn(w, .1, gy);
           move(el, [[.1, gy, 'rotate(0deg)', 0, UP], [.26, .3, 'rotate(160deg)', .2, DOWN], [.44, gy, 'rotate(330deg) scale(1.16,.84)', .4, UP], [.56, .58, 'rotate(470deg)', .55, DOWN],
             [.68, gy, 'rotate(600deg) scale(1.1,.9)', .7, UP], [.75, .74, 'rotate(680deg)', .8, DOWN], [rx, gy, 'rotate(760deg)', 1, 'ease-out']], 1150);
           [460, 810].forEach(t => T.later(() => { sfx.beat(false); const o = box(); fx.puff(o.left + o.width * (t < 500 ? .44 : .68), o.top + o.height * (gy + .05), 22, 'rgba(255,255,255,'); }, t));
           const wk = $('#walker');
-          T.later(() => { if (wk) wk.classList.add('run'); }, 950);
+          T.later(() => { if (wk){ wk.style.setProperty('--run', run.toFixed(0) + 'px'); wk.classList.add('run'); } }, 950);
           T.later(() => move(el, [[rx, gy, 'rotate(760deg)'], [rx, my, 'rotate(760deg)']], 160), 1780);            // ağzına aldı
           T.later(() => { if (wk) wk.classList.remove('run'); move(el, [[rx, my, 'rotate(760deg)'], [P.x, my, 'rotate(760deg)']], 800, { easing: 'ease-in-out' }); }, 1960);
           T.later(() => { move(el, [[P.x, my, 'rotate(760deg)', 0, DOWN], [P.x - .2, gy, 'rotate(700deg) scale(1.12,.88)', .6, UP], [P.x - .25, gy - .07, 'rotate(680deg)', .8, DOWN], [P.x - .29, gy, 'rotate(660deg)', 1]], 520); sfx.beat(false); }, 2800);
@@ -4938,6 +5074,7 @@ function viewPet(){
           return;
         }
         busy = true; sfx.good(); el.classList.remove('hint-glow'); el.classList.add('gone'); confettiAt(el, 14);
+        releaseToys();
         const ms = PLAY[q.k](w);                       // oyuncak raftan sahneye geçer ve oyun oynanır
         r++;
         doneThen(Promise.all([T.talk([['en', q.re], ['en', praise()]]), wait(ms)]).then(x => x[0]), () => {
@@ -4954,8 +5091,33 @@ function viewPet(){
     hide(b){
       const rounds = [0, 1, 2].map(k => HIDE_SPOTS[((petRound(R) % 2) * 3 + k) % HIDE_SPOTS.length]);
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room hide-room" id="hide" data-time="${petTime(R)}" data-want="${rounds[0].o}">${petBg('petroom', { rug: false })}
-        ${Object.keys(HIDE_OBJS).map(o => `<button class="hide-obj" data-act="hideobj" data-o="${o}" aria-label="${o}"><span class="emo">${HIDE_OBJS[o]}</span></button>`).join('')}</div></div>` + emptyRow;
+        ${Object.keys(HIDE_OBJS).map(hideObjHTML).join('')}</div></div>` + emptyRow;
       let r = 0, busy = false, miss = 0;
+      // Eşyalar oda resmiyle birlikte ölçeklenir ve zeminde durur: yatak solda, sandalye sağda, kutu ortada (sağında dosta yer).
+      // Geniş sahnede üçü yan yana durur; dar sahnede kutu bir adım öne gelir (yatağın ayak ucunun önüne, ama yatağın altını kapatmadan),
+      // böylece eşyalar ve dost büyük kalır. Her durumda yatağın üstündeki dost bile tavana değmez.
+      const NEXT = 62, DZ = 24, CAP = 1.3;
+      const layoutHide = sc => {
+        const W = sc.clientWidth, H = sc.clientHeight; if (!W || !H) return;
+        const s = Math.max(W / 400, H / 300), visW = W / s, visL = 200 - visW / 2, visT = 150 - H / 2 / s, visB = 150 + H / 2 / s;
+        const O = HIDE_OBJS, put = (o, x, fl, k) => placeOnRoom(sc, $(`[data-o="${o}"]`, sc), x, fl - O[o].h * k, O[o].w * k, O[o].h * k);
+        // A: tek sıra
+        const fA = Math.min(238, visB - 8), sumA = O.bed.w + O.box.w + NEXT + O.chair.w, kA = Math.min(CAP, (visW - 28) / sumA, (fA - visT - 6) / 134);
+        // B: kutu önde; yatağın ayak ucunun %66'sından başlar (yatağın altındaki dost görünür kalır)
+        const spanB = O.bed.w * .66 + O.box.w + NEXT; let kB = 1, fB = 236;
+        for (let i = 0; i < 4; i++){ fB = Math.min(236, visB - 6 - DZ * kB); kB = Math.min(CAP, (visW - 12) / Math.max(spanB, O.bed.w + O.chair.w + 20), (fB - visT - 6) / 134); }
+        const z = el => { el.style.zIndex = ''; return el; };
+        if (fB >= 212 && kB > kA * 1.05){
+          const k = kB, free = visW - 12 - spanB * k, m = 6 + free * .25, bedL = visL + m;
+          put('bed', bedL, fB, k); put('chair', visL + visW - m - O.chair.w * k, fB, k);
+          put('box', bedL + O.bed.w * .66 * k + free * .25, fB + DZ * k, k); $('[data-o="box"]', sc).style.zIndex = 3;
+        } else {
+          const k = kA, gap = (visW - k * sumA) / 4; let x = visL + gap * .6;
+          ['bed', 'box', 'chair'].forEach(o => { z($(`[data-o="${o}"]`, sc)); put(o, x, fA, k); x += (O[o].w + (o === 'box' ? NEXT : 0)) * k + gap * 1.4; });
+        }
+      };
+      { const sc = $('#hide'), go = () => layoutHide(sc); go();
+        if (window.ResizeObserver){ const ro = new ResizeObserver(() => { if (!sc.isConnected){ ro.disconnect(); return; } go(); }); ro.observe(sc); } }
       const where = [['en', `Where is ${R.name}?`]];
       const prompt = () => where.concat([['en', rounds[r].hint]]);
       const tEl = () => $(`#hide [data-o="${rounds[r].o}"]`);
@@ -4973,7 +5135,8 @@ function viewPet(){
         }
         busy = true; sfx.good(); el.classList.remove('hint-glow'); confettiAt(el, 20);
         $$('#hide .hide-pet').forEach(x => x.remove());
-        el.insertAdjacentHTML('beforeend', `<span class="hide-pet rel-${q.rel}">${petHTML(R, 'happy')}</span>`);
+        el.dataset.rel = q.rel;
+        $('.ho-slot', el).insertAdjacentHTML('beforeend', `<span class="hide-pet rel-${q.rel}">${petHTML(R, 'happy')}</span>`);
         fx.sparkles(el, 8); { const z = fxRect(el); fx.puff(z.x, z.y, z.w * .5); }
         r++;
         doneThen(T.talk([['en', 'Here I am!'], ['en', q.me]]), () => {
@@ -4993,13 +5156,27 @@ function viewPet(){
       const food = WORD[F.pool[petRound(R) % F.pool.length]];
       const G = k => WORD['greetings:' + k];
       const fieldHTML = (ws, want) => { const f = $('#field'); f.dataset.want = want.key; f.innerHTML = shuffle(ws).map(w => `<button class="item" data-act="fpick" data-key="${w.key}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`).join(''); T.checkPic(); };
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room friend-room" id="froom" data-time="${petTime(R)}" data-phase="door">${petBg('petroom', { rug: false })}<span class="rug"></span>
-        <button class="door" data-act="door" id="door" aria-label="door"><span class="emo">🚪</span></button><span class="friend" id="friend" hidden>${petHTML({ kind: fk, outfit: [], style: [], days: R.days, muddy: false })}</span>
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room friend-room" id="froom" data-time="${petTime(R)}" data-phase="door">${petBg('petroom', { rug: false, frameX: 66 })}<span class="rug"></span>
+        <button class="door" data-act="door" id="door" aria-label="door">${DOOR_HTML}</button><span class="friend" id="friend" hidden>${petHTML({ kind: fk, outfit: [], style: [], days: R.days, muddy: false })}</span>
         <span class="pet-tap host">${petHTML(R)}</span></div></div>
         <div class="basket-row"><div class="field" id="field" data-kind="friend"></div></div>`;
       let phase = 'door', busy = false, miss = 0, target = null, prompt = [['en', 'Open the door!']];
       const tried = {};
       const setPhase = ph => { phase = ph; $('#froom').dataset.phase = ph; miss = 0; Object.keys(tried).forEach(k => delete tried[k]); };
+      keepOnRoom($('#froom'), $('#door'), 170, 54, 98, 153);              // duvarın dibinde (döşeme çizgisi y≈205), rafın solunda
+      // Arkadaş kapının eşiğinden (biraz uzakta, küçük) girip öne yürür; giderken aynı yoldan kapıya döner, kapı kapanır.
+      const doorPath = () => {
+        const f = $('#friend'), d = $('#door').getBoundingClientRect(), r = f.getBoundingClientRect();
+        return `translate(${(d.left + d.width / 2 - (r.left + r.width / 2)).toFixed(0)}px,${(d.bottom - d.height * .03 - r.bottom).toFixed(0)}px) scale(.7)`;
+      };
+      const walkFriend = (back, done) => {
+        const f = $('#friend'); if (!f) return;
+        if (reduced || !f.animate){ if (back) f.hidden = true; if (done) done(); return; }
+        const far = doorPath(), an = f.animate(back ? [{ transform: 'none', opacity: 1 }, { transform: far, opacity: 1, offset: .85 }, { transform: far, opacity: 0 }]
+                                                   : [{ transform: far }, { transform: far, offset: .15 }, { transform: 'none' }],
+          { duration: back ? 1300 : 1200, easing: 'ease-in-out', fill: back ? 'forwards' : 'none' });
+        T.anims.push(an); an.onfinish = () => { if (done) done(); };
+      };
       T.bubble('<b lang="en">Knock, knock!</b>');
       sfx.tap(); T.later(() => sfx.tap(), 250);
       T.talk([['en', 'Knock, knock!'], ['en', 'Open the door!']], prompt);
@@ -5007,7 +5184,7 @@ function viewPet(){
       if (T.pic) T.later(T.demo, 900);
       viewActs.door = el => {
         if (phase !== 'door' || !T.ready()) return;
-        busy = true; sfx.good(); el.classList.add('open'); $('#friend').hidden = false; confettiAt(el, 16); fx.hearts($('#friend'), 4);
+        busy = true; sfx.good(); el.classList.add('open'); $('#friend').hidden = false; walkFriend(false, () => fx.hearts($('#friend'), 4)); confettiAt(el, 16);
         setPhase('hello'); target = G('hello'); prompt = [['en', 'Say hello!']];
         doneThen(T.talk([['en', `Hi! I'm ${F.name}!`]]), () => {
           busy = false; fieldHTML([G('hello'), G('goodbye'), G('good night')], target);
@@ -5043,7 +5220,7 @@ function viewPet(){
           });
         } else {
           setPhase('done');
-          doneThen(T.talk([['en', 'Goodbye!'], ['en', 'See you soon!']]), () => { const f = $('#friend'); if (f) f.classList.add('leave'); petClass('happy', 800); T.later(nextStep, 500); });
+          doneThen(T.talk([['en', 'Goodbye!'], ['en', 'See you soon!']]), () => { petClass('happy', 800); walkFriend(true, () => { const d = $('#door'); if (d) d.classList.remove('open'); T.later(nextStep, 600); }); });
         }
       };
       T.setIdle([() => { T.talk(prompt); T.demo(); }, () => { if (phase === 'door') glow($('#door')); else if (target) glow($(`#field [data-key="${CSS.escape(target.key)}"]`)); }]);
@@ -5347,7 +5524,6 @@ function viewPet(){
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene garden" id="garden" data-time="${petTime(R)}" data-want="seed">${petBg('garden')}<span class="g-sun" id="gsun" aria-hidden="true"></span>
         <span class="walker" id="walker">${petHTML(R)}</span>
         <span class="plots" id="plots">${[0, 1, 2].map(k => `<button class="plot" data-act="plot" data-i="${k}" aria-label="${say(crop)}" disabled><span class="plot-in"></span></button>`).join('')}</span>
-        <span class="g-rain" id="grain" aria-hidden="true"></span>
         <span class="g-basket" id="gbasket" aria-hidden="true"><span class="emo">🧺</span><span class="g-in" id="gin"></span></span></div></div>
         <div class="basket-row"><div class="field" id="field" data-kind="garden">
           <button class="item tool-btn" data-act="gtool" data-tool="seed" aria-label="seeds">${TOOL_SVG.seed}</button>
@@ -5360,6 +5536,36 @@ function viewPet(){
       const plots = () => $$('#plots .plot');
       const setPhase = ph => { phase = ph; miss = 0; const g = $('#garden'); if (g) g.dataset.want = ph; };
       const each = (fn, gap) => plots().forEach((pl, i) => T.later(() => { if (pl.isConnected) fn(pl, i); }, i * gap));
+      // Alet sahneye iner, her ekin yerinin üstünde eğilir ve döker: sulama kabından su damlaları, paketten tohumlar.
+      // (Önceden su gökten yağmur gibi yağıyordu; elde sulama kabı varken bu mantıksızdı.) Dönen değer: toplam süre (ms).
+      // tip: döken ağzın, org: dönme noktasının 64'lük çizimdeki yeri; tilt: dökerken eğim (derece).
+      const pourOver = (svg, tilt, tip, org, bit, onPlot) => {
+        const g = $('#garden'), ps = plots(); if (!g || !ps.length) return 0;
+        const o = g.getBoundingClientRect(), cw = ps[0].getBoundingClientRect().width * 1.45, u = cw / 64;
+        const el = document.createElement('span'); el.className = 'g-tool'; el.innerHTML = svg; el.style.width = cw.toFixed(1) + 'px';
+        el.style.transformOrigin = `${(org[0] / 64 * 100).toFixed(1)}% ${(org[1] / 64 * 100).toFixed(1)}%`; g.appendChild(el);
+        const rad = tilt * Math.PI / 180, vx = (tip[0] - org[0]) * u, vy = (tip[1] - org[1]) * u;
+        const rx = vx * Math.cos(rad) - vy * Math.sin(rad), ry = vx * Math.sin(rad) + vy * Math.cos(rad);
+        const at = pl => { const q = pl.getBoundingClientRect(); return { x: q.left + q.width / 2 - o.left, soil: q.bottom - q.height * .3 - o.top, top: q.bottom - q.height * 1.1 - o.top }; };
+        const tf = (pl, a, lift) => { const p = at(pl); return `translate(${(p.x - rx - org[0] * u).toFixed(1)}px,${(p.top - ry - org[1] * u - (lift || 0)).toFixed(1)}px) rotate(${a}deg)`; };
+        const GAP = 760, START = 150, total = START + ps.length * GAP + 250;
+        if (reduced || !el.animate){
+          el.style.transform = tf(ps[1] || ps[0], tilt);
+          ps.forEach((pl, i) => T.later(() => { if (pl.isConnected) onPlot(pl, i); }, 200 + i * 250));
+          T.later(() => el.remove(), 1300); return 1300;
+        }
+        const fr = [{ transform: tf(ps[0], tilt * .15, 30), opacity: 0, offset: 0 }];
+        ps.forEach((pl, i) => { const t0 = START + i * GAP;
+          fr.push({ transform: tf(pl, tilt * .15), opacity: 1, offset: t0 / total }, { transform: tf(pl, tilt), opacity: 1, offset: (t0 + 220) / total }, { transform: tf(pl, tilt * .92), opacity: 1, offset: (t0 + 560) / total });
+          for (let d = 0; d < 4; d++) T.later(() => { if (!pl.isConnected) return; const p = at(pl), b = document.createElement('i'); b.className = 'g-bit ' + bit; g.appendChild(b);
+            const x0 = p.x + (d % 2 ? 3 : -3), y0 = p.top;
+            const an = b.animate([{ transform: `translate(${x0}px,${y0}px)`, opacity: 1 }, { transform: `translate(${x0 + (d - 1.5) * 3}px,${p.soil}px)`, opacity: .9, offset: .85 }, { transform: `translate(${x0 + (d - 1.5) * 3}px,${p.soil}px) scale(1.4,.4)`, opacity: 0 }], { duration: 340, easing: 'cubic-bezier(.5,0,.9,.6)' });
+            an.onfinish = () => b.remove(); }, t0 + 230 + d * 85);
+          T.later(() => { if (pl.isConnected) onPlot(pl, i); }, t0 + 520); });
+        fr.push({ transform: tf(ps[ps.length - 1], 0, 40), opacity: 0, offset: 1 });
+        const an = el.animate(fr, { duration: total, easing: 'ease-in-out', fill: 'forwards' }); T.anims.push(an); an.onfinish = () => el.remove();
+        return total;
+      };
       T.bubble('<b lang="en">Plant the seeds!</b>');
       T.talk([['en', "Let's grow some food!"]].concat(lines.seed), lines.seed);
       T.demo = () => { if (phase === 'pick') hopSeq($('#plots')); else { const t = toolEl(); if (t) pointHand(t); } };
@@ -5376,13 +5582,12 @@ function viewPet(){
         el.classList.remove('hint-glow'); el.classList.add('gone'); sfx.good();
         if (tool === 'seed'){
           phase = 'busy';
-          each(pl => { pl.classList.add('seeded'); sfx.pop(); }, 260);
-          T.later(() => { setPhase('water'); T.bubble('<b lang="en">Now the water!</b>'); T.talk([['en', 'Good!']].concat(lines.water), lines.water); if (T.pic) T.later(T.demo, 600); }, 950);
+          const ms = pourOver(TOOL_SVG.seed, -105, [15, 11], [32, 33], 'seed', pl => { pl.classList.add('seeded'); sfx.pop(); });
+          T.later(() => { setPhase('water'); T.bubble('<b lang="en">Now the water!</b>'); T.talk([['en', 'Good!']].concat(lines.water), lines.water); if (T.pic) T.later(T.demo, 600); }, ms + 100);
         } else if (tool === 'water'){
-          phase = 'busy'; sfx.shower(1.2);
-          const rn = $('#grain'); if (rn) retrigger(rn, 'on');
-          each(pl => { pl.classList.add('sprout'); pl.querySelector('.plot-in').innerHTML = '<span class="emo">🌱</span>'; }, 300);
-          T.later(() => { setPhase('sun'); T.bubble('<b lang="en">Now the sun!</b>'); T.talk([['en', 'Splash!']].concat(lines.sun), lines.sun); if (T.pic) T.later(T.demo, 600); }, 1500);
+          phase = 'busy';
+          const ms = pourOver(TOOL_SVG.water.replace(/<path d="M5 33[^>]*>/, ''), -40, [7, 20], [36, 40], 'drop', (pl, i) => { if (!i) sfx.shower(1.6); pl.classList.add('sprout'); pl.querySelector('.plot-in').innerHTML = '<span class="emo">🌱</span>'; });
+          T.later(() => { setPhase('sun'); T.bubble('<b lang="en">Now the sun!</b>'); T.talk([['en', 'Splash!']].concat(lines.sun), lines.sun); if (T.pic) T.later(T.demo, 600); }, ms + 200);
         } else {
           phase = 'busy'; sfx.star();
           const sn = $('#gsun'); if (sn) sn.classList.add('on');
@@ -5474,18 +5679,26 @@ function viewPet(){
       const insts = shuffle([inst].concat(shuffle(PET_BAND.filter(k => k !== inst.key)).slice(0, 2).map(k => WORD[k])));
       const set = [0, 1, 2].map(k => PET_MOVES[(v + k) % PET_MOVES.length]), rounds = shuffle(set);
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene park p-yard" id="dance" data-time="${petTime(R)}" data-phase="band" data-want="${inst.key}">${petBg('yard', { party: true })}
+        <span class="spk" id="spk1" aria-hidden="true">${SPEAKER_SVG}</span><span class="spk" id="spk2" aria-hidden="true">${SPEAKER_SVG}</span>
         <span class="band-inst" id="bandinst" aria-hidden="true"></span><span class="walker" id="walker">${petHTML(R)}</span></div></div>
         <div class="basket-row"><div class="field" id="field" data-kind="dance">${insts.map(w => `<button class="item" data-act="band" data-key="${w.key}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`).join('')}</div></div>`;
       let phase = 'band', r = 0, busy = false, miss = 0;
       const tried = {};
+      keepOnRoom($('#dance'), $('#spk1'), 50, 180, 46, 62); keepOnRoom($('#dance'), $('#spk2'), 304, 180, 46, 62);
+      // Dansa geçerken dost çalgıyı yanındaki çimene bırakır.
+      const putDown = w => { const p = pet(); if (p){ p.classList.remove('playing'); const hi = $('.held-inst', p); if (hi) hi.remove(); }
+        const bi = $('#bandinst'); if (bi){ bi.innerHTML = pic(w); T.checkPic(); } };
       const playIt = [['en', `Play the ${say(inst)}!`]], cmd = () => [['en', rounds[r].cmd]];
       const TUNE = [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 587.33];
       const wave = { 'toys:guitar': 'triangle', 'toys:piano': 'sine', 'toys:trumpet': 'sawtooth' }[inst.key];
-      // Kısa bir ezgi: seçilen çalgının tınısıyla (davulda yalnızca vuruş).
+      // Kısa bir ezgi: seçilen çalgının tınısıyla (davulda yalnızca vuruş). Önce dost çalgıyı kendisi çalar (notalar çalgıdan çıkar);
+      // dans başlayınca çalgıyı çimene bırakır, müzik hoparlörlerden gelir (dost hem dans edip hem çalamaz).
       const music = ms => { for (let i = 0; i * 250 < ms; i++) T.later(() => {
         if (wave) tone(TUNE[i % TUNE.length], 0, .24, { type: wave, vol: wave === 'sawtooth' ? .045 : .09 });
         if (!wave || i % 2 === 0) sfx.beat(i % 4 === 0);
-        const bi = $('#bandinst'); if (bi){ retrigger(bi, 'soft'); if (i % 2 === 0) fx.notes(bi, 1); }
+        const hi = $('#dance .held-inst');
+        if (hi){ retrigger(hi, 'soft'); if (i % 2 === 0) fx.notes(hi, 1); return; }
+        const sp = $(i % 2 ? '#spk2' : '#spk1'); if (sp){ retrigger(sp, 'thump'); if (i % 4 < 2) fx.notes(sp, 1); }
       }, i * 250); };
       const tEl = () => phase === 'band' ? $(`#field [data-key="${CSS.escape(inst.key)}"]`) : $(`#field [data-key="${rounds[r].id}"]`);
       T.bubble(`<b lang="en">${playIt[0][1]}</b>`);
@@ -5503,9 +5716,10 @@ function viewPet(){
           return;
         }
         busy = true; sfx.good(); el.classList.remove('hint-glow'); el.classList.add('gone'); confettiAt(el, 16);
-        $('#bandinst').innerHTML = pic(w); T.checkPic();
-        music(1700); doMove('shake');
+        { const p = pet(); if (p){ p.insertAdjacentHTML('beforeend', `<span class="held-inst i-${w.key.split(':')[1]}" aria-hidden="true"><span class="hi-in">${pic(w)}</span></span>`); p.classList.add('playing'); } }
+        T.checkPic(); music(1700);
         doneThen(Promise.all([T.talk([['en', A(say(w))], ['en', 'I like the music!']]), wait(1900)]).then(x => x[0]), () => {
+          putDown(w);
           phase = 'move'; busy = false; miss = 0;
           const d = $('#dance'); d.dataset.phase = 'move'; d.dataset.want = rounds[0].id;
           $('#field').innerHTML = shuffle(set).map(m => poseCard(m, 'move')).join('');
@@ -6002,7 +6216,7 @@ const SCENES = (() => {
         <circle cx="24" cy="38" r="12" fill="${N ? '#8a5a55' : '#ff7a6b'}"/><path d="M13,36 Q24,30 35,36" stroke="#fff" stroke-width="2.4" fill="none" opacity=".8"/>
         <rect x="44" y="24" width="18" height="26" rx="3" fill="${N ? '#5a6a9a' : '#5fb0ee'}"/><rect x="66" y="16" width="16" height="34" rx="3" fill="${N ? '#7a7a4a' : '#ffd24a'}"/>
         <path d="M14,104 l10,-26 l10,26Z" fill="${N ? '#4a7a5a' : '#6fd08a'}"/><rect x="42" y="82" width="22" height="22" rx="4" fill="${N ? '#7a5a8a' : '#c98aee'}"/><circle cx="76" cy="94" r="10" fill="${N ? '#8a7a4a' : '#ffb347'}"/></g>
-      <g transform="translate(208 54)"><rect x="-4" y="-4" width="58" height="50" rx="5" fill="${N ? '#7a5a34' : '#b98044'}"/><rect x="2" y="2" width="46" height="38" fill="${N ? '#2f3a78' : '#fff7ea'}"/>${pawPrint(25, 22, 1.25, N ? '#6a78c4' : '#ff9db0')}</g>
+      <g transform="translate(${o.frameX != null ? o.frameX : 208} 54)"><rect x="-4" y="-4" width="58" height="50" rx="5" fill="${N ? '#7a5a34' : '#b98044'}"/><rect x="2" y="2" width="46" height="38" fill="${N ? '#2f3a78' : '#fff7ea'}"/>${pawPrint(25, 22, 1.25, N ? '#6a78c4' : '#ff9db0')}</g>
       ${o.rug === false ? '' : rugOval(g, 200, 274, 132, 20, N ? '#5a4a8a' : '#ff8fb8', N ? '#6d5bb5' : '#ffc4dc', N ? '#4a3d8a' : '#ffa3c6')}`;
   });
   // Mutfak: karo duvar, dolaplar, tezgâh, buzdolabı, damalı zemin.
@@ -6036,8 +6250,6 @@ const SCENES = (() => {
       ${land(g, 'M0,202 C100,194 260,198 400,192 V300 H0Z', '#9be070', '#58b446')}
       ${bush(26, 204, 1.1)}${bush(376, 200, 1.2, '#57b050')}${blooms([[70, 232], [32, 262], [350, 236], [384, 270], [304, 284], [120, 286]])}${tufts([[160, 250], [250, 280], [60, 290], [336, 262]], '#3f9238')}
       ${o.party ? `<path d="M0,96 Q100,128 200,100 T400,96" stroke="#fff" stroke-width="2" fill="none"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<path d="M${14 + k * 40},${106 + Math.round(Math.sin(k * 1.1) * 9)} l11,0 l-5.5,16Z" fill="${['#ff6b6b', '#ffd24a', '#4aa6ee', '#6fd08a', '#c98aee'][k % 5]}"/>`).join('')}
-        <g transform="translate(18 180)"><rect x="0" y="0" width="46" height="62" rx="6" fill="#3d4466"/><circle cx="23" cy="20" r="11" fill="#22263f"/><circle cx="23" cy="20" r="5" fill="#6f7ab0"/><circle cx="23" cy="45" r="8" fill="#22263f"/><circle cx="23" cy="45" r="3.4" fill="#6f7ab0"/></g>
-        <g transform="translate(336 180)"><rect x="0" y="0" width="46" height="62" rx="6" fill="#3d4466"/><circle cx="23" cy="20" r="11" fill="#22263f"/><circle cx="23" cy="20" r="5" fill="#6f7ab0"/><circle cx="23" cy="45" r="8" fill="#22263f"/><circle cx="23" cy="45" r="3.4" fill="#6f7ab0"/></g>
         <ellipse cx="200" cy="278" rx="120" ry="16" fill="#fff" opacity=".28"/>` : ''}`);
   // Veteriner: ferah duvar, pati afişi, ilaç dolabı, muayene masası (hayvan masanın üstünde durur).
   const vet = make(g => `<rect width="400" height="212" fill="${g.lg([[0, '#e6f7ee'], [1, '#cfeedd']])}"/>
@@ -6875,7 +7087,8 @@ function sbLines(st){
 // Somut kelimelerde resim, geçtiği yerin önünde durur (inek çiftlikte, elma masada, otobüs yolda). Soyut kelimelerde (renk, sayı, duygu…) arka plan yoktur.
 const CARD_BG = { animals: 'park', fruits: 'table', vegetables: 'table', food: 'table', vehicles: 'road', clothes: 'nook', toys: 'nook', home: 'nook' };
 const CARD_BG_WORD = { cow: 'farm', horse: 'farm', sheep: 'farm', chicken: 'farm', pig: 'farm', duck: 'pond', frog: 'pond', turtle: 'pond', fish: 'sea', lion: 'jungle', elephant: 'jungle', monkey: 'jungle', giraffe: 'jungle',
-  bear: 'forest', rabbit: 'meadow', boat: 'water', ship: 'water', train: 'rails', rocket: 'space', airplane: 'sky', helicopter: 'sky', kite: 'sky', tree: 'meadow', flower: 'meadow', leaf: 'meadow', house: 'park' };
+  bear: 'forest', rabbit: 'meadow', boat: 'water', ship: 'water', train: 'rails', rocket: 'space', airplane: 'sky', helicopter: 'sky', kite: 'sky', tree: 'meadow', flower: 'meadow', leaf: 'meadow', house: 'park',
+  camel: 'desert', butterfly: 'meadow', tractor: 'farm' };   // deve parkta, traktör şehir yolunda değil
 const cardBg = w => { if (!w || !w.key || !w.e || w.b || w.pair || w.prep || w.letter) return ''; const q = w.key.split(':'); return CARD_BG_WORD[q[1]] || CARD_BG[q[0]] || ''; };
 /* ---------- resimli kitap: sayfa resmi ve kitaplık ---------- */
 const SB_ALIVE = '🦉🐈🐕🐇🦆🐢🦀🐪🐫🐿🦔🐝🐦🐁🐉🐙🐳🐠🐟🐧🐔🐥🐄🐖🐑🐎🐒🐘🦜🦁🦒🐸🦋';
@@ -9430,7 +9643,7 @@ function allLines(){
   lines79().forEach(t => add(t, 'r79'));
   return L;
 }
-window.__bubu = { native: NATIVE, lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
+window.__bubu = { native: NATIVE, lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];
