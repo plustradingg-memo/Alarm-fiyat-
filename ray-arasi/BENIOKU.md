@@ -270,6 +270,16 @@ Kısa kenarı 560 pikselden büyük ekranlarda (tablet, geniş pencere) oyun tam
 tutulursa (kısa kenar < 560) oyun dikey sütunda kalır ve "telefonunu çevir" notu çıkar; uygulamada telefonlar zaten
 dikey kilitlidir.
 
+## Titreşim
+
+Telefon uygulamasında oyun önemli anlarda telefonu hafifçe titretir (iPhone'da Taptic Engine, Android'de sistemin
+dokunma geri bildirimi): yol ya da ray sürüklerken her yeni karede çok kısa bir tık, bağlantı kurulunca hafif bir
+vuruş, rekor ve bölüm bitince başarı, olmayan hamlede ve kilitli bölümde uyarı, kaybedince hata titreşimi. Sesler
+kapalı olsa da titreşim çalışır. Atölyenin ⋯ menüsündeki **Titreşim: açık / kapalı** düğmesiyle kapatılır (seçim
+hatırlanır). Oyun telefon kabuğuna `titresim:<tür>` iletisi yollar (`RA.titret`); kabuk bunu `expo-haptics` ile
+çalar. Aynı türden titreşimler arka arkaya yığılmaz (tık 40 ms, öbürleri 120 ms aralıkla). Tarayıcıda (destekliyorsa)
+kısa bir `navigator.vibrate` kullanılır.
+
 ## Ses ortamı
 
 Oyunun bütün sesleri WebAudio ile kodla üretilir (ses dosyası yok) ve ana ses düğmesine bağlıdır:
@@ -298,10 +308,23 @@ görünmeyeceğine mağaza karar verir (Apple yılda en çok üç kez gösterir)
 
 ## Görüntü kalitesi
 
-Çözünürlük ekranın kendi piksel yoğunluğundadır (en çok 3×). Telefon yetişemezse (art arda iki 2 sn'lik dilimde kare
-süresi 1/40 sn'den uzun) oyun çözünürlüğü bir kademe düşürür (3 → 2,5 → 2 → 1,5) ve bunu hatırlar. Gölge haritası
-telefonda 2048, bilgisayarda 4096; bölüm ekranında gölge kamerası tahtayı tam sarar. Zemin dokuları ve tabela /
-rozet dokuları iki kat çözünürlükte çizilir, eğik bakışta keskin kalsın diye anizotropik süzme açıktır.
+Çözünürlük ekranın kendi piksel yoğunluğundadır (en çok 3×). Gölge haritası telefonda 2048, bilgisayarda 4096;
+bölüm ekranında gölge kamerası tahtayı tam sarar. Zemin dokuları ve tabela / rozet dokuları iki kat çözünürlükte
+çizilir, eğik bakışta keskin kalsın diye anizotropik süzme açıktır.
+
+**Zayıf telefon:** Telefon yetişemezse (art arda iki 2 sn'lik dilimde kare süresi 1/40 sn'den uzun) oyun kaliteyi bir
+kademe düşürür ve bunu hatırlar: önce çözünürlük (3 → 2,5 → 2 → 1,5), hâlâ yetişemiyorsa ikinci kademe: gölge haritası
+yarı boy, çözünürlük 1,25, gölgeler kapalı, en son çözünürlük 1 (`App.olc`, `kaliteDusur`, `RA.kaliteAyarla`). Gölge
+kapanınca güneş gölge düşürmez (malzemeler gölgesiz yeniden derlenir) ve gölge haritası bellekten bırakılır; değişiklik
+her sahneye çizilmeden önce bir kez uygulanır (`RA.kaliteSahne`). Kalite oyun ortasında hiç yükselmez: oyun bir dakika
+boyunca tam hızda akarsa bir üst kademe **sonraki açılış** için saklanır; o kademe yine yetmezse geri düşer ve 3 gün
+yeniden denenmez. Böylece bir kez ısınıp yavaşlayan telefon zamanla tam kaliteye döner, gerçekten zayıf olan her
+açılışta takılmaz.
+
+**Pil ve kare hızı:** Ekran 90/120/144 Hz olsa da en çok ~60 kare çizilir (simülasyon zaten 60'ta ilerler); kareler
+ekranın kendi aralığına göre eşit atlanır (120 Hz'de her ikinci kare), akıcılık bozulmaz. Ekranda bir şey
+kıpırdamıyorsa (ana ekran, duraklatılmış atölye, bölümde yol çizme aşaması) ve oyuncu 2,5 sn dokunmadıysa 30 kare
+yeter; dokunur dokunmaz tam hıza döner (`App.kareAtla`, `durgun`).
 
 ## Demiryolu bölümleri
 
@@ -618,8 +641,18 @@ yol verir); yoldaki binalar yana kayar. Böylece her yönden otoyola girilip ç�
 güncelleme ~1,6 ms. Çizim çağrısı 994 → 807: otoparkların bariyer direği, levha direği ve levhası birleşik yapıya
 alındı (levha malzemesi türe ve dile göre ortak), bariyer kolu iki parça, kavşak ışık direkleri birleşik yapıda, araba
 tavanı gövdeyle aynı malzeme. Üçgen 729 bin → 673 bin (ağaç gövdesi 5 yüzlü, kapaksız). Birleştirme
-(`RA.mergeStatic`) kopya geometri üretmeden doğrudan birleşik dizilere yazar: yol çizince yeniden kurulum ~95 ms →
-~80 ms (birleştirme 52 → 31 ms). Zayıf telefonda çözünürlük zaten kendiliğinden bir kademe düşer (`olc`).
+(`RA.mergeStatic`) kopya geometri üretmeden doğrudan birleşik dizilere yazar.
+
+**Büyük şehirde akıcı düzenleme (parça parça kurulum):** Her yol çizimi ya da silmeden sonra sahne baştan kurulmaz.
+Harita 8 × 8 karelik 35 parçaya bölünür; her parçanın bir imzası vardır (karelerin parçaları, kenar yükseklikleri,
+kavşak, hemzemin geçit, yol ver, büyük döner kavşak, talep yeri, ray sinyali, harita çıkışı). Yalnızca imzası değişen
+parçalar yeniden kurulur; her parçanın sabit yapısı malzeme kovalarına yazılır (`RA.mergeKovalar`). Birleşik yapı yine
+malzeme başına tek çizimdir; yalnızca içine giren parçalardan biri değişen malzemeler yeniden birleştirilir, değişmeyen
+parçaların köşeleri eski birleşik diziden kopyalanır (dönüşüm yeniden hesaplanmaz). Harita, dil ya da ızgara değişirse
+hepsi baştan kurulur. Zemin de önbelleklidir: yükseklik ve delikler değişmediyse zemin ağı yeniden hesaplanmaz, süs
+matrisleri saklanır ve yalnızca altındaki zemin değişenler yeniden kurulur. Araç rotası araması istenen hedef bulununca
+durur (sonuç aynı). Ölçüm (büyümüş şehir, 310 dolu kare, 349 bin köşe): kurulum ~100 ms → ~12 ms (çoğu düzenleme 1–2
+parça kurar), zemin yenileme 8 → 4 ms; düzenleme başına toplam iş 85–138 ms → ~30 ms.
 
 **Ses düğmesi üstte:** Atölyenin üst sırasında YZ düğmesinin yerinde üç durumlu ses düğmesi var (ses ve müzik → müzik
 kapalı → sessiz); dokununca durumu üstte yazar. Yapay zekâ ayarı ⋯ menüsüne taşındı.
@@ -676,7 +709,9 @@ kalkar, zemin düzleşir; gece pencereleri yanar. O kareye yol çizilirse ek bin
 **Mini harita:** Harita açılmaya başlayınca (ilk yeni bölgede) sağ üstte bütün şehrin küçük haritası çıkar: arazi
 (deniz, nehir, dağ, orman), yollar, raylar, bağlı yerler, bulutlu bölgeler; turuncu noktalar bekleyen talep, kırmızılar
 sıkışma, beyaz çerçeve ekranda görünen yer. Dokunulan ya da parmakla gezilen yere kamera gider. Köşedeki düğme haritayı
-küçültür ya da açar (seçim hatırlanır). İlk çıktığında mavi bir balon ne işe yaradığını söyler.
+küçültür ya da açar (seçim hatırlanır). İlk çıktığında mavi bir balon ne işe yaradığını söyler. Rehber sürerken ve
+bir kart açıkken mini harita çıkmaz (ilk ekranda tek bir yönerge görünür). Köşedeki düğme küçüktür ama görünenden
+geniş bir alandan dokunulur.
 
 **Şehir görevleri:** Üstteki bayraklı şeritte görev sayısı (örneğin 3/16) ve sıradaki görev yazar; dokununca açık
 görevler ilerleme çubukları ve ipuçlarıyla görünür. 16 görev: ilk mahalleyi bağla, 3 yer bağla, Kasaba ol, limanı
@@ -688,7 +723,9 @@ Biten görev kutlanır ve sıradaki söylenir.
 
 **Rehber:** Atölyeyi ilk kez açan oyuncuya mavi balonlar adım adım yol gösterir: ilk talep gelince talep düğmesi,
 sonra Yol aracı, "yolu turuncu işaretli kareye kadar sürükle", ilk bağlantıdan sonra görev şeridi, ilk bölge açılınca
-"talep orada" balonu. Rehber oyuncu başına bir kez çıkar; zaten bağlı yeri olan bir şehirde hiç çıkmaz.
+"talep orada" balonu. Rehber oyuncu başına bir kez çıkar; zaten bağlı yeri olan bir şehirde hiç çıkmaz. Aynı anda
+tek yönerge görünür: kart açıkken rehber balonu beklemez, rehber talep düğmesini gösterirken alttaki kısa not "talep
+düğmesi seni oraya götürür" diye tekrar etmez, yalnızca talebi söyler.
 
 **Şehirlerim:** ⋯ menüsündeki **Şehirlerim** üç ayrı şehir yuvasını aşaması, nüfusu ve biten görev sayısıyla
 gösterir. Bir yuvaya dokununca şu anki şehir kaydedilir ve o şehir açılır; boş yuvada yeni bir şehir kurulur.
@@ -914,6 +951,10 @@ Gerçek dokunuş ve sürüklemelerle şunları dener:
   ses düğmesi; dar telefonda atölye üst sırasının sığması; tablet ve yatay ekran (tam ekran, ortalı çubuklar, tahtanın sığması, çevirince yeniden yerleşme, yatay
   telefonda çevir notu); yakınlaştırma, bütün haritayı görme ve kaydırma, yapay zekâ
   ışıkları, elle yönetim, kayıt (açılan bölgeler dahil), Yeni şehir ve eski sürüm kaydı.
+- **Pil, titreşim, dokunma, kurulum, kalite:** kare sınırı (60/120/144 Hz'de en çok ~60 kare, durgunken 30), titreşim
+  iletileri ve düğmesi, trafik −/+ ve mini harita düğmelerinin geniş dokunma alanı, okunur bölge adları, parça parça
+  kurulumun rastgele düzenlemelerde baştan kurulumla aynı olması ve yalnızca değişen parçaları kurması, zemin ve süs
+  önbelleği, kalite kademeleri (sıra, gölgenin kapanması, hatırlanma, sonraki açılışta bir üst kademe, 3 gün bekleme).
 
 ```bash
 npm i -D playwright
@@ -946,4 +987,7 @@ Ekran görüntüleri `test/cikti/` klasörüne yazılır.
   teğet çember yayıyla yuvarlanır (yarıçap 1,8–3,5 m; binadan çıkış düzlüğü gerektiği kadar uzar). Yol her değişiklikte
   bütün ağ çizgilerden yeniden kurulur: kesişimler bulunur, kavşaklar bölünür, köprü yükseklikleri (rampalı) hesaplanır,
   şeritler ve kavşak içi dönüş eğrileri üretilir. Kurala uymayan çizim uygulanmaz.
+- Atölye sahnesi 8 × 8 karelik parçalar halinde önbelleğe alınır (`WS.Builder.build`: parça imzası, `kurParca`,
+  malzeme kovaları); ortak geometriler (`RA.geo`, `RA.rbox`) `userData.cached` işaretlidir ve sahne bırakılırken
+  silinmez. Parça parça kurulumun sonucu her düzenlemede baştan kurulumla birebir aynıdır (kontrol betiği dener).
 - Gereksinim: WebGL destekleyen güncel bir tarayıcı (Chrome, Safari, Firefox, Edge).

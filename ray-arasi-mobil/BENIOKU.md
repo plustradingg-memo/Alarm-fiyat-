@@ -7,7 +7,7 @@ gömer (`oyun/oyun.js`), uygulama da bunu tam ekran bir WebView içinde **çevri
 hiçbir istek göndermez; ilerleme cihazda saklanır.
 
 - Expo SDK 58 (React Native 0.88), `react-native-webview`, `expo-splash-screen`, `react-native-safe-area-context`,
-  `expo-store-review`
+  `expo-store-review`, `expo-haptics`
 - iPhone ve Android telefonda dikey ekran. iPad ve Android tablette tam ekran, dikey de yatay da (oyun düzeni geniş
   ekranda ortalanır): iPhone'un yönünü `ios.infoPlist` → `UISupportedInterfaceOrientations` (yalnız dikey), iPad'inkini
   `UISupportedInterfaceOrientations~ipad` (dört yön, iPad çoklu görev için gerekli; `requireFullScreen: false`) belirler.
@@ -21,6 +21,12 @@ hiçbir istek göndermez; ilerleme cihazda saklanır.
   orada simgesiz, gökyüzü renginde (#87c3e1) açılır. Ana ekranın görünüşü değişirse açılış resmi yeniden üretilir:
   `npm run paketle && node scripts/acilis.cjs`
 - Uygulama arka plana geçince ses kesilir, çalışan bölüm duraklar
+- Titreşim: oyun `titresim:<tür>` mesajı gönderir (`secim`, `hafif`, `orta`, `basari`, `uyari`, `hata`); `App.js`
+  bunu `expo-haptics` ile çalar. iPhone'da seçim, hafif/orta vuruş ve başarı/uyarı/hata bildirimi titreşimi; Android'de
+  sistemin dokunma geri bildirimi (`performAndroidHapticsAsync`: saat tıkı, bağlam tıkı, sanal tuş; onay ve ret
+  Android 11+, eski sürümde yedek tür çalar). Android titreşim izni (`VIBRATE`) paketle gelir. Yerel modül olduğu
+  için 1.0.2 ve sonrası derlemelerde çalışır; eski derlemede oyun mesajı gönderir ama kabuk yok sayar. Oyuncu
+  atölyenin ⋯ menüsünden kapatabilir
 - Çentik ve alt çubuk alanı o anki ekranın rengini alır
 - Oyun cihazın diliyle açılır (Türkçe ya da İngilizce); uygulama cihaz dilini oyuna iletir
 - Mağazada puan isteği: uygulama sürümünü (`app.json` → `expo.version`) oyuna `window.__uygulamaSurumu` olarak iletir.

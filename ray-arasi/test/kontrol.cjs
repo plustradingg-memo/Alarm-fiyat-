@@ -1528,6 +1528,150 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
     await dc.close();
   }
 
+  console.log('\nPİL, TİTREŞİM, DOKUNMA ALANI, PARÇA PARÇA KURULUM, KALİTE KADEMELERİ');
+  {
+    // kare hızı: 90/120/144 Hz ekranda en çok ~60 kare, durgunken 30 kare (ekranın kendi aralığına göre eşit atlama)
+    const kc = await tarayici.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+    const kp = await kc.newPage(); kp.on('pageerror', (e) => errors.push('kare: ' + e.message));
+    await kp.addInitScript(() => { try { localStorage.setItem('rayarasi.dil', '"tr"'); } catch (e) {} window.__msj = []; window.ReactNativeWebView = { postMessage: (m) => window.__msj.push(m) }; });
+    await kp.goto(ADRES); await kp.waitForFunction(() => window.RA && RA.app);
+    const kare = await kp.evaluate(() => {
+      const a = RA.app, out = {}, eski = { sonTik: a.sonTik, raf: a.rafAralik, tik: a.tikSay, girdi: a.sonGirdi, state: a.state };
+      const dene = (hz, sakin) => {
+        const t0 = 1e6; a.sonTik = undefined; a.rafAralik = undefined; a.tikSay = 0; a.sonGirdi = sakin ? -1e9 : t0 + 1e9;
+        const step = 1000 / hz, ara = new Set(); let ciz = 0, son = null;
+        for (let k = 0; k < hz * 3; k++) { const now = t0 + k * step + (((k * 7919) % 11) / 11 - 0.5) * 0.6; if (!a.kareAtla(now)) { if (k >= hz && son != null) ara.add(Math.round(now - son)); if (k >= hz) ciz++; son = now; } }
+        return { fps: ciz / 2, ara: [...ara].sort((x, y) => x - y) };
+      };
+      a.state = 'menu';
+      out.h60 = dene(60, false); out.h120 = dene(120, false); out.h144 = dene(144, false); out.s60 = dene(60, true); out.s120 = dene(120, true);
+      Object.assign(a, { sonTik: eski.sonTik, rafAralik: eski.raf, tikSay: eski.tik, sonGirdi: performance.now(), state: eski.state });
+      return out;
+    });
+    ok(kare.h60.fps === 60 && kare.h120.fps === 60 && Math.max(...kare.h120.ara) - Math.min(...kare.h120.ara) <= 1 && kare.h144.fps === 72, 'kare sınırı: 60 Hz → ' + kare.h60.fps + ', 120 Hz → ' + kare.h120.fps + ' (aralıklar ' + kare.h120.ara.join('/') + ' ms), 144 Hz → ' + kare.h144.fps + ' kare/sn');
+    ok(kare.s60.fps === 30 && kare.s120.fps === 30, 'durgunken (menü, duraklatılmış atölye, 2,5 sn dokunulmadı) 30 kare: 60 Hz → ' + kare.s60.fps + ', 120 Hz → ' + kare.s120.fps);
+
+    // titreşim: oyun telefon kabuğuna "titresim:<tür>" iletisi yollar; ayardan kapatılınca susar
+    const tit = await kp.evaluate(() => {
+      const o = {}, al = () => { const m = window.__msj.filter((x) => x.startsWith('titresim:')); window.__msj = []; return m.join(','); };
+      RA.store.set('ws.rehber', 9); RA.store.set('ws.miniGordu', true); RA.app.openWorkshop('road'); RA.app.manual = true; const ws = RA.app.ws; ws.acilKapali = true; al();
+      ws.setTool('road'); ws.applyStroke([{ i: 12, j: 30 }, { i: 12, j: 31 }, { i: 12, j: 32 }]); o.cizim = al();
+      ws.applyStroke([{ i: 0, j: 0 }, { i: 0, j: 1 }]); o.olmaz = al();
+      document.getElementById('ws-titresim').click(); o.kapaliEtiket = document.getElementById('ws-titresim').textContent.trim(); al();
+      ws.applyStroke([{ i: 14, j: 30 }, { i: 14, j: 31 }]); o.kapali = al();
+      document.getElementById('ws-titresim').click(); o.acikEtiket = document.getElementById('ws-titresim').textContent.trim(); o.acinca = al();
+      return o;
+    });
+    ok(tit.cizim.includes('titresim:hafif') && tit.olmaz.includes('titresim:uyari'), 'titreşim: yol bağlanınca hafif (' + tit.cizim + '), olmayan hamlede uyarı (' + tit.olmaz + ')');
+    ok(tit.kapali === '' && tit.kapaliEtiket === 'Titreşim: kapalı' && tit.acikEtiket === 'Titreşim: açık' && tit.acinca === 'titresim:orta', 'titreşim düğmesi: kapalıyken ileti yok, açınca kısa bir titreşimle haber veriyor');
+
+    // dokunma alanı: trafik −/+ düğmeleri görünenden geniş dokunulur ama geri al düğmesini çalmaz; yer adları okunur boyda
+    await kp.addScriptTag({ path: path.join(ROOT, 'test/baglan.js') });
+    await kp.evaluate(() => { const ws = RA.app.ws; for (let k = 0; k < 1500 && ws.world.acikSayi() <= 9; k++) { RA.app.advance(0.5); if (k % 8 === 0) window.__baglan(); } ws.balonKapat(); ws.kartKapat(); ws.miniT = 0; ws.frame(0.05); });
+    await kp.waitForTimeout(700);
+    const dok = await kp.evaluate(() => {
+      const kim = (x, y) => { const e = document.elementFromPoint(x, y); const b = e && e.closest('button'); return b ? b.id || (b.closest('#ws-mini') ? 'mini' : b.textContent.trim().slice(0, 12)) : null; };
+      const l = document.getElementById('ws-less').getBoundingClientRect(), m = document.getElementById('ws-more').getBoundingClientRect(), u = document.getElementById('ws-undo').getBoundingClientRect(), y = l.top + l.height / 2;
+      const mb = document.querySelector('#ws-mini button'), mr = mb.getBoundingClientRect();
+      const ws = RA.app.ws, w = ws.world, sp = (w.levhalar || [])[0];
+      return { lessSol: kim(l.left - 5, y), moreSag: kim(m.right + 5, y), undo: kim(u.right - 1, y), gorunen: Math.round(l.width), mini: !document.getElementById('ws-mini').hidden, miniAlt: kim(mr.left + mr.width / 2, mr.bottom + 12), levhaPx: sp ? Math.round(sp.scale.x * w.pikselBirim / ws.view.d) : 0 };
+    });
+    ok(dok.lessSol === 'ws-less' && dok.moreSag === 'ws-more' && dok.undo === 'ws-undo', 'trafik −/+ düğmeleri görünenin (' + dok.gorunen + ' px) dışından da dokunuluyor, geri al düğmesi ayrı kalıyor');
+    ok(dok.mini && dok.miniAlt === 'mini', 'mini harita düğmesinin altına dokunmak da onu açıyor (küçük düğme)');
+    ok(dok.levhaPx >= 90, 'bölge adları ekranda okunur boyda (' + dok.levhaPx + ' px genişlik)');
+    await kc.close();
+
+    // parça parça kurulum: düzenlemede yalnızca değişen 8×8 parçalar kurulur; sonuç baştan kurulumla birebir aynı
+    const pc2 = await tarayici.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+    const pp2 = await pc2.newPage(); pp2.on('pageerror', (e) => errors.push('parça: ' + e.message));
+    await pp2.addInitScript(() => { try { localStorage.setItem('rayarasi.dil', '"tr"'); } catch (e) {} });
+    await pp2.goto(ADRES); await pp2.waitForFunction(() => window.RA && RA.app);
+    const parca = await pp2.evaluate(() => {
+      RA.WS.City.seed = 7; RA.store.set('ws.rehber', 9); RA.store.set('ws.miniGordu', true); RA.app.openWorkshop('road'); RA.app.manual = true;
+      const ws = RA.app.ws, WS = RA.WS, B = ws.builder, g = ws.grid; ws.acilKapali = true;
+      const tanim = (mt) => [mt.type, mt.color && mt.color.getHex(), mt.emissive && mt.emissive.getHex(), mt.emissiveIntensity, mt.roughness, mt.metalness, mt.map ? mt.map.uuid : '', mt.transparent, mt.opacity].join('/');
+      const parmak = (BB) => {
+        const mats = new Map(); let say = 0;
+        for (const ms of BB.statGrup.children) {
+          const k = tanim(ms.material) + '|' + ms.castShadow + ms.receiveShadow, a = ms.geometry.attributes.position.array, nn = ms.geometry.attributes.normal.array; let sx = 0, sy = 0, sz = 0, sn = 0;
+          for (let q = 0; q < a.length; q += 3) { sx += a[q]; sy += a[q + 1]; sz += a[q + 2]; sn += nn[q] * 1.3 + nn[q + 1] * 1.7 + nn[q + 2] * 1.1; }
+          const o = mats.get(k) || { n: 0, sx: 0, sy: 0, sz: 0, sn: 0 }; o.n += a.length / 3; o.sx += sx; o.sy += sy; o.sz += sz; o.sn += sn; mats.set(k, o); say++;
+        }
+        const stat = new Set(BB.statGrup.children), tip = {};
+        BB.root.traverse((o) => { if (stat.has(o) || o.isGroup) return; const k = o.type + (o.isInstancedMesh ? ':' + o.count : ''); tip[k] = (tip[k] || 0) + 1; });
+        const dy = {}; for (const k in BB.dyn) dy[k] = BB.dyn[k].map((q) => [q.key, q.i, q.j, q.k, q.d, q.port, (q.ports || []).join(''), q.kind, q.rw ? q.rw.key : ''].join(',')).join(';');
+        return { mats, tip, dy, delik: [...BB.delik].sort().join(' '), say };
+      };
+      const fark = (x, y) => {
+        const h = [];
+        for (const k of new Set([...x.mats.keys(), ...y.mats.keys()])) { const a = x.mats.get(k), c = y.mats.get(k), tol = (u, v) => Math.abs(u - v) <= 1e-3 * Math.max(1, Math.abs(u)); if (!a || !c || a.n !== c.n || !tol(a.sx, c.sx) || !tol(a.sy, c.sy) || !tol(a.sz, c.sz) || !tol(a.sn, c.sn)) h.push('malzeme ' + k.slice(0, 30)); }
+        if (JSON.stringify(Object.entries(x.tip).sort()) !== JSON.stringify(Object.entries(y.tip).sort())) h.push('nesneler');
+        for (const k in x.dy) if (x.dy[k] !== y.dy[k]) h.push('dyn ' + k);
+        if (x.delik !== y.delik || x.say !== y.say) h.push('delik/çizim sayısı');
+        return h;
+      };
+      const tam = () => { const B2 = new WS.Builder(new THREE.Scene()); B2.world = ws.world; B2.places = B.places; B2.build(ws.net); const f = parmak(B2); B2.dispose(); return f; };
+      // zemin ve süs önbelleği: önbellekli yenileme ile sıfırdan yenileme aynı mı?
+      const dunyaAn = () => { const w = ws.world, z = w.zgeo, o = { pos: z.attributes.position.array.slice(), nor: z.attributes.normal.array.slice(), idx: z.index.array.slice(), su: w.suIm.instanceMatrix.array.slice(0, w.suIm.count * 16), ims: {} }; for (const k in w.ims) { const im = w.ims[k]; o.ims[k] = [im.count, im.instanceMatrix.array.slice(0, im.count * 16)]; } return o; };
+      const esit = (a, b) => { if (a.length !== b.length) return false; for (let q = 0; q < a.length; q++) if (Math.abs(a[q] - b[q]) > 1e-5) return false; return true; };
+      const dunyaFark = () => { const A1 = dunyaAn(), w = ws.world; w.hs = null; w.susPer = null; w.delikK = null; ws.dunyaYenile(); const A2 = dunyaAn(); const h = []; for (const k of ['pos', 'nor', 'idx', 'su']) if (!esit(A1[k], A2[k])) h.push(k); for (const k in A2.ims) if (A1.ims[k][0] !== A2.ims[k][0] || !esit(A1.ims[k][1], A2.ims[k][1])) h.push(k); return h; };
+      const r = { hatalar: [], dunya: [], parcalar: [], adim: 0 };
+      ws.rebuild(); r.bos = B.sonKurulan;
+      const rr = RA.rng(4242), araclar = ['road', 'road', 'road', 'rail', 'oneway', 'otoyol', 'lot', 'erase', 'road'], bx = ws.world.kutu();
+      for (let n = 0; n < 24; n++) {
+        const tool = araclar[Math.floor(rr() * araclar.length)], i0 = bx.i0 + Math.floor(rr() * (bx.i1 - bx.i0 + 1)), j0 = bx.j0 + Math.floor(rr() * (bx.j1 - bx.j0 + 1)), yat = rr() < 0.5, uz = 2 + Math.floor(rr() * 7);
+        const hs = []; for (let s2 = 0; s2 < uz; s2++) { const i = yat ? i0 + s2 : i0, j = yat ? j0 : j0 + s2; if (g.inside(i, j)) hs.push({ i, j }); }
+        const once = B.surum;
+        if (rr() < 0.15) ws.undo(); else if (tool === 'lot') { ws.setTool('lot'); ws.placeLots([hs[0]]); } else { ws.setTool(tool); ws.applyStroke(hs); }
+        if (B.surum !== once) r.parcalar.push(B.sonKurulan);
+        r.adim++;
+        r.hatalar.push(...fark(parmak(B), tam()).map((x) => 'adım ' + n + ': ' + x));
+        if (n % 6 === 5) r.dunya.push(...dunyaFark().map((x) => 'adım ' + n + ': ' + x));
+        if (r.hatalar.length > 5) break;
+      }
+      ws.rebuild(); r.degismeden = B.sonKurulan;
+      // tek karelik düzenleme yalnızca kendi parçasını (sınırdaysa komşusunu) kurar
+      ws.setTool('road'); let tek = null;
+      for (let j = bx.j0 + 2; j < bx.j1 - 2 && tek == null; j++) for (let i = bx.i0 + 2; i < bx.i1 - 2 && tek == null; i++) { if (i % 8 < 2 || i % 8 > 5 || j % 8 < 2 || j % 8 > 5) continue; if (g.cell(i, j).pieces.length || g.cell(i + 1, j).pieces.length || g.cell(i, j + 1).pieces.length || g.cell(i - 1, j).pieces.length || g.cell(i, j - 1).pieces.length) continue; const s0 = B.surum; ws.applyStroke([{ i, j }, { i: i + 1, j }]); if (B.surum !== s0) tek = B.sonKurulan; }
+      r.tek = tek; r.parcaSayisi = B.parcalar.size; r.cizim = B.statGrup.children.length;
+      return r;
+    });
+    ok(parca.hatalar.length === 0, 'parça parça kurulum: ' + parca.adim + ' rastgele düzenlemede (yol, ray, tek yön, otoyol, otopark, silme, geri al) sahne her adımda baştan kurulumla aynı' + (parca.hatalar.length ? ' — ' + parca.hatalar.slice(0, 3).join('; ') : ''));
+    ok(parca.degismeden === 0 && parca.tek != null && parca.tek <= 2 && Math.max(...parca.parcalar) <= 6, 'değişiklik yokken hiçbir parça kurulmuyor; tek karelik yol ' + parca.tek + ' parça kurdu (' + parca.parcaSayisi + ' parçadan); düzenleme başına en çok ' + Math.max(...parca.parcalar) + ' parça');
+    ok(parca.dunya.length === 0, 'zemin ve süs önbelleği: önbellekli yenileme sıfırdan yenilemeyle aynı' + (parca.dunya.length ? ' — ' + parca.dunya.slice(0, 3).join('; ') : ''));
+    await pc2.close();
+
+    // kalite kademeleri: çözünürlük 3 → 2,5 → 2 → 1,5 → gölge haritası yarı boy → 1,25 → gölgesiz → 1; hatırlanır
+    const qc = await tarayici.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const qp = await qc.newPage(); qp.on('pageerror', (e) => errors.push('kalite: ' + e.message));
+    await qp.addInitScript(() => { try { localStorage.setItem('rayarasi.dil', '"tr"'); } catch (e) {} });
+    await qp.goto(ADRES); await qp.waitForFunction(() => window.RA && RA.app);
+    await qp.evaluate(() => { localStorage.clear(); localStorage.setItem('rayarasi.dil', '"tr"'); RA.store.set('ws.rehber', 9); });
+    await qp.reload(); await qp.waitForFunction(() => window.RA && RA.app);
+    await qp.evaluate(() => { RA.app.openWorkshop('road'); const app = RA.app; app.olc = () => {}; window.__olc = (dt, n) => { for (let q = 0; q < n; q++) { app.rafAralik = 16.7; app.kareBolen = 1; RA.App.prototype.olc.call(app, dt); } }; });
+    const kad = await qp.evaluate(async () => {
+      const app = RA.app, sun = app.ws.lights.sun, iz = [], bekle = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+      const tam = sun.shadow.mapSize.x;
+      for (let k = 0; k < 9; k++) { app.perf.yavas = 0; window.__olc(1 / 16, 64); await bekle(); iz.push(app.dpr + (RA.quality.seviye ? '/K' + RA.quality.seviye : '')); }
+      return { iz, tam, yari: RA.quality.shadow, golge: sun.castShadow, harita: !!sun.shadow.map, kayit: [RA.store.get('dpr', null), RA.store.get('kalite', null)] };
+    });
+    ok(kad.iz.slice(0, 8).join(' → ') === '2.5 → 2 → 1.5 → 1.5/K1 → 1.25/K1 → 1.25/K2 → 1/K2 → 1/K2' && kad.yari === kad.tam / 2, 'zayıf telefon: kalite kademe kademe düşüyor (3 → ' + kad.iz.slice(0, 7).join(' → ') + '); gölge haritası ' + kad.tam + ' → ' + kad.yari);
+    ok(!kad.golge && !kad.harita && kad.kayit[0] === 1 && kad.kayit[1] === 2, 'en alt kademede güneş gölge düşürmüyor, gölge haritası bırakıldı; kademe kaydedildi');
+    await qp.reload(); await qp.waitForFunction(() => window.RA && RA.app);
+    await qp.evaluate(() => { RA.app.openWorkshop('road'); const app = RA.app; app.olc = () => {}; window.__olc = (dt, n) => { for (let q = 0; q < n; q++) { app.rafAralik = 16.7; app.kareBolen = 1; RA.App.prototype.olc.call(app, dt); } }; });
+    const geri = await qp.evaluate(() => {
+      const o = { acilis: RA.app.dpr + '/' + RA.quality.seviye + '/' + RA.app.ws.lights.sun.castShadow };
+      window.__olc(1 / 64, 128 * 30); o.oneri = [RA.store.get('dpr', null), RA.store.get('kalite', null), RA.store.get('kaliteDeneme', 0)].join('/'); o.simdi = RA.app.dpr + '/' + RA.quality.seviye;
+      return o;
+    });
+    await qp.reload(); await qp.waitForFunction(() => window.RA && RA.app);
+    await qp.evaluate(() => { RA.app.openWorkshop('road'); const app = RA.app; app.olc = () => {}; window.__olc = (dt, n) => { for (let q = 0; q < n; q++) { app.rafAralik = 16.7; app.kareBolen = 1; RA.App.prototype.olc.call(app, dt); } }; });
+    const dene = await qp.evaluate(() => { const o = { acilis: RA.app.dpr + '/' + RA.quality.seviye }; RA.app.perf.yavas = 0; window.__olc(1 / 16, 64); o.sonra = RA.app.dpr + '/' + RA.quality.seviye; o.bekleGun = Math.round((RA.store.get('kaliteBekle', 0) - Date.now()) / 864e5); window.__olc(1 / 64, 128 * 40); o.oneri = RA.store.get('kaliteDeneme', 0); return o; });
+    ok(geri.acilis === '1/2/false' && geri.oneri === '1.25/2/1' && geri.simdi === '1/2', 'yeniden açılışta kademe hatırlandı; bir dakika akıcı oyundan sonra bir üst kademe sonraki açılış için saklandı (oyun ortasında değişmedi)');
+    ok(dene.acilis === '1.25/2' && dene.sonra === '1/2' && dene.bekleGun === 3 && dene.oneri === 0, 'denenen üst kademe yetmeyince geri düştü ve 3 gün yeniden denenmeyecek');
+    await qc.close();
+  }
+
   console.log('\nKonsol hataları: ' + (errors.length ? errors.join('\n') : 'yok'));
   if (errors.length) fails++;
   console.log(fails ? '\nSONUÇ: ' + fails + ' kontrol başarısız' : '\nSONUÇ: tüm kontroller geçti');
