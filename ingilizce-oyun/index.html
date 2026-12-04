@@ -935,6 +935,7 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .stop-done{display:grid;justify-items:center;gap:10px}
 .stop-done-ico{font-size:clamp(64px,20vw,96px);line-height:1;animation:hop 1.2s ease-in-out 2}
 .learned-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.learned-row .r-item b{overflow-wrap:normal;word-break:normal}   /* kelime ortadan bölünmez ("Monda-y"); sığmayan küçültülür */
 .done-main .learned-row.many.lots{gap:5px}
 .done-main .learned-row.many.lots .r-item{width:calc((min(100vw,430px) - 64px) / 5);max-width:66px;padding:4px 1px 3px;border-radius:14px}
 .done-main .learned-row.many.lots .r-item .pic{font-size:calc(var(--item) * .3)}
@@ -998,6 +999,7 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .prep .emo{position:absolute;transform:translate(-50%,-50%)}
 .prep .pb{font-size:.6em;left:50%;top:60%;z-index:2}
 .prep .pc{font-size:.46em;left:50%;top:30%;z-index:1}
+.book-page .bk-in{width:1.3em;height:1.25em}.book-page .bk-in .pb{font-size:.78em;top:66%}.book-page .bk-in .pc{font-size:.58em;top:30%}   /* kısa kitap: kutunun içindeki oyuncak */
 .prep.p-on .pb{top:70%}.prep.p-on .pc{top:24%;z-index:3}
 .prep.p-under .pb{top:32%}.prep.p-under .pc{top:78%}
 .prep.p-next .pb{left:32%;top:56%}.prep.p-next .pc{left:76%;top:62%}
@@ -1587,6 +1589,10 @@ span.sb-a{cursor:inherit}
 .sb-a > .in > svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(60,35,10,.25))}
 .sb-i{display:block;width:100%;height:100%;overflow:hidden;font-size:0;color:transparent;background:var(--sa) calc(var(--sx) * 100% / 7) calc(var(--sy) * 100% / 7) / 800% 800% no-repeat;filter:drop-shadow(0 2px 2px rgba(60,35,10,.25))}
 .sb-a.flip .sb-i{transform:scaleX(-1)}
+.sb-lid{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s ease-in-out;pointer-events:none}
+.sb-a.sleep .sb-lid{opacity:1}
+.sb-a.flip .sb-lid{transform:scaleX(-1)}
+.sb-a.sleep.m-breath > .in{animation-duration:4.8s}
 .sb-a > .sh{position:absolute;left:14%;right:14%;bottom:-3%;height:11%;border-radius:50%;background:rgba(50,30,10,.3);filter:blur(3px)}
 .sb-a.m-bob > .in{animation:bob 2.4s ease-in-out infinite}
 .sb-a.m-fly > .in{animation:floaty 3s ease-in-out infinite}
@@ -1652,10 +1658,14 @@ span.sb-a{cursor:inherit}
 @media (prefers-reduced-motion:reduce){
   .sb.turn{animation:sbfade .3s}
   .sb-a > .in,.sb-cloud,.sb-wave,.sb-foam,.sb-twinkle,.sb-a.hot.hint{animation:none!important}
-  .sb-a{transition:opacity .3s}
+  .sb-a,.sb-a.fast,.sb-a.slow{transition:opacity .3s}
 }
 /* kitap: okunan cümleye bağlı hareketler ve sahne içi hareket */
 .sb-a.walk > .in{animation:sbwalk .36s ease-in-out 3}
+/* hızlı olan fırlar, yavaş olan ağır ağır yürür ("The rabbit is fast" / "The turtle is slow") */
+.sb-a.fast{transition:left .45s ease-out,top .45s ease-out,width .45s,rotate .45s,opacity .4s}
+.sb-a.slow{transition:left 3.6s linear,top 3.6s linear,width 3.6s,rotate .9s,opacity .4s}
+.sb-a.slow > .in{animation:sbwalk .9s ease-in-out 4}
 .sb-a.c-hop > .in{animation:sbchop .9s ease-out}
 .sb-a.c-shake > .in{animation:sbcshake .7s ease-in-out}
 .sb-a.c-spin > .in{animation:sbcspin .9s ease-in-out}
@@ -2144,8 +2154,11 @@ span.sb-a{cursor:inherit}
 .rb-it.owl-it{width:1.1em;height:1.1em}
 .rb-in{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font-size:.5em}
 .rb-in > .rb-it{font-size:1em}
-.tint-red .emo{filter:url(#tint-red)}
-.tint-blue .emo{filter:hue-rotate(235deg) saturate(1.2)}
+.rb-in.nest{bottom:40%;font-size:.42em}   /* kuş yuvanın çanağına oturur */
+.rb-in.top{bottom:auto;top:-30%;font-size:.6em}   /* şapka başın üstünde */
+.rb-in.badge{left:auto;right:-18%;bottom:auto;top:-12%;transform:none;font-size:.4em}   /* küçük duygu işareti */
+.tint-red > .emo{filter:url(#tint-red)}
+.tint-blue > .emo{filter:hue-rotate(235deg) saturate(1.2)}   /* yalnızca kendisi boyanır; başındaki şapka kendi renginde kalır */
 .rb-text{text-align:center;font-family:var(--font-display);font-weight:800;font-size:clamp(26px,7vw,36px);line-height:1.35;color:var(--text);padding:4px 8px}
 .rb-sent{display:inline}
 .rw{display:inline;padding:0 3px;margin:0;border:0;border-radius:10px;background:transparent;font:inherit;color:inherit;line-height:inherit;transition:background .12s}
@@ -2278,7 +2291,7 @@ const CATS = [
     W('teacher','öğretmen','🧑‍🏫'), W('doctor','doktor','🧑‍⚕️'), W('police officer','polis','👮') ]},
   { id:'feelings', tr:'Duygular', en:'Feelings', icon:'😀', color:'--c-yellow', ask:'Who is {w}?', pop:'Pop the {w} face!', words:[
     W('happy','mutlu','😀'), W('sad','üzgün','😢'), W('angry','kızgın','😠'), W('scared','korkmuş','😨'), W('surprised','şaşırmış','😲'),
-    W('sleepy','uykulu','😴'), W('sick','hasta','🤒'), W('cold','üşümüş','🥶'), W('hot','terlemiş','🥵'), W('silly','şaşkoz','🤪'), W('shy','utangaç','😊') ]}
+    W('sleepy','uykulu','😴'), W('sick','hasta','🤒'), W('cold','üşümüş','🥶'), W('hot','sıcaklamış','🥵'), W('silly','şaşkoz','🤪'), W('shy','utangaç','😊') ]}
 ];
 CATS.push({ id:'actions', tr:'Hareketler', en:'Actions', icon:'🏃', color:'--c-teal', ask:'Who can {w}?', verbs:1, words:[
   W('run','koşmak','🏃'), W('swim','yüzmek','🏊'), W('dance','dans etmek','💃'), W('sing','şarkı söylemek','🧑‍🎤',{b:'🎵'}),
@@ -2317,8 +2330,8 @@ CATS.push({ id:'letters', tr:'Harfler', en:'Letters', icon:'🔤', color:'--c-pi
 CATS.push({ id:'reading', tr:'Okuma', en:'Reading', icon:'🔤', color:'--c-teal', ask:'Find the {w}!', r79:1, words:[
   W('net','file','🥅'), W('pet','evcil hayvan','🐕',{b:'❤️'}), W('tent','çadır','⛺'), W('nest','yuva','🪺'), W('pin','raptiye','📌'),
   W('tin','teneke kutu','🥫'), W('sit','oturmak','🧒',{b:'🪑'}), W('sip','yudumlamak','🥤'), W('mint','nane','🌿'), W('men','adamlar','👬'),
-  W('insect','böcek','🐜'), W('dad','baba','👨'), W('kid','çocuk','🧒'), W('hen','tavuk','🐔'), W('map','harita','🗺️'),
-  W('fan','yelpaze','🪭'), W('lamp','lamba','💡'), W('pig','domuz','🐷'), W('bell','zil','🔔') ]});
+  W('insect','böcek','🐜'), W('dad','baba','👨',{b:'🧒'}), W('kid','çocuk','🧒'), W('hen','tavuk','🐔'), W('map','harita','🗺️'),
+  W('fan','yelpaze','🪭'), W('lamp','lamba','💡',{svg:'lamp'}), W('pig','domuz','🐷'), W('bell','zil','🔔') ]});
 CATS.push({ id:'school', tr:'Okul', en:'School', icon:'🏫', color:'--c-blue', ask:'Find the {w}!', r79:1, words:[
   W('school','okul','🏫'), W('friend','arkadaş','👦',{b:'👋'}), W('classroom','sınıf',null,{svg:'classroom'}), W('library','kütüphane','📚'),
   W('playground','oyun parkı','🛝'), W('garden','bahçe','🌳',{b:'🌷'}), W('pen','tükenmez kalem','🖊️'), W('pencil','kurşun kalem','✏️'),
@@ -2553,6 +2566,9 @@ const PIC_SVG = (() => {
     <path ${k} fill="#B5743A" d="M70 40L86 28V72L82 75V36L70 45Z"/><path ${k} fill="#9A5F2C" d="M18 50H24V88H18ZM62 50H68V88H62Z"/>
     <path ${k} fill="#F4B76D" d="M10 40L28 26H90L72 40Z"/><path ${k} fill="#D18A45" d="M10 40H72V50H10Z"/><path d="M16 36L30 28H50" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></g>`;
   return {
+    lamp: svg(`<ellipse cx="50" cy="60" rx="30" ry="11" fill="#FFF3B0" opacity=".7"/><rect ${k} x="46.5" y="46" width="7" height="36" rx="2" fill="#9A5F2C"/>
+      <path ${k} fill="#B5743A" d="M28 90Q28 79 50 79Q72 79 72 90Z"/><path ${k} fill="#FFD24A" d="M28 50L37 14H63L72 50Z"/>
+      <path d="M35 45L42 19" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity=".55"/><path d="M30 50Q50 56 70 50" fill="none" stroke="#E8A93A" stroke-width="2.4" stroke-linecap="round"/>`),
     desk: svg(desk(0, 4, 1) + `<path ${k} fill="#4C9BFF" d="M38 30L48 23H68L58 30Z"/><path ${k} fill="#2F6FCC" d="M38 30H58V33H38Z"/>`),
     board: svg(`<rect ${k} x="7" y="16" width="86" height="58" rx="5" fill="#B5743A"/><rect ${k} x="13" y="22" width="74" height="46" rx="2" fill="#2F6B4F"/>
       <path d="M17 28Q40 25 60 27" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity=".18"/>
@@ -4106,7 +4122,7 @@ function viewStory(){
       const showDone = () => {
         if (shownDone || !T.alive) return; shownDone = true;
         T.clearStep();
-        $('#sb').innerHTML = tellHTML() + stopDoneHTML(PATH.findIndex(x => x.id === 'picnic'), [APPLE, RED, RABBIT], rw);
+        $('#sb').innerHTML = tellHTML() + stopDoneHTML(PATH.findIndex(x => x.id === 'picnic'), [APPLE, RED, RABBIT], rw); fitLearned($('#sb'));
         T.bubble('<b lang="en">You did it!</b>');
         viewActs.rhear = el => { sfx.tap(); retrigger(el, 'bounce'); T.say([['en', A(say(WORD[el.dataset.key]))]]); };
         const line = [['en', 'You did it!']].concat(rw ? [['en', rw.treat ? 'A treat for your pet!' : 'A gift for your pet!']] : []);
@@ -6042,11 +6058,21 @@ const SCENES = (() => {
       <path d="M30,26 H180 V36 H30Z" fill="${N ? '#8a6a3c' : '#b98044'}"/>
       <path d="M32,36 C40,80 44,120 34,170 C54,172 60,150 58,120 C56,90 60,60 66,36Z" fill="${g.lg(N ? [[0, '#6d5bb5'], [1, '#4a3d8a']] : [[0, '#ff9db0'], [1, '#f26d8d']])}"/>
       <path d="M178,36 C170,80 166,120 176,170 C156,172 150,150 152,120 C154,90 150,60 144,36Z" fill="${g.lg(N ? [[0, '#6d5bb5'], [1, '#4a3d8a']] : [[0, '#ff9db0'], [1, '#f26d8d']])}"/>
-      ${o.party || o.hall ? '' : `<rect x="296" y="46" width="62" height="48" rx="5" fill="${N ? '#7a5a34' : '#b98044'}"/><rect x="302" y="52" width="50" height="36" fill="${N ? '#3a4a8a' : '#bfe8ff'}"/><path d="M302,88 L318,68 L330,80 L340,70 L352,88Z" fill="${N ? '#2c6a52' : '#7cc85e'}"/><circle cx="342" cy="62" r="5" fill="${N ? '#e9e4b8' : '#ffd24a'}"/>`}
+      ${o.party || o.hall || o.school ? '' : `<rect x="296" y="46" width="62" height="48" rx="5" fill="${N ? '#7a5a34' : '#b98044'}"/><rect x="302" y="52" width="50" height="36" fill="${N ? '#3a4a8a' : '#bfe8ff'}"/><path d="M302,88 L318,68 L330,80 L340,70 L352,88Z" fill="${N ? '#2c6a52' : '#7cc85e'}"/><circle cx="342" cy="62" r="5" fill="${N ? '#e9e4b8' : '#ffd24a'}"/>`}
       <rect x="196" y="112" width="86" height="6" rx="3" fill="${N ? '#7a5a34' : '#b98044'}"/>
       ${[[202, 26, '#ff6b6b'], [211, 22, '#4aa6ee'], [220, 28, '#ffd24a'], [229, 20, '#6fd08a'], [238, 25, '#c98aee']].map(q => `<rect x="${q[0]}" y="${112 - q[1]}" width="8" height="${q[1]}" rx="1.5" fill="${q[2]}" opacity="${N ? .55 : 1}"/>`).join('')}
       <rect x="258" y="100" width="16" height="12" rx="3" fill="${N ? '#8a5a4a' : '#e2895f'}"/><ellipse cx="261" cy="94" rx="5" ry="8" fill="${N ? '#2c6a52' : '#5fbf6a'}" transform="rotate(-18 261 94)"/><ellipse cx="271" cy="93" rx="5" ry="9" fill="${N ? '#2c6a52' : '#4fae5a'}" transform="rotate(16 271 93)"/>
-      ${o.party || o.hall ? `<rect x="262" y="72" width="76" height="136" rx="4" fill="#b98044"/><rect x="268" y="78" width="64" height="128" fill="${g.lg([[0, '#5a3d2a'], [1, '#2f2018']])}"/>
+      ${o.school ? `<rect x="290" y="30" width="104" height="80" rx="5" fill="#9a6230"/><rect x="296" y="36" width="92" height="68" rx="2" fill="#2f6b4f"/>
+      <path d="M300,42 Q330,38 352,41" stroke="#fff" stroke-width="1.6" opacity=".18" fill="none"/>
+      <text x="306" y="64" font-family="var(--font-display),sans-serif" font-weight="800" font-size="17" fill="#f4f7f2">ABC</text>
+      <text x="330" y="94" font-family="var(--font-display),sans-serif" font-weight="800" font-size="14" fill="#ffe36e">1 2 3</text>
+      <path d="M304,90 q6,-6 12,0 t12,0" stroke="#ff9db0" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="300" y="108" width="84" height="5" rx="2" fill="#7a4a22"/><rect x="352" y="104" width="10" height="4" rx="1.5" fill="#fff"/>
+      <circle cx="252" cy="54" r="13" fill="#fff" stroke="#9a6230" stroke-width="3.5"/><path d="M252,54 V46 M252,54 h6" stroke="#3a2a1e" stroke-width="2.2" stroke-linecap="round"/>
+      ${[[214, '#4aa6ee'], [312, '#ff8a6a']].map(([x, c]) => `<rect x="${x + 8}" y="168" width="40" height="34" rx="6" fill="${c}"/><rect x="${x + 12}" y="200" width="5" height="36" rx="2" fill="#7a4a22"/><rect x="${x + 39}" y="200" width="5" height="36" rx="2" fill="#7a4a22"/>
+        <rect x="${x - 6}" y="198" width="78" height="11" rx="4" fill="#f4b76d"/><rect x="${x - 6}" y="206" width="78" height="5" rx="2" fill="#d18a45"/>
+        <rect x="${x - 2}" y="210" width="6" height="40" rx="2" fill="#9a5f2c"/><rect x="${x + 60}" y="210" width="6" height="40" rx="2" fill="#9a5f2c"/>
+        <rect x="${x + 22}" y="190" width="18" height="8" rx="1.5" fill="#fff6e6" stroke="#c98a4c" stroke-width="1.2"/>`).join('')}` : o.party || o.hall ? `<rect x="262" y="72" width="76" height="136" rx="4" fill="#b98044"/><rect x="268" y="78" width="64" height="128" fill="${g.lg([[0, '#5a3d2a'], [1, '#2f2018']])}"/>
       ${o.door === false ? '' : DOOR_LEAF(268, 78, 1.28)}
       <path d="M336,196 h62 l-6,18 h-50Z" fill="#ff9db0"/><ellipse cx="367" cy="196" rx="31" ry="7" fill="#ffc2cf"/><rect x="363" y="212" width="8" height="30" fill="#8a5628"/><ellipse cx="367" cy="242" rx="16" ry="4" fill="#8a5628"/>` : `
       <rect x="352" y="118" width="40" height="104" rx="14" fill="${g.lg([[0, '#c98a4c'], [1, '#9a6230']])}"/>
@@ -6377,7 +6403,7 @@ const SCENES = (() => {
       ${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M${k * 54 + 10},206 L${k * 66 - 30},300" stroke="#96592f" stroke-width="1.2" opacity=".4"/>`).join('')}
       <rect y="202" width="400" height="7" fill="#fff6e6"/>
       ${pawPrint(200, 60, 1.5, '#ff9db0', .5)}`);
-  return { petroom, kitchen, bathroom, yard, vet, garden, shop, room, nook, table, road, rails, water, sky: skyOnly, party: o => room({ party: true }), partyx: o => room({ party: true, door: false }), hall: o => room({ hall: true, snowy: true }), hallx: o => room({ hall: true, snowy: true, door: false }), space, moon, sea, snow, cave, island, farm, jungle, night: o => room({ night: true }), park, pond, bigtree, beach, castle, desert, pyramids, oasis, forest, meadow, sunset, zoo, savanna };
+  return { petroom, kitchen, bathroom, yard, vet, garden, shop, room, nook, table, road, rails, water, sky: skyOnly, school: o => room({ school: true }), party: o => room({ party: true }), partyx: o => room({ party: true, door: false }), hall: o => room({ hall: true, snowy: true }), hallx: o => room({ hall: true, snowy: true, door: false }), space, moon, sea, snow, cave, island, farm, jungle, night: o => room({ night: true }), park, pond, bigtree, beach, castle, desert, pyramids, oasis, forest, meadow, sunset, zoo, savanna };
 })();
 // Kapı kanadı (64×128). Odada pervazın içine çizilir; hikâyede aynı kanat sahne resmi olarak üstüne gelir (vurulunca sallanır, açılınca gizlenir).
 function DOOR_LEAF(x, y, k){
@@ -6387,6 +6413,7 @@ function DOOR_LEAF(x, y, k){
 }
 // Su şişesi: resim setinde yok, elle çizilir.
 const SB_SVG = {
+  wagons: '<svg viewBox="0 0 100 100"><defs><linearGradient id="sb-wg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a7a"/><stop offset="1" stop-color="#d9434b"/></linearGradient><linearGradient id="sb-wg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0ff"/><stop offset="1" stop-color="#3a7fd6"/></linearGradient></defs><rect x="0" y="79" width="100" height="3" rx="1.5" fill="#5a4a6a"/>' + [[3, 1], [54, 2]].map(([x, c]) => `<rect x="${x}" y="50" width="43" height="33" rx="6" fill="url(#sb-wg${c})" stroke="${c === 1 ? '#8a2f3a' : '#24538f'}" stroke-width="1.5"/><rect x="${x + 6}" y="56" width="13" height="11" rx="2.5" fill="#d6efff"/><rect x="${x + 24}" y="56" width="13" height="11" rx="2.5" fill="#d6efff"/>${[x + 11, x + 32].map(cx => `<circle cx="${cx}" cy="87" r="7" fill="#4a3f5c"/><circle cx="${cx}" cy="87" r="2.8" fill="#cfd3dc"/>`).join('')}`).join('') + '</svg>',
   door: `<svg viewBox="0 0 100 100">${DOOR_LEAF(25, 0, 1)}</svg>`,
   dooropen: '<svg viewBox="0 0 100 100"><path d="M25,0 L9,-6 L9,106 L25,100Z" fill="#e9a862" stroke="#a8652c" stroke-width="2"/><path d="M12,8 L22,4 V40 L12,42Z M12,52 L22,51 V90 L12,94Z" fill="none" stroke="#b8702f" stroke-width="2"/><circle cx="12.5" cy="50" r="2.6" fill="#ffd24a"/><path d="M25,100 L75,100 L92,108 L0,108Z" fill="#fff3c0" opacity=".25"/></svg>',
   rainbow: '<svg viewBox="0 0 100 100">' + ['#ff5a5f', '#ff9f43', '#ffd84d', '#5fd17a', '#4aa6ee', '#9b72e8'].map((c, k) => `<path d="M${4 + k * 6.2},96 A${46 - k * 6.2},${46 - k * 6.2} 0 0 1 ${96 - k * 6.2},96" fill="none" stroke="${c}" stroke-width="6.6"/>`).join('') + '<g fill="#fff"><circle cx="9" cy="94" r="7"/><circle cx="17" cy="96" r="6"/><circle cx="3" cy="97" r="5"/><circle cx="91" cy="94" r="7"/><circle cx="83" cy="96" r="6"/><circle cx="97" cy="97" r="5"/></g></svg>',
@@ -6400,6 +6427,11 @@ const SB_SVG = {
   xmark: '<svg viewBox="0 0 100 100"><path d="M26,40 L74,84 M74,40 L26,84" stroke="#e23d3d" stroke-width="13" stroke-linecap="round"/></svg>',
   hay: '<svg viewBox="0 0 100 100"><rect x="8" y="36" width="84" height="56" rx="12" fill="#f2c85a" stroke="#c9953f" stroke-width="3"/><path d="M8,56 H92 M8,74 H92" stroke="#d9a63f" stroke-width="3"/><path d="M24,36 q-4,-12 2,-18 M44,36 q2,-14 8,-16 M66,36 q6,-10 2,-18 M80,38 q8,-8 8,-14" stroke="#e8b84a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
   eyes: '<svg viewBox="0 0 100 100"><ellipse cx="32" cy="60" rx="13" ry="9" fill="#ffe24a"/><ellipse cx="68" cy="60" rx="13" ry="9" fill="#ffe24a"/><ellipse cx="32" cy="60" rx="3.5" ry="8" fill="#1a1230"/><ellipse cx="68" cy="60" rx="3.5" ry="8" fill="#1a1230"/></svg>',
+  // Hayvan sepeti: arkası (yastık) hayvanın arkasında, önü hayvanın önünde durur; uyuyan hayvan içine kıvrılır.
+  // Alçak yuvarlak masa: önündekilerin bacaklarını örter (masanın başında oturuyor gibi), üstüne bardak konur.
+  tbl: '<svg viewBox="0 0 100 100"><path d="M2,88 V92 C2,96 98,96 98,92 V88Z" fill="#c9823f"/><rect x="11" y="93" width="6" height="7" rx="2" fill="#8d5428"/><rect x="83" y="93" width="6" height="7" rx="2" fill="#8d5428"/><rect x="47" y="94" width="6" height="6" rx="2" fill="#8d5428"/><ellipse cx="50" cy="88" rx="48" ry="5" fill="#f4b76d"/><ellipse cx="44" cy="87.2" rx="30" ry="2.2" fill="#ffd9a0" opacity=".7"/></svg>',
+  bedb: '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="64" rx="47" ry="13" fill="#9b6338"/><ellipse cx="50" cy="65" rx="40" ry="9.5" fill="#d78fb4"/><ellipse cx="44" cy="63" rx="22" ry="4" fill="#efb6d2" opacity=".7"/></svg>',
+  bedf: '<svg viewBox="0 0 100 100"><path d="M3,64 A47 13 0 0 0 97,64 C97,90 80,99 50,99 C20,99 3,90 3,64Z" fill="#b9773f"/><path d="M6,80 Q50,95 94,80 M12,90 Q50,101 88,90" fill="none" stroke="#8d5428" stroke-width="1.6" opacity=".7"/><path d="M3,64 A47 13 0 0 0 97,64" fill="none" stroke="#dca267" stroke-width="4.5" stroke-linecap="round"/></svg>',
   quilt: '<svg viewBox="0 0 100 100"><path d="M0,47 C0,36 8,31 18,31 H100 V88 C70,99 30,99 0,90Z" fill="#4560BE"/><path d="M0,47 C0,36 8,31 18,31 H100 V45 C62,40 30,43 0,58Z" fill="#6E8AE0"/><circle cx="22" cy="68" r="4" fill="#fff" opacity=".6"/><circle cx="48" cy="78" r="4" fill="#fff" opacity=".6"/><circle cx="70" cy="62" r="4" fill="#fff" opacity=".6"/><circle cx="88" cy="80" r="4" fill="#fff" opacity=".6"/></svg>',
   bottle: '<svg viewBox="0 0 40 80"><rect x="14" y="2" width="12" height="9" rx="2" fill="#2f7fd0"/><path d="M12,13 h16 c2,8 8,10 8,20 v38 a6,6 0 0 1 -6,6 h-20 a6,6 0 0 1 -6,-6 v-38 c0,-10 6,-12 8,-20Z" fill="#bfe9ff" stroke="#5fb0e8" stroke-width="2"/><path d="M7,44 h26 v24 a5,5 0 0 1 -5,5 h-16 a5,5 0 0 1 -5,-5Z" fill="#5fc0f5"/><rect x="6" y="38" width="28" height="12" fill="#fff" opacity=".9"/><path d="M12,24 v40" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>'
 };
@@ -6551,8 +6583,8 @@ const SB_BOOKS = [
       { bg: 'park', a: SB_TREES.concat([['🚀', 56, 92, 34, { id: 'rocket', k: 'vehicles:rocket', r: -45 }]]),
         t: ['Bubu and Max sit in the rocket.', 'Are you ready?'], c: [[1, 'rocket', 'shake']],
         find: { id: 'rocket', ask: 'Three, two, one… Tap the rocket!', yes: 'Whoosh! Up, up, up!', move: { to: [60, -30] }, sfx: 'whoosh' } },
-      { bg: 'space', a: [['🚀', 14, 86, 22, { id: 'rocket', k: 'vehicles:rocket', sh: 0, r: -20 }], ['⭐', 72, 30, 7, { id: 's1', k: 'nature:star', sh: 0, m: 'twinkle' }], ['⭐', 40, 20, 5, { id: 's2', k: 'nature:star', sh: 0, m: 'twinkle' }]],
-        t: ['The rocket flies in space.', 'It is dark. The stars are bright.', '“Look! The moon!” says Max.'], c: [[0, 'rocket', 'to', 60, 56], [1, 's1', 'grow'], [1, 's2', 'grow'], [2, 'rocket', 'shake']] },
+      { bg: 'space', a: [['🚀', 14, 86, 22, { id: 'rocket', k: 'vehicles:rocket', sh: 0, r: -20 }], ['⭐', 72, 30, 7, { id: 's1', k: 'nature:star', sh: 0, m: 'twinkle' }], ['⭐', 40, 20, 5, { id: 's2', k: 'nature:star', sh: 0, m: 'twinkle' }], ['🌕', 86, 44, 22, { id: 'moon', k: 'nature:moon', sh: 0, hid: 1 }]],
+        t: ['The rocket flies in space.', 'It is dark. The stars are bright.', '“Look! The moon!” says Max.'], c: [[0, 'rocket', 'to', 60, 56], [1, 's1', 'grow'], [1, 's2', 'grow'], [2, 'moon', 'show'], [2, 'rocket', 'shake']] },   // Max "Ay!" deyince ay görünür
       { bg: 'moon', a: [['🚀', 14, 82, 24, { k: 'vehicles:rocket', r: -45 }], ['🦉', 38, 92, 19, { id: 'bubu', in: 'l' }], ['🐕', 56, 94, 19, { id: 'max', f: 1, in: 'l' }], ['⭐', 79, 64, 8, { id: 'star', k: 'nature:star', sh: 0, z: 60 }], ['🪨', 80, 74, 15, { id: 'rock' }], ['🐁', 90, 93, 12, { id: 'mouse' }]],
         t: ['Now they are on the moon.', 'A little mouse lives here.', '“I lost my star,” says the mouse.'], c: [[1, 'mouse', 'hop'], [2, 'mouse', 'feel', '💧']],
         find: { id: 'star', ask: 'Can you find the star?', yes: 'Here is your star, little mouse!', move: { to: [90, 76], z: 95 } } },
@@ -6647,7 +6679,7 @@ const SB_BOOKS = [
       { bg: 'farm', a: [['🐄', 20, 88, 24, { id: 'cow', k: 'animals:cow' }], ['🐖', 46, 96, 18, { id: 'pig' }], ['🐑', 68, 88, 18, { id: 'sheep', k: 'animals:sheep' }], ['🐔', 88, 96, 15, { id: 'hen', k: 'animals:chicken' }], ['🐥', 76, 98, 8, { id: 'chick' }]],
         t: ['Now all the animals sing.', 'Moo! Oink! Baa! Cheep!', 'What a happy farm!'], c: [[1, 'snd', 'animals:cow'], [1, 'cow', 'hop'], [1, 'pig', 'hop'], [1, 'sheep', 'hop'], [1, 'chick', 'hop'], [2, 'hen', 'fx', 'notes']] },
       { bg: 'sunset', a: [['🐄', 18, 90, 24, { id: 'cow', k: 'animals:cow' }], ['🐔', 46, 95, 18, { id: 'hen', k: 'animals:chicken', f: 1 }], ['🐥', 62, 97, 10, { id: 'chick' }], ['🐖', 84, 96, 18, { id: 'pig' }]],
-        t: ['The sun goes down.', 'Good night, cow. Good night, pig.', 'Good night, little chick.'], c: [[1, 'cow', 'feel', '💤'], [1, 'pig', 'feel', '💤'], [2, 'chick', 'hop'], [2, 'chick', 'feel', '💤']] }
+        t: ['The sun goes down.', 'Good night, cow. Good night, pig.', 'Good night, little chick.'], c: [[1, 'cow', 'feel', '💤'], [1, 'cow', 'nap'], [1, 'pig', 'feel', '💤'], [1, 'pig', 'nap'], [2, 'chick', 'hop'], [2, 'chick', 'feel', '💤'], [2, 'chick', 'nap', 600]] }
     ] } },
   { id: 'bk_teddy', tr: 'Kayıp Ayıcık', icon: '🧸', story: { title: 'The Lost Teddy',
     cover: { bg: 'room', a: [['🐈', 36, 93, 30, { f: 1 }], ['🧸', 68, 94, 24, {}]] },
@@ -6682,7 +6714,8 @@ const SB_BOOKS = [
         t: ['A little penguin comes.', '“Brr! I am cold,” says the penguin.', 'Bubu gives the penguin a scarf.'], c: [[1, 'penguin', 'shake'], [2, 'scarf', 'to', 88, 88, 9], [2, 'penguin', 'fx', 'hearts']] },
       { bg: 'snow', a: [['snowman', 14, 80, 18, {}], ['🛷', 74, 68, 20, { id: 'sled', sh: 0 }], ['🦉', 69, 60, 13, { id: 'bubu', sh: 0, z: 80 }], ['🐈', 79, 61, 13, { id: 'mimi', sh: 0, z: 81 }], ['🐧', 22, 96, 15, { id: 'penguin' }]],
         t: ['Now they all play.', 'They go down the hill. Whee!', 'Fast, fast, fast!'], c: [[1, 'sled', 'to', 46, 94], [1, 'bubu', 'to', 41, 86], [1, 'mimi', 'to', 51, 87], [2, 'penguin', 'hop']] },
-      { bg: 'room', a: [['🦉', 24, 93, 22, { id: 'bubu' }], ['🐈', 48, 94, 22, { id: 'mimi', f: 1 }], ['🐧', 72, 94, 16, { id: 'penguin' }], ['🥛', 36, 97, 8, { k: 'food:milk' }], ['🥛', 60, 98, 8, { k: 'food:milk' }]],
+      { bg: 'room', a: [['🦉', 26, 93, 22, { id: 'bubu' }], ['🐈', 50, 93, 22, { id: 'mimi', f: 1 }], ['🐧', 73, 88, 18, { id: 'penguin' }], ['tbl', 50, 99, 74, { sh: 0, z: 96 }],
+        ['🥛', 33, 88, 6, { k: 'food:milk', sh: 0, z: 97 }], ['🥛', 57, 88.5, 6, { k: 'food:milk', sh: 0, z: 97 }], ['🥛', 79, 88, 6, { k: 'food:milk', sh: 0, z: 97 }]],   // üçü masanın başında; herkesin önünde masada bir bardak
         t: ['Then they go home.', 'They drink hot milk. Yum!', 'What a happy snow day!'], c: [[1, 'sfx', 'slurp'], [2, 'bubu', 'hop'], [2, 'mimi', 'hop'], [2, 'penguin', 'hop']] }
     ] } },
   { id: 'bk_party', tr: 'Doğum Günü Sürprizi', icon: '🎂', story: { title: 'The Birthday Surprise',
@@ -6721,10 +6754,10 @@ const SB_CAVENIGHT = a => ({ bg: 'cave', dusk: [70, 70], a });
 const SB_ABOARD = x => [['⛵', x, 76, 30, { id: 'boat', sh: 0, z: 60 }], ['🦉', x - 4, 71, 11, { id: 'bubu', sh: 0, z: 61 }]];      // Bubu kayıkta
 const SB_DRAGON = ['🐉', 62, 93, 32, { id: 'dragon', z: 320, cls: 'dim' }];
 // Mağaraya dönünce: ejderha mağaranın ağzında, yıldız içeride, mağaranın içi sıcak ışıkla dolu.
-const SB_HOME = (glow) => [['glow', 64.5, 83.33, 31, { id: 'glow', sh: 0, z: 305, hid: glow ? 0 : 1 }], ['🐉', 64, 80, 24, { id: 'dragon', z: 320, cls: 'dim' }]];
+const SB_HOME = (glow, nap) => [['glow', 64.5, 83.33, 31, { id: 'glow', sh: 0, z: 305, hid: glow ? 0 : 1 }], ['🐉', 64, 80, 24, { id: 'dragon', z: 320, cls: nap ? 'dim sleep' : 'dim' }]];
 const SB_NIGHT = [
   { id: 'night1', tr: 'İyi geceler Bubu', icon: '🌙', story: { title: 'Good night, Bubu', calm: 1,
-    cover: { bg: 'night', a: SB_INBED.concat([['🧸', 63, 58, 13, { z: 100 }]]) },
+    cover: { bg: 'night', a: [['🦉', 76, 62, 21, { cls: 'sleep' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 63, 58, 13, { z: 100 }]] },
     pages: [
       { bg: 'sunset', a: [['🦉', 26, 95, 23, { id: 'bubu' }], ['🐦', 72, 34, 7, { id: 'bird', sh: 0, m: 'fly' }]],
         t: ['Once upon a time, there was a little owl.', 'The little owl was called Bubu.'], c: [[0, 'bird', 'to', 44, 24], [1, 'bubu', 'wave']] },
@@ -6736,28 +6769,28 @@ const SB_NIGHT = [
         t: ['The kind old moon looked in the window.', '“How do my friends go to sleep?” asked Bubu.', '“Fly out and ask them,” said the moon.'], c: [[0, 'sp', 'show'], [0, 'sp2', 'show', 500], [1, 'bubu', 'talk'], [2, 'sp', 'grow']] },
       { bg: 'park', dusk: [334, 52], a: SB_TREES.concat([['🦉', 14, 46, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }]], SB_SKYSTARS(5)),
         t: ['So Bubu flew out into the night.', 'Flap, flap, flap, over the quiet park.'], c: [[0, 'bubu', 'to', 36, 40], [1, 'bubu', 'to', 64, 48]] },
-      { bg: 'yard', dusk: [338, 46], a: [['🦉', 8, 50, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }], ['🐕', 66, 93, 22, { id: 'dog', k: 'animals:dog', hid: 1, z: 320, cls: 'dim' }]],
+      { bg: 'yard', dusk: [338, 46], a: [['🦉', 8, 50, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }], ['🐕', 66, 93, 22, { id: 'dog', k: 'animals:dog', hid: 1, z: 320, cls: 'dim' }], ['bedb', 66, 97, 34, { sh: 0, z: 319, cls: 'dim' }], ['bedf', 66, 97, 34, { sh: 0, z: 321, cls: 'dim' }]],
         t: ['Flap, flap, flap, to the garden.', 'Woof, woof. “Hello, Bubu,” said a little dog.', '“How do you go to sleep?” asked Bubu.'], c: [[0, 'bubu', 'to', 36, 56], [1, 'dog', 'show', 900], [2, 'bubu', 'talk']] },
-      { bg: 'yard', dusk: [338, 46], a: [['🦉', 36, 56, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }], ['🐕', 66, 93, 22, { id: 'dog', k: 'animals:dog', z: 320, cls: 'dim' }], SB_ZZZ(58, 73)],
-        t: ['“I turn around, one, two, three,” said the dog.', '“Good night, Bubu.” And the dog fell asleep.', 'But Bubu was still not sleepy.'], c: [[0, 'dog', 'spin'], [1, 'dog', 'talk'], [1, 'z', 'show', 1200], [2, 'bubu', 'hop']] },
+      { bg: 'yard', dusk: [338, 46], a: [['🦉', 36, 56, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }], ['🐕', 66, 93, 22, { id: 'dog', k: 'animals:dog', z: 320, cls: 'dim' }], ['bedb', 66, 97, 34, { sh: 0, z: 319, cls: 'dim' }], ['bedf', 66, 97, 34, { sh: 0, z: 321, cls: 'dim' }], SB_ZZZ(58, 73)],
+        t: ['“I turn around, one, two, three,” said the dog.', '“Good night, Bubu.” And the dog fell asleep.', 'But Bubu was still not sleepy.'], c: [[0, 'dog', 'spin'], [1, 'dog', 'talk'], [1, 'dog', 'to', 66, 96, 20], [1, 'z', 'show', 1200], [1, 'dog', 'nap', 1200], [2, 'bubu', 'hop']] },
       { bg: 'garden', dusk: [60, 46], a: [['🦉', 6, 54, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }], ['🐔', 62, 93, 20, { id: 'hen', z: 320, cls: 'dim' }], ['🐥', 46, 95, 9, { id: 'chick', hid: 1, z: 321, cls: 'dim' }], ['🐥', 78, 95, 9, { id: 'chick', f: 1, hid: 1, z: 321, cls: 'dim' }]],
         t: ['Flap, flap, flap, to the little red house.', 'Cheep, cheep. “Hello, Bubu,” said two chicks.', '“How do you go to sleep?” asked Bubu.'], c: [[0, 'bubu', 'to', 36, 54], [1, 'chick', 'show', 900], [2, 'bubu', 'talk']] },
       { bg: 'garden', dusk: [60, 46], a: [['🦉', 36, 54, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }], ['🐔', 62, 93, 20, { id: 'hen', z: 320, cls: 'dim' }], ['🐥', 46, 95, 9, { id: 'ch1', z: 321, cls: 'dim' }], ['🐥', 78, 95, 9, { id: 'ch2', f: 1, z: 321, cls: 'dim' }], SB_ZZZ(64, 64)],
-        t: ['“We give our mother a big hug,” said the chicks.', '“Good night, Bubu.” And the chicks fell asleep.', 'Bubu gave a little yawn.'], c: [[0, 'ch1', 'to', 54, 95], [0, 'ch2', 'to', 70, 95], [0, 'hen', 'feel', '❤'], [1, 'ch1', 'talk'], [1, 'z', 'show', 1200], [2, 'bubu', 'grow']] },
+        t: ['“We give our mother a big hug,” said the chicks.', '“Good night, Bubu.” And the chicks fell asleep.', 'Bubu gave a little yawn.'], c: [[0, 'ch1', 'to', 54, 95], [0, 'ch2', 'to', 70, 95], [0, 'hen', 'feel', '❤'], [1, 'ch1', 'talk'], [1, 'z', 'show', 1200], [1, 'ch1', 'nap', 1200], [1, 'ch2', 'nap', 1200], [2, 'bubu', 'grow']] },
       { bg: 'bigtree', dusk: [334, 52], a: [['🦉', 8, 50, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }], ['🐦', 58, 36, 10, { id: 'bird', k: 'animals:bird', sh: 0, hid: 1, z: 320, cls: 'dim' }]],
         t: ['Flap, flap, flap, to the old tree.', 'Tweet, tweet. “Hello, Bubu,” said a little bird.', '“How do you go to sleep?” asked Bubu.'], c: [[0, 'bubu', 'to', 32, 54], [1, 'bird', 'show', 900], [2, 'bubu', 'talk']] },
       { bg: 'bigtree', dusk: [334, 52], a: [['🦉', 32, 54, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }], ['🐦', 58, 36, 10, { id: 'bird', k: 'animals:bird', sh: 0, z: 320, cls: 'dim' }], SB_ZZZ(68, 24)],
-        t: ['“I tuck my head under my wing,” said the bird.', '“Good night, Bubu.” And the bird fell asleep.', 'Bubu gave a big, big yawn.'], c: [[0, 'bird', 'to', 58, 36, 8], [1, 'bird', 'talk'], [1, 'z', 'show', 1200], [2, 'bubu', 'grow']] },
-      { bg: 'night', a: [['🦉', 26, 40, 11, { id: 'bubu', sh: 0 }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 63, 58, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 93, 24, { id: 'cat', k: 'animals:cat' }], SB_ZZZ(42, 64)],
-        t: ['Flap... flap... Bubu flew home, slow and sleepy.', 'On the soft rug, the cat fell asleep too.'], c: [[0, 'bubu', 'to', 76, 62, 21], [1, 'z', 'show', 1200]] },
-      { bg: 'night', a: [['🦉', 76, 62, 21, { id: 'bubu' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 63, 58, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 93, 24, { id: 'cat', k: 'animals:cat' }], ['💤', 42, 64, 7, { id: 'z2', sh: 0, m: 'fly', z: 400 }]],
+        t: ['“I tuck my head under my wing,” said the bird.', '“Good night, Bubu.” And the bird fell asleep.', 'Bubu gave a big, big yawn.'], c: [[0, 'bird', 'to', 58, 36, 8], [1, 'bird', 'talk'], [1, 'z', 'show', 1200], [1, 'bird', 'nap', 1200], [2, 'bubu', 'grow']] },
+      { bg: 'night', a: [['🦉', 26, 40, 11, { id: 'bubu', sh: 0 }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 63, 58, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 93, 24, { id: 'cat', k: 'animals:cat', z: 95 }], ['bedb', 30, 97, 36, { sh: 0, z: 94 }], ['bedf', 30, 97, 36, { sh: 0, z: 96 }], SB_ZZZ(42, 64)],
+        t: ['Flap... flap... Bubu flew home, slow and sleepy.', 'On the soft rug, the cat fell asleep too.'], c: [[0, 'bubu', 'to', 76, 62, 21], [1, 'cat', 'to', 30, 95, 22], [1, 'cat', 'nap', 600], [1, 'z', 'show', 1200]] },
+      { bg: 'night', a: [['🦉', 76, 62, 21, { id: 'bubu' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 63, 58, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 95, 22, { id: 'cat', k: 'animals:cat', cls: 'sleep', z: 95 }], ['bedb', 30, 97, 36, { sh: 0, z: 94 }], ['bedf', 30, 97, 36, { sh: 0, z: 96 }], ['💤', 42, 64, 7, { id: 'z2', sh: 0, m: 'fly', z: 400 }]],
         t: ['Bubu turned around, one, two, three, like the dog.', 'Bubu hugged the teddy bear, like the chicks.'], c: [[0, 'bubu', 'spin'], [1, 'teddy', 'to', 68, 62, 13], [1, 'bubu', 'feel', '❤']] },
-      { bg: 'night', a: [['🦉', 76, 62, 21, { id: 'bubu' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 68, 62, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 93, 24, { id: 'cat', k: 'animals:cat' }], ['💤', 42, 64, 7, { id: 'z2', sh: 0, m: 'fly', z: 400 }]],
+      { bg: 'night', a: [['🦉', 76, 62, 21, { id: 'bubu' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 68, 62, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 95, 22, { id: 'cat', k: 'animals:cat', cls: 'sleep', z: 95 }], ['bedb', 30, 97, 36, { sh: 0, z: 94 }], ['bedf', 30, 97, 36, { sh: 0, z: 96 }], ['💤', 42, 64, 7, { id: 'z2', sh: 0, m: 'fly', z: 400 }]],
         t: ['Bubu tucked in under the blanket, like the bird.', 'So warm, so soft, so sleepy.'], c: [[0, 'bubu', 'to', 78, 66, 20]] },
-      { bg: 'night', a: [['🦉', 78, 66, 20, { id: 'bubu' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 68, 62, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 93, 24, { id: 'cat', k: 'animals:cat' }], ['💤', 42, 64, 7, { id: 'z2', sh: 0, m: 'fly', z: 400 }], SB_GLINT(30, 34), SB_GLINT(18, 46, 'sp2', 6)],
+      { bg: 'night', a: [['🦉', 78, 66, 20, { id: 'bubu' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 68, 62, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 95, 22, { id: 'cat', k: 'animals:cat', cls: 'sleep', z: 95 }], ['bedb', 30, 97, 36, { sh: 0, z: 94 }], ['bedf', 30, 97, 36, { sh: 0, z: 96 }], ['💤', 42, 64, 7, { id: 'z2', sh: 0, m: 'fly', z: 400 }], SB_GLINT(30, 34), SB_GLINT(18, 46, 'sp2', 6)],
         t: ['Then the kind old moon looked in again.', '“Close your eyes, little owl,” said the moon.', '“I will watch over you.”'], c: [[0, 'sp', 'show'], [0, 'sp2', 'show', 500], [2, 'sp', 'grow']] },
-      { bg: 'night', a: [['🦉', 78, 66, 20, { id: 'bubu' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 68, 62, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 93, 24, { id: 'cat', k: 'animals:cat' }], ['💤', 42, 64, 7, { id: 'z2', sh: 0, m: 'fly', z: 400 }], SB_ZZZ(64, 34)],
-        t: ['So Bubu closed two sleepy eyes.', 'And Bubu slept all night long.', 'Good night, Bubu. Sweet dreams.'], c: [[1, 'z', 'show']] }
+      { bg: 'night', a: [['🦉', 78, 66, 20, { id: 'bubu' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 68, 62, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 95, 22, { id: 'cat', k: 'animals:cat', cls: 'sleep', z: 95 }], ['bedb', 30, 97, 36, { sh: 0, z: 94 }], ['bedf', 30, 97, 36, { sh: 0, z: 96 }], ['💤', 42, 64, 7, { id: 'z2', sh: 0, m: 'fly', z: 400 }], SB_ZZZ(64, 34)],
+        t: ['So Bubu closed two sleepy eyes.', 'And Bubu slept all night long.', 'Good night, Bubu. Sweet dreams.'], c: [[0, 'bubu', 'nap', 600], [1, 'z', 'show']] }
     ] } },
   { id: 'night2', tr: 'Küçük Yıldız', icon: '🌜', story: { title: 'The Little Star', calm: 1,
     cover: SB_FARMNIGHT([['🐄', 30, 90, 28, {}], ['🐑', 72, 92, 20, {}], ['⭐', 56, 36, 14, { sh: 0, z: 410, m: 'twinkle' }]]),
@@ -6770,41 +6803,41 @@ const SB_NIGHT = [
       Object.assign(SB_FARMNIGHT([SB_STAR(58, 22, 10), ['🐄', 30, 90, 24, { z: 320, cls: 'dim' }], ['🐑', 74, 92, 18, { z: 320, cls: 'dim' }], SB_GLINT(52, 64)]),
         { t: ['One night, the little star came down.', 'Down, down, down, to the sleepy farm.'], c: [[0, 'star', 'to', 55, 44], [1, 'star', 'to', 52, 74, 12], [1, 'sp', 'show', 900]] }),
       Object.assign(SB_FARMNIGHT([['🐄', 40, 90, 30, { id: 'cow', k: 'animals:cow', z: 320, cls: 'dim' }], SB_STAR(72, 60, 11), SB_ZZZ(26, 50)]),
-        { t: ['“Good night, cow,” said the little star.', '“Moo,” said the cow, very softly.', 'The cow closed her big brown eyes.'], c: [[0, 'star', 'talk'], [1, 'cow', 'talk'], [2, 'z', 'show']] }),
-      Object.assign(SB_FARMNIGHT([['🐎', 42, 90, 30, { id: 'horse', k: 'animals:horse', z: 320, cls: 'dim' }], SB_STAR(74, 58, 11), SB_ZZZ(28, 50)]),
-        { t: ['“Good night, horse,” said the little star.', '“Neigh,” said the horse, very softly.', 'The horse closed his eyes too.'], c: [[0, 'star', 'talk'], [1, 'horse', 'talk'], [2, 'z', 'show']] }),
-      Object.assign(SB_FARMNIGHT([['🐑', 18, 90, 18, { id: 'sheep', k: 'animals:sheep', z: 320, cls: 'dim' }], ['🐑', 42, 92, 18, { id: 'sheep', k: 'animals:sheep', z: 320, cls: 'dim' }], ['🐑', 66, 90, 18, { id: 'sheep', k: 'animals:sheep', z: 320, cls: 'dim' }], SB_STAR(87, 56, 10),
+        { t: ['“Good night, cow,” said the little star.', '“Moo,” said the cow, very softly.', 'The cow closed her big brown eyes.'], c: [[0, 'star', 'talk'], [1, 'cow', 'talk'], [2, 'cow', 'nap'], [2, 'z', 'show']] }),
+      Object.assign(SB_FARMNIGHT([['🐎', 42, 90, 30, { id: 'horse', k: 'animals:horse', z: 320, cls: 'dim' }], ['hay', 42.9, 97.0, 26.1, { sh: 0, z: 321, cls: 'dim' }], SB_STAR(74, 58, 11), SB_ZZZ(28, 50)]),
+        { t: ['“Good night, horse,” said the little star.', '“Neigh,” said the horse, very softly.', 'The horse closed his eyes too.'], c: [[0, 'star', 'talk'], [1, 'horse', 'talk'], [2, 'horse', 'nap'], [2, 'z', 'show']] }),
+      Object.assign(SB_FARMNIGHT([['🐑', 18, 90, 18, { id: 'sh1', k: 'animals:sheep', z: 320, cls: 'dim' }], ['🐑', 42, 92, 18, { id: 'sh2', k: 'animals:sheep', z: 320, cls: 'dim' }], ['🐑', 66, 90, 18, { id: 'sh3', k: 'animals:sheep', z: 320, cls: 'dim' }], SB_STAR(87, 56, 10),
         SB_ZZZ(13, 64, 'z1'), SB_ZZZ(37, 66, 'z2'), SB_ZZZ(61, 64, 'z3')]),
         { t: ['“Good night, sheep,” said the little star.', '“Baa,” said the three sheep, very softly.', 'One, two, three, they closed their eyes.'],
-          c: [[0, 'star', 'talk'], [2, 'z1', 'show'], [2, 'z2', 'show', 800], [2, 'z3', 'show', 1600]] }),
+          c: [[0, 'star', 'talk'], [2, 'z1', 'show'], [2, 'sh1', 'nap'], [2, 'z2', 'show', 800], [2, 'sh2', 'nap', 800], [2, 'z3', 'show', 1600], [2, 'sh3', 'nap', 1600]] }),
       Object.assign({ bg: 'pond', dusk: [334, 52], a: [SB_STAR(18, 30, 10), ['🐸', 36, 80, 13, { id: 'frog', k: 'animals:frog', sh: 0, m: 'bob', z: 320, cls: 'dim' }], ['🦆', 66, 81, 15, { id: 'duck', k: 'animals:duck', sh: 0, m: 'bob', z: 320, cls: 'dim' }]] },
         { t: ['Next, the star flew to the quiet pond.', '“Good night, duck. Good night, frog.”', '“Quack,” said the duck. “Ribbit,” said the frog.'],
           c: [[0, 'star', 'to', 50, 40, 10], [1, 'star', 'talk'], [2, 'duck', 'talk']] }),
-      Object.assign(SB_FARMNIGHT([['🐄', 16, 88, 19, { z: 320, cls: 'dim' }], ['🐎', 37, 88, 19, { z: 320, cls: 'dim' }], ['🐑', 58, 90, 14, { z: 320, cls: 'dim' }], ['🦆', 77, 95, 9, { z: 320, cls: 'dim' }], SB_STAR(50, 42, 10),
+      Object.assign(SB_FARMNIGHT([['🐄', 16, 88, 19, { z: 320, cls: 'dim sleep' }], ['🐎', 37, 88, 19, { z: 320, cls: 'dim sleep' }], ['hay', 37.6, 92.4, 16.5, { sh: 0, z: 321, cls: 'dim' }], ['🐑', 58, 90, 14, { z: 320, cls: 'dim sleep' }], ['🦆', 77, 95, 9, { z: 320, cls: 'dim sleep' }], SB_STAR(50, 42, 10),
         ['💤', 10, 64, 7, { sh: 0, m: 'fly', z: 400 }], ['💤', 52, 72, 6, { sh: 0, m: 'fly', z: 400 }]]),
         { t: ['Soon, all the animals were asleep.', 'The farm was quiet, very, very quiet.', 'Then the star heard a little sound.'], c: [[2, 'star', 'feel', '❓']] }),
-      Object.assign({ bg: 'bigtree', dusk: [334, 52], a: [SB_STAR(34, 36, 10), ['🐇', 54, 96, 21, { id: 'mother', k: 'animals:rabbit', z: 320, cls: 'dim', f: 1 }], ['💤', 48, 66, 7, { id: 'mz', sh: 0, m: 'fly', z: 400 }],
+      Object.assign({ bg: 'bigtree', dusk: [334, 52], a: [SB_STAR(34, 36, 10), ['🐇', 54, 96, 21, { id: 'mother', k: 'animals:rabbit', z: 320, cls: 'dim sleep', f: 1 }], ['💤', 48, 66, 7, { id: 'mz', sh: 0, m: 'fly', z: 400 }],
         ['🐇', 83, 97, 15, { id: 'bunny', k: 'animals:rabbit', z: 321, cls: 'dim', hid: 1 }]] },
         { t: ['Tap, tap, tap. Who was still awake?', 'It was a little rabbit, under the big tree!'], c: [[0, 'star', 'to', 46, 42], [1, 'bunny', 'show'], [1, 'bunny', 'hop']] }),
-      Object.assign({ bg: 'bigtree', dusk: [334, 52], a: [SB_STAR(46, 42, 10), ['🐇', 54, 96, 21, { id: 'mother', k: 'animals:rabbit', z: 320, cls: 'dim', f: 1 }], ['💤', 48, 66, 7, { id: 'mz', sh: 0, m: 'fly', z: 400 }],
+      Object.assign({ bg: 'bigtree', dusk: [334, 52], a: [SB_STAR(46, 42, 10), ['🐇', 54, 96, 21, { id: 'mother', k: 'animals:rabbit', z: 320, cls: 'dim sleep', f: 1 }], ['💤', 48, 66, 7, { id: 'mz', sh: 0, m: 'fly', z: 400 }],
         ['🐇', 83, 97, 15, { id: 'bunny', k: 'animals:rabbit', z: 321, cls: 'dim' }]] },
         { t: ["“I can't sleep,” said the little rabbit.", '“My mother sings me a song every night.”', '“But tonight, my mother fell asleep first.”'], c: [[0, 'bunny', 'talk'], [1, 'bunny', 'feel', '🎵'], [2, 'mz', 'grow']] }),
-      Object.assign({ bg: 'bigtree', dusk: [334, 52], lit: [70, 64], a: [SB_STAR(70, 64, 12), ['🐇', 54, 96, 21, { id: 'mother', k: 'animals:rabbit', z: 320, cls: 'dim', f: 1 }], ['💤', 48, 66, 7, { sh: 0, m: 'fly', z: 400 }],
+      Object.assign({ bg: 'bigtree', dusk: [334, 52], lit: [70, 64], a: [SB_STAR(70, 64, 12), ['🐇', 54, 96, 21, { id: 'mother', k: 'animals:rabbit', z: 320, cls: 'dim sleep', f: 1 }], ['💤', 48, 66, 7, { sh: 0, m: 'fly', z: 400 }],
         ['🐇', 83, 97, 15, { id: 'bunny', k: 'animals:rabbit', z: 321, cls: 'dim' }], SB_GLINT(60, 50), SB_GLINT(82, 46, 'sp', 6)] },
         { t: ['The little star glowed, soft and warm.', '“I will sing you a song,” said the star.'], c: [[0, 'star', 'grow'], [0, 'sp', 'show'], [1, 'star', 'talk']] }),
-      Object.assign({ bg: 'bigtree', dusk: [334, 52], lit: [70, 64], a: [SB_STAR(70, 64, 12), ['🐇', 54, 96, 21, { id: 'mother', k: 'animals:rabbit', z: 320, cls: 'dim', f: 1 }], ['💤', 48, 66, 7, { sh: 0, m: 'fly', z: 400 }],
+      Object.assign({ bg: 'bigtree', dusk: [334, 52], lit: [70, 64], a: [SB_STAR(70, 64, 12), ['🐇', 54, 96, 21, { id: 'mother', k: 'animals:rabbit', z: 320, cls: 'dim sleep', f: 1 }], ['💤', 48, 66, 7, { sh: 0, m: 'fly', z: 400 }],
         ['🐇', 83, 97, 15, { id: 'bunny', k: 'animals:rabbit', z: 321, cls: 'dim' }], ['🎵', 60, 52, 7, { id: 'n1', sh: 0, hid: 1, m: 'fly', z: 410 }], ['🎵', 82, 46, 6, { id: 'n2', sh: 0, hid: 1, m: 'fly', z: 410 }]] },
         { t: ['“Hush, little rabbit, the moon is high.”', '“I will shine for you, up in the sky.”', '“Hush, hush, hush.”'], c: [[0, 'star', 'talk'], [0, 'n1', 'show'], [1, 'n2', 'show']] }),
-      Object.assign({ bg: 'bigtree', dusk: [334, 52], lit: [66, 66], a: [SB_STAR(70, 58, 11), ['🐇', 54, 96, 21, { id: 'mother', k: 'animals:rabbit', z: 320, cls: 'dim', f: 1 }], ['💤', 48, 66, 7, { sh: 0, m: 'fly', z: 400 }],
+      Object.assign({ bg: 'bigtree', dusk: [334, 52], lit: [66, 66], a: [SB_STAR(70, 58, 11), ['🐇', 54, 96, 21, { id: 'mother', k: 'animals:rabbit', z: 320, cls: 'dim sleep', f: 1 }], ['💤', 48, 66, 7, { sh: 0, m: 'fly', z: 400 }],
         ['🐇', 83, 97, 15, { id: 'bunny', k: 'animals:rabbit', z: 321, cls: 'dim' }], ['🎵', 60, 48, 6, { id: 'n1', sh: 0, hid: 1, m: 'fly', z: 410 }]] },
         { t: ['The star sang it again, softer and softer.', 'The little rabbit snuggled up to her mother.', 'She gave a small, sleepy yawn.'], c: [[0, 'n1', 'show'], [1, 'bunny', 'to', 70, 97, 13], [2, 'bunny', 'grow']] }),
-      Object.assign({ bg: 'bigtree', dusk: [334, 52], a: [SB_STAR(74, 54, 10), ['🐇', 54, 96, 21, { id: 'mother', k: 'animals:rabbit', z: 320, cls: 'dim', f: 1 }], ['💤', 48, 66, 7, { sh: 0, m: 'fly', z: 400 }],
+      Object.assign({ bg: 'bigtree', dusk: [334, 52], a: [SB_STAR(74, 54, 10), ['🐇', 54, 96, 21, { id: 'mother', k: 'animals:rabbit', z: 320, cls: 'dim sleep', f: 1 }], ['💤', 48, 66, 7, { sh: 0, m: 'fly', z: 400 }],
         ['🐇', 70, 97, 13, { id: 'bunny', k: 'animals:rabbit', z: 321, cls: 'dim' }], SB_ZZZ(77, 78)] },
-        { t: ['“Good night, little rabbit,” whispered the star.', 'One eye closed.', 'Then the other eye closed.'], c: [[0, 'star', 'talk'], [2, 'z', 'show']] }),
-      Object.assign(SB_FARMNIGHT([['🐄', 18, 88, 20, { z: 320, cls: 'dim' }], ['🐎', 40, 88, 20, { z: 320, cls: 'dim' }], ['🐑', 62, 90, 15, { z: 320, cls: 'dim' }], ['🐇', 88, 96, 11, { z: 320, cls: 'dim' }], ['🐇', 79, 97, 7, { f: 1, z: 320, cls: 'dim' }], SB_STAR(50, 70, 12),
+        { t: ['“Good night, little rabbit,” whispered the star.', 'One eye closed.', 'Then the other eye closed.'], c: [[0, 'star', 'talk'], [2, 'bunny', 'nap'], [2, 'z', 'show']] }),
+      Object.assign(SB_FARMNIGHT([['🐄', 18, 88, 20, { z: 320, cls: 'dim sleep' }], ['🐎', 40, 88, 20, { z: 320, cls: 'dim sleep' }], ['hay', 40.6, 92.7, 17.4, { sh: 0, z: 321, cls: 'dim' }], ['🐑', 62, 90, 15, { z: 320, cls: 'dim sleep' }], ['🐇', 88, 96, 11, { z: 320, cls: 'dim sleep' }], ['🐇', 79, 97, 7, { f: 1, z: 320, cls: 'dim sleep' }], SB_STAR(50, 70, 12),
         ['💤', 12, 62, 7, { sh: 0, m: 'fly', z: 400 }], ['💤', 57, 72, 6, { sh: 0, m: 'fly', z: 400 }]].concat(SB_SKYSTARS(0, SB_SKY_R).filter(s => s[4].id !== 's3'))),
         { t: ['Then the little star flew back up to the sky.', 'Up, up, up, over the sleepy farm.'], c: [[0, 'star', 'to', 56, 44, 10], [1, 'star', 'to', 61, 23, 9], [1, 's2', 'show', 400], [1, 's4', 'show', 1000]] }),
-      Object.assign(SB_FARMNIGHT([['🐄', 18, 88, 21, { z: 320, cls: 'dim' }], ['🐎', 41, 90, 21, { z: 320, cls: 'dim' }], ['🐑', 63, 90, 16, { z: 320, cls: 'dim' }], ['🐇', 88, 96, 12, { z: 320, cls: 'dim' }], ['🐇', 79, 97, 8, { f: 1, z: 320, cls: 'dim' }], SB_STAR(61, 23, 9), SB_ZZZ(80, 76), SB_ZZZ(12, 60, 'z2')]
+      Object.assign(SB_FARMNIGHT([['🐄', 18, 88, 21, { z: 320, cls: 'dim sleep' }], ['🐎', 41, 90, 21, { z: 320, cls: 'dim sleep' }], ['hay', 41.6, 94.9, 18.3, { sh: 0, z: 321, cls: 'dim' }], ['🐑', 63, 90, 16, { z: 320, cls: 'dim sleep' }], ['🐇', 88, 96, 12, { z: 320, cls: 'dim sleep' }], ['🐇', 79, 97, 8, { f: 1, z: 320, cls: 'dim sleep' }], SB_STAR(61, 23, 9), SB_ZZZ(80, 76), SB_ZZZ(12, 60, 'z2')]
         .concat(SB_SKYSTARS(5, SB_SKY_R).filter(s => s[4].id !== 's3'))),
         { t: ['The star shone over the farm all night long.', 'It shone for the little rabbit, too.', 'Good night, little star. Sweet dreams.'], c: [[0, 'star', 'grow'], [1, 'z', 'show'], [2, 'z2', 'show']] })
     ] } },
@@ -6844,7 +6877,7 @@ const SB_NIGHT = [
       { bg: 'park', dusk: [334, 52], a: [['🦉', 50, 93, 22, { id: 'bubu', z: 320, cls: 'dim' }], ['🦔', 25, 95, 15, { id: 'hog', z: 320, cls: 'dim', f: 1 }], ['🐁', 75, 96, 12, { id: 'mouse', z: 320, cls: 'dim' }],
         ['⭐', 93, 34, 4.5, { id: 'bs', sh: 0, z: 410, m: 'twinkle' }]].concat(SB_SKYSTARS(9, SB_SKY.concat([[36, 37], [6, 13], [57, 36], [21, 38]]))),
         t: ['Yawn! The mouse curled up in the soft grass.', 'Yawn! The hedgehog curled up into a ball.', '“Good night, friends,” said Bubu softly.'],
-        c: [[0, 'mouse', 'to', 75, 98, 9], [1, 'hog', 'to', 25, 97, 11], [1, 'hog', 'spin'], [2, 'bubu', 'wave']] },
+        c: [[0, 'mouse', 'to', 75, 98, 9], [0, 'mouse', 'nap', 1000], [1, 'hog', 'to', 25, 97, 11], [1, 'hog', 'spin'], [1, 'hog', 'nap', 1100], [2, 'bubu', 'wave']] },
       { bg: 'night', a: [['🦉', 27, 42, 9, { id: 'bubu', sh: 0 }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }]].concat(
         [[19, 21], [23.5, 24.5], [19.5, 29.5], [29.5, 19.5], [34.5, 19], [18.5, 40.5], [23, 45], [18.5, 50], [30.5, 41.5]].map(q => ['⭐', q[0], q[1], 3, { id: 'w', sh: 0, z: 400, m: 'twinkle' }]),
         [['⭐', 34.5, 48, 2.2, { id: 'w', sh: 0, z: 400, m: 'twinkle' }]]),
@@ -6856,7 +6889,7 @@ const SB_NIGHT = [
       { bg: 'night', a: SB_INBED.concat(
         [[19, 21, 'wa'], [23.5, 24.5, 'wa'], [19.5, 29.5, 'wa'], [29.5, 19.5, 'wa'], [34.5, 19, 'wa'], [18.5, 40.5, 'wb'], [23, 45, 'wb'], [18.5, 50, 'wb'], [30.5, 41.5, 'wc']].map(q => ['⭐', q[0], q[1], 3, { id: q[2], sh: 0, z: 400, m: 'twinkle' }]),
         [['⭐', 34.5, 48, 2.2, { id: 'wd', sh: 0, z: 400, m: 'twinkle' }], SB_ZZZ(64, 34)]),
-        t: ['Nine...', 'And Bubu fell fast asleep.', 'Good night, stars. Sweet dreams.'], c: [[0, 'wc', 'grow'], [1, 'z', 'show']] }
+        t: ['Nine...', 'And Bubu fell fast asleep.', 'Good night, stars. Sweet dreams.'], c: [[0, 'wc', 'grow'], [1, 'bubu', 'nap'], [1, 'z', 'show']] }
     ] } },
   { id: 'night4', tr: 'Ay Kayığı', icon: '⛵', story: { title: 'The Moon Boat', calm: 1,
     cover: SB_SEANIGHT([['⛵', 50, 86, 40, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 45, 79, 15, { id: 'bubu', sh: 0, z: 321, cls: 'dim' }], ['✨', 82, 46, 8, { sh: 0, z: 400 }]].concat(SB_SKYSTARS(5, SB_SKY_R))),
@@ -6885,7 +6918,7 @@ const SB_NIGHT = [
         ['🐙', 80, 90, 17, { id: 'oct', sh: 0, hid: 1, z: 321, cls: 'dim' }], ['🪨', 80, 93, 22, { id: 'rock', sh: 0, z: 322, cls: 'dim' }]].concat(SB_SKYSTARS(5, SB_SKY_R))),
         { t: ['A little octopus looked over the rock.', 'It waved good night with all eight arms.', '“Good night, octopus,” said Bubu.'], c: [[0, 'oct', 'show'], [0, 'oct', 'to', 80, 70], [1, 'oct', 'wave'], [2, 'bubu', 'talk']] }),
       { bg: 'sea', dusk: [-200, -200], lit: [52, 78], a: [['⛵', 50, 27, 22, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 47, 23, 8, { id: 'bubu', sh: 0, z: 321, cls: 'dim' }],
-        ['🐢', 30, 93, 21, { id: 'turtle', sh: 0, z: 320, cls: 'dim' }], ['🐟', 68, 66, 13, { sh: 0, z: 320, cls: 'dim' }], ['🐠', 82, 82, 10, { sh: 0, z: 320, cls: 'dim' }], SB_ZZZ(40, 74), SB_ZZZ(76, 52, 'z2')],
+        ['🐢', 30, 93, 21, { id: 'turtle', sh: 0, z: 320, cls: 'dim sleep' }], ['🐟', 68, 66, 13, { sh: 0, z: 320, cls: 'dim sleep' }], ['🐠', 82, 82, 10, { sh: 0, z: 320, cls: 'dim sleep' }], SB_ZZZ(40, 74), SB_ZZZ(76, 52, 'z2')],
         t: ['“Hush,” said the little boat.', 'The turtle was sleeping.', 'The little fish were sleeping too.'], c: [[0, 'boat', 'talk'], [1, 'z', 'show'], [2, 'z2', 'show']] },
       { bg: 'island', dusk: [330, 54], a: [['⛵', 10, 66, 24, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 7, 62, 9, { id: 'bubu', sh: 0, z: 321, cls: 'dim' }]].concat(SB_SKYSTARS(5)),
         t: ['At last, the boat came to a little island.', '“Is this Dreamland?” asked Bubu.', '“Yes,” said the little boat. “We are here.”'], c: [[0, 'boat', 'to', 20, 66], [0, 'bubu', 'to', 17, 62], [1, 'bubu', 'talk'], [2, 'boat', 'talk']] },
@@ -6901,7 +6934,7 @@ const SB_NIGHT = [
         t: ['Bubu gave a big, sleepy yawn.', 'Bubu lay down under the stars.', 'Swish... swish... sang the little waves.'], c: [[0, 'bubu', 'grow'], [1, 'bubu', 'hide'], [1, 'bubu2', 'show'], [2, 'n', 'show']] },
       { bg: 'island', dusk: [330, 54], a: [['⛵', 20, 66, 24, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 60, 65, 18, { id: 'bubu', z: 321, cls: 'dim', r: -80 }],
         ['🐚', 26, 95, 7, { sh: 0, z: 320, cls: 'dim' }], ['🦀', 72, 77, 12, { id: 'crab', z: 320, cls: 'dim' }], SB_ZZZ(40, 74)].concat(SB_SKYSTARS(5).map(s => [s[0], s[1], s[2], 8, s[4]])),
-        t: ['Slowly, slowly, Bubu closed both eyes.', 'The little boat waited until morning.', 'Good night, Bubu. Sweet dreams.'], c: [[0, 'z', 'show', 900], [1, 'boat', 'grow']] }
+        t: ['Slowly, slowly, Bubu closed both eyes.', 'The little boat waited until morning.', 'Good night, Bubu. Sweet dreams.'], c: [[0, 'bubu', 'nap', 400], [0, 'z', 'show', 900], [1, 'boat', 'grow']] }
     ] } },
   { id: 'night5', tr: 'Küçük Ejderha', icon: '🐉', story: { title: 'The Little Dragon', calm: 1,
     cover: Object.assign(SB_CAVENIGHT([['🐉', 60, 93, 34, { z: 320, cls: 'dim' }], ['⭐', 38, 44, 12, { sh: 0, z: 410, m: 'twinkle' }]]), { lit: [38, 40] }),
@@ -6949,8 +6982,8 @@ const SB_NIGHT = [
       Object.assign(SB_CAVENIGHT([['🌳', 8, 76, 22, { id: 'tree', m: 'sway', z: 290 }], ['🌳', 95, 80, 16, { id: 'tree', m: 'sway', z: 290 }]].concat(SB_HOME(1), [SB_STAR(74, 55, 7.5),
         ['💧', 76, 62, 5, { id: 'drip', sh: 0, z: 400 }]])),
         { lit: [66, 60], t: ['“Drip, drop,” sang the water.', '“Rustle, rustle,” sang the leaves.', 'The little dragon closed its eyes.'],
-          c: [[0, 'drip', 'fx', 'notes'], [1, 'tree', 'fx', 'notes'], [2, 'dragon', 'feel', '💤']] }),
-      Object.assign(SB_CAVENIGHT([['🌳', 8, 76, 22, { m: 'sway', z: 290 }], ['🌳', 95, 80, 16, { m: 'sway', z: 290 }]].concat(SB_HOME(1), [SB_STAR(74, 55, 7.5),
+          c: [[0, 'drip', 'fx', 'notes'], [1, 'tree', 'fx', 'notes'], [2, 'dragon', 'nap'], [2, 'dragon', 'feel', '💤']] }),
+      Object.assign(SB_CAVENIGHT([['🌳', 8, 76, 22, { m: 'sway', z: 290 }], ['🌳', 95, 80, 16, { m: 'sway', z: 290 }]].concat(SB_HOME(1, 1), [SB_STAR(74, 55, 7.5),
         ['💧', 76, 62, 5, { sh: 0, z: 400 }], SB_ZZZ(76, 52)])),
         { lit: [66, 60], t: ['And the dragon slept until the morning.', 'Good night, little dragon. Sweet dreams.'], c: [[0, 'z', 'show']] })
     ] } }
@@ -7026,8 +7059,8 @@ const SB_MINI = {
       { bg: 'pond', a: [['🦉', 12, 97, 21, { id: 'bubu' }], ['🐇', 72, 97, 18, { id: 'rabbit', k: 'animals:rabbit' }], ['🥕', 34, 99, 9, { id: 'carrot', k: 'vegetables:carrot' }], ['🍞', 45, 99, 9, { k: 'food:bread' }]],
         t: ['The rabbit is hungry.', 'Rabbits like carrots.'], c: [[0, 'rabbit', 'feel', '💧']],
         find: { id: 'carrot', ask: 'Give the rabbit a carrot!', yes: 'Yum! Thank you!', move: { to: [62, 95], hide: 1 }, sfx: 'crunch', cue: [['rabbit', 'cheer']] } },
-      { bg: 'pond', a: [['🦉', 12, 97, 21, { id: 'bubu' }], ['🐇', 40, 97, 16, { id: 'rabbit', k: 'animals:rabbit' }], ['🐢', 74, 97, 16, { id: 'turtle', k: 'animals:turtle' }]],
-        t: ['The rabbit is fast.', 'Who is slow?'], c: [[0, 'rabbit', 'hop'], [1, 'bubu', 'feel', '❓']],
+      { bg: 'pond', a: [['🦉', 12, 97, 21, { id: 'bubu' }], ['🐇', 32, 97, 16, { id: 'rabbit', f: 1, k: 'animals:rabbit' }], ['🐢', 75, 97, 16, { id: 'turtle', k: 'animals:turtle' }]],
+        t: ['The rabbit is fast.', 'Who is slow?'], c: [[0, 'rabbit', 'dash', 54, 97], [1, 'bubu', 'feel', '❓'], ['y', 'turtle', 'creep', 86, 97]],
         find: { id: 'turtle', ask: 'Find the turtle!', yes: 'Yes! The turtle is slow!' } },
       SB_SUNSET_BYE(['Bye-bye, friends!', 'See you soon!'])
     ] } },
@@ -7050,8 +7083,8 @@ const SB_MINI = {
     pages: [
       { bg: 'park', a: SB_TREES.concat([['🦉', 18, 93, 21, { id: 'bubu', in: 'l' }], ['🚌', 58, 93, 34, { id: 'bus', k: 'vehicles:bus' }], ['🚗', 90, 95, 16, { k: 'vehicles:car' }]]),
         t: ["Let's go to the park!", 'How do we go?'], c: [[1, 'bubu', 'feel', '❓']],
-        find: { id: 'bus', ask: 'Find the bus!', yes: 'All aboard!', snd: 'vehicles:bus', cue: [['bus', 'hop']] } },
-      { bg: 'park', a: SB_TREES.concat([['🦉', 88, 93, 18, { id: 'bubu' }], ['🚂', 46, 93, 40, { id: 'train', k: 'vehicles:train', in: 'l' }]]),
+        find: { id: 'bus', ask: 'Find the bus!', yes: 'All aboard!', snd: 'vehicles:bus', cue: [['bus', 'hop'], ['bubu', 'to', 46, 93], ['bubu', 'hide', 950], ['bus', 'go', -40, 93, 1400]] } },
+      { bg: 'rails', a: SB_TREES.concat([['🦉', 12, 80, 18, { id: 'bubu' }], ['🚂', 42, 95, 36, { id: 'train', k: 'vehicles:train', from: [118, 95] }], ['wagons', 78, 95, 40, { id: 'train', from: [154, 95] }]]),
         t: ['Look! Something long is coming.', 'What is it?'], c: [[0, 'bubu', 'feel', '❗']],
         find: { id: 'train', ask: 'Where is the train?', yes: 'Choo, choo!', snd: 'vehicles:train' } },
       { bg: 'park', a: SB_TREES.concat([['🦉', 20, 93, 22, { id: 'bubu' }], ['🚲', 56, 95, 22, { id: 'bike', k: 'vehicles:bicycle' }], ['🚗', 86, 95, 17, { k: 'vehicles:car' }]]),
@@ -7064,7 +7097,7 @@ const SB_MINI = {
     cover: { bg: 'space', a: [['🚀', 56, 66, 34, { sh: 0, r: -20 }], ['🦉', 22, 62, 18, { sh: 0 }]] },
     pages: [
       { bg: 'park', a: SB_TREES.concat([['🦉', 24, 93, 22, { id: 'bubu', in: 'l' }], ['🚀', 62, 92, 32, { id: 'rocket', k: 'vehicles:rocket', r: -45 }]]),
-        t: ['Bubu is going to space!', 'Three, two, one, go!'], c: [[1, 'bubu', 'cheer']],
+        t: ['Bubu is going to space!', 'Three, two, one, go!'], c: [[0, 'bubu', 'cheer'], [1, 'bubu', 'to', 56, 92], [1, 'bubu', 'hide', 950]],   // Bubu roketine biner, sonra roket kalkar
         find: { id: 'rocket', ask: 'Find the rocket!', yes: 'Blast off!', move: { to: [62, -30] }, sfx: 'whoosh' } },
       { bg: 'space', a: [['🚀', 18, 86, 22, { id: 'rocket', k: 'vehicles:rocket', sh: 0, r: -20 }], ['⭐', 72, 34, 9, { id: 'star', k: 'nature:star', sh: 0, m: 'twinkle' }]],
         t: ['The rocket flies up, up, up.', 'The sky is dark.'], c: [[0, 'rocket', 'to', 44, 62]],
@@ -7088,7 +7121,7 @@ const SB_MINI = {
         t: ['Look out of the window.', 'Something is in the sky.'],
         find: { id: 'moon', ask: 'Where is the moon?', yes: 'Hello, moon!' } },
       { bg: 'night', a: SB_INBED.concat([['🧸', 90, 62, 12, { k: 'toys:teddy bear', sh: 0 }], SB_ZZZ(64, 32)]),
-        t: ['Good night, Bubu!', 'Sweet dreams!'], c: [[1, 'z', 'show']] }
+        t: ['Good night, Bubu!', 'Sweet dreams!'], c: [[0, 'bubu', 'nap', 500], [1, 'z', 'show']] }
     ] } },
   dressup: { tr: 'Giyinelim', icon: '🧥', story: { title: 'Getting Dressed',
     cover: { bg: 'snow', a: [['🦉', 40, 92, 26, {}], ['🧥', 70, 96, 18, {}]] },
@@ -7205,10 +7238,25 @@ function sbLines(st){
 const CARD_BG = { animals: 'park', fruits: 'table', vegetables: 'table', food: 'table', vehicles: 'road', clothes: 'nook', toys: 'nook', home: 'nook' };
 const CARD_BG_WORD = { cow: 'farm', horse: 'farm', sheep: 'farm', chicken: 'farm', pig: 'farm', duck: 'pond', frog: 'pond', turtle: 'pond', fish: 'sea', lion: 'savanna', tiger: 'jungle', elephant: 'savanna', monkey: 'jungle', giraffe: 'savanna',
   bear: 'forest', rabbit: 'meadow', boat: 'water', ship: 'water', train: 'rails', rocket: 'space', airplane: 'sky', helicopter: 'sky', kite: 'sky', tree: 'meadow', flower: 'meadow', leaf: 'meadow', house: 'park',
-  camel: 'desert', butterfly: 'meadow', tractor: 'farm', door: '', window: '', bathtub: '' };   // deve parkta, traktör şehir yolunda değil; kapı/pencere/küvet halıda tek başına durmaz
+  camel: 'desert', butterfly: 'meadow', tractor: 'farm', door: '', window: '', bathtub: '',
+  cup: 'table', spoon: 'table', phone: 'table', mushroom: 'forest', water: '' };   // deve parkta, traktör şehir yolunda değil; kapı/pencere/küvet halıda tek başına durmaz; fincan, kaşık, telefon yerde değil masada; benekli mantar ormanda biter; masada kocaman su damlası durmaz
 const cardBg = w => { if (!w || !w.key || !w.e || w.b || w.pair || w.prep || w.letter) return ''; const q = w.key.split(':'); return q[1] in CARD_BG_WORD ? CARD_BG_WORD[q[1]] : CARD_BG[q[0]] || ''; };
 /* ---------- resimli kitap: sayfa resmi ve kitaplık ---------- */
 const SB_ALIVE = '🦉🐈🐕🐇🦆🐢🦀🐪🐫🐿🦔🐝🐦🐁🐉🐙🐳🐠🐟🐧🐔🐥🐄🐖🐑🐎🐒🐘🦜🦁🦒🐸🦋';
+// Uyuyan karakter: göz kapakları. Her resimde gözün yeri (resmin yüzdesi): [x, y, en, boy, kapak rengi, büyük göz?]
+const SB_EYES = {
+  '🦉': [[33.6, 30.3, 24.6, 24.6, '#7d5845', 1], [66.6, 30.3, 24.6, 24.6, '#7d5845', 1]],
+  '🐸': [[30.4, 30.5, 23.6, 23.6, '#4cc884', 1], [69.5, 30.5, 23.6, 23.6, '#4cc884', 1]],
+  '🐕': [[24.4, 35, 2.7, 5.9, '#daa881']], '🐥': [[39.3, 30.3, 2.7, 2.7, '#f0c94a'], [60.4, 30.3, 2.7, 2.7, '#fce962']],
+  '🐔': [[40.8, 50, 5.9, 5.5, '#d4cad9']], '🐈': [[21.3, 38.1, 2.7, 5.9, '#e4a872']], '🐄': [[24.2, 31.8, 3.1, 5.9, '#6f6873']],
+  '🐎': [[18.4, 19.9, 3.1, 3.1, '#845c55']], '🐑': [[18.2, 28.1, 3.5, 6.2, '#c58656']], '🦆': [[33.2, 21.3, 3.1, 2.7, '#608f3b']],
+  '🐇': [[21.1, 42.4, 2.3, 2.7, '#c7bbd1']], '🐢': [[15.4, 69.7, 2.7, 2.7, '#94c15f']], '🐟': [[27.5, 54.5, 2.7, 2.7, '#50bff6']],
+  '🐠': [[24.4, 51.6, 5.1, 4.7, '#6c569a']], '🐉': [[34.4, 26.8, 2.3, 5.1, '#42a188']], '🐦': [[30.5, 27.3, 3.1, 3.1, '#e32f5c']],
+  '🐖': [[24.4, 53.1, 2.7, 5.5, '#ee7892']], '🐁': [[21.3, 36.5, 2.7, 2.7, '#b9aec1']], '🦔': [[24.4, 71.3, 2.7, 5.9, '#ecae83']] };
+const sbLids = e => `<svg class="sb-lid" viewBox="0 0 100 100" aria-hidden="true">${SB_EYES[e].map(([x, y, w, h, c, big]) => {
+  const rx = w / 2 + (big ? .4 : .9), ry = h / 2 + (big ? .4 : .9), aw = big ? w * .36 : Math.max(w / 2 + .8, 2), dy = big ? 1 : h * .12, f = v => +v.toFixed(2);
+  return `<ellipse cx="${x}" cy="${y}" rx="${f(rx)}" ry="${f(ry)}" fill="${c}"/>${big ? `<path d="M${f(x - rx)},${y} A${f(rx)} ${f(ry)} 0 0 0 ${f(x + rx)},${y}Z" fill="#3a1f2a" opacity=".22"/>` : ''}`
+    + `<path d="M${f(x - aw)},${f(y + dy)} Q${x},${f(y + dy + aw * .75)} ${f(x + aw)},${f(y + dy)}" fill="none" stroke="#2b1c18" stroke-width="${big ? 2.4 : 1.3}" stroke-linecap="round"/>`; }).join('')}</svg>`;
 const sbSprite = e => SB_SVG[e] || (SBART[e] ? `<span class="sb-i" style="--sa:url(art/s${SBART[e][0]}.webp);--sx:${SBART[e][1]};--sy:${SBART[e][2]}">${e}</span>` : '');
 // Tek bir resim (karakter ya da nesne). dead: dokunulmaz küçük resim (kapak, seçim kartı). H: Büyük Macera'nın seçilen kahramanı.
 // Resim ayak noktasına (alt orta) yerleşir. Hafif eğik çizilenler (roket, uçurtma) kendi ortaları etrafında döner; yoksa
@@ -7220,8 +7268,8 @@ function sbActor(a, n, dead, H){
   const flip = hero ? (o.f && H.left) : o.f, tag = dead ? 'span' : 'button';
   const idle = o.m || (!dead && SB_ALIVE.indexOf(e) > -1 ? 'breath' : '');            // canlılar boştayken hafifçe nefes alır
   const label = o.k && WORD[o.k] ? say(WORD[o.k]) : hero ? H.n : '';
-  const from = dead || !o.in ? null : o.in === 'l' ? [-20, a[2]] : o.in === 'r' ? [120, a[2]] : o.in === 'u' ? [a[1], -12] : [a[1], 140];
-  return `<${tag} class="sb-a${flip ? ' flip' : ''}${idle ? ' m-' + idle : ''}${o.cls ? ' ' + o.cls : ''}${o.hid && !dead ? ' gone' : ''}"${dead ? ' aria-hidden="true"' : ` data-act="sbtap" data-n="${n}"${label ? ` aria-label="${label}"` : ' aria-hidden="true" tabindex="-1"'}`}${o.id ? ` data-id="${o.id}"` : ''}${from ? ` data-x="${a[1]}" data-y="${a[2]}"` : ''} style="left:${from ? from[0] : a[1]}%;top:${from ? from[1] : a[2]}%;width:${a[3]}%;z-index:${o.z || Math.round(a[2])}${o.r ? `;rotate:${o.r}deg${sbTilt(o.r)}` : ''};--d:-${(n * .7 % 3).toFixed(1)}s">${o.sh === 0 ? '' : '<span class="sh"></span>'}<span class="in">${sbSprite(e)}</span></${tag}>`;
+  const from = dead || !(o.in || o.from) ? null : o.from ? o.from : o.in === 'l' ? [-20, a[2]] : o.in === 'r' ? [120, a[2]] : o.in === 'u' ? [a[1], -12] : [a[1], 140];
+  return `<${tag} class="sb-a${flip ? ' flip' : ''}${idle ? ' m-' + idle : ''}${o.cls ? ' ' + o.cls : ''}${o.hid && !dead ? ' gone' : ''}"${dead ? ' aria-hidden="true"' : ` data-act="sbtap" data-n="${n}"${label ? ` aria-label="${label}"` : ' aria-hidden="true" tabindex="-1"'}`}${o.id ? ` data-id="${o.id}"` : ''}${from ? ` data-x="${a[1]}" data-y="${a[2]}"` : ''} style="left:${from ? from[0] : a[1]}%;top:${from ? from[1] : a[2]}%;width:${a[3]}%;z-index:${o.z || Math.round(a[2])}${o.r ? `;rotate:${o.r}deg${sbTilt(o.r)}` : ''};--d:-${(n * .7 % 3).toFixed(1)}s">${o.sh === 0 ? '' : '<span class="sh"></span>'}<span class="in">${sbSprite(e)}${SB_EYES[e] && (o.id && !dead || /\bsleep\b/.test(o.cls || '')) ? sbLids(e) : ''}</span></${tag}>`;
 }
 const SB_MOON = q => `<svg class="sb-stars" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="${q[0]}" cy="${q[1]}" r="46" fill="#FFF6C8" opacity=".16"/><circle cx="${q[0]}" cy="${q[1]}" r="23" fill="#FFF6C8"/><circle cx="${q[0] - 7}" cy="${q[1] - 5}" r="4" fill="#E9DFA6"/><circle cx="${q[0] + 8}" cy="${q[1] + 6}" r="5.5" fill="#E9DFA6"/>${[[30, 30], [96, 60], [150, 20], [210, 52], [262, 26], [300, 96], [372, 110], [20, 104], [180, 96]].filter(p => Math.abs(p[0] - q[0]) > 40 || Math.abs(p[1] - q[1]) > 40).map((p, k) => `<circle class="${k % 2 ? 'sb-twinkle' : ''}" cx="${p[0]}" cy="${p[1]}" r="1.7" fill="#fff" opacity=".85"/>`).join('')}</svg>`;
 const sbPlate = (pg, dead, H) => `<div class="sb-plate${pg.dusk ? ' dusk' : ''}${pg.rain ? ' wx-rain' : ''}${pg.lit ? ' lit' : ''}${dead ? '' : ' live'}" data-bg="${pg.bg}"${pg.lit ? ` style="--lx:${pg.lit[0]}%;--ly:${pg.lit[1]}%"` : ''}><div class="sb-cam">${SCENES[pg.bg]()}${pg.a.map((a, n) => (dead && (a[4] || {}).hid) ? '' : sbActor(a, n, dead, H || SB_HEROES[0])).join('')}</div>${pg.dusk ? SB_MOON(pg.dusk) : ''}</div>`;
@@ -7393,8 +7441,8 @@ const R79_STOPS = [
     { t: ['I see ten pens!'], bg: 'meadow', e: ['🖊️', '🖊️', '🖊️', '🖊️', '🖊️', '🖊️', '🖊️', '🖊️', '🖊️', '🖊️'] },
     { t: ['A pen is in a tent.'], bg: 'meadow', e: ['⛺', '>🖊️'] },
     { t: ['A pin is in a tent.'], bg: 'meadow', e: ['⛺', '>📌'] },
-    { t: ['A pet is in a tent.', 'It is Tim!'], bg: 'meadow', e: ['⛺', '>🐕'] },
-    { t: ['Tim sits in a nest.'], bg: 'forest', e: ['🪺', '>🐕'] }],
+    { t: ['A pet is in a tent.', 'It is Tim!'], bg: 'meadow', e: ['⛺', '>🐦'] },
+    { t: ['Tim sits in a nest.'], bg: 'forest', e: ['🪺', '>🐦'] }],   // Tim evcil bir kuş: köpek kuş yuvasında oturmaz
     { q: 'Where does Tim sit?', opts: [{ k: 'reading:nest' }, { k: 'reading:tent' }, { k: 'school:pen' }], ans: 'Tim sits in a nest.' }),
   // ---- Okuma 2: yeni sesler (b d k l f g h r ve a) ----
   R_SOUNDS('r2_snd1', 'Sesler: b d k l', '🛏️', ['b', 'd', 'k', 'l'], ['b', 'd', 'k', 'l', 'm', 's', 't']),
@@ -7406,11 +7454,11 @@ const R79_STOPS = [
   R_SPELL('r2_spell', ['bed', 'hat', 'bag', 'pig', 'red'], ['b', 'd', 'k', 'l', 'f', 'g', 'h', 'r', 'a', 'e', 'i']),
   R_BOOK('r2_book', '🐔', 'The Big Red Hen', [
     { t: ['The hen is big.', 'The hen is red.'], bg: 'farm', e: ['🐔~red'] },
-    { t: ['The hen has a hat.'], bg: 'farm', e: ['🐔~red', '👒'] },
+    { t: ['The hen has a hat.'], bg: 'farm', e: ['🐔~red', '^👒'] },
     { t: ['The hen has a bag.'], bg: 'farm', e: ['🐔~red', '🎒'] },
     { t: ['In the bag?', 'A map and milk.'], bg: 'farm', e: ['🎒', '🗺️', '🥛'] },
-    { t: ['The pig is sad.', 'The pig has no hat.'], bg: 'farm', e: ['🐷', '😢'] },
-    { t: ['The hen gets the pig a hat.', 'The pig is glad!'], bg: 'farm', e: ['🐔~red', '🐷', '>👒'] }],
+    { t: ['The pig is sad.', 'The pig has no hat.'], bg: 'farm', e: ['🐔~red', '^👒', '🐷', '+😢'] },
+    { t: ['The hen gets the pig a hat.', 'The pig is glad!'], bg: 'farm', e: ['🐔~red', '^👒', '🐷', '^👒'] }],   // tavuğun şapkası yine başında, domuza yenisini aldı
     { q: 'What does the pig need?', opts: [{ k: 'clothes:hat' }, { k: 'food:milk' }, { k: 'school:bag' }], ans: 'The pig needs a hat.' }),
   // ---- Tema 1: School Life ----
   L('sch_words', 'Okulda', '🏫', 'match', [['school:school', 'This is my school.'], ['people:teacher', 'She is my teacher.'], ['school:friend', 'He is my friend.'],
@@ -7434,11 +7482,11 @@ const R79_STOPS = [
     { show: 'school:Friday', q: 'What day is it today?', opts: ["It's Friday.", "It's Monday.", "It's a bag."], a: 0 }]),
   R_BOOK('sch_book', '🏫', "Bubu's First Day", [
     { t: ['It is Monday.', 'Bubu goes to school.'], bg: 'park', e: ['BUBU', '🏫'] },
-    { t: ['“Good morning!” says the teacher.'], bg: 'room', e: ['🧑‍🏫'] },
-    { t: ["“Hello! I'm Bubu. What's your name?”", '“My name is Ela.”'], bg: 'room', e: ['BUBU', '👧'] },
-    { t: ['“Nice to meet you, Ela!”', "Ela is Bubu's new friend."], bg: 'room', e: ['BUBU', '👧'] },
-    { t: ['“Where is the library?”', "“It's there!”"], bg: 'room', e: ['👧', '📚'] },
-    { t: ['Bubu and Ela read books.', '“See you tomorrow!”'], bg: 'room', e: ['BUBU', '📚', '👧'] }],
+    { t: ['“Good morning!” says the teacher.'], bg: 'school', e: ['🧑‍🏫'] },
+    { t: ["“Hello! I'm Bubu. What's your name?”", '“My name is Ela.”'], bg: 'school', e: ['BUBU', '👧'] },
+    { t: ['“Nice to meet you, Ela!”', "Ela is Bubu's new friend."], bg: 'school', e: ['BUBU', '👧'] },
+    { t: ['“Where is the library?”', "“It's there!”"], bg: 'school', e: ['👧', '📚'] },
+    { t: ['Bubu and Ela read books.', '“See you tomorrow!”'], bg: 'school', e: ['BUBU', '📚', '👧'] }],
     { q: "What is the name of Bubu's new friend?", opts: [{ t: 'Ela' }, { t: 'Tim' }, { t: 'Sam' }], ans: 'Her name is Ela.' }),
   RV('rv_school'),
   // ---- Tema 2: Classroom Life ----
@@ -7461,12 +7509,12 @@ const R79_STOPS = [
     { show: 'school:pencil', q: 'What do you need, Bubu?', opts: ['Can I have a pencil, please?', "It's a pencil.", 'Goodbye!'], a: 0, re: 'Here you are.' },
     { show: 'school:eraser', q: 'What do you need, Bubu?', opts: ['Can I have an eraser, please?', 'Open your book.', 'Thank you!'], a: 0, re: 'Here you are.' }]),
   R_BOOK('cls_book', '✏️', 'Where Is My Pencil?', [
-    { t: ['Bubu has a blue bag.'], bg: 'room', e: ['BUBU', '🎒~blue'] },
-    { t: ['“Open your book,” says the teacher.'], bg: 'room', e: ['🧑‍🏫', '📖'] },
-    { t: ['Oh no!', 'Where is my pencil?'], bg: 'room', e: ['BUBU', '❓'] },
-    { t: ['It is not on the desk.', 'It is not in the bag.'], bg: 'room', e: ['DESK', '🎒~blue'] },
-    { t: ['“Can I have a pencil, please?”', '“Here you are,” says Ela.'], bg: 'room', e: ['BUBU', '✏️', '👧'] },
-    { t: ['“Thank you!”', 'Look! The pencil is under the chair!'], bg: 'room', e: ['🪑', '>✏️'] }],
+    { t: ['Bubu has a blue bag.'], bg: 'school', e: ['BUBU', '🎒~blue'] },
+    { t: ['“Open your book,” says the teacher.'], bg: 'school', e: ['🧑‍🏫', '📖'] },
+    { t: ['Oh no!', 'Where is my pencil?'], bg: 'school', e: ['BUBU', '❓'] },
+    { t: ['It is not on the desk.', 'It is not in the bag.'], bg: 'school', e: ['DESK', '🎒~blue'] },
+    { t: ['“Can I have a pencil, please?”', '“Here you are,” says Ela.'], bg: 'school', e: ['BUBU', '✏️', '👧'] },
+    { t: ['“Thank you!”', 'Look! The pencil is under the chair!'], bg: 'school', e: ['🪑', '>✏️'] }],
     { q: 'Where is the pencil?', opts: [{ k: 'home:chair', t: 'under the chair' }, { k: 'school:bag', t: 'in the bag' }, { k: 'school:desk', t: 'on the desk' }], ans: 'The pencil is under the chair.' }),
   RV('rv_classroom')
 ];
@@ -7790,12 +7838,13 @@ G79.talk = X => {
 const bookItem = e => {
   if (e === 'BUBU') return `<span class="rb-it owl-it">${owlSVG()}</span>`;
   if (e === 'DESK') return `<span class="rb-it">${pic(WORD['school:desk'])}</span>`;
-  const [emo, tint] = e.replace(/^>/, '').split('~');
+  const [emo, tint] = e.replace(/^[>^+]/, '').split('~');
   return `<span class="rb-it${tint ? ' tint-' + tint : ''}"><span class="emo">${emo}</span></span>`;
 };
 function bookPlate(pg){
   const out = [];
-  pg.e.forEach(e => { if (e[0] === '>' && out.length) out[out.length - 1] = out[out.length - 1].replace(/<\/span>$/, `<span class="rb-in">${bookItem(e)}</span></span>`); else out.push(bookItem(e)); });
+  // ">x": öncekinin içinde (yuvada: çanağında), "^x": öncekinin başında (şapka), "+x": öncekinin yanında küçük duygu işareti
+  pg.e.forEach(e => { const m = '>^+'.indexOf(e[0]); if (m > -1 && out.length) out[out.length - 1] = out[out.length - 1].replace(/<\/span>$/, `<span class="rb-in${m === 1 ? ' top' : m === 2 ? ' badge' : /🪺/.test(out[out.length - 1]) ? ' nest' : ''}">${bookItem(e)}</span></span>`); else out.push(bookItem(e)); });
   return `<div class="rb-plate${pg.e.length > 4 ? ' many' : ''}">${SCENES[pg.bg] ? SCENES[pg.bg]() : ''}<div class="rb-items">${out.join('')}</div></div>`;
 }
 G79.reader = X => {
@@ -8123,8 +8172,8 @@ const PATH = [
   BOOK('book_teddy', '🧸', 'Where is my teddy bear?', [
     { e: ['🦉'], lines: ['Where is my teddy bear?'] },
     { w: ['home:bed'], lines: ['Is it on the bed?', 'No!'], bg: 'nook' },
-    { w: ['home:chair'], lines: ['Is it under the chair?', 'No!'] },
-    { e: ['📦'], lines: ['Is it in the box?', 'Yes! Here it is!'] },
+    { w: ['home:chair'], lines: ['Is it under the chair?', 'No!'], bg: 'nook' },
+    { e: ['📦>🧸'], lines: ['Is it in the box?', 'Yes! Here it is!'], bg: 'nook' },   // ayı kutunun içinden başını çıkarır
     { w: ['toys:teddy bear'], lines: ['I love my teddy bear!'] }
   ]),
   // ---- Günlük rutin ----
@@ -8600,6 +8649,11 @@ function renderReport(){
     <p class="note">Rapor yalnızca bu cihazda tutulur; hiçbir yere gönderilmez. Kelime düzeyi, çocuğun soruları ilk denemede doğru cevaplamasına göre 0–5 arasında izlenir.</p>
     <div class="modal-actions"><button class="btn small" data-act="settings">Ayarlar</button><button class="btn primary" data-act="close">Kapat</button></div>`, 'settings-modal report-modal');
 }
+// Bitiş ekranındaki kelime kartları: sığmayan kelime ikiye bölünmek yerine küçülür.
+function fitLearned(root){
+  const run = () => $$('.learned-row .r-item b', root).forEach(b => { b.style.fontSize = ''; let f = parseFloat(getComputedStyle(b).fontSize); while (b.scrollWidth > b.clientWidth + .5 && f > 8){ f -= .5; b.style.fontSize = f + 'px'; } });
+  run(); try { document.fonts.ready.then(run); } catch (e) {}
+}
 // Durak bitiş ekranı (öğren, tekerleme, hikâye ve market durakları ortak kullanır).
 function stopDoneHTML(i, words, rw){
   const stop = typeof i === 'number' ? PATH[i] : i, nextStop = typeof i === 'number' && nextIdx(i) > -1, task = homeTask(stop);
@@ -8901,7 +8955,7 @@ function viewStop(i){
     const P = stop.pages, N = P.length;
     const picsHTML = pg => { const n = pg.n || 1, cnt = (pg.e || []).length + (pg.w || []).length * n;
       const bg = pg.bg != null ? pg.bg : SB_BOOKBG[stop.id];
-      return `<span class="qa-show${cnt > 1 ? ' many' : ''}${bg ? ' book-scene' : ''}">${bg ? SCENES[bg]() : ''}${(pg.e || []).map(e => `<span class="qa-pic"><span class="emo">${e}</span></span>`).join('')}${(pg.w || []).map(k => Array.from({ length: n }, () => `<span class="qa-pic">${pic(WORD[k])}</span>`).join('')).join('')}</span>`; };
+      return `<span class="qa-show${cnt > 1 ? ' many' : ''}${bg ? ' book-scene' : ''}">${bg ? SCENES[bg]() : ''}${(pg.e || []).map(e => { const m = e.split('>'); return `<span class="qa-pic">${m[1] ? `<span class="prep p-in bk-in"><span class="emo pc">${m[1]}</span><span class="emo pb">${m[0]}</span></span>` : `<span class="emo">${e}</span>`}</span>`; }).join('')}${(pg.w || []).map(k => Array.from({ length: n }, () => `<span class="qa-pic">${pic(WORD[k])}</span>`).join('')).join('')}</span>`; };
     function cover(){
       const b = frame(bar(0, N));
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="teach qa-model book-cover"><span class="teach-pic"><span class="emo">${stop.icon}</span></span><span class="teach-word" lang="en">${stop.title}</span></div></div>` + goRow('Başla');
@@ -9536,8 +9590,11 @@ function viewStop(i){
         if (id === 'sky'){ const pl = $('.sb-plate', b); pl.classList.toggle('wx-rain', kind === 'rain'); pl.classList.toggle('wx-cloudy', kind === 'cloudy'); return; }   // yağmur diner, güneş açar
         $$(`.sb-a[data-id="${id}"]`, b).forEach(el => {
           if (kind === 'to'){ el.style.left = a1 + '%'; el.style.top = a2 + '%'; if (a3) el.style.width = a3 + '%'; el.classList.add('walk'); T.later(() => el.classList.remove('walk'), 1100); }
-          else if (kind === 'hide') el.classList.add('gone');
+          else if (kind === 'dash' || kind === 'creep'){ const c = kind === 'dash' ? 'fast' : 'slow'; el.classList.add(c); el.style.left = a1 + '%'; if (a2 != null) el.style.top = a2 + '%'; if (c === 'fast') el.classList.add('walk'); T.later(() => el.classList.remove(c, 'walk'), c === 'fast' ? 700 : 3800); }   // fırla / ağır ağır yürü
+          else if (kind === 'hide'){ if (a1) T.later(() => el.classList.add('gone'), a1); else el.classList.add('gone'); }   // a1: gecikme (ms) — önce yürüsün, sonra binsin
+          else if (kind === 'go') T.later(() => { el.style.left = a1 + '%'; el.style.top = a2 + '%'; el.classList.add('walk'); T.later(() => el.classList.remove('walk'), 1100); }, a3 || 0);   // a3 ms sonra yola çık
           else if (kind === 'show'){ if (a1) T.later(() => el.classList.remove('gone'), a1); else el.classList.remove('gone'); }   // a1: gecikme (ms) — "one by one"
+          else if (kind === 'nap'){ if (a1) T.later(() => el.classList.add('sleep'), a1); else el.classList.add('sleep'); }   // gözlerini kapatır (a1: gecikme)
           else if (kind === 'turn') el.classList.toggle('flip');
           else if (kind === 'fx'){ if (fx[a1]) fx[a1](el, 6); }
           else if (kind === 'talk') el.classList.add('saying');                    // konuşanın üstünde balon; cümle bitene kadar durur
@@ -9693,7 +9750,7 @@ function viewStop(i){
     let rw = pathFinish(stop.id);
     if (warm && S.warm !== today()){ S.warm = today(); const P = petRec(); P.treats += 1; save(); rw = { treat: 1, icon: '🦴' }; }   // ısınma: günde bir kez, 1 mama
     const b = frame(bar(99, 0));
-    b.innerHTML = tellHTML() + stopDoneHTML(warm ? stop : i, words, rw);
+    b.innerHTML = tellHTML() + stopDoneHTML(warm ? stop : i, words, rw); fitLearned(b);
     const calm = !!(stop.story && stop.story.calm);
     if (calm){ const a = $('#act'); if (a) a.classList.add('nightly'); const ic = $('.stop-done-ico', b); if (ic) ic.insertAdjacentHTML('afterend', '<p class="tale-end" lang="en">The end</p>'); }
     T.bubble(calm ? '<b lang="en">Good night!</b>' : '<b lang="en">You did it!</b>');
@@ -9779,7 +9836,7 @@ function allLines(){
   lines79().forEach(t => add(t, 'r79'));
   return L;
 }
-window.__bubu = { native: NATIVE, lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
+window.__bubu = { native: NATIVE, lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];
