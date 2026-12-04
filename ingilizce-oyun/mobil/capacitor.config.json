@@ -5,8 +5,7 @@
   "backgroundColor": "#AEE2FF",
   "android": {
     "allowMixedContent": false,
-    "captureInput": false,
-    "webContentsDebuggingEnabled": false
+    "captureInput": false
   },
   "ios": {
     "contentInset": "never",
@@ -14,6 +13,8 @@
     "limitsNavigationsToAppBoundDomains": false
   },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 0 }
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
   }
 }
