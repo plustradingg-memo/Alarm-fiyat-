@@ -471,7 +471,9 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       for (let k = 0; k < n; k++){ await tap(page, `#field .bln[data-key="${d.want}"]:not(.gone) >> nth=0`); await page.waitForTimeout(210); if (shots && firstOfKind && k === 0) await page.screenshot({ path: path.join(SHOTS, shots + '-pop.png') }); }
     } else if (d.kind === 'fill'){                          // onluk kutusu: kaynağa dokunarak istenen sayıya kadar doldur, sonra rakamı seç
       const n = +d.n, base = +d.have;
-      if (firstOfKind && wrongFirst){ await tap(page, `#num-row [data-key="${await otherKey('#num-row .item', d.want)}"]`); await page.waitForTimeout(300); assert.equal(await page.$eval('#field', e => e.dataset.phase), 'fill', 'doldurmadan rakam seçilmez'); }
+      // Dinleyen çocuk gibi: ilk turda önce "Twenty-one apples, please!" isteği duyulsun.
+      if (firstOfKind) await page.waitForFunction(() => window.__spoken.slice(-2).some(x => /, please!$/.test(x.text)), null, { timeout: 15000 });
+      assert.equal(await page.locator('#num-row.wait').count(), 1, 'doldurmadan rakamlar gizli (seçilemez)');
       for (let k = base; k < n; k++){ await tap(page, '#fl-src'); await page.waitForTimeout(200); }
       await page.waitForSelector('#field[data-phase="pick"]', { timeout: 15000 });
       assert.equal(await page.locator('#field .tf i.on').count(), n, 'kutularda tam istenen sayı kadar');
@@ -989,7 +991,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     const TWENTIES = ['twenty-one', 'twenty-two', 'twenty-three', 'twenty-four', 'twenty-five', 'twenty-six', 'twenty-seven', 'twenty-eight', 'twenty-nine', 'thirty'];
     for (const [vw, vh, ids, sfxOn, expect, known] of [
       [375, 548, ['eggs2', 'train11', 'trace11', 'hop1', 'song20'], false, [/Fifteen eggs, please!/, /Ten and five make fifteen!/, /Find number fifteen!/, /Two tens make twenty!/, /Look! A little chick!/, /What comes next\?/, /Draw number twelve!/, /Let's hop!/, /Hop to twelve!/, /The frog is home!/, /Now you! Tap the numbers!/], TEENS],
-      [667, 320, ['apples1', 'train21', 'trace21', 'hop2', 'song30'], true, [/Twenty-one apples, please!/, /Twenty and one make twenty-one!/, /Tap the tree!/, /Draw number twenty-one!/, /Hop to twenty-one!/, /The rabbit is home!/], TWENTIES],
+      [667, 320, ['apples1', 'train21', 'trace21', 'hop2', 'song30'], true, [/Twenty-one apples, please!/, /Twenty and one make twenty-one!/, /Draw number twenty-one!/, /Hop to twenty-one!/, /The rabbit is home!/], TWENTIES],
       [320, 480, ['apples2', 'hop2'], false, [/Thirty apples, please!/, /Three tens make thirty!/], []]]){
       const np = await openPage(browser, { viewport: { width: vw, height: vh }, save: { ...OLD_SAVE, settings: { ...OLD_SAVE.settings, sfx: sfxOn }, path: { ok: {} } } });
       await step(`${vw}×${vh}: sayılar 11–30 oyunları (${ids.join(', ')}) oynanır ve sığar`, async () => {
@@ -1010,6 +1012,18 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       }, 'path');
       await np.context().close();
     }
+    const ep = await openPage(browser, { viewport: { width: 375, height: 548 }, save: { ...OLD_SAVE, path: { ok: {} } } });
+    await step('onluk kutusu: Bubu sayarken hemen dokunan çocuk istenen sayıyı yine duyar', async () => {
+      await tapStop(ep, 'apples2');
+      await ep.waitForSelector('#field[data-kind="fill"]', { timeout: 15000 });
+      await tap(ep, '#fl-src');                              // "Ten! Twenty!" bitmeden ağaca dokun
+      await ep.waitForFunction(() => window.__spoken.some(x => x.text === 'Twenty-five apples, please!'), null, { timeout: 8000 });
+      const texts = (await spoken(ep)).map(x => x.text), k = texts.indexOf('Twenty-one!');
+      assert.ok(k >= 0 && texts.indexOf('Twenty-five apples, please!') > k, 'istek ilk sayıdan sonra söylenir: ' + texts.join(' | '));
+      assert.equal(await ep.$eval('#field', e => +e.dataset.have), 21);
+      assert.deepEqual(ep.__errors, []);
+    }, 'path');
+    await ep.context().close();
     const kb = await openPage(browser, { viewport: { width: 375, height: 548 }, save: { ...OLD_SAVE, path: { ok: {} } } });
     await step('sayı kitabı: her sayfada resimlere dokunarak sayılır; saymadan da sayfa çevrilir', async () => {
       await tapStop(kb, 'countbook');

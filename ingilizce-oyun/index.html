@@ -7868,7 +7868,7 @@ function viewStop(i){
     function round(){
       if (r >= total){ finish(); return; }
       const n = R[r], target = WORD[NUMK(n)], b = frame(bar(r, total)), tried = {};
-      let have = K.base, miss = 0, phase = 'fill', done = false;
+      let have = K.base, miss = 0, phase = 'fill', done = false, asked = false;
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="tenfill ${stop.skin}" id="field" data-kind="fill" data-phase="fill" data-n="${n}" data-have="${K.base}" data-want="${target.key}">${tensHTML(K.base, { frames: K.boxes, obj: K.obj, cls: 'fl' })}<button class="fill-src" id="fl-src" data-act="fsrc" aria-label="${say(WORD[K.src])}"><span class="ipic" aria-hidden="true">${pic(WORD[K.src])}</span><b class="count-num" id="fl-cnt">${K.base}</b></button></div></div>` + numRow(numOpts(n), true);
       const f = $('#field'), src = $('#fl-src'), cnt = $('#fl-cnt'), row = $('#num-row'), cells = $$('#field .tf i'), frames = $$('#field .tf');
       const ask = [['en', fillNoun(K, n) + ', please!']], pick = [['en', `Find number ${NUM_EN[n]}!`]];
@@ -7879,7 +7879,7 @@ function viewStop(i){
         const tok = T.step, live = () => T.alive && tok === T.step && have === K.base && !done;
         if (r === 0){ await T.beat([['en', "Let's count!"]], 300, ask); if (!live()) return; }
         for (let k = 0; k < K.base / 10; k++){ retrigger(frames[k], 'soft'); sfx.bar(numNote(10 * (k + 1))); await T.beat([['en', NUMSAY(10 * (k + 1))]], 380, ask); if (!live()) return; }
-        await T.beat(ask, 300, ask); if (!live()) return;
+        await T.beat(ask, 300, ask); asked = true; if (!live()) return;
         if (r === 0){ T.talk([['en', K.tap]], ask); pointHand(src); }
       })();
       viewActs.fsrc = () => {
@@ -7888,7 +7888,8 @@ function viewStop(i){
         if (K.fly){ const a = flyInto(src.getBoundingClientRect(), c, pic(WORD[K.obj], true)); if (a) T.anims.push(a); }
         retrigger(src, 'soft'); cnt.textContent = have; retrigger(cnt, 'bump'); f.dataset.have = have;
         sfx.pop(); sfx.bar(numNote(have)); if (have === K.base + 1) sfx.of(K.src);
-        if (have < n){ T.say([['en', NUMSAY(have)]]); return; }
+        // İstek duyulmadan dokunulduysa (Bubu onlukları sayarken) istenen sayı ilk sayıdan hemen sonra söylenir.
+        if (have < n){ T.say([['en', NUMSAY(have)]].concat(asked ? [] : ask)); asked = true; return; }
         phase = 'pick'; f.dataset.phase = 'pick'; src.disabled = true; row.classList.remove('wait');
         if (n % 10 === 0) frames.forEach((fr, k) => T.later(() => retrigger(fr, 'soft'), 900 + k * 420));      // "Two tens make twenty!": kutular sırayla zıplar
         T.talk([['en', NUMSAY(n)], ['en', tensLine(n)]].concat(pick), pick); T.demo = () => hopSeq(row);
@@ -8053,7 +8054,7 @@ function viewStop(i){
   function songGame(){
     const b = frame(bar(0, 2));
     // F: ilk çubuğun sayısı (1, 11, 21); G: Bubu söylerken çubuklar arası süre; Lb: bir satırın en kısa süresi (uzun sayı adları daha uzun sürer).
-    const F = stop.from || 1, G = stop.gap || 430, Lb = Math.max(2300, 5 * G + 300);
+    const F = stop.from || 1, G = stop.gap || 430, Lb = F > 1 ? Math.max(2300, 5 * G + 300) : 2300;      // 1–10 şarkısının zamanlaması aynı kalır
     b.innerHTML = tellHTML() + `<div class="act-main"><div class="xylo${F > 1 ? ' two' : ''}" id="field" data-kind="song" data-phase="listen" data-want="">${Array.from({ length: 10 }, (_, k) => `<button class="xy-bar" data-act="xy" data-key="${NUMK(F + k)}" style="--d:${DIGIT_COLORS[k]};--h:${55 + k * 5}%"><span class="digit" aria-hidden="true">${F + k}</span><span class="sr-only" lang="en">${NUM_EN[F + k]}</span></button>`).join('')}</div></div>` + emptyRow;
     T.bubble(`<b lang="en">${stop.title}</b>`);
     const f = $('#field'), bars = () => $$('#field .xy-bar'), invite = [['en', 'Now you! Tap the numbers!']];
