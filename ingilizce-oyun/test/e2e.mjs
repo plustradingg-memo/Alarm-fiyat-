@@ -668,9 +668,19 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     }, 'market');
     await bp.context().close();
   }
-  await step('dışarıya yalnızca mevcut Google Fonts isteği var', async () => {
+  await step('dışarıya hiç istek gitmiyor; yazı tipleri sayfanın içinde ve gerçekten kullanılıyor', async () => {
     const ext = page.__requests.filter(u => !u.startsWith('file:') && !u.startsWith('data:'));
-    assert.ok(ext.every(u => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u)), ext.join('\n'));
+    assert.deepEqual(ext, []);
+    const f = await page.evaluate(async () => { await document.fonts.ready;
+      const faces = [...document.fonts].map(x => `${x.family.replace(/"/g, '')} ${x.status}`);
+      return { faces, baloo: document.fonts.check('800 24px "Baloo 2"', 'Ğİış'), nunito: document.fonts.check('700 16px "Nunito"', 'Ğİış'),
+        h1: getComputedStyle(document.querySelector('h1, .logo-text')).fontFamily };
+    });
+    assert.ok(f.faces.includes('Baloo 2 loaded') && f.faces.includes('Nunito loaded'), JSON.stringify(f));
+    assert.ok(f.baloo && f.nunito, JSON.stringify(f));
+    // Gömülü yazı tipleri fonts/ klasöründeki dosyalarla aynı olmalı (tools/make-fonts.py ikisini birlikte yazar).
+    const ROOT = path.join(here, '..'), html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    for (const n of ['baloo2', 'nunito']) assert.ok(html.includes(fs.readFileSync(path.join(ROOT, 'fonts', n + '.woff2')).toString('base64')), n + ' gömülü değil ya da eski');
   });
   await page.context().close();
 

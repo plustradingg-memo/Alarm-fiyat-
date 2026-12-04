@@ -2,13 +2,14 @@
 """Yazı tiplerini uygulamanın içine alır: fonts/baloo2.woff2 ve fonts/nunito.woff2 (dışarıya istek gitmez, çevrimdışı çalışır).
 
 Kaynak: Google Fonts deposundaki değişken yazı tipleri (SIL Open Font License 1.1). Yalnızca uygulamanın kullandığı
-kalınlıklar (600–800) ve Latin + Türkçe harfler bırakılır; lisans metinleri fonts/ klasörüne konur.
+kalınlıklar (600–800) ve Latin + Türkçe harfler bırakılır; lisans metinleri fonts/ klasörüne konur. Sonra yazı tipleri
+index.html içine gömülür (file:// ile açılışta tarayıcılar ayrı yazı tipi dosyasını engelliyor; gömülü olunca her yerde çalışır).
 
 Kullanım:
   pip install fonttools brotli
   python tools/make-fonts.py [indirme-klasörü=/tmp/bubu-fonts] [çıktı-klasörü=fonts]
 """
-import io, os, sys, urllib.request
+import base64, io, os, sys, urllib.request
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from fontTools import subset
@@ -16,8 +17,12 @@ from fontTools import subset
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = 'https://raw.githubusercontent.com/google/fonts/main/ofl/'
 FONTS = {'baloo2': ('baloo2/Baloo2%5Bwght%5D.ttf', 'baloo2/OFL.txt'), 'nunito': ('nunito/Nunito%5Bwght%5D.ttf', 'nunito/OFL.txt')}
-# Latin, Latin-1, Latin Genişletilmiş-A (Türkçe: ğ ş ı İ), tırnaklar, tireler, üç nokta, madde imi, çarpı, eksi, oklar
-RANGES = 'U+0020-007E,U+00A0-00FF,U+0100-017F,U+02C6-02DC,U+2010-2027,U+2030-203A,U+2044,U+20AC,U+2122,U+2190-2193,U+2212,U+2215,U+2022,U+00D7'
+# Temel Latin, Latin-1 (ç ö ü â), Türkçeye özgü harfler (Ğ ğ İ ı Ş ş), tırnaklar, tireler, üç nokta, madde imi, oklar, eksi, yaklaşık
+RANGES = 'U+0020-007E,U+00A0-00FF,U+011E-011F,U+0130-0131,U+015E-015F,U+2010-2026,U+2039-203A,U+2190-2193,U+2212,U+2248'
+# index.html içinde yazı tiplerinin gömüldüğü bölüm: file:// ile açılınca da, çevrimdışı da, dışarıya istek göndermeden çalışsın diye
+# yazı tipleri sayfanın içine (base64) gömülür. Bu iki işaretin arası her çalıştırmada yeniden yazılır.
+MARK_A, MARK_B = '/* yazı tipleri: tools/make-fonts.py yazar */', '/* yazı tipleri: son */'
+FAMILY = {'baloo2': 'Baloo 2', 'nunito': 'Nunito'}
 
 
 def get(url, path):
@@ -46,6 +51,24 @@ def main():
         print(f'{name}.woff2  {os.path.getsize(dst) / 1024:.0f} KB  {len(cmap)} harf' + (f'  EKSİK: {missing}' if missing else ''))
         with open(get(RAW + lic, os.path.join(dl, name + '-OFL.txt')), encoding='utf-8') as fi, open(os.path.join(out, f'OFL-{name}.txt'), 'w', encoding='utf-8') as fo:
             fo.write(fi.read())
+    embed(out, os.path.join(HERE, '..', 'index.html'))
+
+
+def embed(fontdir, page):
+    """Yazı tiplerini index.html içindeki işaretli bölüme @font-face olarak gömer."""
+    css = [MARK_A]
+    for name, fam in FAMILY.items():
+        with open(os.path.join(fontdir, name + '.woff2'), 'rb') as f:
+            data = base64.b64encode(f.read()).decode('ascii')
+        css.append('@font-face{font-family:"%s";src:url(data:font/woff2;base64,%s) format("woff2");font-weight:600 800;font-style:normal;font-display:swap}' % (fam, data))
+    css.append(MARK_B)
+    with open(page, encoding='utf-8') as f:
+        html = f.read()
+    a, b = html.index(MARK_A), html.index(MARK_B) + len(MARK_B)
+    html = html[:a] + '\n'.join(css) + html[b:]
+    with open(page, 'w', encoding='utf-8') as f:
+        f.write(html)
+    print('index.html: yazı tipleri gömüldü')
 
 
 if __name__ == '__main__':

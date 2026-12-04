@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Bubu ile İngilizce",
+  "short_name": "Bubu",
+  "description": "4–6 yaş için oyunlarla İngilizce: kelimeler, resimli kitaplar, şarkılar, uyku masalları ve minik dost. Reklam yok, hesap yok, dışarıya veri gitmez.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#AEE2FF",
+  "theme_color": "#AEE2FF",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
