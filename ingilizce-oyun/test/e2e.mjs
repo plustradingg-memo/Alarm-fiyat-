@@ -1298,6 +1298,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     await step('çocuk profilleri: yeni çocuk sıfırdan başlar, geri dönünce ilk çocuğun ilerlemesi ve hayvanı durur', async () => {
       assert.equal(await fp.locator('.who').count(), 0, 'tek çocukta "kim oynuyor" düğmesi yok');
       await fp.evaluate(() => window.__bubu.settings()); await fp.waitForSelector('.settings-modal');
+      await fp.waitForTimeout(450); // pencere açılış animasyonu bitsin (yükte dokunuş kayıyordu)
       await fp.fill('#prof-name', 'Fırat'); await tap(fp, '[data-act="profname"]'); await fp.waitForTimeout(300);
       await fp.fill('#prof-name', 'Elif'); await tap(fp, '[data-act="profadd"]'); await fp.waitForTimeout(500);
       let st = await store(fp);

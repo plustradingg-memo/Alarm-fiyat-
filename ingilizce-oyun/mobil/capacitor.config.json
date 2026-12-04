@@ -1,0 +1,19 @@
+{
+  "appId": "com.bubuingilizce.app",
+  "appName": "Bubu ile İngilizce",
+  "webDir": "www",
+  "backgroundColor": "#AEE2FF",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#AEE2FF",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 0 }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "bubu-mobil",
+  "private": true,
+  "description": "Bubu ile İngilizce — Google Play ve App Store paketi (Capacitor). Bütün dosyalar uygulamanın içindedir.",
+  "scripts": {
+    "www": "node build-www.mjs",
+    "sync": "node build-www.mjs && cap sync",
+    "icons": "node make-native-icons.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.2",
+    "@capacitor/ios": "8.6.2",
+    "@capacitor/preferences": "8.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  }
+}

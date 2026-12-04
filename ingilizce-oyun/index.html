@@ -2094,6 +2094,10 @@ const DIGIT_COLORS = ['var(--c-red)','var(--c-orange)','var(--c-yellow)','var(--
 
 /* ================= kayıt ================= */
 const STORE_KEY = 'bubu-english-v1';
+// Mağaza uygulaması (Capacitor): bütün dosyalar uygulamanın içindedir. Service worker, "Ana ekrana ekle" ve indirme yoktur;
+// kayıt ayrıca uygulamanın kalıcı alanına yedeklenir (işletim sistemi WebView belleğini temizleyebilir).
+const NATIVE = (() => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } })();
+let nativeBackup = null;
 const fresh = () => ({ stars:0, chest:0, seen:{}, best:{}, specials:[],
   story:{}, market:{ visits:0, bought:{} }, pet:{}, path:{ done:0 }, know:{},
   settings:{ slow:false, accent:'us', showTr:true, sfx:true, music:true, trVoice:true, onlineVoice:false, openAll:true } });
@@ -2124,7 +2128,7 @@ function load(){
   }
   return d;
 }
-function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} if (nativeBackup) nativeBackup(); }
 /* ---------- çocuk profilleri ----------
    Ana kayıt her zaman etkin çocuğun verisini taşır (eski kayıtlarla uyumlu). Diğer çocukların verisi ayrı
    anahtarlarda bekler; çocuk değişince veriler yer değiştirir. Ayarlar ortaktır. */
@@ -2351,6 +2355,7 @@ const lineText = segs => segs.filter(s => s && s[1] && s[0] !== 'pause').map(s =
 const CLIP = { acc: null, man: null, packs: {}, loading: {}, bufs: new Map(), cur: null, miss: [], said: [] };
 function audioCtx(){
   try {
+    if (!AC){ try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {} }
     if (!AC){ const K = window.AudioContext || window.webkitAudioContext; if (!K) return null; AC = new K(); }
     if (AC.state === 'suspended') AC.resume();
   } catch (e) { return null; }
@@ -3006,6 +3011,15 @@ function fxCredits(){
     ${by.length ? `<p><b>Atıf (CC BY):</b></p><ul>${by.map(x => `<li>“${h(x.title)}” — ${h(x.by)}, freesound.org, ${h(x.license)}</li>`).join('')}</ul>` : ''}
     ${free.length ? `<p><b>Kamu malı (CC0) kayıtlar için teşekkürler:</b> ${free.map(h).join(', ')}.</p>` : ''}</details>`;
 }
+// Resim, yazı tipi ve ses lisansları. Uygulama dağıtılınca MIT ve OFL lisans notlarının yanında gitmesi gerekir.
+function artCredits(){
+  return `<details class="credits"><summary>Resimler, yazı tipleri ve konuşmalar</summary>
+    <p><b>Bubu ve emoji resimleri:</b> Microsoft Fluent Emoji (3D). Copyright (c) Microsoft Corporation. MIT lisansı.</p>
+    <p><b>Yazı tipleri:</b> Baloo 2 (Copyright 2019 The Baloo 2 Project Authors) ve Nunito (Copyright 2014 The Nunito Project Authors), SIL Open Font License 1.1.</p>
+    <p><b>İngilizce konuşmalar</b> Kokoro ses modeliyle (Apache 2.0) üretildi. Ninni ve oyun efektleri uygulamanın içinde üretilir.</p>
+    <p lang="en">MIT License. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+    <p lang="en">SIL Open Font License 1.1: the fonts may be used, embedded and redistributed freely; the full licence text is in the fonts folder (OFL-baloo2.txt, OFL-nunito.txt) and at openfontlicense.org.</p></details>`;
+}
 /* ================= telefona kurma ve internetsiz kullanım =================
    Sayfa bir web adresinden (http/https) açılınca sw.js kurulur: oyun, resimler ve temel sesler cihaza kaydedilir, internet olmadan da açılır.
    Dosyadan (file://) ya da başka bir sayfanın içinde (önizleme) açılınca hiçbir şey kurulmaz. Dışarıya hiçbir veri gitmez. */
@@ -3013,6 +3027,7 @@ const APP = { prompt: null, info: null, early: true, on: false };
 const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function startOffline(){
+  if (NATIVE){ startNative(); return; }
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); APP.prompt = e; refreshOffline(); });
   addEventListener('appinstalled', () => { APP.prompt = null; refreshOffline(); });
   let top = false; try { top = window.top === window; } catch (e) {}
@@ -3037,6 +3052,38 @@ function startOffline(){
     refreshOffline();
   }).catch(() => {});
 }
+function startNative(){
+  const P = (window.Capacitor && window.Capacitor.Plugins) || {};
+  // Android geri tuşu: önce açık pencere kapanır, sonra etkinlikten / konudan çıkılır; ana sayfada uygulama kapanmaz, arka plana alınır.
+  if (P.App) try {
+    P.App.addListener('backButton', () => {
+      if (!modalRoot.hidden){ closeModal(); return; }
+      if (inAct()){ leaveTo('home'); return; }
+      if (current.name !== 'home'){ go('home'); return; }
+      if (P.App.minimizeApp) P.App.minimizeApp().catch(() => {}); else P.App.exitApp();
+    });
+  } catch (e) {}
+  // Kayıt yedeği: bubu-english-v1 ile başlayan bütün anahtarlar (ana kayıt ve diğer çocuklar) tek bir yedekte tutulur.
+  // "bubu-native-ok" işareti yoksa WebView belleği silinmiş (ya da ilk açılış) demektir: yedek varsa geri yüklenir ve sayfa bir kez yenilenir.
+  const Pref = P.Preferences; if (!Pref) return;
+  const BK = 'bubu-yedek', MARK = 'bubu-native-ok';
+  const dump = () => { const o = {}; try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.indexOf(STORE_KEY) === 0 && !/-bozuk$/.test(k)) o[k] = localStorage.getItem(k); } } catch (e) {} return o; };
+  // Boş ya da işaretsiz bellek yedeğin üstüne asla yazılmaz (bellek arkamızdan silinmişse yedek korunur).
+  const push = () => { const d = dump(); let ok = false; try { ok = !!localStorage.getItem(MARK); } catch (e) {} if (!ok || !d[STORE_KEY]) return; Pref.set({ key: BK, value: JSON.stringify(d) }).catch(() => {}); };
+  let t = 0, ready = false;
+  Pref.get({ key: BK }).then(r => {
+    let marked = false; try { marked = !!localStorage.getItem(MARK); } catch (e) {}
+    let b = null; try { b = r && r.value ? JSON.parse(r.value) : null; } catch (e) {}
+    if (!marked && b && b[STORE_KEY]){
+      try { Object.keys(b).forEach(k => localStorage.setItem(k, b[k])); localStorage.setItem(MARK, '1'); } catch (e) { return; }
+      location.reload(); return;
+    }
+    try { localStorage.setItem(MARK, '1'); } catch (e) {}
+    ready = true; push();
+  }).catch(() => {});
+  nativeBackup = () => { if (!ready) return; clearTimeout(t); t = setTimeout(push, 800); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden && ready){ clearTimeout(t); push(); } });
+}
 function askSW(msg){
   return new Promise(res => {
     const c = APP.on && navigator.serviceWorker.controller;
@@ -3057,6 +3104,7 @@ function refreshOffline(){
   });
 }
 function offlineInner(){
+  if (NATIVE) return '<p class="prof-title">Uygulama <small>reklam yok, hesap yok; dışarıya veri gitmez</small></p><p>✓ Bütün oyunlar, sesler ve resimler uygulamanın içinde; internet gerekmez.</p>';
   const mb = n => Math.max(1, Math.round(n / 1048576)) + ' MB', i = APP.info;
   const inst = standalone() ? '✓ Uygulama olarak açık (ana ekrandan).'
     : APP.prompt ? '<button class="btn small" data-act="install">📲 Ana ekrana ekle</button>'
@@ -3098,6 +3146,7 @@ function renderSettings(){
       ${profiles().length > 1 ? `<button class="btn small danger ${profDelArmed ? 'armed' : ''}" data-act="profdel">${profDelArmed ? `Emin misiniz? “${profName(me())}” silinsin` : `“${profName(me())}” profilini sil`}</button>` : ''}
     </div>
     ${fxCredits()}
+    ${artCredits()}
     <button class="btn report-btn" data-act="report">📊 İlerleme raporu</button>
     <div class="modal-actions"><button class="btn small danger ${resetArmed ? 'armed' : ''}" data-act="reset">${resetArmed ? 'Emin misiniz? Evet, sıfırla' : 'İlerlemeyi sıfırla'}</button><button class="btn primary" data-act="close">Kapat</button></div>`, 'settings-modal');
   const mb = $('.modal-back'); if (mb && keepScroll) mb.scrollTop = keepScroll;
