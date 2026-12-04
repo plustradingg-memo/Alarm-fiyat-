@@ -6,7 +6,7 @@
 - `audio/`: önceden kaydedilmiş doğal ses klipleri (Amerikan aksanı, ~2300 klip, ~30 MB; konu konu, gerektikçe yüklenir).
 - `art/`: 3B resim atlasları (Microsoft Fluent Emoji 3D, MIT).
 
-Ses ve resim dosyaları için sayfanın bir **web adresinden** açılması gerekir (ör. GitHub Pages ya da aşağıdaki yerel sunucu). `index.html` dosyaya çift tıklanarak açılırsa uygulama yine çalışır ama cihazın kendi sesine ve emojilerine düşer. İnternete yalnızca Google Fonts yazı tipi için gidilir.
+Ses ve resim dosyaları ve telefona kurulum için sayfanın bir **web adresinden** açılması gerekir (ör. GitHub Pages ya da aşağıdaki yerel sunucu). `index.html` dosyaya çift tıklanarak açılırsa uygulama yine çalışır ama cihazın kendi sesine ve emojilerine düşer. İnternete yalnızca Google Fonts yazı tipi için gidilir.
 
 ## İçindekiler
 
@@ -20,6 +20,20 @@ Ses ve resim dosyaları için sayfanın bir **web adresinden** açılması gerek
 - Sürüklenen her şey **dokun-seç, sonra sepete dokun** yoluyla da yapılabilir (klavyede Enter/Boşluk).
 - Yanlış cevapta ceza yok: nesne yerine süzülür, Bubu ne seçildiğini ve ipucunu söyler; yardım adım adım artar.
 - Uygulama **yalnızca İngilizce konuşur**. Yönlendirmeler kısa İngilizce cümleler, el işareti ve resimlerle verilir; büyük düğmeler, sağ üstte **tekrar dinle**, sol üstte **ana sayfa**; telefonun “geri” hareketi ve Escape de çıkış yapar.
+
+## Telefona kurma ve internetsiz kullanım
+
+Sayfa bir **web adresinden** (https; ör. GitHub Pages) açılınca telefona uygulama gibi kurulabilir:
+- **Android (Chrome):** Ebeveyn köşesindeki **“📲 Ana ekrana ekle”** düğmesi ya da tarayıcı menüsünden “Uygulamayı yükle”.
+- **iPhone/iPad (Safari):** Paylaş düğmesi → **“Ana Ekrana Ekle”**.
+
+Kurulan uygulama tam ekran açılır, simgesi ve açılış ekranında Bubu vardır. İlk açılışta oyun, resimler, temel konuşmalar ve hayvan sesleri cihaza kaydedilir (≈ 17 MB); internet olmadan da açılır. Ana ekrandan açılan uygulamada geri kalan ses paketleri (hikâyeler, uyku masalları, konular; ≈ 20 MB) kendiliğinden iner; tarayıcıda Ebeveyn köşesindeki **“Hepsini indir”** ile. Güncellemede yalnızca değişen dosyalar iner. Dışarıya hiçbir veri gönderilmez; dosyadan (`file://`) ya da başka bir sayfanın içinde açılınca hiçbir şey kurulmaz.
+
+Dosyalar: `manifest.webmanifest`, `sw.js` (çevrimdışı çalışma; elle düzenlenmez), `icons/` (simgeler, iPhone/iPad açılış ekranları; Bubu resmi Microsoft Fluent Emoji 3D “Owl”, MIT), yazı tipleri sayfanın içinde (Baloo 2 ve Nunito, SIL OFL; kaynak dosyalar ve lisanslar `fonts/`). Bir dosya değişince:
+```bash
+node ingilizce-oyun/tools/make-sw.mjs
+```
+Simgeler ve açılış ekranları `node ingilizce-oyun/tools/make-icons.mjs`, yazı tipleri `python3 ingilizce-oyun/tools/make-fonts.py` ile yeniden üretilir.
 
 ## Kayıt
 
