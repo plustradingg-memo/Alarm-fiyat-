@@ -46,7 +46,19 @@ try {
   page = await wv.page();
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  await page.waitForSelector('#groups', { timeout: 30000 });
+  const t0 = Date.now();
+  try { await page.waitForSelector('#groups', { timeout: 30000 }); note('notice', `ana sayfa ${((Date.now() - t0) / 1000).toFixed(1)} sn'de göründü`); }
+  catch (e1) {
+    // Tanı: sayfa nerede kaldı? Sonra hata dinleyicileri takılıyken sayfa yeniden yüklenir (ilk yüklemedeki hatalar kaçmış olabilir).
+    const st = await Promise.race([
+      page.evaluate(() => ({ href: location.href, ready: document.readyState, title: document.title, app: (document.getElementById('app') || { innerHTML: '' }).innerHTML.slice(0, 160), bubu: !!window.__bubu, cap: !!window.Capacitor })),
+      sleep(8000).then(() => ({ evaluate: '8 sn içinde yanıt yok (sayfa meşgul)' }))
+    ]).catch(err => ({ evaluateError: err.message.split('\n')[0] }));
+    check('ilk açılışta ana sayfa görünür', false, `30 sn geçti · ${JSON.stringify(st)} · ${focusLine()}`);
+    await page.reload({ timeout: 40000 }).catch(err => note('warning', 'yeniden yükleme: ' + err.message.split('\n')[0]));
+    try { await page.waitForSelector('#groups', { timeout: 40000 }); note('warning', `yeniden yüklemede ana sayfa göründü · hatalar: ${JSON.stringify(errors.slice(0, 6))}`); }
+    catch (e2) { note('error', `yeniden yüklemede de görünmedi · hatalar: ${JSON.stringify(errors.slice(0, 8))}`); throw e2; }
+  }
   await sleep(1500);
   await shot('01-ana-sayfa');
 } catch (e) {
