@@ -1573,12 +1573,16 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
       const kim = (x, y) => { const e = document.elementFromPoint(x, y); const b = e && e.closest('button'); return b ? b.id || (b.closest('#ws-mini') ? 'mini' : b.textContent.trim().slice(0, 12)) : null; };
       const l = document.getElementById('ws-less').getBoundingClientRect(), m = document.getElementById('ws-more').getBoundingClientRect(), u = document.getElementById('ws-undo').getBoundingClientRect(), y = l.top + l.height / 2;
       const mb = document.querySelector('#ws-mini button'), mr = mb.getBoundingClientRect();
-      const ws = RA.app.ws, w = ws.world, sp = (w.levhalar || [])[0];
-      return { lessSol: kim(l.left - 5, y), moreSag: kim(m.right + 5, y), undo: kim(u.right - 1, y), gorunen: Math.round(l.width), mini: !document.getElementById('ws-mini').hidden, miniAlt: kim(mr.left + mr.width / 2, mr.bottom + 12), levhaPx: sp ? Math.round(sp.scale.x * w.pikselBirim / ws.view.d) : 0 };
+      // levha: uzak görünümde bölgesinden geniş olamaz (yan yana iki levha değmesin); yakınlaşınca ~110 px'e çıkar
+      const ws = RA.app.ws, w = ws.world, sp = (w.levhalar || [])[0], px = () => (sp ? Math.round(sp.scale.x * w.pikselBirim / ws.view.d) : 0);
+      const levhaPx = px(), bolgePx = Math.round(RA.WS.K * RA.WS.S * w.pikselBirim / ws.view.d), eskiD = ws.view.d;
+      ws.view.d = ws.fit.d * 0.6; ws.clampView(); ws.applyCam(); ws.frame(0.016); const levhaYakin = px();
+      ws.view.d = eskiD; ws.clampView(); ws.applyCam(); ws.frame(0.016);
+      return { lessSol: kim(l.left - 5, y), moreSag: kim(m.right + 5, y), undo: kim(u.right - 1, y), gorunen: Math.round(l.width), mini: !document.getElementById('ws-mini').hidden, miniAlt: kim(mr.left + mr.width / 2, mr.bottom + 12), levhaPx, bolgePx, levhaYakin };
     });
     ok(dok.lessSol === 'ws-less' && dok.moreSag === 'ws-more' && dok.undo === 'ws-undo', 'trafik −/+ düğmeleri görünenin (' + dok.gorunen + ' px) dışından da dokunuluyor, geri al düğmesi ayrı kalıyor');
     ok(dok.mini && dok.miniAlt === 'mini', 'mini harita düğmesinin altına dokunmak da onu açıyor (küçük düğme)');
-    ok(dok.levhaPx >= 90, 'bölge adları ekranda okunur boyda (' + dok.levhaPx + ' px genişlik)');
+    ok(dok.levhaYakin >= 100 && dok.levhaPx >= Math.min(90, dok.bolgePx * 0.9) && dok.levhaPx <= dok.bolgePx, 'bölge adları okunur boyda: yakın görünümde ' + dok.levhaYakin + ' px, bütün şehir görünürken ' + dok.levhaPx + ' px (bölge ' + dok.bolgePx + ' px; levha komşusuna taşmıyor)');
     await kc.close();
 
     // parça parça kurulum: düzenlemede yalnızca değişen 8×8 parçalar kurulur; sonuç baştan kurulumla birebir aynı
