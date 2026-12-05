@@ -98,28 +98,35 @@ async function waitFor(what, expression, ms){
 }
 async function findTarget(tries){
   for (let k = 0; k < tries; k++){
-    const list = await getJSON('/json/list').catch(() => []);
-    const t = list.find(t => t.type === 'page' && /^https:\/\/localhost\//.test(t.url) && t.webSocketDebuggerUrl);
+    const list = (await getJSON('/json/list').catch(() => [])).filter(t => t.type === 'page' && /^https:\/\/localhost\//.test(t.url) && t.webSocketDebuggerUrl);
+    // Etkinlik yeniden kurulduysa kısa süre iki sayfa olabilir: görünür olan (yoksa en yenisi) seçilir.
+    const vis = list.filter(t => safe(() => JSON.parse(t.description || '{}').visible, false) === true);
+    const t = vis[vis.length - 1] || list[list.length - 1];
     if (t) return t;
     await sleep(1000);
   }
   return null;
 }
 
-// Uygulamayı açar, WebView'e bağlanır ve ana sayfanın gelmesini bekler.
-async function openApp(){
-  at('uygulama açılıyor');
-  launch();
+// Uygulama sürecini ve WebView'in DevTools soketini bekler, soketi bilgisayara yönlendirir.
+let lastPid = '';
+async function forwardSocket(){
   at('uygulama süreci ve DevTools soketi bekleniyor');
-  let sock = null;
-  for (let k = 0; k < 60 && !sock; k++){
+  for (let k = 0; k < 60; k++){
     const pid = appPid();
-    if (pid && /^\d+$/.test(pid) && safe(() => adbBig('shell', 'cat', '/proc/net/unix'), '').includes(`webview_devtools_remote_${pid}`)) sock = `webview_devtools_remote_${pid}`;
-    else { if (k === 30) launch(); await sleep(1000); }
+    if (pid && /^\d+$/.test(pid) && safe(() => adbBig('shell', 'cat', '/proc/net/unix'), '').includes(`webview_devtools_remote_${pid}`)){
+      lastPid = pid;
+      safe(() => adb('forward', '--remove', `tcp:${PORT}`));
+      adb('forward', `tcp:${PORT}`, `localabstract:webview_devtools_remote_${pid}`);
+      return pid;
+    }
+    if (k === 30) launch();
+    await sleep(1000);
   }
-  if (!sock) throw new Error('WebView DevTools soketi 60 sn içinde açılmadı');
-  safe(() => adb('forward', '--remove', `tcp:${PORT}`));
-  adb('forward', `tcp:${PORT}`, `localabstract:${sock}`);
+  throw new Error('WebView DevTools soketi 60 sn içinde açılmadı');
+}
+// Sayfaya bağlanır ve ana sayfanın gelmesini bekler.
+async function attachPage(){
   at('sayfa hedefi bekleniyor');
   const target = await findTarget(60);
   if (!target) throw new Error('WebView sayfası DevTools listesinde görünmedi');
@@ -132,6 +139,43 @@ async function openApp(){
   await waitFor('ana sayfa', `document.readyState === 'complete' && !!document.getElementById('groups')`, 90000);
   step(`ana sayfa ${((Date.now() - t0) / 1000).toFixed(1)} sn'de geldi`);
 }
+// Uygulamanın açık ve ana sayfanın hazır olmasını sağlar.
+// Android sistem yapılandırmasını değiştirince (emülatörde açılıştan kısa süre sonra oluyor) etkinliği baştan kurar:
+// WebView silinip yenisi gelir, DevTools bağlantısı kopar ama uygulama süreci aynıdır. Bu çökme değildir: yeni sayfaya bağlanılır.
+// Süreç kapanmışsa Android'in kapanış kaydına bakılır: çökme, donma ya da bellek yetmezliği hata sayılır.
+const CRASH = /reason=\d+ \((CRASH|CRASH_NATIVE|ANR|LOW_MEMORY|INITIALIZATION_FAILURE|EXCESSIVE_RESOURCE_USAGE)\)/;
+let rebuilt = 0, crashed = false;
+async function ready(){
+  let lastErr = null;
+  for (let attempt = 0; attempt < 4; attempt++){
+    try {
+      if (!appPid()){ at('uygulama açılıyor'); launch(); }
+      await forwardSocket();
+      await attachPage();
+      return;
+    } catch (e) {
+      lastErr = e;
+      try { if (ws) ws.close(); } catch (x) {}
+      const pid = appPid();
+      if (pid && pid === lastPid){
+        rebuilt++;
+        note('warning', `sayfa yeniden kuruldu (${e.message}); uygulama süreci ${pid} çalışıyor, ekran: ${safe(() => (adb('shell', 'dumpsys', 'window').split('\n').find(l => /mCurrentFocus/.test(l)) || '').trim())} — yeni sayfaya bağlanılıyor`);
+        await sleep(2000);
+        continue;
+      }
+      const rec = exitInfo().split(/ApplicationExitInfo #1/)[0];   // en son kapanış kaydı
+      const why = (rec.match(/reason=\d+ \([A-Z_]+\)/) || ['neden kaydı yok'])[0] + ((rec.match(/description=.*/) || [''])[0] ? ' · ' + rec.match(/description=.*/)[0] : '');
+      if (CRASH.test(rec) && (!lastPid || rec.includes('pid=' + lastPid))){
+        crashed = true;
+        check('uygulama çökmeden açılıyor', false, `${e.message} · ${why}`);
+        probe();
+      } else note('warning', `uygulama süreci kapanmış ama çökme kaydı yok (${why}); yeniden açılıyor`);
+    }
+  }
+  fail('ana sayfaya ulaşılamadı: ' + (lastErr && lastErr.message));
+}
+// Adımlar arasında sayfa yeniden kurulduysa yeniden bağlanır.
+async function ensure(){ if (closedAt){ rebuilt++; note('warning', `DevTools bağlantısı koptu (uygulama süreci: ${appPid() || 'yok'}); yeniden bağlanılıyor`); await ready(); } }
 
 // ---------- açılış ----------
 at('emülatörün paket yöneticisi bekleniyor');
@@ -139,22 +183,18 @@ for (let k = 0; k < 30; k++){ try { if (adb('shell', 'pm', 'path', 'android').in
 note('notice', `cihaz: ${safe(() => adb('shell', 'getprop', 'ro.product.model').trim())}, ekran ${safe(() => adb('shell', 'wm', 'size').trim())}, ${safe(() => adb('shell', 'wm', 'density').trim())}`);
 at('APK kuruluyor');
 adb('install', '-r', apk);
-// İlk açılış: uygulama kapanırsa bu bir hatadır (gizlenmez); nedeni yazılır ve kalan denetimler için bir kez yeniden açılır.
-try { await openApp(); check('uygulama kapanmadan açılıyor', true, 'ilk açılış'); }
-catch (e1) {
-  check('uygulama kapanmadan açılıyor', false, e1.message);
-  probe();
-  try { if (ws) ws.close(); } catch (e) {}
-  note('warning', 'uygulama kalan denetimler için yeniden açılıyor');
-  try { await openApp(); } catch (e2) { fail('ikinci açılış da olmadı: ' + e2.message); }
-}
-await sleep(2000);
+await ready();
+// Açılıştaki olası yeniden kurulum bitsin: sayfa birkaç saniye bağlı kalmalı.
+await sleep(4000);
+await ensure();
+if (!crashed) check('uygulama çökmeden açılıyor', true, rebuilt ? `Android sayfayı ${rebuilt} kez yeniden kurdu (sistem yapılandırma değişikliği), uygulama kendini yeniledi` : 'ilk açılışta');
 // Pencere ölçüsü (ekran pikseli): hedefin açıklaması sayfa görünür olunca dolar.
 let desc = {};
 for (let k = 0; k < 15 && !desc.width; k++){ const t = await findTarget(3); desc = safe(() => JSON.parse((t && t.description) || '{}'), {}); if (!desc.width) await sleep(1000); }
 note('notice', `pencere ${desc.width}×${desc.height} (ekran pikseli), üstten ${desc.screenY}`);
 
 // ---------- ölçüler ----------
+await ensure();
 const m = await js(`({
   meta: document.querySelector('meta[name="viewport"]').getAttribute('content'),
   iw: innerWidth, ih: innerHeight, sw: screen.width, sh: screen.height,
@@ -178,11 +218,13 @@ const toScreen = (x, y) => { const k = winW / m.iw; return { x: Math.round(winX 
 
 // ---------- kelime kartı ve sürükle-bırak oyunu: büyütülmüş ekranda dokunuş doğru yere gidiyor mu? ----------
 at('kelime kartı');
+await ensure();
 await js(`window.__bubu.go('stop', window.__bubu.path.findIndex(s => s.id === 'animals2'))`).catch(e => note('warning', e.message));
 await sleep(3000);
 shot('02-kelime-karti');
 
 at('sınıflandırma oyunu');
+await ensure();
 try {
   await js(`window.__bubu.go('stop', window.__bubu.path.findIndex(s => s.id === 'sort_animals'))`);
   await waitFor('sınıflandırma oyunu', `!!document.querySelector('#field[data-want]')`, 20000);

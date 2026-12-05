@@ -54,10 +54,23 @@ try {
   }
   if (!wv) throw new Error('WebView\'e bağlanılamadı');
   page = await wv.page();
-  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
-  page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  const watch = p => {
+    p.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    p.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  };
+  watch(page);
   const t0 = Date.now();
-  try { await page.waitForSelector('#groups', { timeout: 60000 }); note('notice', `ana sayfa ${((Date.now() - t0) / 1000).toFixed(1)} sn'de göründü`); }
+  // Android sistem yapılandırmasını değiştirince (emülatörde açılıştan kısa süre sonra oluyor) etkinliği baştan kurar:
+  // eski WebView görünmez kalır, yenisi aynı DevTools bağlantısında yeni sayfa olarak gelir. Bu çökme değildir: yeni sayfaya geçilir.
+  const ctx = page.context();
+  let homeOk = false;
+  for (const end = Date.now() + 60000; Date.now() < end && !homeOk;){
+    if (await page.waitForSelector('#groups', { timeout: 2000 }).then(() => true).catch(() => false)){ homeOk = true; break; }
+    const np = ctx.pages().filter(p => p !== page && !p.isClosed()).pop();
+    if (np){ note('warning', `Android sayfayı yeniden kurdu (sistem yapılandırma değişikliği; uygulama süreci: ${(() => { try { return adb('shell', 'pidof', PKG).trim(); } catch (e) { return 'yok'; } })()}); yeni sayfaya geçildi · ${focusLine()}`); page = np; watch(page); }
+    else if (page.isClosed()) await sleep(1000);
+  }
+  try { if (!homeOk) throw new Error('ana sayfa görünmedi'); note('notice', `ana sayfa ${((Date.now() - t0) / 1000).toFixed(1)} sn'de göründü`); }
   catch (e1) {
     // Tanı: sayfa nerede kaldı? Sonra hata dinleyicileri takılıyken sayfa yeniden yüklenir (ilk yüklemedeki hatalar kaçmış olabilir).
     const st = await Promise.race([
