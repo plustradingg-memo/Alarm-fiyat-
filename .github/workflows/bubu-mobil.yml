@@ -60,10 +60,17 @@ jobs:
           retention-days: 14
 
   android-dene:
-    # Deneme APK'sını Android emülatöründe kurup açar: ses, ekran, geri tuşu, kayıt yedeği; ekran görüntüleri "nini-android-ekranlar".
+    # Deneme APK'sını Android emülatöründe kurup açar: ses, ekran, ekran kenarları (yapay çentikle), geri tuşu, kayıt yedeği.
+    # Android 14, 15 ve 16'da ayrı ayrı çalışır (15'ten itibaren uygulamalar ekranı kenardan kenara kullanır).
+    # Ekran görüntüleri "nini-android-ekranlar-api<sürüm>".
+    name: android-dene (API ${{ matrix.api }})
     needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 35, 36]
     steps:
       - uses: actions/checkout@v5
 
@@ -90,7 +97,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           profile: pixel_6
@@ -100,7 +107,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nini-android-ekranlar
+          name: nini-android-ekranlar-api${{ matrix.api }}
           path: emu-shots
           retention-days: 14
 

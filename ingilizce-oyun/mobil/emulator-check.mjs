@@ -35,6 +35,34 @@ const whyClosed = () => {
   } catch (e) { console.log('kapanış nedeni okunamadı: ' + String(e.message || e).split('\n')[0]); }
 };
 
+// Ekran kenarları: sistem çubuklarının ve çentiğin ekrandaki yeri (Android'in pencere kaydından, ekran pikseli).
+function systemBars(){
+  const d = adbBig('shell', 'dumpsys', 'window');
+  const fr = [...d.matchAll(/type=(statusBars|navigationBars|displayCutout) frame=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/g)].map(m => ({ t: m[1], x1: +m[2], y1: +m[3], x2: +m[4], y2: +m[5] })).filter(f => f.y2 > f.y1 && f.x2 > f.x1);
+  const size = (adb('shell', 'wm', 'size').match(/(\d+)x(\d+)\s*$/m) || []).slice(1).map(Number);
+  const H = size[1] || 0;
+  const topEdge = Math.max(0, ...fr.filter(f => f.y1 <= 0 && f.t !== 'navigationBars').map(f => f.y2));
+  const bottomEdge = Math.min(H || 1e9, ...fr.filter(f => H && f.y2 >= H && f.y1 > H / 2).map(f => f.y1));
+  return { found: fr.length, topEdge, bottomEdge, H, cut: fr.filter(f => f.t === 'displayCutout').map(f => `[${f.x1},${f.y1}][${f.x2},${f.y2}]`).join(' ') || 'yok', raw: fr.length ? '' : (d.split('\n').filter(l => /statusBars|navigationBars/.test(l)).slice(0, 4).join(' | ').slice(0, 400)) };
+}
+// WebView'in ekrandaki yeri: DevTools hedef açıklaması (ekran pikseli). Playwright'tan ayrı, adb yönlendirmesiyle okunur.
+async function webviewWindow(){
+  const pid = adb('shell', 'pidof', PKG).trim().split(/\s+/)[0];
+  adb('forward', 'tcp:9334', `localabstract:webview_devtools_remote_${pid}`);
+  const list = await (await Promise.race([fetch('http://127.0.0.1:9334/json/list'), sleep(10000).then(() => { throw new Error('DevTools listesi 10 sn içinde gelmedi'); })])).json();
+  const ds = list.filter(t => t.type === 'page').map(t => { try { return JSON.parse(t.description || '{}'); } catch (e) { return {}; } }).filter(d => d.visible && d.width);
+  try { adb('forward', '--remove', 'tcp:9334'); } catch (e) {}
+  return ds[ds.length - 1] || null;
+}
+// Sayfanın bildiği güvenli alan payı (CSS env()) ve Capacitor'ın yazdığı değişken.
+const safeArea = () => {
+  const p = document.createElement('div');
+  p.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  document.body.appendChild(p); const c = getComputedStyle(p);
+  const v = { t: parseFloat(c.paddingTop), r: parseFloat(c.paddingRight), b: parseFloat(c.paddingBottom), l: parseFloat(c.paddingLeft) }; p.remove();
+  return v;
+};
+
 let dev = null, page = null;
 const errors = [];
 const shot = async name => { try { fs.writeFileSync(path.join(out, name + '.png'), await dev.screenshot()); } catch (e) { note('warning', `ekran görüntüsü alınamadı (${name}): ${e.message.split('\n')[0]}`); } };
@@ -45,6 +73,13 @@ try {
   if (!dev) throw new Error('emülatör bulunamadı');
   let wvInfo = null; try { wvInfo = adb('shell', 'dumpsys', 'webviewupdate').match(/Current WebView package \(name, version\): \(([^)]*)\)/); } catch (e) {}
   note('notice', `cihaz: ${await dev.model()}, Android ${adb('shell', 'getprop', 'ro.build.version.release').trim()}, WebView ${wvInfo ? wvInfo[1] : 'bilinmiyor'}`);
+  // Yapay çentik (geliştirici seçeneği "Çentikli ekran simülasyonu"): içerik çentiğin altında kalmamalı.
+  try {
+    const ov = adb('shell', 'cmd', 'overlay', 'list');
+    const tall = (ov.match(/com\.android\.internal\.display\.cutout\.emulation\.tall/) || [])[0];
+    if (tall){ adb('shell', 'cmd', 'overlay', 'enable', tall); await sleep(5000); note('notice', 'yapay çentik açıldı (tall)'); }
+    else note('notice', 'yapay çentik bu sistemde yok');
+  } catch (e) { note('warning', 'yapay çentik açılamadı: ' + e.message.split('\n')[0]); }
   adb('install', '-r', apk);
   launch();
   let wv = null;
@@ -124,8 +159,17 @@ await part('ses', async () => {
 
 // 3) Ekran: yatay taşma yok, üst çubuk görünür alanda
 await part('ekran', async () => {
-  const l = await page.evaluate(() => ({ wide: document.scrollingElement.scrollWidth - innerWidth, w: innerWidth, h: innerHeight, top: Math.round(document.querySelector('.topbar').getBoundingClientRect().top), safe: getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top') || '-' }));
-  check('ekran taşmıyor', l.wide <= 0, `${l.w}×${l.h}, üst çubuk y=${l.top}, safe-area-top=${l.safe}`);
+  const l = await page.evaluate(() => ({ wide: document.scrollingElement.scrollWidth - innerWidth, w: innerWidth, h: innerHeight, top: document.querySelector('.topbar').getBoundingClientRect().top, safe: getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top') || '-' }));
+  l.env = await page.evaluate(safeArea);
+  check('ekran taşmıyor', l.wide <= 0, `${l.w}×${l.h}, üst çubuk y=${Math.round(l.top)}, env üst/alt=${l.env.t}/${l.env.b}, capacitor-üst=${l.safe}`);
+  // Ekran kenarları: sayfanın bildiği güvenli alan, durum çubuğunu, çentiği ve gezinme çubuğunu örtmeli; üst çubuk da bu alanın altında başlamalı.
+  const bars = systemBars(), win = await webviewWindow();
+  if (!bars.found || !win){ note('warning', `ekran kenarları ölçülemedi · çubuklar: ${bars.found} ${bars.raw} · WebView: ${JSON.stringify(win)}`); return; }
+  const k = win.width / l.w;                                   // ekran pikseli / CSS pikseli
+  const safeTop = win.screenY + l.env.t * k, safeBottom = win.screenY + win.height - l.env.b * k, barTop = win.screenY + l.top * k;
+  const info = `durum çubuğu+çentik ${bars.topEdge} px, gezinme çubuğu ${bars.bottomEdge}/${bars.H} px, çentik ${bars.cut} · WebView y=${win.screenY} h=${win.height} · güvenli alan ${Math.round(safeTop)}–${Math.round(safeBottom)} · üst çubuk ${Math.round(barTop)}`;
+  check('üstte içerik durum çubuğunun ve çentiğin altında kalmıyor', safeTop >= bars.topEdge - 1 && barTop >= bars.topEdge - 1, info);
+  check('altta güvenli alan gezinme çubuğunu örtüyor', safeBottom <= bars.bottomEdge + 1, info);
 });
 
 // 4) Konu yolu ve bir durak
@@ -138,6 +182,15 @@ await part('konu yolu ve durak', async () => {
   await page.evaluate(() => document.querySelector('#road .stop.now').click()); await sleep(2500);
   await shot('03-durak');
   check('durak açılıyor', await page.evaluate(() => document.body.classList.contains('focus-mode')));
+  // Etkinlik ekranı tam ekran: içindeki görünür öğeler güvenli alanın içinde olmalı.
+  const env = await page.evaluate(safeArea);
+  const a = await page.evaluate(env => {
+    const act = document.querySelector('.act'); if (!act) return null;
+    const els = [...act.querySelectorAll('button, .tell, .act-main, img, svg')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden'; });
+    const top = Math.min(...els.map(e => e.getBoundingClientRect().top)), bottom = Math.max(...els.map(e => e.getBoundingClientRect().bottom));
+    return { env, top, bottom, h: innerHeight, n: els.length };
+  }, env);
+  if (a) check('etkinlik ekranı güvenli alanın içinde', a.top >= a.env.t - 1 && a.bottom <= a.h - a.env.b + 1, `öğeler ${Math.round(a.top)}–${Math.round(a.bottom)} (CSS px), güvenli alan ${a.env.t}–${a.h - a.env.b}, ${a.n} öğe`);
 });
 
 // 5) Android geri tuşu: duraktan konuya, konudan ana sayfaya, açık pencere kapanır; ana sayfada uygulama arka plana alınır
