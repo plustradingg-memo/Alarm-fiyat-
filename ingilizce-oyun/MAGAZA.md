@@ -2,7 +2,7 @@
 
 Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, senin yapman gereken adımları ve mağaza formlarına yazılacak cevapları toplar.
 
-## Durum (4 Aralık 2026)
+## Durum (5 Aralık 2026)
 
 **Hazır olanlar**
 - Android ve iOS projesi (`mobil/`, Capacitor 8.6.2). Bütün oyun dosyaları uygulamanın içinde: internet izni gerekmeden, ilk açılıştan itibaren internetsiz çalışır.
@@ -11,8 +11,10 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
   - Android geri tuşu önce açık pencereyi kapatır, sonra etkinlikten ve konudan çıkar. Ana sayfada uygulamayı kapatmaz, arka plana alır.
   - Çocuğun ilerlemesi ayrıca uygulamanın kalıcı alanına yedeklenir. İşletim sistemi tarayıcı belleğini silerse ilerleme geri gelir.
   - iPhone'un sessiz düğmesi açıkken de ses gelir.
+- 7–9 yaş bölümü: ebeveyn çocuğun profilinde yaşı seçince okumaya başlangıç konuları öne çıkar (4 konu, 33 durak).
 - Lisans notları ebeveyn köşesinde. Resimler Microsoft Fluent Emoji (MIT), yazı tipleri OFL lisanslı.
 - Gizlilik politikası (`gizlilik.html`, Türkçe ve İngilizce). Site açılınca adresi: `https://plustradingg-memo.github.io/Alarm-fiyat-/gizlilik.html`.
+  - **Site henüz açık değil:** GitHub'da depo **Settings → Pages → Build and deployment → Source: “GitHub Actions”** seçilmeli. Seçilmediği için “Bubu ile İngilizce sitesi” iş akışı her gönderimde hata veriyor. Mağazalar gizlilik politikası adresini zorunlu istiyor.
 - Otomatik deneme derlemesi (`.github/workflows/bubu-mobil.yml`):
   - Her gönderimde imzasız bir Android deneme APK'sı ve iOS simülatör derlemesi üretilir.
   - APK'yı GitHub'da **Actions → “Bubu mobil uygulama” → son çalışma → Artifacts → bubu-android-deneme** yolundan indirirsin.
@@ -70,6 +72,7 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 > • Şarkılar, tekerlemeler, sayma ve eşleştirme oyunları, rakam çizme
 > • Ceza yok: yanlışta ipucu verilir, hiçbir şey kaybedilmez; rastgele ödül ve günlük seri baskısı yok
 > • Ebeveyn köşesi: ilerleme raporu, evde yapılacak küçük görevler, birden çok çocuk profili
+> • 7–9 yaş için okumaya başlangıç: harf sesleri, sesleri birleştirerek okuma, kelime yazma, okul ve sınıf konuşmaları, 4 okuma kitabı (ebeveyn profilde yaşı seçer)
 > • Tamamen internetsiz çalışır
 >
 > Reklam yok. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Hiçbir kişisel veri toplanmaz; çocuğun ilerlemesi yalnızca cihazda kalır.
@@ -86,6 +89,7 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 > • Songs, chants, counting and matching games, number tracing
 > • No punishment: wrong answers get hints, nothing is ever lost; no random rewards and no streak pressure
 > • Parent corner: progress report, little tasks to do at home, several child profiles
+> • For ages 7–9, first steps in reading: letter sounds, blending sounds into words, spelling, school and classroom talk, 4 reader books (parents choose the age in the profile)
 > • Works completely offline
 >
 > No ads. No in-app purchases. No account. No microphone or camera. No personal data is collected; the child’s progress stays on the device.
@@ -94,7 +98,7 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 
 ### Google Play Console
 - **Uygulama mı oyun mu:** Uygulama · **Kategori:** Eğitim · **Ücretsiz/ücretli:** karar bekliyor
-- **Hedef kitle ve içerik:** “5 yaş ve altı” ve “6–8”. Uygulama çocuklara yöneliktir, bu yüzden **Aileler politikası** geçerlidir. Reklam, satın alma ve veri toplama olmadığı için ek bir şey gerekmez.
+- **Hedef kitle ve içerik:** “5 yaş ve altı” ve “6–8” (7–9 yaş bölümü olduğu için “9–12” de işaretlenebilir; asıl kitle 4–6). Uygulama çocuklara yöneliktir, bu yüzden **Aileler politikası** geçerlidir. Reklam, satın alma ve veri toplama olmadığı için ek bir şey gerekmez.
 - **Reklamlar:** Reklam içermiyor.
 - **Uygulama erişimi:** Bütün işlevler kısıtlamasız (giriş yok).
 - **Veri güvenliği:**
@@ -105,7 +109,7 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 - **Teacher Approved (öğretmen onaylı):** Aileler politikasına uyan uygulamalar değerlendirmeye alınabilir; seçilme garantisi yoktur.
 
 ### App Store Connect
-- **Kategori:** Eğitim. **Kids** kategorisi seçilirse yaş bandı “5 ve altı” (7–9 yaş eklenince “6–8” düşünülebilir).
+- **Kategori:** Eğitim. **Kids** kategorisi seçilirse tek bir yaş bandı seçilir: asıl kitle 4–6 olduğu için “5 ve altı” önerilir (7–9 bölümü de var; “6–8” de seçilebilir).
   - Kids kategorisinde dış bağlantı, satın alma ve izin isteği için ebeveyn kapısı gerekir. Uygulamada bunların hiçbiri yok. Ebeveyn köşesi zaten basılı tutarak açılıyor.
 - **Uygulama gizliliği:** “Veri toplanmıyor” (Data Not Collected).
 - **Yaş derecelendirmesi:** Bütün sorulara “Yok”. Beklenen sonuç: 4+.
