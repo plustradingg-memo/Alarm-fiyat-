@@ -3,7 +3,7 @@
 4–6 yaş, henüz okuma bilmeyen çocuklar için resimli İngilizce oyunu. Aynı uygulamada **7–9 yaş** (okumaya başlayan çocuklar) bölümü de vardır: ebeveyn, çocuğun profilinde yaş grubunu seçer (ayrıntılar: `MUFREDAT-7-9.md`).
 
 - `index.html`: uygulamanın tamamı.
-- `audio/`: önceden kaydedilmiş doğal ses klipleri (Amerikan aksanı, ~3800 klip, ~52 MB; konu konu, gerektikçe yüklenir; 7–9 yaş bölümü ayrı paketlerdedir: `us-r79.mp3`, ikinci sürümün cümleleri `us-r79b.mp3`, üçüncü sürümünkiler `us-r79c.mp3`; yeni konular da kendi paketlerindedir: `us-jobs`, `us-sea`, `us-bugs`, `us-more`, `us-story2`, `us-night6`, `us-dino`, `us-space`, `us-more3`; eski paketler yeni içerik eklenince değişmez).
+- `audio/`: önceden kaydedilmiş doğal ses klipleri (Amerikan aksanı, ~4100 klip, ~56 MB; konu konu, gerektikçe yüklenir; 7–9 yaş bölümü ayrı paketlerdedir: `us-r79.mp3`, ikinci sürümün cümleleri `us-r79b.mp3`, üçüncü sürümünkiler `us-r79c.mp3`; yeni konular da kendi paketlerindedir: `us-jobs`, `us-sea`, `us-bugs`, `us-more`, `us-story2`, `us-night6`, `us-dino`, `us-space`, `us-more3`; eski paketler yeni içerik eklenince değişmez).
 - `art/`: 3B resim atlasları (Microsoft Fluent Emoji 3D, MIT).
 
 Ses ve resim dosyaları ve telefona kurulum için sayfanın bir **web adresinden** açılması gerekir (ör. GitHub Pages ya da aşağıdaki yerel sunucu). `index.html` dosyaya çift tıklanarak açılırsa uygulama yine çalışır ama cihazın kendi sesine ve emojilerine düşer. İnternete yalnızca Google Fonts yazı tipi için gidilir.

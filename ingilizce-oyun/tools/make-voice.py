@@ -314,6 +314,23 @@ def from_gap(a):
         else: i += 1
     return None
 
+def cut_release(a, keep_ms=35):
+    """Sondaki patlamalı ünsüzden sonra modelin eklediği fazladan heceyi keser ("pup" -> "pup-i" duyuluyordu):
+    ana ünlüden sonraki ilk kapanışın (alçak dizinin) bitiminden `keep_ms` sonra kesilir, yalnızca patlama kalır. Bulunamazsa None."""
+    if a is None: return None
+    win = 240; k = len(a) // win
+    if k < 8: return None
+    env = np.sqrt((a[:k * win].reshape(k, win) ** 2).mean(1)); top = float(env.max())
+    loud = np.where(env > 0.3 * top)[0]
+    if not len(loud): return None
+    i = int(loud[0])
+    while i < k and env[i] > 0.1 * top: i += 1
+    j = i
+    while j < k and env[j] <= 0.1 * top: j += 1
+    if j >= k or j - i < 2: return None
+    seg = a[:j * win + int(SR * keep_ms / 1000)].astype(np.float32).copy(); fo = int(SR * 0.012); seg[-fo:] *= np.linspace(1, 0, fo)
+    return np.concatenate([seg, np.zeros(int(SR * 0.25), dtype=np.float32)])
+
 def stretch(audio, tempo):
     """Perdeyi değiştirmeden hızı değiştirir (ffmpeg atempo)."""
     if abs(tempo - 1) < 0.01: return audio
@@ -387,6 +404,10 @@ def candidates(sess, tok, styles, lang, text):
     if re.fullmatch(r"[PTKBDGptkbdg][a-z]+", bare) and MIX.get('styles') is not None and not VOX['on']:
         end = '!' if spoken[-1] == '!' else '.'
         yield 'önek-a', lambda: slow(from_gap(run(sess, tok, styles, lang, 'A ' + bare.lower() + end, 1.0, 0, 0.5)), 1.0)
+    # p ile biten tek kelime ("pup"): model sondaki p'yi bir hece gibi bırakıyor ("pup-i", tanıyıcılar "puppy" duyuyor).
+    # Karışık sesle söyletilir ve son kapanıştan hemen sonra kesilir (cut_release): yalnızca p patlaması kalır.
+    if re.fullmatch(r"[A-Za-z][a-z]*p", bare) and MIX.get('styles') is not None and not VOX['on']:
+        yield 'kesik-son', lambda: cut_release(slow(run(sess, tok, styles, lang, bare, 1.0, 0, 0.5), 1.0))
 
 def hear(asr, audio, beam=3):
     a16 = np.interp(np.arange(0, len(audio), 1.5), np.arange(len(audio)), audio).astype(np.float32)   # 24 kHz -> 16 kHz
@@ -526,7 +547,7 @@ PHONIC_VER = 2
 # ölçülerek seçildi. metin: candidates() içindeki yöntemin adı. Bir girdi değişirse yalnızca o klip yeniden üretilir.
 CHOSEN = {'pin': 'karışım-0.5', 'Pin!': 'ilk', 'tin': 'düz', 'Tin!': 'düz', 'pig': 'önek-a', 'Pig!': 'önek-a',
           'sit': 'önek', 'Sit!': 'önek', 'sip': 'önek', 'Sip!': 'önek', 'sits': 'önek', 'mint': 'ünlem',
-          'Ela': 'düz', 'ela': 'düz'}
+          'Ela': 'düz', 'ela': 'düz', 'pup': 'kesik-son', 'Pup!': 'kesik-son'}
 
 def frame_classes(a, win=480, hop=240):
     n = max(0, (len(a) - win) // hop)

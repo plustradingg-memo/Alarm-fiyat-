@@ -114,24 +114,24 @@ Bu harfler Türkçede ya başka bir ses verir (c, j, o, u) ya da hiç yoktur (w,
 
 | Harf | Ses | Anahtar kelime | Türkçe not |
 |---|---|---|---|
-| c | /k/ | cat 🐱 | Türkçedeki c gibi okunmaz: çoğunlukla “k” sesi verir (cat, cup). |
+| c | /k/ | cat 🐱 | Türkçedeki c gibi okunmaz: çoğunlukla “k” sesi verir (cat, cut). |
 | j | /dʒ/ | jam 🫙 | Türkçedeki “c” sesidir (jam, jet). |
 | w | /w/ | web 🕸️ | Türkçede yok: dudaklar “u” der gibi yuvarlanır (web, win). |
 | y | /j/ | yes ✅ | Türkçedeki y ile aynı (yes, yam). |
 | x | /ks/ | box 📦 | Türkçede yok: “k” ile “s” birlikte (box, fox, six). |
 | o | /ɑ/ | octopus 🐙 | Türkçedeki o'dan daha açık, “a”ya yakın (hot, pot). |
-| u | /ʌ/ | umbrella ☂️ | Türkçedeki u değil; kısa bir “a” gibi (sun, bus, cup). |
+| u | /ʌ/ | umbrella ☂️ | Türkçedeki u değil; kısa bir “a” gibi (sun, bus, cut). |
 
-**Okunan kelimeler:** cat, cup, jam, jet, web, win, yes, yam, box, fox, six, hot, pot, log, sun, bus, nut, hug, pup
+**Okunan kelimeler:** cat, cut, jam, jet, web, win, yes, yam, box, fox, six, hot, pot, log, sun, bus, nut, hug, pup
 **Ezber kelimeler:** 1–3. bölümdekiler; kitapta *No* ve *can* bütün olarak okunur.
 
 **Duraklar (7):**
 1. Sesleri tanı (c, j, w): cat, jam, web
 2. Sesleri tanı (y, x, o, u): yes, box, hot, sun
 3. Sesi duy, harfi bul: c, j, w, y, x, o, u
-4. Birleştir: jet, fox, cup, nut, yam, win
+4. Birleştir: jet, fox, cut, nut, yam, win
 5. Oku, resmi bul: jam, web, six, pot, bus, log
-6. Kelimeyi yaz: cup, jam, fox, hug, web
+6. Kelimeyi yaz: cut, jam, fox, hug, web
 7. Kitap: *The Fox and the Box*
 
 ## Tema 1 — School Life (Okul hayatı)
@@ -316,6 +316,7 @@ Okuma bölümlerinin kitapları **yalnızca öğrenilmiş seslerle ve ezber keli
 ## Seslendirme
 - Bütün cümleler ve kelimeler 4–6 bölümüyle aynı anlatıcı sesiyle (Kokoro `af_heart`) üretilir ve ayrı bir ses paketine (`audio/us-r79.mp3`) konur; 4–6 paketleri değişmez. Çocuk 7–9 durağına girince paket inmeye başlar. İkinci sürümün cümleleri ayrı bir pakettedir (`audio/us-r79b.mp3`), üçüncü sürümünkiler de (`audio/us-r79c.mp3`): eski paketler hiç değişmez, paketler birlikte iner.
 - **Harf sesleri** (/m/, /s/, /e/ …) yazıdan okutulamaz: okutucu “mmm” yazısını “em em em” diye heceler. Bu yüzden her ses, modelin doğal söylediği kısa bir kelimenin içinden kesilir: sürdürülebilen ünsüzler kelime sonundan (um → /m/, is → /s/), ünlüler t/p kapanışından önce (et → /e/, it → /i/, at → /a/), patlamalı sesler patlama + çok kısa ünlü başlangıcı olarak (/t/, /b/). Yöntem `tools/make-voice.py` içindeki `PHONICS` tablosundadır. İki harfli sesler: /ʃ/ “ish” kelimesinin sonundan, /θ/ “ith” sonundan (hışırtı kısmı), /tʃ/ kısa bir “chə” hecesinin başından (ç patlaması + çok kısa ünlü). Okuma 4: /k/ (c), /dʒ/ (j), /w/, /j/ (y) kısa hecelerin başından; /ɑ/ (o) “ot”, /ʌ/ (u) “ut” kelimesinden; /ks/ (x) “ex” kelimesinde ünlüden sonraki bütün kapanıştan.
+- **“pup”** tek başına söylenince model sondaki p'den sonra bir hece daha ekliyordu (“pup-i”; iki tanıyıcı da “puppy” duydu). Bu klip son kapanıştan hemen sonra kesilir (`kesik-son`, `cut_release`). 4–6'nın ev paketindeki “cup” klibinde de aynı iz var; yayımlanmış paket değişmediği için Okuma 4'te cup yerine **cut** kullanıldı.
 - Konuşma tanıma tek sesleri denetleyemez: harf sesleri **kulakla dinlenip onaylanmalıdır**. Beğenilmeyen bir ses için `PHONICS` tablosunda kaynak kelime değiştirilir, `PHONIC_VER` artırılır ve araç yeniden çalıştırılır (yalnızca harf sesleri yeniden üretilir).
 - Kitabın “Nini okusun” kipinde kelimeler, klibin süresi hecelere paylaştırılarak sırayla yakılır. Ses klibi yoksa (cihaz sesi) cümle bütün olarak yanar.
 - Arkadaşın adı **Ela**: İngilizce seslendirmede “Ece”den daha doğru okunur.

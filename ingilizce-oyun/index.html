@@ -2538,7 +2538,7 @@ CATS.push({ id:'town', tr:'Kasabam', en:'My town', icon:'🏙️', color:'--c-or
 CATS.push({ id:'reading3', tr:'Okuma 4', en:'Reading 4', icon:'🦊', color:'--c-orange', ask:'Find the {w}!', r79:3, words:[
   W('jam','reçel','🫙',{b:'🍓'}), W('jet','jet','🛩️'), W('web','örümcek ağı','🕸️'), W('win','kazanmak','🏆',{ask:'Which one is win?'}), W('yes','evet','✅',{ask:'Which one is yes?'}),
   W('yam','tatlı patates','🍠'), W('box','kutu','📦'), W('fox','tilki','🦊'), W('pot','tencere','🍲'), W('log','kütük','🪵'), W('nut','fındık','🥜'),
-  W('hug','sarılmak','🤗',{ask:'Which one is hug?'}), W('pup','yavru köpek','🐶') ]});
+  W('hug','sarılmak','🤗',{ask:'Which one is hug?'}), W('pup','yavru köpek','🐶'), W('cut','kesmek','✂️',{ask:'Which one is cut?'}) ]});
 CATS.push({ id:'family', tr:'Ailem', en:'Family', icon:'👨‍👩‍👧', color:'--c-pink', ask:'Find {w}!', r79:3, words:[
   W('mom','anne','👩'), W('brother','erkek kardeş','👦'), W('sister','kız kardeş','👧'), W('grandma','büyükanne','👵'), W('grandpa','büyükbaba','👴') ]});
 const SPECIALS = [
@@ -7868,9 +7868,9 @@ const PHON = { m: 'nature:moon', s: 'nature:sun', t: 'numbers:ten', p: 'school:p
 const PHON_NEW = ['sh', 'ch', 'th'];          // sonradan eklenen sesler: kayıtları 'r79b' paketinde
 const PHON_NEW3 = ['c', 'j', 'w', 'y', 'x', 'o', 'u'];       // Okuma 4 sesleri: kayıtları 'r79c' paketinde
 // Okuma 4: Türkçede başka okunan ya da hiç olmayan harfler. Yalnızca yazıyla gösterilir (Türkçe konuşma yok).
-const TR_TIP = { c: 'Türkçedeki c gibi okunmaz: İngilizcede c çoğunlukla “k” sesi verir (cat, cup).', j: 'İngilizcedeki j, Türkçedeki “c” sesidir (jam, jet).',
+const TR_TIP = { c: 'Türkçedeki c gibi okunmaz: İngilizcede c çoğunlukla “k” sesi verir (cat, cut).', j: 'İngilizcedeki j, Türkçedeki “c” sesidir (jam, jet).',
   w: 'Türkçede w yok: dudaklar “u” der gibi yuvarlanır (web, win).', y: 'Türkçedeki y ile aynı ses (yes, yam).', x: 'Türkçede x yok: “k” ile “s” birlikte, “ks” (box, fox, six).',
-  o: 'Bu o, Türkçedeki o’dan daha açıktır, “a”ya yakın (hot, pot).', u: 'Bu u, Türkçedeki u değildir; kısa bir “a” gibidir (sun, bus, cup).' };
+  o: 'Bu o, Türkçedeki o’dan daha açıktır, “a”ya yakın (hot, pot).', u: 'Bu u, Türkçedeki u değildir; kısa bir “a” gibidir (sun, bus, cut).' };
 // Kelimeyi seslerine böler: "ship" -> sh i p (iki harfli ses tek kart olur)
 const segs = t => t.match(/sh|ch|th|./g) || [];
 const snd = l => '/' + l + '/';
@@ -7884,11 +7884,11 @@ const RWORD = { pen: 'school:pen', ten: 'numbers:ten', net: 'reading:net', pet: 
   sad: 'feelings:sad', desk: 'school:desk', book: 'home:book',
   ship: 'vehicles:ship', fish: 'animals:fish', dish: 'reading2:dish', shell: 'sea:shell', chess: 'reading2:chess', chest: 'reading2:chest', bench: 'reading2:bench',
   bath: 'reading2:bath', math: 'reading2:math', think: 'reading2:think',
-  cat: 'animals:cat', cup: 'home:cup', jam: 'reading3:jam', jet: 'reading3:jet', web: 'reading3:web', win: 'reading3:win', yes: 'reading3:yes', yam: 'reading3:yam',
+  cat: 'animals:cat', cut: 'reading3:cut', jam: 'reading3:jam', jet: 'reading3:jet', web: 'reading3:web', win: 'reading3:win', yes: 'reading3:yes', yam: 'reading3:yam',
   box: 'reading3:box', fox: 'reading3:fox', six: 'numbers:six', hot: 'feelings:hot', pot: 'reading3:pot', log: 'reading3:log', sun: 'nature:sun', bus: 'vehicles:bus',
   nut: 'reading3:nut', hug: 'reading3:hug', pup: 'reading3:pup' };
 const RWORD_NEW = ['ship', 'fish', 'dish', 'shell', 'chess', 'chest', 'bench', 'bath', 'math', 'think'];      // Okuma 3 kelimeleri ('r79b' paketi)
-const RWORD_NEW3 = ['cat', 'cup', 'jam', 'jet', 'web', 'win', 'yes', 'yam', 'box', 'fox', 'six', 'hot', 'pot', 'log', 'sun', 'bus', 'nut', 'hug', 'pup'];      // Okuma 4 kelimeleri ('r79c' paketi)
+const RWORD_NEW3 = ['cat', 'cut', 'jam', 'jet', 'web', 'win', 'yes', 'yam', 'box', 'fox', 'six', 'hot', 'pot', 'log', 'sun', 'bus', 'nut', 'hug', 'pup'];      // Okuma 4 kelimeleri ('r79c' paketi)
 const rw = x => WORD[RWORD[x] || x];
 // Ezber kelimeler: kitapta altı çizili görünür
 const SIGHT = ['i', 'a', 'is', 'in', 'it', 'see', 'the', 'has', 'my', 'no'];
@@ -8066,9 +8066,9 @@ const R79_STOPS = [
   R_SOUNDS('r4_snd1', 'Sesler: c j w', '🐱', ['c', 'j', 'w'], ['c', 'j', 'w', 'k', 'g', 'b'], ['cat', 'jam', 'web']),
   R_SOUNDS('r4_snd2', 'Sesler: y x o u', '🦊', ['y', 'x', 'o', 'u'], ['y', 'x', 'o', 'u', 'a', 'e', 'i'], ['yes', 'box', 'hot', 'sun']),
   R_FIND('r4_find', ['c', 'j', 'w', 'y', 'x', 'o', 'u'], 3),
-  R_BLEND('r4_blend', ['jet', 'fox', 'cup', 'nut', 'yam', 'win']),
+  R_BLEND('r4_blend', ['jet', 'fox', 'cut', 'nut', 'yam', 'win']),
   R_READ('r4_read', ['jam', 'web', 'six', 'pot', 'bus', 'log']),
-  R_SPELL('r4_spell', ['cup', 'jam', 'fox', 'hug', 'web'], ['c', 'u', 'p', 'j', 'a', 'm', 'f', 'o', 'x', 'h', 'g', 'w', 'e', 'b']),
+  R_SPELL('r4_spell', ['cut', 'jam', 'fox', 'hug', 'web'], ['c', 'u', 't', 'j', 'a', 'm', 'f', 'o', 'x', 'h', 'g', 'w', 'e', 'b']),
   R_BOOK('r4_book', '🦊', 'The Fox and the Box', [
     { t: ['A fox has a box.'], bg: 'forest', e: ['🦊', '📦'] },
     { t: ['The box is big.'], bg: 'forest', e: ['📦'] },
@@ -9571,7 +9571,7 @@ function viewGroup(gid){
 }
 // Evde görevler: ekrandaki İngilizceyi günlük hayata taşıyan küçük öneriler. Ebeveyn içindir; seslendirilmez.
 const HOME_TASKS = {
-  read4: ['“c” ve “j” Türkçedekinden farklı okunur: cat “ket”, jam “cem” gibi. Bu kelimeleri birlikte söyleyin.', 'Bir kutuya (box) oyuncak tilki (fox) koyun; “The fox is in the box.” cümlesini birlikte okuyun.', '“sun, bus, cup” kelimelerinde u harfinin kısa bir “a” gibi okunduğunu gösterin.'],
+  read4: ['“c” ve “j” Türkçedekinden farklı okunur: cat “ket”, jam “cem” gibi. Bu kelimeleri birlikte söyleyin.', 'Bir kutuya (box) oyuncak tilki (fox) koyun; “The fox is in the box.” cümlesini birlikte okuyun.', '“sun, bus, nut” kelimelerinde u harfinin kısa bir “a” gibi okunduğunu gösterin.'],
   family: ['Aile fotoğrafına bakıp “This is my mom.”, “He is my brother.” cümlelerini kurun.', '“Who is she?” diye sorun; çocuk “She is my sister.” gibi cevap versin.', '“How old is he?” — “He is six.” Aile üyelerinin yaşlarını İngilizce söyleyin.'],
   dino: ['Oyuncak dinozorlarla “Stomp, stomp, stomp!” diye yürüyün; büyük olanı gösterip “It’s big!”, küçüğü gösterip “It’s small!” deyin.', 'Hamura ya da kuma oyuncakla ayak izi basın ve “Look! A big footprint.” deyin.', 'Bir yumurta kartonundan dinozor yumurtası yapın; içinden oyuncak çıkınca “Hello, baby dinosaur!” deyin.'],
   space: ['Akşam pencereden gökyüzüne bakın: “Look! The moon!”, “I can see the stars.”', 'Kalkış sayımı yapın: “Three, two, one, blast off!” deyip birlikte zıplayın.', 'Bir karton kutudan roket yapın; oyuncak astronotu içine koyup “The rocket goes up, up, up!” deyin.'],
