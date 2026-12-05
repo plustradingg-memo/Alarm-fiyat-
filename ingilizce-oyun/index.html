@@ -169,7 +169,8 @@ h1,h2,h3{font-family:var(--font-display);line-height:1.05;margin:0;text-wrap:bal
 .hill.h2{right:-18%;bottom:-110px;width:78%;height:210px;background:var(--hill-2)}
 
 /* ---------- üst çubuk ---------- */
-.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--sky)}
+/* Çentik / durum çubuğu payı üst çubuğun içinde: çubuk payın altına itilip içeriğin üstüne binmesin (çentikli iPhone, Android 15+ kenardan kenara). */
+.topbar{position:sticky;top:0;padding-top:env(safe-area-inset-top,0px);z-index:30;background:var(--sky)}
 .topbar-in{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .logo{display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;min-width:0}
 .logo .owl{width:40px;height:42px;flex:none}
