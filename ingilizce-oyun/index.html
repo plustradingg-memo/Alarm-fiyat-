@@ -3989,6 +3989,12 @@ function thatIs(w){
   if (w.color || w.num || /^(rice|milk|water|honey|soup|bread|cheese|juice|chocolate|corn|broccoli|lettuce|garlic)$/.test(n)) return `That's ${n}.`;
   return `That's ${/^[aeiou]/i.test(n) ? 'an' : 'a'} ${n}.`;
 }
+// "That's a ..." cümlesi yalnızca bu kelimelerde kayıtlı (ses listesi de buradan üretilir).
+// Öteki kelimelerde yanlış seçimde kelimenin kendisi söylenir ("Cow!"); böylece cihaz sesine düşülmez, "That's a happy." gibi bozuk cümle de çıkmaz.
+const THAT_CATS = { fruits: 1, vegetables: 1, food: 1, clothes: 1, colors: 1, numbers: 1 };
+const THAT_AN = ['animals:bird', 'animals:frog', 'animals:butterfly', 'nature:flower', 'nature:tree'];
+const thatRec = w => !!w.cat && !w.cat.r79 && !!(THAT_CATS[w.cat.id] || THAT_AN.indexOf(w.key) > -1);
+const thatName = w => thatRec(w) ? thatIs(w) : A(say(w));
 function basketSVG(){
   const ln = 'stroke:var(--line)';
   return `<svg class="basket-svg" viewBox="0 0 160 112" aria-hidden="true">
@@ -9735,7 +9741,7 @@ function viewStop(i){
         sfx.hmm(); retrigger(el, 'soft');
         if (tried[w.key]){ if (!T.speaking) T.say([['en', A(say(w))]]); return; }
         tried[w.key] = 1; miss++;
-        if (miss === 1 && !T.pic) T.talkSoon([['en', thatIs(w)]].concat(prompt), prompt);
+        if (miss === 1 && !T.pic) T.talkSoon([['en', thatName(w)]].concat(prompt), prompt);
         else { glow(tEl()); T.talkSoon([['en', 'Look!'], ['en', A(say(target))]], prompt); }
       };
       T.bubble(word(target));
@@ -11025,13 +11031,12 @@ function allLines(){
     (st.say || []).concat(N ? (st.lines || []).map(l => l[1]) : []).forEach(t => { if (N && L[t] === 'story') L[t] = 'numbers'; else add(t, N ? 'numbers' : 'core'); }); });
   for (let n = 1; n <= 10; n++) add(numObjLine(n), 'numbers');
   for (let n = 11; n <= NUM_MAX; n++) add(tensLine(n), 'numbers');
-  const PLEASE = { fruits: 1, vegetables: 1, food: 1 }, THAT = { fruits: 1, vegetables: 1, food: 1, clothes: 1, colors: 1, numbers: 1 };
-  const AN = ['animals:bird', 'animals:frog', 'animals:butterfly', 'nature:flower', 'nature:tree'];
+  const PLEASE = { fruits: 1, vegetables: 1, food: 1 };
   CATS.forEach(c => c.r79 || c.words.forEach(w => {
     [say(w), A(say(w)), askText(c, w)].forEach(t => add(t, c.id));   // balon oyunu kalktı: "Pop the ..." cümleleri seslendirilmez
     if (PLEASE[c.id] || w.key === 'animals:fish') add(pleaseLine(w)[1], c.id);
-    if (THAT[c.id] || AN.indexOf(w.key) > -1) add(thatIs(w), c.id);
-    if (AN.indexOf(w.key) > -1) add(`A ${say(w)}!`, c.id);
+    if (thatRec(w)) add(thatIs(w), c.id);
+    if (THAT_AN.indexOf(w.key) > -1) add(`A ${say(w)}!`, c.id);
   }));
   lines79().forEach(t => add(t, 'r79'));
   lines46new().forEach(([t, pack]) => add(t, pack));

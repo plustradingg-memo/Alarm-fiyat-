@@ -44,7 +44,7 @@
 - **Ana sayfa.** Hikâyeler (Maceralar ve Uyku masalları) ayrı ve en üsttedir. Konular dört başlık altında toplanır: Ben ve duygularım · Evim ve günüm · Doğa ve canlılar · Renkler, sayılar, harfler.
 - **Canlı sesleri.** Hayvan resmi görününce ve dokununca kendi sesi duyulur (miyav, möö, cıvıltı); kelime sesle eşleşir. Sesler gerçek hayvan kayıtlarıdır (fil: borazan sesi; maymun: gibon çağrısı); her sesin birkaç çeşidi vardır, aynısı art arda çalınmaz.
 - **Ritim ve hikâye.** Tekerlemeler kelimeleri sesle ve hareketle pekiştirir; hikâyeler kelimeleri bir bağlamda kullandırır.
-- **Ceza yok.** Yanlışta ne seçildiği söylenir, ipucu adım adım artar; hiçbir şey kaybedilmez.
+- **Ceza yok.** Yanlışta ne seçildiği söylenir, ipucu adım adım artar; hiçbir şey kaybedilmez. Kelime duraklarında seçilen şey, kaydı olan kategorilerde (meyve, sebze, yiyecek, giysi, renk, sayı ve birkaç hayvan/doğa kelimesi) "That's a banana." diye, ötekilerde yalnızca adıyla ("Cow!") söylenir. Böylece hiçbir cümle cihazın robot sesine düşmez, "That's a happy." gibi bozuk cümle de çıkmaz.
 - **Ödül.** Her durak evcil hayvana mama, oda eşyası ya da kıyafet kazandırır (sırayla, rastgele değil).
 
 ## Minik Dostum: günlük rutinin içinde dil

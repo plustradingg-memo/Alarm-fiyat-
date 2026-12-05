@@ -38,7 +38,7 @@ function fakeSpeech(opts){
   const fire = (u, type) => { const ev = new Event(type); if (type === 'error') ev.error = 'interrupted'; u.dispatchEvent(ev); const h = u['on' + type]; if (h) h(ev); };
   const nextU = () => {
     cur = q.shift() || null; if (!cur) return;
-    if (cur.text.trim()) window.__spoken.push({ text: cur.text, lang: cur.lang, voice: cur.voice && cur.voice.name });
+    if (cur.text.trim()){ window.__spoken.push({ text: cur.text, lang: cur.lang, voice: cur.voice && cur.voice.name }); console.debug('__say__' + cur.text); }
     timer = setTimeout(() => { const u = cur; cur = null; fire(u, 'end'); nextU(); }, Math.max(40, cur.text.length * 6));
   };
   const synth = {
@@ -68,18 +68,21 @@ async function step(name, fn, section){
   catch (e){ results.push(['FAIL', name, e.message]); console.log('  ✗', name, '\n    ', e.message.split('\n').filter(l => /waiting for|Expected|actual|expected|Error|assert|^[^ ]/.test(l)).slice(0, 4).join(' / ')); }
 }
 
+// Testler boyunca cihaz sesine düşen (kaydı olmayan) bütün cümleler; sonda rapor edilir.
+const SAID_ALL = new Set(); let SND_VALS = null;
 async function openPage(browser, { viewport = { width: 375, height: 667 }, dark = false, reducedMotion = false, tr = 'local', en = 'local', save = OLD_SAVE, url = '', mobile = false } = {}){
   // mobile: tarayıcı sayfanın viewport etiketini dikkate alır (telefon/tablet tarayıcısı gibi); tablet büyütmesi böyle denenir.
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: true, isMobile: mobile, colorScheme: dark ? 'dark' : 'light', reducedMotion: reducedMotion ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage();
   page.__errors = []; page.__requests = [];
   page.on('pageerror', e => page.__errors.push('pageerror: ' + e.message));
-  page.on('console', m => { if (m.type() === 'error') page.__errors.push('console: ' + m.text()); });
+  page.on('console', m => { if (m.type() === 'error') page.__errors.push('console: ' + m.text()); else if (m.type() === 'debug' && m.text().startsWith('__say__')) SAID_ALL.add(m.text().slice(7)); });
   page.on('request', r => page.__requests.push(r.url()));
   await page.addInitScript(fakeSpeech, { tr, en });
   if (save) await page.addInitScript(s => { if (window.name !== 'bubu-seeded'){ localStorage.setItem('bubu-english-v1', JSON.stringify(s)); window.name = 'bubu-seeded'; } }, save);
   await page.goto(url || PAGE);
   await page.waitForTimeout(300);
+  if (!SND_VALS) SND_VALS = await page.evaluate(() => window.__bubu && Object.values(window.__bubu.sndTts)).catch(() => null);
   return page;
 }
 const spoken = page => page.evaluate(() => window.__spoken.slice());
@@ -811,7 +814,11 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.ok(Object.values(st.know).some(e => e.n > e.s), 'yanlışla başlayan kelimenin gücü her soruda artmamalı');
       assert.equal(st.stars, OLD_SAVE.stars);
       const sp = (await spoken(rp)).map(x => x.text).join(' | ');
-      assert.match(sp, /It's a (cat|dog|bird|fish)\./); assert.match(sp, /That's a /);
+      assert.match(sp, /It's a (cat|dog|bird|fish)\./);
+      // yanlışta açıklayıcı cümle yalnızca kaydı varsa ("That's a bird."); yoksa kelimenin kendisi ("Cat!") — cihaz sesine düşen cümle yok
+      const CLP = JSON.parse(fs.readFileSync(path.join(here, '..', 'audio', 'us.json'), 'utf8')).clips;
+      assert.doesNotMatch(sp, /That's a (cat|dog|fish)\./);
+      assert.deepEqual([...new Set(sp.split(' | '))].filter(t => !CLP[t]), [], 'kelime durağında söylenen her cümlenin kaydı olmalı');
       assert.deepEqual(rp.__errors, []);
     }, 'path');
     await step('sıradaki durak, tekrar kelimeleri, tekerleme ve hikâye durağı', async () => {
@@ -2339,7 +2346,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await tapStop(op4, 'r4_snd1');
       await waitFor(op4, '.r-teach');
       assert.equal(await op4.locator('.r-big span').innerText(), 'c');
-      assert.match(await op4.locator('.r-teach').innerText(), /Türkçedeki c gibi okunmaz/, 'c için Türkçe not');
+      assert.match(await op4.locator('.act-main .r-hint').innerText(), /Türkçedeki c gibi okunmaz/, 'c için Türkçe not');
       for (let k = 0; k < 3; k++){ await op4.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 }); await op4.waitForTimeout(450); await tap(op4, '.next-btn'); await op4.waitForTimeout(350); }
       for (let r = 0; r < 3; r++) assert.ok(['c', 'j', 'w'].includes(await letterRound(op4, r === 0)));
       for (let r = 0; r < 3; r++) await blendRound(op4, r === 0);
@@ -2564,6 +2571,11 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
   }
 
   await browser.close();
+  { // bilgi: kaydı olmayan cümleler (Türkçe ses denemeleri ve harf sesi yaklaşık okunuşları hariç)
+    const CLIPS = JSON.parse(fs.readFileSync(path.join(here, '..', 'audio', 'us.json'), 'utf8')).clips;
+    const miss = [...SAID_ALL].filter(t => !CLIPS[t] && !(SND_VALS || []).includes(t) && !/[çğıöşüÇĞİÖŞÜ]/.test(t)).sort();
+    console.log(`\nKaydı olmayan, cihaz sesine düşen cümleler (${miss.length}):` + (miss.length ? '\n  ' + miss.join('\n  ') : ' yok'));
+  }
   const fails = results.filter(r => r[0] === 'FAIL');
   console.log(`\n${results.length - fails.length}/${results.length} geçti. Ekran görüntüleri: ${SHOTS}`);
   process.exit(fails.length ? 1 : 0);
