@@ -1,4 +1,4 @@
-# 4–6 yaş müfredatı (18 konu, 184 durak)
+# 4–6 yaş müfredatı (21 konu, 216 durak)
 
 ## Öğretim yaklaşımı
 
@@ -15,6 +15,10 @@
 - **Sınıflandırma.** Resim iki kutudan doğru olana konur; kelime bir kategoriyle ve tam cümleyle bağlanır ("The cow lives on the farm.").
 - **Sayarak alışveriş.** "Three apples, please!": ürünler tek tek sepete konur, Nini her birinde sayar (birebir eşleme).
 - **Boyama.** "Colour the apple red!": renk ve nesne aynı cümlede; doğru renk seçilince çizim boyanır.
+- **Gölge eşleştirme.** Üç resim ve üç siyah gölge yan yana durur; çocuk resmi kendi gölgesine sürükler ya da önce resme, sonra gölgeye dokunur. Doğru eşleşince gölge renklenir ve Nini kelimeyi bir cümleyle bağlar ("The octopus has eight arms."). Biçime bakarak tanıma (görsel ayırt etme) ile kelime birlikte çalışır.
+- **Kime lazım?** Aynı oyunun eşleştirme hâli: araç ya da eşya, onu kullanan meslekle buluşur ("The firefighter needs a fire truck.", "The chef makes soup."). Kelimeler kullanıldığı yerle anlam kazanır.
+- **Nerede saklandı? (in, on, under, next to).** Oda (masa + kutu) ya da bahçe (bank + kova) sahnesi. İki tür tur vardır: *yerleştir*: "Put the cat in the box!" → çocuk hayvanı söylenen yere taşır (sürükle ya da dokun-seç, dokun-bırak); *bul*: bir hayvan bir yere saklanır, çocuk saklandığı yere dokunur. Her turda Nini sonucu tam cümleyle söyler ("The cat is in the box."). Yanlış yere bırakılınca Nini "Not here!" der ve komutu yineler, hayvan yerinde kalır; ikinci denemede doğru yer parlar.
+- **Havaya göre giyin.** Güneşli, yağmurlu ve karlı bir gün; çocuk dört eşyadan o havaya uyan ikisini sırayla Nini'ye giydirir ("It's sunny! Put on the sunglasses!"). Havaya uymayan eşya giydirilmez: Nini "Hmm! Not today!" der, havayı ve istenen eşyayı yineler; ikinci yanlışta doğru eşya parlar.
 - **Sayılar: önce say, sonra rakam.** Sayı kartında rakam tek başına durmaz: yanında parmaklarla gösterimi ve o kadar nesne vardır ("It's number three. Three apples!"). Sayma önce elle yapılır, rakam sonra gelir:
   - *Dokunarak say:* çocuk her resme bir kez dokunur, Nini sayar ("One! Two! Three!"), dokunulan resmin üstünde sayısı kalır (birebir eşleme); sonra "How many ducks?" sorusunun rakamı seçilir.
   - *Sayı kitabı:* on sayfa, her sayfada bir sayı ("Three red apples."); çocuk resimdekilere dokunarak sayar. Saymak isteğe bağlıdır, sayfa saymadan da çevrilir.
@@ -32,10 +36,10 @@
 - **Melodi.** Tekerlemelerde her satırın dört notalık ezgisi ve ritmi vardır; sözler ritmin üstüne söylenir (şarkıcı sesi değil).
 - **Günün ısınması.** Günde bir kez, bütün konulardan en zayıf ve en uzun süredir sorulmamış 5 kelimelik kısa tekrar (aralıklı tekrar).
 - **Ev bağlantısı.** Durak sonunda ebeveyne Türkçe küçük bir öneri ("Evde deneyin"); ebeveyn raporu konu ilerlemesini ve zorlanılan kelimeleri gösterir.
-- **Hikâye kitaplığı.** Üç rafta 10 resimli kitap (Büyük maceralar, Doğa ve hayvanlar, Ev ve arkadaşlar); hepsi her zaman açıktır. Her kitap baştan sona bağlı bir maceradır: bir dert ortaya çıkar, kahramanlar yardım eder, mutlu biter. Cümleler 4–5 yaş için kısa ve yalındır (ortalama 5 kelime, bir cümlede tek düşünce, bol tekrar ve ses taklidi). Tam sayfa boyalı resimler; okunan cümle işaretlenir ve o cümleyle birlikte resimdekiler hareket eder (yürür, zıplar, uçar). Her kitapta bir-iki “resimde bul” görevi vardır; resimdeki her şeye dokunulabilir. “Büyük Macera”da çocuk kahramanı, yeri ve yolu seçer (24 farklı okuyuş). Konuşan karakterin üstünde konuşma balonu, üzgün ya da şaşkın olanın üstünde küçük bir işaret (damla, ünlem, soru işareti) belirir; böylece çocuk kimin konuştuğunu ve ne hissettiğini resimden anlar.
+- **Hikâye kitaplığı.** Üç rafta 12 resimli kitap (Büyük maceralar, Doğa ve hayvanlar, Ev ve arkadaşlar); hepsi her zaman açıktır. Her kitap baştan sona bağlı bir maceradır: bir dert ortaya çıkar, kahramanlar yardım eder, mutlu biter. Cümleler 4–5 yaş için kısa ve yalındır (ortalama 5 kelime, bir cümlede tek düşünce, bol tekrar ve ses taklidi). Tam sayfa boyalı resimler; okunan cümle işaretlenir ve o cümleyle birlikte resimdekiler hareket eder (yürür, zıplar, uçar). Her kitapta bir-iki “resimde bul” görevi vardır; resimdeki her şeye dokunulabilir. “Büyük Macera”da çocuk kahramanı, yeri ve yolu seçer (24 farklı okuyuş). *İtfaiye Geliyor*: ağaçta mahsur kalan Mimi'yi itfaiyeci uzun bir merdivenle indirir (çocuk itfaiye aracını ve merdiveni bulur). *Küçük Arı*: bal yapmak için çiçek arayan arı uğur böceğine ve salyangoza sorar, çitin ardında ayçiçeklerini bulur (çocuk uğur böceğini bulur, ayçiçeklerini sayar). Konuşan karakterin üstünde konuşma balonu, üzgün ya da şaşkın olanın üstünde küçük bir işaret (damla, ünlem, soru işareti) belirir; böylece çocuk kimin konuştuğunu ve ne hissettiğini resimden anlar.
 - **Kısa resimli kitaplar.** Her konunun içindeki hikâye durağı da bir kitaptır: kapak + 4 sayfa. Sayfada kısa bir olay anlatılır, sonra konunun bir kelimesi resimde bulunur (“Where is the cow?”, “Give the horse an apple!”); bulunan şey hikâyeye katılır (at elmayı yer, ördek yüzer). Bulunan kelimeler tekrar motoruna işlenir.
-- **Karakter sesleri.** Kitaplarda anlatıcı aynıdır (Nini’nin sesi), ama tırnak içindeki sözleri karakterler kendi sesleriyle söyler: Mimi, Max, ördek, kaplumbağa, ejderha, balina… Her birinin ayrı sesi ve perdesi vardır (küçük hayvanlar ince, büyükler kalın). Kitap anlatımı oyundaki konuşmadan biraz daha yavaştır.
-- **Uyku masalları.** Beş gerçek masal, her biri 15–16 sayfa (yumuşak sesle yaklaşık 3 dakika). Hepsi “Once upon a time…” ile başlar, küçük bir dert yumuşakça çözülür, çocuğun bekleyip içinden söyleyebileceği bir nakarat tekrar eder, herkes uykuya dalar ve masal “The end” ile biter. *İyi geceler Nini*: Nini uyuyamaz; ay “Fly out and ask them” der, Nini arkadaşlarına nasıl uyuduklarını sorar (köpek “one, two, three” diye döner, civcivler annelerine sarılır, kuş başını kanadının altına sokar; her arkadaş önce sesiyle gelir, çocuk tahmin eder), eve dönünce üçünü de yapar. *Küçük Yıldız*: yıldız çiftliğe iner, hayvanlara tek tek iyi geceler der (“Moo,” said the cow, very softly), uyuyamayan küçük tavşana ninni söyler. *Yıldızları sayalım*: Nini on yıldız saymak ister; kirpi ve fareyle birlikte çağırdıkça yıldızlar birer birer çıkar, onuncusu ayın arkasında saklanır; yatakta sayarken dokuzda uyur. *Ay Kayığı*: Nini kayıkla Düşler Ülkesi’ne gider (“Is this Dreamland?” — “Not yet.”); balina, ahtapot ve yengeçle iyi geceleşir. *Küçük Ejderha*: ejderha karanlıktan korkar; yıldız gece lambası olur, karanlıktaki seslere birlikte bakarlar (damlalar, yapraklar, elma yiyen sincap) ve ejderha korkusunu yener. Her masalın sesleri ayrı bir pakettedir: masal açılınca yalnızca onunkiler iner. Aynı resimli kitap biçimi, ama sakin: resimler geceye çevrilir (ay, yıldızlar, ateşböcekleri), metin yumuşak ve yavaş bir sesle okunur, sayfalar kendiliğinden çevrilir. Cümleler arasında kısa bir nefes vardır (yaklaşık yarım saniye); ses zaten yavaş olduğu için uzun bekleme çocuğun dikkatini dağıtıyordu. Arkada çok hafif bir ninni çalar: kayıt değildir, uygulamanın kendi ürettiği özgün bir ezgidir (telif ve indirme yok), anlatıcının sesinin yaklaşık 15 dB altındadır ve Ebeveyn köşesinden kapatılabilir. Çocuk yalnızca dinler; düğme, görev ve kutlama yoktur.
+- **Karakter sesleri.** Kitaplarda anlatıcı aynıdır (Nini’nin sesi), ama tırnak içindeki sözleri karakterler kendi sesleriyle söyler: Mimi, Max, ördek, kaplumbağa, ejderha, balina, itfaiyeci, arı, uğur böceği, salyangoz… Her birinin ayrı sesi ve perdesi vardır (küçük hayvanlar ince, büyükler kalın). Kitap anlatımı oyundaki konuşmadan biraz daha yavaştır.
+- **Uyku masalları.** Altı gerçek masal, her biri 15–16 sayfa (yumuşak sesle yaklaşık 3 dakika). Hepsi “Once upon a time…” ile başlar, küçük bir dert yumuşakça çözülür, çocuğun bekleyip içinden söyleyebileceği bir nakarat tekrar eder, herkes uykuya dalar ve masal “The end” ile biter. *İyi geceler Nini*: Nini uyuyamaz; ay “Fly out and ask them” der, Nini arkadaşlarına nasıl uyuduklarını sorar (köpek “one, two, three” diye döner, civcivler annelerine sarılır, kuş başını kanadının altına sokar; her arkadaş önce sesiyle gelir, çocuk tahmin eder), eve dönünce üçünü de yapar. *Küçük Yıldız*: yıldız çiftliğe iner, hayvanlara tek tek iyi geceler der (“Moo,” said the cow, very softly), uyuyamayan küçük tavşana ninni söyler. *Yıldızları sayalım*: Nini on yıldız saymak ister; kirpi ve fareyle birlikte çağırdıkça yıldızlar birer birer çıkar, onuncusu ayın arkasında saklanır; yatakta sayarken dokuzda uyur. *Ay Kayığı*: Nini kayıkla Düşler Ülkesi’ne gider (“Is this Dreamland?” — “Not yet.”); balina, ahtapot ve yengeçle iyi geceleşir. *Küçük Ejderha*: ejderha karanlıktan korkar; yıldız gece lambası olur, karanlıktaki seslere birlikte bakarlar (damlalar, yapraklar, elma yiyen sincap) ve ejderha korkusunu yener. *İyi geceler bahçe*: güneş batar, ay ve yıldızlar çıkar; küçük tavşan bahçedeki arkadaşlarına tek tek iyi geceler der (arı ayçiçeğinde kıvrılır, salyangoz kabuğuna çekilir, uğur böceği yaprağın altına saklanır, kurbağa gözlerini kapar), sonra kendisi de sıcak çimen yatağında uyur. Her masalın sesleri ayrı bir pakettedir: masal açılınca yalnızca onunkiler iner. Aynı resimli kitap biçimi, ama sakin: resimler geceye çevrilir (ay, yıldızlar, ateşböcekleri), metin yumuşak ve yavaş bir sesle okunur, sayfalar kendiliğinden çevrilir. Cümleler arasında kısa bir nefes vardır (yaklaşık yarım saniye); ses zaten yavaş olduğu için uzun bekleme çocuğun dikkatini dağıtıyordu. Arkada çok hafif bir ninni çalar: kayıt değildir, uygulamanın kendi ürettiği özgün bir ezgidir (telif ve indirme yok), anlatıcının sesinin yaklaşık 15 dB altındadır ve Ebeveyn köşesinden kapatılabilir. Çocuk yalnızca dinler; düğme, görev ve kutlama yoktur.
 - **Ana sayfa.** Hikâyeler (Maceralar ve Uyku masalları) ayrı ve en üsttedir. Konular dört başlık altında toplanır: Ben ve duygularım · Evim ve günüm · Doğa ve canlılar · Renkler, sayılar, harfler.
 - **Canlı sesleri.** Hayvan resmi görününce ve dokununca kendi sesi duyulur (miyav, möö, cıvıltı); kelime sesle eşleşir. Sesler gerçek hayvan kayıtlarıdır (fil: borazan sesi; maymun: gibon çağrısı); her sesin birkaç çeşidi vardır, aynısı art arda çalınmaz.
 - **Ritim ve hikâye.** Tekerlemeler kelimeleri sesle ve hareketle pekiştirir; hikâyeler kelimeleri bir bağlamda kullandırır.
@@ -66,7 +70,7 @@ Kurallar duraklardakiyle aynıdır: yanlış seçim cezalandırılmaz (hayvan ne
 
 ## Konu grupları
 
-Ana sayfada 18 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
+Ana sayfada 21 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
 
 Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner, arkada konuya uygun neşeli bir gündüz manzarası vardır (Hayvanlar: çiftlik, Sayılar 11–20: gölet, Taşıtlar: asfalt yol, Mevsimler: yeşilden sarıya, sonra kara dönen çimen). Nini sıradaki durağın önünde bekler; bir durak bitince çocuk konuya döndüğünde Nini yürüyerek bir sonraki durağa gider. Böylece çocuk okumadan “sırada ne var, ne kadar yol kaldı” bilgisini görür. Hareket azaltma ayarında Nini yürümeden yerini alır.
 
@@ -237,7 +241,7 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 8 | Getting Dressed (Giyinelim) | Kısa resimli kitap (resimde bul) | hat, coat, shoes | It's cold today! Let's help Nini get dressed! |
 | 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Doğa ve hava (Nature and weather) — 7 durak
+### Doğa ve hava (Nature and weather) — 8 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
@@ -248,6 +252,7 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 5 | Hava nasıl? | Soru-cevap | rain, snow, rainbow, cloud, sun, moon | What's the weather like? It's sunny. / It's rainy. Find it! / It's snowy. Find it! / Where is …? |
 | 6 | A Rainy Day (Yağmurlu gün) | Kısa resimli kitap (resimde bul) | boots, coat, rainbow | It's rainy today! Let's get ready! |
 | 7 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+| 8 | Havaya göre giyin | Havaya göre giyin | sunglasses, shorts, boots, umbrella, scarf, gloves | It's sunny! / Put on the sunglasses! |
 
 ### Oyun ve duygular (Play and feelings) — 14 durak
 
@@ -268,7 +273,7 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 13 | Nasılsın? | Soru-cevap | sad, sleepy, angry, cold, happy, scared | How are you? I'm happy. / Who is sad? / Who is sleepy? / Who is angry? |
 | 14 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Zıtlıklar ve yerler (Opposites and places) — 8 durak
+### Zıtlıklar ve yerler (Opposites and places) — 9 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
@@ -280,6 +285,7 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 6 | Kedi nerede? | Soru-cevap | on, in, next to, under | Where is the cat? It's in the box. / Where is the cat? On the box! / Where is the cat? In the box! / Where is the cat? Next to the box! |
 | 7 | Where is my teddy bear? | Resimli kitap | bed, chair, teddy bear | Where is my teddy bear? |
 | 8 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+| 9 | Nerede saklandı? | Nerede saklandı? (yer bildiren sözler) | cat, dog, rabbit, ball, duck, teddy bear | Put the cat in the box! / The cat is in the box. |
 
 ### Günüm (My day) — 6 durak
 
@@ -319,17 +325,60 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 10 | Harfler 7 | Öğren + kutuya koy | Y, Z, A, B | Y is for yo-yo. |
 | 11 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Uyku masalları (Bedtime stories) — 5 durak
+### Meslekler (Jobs) — 9 durak
+
+| # | Durak | Tür | Kelimeler | Kalıp |
+|---|---|---|---|---|
+| 1 | Meslekler | Öğren + kutuya koy | firefighter, chef, farmer, pilot | I am a firefighter. |
+| 2 | Jobs chant | Tekerleme | firefighter, chef, farmer, pilot | Firefighter, firefighter, splash, splash, splash! |
+| 3 | Meslekler 2 | Öğren + eşleştirme | builder, astronaut, artist, singer | I am a builder. |
+| 4 | Ben kimim? (meslek) | Soru-cevap | chef, pilot, firefighter, farmer, astronaut, mechanic | Who is it? It's a chef. / I cook food. Who am I? / I fly a plane. Who am I? / I put out fires. Who am I? |
+| 5 | Kime lazım? | Eşleştir: kime lazım? | firefighter, farmer, astronaut, chef, artist, singer, mechanic, police officer, teacher | Who needs it? / The firefighter needs a fire truck. |
+| 6 | Meslekler 3 | Öğren + kutuya koy | mechanic, scientist, doctor, police officer | I am a mechanic. |
+| 7 | Busy hands | Tekerleme | builder, artist, singer, astronaut | Builder, builder, bang, bang, bang! |
+| 8 | What can I be? | Resimli kitap | chef, artist, singer, farmer, astronaut | I like to cook. I can be a chef! |
+| 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+
+### Deniz canlıları (Sea animals) — 9 durak
+
+| # | Durak | Tür | Kelimeler | Kalıp |
+|---|---|---|---|---|
+| 1 | Denizde | Öğren + kutuya koy | whale, dolphin, octopus, crab | The whale is very big. |
+| 2 | Under the sea | Tekerleme | whale, dolphin, crab, octopus | Whale, whale, splash, splash, splash! |
+| 3 | Denizde 2 | Öğren + eşleştirme | shark, jellyfish, seal, penguin | The shark has big teeth. |
+| 4 | Gölgesini bul | Gölge eşleştirme | whale, crab, octopus, dolphin, shark, penguin, jellyfish, seal, lobster | Find the shadow! / The whale is very big. |
+| 5 | Ben kimim? (deniz) | Soru-cevap | octopus, whale, dolphin, penguin, shark | What is it? It's an octopus. / I have eight arms. Who am I? / I am very, very big. Who am I? / I can jump. Who am I? |
+| 6 | Kumsal | Öğren + kutuya koy | shell, lobster, turtle, fish | I find a shell. |
+| 7 | Denizde mi karada mı? | Sınıflandırma | whale, lion, octopus, cow, shark, rabbit | Sea or land? / A whale lives in the sea. |
+| 8 | Who lives in the sea? | Resimli kitap | crab, octopus, dolphin, shark, whale | Who lives in the sea? A little crab! |
+| 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+
+### Böcekler ve bahçe (Bugs and garden) — 9 durak
+
+| # | Durak | Tür | Kelimeler | Kalıp |
+|---|---|---|---|---|
+| 1 | Böcekler | Öğren + kutuya koy | bee, ant, ladybug, snail | The bee says buzz. |
+| 2 | Garden chant | Tekerleme | bee, ant, snail, grasshopper | Bee, bee, buzz, buzz, buzz! |
+| 3 | Böcekler 2 | Öğren + eşleştirme | spider, caterpillar, worm, grasshopper | The spider has eight legs. |
+| 4 | Kim o? (böcek) | Soru-cevap | bee, snail, spider, grasshopper, caterpillar | What is it? It's a bee. / Who says buzz, buzz? / Who is very slow? / Who has eight legs? |
+| 5 | Nerede saklandı? | Nerede saklandı? (yer bildiren sözler) | snail, bee, ant, caterpillar, grasshopper, spider | Put the snail under the bench! / The snail is under the bench. |
+| 6 | Bahçede | Öğren + kutuya koy | plant, sunflower, butterfly, flower | The little plant grows. |
+| 7 | The Little Plant | Resimli kitap | plant, rain, sun, sunflower, bee | Look! A little plant. Grow, little plant! |
+| 8 | Gölgesini bul | Gölge eşleştirme | bee, snail, spider, ladybug, caterpillar, grasshopper, sunflower, butterfly, worm | Find the shadow! / The bee says buzz. |
+| 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+
+### Uyku masalları (Bedtime stories) — 6 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
 | 1 | Good night, Nini (İyi geceler Nini) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, there was a little owl. The little owl was called Nini. |
 | 2 | The Little Star (Küçük Yıldız) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, a little star lived in the sky. Every night, the star looked down at a farm. |
-| 3 | Counting stars (Yıldızları sayalım) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, the night sky was dark. “Where are the stars?” said Nini. |
+| 3 | Counting stars (Yıldızları sayalım) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, the night sky was dark. Only the moon was up, big and round. |
 | 4 | The Moon Boat (Ay Kayığı) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, there was a little boat. Every night, the boat sailed to Dreamland. |
 | 5 | The Little Dragon (Küçük Ejderha) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, a little dragon lived in a cave. All day long, the little dragon was brave. |
+| 6 | Good night, garden (İyi geceler bahçe) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, a little bunny lived in a garden. Every evening, the bunny said good night to the garden. |
 
-### Maceralar (Adventures) — 10 durak
+### Maceralar (Adventures) — 12 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
@@ -343,9 +392,9 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 8 | The Lost Teddy (Kayıp Ayıcık) | Resimli kitap | teddy bear | Mimi is sad. “Where is my teddy?” says Mimi. |
 | 9 | The Snow Day (Karlı Gün) | Resimli kitap | carrot, hat | It is snowing! Everything is white. |
 | 10 | The Birthday Surprise (Doğum Günü Sürprizi) | Resimli kitap | — | Today is Max's birthday. Shh! It is a surprise. |
-
-Toplam: 18 konu, 184 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, kısa resimli kitap, tekrarlı resimli kitap, "Nini says", sınıflandırma, sayarak alışveriş, boyama, dokunarak say, sayı treni, geri sayım, doğum günü pastası, renkli balonlar, rakam çizme, ksilofon şarkısı, onluk kutusu (yumurta / elma), sayı yolu, sayı kitabı, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
+| 11 | The Fire Truck (İtfaiye Geliyor) | Resimli kitap | fire truck | Mimi the cat climbs up a big tree. Up, up, up! Now Mimi is stuck. |
+| 12 | The Little Bee (Küçük Arı) | Resimli kitap (sayfada say) | ladybug | The bee flies over the fence. Tap and count! Three sunflowers! |
 
 ## Yeni durak eklemek
 
-`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `SB_MINI_STOP` kısa resimli kitap, `QA` soru-cevap, `SAYS` Nini says, `BOOK` resimli kitap, `SORT` sınıflandırma, `COUNT` sayarak alışveriş, `PAINT` boyama, `TOUCH` dokunarak say, `TRAIN` sayı treni, `ROCKET` geri sayım, `CAKE` pasta, `POP` renkli balonlar, `TRACE` rakam çizme, `SONG` ksilofon şarkısı, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.
+`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `SB_MINI_STOP` kısa resimli kitap, `QA` soru-cevap, `SAYS` Nini says, `BOOK` resimli kitap, `SORT` sınıflandırma, `COUNT` sayarak alışveriş, `PAINT` boyama, `TOUCH` dokunarak say, `TRAIN` sayı treni, `ROCKET` geri sayım, `CAKE` pasta, `POP` renkli balonlar, `TRACE` rakam çizme, `SONG` ksilofon şarkısı, `SHADOW` gölge eşleştirme / kime lazım, `HIDE` nerede saklandı, `DRESS` havaya göre giyin, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.

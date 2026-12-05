@@ -51,9 +51,10 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 4y. ✅ Uyku masalları uzadı ve sürükleyici oldu: beş masal 15–16 sayfa (yumuşak sesle yaklaşık 3 dakika), küçük bir dert, nakarat, tahmin ettiren sesler; her masalın sesleri ayrı pakette
 4z. ✅ Sayılar 11–20 ve 21–30: iki yeni konu (12 + 12 durak), onluk mantığı (onlar mavi, birler turuncu, 2×5 onluk kutuları, “Ten and three make thirteen!”), iki yeni oyun (onluk kutusu: yumurta kolisi / elma kasası; sayı yolu: “Hop to fifteen!”), iki basamaklı tren, rakam çizme ve ksilofon, “On üç mü, otuz mu?” dinleme turu (18 konu, 184 durak)
 4aa. ✅ Konu yolu: konu sayfasındaki duraklar kıvrılan bir patikanın üstünde; her konunun kendi gündüz manzarası (çiftlik, gölet, orman, park, taşıtlarda asfalt yol, mevsimlerde ilkbahardan kışa renk değişimi), yol kenarında süsler; Nini sıradaki durağın önünde bekler, durak bitince bir sonrakine yürür. Gece düzeninde de patika gündüz ve neşeli kalır.
+4ab. ✅ Yeni içerik (2. sürüm): üç konu (Meslekler, Deniz canlıları, Böcekler ve bahçe; 21 konu, 216 durak), üç oyun (gölge eşleştirme / kime lazım, nerede saklandı, havaya göre giyin), iki macera kitabı (İtfaiye Geliyor, Küçük Arı) ve bir uyku masalı (İyi geceler bahçe); yeni sesler yeni paketlerde, eski paketler değişmedi
 5. ✅ Çocuk profilleri + ebeveyn paneli; profilde yaş grubu seçimi (4–6 / 7–9)
 6. Uygulama olarak paketleme ve mağaza hazırlığı (Capacitor ile Android ve iOS; `MAGAZA.md`)
-7. ✅ Sıradaki yaş grubu: **7–9, okumaya başlayan** (ilk sürüm: 2 okuma bölümü + 2 tema + 4 kitap, 33 durak; `MUFREDAT-7-9.md`)
+7. ✅ Sıradaki yaş grubu: **7–9, okumaya başlayan** (ilk sürüm: 2 okuma bölümü + 2 tema + 4 kitap, 33 durak; ikinci sürüm: Okuma 3 sh/ch/th, Saat kaç?, Kasabam ve 3 kitap, toplam 55 durak; `MUFREDAT-7-9.md`)
 
 ## Açık sorular
 

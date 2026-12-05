@@ -1326,6 +1326,77 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .sort-bin.soft{animation:boing .5s}
 .sort-bin.chosen{border-style:solid;box-shadow:0 5px 0 var(--lip),0 0 0 7px var(--sun)}
 .sort-bin.hint-glow{box-shadow:0 5px 0 var(--lip),0 0 0 9px var(--sun)}
+/* ---- Gölge eşleştirme / Kime lazım? ---- */
+.shw{display:grid;justify-items:center;gap:min(16px,2.6svh);width:100%}
+.shw-row{display:flex;justify-content:center;gap:min(14px,3.6vw)}
+.shw .item,.shw .shd{--t:min(calc(var(--item) * 1.02),calc((100vw - 76px) / 3),19svh);width:var(--t);height:var(--t);font-size:calc(var(--t) * .66)}
+.shw-shadows{padding:10px 12px 12px;border-radius:26px;background:var(--paper-2);border:3px dashed var(--line);box-shadow:0 5px 0 var(--lip)}
+.shw-shadows.awaiting{border-style:solid;border-color:var(--sun)}
+.shd{position:relative;flex:none;border-radius:22px;border:0;background:rgba(255,255,255,.45);display:grid;place-items:center;padding:0;line-height:1}
+.shd > *{pointer-events:none}
+.shd .emo{filter:brightness(0) opacity(.28)}          /* gölge: aynı resim, siyah ve soluk */
+.shd.person .emo{filter:none}                          /* "Kime lazım?": hedef, renkli kişi */
+.shd.person{background:var(--paper);box-shadow:0 4px 0 var(--lip)}
+.shd.lit .emo{filter:none}
+.shd.lit{background:var(--good-soft)}
+.shd.lit > .emo{animation:pop-in .45s}
+.shd .shd-got{position:absolute;right:-6px;bottom:-6px;font-size:.5em}
+.shd.soft{animation:boing .5s}
+.shd.hint-glow{box-shadow:0 0 0 4px var(--paper),0 0 0 10px var(--sun)}
+/* ---- Nerede saklandı? (sahne ölçüsü --sw: yerleşimler sahnenin yüzdesi, resimler sahne genişliğiyle büyür) ---- */
+.hs{--sw:min(100%,calc(44svh * 1.3333),560px);position:relative;width:var(--sw);aspect-ratio:4/3;border-radius:22px;overflow:hidden;border:5px solid #FFFAF0;box-shadow:0 5px 0 var(--lip),0 12px 26px rgba(70,40,10,.16);background:#CFE9F7;isolation:isolate}
+.hs .sb-bg{position:absolute;inset:0;width:100%;height:100%}
+.hs-o{position:absolute;display:block;pointer-events:none}
+.hs-o svg{display:block;width:100%;height:100%}
+.hs-big{left:10%;top:46%;width:46%;height:40%;z-index:3}
+.hs-sb{left:58%;top:60%;width:24%;height:28%;z-index:4}
+.hs-sf{left:58%;top:60%;width:24%;height:28%;z-index:6}
+.hs-a{position:absolute;transform:translate(-50%,-50%);font-size:calc(var(--k,560px) * .13);line-height:1;pointer-events:none;z-index:7}
+.hs-a.p-in{left:70%;top:62%;z-index:5}
+.hs-a.p-on{left:33%;top:39%;z-index:7}
+.hs-a.p-under{left:33%;top:77%;z-index:2}
+.hs-a.p-next{left:91%;top:79%;z-index:7}
+.hs-a.arrive{animation:pop-in .45s}
+.hs-z{position:absolute;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;border-radius:50%;border:3px dashed rgba(255,255,255,.95);background:rgba(255,255,255,.28);padding:0;z-index:8;box-shadow:0 0 0 2px rgba(58,42,30,.25)}
+.hs-z.p-in{left:70%;top:60%}.hs-z.p-on{left:33%;top:38%}.hs-z.p-under{left:33%;top:76%}.hs-z.p-next{left:91%;top:78%}
+.hs.awaiting .hs-z{background:rgba(255,236,140,.5);border-color:#fff}
+.hs-z.soft{animation:boing .5s}
+.hs-z.hint-glow{box-shadow:0 0 0 4px var(--paper),0 0 0 10px var(--sun)}
+.hs-picks{display:flex;flex-wrap:wrap;gap:min(12px,3vw);justify-content:center}
+.hs-pick{padding:0;border:0;background:none;border-radius:20px;flex:none}
+.hs-pick .hs{--sw:min(calc((100vw - 52px) / 2),calc(25svh * 1.3333),260px);border-width:4px;border-radius:18px}
+.hs-pick .hs-a{font-size:calc(var(--k,260px) * .18)}      /* küçük sahnede hayvan iri: yeri bir bakışta görülür */
+.hs-pick.chosen .hs{box-shadow:0 5px 0 var(--lip),0 0 0 6px var(--go)}
+.hs-pick.soft{animation:boing .5s}
+.hs-pick.hint-glow .hs{box-shadow:0 5px 0 var(--lip),0 0 0 9px var(--sun)}
+/* ---- Havaya göre giyin ---- */
+.dr{display:grid;justify-items:center;gap:min(12px,2svh);width:100%}
+.dr .sb-plate{width:min(100%,calc(40svh * 1.3333),520px)}
+.dr-nini{position:absolute;left:50%;bottom:4%;width:40%;aspect-ratio:1;transform:translateX(-50%);z-index:5;padding:0;border:0;background:none;border-radius:50%}
+.dr-nini > .emo{font-size:calc(var(--k,520px) * .36);line-height:1;display:block;pointer-events:none}
+.dr-nini.awaiting{box-shadow:0 0 0 4px rgba(255,255,255,.8),0 0 0 9px var(--sun)}
+.dr-w{position:absolute;transform:translate(-50%,-50%);line-height:1;pointer-events:none;z-index:6}
+.dr-w.arrive{animation:pop-in .45s}
+.dr-w.at-head{left:50%;top:6%;font-size:calc(var(--k,520px) * .17)}
+.dr-w.at-eyes{left:50%;top:33%;font-size:calc(var(--k,520px) * .17)}
+.dr-w.at-neck{left:50%;top:60%;font-size:calc(var(--k,520px) * .15)}
+.dr-w.at-body{left:50%;top:72%;font-size:calc(var(--k,520px) * .2)}
+.dr-w.at-legs{left:50%;top:86%;font-size:calc(var(--k,520px) * .14)}
+.dr-w.at-hand{left:92%;top:70%;font-size:calc(var(--k,520px) * .1)}
+.dr-w.at-feet{left:50%;top:100%;font-size:calc(var(--k,520px) * .13)}
+.dr-w.at-umb{left:92%;top:2%;font-size:calc(var(--k,520px) * .2);z-index:4}
+.dr-items{display:flex;gap:min(12px,3vw);justify-content:center}
+.dr-items .item{--t:min(var(--item),calc((100vw - 84px) / 4));width:var(--t);height:var(--t);font-size:calc(var(--t) * .62)}
+@media (orientation:landscape) and (max-height:540px){
+  .shw .item,.shw .shd{--t:min(calc(var(--item) * .92),21svh)}
+  .shw{gap:8px}
+  .hs{--sw:min(100%,calc(62svh * 1.3333),560px)}
+  .hs-picks{flex-wrap:nowrap}
+  .hs-pick .hs{--sw:min(calc((100vw - 280px) / 3),calc(46svh * 1.3333),200px)}
+  .dr .sb-plate{width:min(100%,calc(58svh * 1.3333),520px)}
+  .dr-items{display:grid;grid-template-columns:auto auto;gap:6px 10px}
+  .dr-items .item{--t:min(calc(var(--item) * .82),20svh)}
+}
 .field.count .item.gone{visibility:hidden}
 .field.four.count{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:8px;padding:8px 8px 10px;border:2px solid var(--edge);border-radius:22px;box-shadow:0 6px 0 var(--lip);background:linear-gradient(transparent calc(50% - 3px),var(--wood-2) calc(50% - 3px),var(--wood-2) calc(50% + 3px),transparent calc(50% + 3px)),var(--wood)}   /* ürünler market rafında */
 .field.four.count .item{--t:min(calc(var(--item) * .78),calc((100vw - 84px) / 4));width:var(--t);height:var(--t);font-size:calc(var(--t) * .59)}   /* raf dar ekrana sığar */
@@ -2172,6 +2243,56 @@ span.sb-a{cursor:inherit}
 .r-ans.chosen{background:var(--good-soft);transform:scale(1.03)}
 .r-ear{flex:none;display:grid;place-items:center;width:56px;border-radius:18px;border:2px solid var(--edge);background:var(--paper-2);box-shadow:0 5px 0 var(--lip);color:var(--text)}
 .r-ear svg{width:26px;height:26px}
+/* Saat kaç?: saat yüzü; kurma turunda rakamlar dokunulan düğmelerdir, akrep dokunulan rakama döner */
+.clock .ck-h,.clock .ck-m{transform-box:view-box;transform-origin:50px 50px}
+.clockpic svg{filter:drop-shadow(0 .03em .02em rgba(20,30,60,.22))}
+.ck-wrap{display:grid;justify-items:center;gap:14px;width:min(100%,600px)}
+.ck-face{position:relative;display:block;width:min(52vw,28svh,230px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text);filter:drop-shadow(0 5px 0 var(--lip))}
+.ck-face > svg{display:block;width:100%;height:100%}
+.ck-face.big{width:min(80vw,44svh,330px);container-type:inline-size}
+.ck-face.big .ck-h{transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+.ck-n{position:absolute;display:grid;place-items:center;width:17%;aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;background:transparent;font-family:var(--font-display);font-weight:800;font-size:22px;font-size:10.5cqw;line-height:1;color:#3A2A1E}
+.ck-n.chosen{background:var(--good-soft);box-shadow:0 0 0 3px var(--go)}
+.ck-n.bounce{animation:boing .5s}
+.ck-ask{width:100%}
+@media (orientation:landscape) and (max-height:540px){
+  .ck-wrap.read{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 18px;width:min(100%,680px)}
+  .ck-wrap.read .ck-face{width:min(28vw,46svh,180px)}
+  .ck-wrap.read .r-opts{gap:8px}
+  .ck-wrap.read .r-ans{min-height:44px;padding:6px 12px;font-size:17px}
+  .ck-wrap.read .r-ear{width:44px}
+  .ck-wrap.set{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 18px;width:min(100%,680px)}
+  .ck-face.big{width:min(46vw,66svh,300px)}
+}
+@media (orientation:portrait) and (max-height:640px){
+  .ck-wrap{gap:10px}
+  .ck-wrap.read .ck-face{width:min(44vw,23svh)}
+  .ck-wrap.read .r-opts{gap:8px}
+  .ck-wrap.read .r-ans{min-height:46px;padding:6px 14px;font-size:18px}
+  .ck-wrap.read .r-ear{width:48px}
+  .ck-face.big{width:min(80vw,40svh)}
+}
+/* Kasabam haritası: sokakta beş yer, altında yol */
+.tm-wrap{display:grid;justify-items:center;gap:14px;width:min(100%,640px)}
+.tm-clue{width:100%}
+.tm-town{width:100%}
+.tm-street{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end}
+.tm-lot{display:grid;justify-items:center;align-content:end;gap:4px;min-width:0;min-height:104px;padding:8px 2px 6px;border-radius:16px 16px 6px 6px;border:2px solid var(--edge);background:var(--paper);box-shadow:0 4px 0 var(--lip);color:var(--text)}
+.tm-lot > *{pointer-events:none}
+.tm-pic{font-size:clamp(34px,10.5vw,56px);line-height:1}
+.tm-lot b{display:grid;place-items:center;min-height:2.3em;font-family:var(--font-display);font-weight:700;font-size:clamp(11px,3.3vw,16px);line-height:1.12;text-align:center;overflow-wrap:break-word;hyphens:manual}
+.tm-lot.hid{border-style:dashed;background:repeating-linear-gradient(135deg,var(--paper-2) 0 10px,var(--paper) 10px 20px)}
+.tm-q{display:grid;place-items:center;width:1.05em;height:1.05em;border-radius:50%;background:var(--sun);color:#3A2A1E;font-family:var(--font-display);font-weight:800;font-size:.78em}
+.tm-lot.found{background:var(--good-soft)}
+.tm-road{height:20px;margin-top:6px;border-radius:6px;background:linear-gradient(90deg,#FFFFFF 50%,transparent 0) center/26px 3px repeat-x,#7D828C}
+@media (orientation:landscape) and (max-height:540px){
+  .tm-wrap{gap:10px}
+  .tm-lot{min-height:84px;padding-top:6px}
+  .tm-pic{font-size:clamp(30px,8svh,44px)}
+  .tm-road{height:14px;margin-top:4px}
+}
+.rb-clock svg{display:block;width:1em;height:1em}
+.rb-it.chesto > .rb-in.top{top:-6%;font-size:.5em}   /* açık sandıktan çıkan */
 .rbook{display:grid;justify-items:center;gap:12px;width:min(100%,640px)}
 .rb-plate{position:relative;width:100%;aspect-ratio:16/9;max-height:38vh;max-height:38svh;border-radius:22px;overflow:hidden;border:5px solid #FFFAF0;box-shadow:0 5px 0 var(--lip);isolation:isolate}
 .rb-items{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-end;gap:4%;padding:0 6% 7%;flex-wrap:nowrap}
@@ -2351,12 +2472,24 @@ CATS.push({ id:'seasons', tr:'Mevsimler', en:'Seasons', icon:'🍂', color:'--c-
 // Harfler: resim, büyük-küçük harf ve o harfle başlayan (X için biten) bir kelimenin resmi.
 CATS.push({ id:'letters', tr:'Harfler', en:'Letters', icon:'🔤', color:'--c-pink', ask:'Find the letter {w}!', verbs:1, words:[
   W('A','A harfi',null,{letter:'A', b:'🍎'}), W('B','B harfi',null,{letter:'B', b:'⚽'}), W('C','C harfi',null,{letter:'C', b:'🐱'}), W('D','D harfi',null,{letter:'D', b:'🐶'}), W('E','E harfi',null,{letter:'E', b:'🥚'}), W('F','F harfi',null,{letter:'F', b:'🐟'}), W('G','G harfi',null,{letter:'G', b:'🍇'}), W('H','H harfi',null,{letter:'H', b:'👒'}), W('I','I harfi',null,{letter:'I', b:'🍦'}), W('J','J harfi',null,{letter:'J', b:'🧃'}), W('K','K harfi',null,{letter:'K', b:'🪁'}), W('L','L harfi',null,{letter:'L', b:'🦁'}), W('M','M harfi',null,{letter:'M', b:'🌙'}), W('N','N harfi',null,{letter:'N', b:'👃'}), W('O','O harfi',null,{letter:'O', b:'🍊'}), W('P','P harfi',null,{letter:'P', b:'🍕'}), W('Q','Q harfi',null,{letter:'Q', b:'👸'}), W('R','R harfi',null,{letter:'R', b:'🐰'}), W('S','S harfi',null,{letter:'S', b:'☀️'}), W('T','T harfi',null,{letter:'T', b:'🚂'}), W('U','U harfi',null,{letter:'U', b:'☂️'}), W('V','V harfi',null,{letter:'V', b:'🎻'}), W('W','W harfi',null,{letter:'W', b:'💧'}), W('X','X harfi',null,{letter:'X', b:'📦'}), W('Y','Y harfi',null,{letter:'Y', b:'🪀'}), W('Z','Z harfi',null,{letter:'Z', b:'🦓'}) ]});
+// ---- Sonradan eklenen 4–6 konuları (kelimeleri kendi ses paketlerinde: jobs, sea, bugs) ----
+CATS.push({ id:'jobs', tr:'Meslekler', en:'Jobs', icon:'🧑‍🚒', color:'--c-red', words:[
+  W('firefighter','itfaiyeci','🧑‍🚒'), W('chef','aşçı','🧑‍🍳'), W('farmer','çiftçi','🧑‍🌾'), W('pilot','pilot','🧑‍✈️'), W('builder','inşaat ustası','👷'),
+  W('astronaut','astronot','🧑‍🚀'), W('artist','ressam','🧑‍🎨'), W('singer','şarkıcı','🧑‍🎤'), W('mechanic','tamirci','🧑‍🔧'), W('scientist','bilim insanı','🧑‍🔬') ]});
+CATS.push({ id:'sea', tr:'Deniz canlıları', en:'Sea animals', icon:'🐳', color:'--c-blue', words:[
+  W('whale','balina','🐳'), W('dolphin','yunus','🐬'), W('octopus','ahtapot','🐙'), W('crab','yengeç','🦀'), W('shark','köpekbalığı','🦈'),
+  W('jellyfish','denizanası','🪼'), W('seal','fok','🦭'), W('penguin','penguen','🐧'), W('shell','deniz kabuğu','🐚'), W('lobster','ıstakoz','🦞') ]});
+CATS.push({ id:'bugs', tr:'Böcekler ve bahçe', en:'Bugs and garden', icon:'🐞', color:'--c-green', words:[
+  W('bee','arı','🐝'), W('ant','karınca','🐜'), W('ladybug','uğur böceği','🐞',{uk:'ladybird'}), W('snail','salyangoz','🐌'), W('spider','örümcek','🕷️'),
+  W('caterpillar','tırtıl','🐛'), W('worm','solucan','🪱'), W('grasshopper','çekirge','🦗'), W('plant','fide','🌱'), W('sunflower','ayçiçeği','🌻') ]});
+CATS.push({ id:'weather', tr:'Hava giysileri', en:'Weather clothes', icon:'🕶️', color:'--c-yellow', words:[
+  W('sunglasses','güneş gözlüğü','🕶️',{pl:1}), W('shorts','şort','🩳',{pl:1}), W('sandals','sandalet','🩴',{pl:1}) ]});
 // ---- 7–9 yaş (okumaya başlayan çocuklar) ----
 // r79: bu kategoriler yalnızca 7–9 duraklarında kullanılır; cümleleri ve kelimeleri ayrı 'r79' ses paketindedir (eski paketler değişmez).
 // Okunan kelimelerin bir kısmı 4–6'nın kelimeleridir (ten, bed, red, leg, hat, hand, milk, gift, sad): aynı resim, aynı anahtar.
 CATS.push({ id:'reading', tr:'Okuma', en:'Reading', icon:'🔤', color:'--c-teal', ask:'Find the {w}!', r79:1, words:[
   W('net','file','🥅'), W('pet','evcil hayvan','🐕',{b:'❤️'}), W('tent','çadır','⛺'), W('nest','yuva','🪺'), W('pin','raptiye','📌'),
-  W('tin','teneke kutu','🥫'), W('sit','oturmak','🧒',{b:'🪑'}), W('sip','yudumlamak','🥤'), W('mint','nane','🌿'), W('men','adamlar','👬'),
+  W('tin','teneke kutu','🥫'), W('sit','oturmak','🧒',{b:'🪑',ask:'Which one is sit?'}), W('sip','yudumlamak','🥤',{ask:'Which one is sip?'}), W('mint','nane','🌿'), W('men','adamlar','👬'),
   W('insect','böcek','🐜'), W('dad','baba','👨',{b:'🧒'}), W('kid','çocuk','🧒'), W('hen','tavuk','🐔'), W('map','harita','🗺️'),
   W('fan','yelpaze','🪭'), W('lamp','lamba','💡',{svg:'lamp'}), W('pig','domuz','🐷'), W('bell','zil','🔔') ]});
 CATS.push({ id:'school', tr:'Okul', en:'School', icon:'🏫', color:'--c-blue', ask:'Find the {w}!', r79:1, words:[
@@ -2364,11 +2497,24 @@ CATS.push({ id:'school', tr:'Okul', en:'School', icon:'🏫', color:'--c-blue', 
   W('playground','oyun parkı','🛝'), W('garden','bahçe','🌳',{b:'🌷'}), W('pen','tükenmez kalem','🖊️'), W('pencil','kurşun kalem','✏️'),
   W('ruler','cetvel','📏'), W('bag','çanta','🎒'), W('scissors','makas','✂️',{pl:1}), W('desk','sıra',null,{svg:'desk'}),
   W('board','yazı tahtası',null,{svg:'board'}), W('eraser','silgi',null,{svg:'eraser'}),
-  W('Monday','Pazartesi',null,{day:'Mon'}), W('Tuesday','Salı',null,{day:'Tue'}), W('Wednesday','Çarşamba',null,{day:'Wed'}), W('Thursday','Perşembe',null,{day:'Thu'}),
-  W('Friday','Cuma',null,{day:'Fri'}), W('Saturday','Cumartesi',null,{day:'Sat'}), W('Sunday','Pazar',null,{day:'Sun'}) ]});
-CATS.push({ id:'cmds', tr:'Sınıf komutları', en:'Classroom', icon:'🙋', color:'--c-violet', verbs:1, r79:1, words:[
+  W('Monday','Pazartesi',null,{day:'Mon',ask:'Find Monday!'}), W('Tuesday','Salı',null,{day:'Tue',ask:'Find Tuesday!'}), W('Wednesday','Çarşamba',null,{day:'Wed',ask:'Find Wednesday!'}), W('Thursday','Perşembe',null,{day:'Thu',ask:'Find Thursday!'}),
+  W('Friday','Cuma',null,{day:'Fri',ask:'Find Friday!'}), W('Saturday','Cumartesi',null,{day:'Sat',ask:'Find Saturday!'}), W('Sunday','Pazar',null,{day:'Sun',ask:'Find Sunday!'}) ]});
+CATS.push({ id:'cmds', tr:'Sınıf komutları', en:'Classroom', icon:'🙋', color:'--c-violet', ask:'Which one is {w}?', verbs:1, r79:1, words:[
   W('stand up','ayağa kalk','🧍'), W('sit down','otur','🪑',{b:'⬇️'}), W('open your book','kitabını aç','📖'), W('close your book','kitabını kapat','📕',{b:'✋'}),
   W('listen','dinle','👂'), W('look','bak','👀'), W('raise your hand','parmak kaldır','🙋') ]});
+// Sonradan eklenen 7–9 kelimeleri (r79: 2): kelimeleri ve cümleleri ayrı 'r79b' ses paketindedir; eski 'r79' paketi değişmez.
+CATS.push({ id:'reading2', tr:'Okuma 3', en:'Reading 3', icon:'🚢', color:'--c-blue', ask:'Find the {w}!', r79:2, words:[
+  W('dish','tabak','🍽️'), W('chess','satranç','♟️',{ask:'Which one is chess?'}), W('chest','sandık',null,{svg:'chest'}), W('bench','bank',null,{svg:'bench'}),
+  W('bath','banyo','🛀'), W('math','matematik','🧮',{ask:'Which one is math?'}), W('think','düşünmek','🤔',{ask:'Which one is think?'}) ]});
+// Saatler: tam saatler ve buçuklar (resmi analog saat çizimi). HOUR_EN[12] ve HOUR_EN[0] "twelve".
+const HOUR_EN = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const HOUR_TR = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on', 'on bir', 'on iki'];
+const timeName = (h, m) => m ? 'half past ' + HOUR_EN[h] : HOUR_EN[h] + " o'clock";
+CATS.push({ id:'time', tr:'Saatler', en:'Time', icon:'🕒', color:'--c-violet', ask:'Find {w}!', r79:2,
+  words: HOUR_EN.slice(1).reduce((a, x, k) => a.concat(W(timeName(k + 1, 0), 'saat ' + HOUR_TR[k + 1], null, { clock: [k + 1, 0] }), W(timeName(k + 1, 30), 'saat ' + HOUR_TR[k + 1] + ' buçuk', null, { clock: [k + 1, 30] })), []) });
+CATS.push({ id:'town', tr:'Kasabam', en:'My town', icon:'🏙️', color:'--c-orange', ask:'Find the {w}!', r79:2, words:[
+  W('park','park','🏞️'), W('hospital','hastane','🏥'), W('supermarket','süpermarket','🏪'), W('bank','banka','🏦'),
+  W('post office','postane','🏤'), W('bus stop','otobüs durağı','🚏'), W('museum','müze','🏛️'), W('hotel','otel','🏨') ]});
 const SPECIALS = [
   W('unicorn','tek boynuzlu at','🦄'), W('dragon','ejderha','🐉'), W('dinosaur','dinozor','🦖'), W('octopus','ahtapot','🐙'),
   W('whale','balina','🐳'), W('dolphin','yunus','🐬'), W('panda','panda','🐼'), W('penguin','penguen','🐧'), W('shark','köpek balığı','🦈'),
@@ -2557,7 +2703,7 @@ function shapeSVG(s, fill){
 /* ---------- resimler: her cihazda aynı görünen 3B çizimler ----------
    Emojiler art/ klasöründeki atlaslardan (Microsoft Fluent Emoji 3D, MIT) çizilir. Atlas yüklenemezse
    (ör. sayfa tek dosya olarak açıldıysa) cihazın kendi emojisi görünür. Harita: tools/make-art.py */
-const ART = {"⏰":[0,0,0],"▶":[0,1,0],"☀":[0,2,0],"☁":[0,3,0],"☂":[0,5,0],"☔":[0,6,0],"☕":[0,7,0],"♥":[0,0,1],"⚖":[0,1,1],"⚡":[0,2,1],"⚽":[0,3,1],"⛄":[0,4,1],"⛅":[0,5,1],"⛰":[0,6,1],"⛱":[0,0,2],"⛵":[0,1,2],"⛺":[0,2,2],"⛽":[0,3,2],"✂":[0,4,2],"✈":[0,5,2],"✋":[0,6,2],"✍":[0,7,2],"✏":[0,0,3],"✨":[0,1,3],"❄":[0,3,3],"❓":[0,4,3],"❗":[0,5,3],"❤":[0,7,3],"⬆":[0,0,4],"⬇":[0,1,4],"⭐":[0,2,4],"🃏":[0,3,4],"🌃":[0,4,4],"🌅":[0,5,4],"🌈":[0,6,4],"🌊":[0,7,4],"🌋":[0,0,5],"🌍":[0,1,5],"🌕":[0,2,5],"🌙":[0,3,5],"🌜":[0,4,5],"🌟":[0,5,5],"🌦":[0,6,5],"🌧":[0,0,6],"🌱":[0,1,6],"🌲":[0,2,6],"🌳":[0,3,6],"🌴":[0,4,6],"🌵":[0,5,6],"🌶":[0,6,6],"🌷":[0,7,6],"🌸":[0,0,7],"🌻":[0,1,7],"🌼":[0,2,7],"🌽":[0,3,7],"🌾":[0,4,7],"🌿":[0,5,7],"🍁":[0,6,7],"🍂":[0,7,7],"🍄":[1,0,0],"🍅":[1,1,0],"🍆":[1,2,0],"🍇":[1,3,0],"🍉":[1,4,0],"🍊":[1,5,0],"🍋":[1,6,0],"🍌":[1,7,0],"🍍":[1,0,1],"🍎":[1,1,1],"🍐":[1,2,1],"🍑":[1,3,1],"🍒":[1,4,1],"🍓":[1,5,1],"🍕":[1,6,1],"🍚":[1,7,1],"🍞":[1,0,2],"🍦":[1,1,2],"🍪":[1,2,2],"🍫":[1,3,2],"🍭":[1,4,2],"🍯":[1,5,2],"🍰":[1,6,2],"🍲":[1,7,2],"🍽":[1,0,3],"🎀":[1,1,3],"🎁":[1,2,3],"🎂":[1,3,3],"🎈":[1,4,3],"🎉":[1,5,3],"🎒":[1,6,3],"🎓":[1,7,3],"🎠":[1,0,4],"🎡":[1,1,4],"🎨":[1,2,4],"🎩":[1,3,4],"🎲":[1,4,4],"🎵":[1,5,4],"🎸":[1,6,4],"🎹":[1,7,4],"🎺":[1,0,5],"🎻":[1,1,5],"🏃":[1,2,5],"🏆":[1,3,5],"🏊":[1,4,5],"🏍":[1,5,5],"🏎":[1,6,5],"🏖":[1,7,5],"🏝":[1,0,6],"🏠":[1,1,6],"🏡":[1,2,6],"🏪":[1,3,6],"🏫":[1,4,6],"🏰":[1,5,6],"🐁":[1,6,6],"🐄":[1,7,6],"🐇":[1,0,7],"🐈":[1,1,7],"🐉":[1,2,7],"🐌":[1,3,7],"🐎":[1,4,7],"🐑":[1,5,7],"🐒":[1,6,7],"🐓":[1,7,7],"🐔":[2,0,0],"🐕":[2,1,0],"🐖":[2,2,0],"🐘":[2,3,0],"🐙":[2,4,0],"🐚":[2,5,0],"🐜":[2,6,0],"🐝":[2,7,0],"🐞":[2,0,1],"🐟":[2,1,1],"🐠":[2,2,1],"🐢":[2,3,1],"🐤":[2,4,1],"🐥":[2,5,1],"🐦":[2,6,1],"🐧":[2,7,1],"🐨":[2,0,2],"🐪":[2,1,2],"🐫":[2,2,2],"🐬":[2,3,2],"🐮":[2,4,2],"🐯":[2,5,2],"🐰":[2,6,2],"🐱":[2,7,2],"🐳":[2,0,3],"🐴":[2,1,3],"🐵":[2,2,3],"🐶":[2,3,3],"🐷":[2,4,3],"🐸":[2,5,3],"🐹":[2,6,3],"🐻":[2,7,3],"🐼":[2,0,4],"🐾":[2,1,4],"🐿":[2,3,4],"👀":[2,4,4],"👁":[2,5,4],"👂":[2,6,4],"👃":[2,7,4],"👄":[2,0,5],"👅":[2,1,5],"👆":[2,2,5],"👋":[2,3,5],"👏":[2,4,5],"👐":[2,5,5],"👑":[2,6,5],"👒":[2,7,5],"👓":[2,0,6],"👕":[2,1,6],"👖":[2,2,6],"👗":[2,3,6],"👚":[2,4,6],"👟":[2,5,6],"👢":[2,6,6],"👦":[2,7,6],"👧":[2,0,7],"👨":[2,1,7],"👨‍👩‍👧":[2,2,7],"👩":[2,3,7],"👬":[2,4,7],"👮":[2,5,7],"👴":[2,6,7],"👵":[2,7,7],"👶":[3,0,0],"👸":[3,1,0],"👻":[3,2,0],"👽":[3,3,0],"💃":[3,4,0],"💌":[3,5,0],"💎":[3,6,0],"💗":[3,7,0],"💡":[3,0,1],"💤":[3,1,1],"💧":[3,2,1],"💨":[3,3,1],"💪":[3,4,1],"💬":[3,5,1],"📅":[3,6,1],"📊":[3,7,1],"📌":[3,0,2],"📍":[3,1,2],"📏":[3,2,2],"📒":[3,3,2],"📕":[3,4,2],"📖":[3,5,2],"📗":[3,6,2],"📘":[3,7,2],"📙":[3,0,3],"📚":[3,1,3],"📦":[3,2,3],"📱":[3,3,3],"📲":[3,4,3],"📺":[3,5,3],"🔍":[3,6,3],"🔎":[3,7,3],"🔑":[3,0,4],"🔔":[3,1,4],"🔗":[3,2,4],"🔟":[3,3,4],"🔠":[3,4,4],"🔡":[3,5,4],"🔢":[3,6,4],"🔤":[3,7,4],"🔥":[3,0,5],"🔭":[3,1,5],"🔺":[3,2,5],"🕯":[3,3,5],"🕰":[3,4,5],"🖊":[3,5,5],"🖍":[3,6,5],"🖼":[3,7,5],"🗺":[3,1,6],"😀":[3,2,6],"😊":[3,3,6],"😋":[3,4,6],"😔":[3,5,6],"😠":[3,6,6],"😢":[3,7,6],"😨":[3,0,7],"😲":[3,1,7],"😴":[3,2,7],"🙂":[3,3,7],"🙈":[3,4,7],"🙋":[3,5,7],"🙌":[3,6,7],"🙏":[3,7,7],"🚀":[4,0,0],"🚁":[4,1,0],"🚂":[4,2,0],"🚌":[4,3,0],"🚑":[4,4,0],"🚒":[4,5,0],"🚓":[4,6,0],"🚕":[4,7,0],"🚗":[4,0,1],"🚚":[4,1,1],"🚜":[4,2,1],"🚢":[4,3,1],"🚦":[4,4,1],"🚧":[4,5,1],"🚪":[4,6,1],"🚲":[4,7,1],"🚶":[4,0,2],"🚿":[4,1,2],"🛁":[4,2,2],"🛋":[4,3,2],"🛌":[4,4,2],"🛎":[4,5,2],"🛏":[4,6,2],"🛒":[4,7,2],"🛝":[4,0,3],"🛣":[4,1,3],"🛴":[4,2,3],"🛷":[4,3,3],"🤒":[4,4,3],"🤔":[4,5,3],"🤖":[4,6,3],"🤗":[4,7,3],"🤪":[4,0,4],"🤾":[4,1,4],"🥁":[4,2,4],"🥄":[4,3,4],"🥅":[4,4,4],"🥐":[4,5,4],"🥒":[4,6,4],"🥔":[4,7,4],"🥕":[4,0,5],"🥚":[4,1,5],"🥛":[4,2,5],"🥝":[4,3,5],"🥣":[4,4,5],"🥤":[4,5,5],"🥦":[4,6,5],"🥪":[4,7,5],"🥫":[4,0,6],"🥬":[4,1,6],"🥱":[4,2,6],"🥵":[4,3,6],"🥶":[4,4,6],"🦀":[4,5,6],"🦁":[4,6,6],"🦄":[4,7,6],"🦆":[4,0,7],"🦈":[4,1,7],"🦉":[4,2,7],"🦊":[4,3,7],"🦋":[4,4,7],"🦒":[4,5,7],"🦓":[4,6,7],"🦔":[4,7,7],"🦖":[5,0,0],"🦚":[5,1,0],"🦜":[5,2,0],"🦩":[5,3,0],"🦴":[5,4,0],"🦵":[5,5,0],"🦶":[5,6,0],"🦷":[5,7,0],"🧀":[5,0,1],"🧃":[5,1,1],"🧄":[5,2,1],"🧅":[5,3,1],"🧍":[5,4,1],"🧑‍⚕":[5,5,1],"🧑‍🎤":[5,6,1],"🧑‍🏫":[5,7,1],"🧑‍🤝‍🧑":[5,0,2],"🧒":[5,1,2],"🧗":[5,2,2],"🧠":[5,3,2],"🧢":[5,4,2],"🧣":[5,5,2],"🧤":[5,6,2],"🧥":[5,7,2],"🧦":[5,0,3],"🧩":[5,1,3],"🧭":[5,2,3],"🧮":[5,3,3],"🧸":[5,4,3],"🧺":[5,5,3],"🧼":[5,6,3],"🧽":[5,7,3],"🩹":[5,0,4],"🩺":[5,1,4],"🪀":[5,2,4],"🪁":[5,3,4],"🪄":[5,4,4],"🪅":[5,5,4],"🪐":[5,6,4],"🪑":[5,7,4],"🪙":[5,0,5],"🪞":[5,1,5],"🪟":[5,2,5],"🪣":[5,3,5],"🪥":[5,4,5],"🪨":[5,5,5],"🪭":[5,6,5],"🪮":[5,7,5],"🪴":[5,0,6],"🪵":[5,1,6],"🪺":[5,2,6]};/*END-ART*/
+const ART = {"⌚":[0,0,0],"⏰":[0,1,0],"▶":[0,2,0],"☀":[0,3,0],"☁":[0,4,0],"☂":[0,6,0],"☔":[0,7,0],"☕":[0,0,1],"♟":[0,1,1],"♥":[0,2,1],"⚓":[0,3,1],"⚖":[0,4,1],"⚡":[0,5,1],"⚽":[0,6,1],"⛄":[0,7,1],"⛅":[0,0,2],"⛑":[0,1,2],"⛰":[0,2,2],"⛱":[0,4,2],"⛵":[0,5,2],"⛺":[0,6,2],"⛽":[0,7,2],"✂":[0,0,3],"✈":[0,1,3],"✉":[0,2,3],"✋":[0,3,3],"✍":[0,4,3],"✏":[0,5,3],"✨":[0,6,3],"❄":[0,0,4],"❓":[0,1,4],"❗":[0,2,4],"❤":[0,4,4],"⬆":[0,5,4],"⬇":[0,6,4],"⭐":[0,7,4],"🃏":[0,0,5],"🌃":[0,1,5],"🌅":[0,2,5],"🌈":[0,3,5],"🌊":[0,4,5],"🌋":[0,5,5],"🌍":[0,6,5],"🌑":[0,7,5],"🌕":[0,0,6],"🌙":[0,1,6],"🌜":[0,2,6],"🌟":[0,3,6],"🌦":[0,4,6],"🌧":[0,6,6],"🌱":[0,7,6],"🌲":[0,0,7],"🌳":[0,1,7],"🌴":[0,2,7],"🌵":[0,3,7],"🌶":[0,4,7],"🌷":[0,5,7],"🌸":[0,6,7],"🌻":[0,7,7],"🌼":[1,0,0],"🌽":[1,1,0],"🌾":[1,2,0],"🌿":[1,3,0],"🍁":[1,4,0],"🍂":[1,5,0],"🍄":[1,6,0],"🍅":[1,7,0],"🍆":[1,0,1],"🍇":[1,1,1],"🍉":[1,2,1],"🍊":[1,3,1],"🍋":[1,4,1],"🍌":[1,5,1],"🍍":[1,6,1],"🍎":[1,7,1],"🍐":[1,0,2],"🍑":[1,1,2],"🍒":[1,2,2],"🍓":[1,3,2],"🍕":[1,4,2],"🍚":[1,5,2],"🍝":[1,6,2],"🍞":[1,7,2],"🍦":[1,0,3],"🍪":[1,1,3],"🍫":[1,2,3],"🍭":[1,3,3],"🍯":[1,4,3],"🍰":[1,5,3],"🍲":[1,6,3],"🍽":[1,7,3],"🎀":[1,0,4],"🎁":[1,1,4],"🎂":[1,2,4],"🎈":[1,3,4],"🎉":[1,4,4],"🎒":[1,5,4],"🎓":[1,6,4],"🎠":[1,7,4],"🎡":[1,0,5],"🎨":[1,1,5],"🎩":[1,2,5],"🎲":[1,3,5],"🎵":[1,4,5],"🎸":[1,5,5],"🎹":[1,6,5],"🎺":[1,7,5],"🎻":[1,0,6],"🏃":[1,1,6],"🏆":[1,2,6],"🏊":[1,3,6],"🏍":[1,4,6],"🏎":[1,5,6],"🏖":[1,6,6],"🏙":[1,7,6],"🏛":[1,0,7],"🏝":[1,1,7],"🏞":[1,2,7],"🏠":[1,3,7],"🏡":[1,4,7],"🏤":[1,5,7],"🏥":[1,6,7],"🏦":[1,7,7],"🏨":[2,0,0],"🏪":[2,1,0],"🏫":[2,2,0],"🏰":[2,3,0],"🐁":[2,4,0],"🐄":[2,5,0],"🐇":[2,6,0],"🐈":[2,7,0],"🐉":[2,0,1],"🐌":[2,1,1],"🐎":[2,2,1],"🐑":[2,3,1],"🐒":[2,4,1],"🐓":[2,5,1],"🐔":[2,6,1],"🐕":[2,7,1],"🐖":[2,0,2],"🐘":[2,1,2],"🐙":[2,2,2],"🐚":[2,3,2],"🐛":[2,4,2],"🐜":[2,5,2],"🐝":[2,6,2],"🐞":[2,7,2],"🐟":[2,0,3],"🐠":[2,1,3],"🐢":[2,2,3],"🐤":[2,3,3],"🐥":[2,4,3],"🐦":[2,5,3],"🐧":[2,6,3],"🐨":[2,7,3],"🐪":[2,0,4],"🐫":[2,1,4],"🐬":[2,2,4],"🐮":[2,3,4],"🐯":[2,4,4],"🐰":[2,5,4],"🐱":[2,6,4],"🐳":[2,7,4],"🐴":[2,0,5],"🐵":[2,1,5],"🐶":[2,2,5],"🐷":[2,3,5],"🐸":[2,4,5],"🐹":[2,5,5],"🐻":[2,6,5],"🐼":[2,7,5],"🐾":[2,0,6],"🐿":[2,2,6],"👀":[2,3,6],"👁":[2,4,6],"👂":[2,5,6],"👃":[2,6,6],"👄":[2,7,6],"👅":[2,0,7],"👆":[2,1,7],"👋":[2,2,7],"👏":[2,3,7],"👐":[2,4,7],"👑":[2,5,7],"👒":[2,6,7],"👓":[2,7,7],"👕":[3,0,0],"👖":[3,1,0],"👗":[3,2,0],"👚":[3,3,0],"👟":[3,4,0],"👢":[3,5,0],"👦":[3,6,0],"👧":[3,7,0],"👨":[3,0,1],"👨‍👩‍👧":[3,1,1],"👩":[3,2,1],"👬":[3,3,1],"👮":[3,4,1],"👴":[3,5,1],"👵":[3,6,1],"👶":[3,7,1],"👷":[3,0,2],"👸":[3,1,2],"👻":[3,2,2],"👽":[3,3,2],"💃":[3,4,2],"💌":[3,5,2],"💎":[3,6,2],"💗":[3,7,2],"💡":[3,0,3],"💤":[3,1,3],"💧":[3,2,3],"💨":[3,3,3],"💪":[3,4,3],"💬":[3,5,3],"📅":[3,6,3],"📊":[3,7,3],"📌":[3,0,4],"📍":[3,1,4],"📏":[3,2,4],"📒":[3,3,4],"📕":[3,4,4],"📖":[3,5,4],"📗":[3,6,4],"📘":[3,7,4],"📙":[3,0,5],"📚":[3,1,5],"📦":[3,2,5],"📱":[3,3,5],"📲":[3,4,5],"📺":[3,5,5],"🔍":[3,6,5],"🔎":[3,7,5],"🔑":[3,0,6],"🔔":[3,1,6],"🔗":[3,2,6],"🔟":[3,3,6],"🔠":[3,4,6],"🔡":[3,5,6],"🔢":[3,6,6],"🔤":[3,7,6],"🔥":[3,0,7],"🔦":[3,1,7],"🔭":[3,2,7],"🔺":[3,3,7],"🕒":[3,4,7],"🕞":[3,5,7],"🕯":[3,6,7],"🕰":[3,7,7],"🕶":[4,0,0],"🕷":[4,1,0],"🖊":[4,2,0],"🖍":[4,3,0],"🖼":[4,4,0],"🗣":[4,5,0],"🗺":[4,7,0],"😀":[4,0,1],"😊":[4,1,1],"😋":[4,2,1],"😔":[4,3,1],"😠":[4,4,1],"😢":[4,5,1],"😨":[4,6,1],"😲":[4,7,1],"😴":[4,0,2],"🙂":[4,1,2],"🙈":[4,2,2],"🙋":[4,3,2],"🙌":[4,4,2],"🙏":[4,5,2],"🚀":[4,6,2],"🚁":[4,7,2],"🚂":[4,0,3],"🚌":[4,1,3],"🚏":[4,2,3],"🚑":[4,3,3],"🚒":[4,4,3],"🚓":[4,5,3],"🚕":[4,6,3],"🚗":[4,7,3],"🚚":[4,0,4],"🚜":[4,1,4],"🚢":[4,2,4],"🚦":[4,3,4],"🚧":[4,4,4],"🚪":[4,5,4],"🚲":[4,6,4],"🚶":[4,7,4],"🚿":[4,0,5],"🛀":[4,1,5],"🛁":[4,2,5],"🛋":[4,3,5],"🛌":[4,4,5],"🛎":[4,5,5],"🛏":[4,6,5],"🛒":[4,7,5],"🛝":[4,0,6],"🛣":[4,1,6],"🛴":[4,2,6],"🛷":[4,3,6],"🤒":[4,4,6],"🤔":[4,5,6],"🤖":[4,6,6],"🤗":[4,7,6],"🤪":[4,0,7],"🤾":[4,1,7],"🥁":[4,2,7],"🥄":[4,3,7],"🥅":[4,4,7],"🥐":[4,5,7],"🥒":[4,6,7],"🥔":[4,7,7],"🥕":[5,0,0],"🥚":[5,1,0],"🥛":[5,2,0],"🥝":[5,3,0],"🥣":[5,4,0],"🥤":[5,5,0],"🥦":[5,6,0],"🥪":[5,7,0],"🥫":[5,0,1],"🥬":[5,1,1],"🥱":[5,2,1],"🥵":[5,3,1],"🥶":[5,4,1],"🦀":[5,5,1],"🦁":[5,6,1],"🦄":[5,7,1],"🦆":[5,0,2],"🦈":[5,1,2],"🦉":[5,2,2],"🦊":[5,3,2],"🦋":[5,4,2],"🦒":[5,5,2],"🦓":[5,6,2],"🦔":[5,7,2],"🦖":[5,0,3],"🦗":[5,1,3],"🦚":[5,2,3],"🦜":[5,3,3],"🦞":[5,4,3],"🦩":[5,5,3],"🦭":[5,6,3],"🦴":[5,7,3],"🦵":[5,0,4],"🦶":[5,1,4],"🦷":[5,2,4],"🧀":[5,3,4],"🧃":[5,4,4],"🧄":[5,5,4],"🧅":[5,6,4],"🧍":[5,7,4],"🧑‍⚕":[5,0,5],"🧑‍✈":[5,1,5],"🧑‍🌾":[5,2,5],"🧑‍🍳":[5,3,5],"🧑‍🎤":[5,4,5],"🧑‍🎨":[5,5,5],"🧑‍🏫":[5,6,5],"🧑‍🔧":[5,7,5],"🧑‍🔬":[5,0,6],"🧑‍🚀":[5,1,6],"🧑‍🚒":[5,2,6],"🧑‍🤝‍🧑":[5,3,6],"🧒":[5,4,6],"🧔":[5,5,6],"🧗":[5,6,6],"🧠":[5,7,6],"🧢":[5,0,7],"🧣":[5,1,7],"🧤":[5,2,7],"🧥":[5,3,7],"🧦":[5,4,7],"🧩":[5,5,7],"🧭":[5,6,7],"🧮":[5,7,7],"🧰":[6,0,0],"🧸":[6,1,0],"🧺":[6,2,0],"🧼":[6,3,0],"🧽":[6,4,0],"🩳":[6,5,0],"🩴":[6,6,0],"🩹":[6,7,0],"🩺":[6,0,1],"🪀":[6,1,1],"🪁":[6,2,1],"🪄":[6,3,1],"🪅":[6,4,1],"🪐":[6,5,1],"🪑":[6,6,1],"🪜":[6,7,1],"🪞":[6,0,2],"🪟":[6,1,2],"🪣":[6,2,2],"🪥":[6,3,2],"🪨":[6,4,2],"🪭":[6,5,2],"🪮":[6,6,2],"🪱":[6,7,2],"🪴":[6,0,3],"🪵":[6,1,3],"🪺":[6,2,3],"🪼":[6,3,3],"🫙":[6,4,3]};/*END-ART*/
 function artify(el){
   if (el.classList.contains('art')) return;
   const m = ART[el.textContent.trim().replace(/\uFE0F/g, '')];
@@ -2603,18 +2749,42 @@ const PIC_SVG = (() => {
       <rect ${k} x="20" y="74" width="60" height="7" rx="2" fill="#9A5F2C"/><rect x="58" y="70.5" width="14" height="4.6" rx="2" fill="#FFFFFF" stroke="#3A2A1E" stroke-width="1.6"/>`),
     eraser: svg(`<path ${k} fill="#FFB3C6" d="M18 52L44 32H86L60 52Z"/><path ${k} fill="#F07699" d="M18 52H60V74H18Z"/><path ${k} fill="#D85A80" d="M60 52L86 32V54L60 74Z"/>
       <path ${k} fill="#4C9BFF" d="M30 52L56 32H70L44 52ZM30 52H44V74H30Z"/><path ${k} fill="#2F6FCC" d="M44 52L70 32V54L44 74Z"/><path d="M24 48L40 36" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>`),
+    chest: svg(`<path ${k} fill="#B5743A" d="M12 46H88V86H12Z"/><path ${k} fill="#D18A45" d="M12 46Q12 20 50 20Q88 20 88 46Z"/>
+      <path ${k} fill="#FFD24A" d="M24 46H31V86H24ZM69 46H76V86H69Z"/><path ${k} fill="#FFD24A" d="M24 46V26Q27 24 31 23V46ZM69 23Q73 24 76 26V46H69Z"/>
+      <path ${k} fill="#FFD24A" d="M12 44H88V52H12Z"/><rect ${k} x="42" y="42" width="16" height="19" rx="3" fill="#FFE98A"/><path d="M50 49v6" stroke="#3A2A1E" stroke-width="3" stroke-linecap="round"/>
+      <path d="M20 38Q24 28 36 25" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>`),
+    chestopen: svg(`<path ${k} fill="#8A5326" d="M14 44L22 10H78L86 44Z"/><path ${k} fill="#FFD24A" d="M22 10H78L79.5 16H20.5Z"/><path d="M30 18L26 40M70 18L74 40" stroke="#6B3F1D" stroke-width="2" opacity=".5"/>
+      <path ${k} fill="#4A2A12" d="M12 44H88V52H12Z"/><ellipse cx="50" cy="47" rx="30" ry="3.2" fill="#FFE98A" opacity=".85"/>
+      <path ${k} fill="#B5743A" d="M12 52H88V86H12Z"/><path ${k} fill="#FFD24A" d="M24 52H31V86H24ZM69 52H76V86H69Z"/><path ${k} fill="#FFD24A" d="M12 52H88V58H12Z"/>
+      <rect ${k} x="42" y="52" width="16" height="14" rx="3" fill="#FFE98A"/><path d="M50 57v5" stroke="#3A2A1E" stroke-width="3" stroke-linecap="round"/>`),
+    bench: svg(`<path ${k} fill="#6B6F7A" d="M21 20H28V60H21ZM72 20H79V60H72Z"/><rect ${k} x="11" y="22" width="78" height="10" rx="3" fill="#F4B76D"/><rect ${k} x="11" y="37" width="78" height="10" rx="3" fill="#F4B76D"/>
+      <path ${k} fill="#6B6F7A" d="M19 64H27V89H19ZM73 64H81V89H73Z"/><rect ${k} x="7" y="55" width="86" height="10" rx="3" fill="#D18A45"/><rect ${k} x="9" y="65" width="82" height="5" rx="2" fill="#B5743A"/>
+      <path d="M16 26H50M16 41H44" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity=".5"/>`),
     classroom: svg(`<rect x="2" y="6" width="96" height="88" rx="12" fill="#FFF1CF" stroke="#3A2A1E" stroke-width="2.6"/><rect x="2" y="70" width="96" height="24" rx="0" fill="#F2D49B"/><path d="M2 70H98" stroke="#3A2A1E" stroke-width="2"/>
       <rect ${k} x="22" y="14" width="56" height="30" rx="3" fill="#B5743A"/><rect ${k} x="26" y="18" width="48" height="22" rx="1.5" fill="#2F6B4F"/><text x="33" y="35" font-family="var(--font-display),sans-serif" font-weight="800" font-size="13" fill="#F4F7F2">ABC</text>
       <circle cx="88" cy="22" r="7" fill="#FFFFFF" stroke="#3A2A1E" stroke-width="2.2"/><path d="M88 22V18M88 22h3" stroke="#3A2A1E" stroke-width="1.8" stroke-linecap="round"/>` + desk(2, 44, .5) + desk(50, 44, .5))
   };
 })();
+// Analog saat (Saat kaç?): kısa kol (akrep) kırmızı ve kalın, uzun kol (yelkovan) mavi ve ince.
+// o.nums === false: rakamlar çizilmez (saat kurma oyununda rakamlar ayrı düğmelerdir). o.ha: akrebin açısı (derece).
+function clockSVG(h, m, o){
+  o = o || {};
+  const ha = o.ha != null ? o.ha : ((h % 12) + m / 60) * 30, ma = m * 6, P = (r, n) => [(50 + r * Math.sin(n * Math.PI / 6)).toFixed(1), (50 - r * Math.cos(n * Math.PI / 6)).toFixed(1)];
+  let face = '';
+  for (let n = 1; n <= 12; n++){ const [x1, y1] = P(40.5, n), [x2, y2] = P(44.5, n); face += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3A2A1E" stroke-width="2.4" stroke-linecap="round"/>`; }
+  if (o.nums !== false) for (let n = 1; n <= 12; n++){ const [x, y] = P(31.5, n); face += `<text x="${x}" y="${(+y + 5).toFixed(1)}" text-anchor="middle" font-family="var(--font-display),sans-serif" font-weight="800" font-size="14.5" fill="#3A2A1E">${n}</text>`; }
+  return `<svg class="clock" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="48" fill="#FFFFFF" stroke="#3A2A1E" stroke-width="3"/><circle cx="50" cy="50" r="45.6" fill="#FFF8E6"/>${face}`
+    + `<g class="ck-h" style="transform:rotate(${ha}deg)"><path d="M50 56V26" stroke="#E5533D" stroke-width="7.5" stroke-linecap="round"/></g>`
+    + `<g class="ck-m" style="transform:rotate(${ma}deg)"><path d="M50 58V11" stroke="#2F6FCC" stroke-width="4.4" stroke-linecap="round"/></g><circle cx="50" cy="50" r="4.8" fill="#3A2A1E"/></svg>`;
+}
 function pic(w, small){
   if (w.color) return `<span class="blob" style="--blob:${w.color}"></span>`;
   if (w.prep) return `<span class="prep p-${w.prep}"><span class="emo pc">🐱</span><span class="emo pb">📦</span></span>`;   // kedi kutunun içinde / üstünde / altında / yanında
   if (w.pair) return `<span class="pairp"><span class="emo pl${w.pair === 'big' ? '' : ' dim'}">${w.e}</span><span class="emo ps${w.pair === 'small' ? '' : ' dim'}">${w.e}</span></span>`;   // büyük ve küçük yan yana; sorulan belirgin
   if (w.bar) return `<span class="bars"><i class="bl${w.bar === 'long' ? ' on' : ''}"></i><i class="bs${w.bar === 'short' ? ' on' : ''}"></i></span>`;                                   // uzun ve kısa şerit; sorulan renkli
   if (w.letter) return `<span class="duo letterpic"><span class="letter">${w.letter}<small>${w.letter.toLowerCase()}</small></span><span class="emo bdg">${w.b}</span></span>`;
-  if (w.svg) return `<span class="svgpic">${PIC_SVG[w.svg]}</span>`;                                                                                 // emojisi olmayan sınıf eşyaları: oyunun tarzında çizim
+  if (w.svg) return `<span class="svgpic">${PIC_SVG[w.svg]}</span>`;
+  if (w.clock) return `<span class="svgpic clockpic">${clockSVG(w.clock[0], w.clock[1])}</span>`;                                                          // saat: analog saat çizimi                                                                                 // emojisi olmayan sınıf eşyaları: oyunun tarzında çizim
   if (w.day) return `<span class="daycard"><i aria-hidden="true"></i><b lang="en">${w.day}</b></span>`;                                                          // haftanın günleri: takvim yaprağı
   if (w.b) return `<span class="duo"><span class="emo">${w.e}</span><span class="emo bdg">${w.b}</span></span>`;                                                                           // ana resim + anlamı netleştiren küçük resim
   if (w.shape) return shapeSVG(w.shape, w.fill);
@@ -3685,6 +3855,7 @@ function makePlacer(root, o){
     if (el && root.contains(el)){
       e.stopPropagation();
       if (locked() || el.disabled) return;
+      suppress = 0;                       // başka bir nesneye gerçek dokunuş: sıradaki hedef dokunuşu hayalet sayılmaz
       const again = selected === el;
       if (!again) setSel(el);
       if (o.onSelect) o.onSelect(el, again);
@@ -7218,15 +7389,90 @@ const SB_MINI = {
 const SB_BOOKBG = { book_hello: 'park', book_see: 'park', book_hungry: 'kitchen', book_teddy: 'room', book_day: 'room' };
 // Kitaplık rafları: kitaplar başlıklar altında toplanır.
 const SB_SHELVES = [
-  { tr: 'Büyük maceralar', en: 'Big adventures', books: ['adv1', 'bk_rocket', 'bk_pirate', 'bk_dragon'] },
-  { tr: 'Doğa ve hayvanlar', en: 'Nature and animals', books: ['bk_sea', 'bk_jungle', 'bk_farm'] },
+  { tr: 'Büyük maceralar', en: 'Big adventures', books: ['adv1', 'bk_rocket', 'bk_pirate', 'bk_dragon', 'bk_fire'] },
+  { tr: 'Doğa ve hayvanlar', en: 'Nature and animals', books: ['bk_sea', 'bk_jungle', 'bk_farm', 'bk_bee'] },
   { tr: 'Ev ve arkadaşlar', en: 'Home and friends', books: ['bk_teddy', 'bk_snow', 'bk_party'] }
 ];
+// Sonradan eklenen kitaplar (ses paketi 'story2'): kitaplıkta raflarına yerleşir, yolda maceraların sonuna eklenir.
+const SB_BOOKS2 = [
+  { id: 'bk_fire', tr: 'İtfaiye Geliyor', icon: '🚒', story: { title: 'The Fire Truck',
+    cover: { bg: 'road', a: [['🚒', 48, 92, 50, {}], ['🧑‍🚒', 86, 96, 18, {}]] },
+    pages: [
+      { bg: 'bigtree', a: [['🐈', 40, 96, 16, { id: 'mimi' }], ['🐕', 18, 96, 19, { id: 'max', f: 1, in: 'l' }]],
+        t: ['Mimi the cat climbs up a big tree.', 'Up, up, up! Now Mimi is stuck.', '“Help! I can\'t get down!” says Mimi.'],
+        c: [[0, 'mimi', 'to', 64, 44, 10], [1, 'mimi', 'shake'], [2, 'mimi', 'talk'], [2, 'mimi', 'feel', '💧'], [2, 'max', 'feel', '❗']] },
+      { bg: 'road', a: [['🐕', 14, 96, 18, { id: 'max', f: 1, in: 'l' }], ['🚒', 70, 92, 44, { id: 'truck', k: 'vehicles:fire truck' }]],
+        t: ['Max runs to get help.', 'Look! A big red truck!'], c: [[0, 'max', 'to', 30, 96], [1, 'max', 'feel', '❗']],
+        find: { id: 'truck', ask: 'Can you find the fire truck?', yes: 'It is a fire truck!', cue: [['truck', 'shake']], sfx: 'whoosh' } },
+      { bg: 'road', a: [['🐕', 30, 96, 18, { id: 'max', f: 1 }], ['🚒', 66, 92, 44, { id: 'truck', k: 'vehicles:fire truck' }], ['🧑‍🚒', 88, 97, 18, { id: 'firefighter', k: 'jobs:firefighter', hid: 1 }]],
+        t: ['A firefighter jumps out of the truck.', '“My friend is stuck in a tree!” says Max.', '“I can help!” says the firefighter.'],
+        c: [[0, 'firefighter', 'show'], [0, 'firefighter', 'hop'], [1, 'max', 'talk'], [2, 'firefighter', 'talk']] },
+      { bg: 'bigtree', a: [['🐈', 64, 44, 10, { id: 'mimi', z: 70 }], ['🪜', 87, 97, 14, { id: 'ladder' }], ['🧑‍🚒', 30, 97, 18, { id: 'firefighter', k: 'jobs:firefighter', in: 'l' }], ['🐕', 14, 96, 17, { id: 'max', f: 1, in: 'l' }]],
+        t: ['The firefighter needs a ladder.', 'A long, long ladder.'], c: [[0, 'firefighter', 'feel', '❓']],
+        find: { id: 'ladder', ask: 'Can you find the ladder?', yes: 'Here is the ladder!', move: { to: [52, 97], w: 26 } } },
+      { bg: 'bigtree', a: [['🐈', 64, 44, 10, { id: 'mimi', z: 70 }], ['🪜', 52, 97, 26, { id: 'ladder', z: 60 }], ['🧑‍🚒', 30, 97, 18, { id: 'firefighter', k: 'jobs:firefighter', z: 80 }], ['🐕', 14, 96, 17, { id: 'max', f: 1 }]],
+        t: ['The firefighter climbs up the ladder.', 'Up, up, up! Here you are, Mimi.', 'Now they climb down, down, down.'],
+        c: [[0, 'firefighter', 'to', 54, 62, 14], [1, 'mimi', 'to', 58, 52, 9], [1, 'mimi', 'fx', 'hearts'], [2, 'firefighter', 'to', 34, 97, 18], [2, 'mimi', 'to', 44, 97, 13]] },
+      { bg: 'road', a: [['🚒', 66, 92, 44, { id: 'truck', k: 'vehicles:fire truck' }], ['🧑‍🚒', 88, 97, 18, { id: 'firefighter', k: 'jobs:firefighter' }], ['🐈', 36, 97, 14, { id: 'mimi' }], ['🐕', 18, 96, 18, { id: 'max', f: 1 }]],
+        t: ['“Thank you, firefighter!” says Mimi.', 'Mimi and Max wave goodbye.', 'Bye-bye, fire truck!'],
+        c: [[0, 'mimi', 'talk'], [0, 'mimi', 'fx', 'hearts'], [1, 'mimi', 'wave'], [1, 'max', 'wave'], [2, 'firefighter', 'hide'], [2, 'truck', 'to', 130, 92]] }
+    ] } },
+  { id: 'bk_bee', tr: 'Küçük Arı', icon: '🐝', story: { title: 'The Little Bee',
+    cover: { bg: 'garden', a: [['🌻', 34, 96, 22, {}], ['🌻', 64, 96, 26, {}], ['🐝', 50, 44, 14, { sh: 0, m: 'fly' }]] },
+    pages: [
+      { bg: 'bigtree', a: [['🐝', 42, 36, 9, { id: 'bee', k: 'bugs:bee', sh: 0, m: 'fly' }]],
+        t: ['A little bee lives in a big tree.', '“I want to make honey!” says the bee.', '“But I need flowers.”'],
+        c: [[0, 'bee', 'to', 30, 52], [1, 'bee', 'talk'], [1, 'bee', 'spin'], [2, 'bee', 'talk'], [2, 'bee', 'feel', '❓']] },
+      { bg: 'park', a: [['🐝', 8, 40, 8, { id: 'bee', k: 'bugs:bee', sh: 0, m: 'fly', in: 'l' }], ['🐞', 25, 66, 6, { id: 'ladybug', k: 'bugs:ladybug', z: 80 }]],
+        t: ['The bee flies to the park.', 'Who is on the bench?'], c: [[0, 'bee', 'to', 50, 40]],
+        find: { id: 'ladybug', ask: 'Can you find the ladybug?', yes: 'It is a ladybug! Red with black spots.', cue: [['ladybug', 'hop']] } },
+      { bg: 'park', a: [['🐝', 44, 46, 8, { id: 'bee', k: 'bugs:bee', sh: 0, m: 'fly' }], ['🐞', 25, 66, 6, { id: 'ladybug', k: 'bugs:ladybug', z: 80 }]],
+        t: ['“Where are the flowers?” asks the bee.', '“I don\'t know,” says the ladybug.', '“Ask the snail!”'],
+        c: [[0, 'bee', 'talk'], [1, 'ladybug', 'talk'], [1, 'ladybug', 'feel', '❓'], [2, 'ladybug', 'talk']] },
+      { bg: 'yard', a: [['🐝', 8, 40, 8, { id: 'bee', k: 'bugs:bee', sh: 0, m: 'fly', in: 'l' }], ['🐌', 62, 95, 13, { id: 'snail', k: 'bugs:snail' }]],
+        t: ['The snail is very, very slow.', '“Where are the flowers?” asks the bee.', '“Fly over the fence!” says the snail.'],
+        c: [[0, 'snail', 'to', 56, 95], [1, 'bee', 'to', 40, 52], [1, 'bee', 'talk'], [2, 'snail', 'talk']] },
+      { bg: 'meadow', a: [['🐝', 8, 36, 8, { id: 'bee', k: 'bugs:bee', sh: 0, m: 'fly', in: 'l' }], ['🌻', 26, 97, 18, { id: 'f', k: 'bugs:sunflower' }], ['🌻', 48, 98, 21, { id: 'f', k: 'bugs:sunflower' }], ['🌻', 72, 97, 18, { id: 'f', k: 'bugs:sunflower' }]],
+        t: ['The bee flies over the fence.', 'Look! Sunflowers!'], c: [[0, 'bee', 'to', 50, 30], [1, 'bee', 'spin'], [1, 'f', 'grow']],
+        cnt: { id: 'f', say: 'Three sunflowers!' } },
+      { bg: 'meadow', a: [['🌻', 26, 97, 18, { k: 'bugs:sunflower' }], ['🌻', 72, 97, 18, { k: 'bugs:sunflower' }], ['🐝', 50, 52, 9, { id: 'bee', k: 'bugs:bee', sh: 0, m: 'fly' }], ['🍯', 50, 97, 12, { id: 'honey', k: 'food:honey', hid: 1 }],
+        ['🐞', 38, 98, 6, { id: 'ladybug', k: 'bugs:ladybug', in: 'l' }], ['🐌', 64, 98, 11, { id: 'snail', k: 'bugs:snail', in: 'r' }]],
+        t: ['The bee makes sweet honey.', '“Here you are, friends!” says the bee.', '“Thank you, little bee!” says the snail.'],
+        c: [[0, 'honey', 'show'], [0, 'honey', 'fx', 'sparkles'], [1, 'bee', 'talk'], [1, 'bee', 'spin'], [2, 'snail', 'talk'], [2, 'ladybug', 'hop'], [2, 'bee', 'fx', 'hearts']] }
+    ] } }
+];
+// Uyku masalı: bahçeye iyi geceler (sakin anlatım, tek ses).
+SB_NIGHT.push({ id: 'night6', tr: 'İyi geceler bahçe', icon: '🐇', story: { title: 'Good night, garden', calm: 1,
+  cover: { bg: 'garden', dusk: [60, 46], a: [['🐇', 50, 96, 24, { cls: 'dim sleep', z: 320 }], ['🌻', 22, 97, 16, { z: 310, cls: 'dim' }], ['🌻', 80, 97, 16, { z: 310, cls: 'dim' }]].concat(SB_SKYSTARS(5, SB_SKY_R)) },
+  pages: [
+    { bg: 'garden', a: [['🐇', 34, 96, 22, { id: 'bunny', k: 'animals:rabbit', in: 'l' }], ['🌻', 74, 97, 16, { k: 'bugs:sunflower' }]],
+      t: ['Once upon a time, a little bunny lived in a garden.', 'Every evening, the bunny said good night to the garden.'], c: [[0, 'bunny', 'hop'], [1, 'bunny', 'wave']] },
+    { bg: 'sunset', a: [['🐇', 30, 96, 22, { id: 'bunny', k: 'animals:rabbit' }], ['🐦', 70, 34, 7, { id: 'bird', sh: 0, m: 'fly' }]],
+      t: ['One evening, the sun went down, down, down.', 'The sky turned pink and gold.'], c: [[0, 'bird', 'to', 46, 24], [1, 'bunny', 'grow']] },
+    { bg: 'garden', dusk: [60, 46], a: [['🐇', 34, 96, 22, { id: 'bunny', k: 'animals:rabbit', z: 320, cls: 'dim' }], ['🌻', 74, 97, 16, { k: 'bugs:sunflower', z: 310, cls: 'dim' }]].concat(SB_SKYSTARS(0, SB_SKY_R)),
+      t: ['Then the big round moon came up.', 'The stars came out, one by one.'], c: [[1, 's1', 'show'], [1, 's2', 'show', 450], [1, 's3', 'show', 900], [1, 's4', 'show', 1350], [1, 's5', 'show', 1800]] },
+    { bg: 'garden', dusk: [60, 46], a: [['🐇', 28, 96, 22, { id: 'bunny', k: 'animals:rabbit', z: 320, cls: 'dim' }], ['🌻', 70, 97, 18, { k: 'bugs:sunflower', z: 310, cls: 'dim' }], ['🐝', 56, 62, 7, { id: 'bee', k: 'bugs:bee', sh: 0, m: 'fly', z: 330, cls: 'dim' }], SB_ZZZ(78, 66)].concat(SB_SKYSTARS(5, SB_SKY_R)),
+      t: ['“Good night, little bee,” said the bunny.', '“Buzz… good night,” said the bee.', 'And the bee curled up in a sunflower.'], c: [[0, 'bunny', 'wave'], [1, 'bee', 'talk'], [2, 'bee', 'to', 70, 76, 5], [2, 'z', 'show', 1300]] },
+    { bg: 'yard', dusk: [338, 46], a: [['🐇', 26, 96, 22, { id: 'bunny', k: 'animals:rabbit', z: 320, cls: 'dim' }], ['🐌', 66, 96, 13, { id: 'snail', k: 'bugs:snail', z: 320, cls: 'dim' }], SB_ZZZ(72, 76)].concat(SB_SKYSTARS(5)),
+      t: ['“Good night, little snail,” said the bunny.', '“Good night,” said the snail, very slowly.', 'And the snail tucked in, safe in its shell.'], c: [[0, 'bunny', 'wave'], [1, 'snail', 'talk'], [2, 'z', 'show', 1200]] },
+    { bg: 'yard', dusk: [338, 46], a: [['🐇', 26, 96, 22, { id: 'bunny', k: 'animals:rabbit', z: 320, cls: 'dim' }], ['🐞', 60, 86, 6, { id: 'ladybug', k: 'bugs:ladybug', z: 320, cls: 'dim' }], ['🌿', 70, 98, 18, { k: 'nature:leaf', z: 330, cls: 'dim' }], SB_ZZZ(78, 72)].concat(SB_SKYSTARS(5)),
+      t: ['“Good night, little ladybug,” said the bunny.', '“Good night,” whispered the ladybug.', 'And the ladybug hid under a green leaf.'], c: [[0, 'bunny', 'wave'], [1, 'ladybug', 'talk'], [2, 'ladybug', 'to', 70, 96, 5], [2, 'z', 'show', 1200]] },
+    { bg: 'pond', dusk: [334, 52], a: [['🐇', 22, 97, 22, { id: 'bunny', k: 'animals:rabbit', z: 320, cls: 'dim' }], ['🐸', 64, 90, 16, { id: 'frog', k: 'animals:frog', z: 320, cls: 'dim' }], SB_ZZZ(74, 62)].concat(SB_SKYSTARS(5)),
+      t: ['“Good night, little frog,” said the bunny.', '“Ribbit… good night,” said the frog.', 'And the frog closed two big eyes.'], c: [[0, 'bunny', 'wave'], [1, 'frog', 'talk'], [2, 'frog', 'nap', 600], [2, 'z', 'show', 1200]] },
+    { bg: 'garden', dusk: [60, 46], a: [['🐇', 30, 96, 22, { id: 'bunny', k: 'animals:rabbit', z: 320, cls: 'dim' }], ['🌻', 70, 97, 18, { k: 'bugs:sunflower', z: 310, cls: 'dim' }]].concat(SB_SKYSTARS(5, SB_SKY_R)),
+      t: ['The little bunny gave a big, big yawn.', '“Now it is my turn to sleep,” said the bunny.'], c: [[0, 'bunny', 'grow'], [1, 'bunny', 'talk']] },
+    { bg: 'garden', dusk: [60, 46], a: [['🐇', 22, 96, 22, { id: 'bunny', k: 'animals:rabbit', z: 320, cls: 'dim' }], ['🌿', 58, 98, 24, { z: 310, cls: 'dim' }], ['🌿', 72, 98, 20, { z: 310, cls: 'dim', f: 1 }]].concat(SB_SKYSTARS(5, SB_SKY_R)),
+      t: ['Hop… hop… the bunny went home, slow and sleepy.', 'Home was a soft bed of warm grass.'], c: [[0, 'bunny', 'to', 64, 96, 20]] },
+    { bg: 'garden', dusk: [60, 46], a: [['🐇', 64, 96, 20, { id: 'bunny', k: 'animals:rabbit', z: 320, cls: 'dim' }], ['🌿', 52, 98, 24, { z: 330, cls: 'dim' }], ['🌿', 78, 98, 20, { z: 330, cls: 'dim', f: 1 }], SB_ZZZ(74, 70)].concat(SB_SKYSTARS(5, SB_SKY_R)),
+      t: ['“Good night, garden,” said the bunny.', 'Then the bunny closed two sleepy eyes.'], c: [[0, 'bunny', 'talk'], [1, 'bunny', 'nap', 600], [1, 'z', 'show', 1200]] },
+    { bg: 'garden', dusk: [60, 46], a: [['🐇', 64, 96, 20, { k: 'animals:rabbit', z: 320, cls: 'dim sleep' }], ['🌿', 52, 98, 24, { z: 330, cls: 'dim' }], ['🌿', 78, 98, 20, { z: 330, cls: 'dim', f: 1 }], ['💤', 74, 70, 7, { sh: 0, m: 'fly', z: 400 }]].concat(SB_SKYSTARS(5, SB_SKY_R)),
+      t: ['And the whole garden slept all night long.', 'Good night, little bunny. Sweet dreams.'], c: [] }
+  ] } });
 /*SB-END*/
-const SBART = {"☂":[0,0,0],"☔":[0,1,0],"⚽":[0,2,0],"⛄":[0,3,0],"⛱":[0,4,0],"⛵":[0,5,0],"✨":[0,6,0],"❄":[0,7,0],"❓":[0,0,1],"❗":[0,1,1],"❤":[0,2,1],"⭐":[0,3,1],"🌈":[0,4,1],"🌕":[0,5,1],"🌙":[0,6,1],"🌜":[0,7,1],"🌧":[0,0,2],"🌲":[0,1,2],"🌳":[0,2,2],"🌴":[0,3,2],"🌵":[0,4,2],"🌷":[0,5,2],"🌸":[0,6,2],"🌻":[0,7,2],"🌼":[0,0,3],"🌿":[0,1,3],"🍄":[0,2,3],"🍌":[0,3,3],"🍎":[0,4,3],"🍞":[0,5,3],"🍦":[0,6,3],"🍪":[0,7,3],"🍯":[0,0,4],"🍰":[0,1,4],"🍲":[0,2,4],"🎁":[0,3,4],"🎂":[0,4,4],"🎈":[0,5,4],"🎒":[0,6,4],"🎩":[0,7,4],"🎵":[0,0,5],"🏝":[0,1,5],"🐁":[0,2,5],"🐄":[0,3,5],"🐇":[0,4,5],"🐈":[0,5,5],"🐉":[0,6,5],"🐎":[0,7,5],"🐑":[0,0,6],"🐒":[0,1,6],"🐔":[0,2,6],"🐕":[0,3,6],"🐖":[0,4,6],"🐘":[0,5,6],"🐙":[0,6,6],"🐚":[0,7,6],"🐝":[0,0,7],"🐟":[0,1,7],"🐠":[0,2,7],"🐢":[0,3,7],"🐥":[0,4,7],"🐦":[0,5,7],"🐧":[0,6,7],"🐪":[0,7,7],"🐫":[1,0,0],"🐳":[1,1,0],"🐸":[1,2,0],"🐿":[1,3,0],"👑":[1,4,0],"👒":[1,5,0],"👗":[1,6,0],"👟":[1,7,0],"👢":[1,0,1],"💎":[1,1,1],"💤":[1,2,1],"💧":[1,3,1],"📖":[1,4,1],"📦":[1,5,1],"🔥":[1,6,1],"🗺":[1,7,1],"🚀":[1,0,2],"🚂":[1,1,2],"🚌":[1,2,2],"🚗":[1,3,2],"🚜":[1,4,2],"🚲":[1,5,2],"🛷":[1,6,2],"🥕":[1,7,2],"🥚":[1,0,3],"🥛":[1,1,3],"🦀":[1,2,3],"🦁":[1,3,3],"🦆":[1,4,3],"🦉":[1,5,3],"🦋":[1,6,3],"🦒":[1,7,3],"🦔":[1,0,4],"🦜":[1,1,4],"🧀":[1,2,4],"🧣":[1,3,4],"🧤":[1,4,4],"🧥":[1,5,4],"🧦":[1,6,4],"🧸":[1,7,4],"🪁":[1,0,5],"🪙":[1,1,5],"🪨":[1,2,5],"🪵":[1,3,5]};/*END-SBART*/
+const SBART = {"☂":[0,0,0],"☔":[0,1,0],"⚽":[0,2,0],"⛄":[0,3,0],"⛱":[0,4,0],"⛵":[0,5,0],"✨":[0,6,0],"❄":[0,7,0],"❓":[0,0,1],"❗":[0,1,1],"❤":[0,2,1],"⭐":[0,3,1],"🌕":[0,4,1],"🌙":[0,5,1],"🌜":[0,6,1],"🌧":[0,7,1],"🌲":[0,0,2],"🌳":[0,1,2],"🌴":[0,2,2],"🌵":[0,3,2],"🌷":[0,4,2],"🌸":[0,5,2],"🌻":[0,6,2],"🌼":[0,7,2],"🌿":[0,0,3],"🍄":[0,1,3],"🍌":[0,2,3],"🍎":[0,3,3],"🍞":[0,4,3],"🍦":[0,5,3],"🍪":[0,6,3],"🍯":[0,7,3],"🍰":[0,0,4],"🍲":[0,1,4],"🎁":[0,2,4],"🎂":[0,3,4],"🎈":[0,4,4],"🎒":[0,5,4],"🎩":[0,6,4],"🎵":[0,7,4],"🏝":[0,0,5],"🐁":[0,1,5],"🐄":[0,2,5],"🐇":[0,3,5],"🐈":[0,4,5],"🐉":[0,5,5],"🐌":[0,6,5],"🐎":[0,7,5],"🐑":[0,0,6],"🐒":[0,1,6],"🐔":[0,2,6],"🐕":[0,3,6],"🐖":[0,4,6],"🐘":[0,5,6],"🐙":[0,6,6],"🐚":[0,7,6],"🐝":[0,0,7],"🐞":[0,1,7],"🐟":[0,2,7],"🐠":[0,3,7],"🐢":[0,4,7],"🐥":[0,5,7],"🐦":[0,6,7],"🐧":[0,7,7],"🐪":[1,0,0],"🐳":[1,1,0],"🐸":[1,2,0],"🐿":[1,3,0],"👑":[1,4,0],"👒":[1,5,0],"👗":[1,6,0],"👟":[1,7,0],"👢":[1,0,1],"💤":[1,1,1],"💧":[1,2,1],"📖":[1,3,1],"📦":[1,4,1],"🔥":[1,5,1],"🗺":[1,6,1],"🚀":[1,7,1],"🚂":[1,0,2],"🚌":[1,1,2],"🚒":[1,2,2],"🚗":[1,3,2],"🚜":[1,4,2],"🚲":[1,5,2],"🛷":[1,6,2],"🥕":[1,7,2],"🥚":[1,0,3],"🥛":[1,1,3],"🦀":[1,2,3],"🦁":[1,3,3],"🦆":[1,4,3],"🦉":[1,5,3],"🦋":[1,6,3],"🦒":[1,7,3],"🦔":[1,0,4],"🦜":[1,1,4],"🧀":[1,2,4],"🧑‍🚒":[1,3,4],"🧣":[1,4,4],"🧤":[1,5,4],"🧥":[1,6,4],"🧦":[1,7,4],"🧸":[1,0,5],"🪁":[1,1,5],"🪜":[1,2,5],"🪨":[1,3,5],"🪵":[1,4,5]};/*END-SBART*/
 const SB_MINI_STOP = id => ({ id, type: 'adventure', tr: SB_MINI[id].tr, icon: SB_MINI[id].icon, lines: [], story: SB_MINI[id].story });
 const SB_NIGHT_STOPS = SB_NIGHT.map(B => ({ id: B.id, type: 'adventure', tr: B.tr, icon: B.icon, lines: [], story: B.story }));
-const SB_STOPS = [{ id: 'adv1', type: 'adventure', tr: 'Büyük Macera', icon: '🗺️', lines: [], story: SB_STORY }].concat(SB_BOOKS.map(B => ({ id: B.id, type: 'adventure', tr: B.tr, icon: B.icon, lines: [], story: B.story })));
+const SB_STOPS = [{ id: 'adv1', type: 'adventure', tr: 'Büyük Macera', icon: '🗺️', lines: [], story: SB_STORY }].concat(SB_BOOKS.concat(SB_BOOKS2).map(B => ({ id: B.id, type: 'adventure', tr: B.tr, icon: B.icon, lines: [], story: B.story })));
 // Bir kitabın bütün sayfaları (kapak ve seçim kartları dahil değil).
 const sbPagesOf = st => st.pages ? st.pages : st.open.concat(st.close, st.places.reduce((a, P) => a.concat(P.pages, P.fork.a.pages, P.fork.b.pages), []));
 const sbCardsOf = st => [st.cover].concat(st.places ? st.places.reduce((a, P) => a.concat(P.card, P.fork.a.card, P.fork.b.card), []) : []);
@@ -7264,11 +7510,13 @@ function sbLines(st){
 }
 /* ---------- kelime kartı: konuya uygun boyalı arka plan ---------- */
 // Somut kelimelerde resim, geçtiği yerin önünde durur (inek çiftlikte, elma masada, otobüs yolda). Soyut kelimelerde (renk, sayı, duygu…) arka plan yoktur.
-const CARD_BG = { animals: 'park', fruits: 'table', vegetables: 'table', food: 'table', vehicles: 'road', clothes: 'nook', toys: 'nook', home: 'nook' };
+const CARD_BG = { animals: 'park', fruits: 'table', vegetables: 'table', food: 'table', vehicles: 'road', clothes: 'nook', toys: 'nook', home: 'nook', sea: 'sea', bugs: 'garden' };
 const CARD_BG_WORD = { cow: 'farm', horse: 'farm', sheep: 'farm', chicken: 'farm', pig: 'farm', duck: 'pond', frog: 'pond', turtle: 'pond', fish: 'sea', lion: 'savanna', tiger: 'jungle', elephant: 'savanna', monkey: 'jungle', giraffe: 'savanna',
   bear: 'forest', rabbit: 'meadow', boat: 'water', ship: 'water', train: 'rails', rocket: 'space', airplane: 'sky', helicopter: 'sky', kite: 'sky', tree: 'meadow', flower: 'meadow', leaf: 'meadow', house: 'park',
   camel: 'desert', butterfly: 'meadow', tractor: 'farm', door: '', window: '', bathtub: '',
-  cup: 'table', spoon: 'table', phone: 'table', mushroom: 'forest', water: '' };   // deve parkta, traktör şehir yolunda değil; kapı/pencere/küvet halıda tek başına durmaz; fincan, kaşık, telefon yerde değil masada; benekli mantar ormanda biter; masada kocaman su damlası durmaz
+  cup: 'table', spoon: 'table', phone: 'table', mushroom: 'forest', water: '',
+  firefighter: 'road', chef: 'kitchen', farmer: 'farm', pilot: 'sky', builder: 'road', astronaut: 'space', artist: 'nook', singer: 'party', mechanic: 'road', scientist: 'school',
+  crab: 'beach', shell: 'beach', seal: 'snow', penguin: 'snow' };   // deve parkta, traktör şehir yolunda değil; kapı/pencere/küvet halıda tek başına durmaz; fincan, kaşık, telefon yerde değil masada; benekli mantar ormanda biter; masada kocaman su damlası durmaz
 const cardBg = w => { if (!w || !w.key || !w.e || w.b || w.pair || w.prep || w.letter) return ''; const q = w.key.split(':'); return q[1] in CARD_BG_WORD ? CARD_BG_WORD[q[1]] : CARD_BG[q[0]] || ''; };
 /* ---------- resimli kitap: sayfa resmi ve kitaplık ---------- */
 const SB_ALIVE = '🦉🐈🐕🐇🦆🐢🦀🐪🐫🐿🦔🐝🐦🐁🐉🐙🐳🐠🐟🐧🐔🐥🐄🐖🐑🐎🐒🐘🦜🦁🦒🐸🦋';
@@ -7322,6 +7570,51 @@ const SORT = (id, tr, icon, bins, ask, items) => ({ id, type: 'sort', tr, icon, 
 const COUNT = (id, tr, icon, items) => ({ id, type: 'count', tr, icon, items, lines: items.map(it => [it[0], it[3]]) });
 // Boyama: "Colour the apple red!" → çocuk doğru rengi seçer, resim boyanır.  items: [çizim, renk, istek, sonuç]
 const PAINT = (id, tr, icon, items) => ({ id, type: 'paint', tr, icon, items, lines: items.map(it => [it[1], it[3]]) });
+// ---- Sonradan eklenen oyunlar ----
+// Gölge eşleştirme: her turda üç renkli resim ve üç gölge; resme dokunulup gölgesine dokunulur (ya da sürüklenir).  rounds: [[[kelime, cümle] ×3], …]
+// pair: gölge yerine o eşyayı kullanan kişi ("Kime lazım?").  rounds: [[[eşya, kişi, cümle] ×3], …] — kayıtta kişinin kelimesi güçlenir.
+const SHADOW = (id, tr, icon, rounds, pair) => ({ id, type: 'shadow', tr, icon, rounds, pair: !!pair,
+  lines: rounds.reduce((a, r) => a.concat(r.map(it => pair ? [it[1], it[2]] : [it[0], it[1]])), []) });
+// Nerede saklandı? Sahnede büyük bir eşya (oda: masa, bahçe: bank) ve bir kap (kutu, kova). Her yer tek bir edat: masanın üstü / altı, kutunun içi / yanı.
+// Tur: { k: saklanan, p: 'in' | 'on' | 'under' | 'next', cmd: "Put the cat in the box!" (çocuk koyar) ya da find: 1 (üç küçük resimden doğrusunu seçer), line }
+const PREP_KEY = { in: 'opposites:in', on: 'opposites:on', under: 'opposites:under', next: 'opposites:next to' };
+const HIDE = (id, tr, icon, skin, rounds) => ({ id, type: 'hide', tr, icon, skin, rounds, lines: rounds.map(r => [PREP_KEY[r.p], r.line]),
+  say: rounds.filter(r => r.cmd).map(r => r.cmd) });
+// Havaya göre giyin: "It's rainy!" — önce açık komut ("Put on the boots!"), sonra "What else does Nini need?" (çocuk düşünür).
+// Tur: { w: 'sunny' | 'rainy' | 'snowy', bg, rain?, need: [[kelime, cümle], [kelime, cümle]], opts: [yanlış kelimeler] }
+const DRESS = (id, tr, icon, rounds) => ({ id, type: 'dress', tr, icon, rounds, lines: rounds.reduce((a, r) => a.concat(r.need), []) });
+// Giysi Nini'nin neresine konur
+const DRESS_AT = { 'clothes:hat': 'head', 'clothes:cap': 'head', 'clothes:glasses': 'eyes', 'weather:sunglasses': 'eyes', 'clothes:scarf': 'neck', 'clothes:coat': 'body', 'clothes:T-shirt': 'body', 'clothes:dress': 'body',
+  'weather:shorts': 'legs', 'clothes:pants': 'legs', 'clothes:gloves': 'hand', 'clothes:boots': 'feet', 'clothes:shoes': 'feet', 'weather:sandals': 'feet', 'clothes:socks': 'feet', 'seasons:umbrella': 'umb' };
+// Saklambaç sahnesinin eşyaları (oyunun tarzında çizim): masa / bank, kutu / kova (kabın arkası ve önü ayrı: içindeki hayvan önünün arkasında kalır)
+const HIDE_SVG = (() => {
+  const k = 'stroke="#3A2A1E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  const svg = (vb, inner) => `<svg viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${inner}</svg>`;
+  return {
+    table: svg('0 0 200 120', `<rect ${k} x="30" y="18" width="12" height="96" rx="3" fill="#B5743A"/><rect ${k} x="158" y="18" width="12" height="96" rx="3" fill="#B5743A"/>
+      <rect ${k} x="8" y="18" width="14" height="100" rx="3" fill="#D18A45"/><rect ${k} x="178" y="18" width="14" height="100" rx="3" fill="#D18A45"/>
+      <rect ${k} x="2" y="6" width="196" height="18" rx="5" fill="#F4B76D"/><path d="M12 11H120" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>`),
+    bench: svg('0 0 200 120', `<rect ${k} x="16" y="-2" width="10" height="70" rx="3" fill="#2F8F5B"/><rect ${k} x="174" y="-2" width="10" height="70" rx="3" fill="#2F8F5B"/>
+      <rect ${k} x="10" y="6" width="180" height="12" rx="4" fill="#C98645"/><rect ${k} x="10" y="24" width="180" height="12" rx="4" fill="#C98645"/>
+      <rect ${k} x="20" y="50" width="12" height="68" rx="3" fill="#2F8F5B"/><rect ${k} x="168" y="50" width="12" height="68" rx="3" fill="#2F8F5B"/>
+      <rect ${k} x="2" y="44" width="196" height="14" rx="5" fill="#E0A55E"/><path d="M12 49H110" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>`),
+    boxB: svg('0 0 100 100', `<path ${k} fill="#B07A3E" d="M10 22L22 10H78L90 22Z"/><path ${k} fill="#C8914F" d="M10 22L0 4L22 10Z"/><path ${k} fill="#C8914F" d="M90 22L100 4L78 10Z"/>`),
+    boxF: svg('0 0 100 100', `<path ${k} fill="#E2A65E" d="M10 22H90V96H10Z"/><path ${k} fill="#D39248" d="M10 22L22 40H78L90 22Z" opacity=".0"/>
+      <path d="M44 22V96" stroke="#F6D49B" stroke-width="10"/><path d="M16 30H70" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>`),
+    bucketB: svg('0 0 100 100', `<path d="M14 24Q50 -2 86 24" fill="none" stroke="#3A2A1E" stroke-width="5" stroke-linecap="round"/><path d="M14 24Q50 -2 86 24" fill="none" stroke="#8FA3B8" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse ${k} cx="50" cy="26" rx="40" ry="10" fill="#2E6FA8"/>`),
+    bucketF: svg('0 0 100 100', `<path ${k} fill="#4C9BFF" d="M10 26Q50 40 90 26L80 94Q50 102 20 94Z"/><path d="M20 38Q24 70 26 88" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+      <path d="M12 30Q50 44 88 30" fill="none" stroke="#2F6FCC" stroke-width="3"/>`)
+  };
+})();
+const HIDE_SKINS = { room: { bg: 'nook', big: 'table', small: 'box' }, garden: { bg: 'garden', big: 'bench', small: 'bucket' } };
+// Saklambaç sahnesi. who: { e: resim, p: edat } (yoksa boş), zones: koyma yerleri gösterilsin mi
+function hideScene(skin, who, zones){
+  const K = HIDE_SKINS[skin], sm = K.small;
+  return `<div class="hs ${skin}" data-skin="${skin}">${SCENES[K.bg]()}<span class="hs-o hs-big">${HIDE_SVG[K.big]}</span><span class="hs-o hs-sb">${HIDE_SVG[sm + 'B']}</span><span class="hs-o hs-sf">${HIDE_SVG[sm + 'F']}</span>
+    ${who ? `<span class="hs-a p-${who.p}${who.arrive ? ' arrive' : ''}"><span class="emo">${who.e}</span></span>` : ''}
+    ${zones ? ['on', 'under', 'in', 'next'].map(z => `<button class="hs-z p-${z}" data-zone="${z}" aria-label="${{ on: 'üstüne', under: 'altına', in: 'içine', next: 'yanına' }[z]}"></button>`).join('') : ''}</div>`;
+}
 // ---- Sayılar konusunun oyunları ----
 const NUM_EN = CATS.find(c => c.id === 'numbers').words.reduce((a, w) => { a[w.num] = w.en; return a; }, ['']);      // 1–30
 const NUM_MAX = NUM_EN.length - 1;
@@ -7436,15 +7729,22 @@ const AGE79 = () => me().age === '79';
 const agePath = () => PATH.filter(st => is79(st) === AGE79());
 // Harf → anahtar kelime (resmi ve sesi). İlk bölümde Türkçedeki gibi okunan harfler, ikincide yeni sesler.
 const PHON = { m: 'nature:moon', s: 'nature:sun', t: 'numbers:ten', p: 'school:pen', n: 'reading:net', e: 'food:egg', i: 'reading:insect',
-  b: 'home:bed', d: 'reading:dad', k: 'reading:kid', l: 'body:leg', f: 'reading:fan', g: 'toys:gift', h: 'clothes:hat', r: 'colors:red', a: 'fruits:apple' };
+  b: 'home:bed', d: 'reading:dad', k: 'reading:kid', l: 'body:leg', f: 'reading:fan', g: 'toys:gift', h: 'clothes:hat', r: 'colors:red', a: 'fruits:apple',
+  sh: 'vehicles:ship', ch: 'food:cheese', th: 'numbers:three' };        // Okuma 3: iki harf, tek ses
+const PHON_NEW = ['sh', 'ch', 'th'];          // sonradan eklenen sesler: kayıtları 'r79b' paketinde
+// Kelimeyi seslerine böler: "ship" -> sh i p (iki harfli ses tek kart olur)
+const segs = t => t.match(/sh|ch|th|./g) || [];
 const snd = l => '/' + l + '/';
 // Kayıt bulunamazsa cihaz sesinin okuyacağı yaklaşık biçim
-const SND_TTS = { m: 'mmm', s: 'sss', t: 'tuh', p: 'puh', n: 'nnn', e: 'eh', i: 'ih', b: 'buh', d: 'duh', k: 'kuh', l: 'lll', f: 'fff', g: 'guh', h: 'huh', r: 'rrr', a: 'aah', 'ə': 'uh' };
+const SND_TTS = { m: 'mmm', s: 'sss', t: 'tuh', p: 'puh', n: 'nnn', e: 'eh', i: 'ih', b: 'buh', d: 'duh', k: 'kuh', l: 'lll', f: 'fff', g: 'guh', h: 'huh', r: 'rrr', a: 'aah', 'ə': 'uh', sh: 'shh', ch: 'ch', th: 'th' };
 // Okunan kelimeler: yazılış → resimli kelime
 const RWORD = { pen: 'school:pen', ten: 'numbers:ten', net: 'reading:net', pet: 'reading:pet', tent: 'reading:tent', nest: 'reading:nest', pin: 'reading:pin', tin: 'reading:tin',
   sit: 'reading:sit', sip: 'reading:sip', mint: 'reading:mint', men: 'reading:men', bed: 'home:bed', red: 'colors:red', leg: 'body:leg', hen: 'reading:hen', hat: 'clothes:hat',
   bag: 'school:bag', map: 'reading:map', fan: 'reading:fan', hand: 'body:hand', lamp: 'reading:lamp', pig: 'reading:pig', milk: 'food:milk', bell: 'reading:bell', gift: 'toys:gift',
-  sad: 'feelings:sad', desk: 'school:desk', book: 'home:book' };
+  sad: 'feelings:sad', desk: 'school:desk', book: 'home:book',
+  ship: 'vehicles:ship', fish: 'animals:fish', dish: 'reading2:dish', shell: 'sea:shell', chess: 'reading2:chess', chest: 'reading2:chest', bench: 'reading2:bench',
+  bath: 'reading2:bath', math: 'reading2:math', think: 'reading2:think' };
+const RWORD_NEW = ['ship', 'fish', 'dish', 'shell', 'chess', 'chest', 'bench', 'bath', 'math', 'think'];      // Okuma 3 kelimeleri ('r79b' paketi)
 const rw = x => WORD[RWORD[x] || x];
 // Ezber kelimeler: kitapta altı çizili görünür
 const SIGHT = ['i', 'a', 'is', 'in', 'it', 'see', 'the', 'has', 'my', 'no'];
@@ -7459,6 +7759,15 @@ const R_SPELL = (id, words, extra) => ({ id, type: 'spell', tr: 'Kelimeyi yaz', 
 const R_BUILD = (id, items) => ({ id, type: 'build', tr: 'Cümle kur', icon: '🧩', items, lines: items.map(it => [it[0], it[1]]) });       // [resim, cümle]
 // Konuşalım: bir karakter sorar, çocuk Nini'ye doğru cevabı seçtirir. dlg: [['b' | 'w', söz]] (b: Nini, w: karakter)
 const R_TALK = (id, tr, icon, who, dlg, turns) => ({ id, type: 'talk', tr, icon, who, dlg, turns, lines: turns.filter(t => t.show).map(t => [t.show, t.opts[t.a]]) });
+// Saat kaç?: tur [kip, saat, dakika] — 'r': saati oku (doğru cümleyi seç), 's': saati kur (rakama dokun, akrep oraya gider).
+const timeSay = (h, m) => "It's " + timeName(h, m) + '.';
+const makeIt = (h, m) => 'Make it ' + timeName(h, m) + '!';
+const timeKey = (h, m) => 'time:' + timeName(h, m);
+const R_CLOCK = (id, tr, icon, rounds) => ({ id, type: 'clock', tr, icon, rounds, lines: rounds.map(r => [timeKey(r[1], r[2]), timeSay(r[1], r[2])]) });
+// Kasabam haritası: tur { lots: [beş yer; 'HOME' Nini'nin evi], ask: [[aranan yer, 'next', yanındaki] | [aranan yer, 'between', biri, öteki]] }.
+// Sorulan yerler ve ev kapalı başlar; ipucu yalnızca açık yerlere dayanır ve tek bir kapalı yeri gösterir.
+const townClue = (R, q) => { const nm = i => say(WORD['town:' + R.lots[i]]); return q[1] === 'between' ? `The ${nm(q[0])} is between the ${nm(q[2])} and the ${nm(q[3])}.` : `The ${nm(q[0])} is next to the ${nm(q[2])}.`; };
+const R_MAP = (id, rounds) => ({ id, type: 'townmap', tr: 'Harita', icon: '🗺️', rounds, lines: rounds.reduce((a, R) => a.concat(R.ask.map(q => ['town:' + R.lots[q[0]], townClue(R, q)])), []) });
 // Okuma kitabı. Sayfa: { t: [cümleler], bg: sahne, e: [resimler] } — "BUBU": baykuş, "DESK": sıra çizimi, ">x": öncekinin içinde, "x~blue": renk tonu.
 const R_BOOK = (id, icon, title, pages, quiz) => ({ id, type: 'reader', tr: 'Okuma kitabı', icon, title, pages, quiz, lines: [] });
 const R79_STOPS = [
@@ -7549,7 +7858,66 @@ const R79_STOPS = [
     { t: ['“Can I have a pencil, please?”', '“Here you are,” says Ela.'], bg: 'school', e: ['BUBU', '✏️', '👧'] },
     { t: ['“Thank you!”', 'Look! The pencil is under the chair!'], bg: 'school', e: ['🪑', '>✏️'] }],
     { q: 'Where is the pencil?', opts: [{ k: 'home:chair', t: 'under the chair' }, { k: 'school:bag', t: 'in the bag' }, { k: 'school:desk', t: 'on the desk' }], ans: 'The pencil is under the chair.' }),
-  RV('rv_classroom')
+  RV('rv_classroom'),
+  // ---- Sonradan eklenen 7–9 konuları (ses paketi 'r79b') ----
+  // ---- Okuma 3: iki harf, tek ses (sh ch th). Kelimeler yalnızca öğretilmiş seslerden kurulur. ----
+  R_SOUNDS('r3_snd1', 'Sesler: sh ch th', '🚢', ['sh', 'ch', 'th'], ['sh', 'ch', 'th', 's', 't', 'h'], ['ship', 'chess', 'bath']),
+  R_FIND('r3_find', ['sh', 'ch', 'th', 's', 't', 'h'], 3),
+  R_BLEND('r3_blend', ['fish', 'dish', 'chest', 'bench', 'bath', 'math']),
+  R_READ('r3_read', ['ship', 'shell', 'chess', 'think', 'fish', 'bench']),
+  R_SPELL('r3_spell', ['ship', 'fish', 'chest', 'bath', 'math'], ['sh', 'ch', 'th', 's', 't', 'h', 'i', 'e', 'a', 'p', 'm', 'f']),
+  R_BOOK('r3_book', '♟️', 'The Big Chest', [
+    { t: ['This is Sam.', 'Sam and Dad sit in the sand.'], bg: 'beach', e: ['🧒', '🧔'] },
+    { t: ['Sam has a net.', 'In the net is a shell.'], bg: 'beach', e: ['🧒', '🥅', '>🐚'] },
+    { t: ['In the net is a dish!'], bg: 'beach', e: ['🧒', '🥅', '>🍽️'] },
+    { t: ['Then Sam gets a big chest!'], bg: 'beach', e: ['🧒', 'CHEST'] },
+    { t: ['Sam and Dad lift the lid.'], bg: 'beach', e: ['🧒', 'CHESTOPEN', '🧔'] },
+    { t: ['In the chest is a chess set!', 'Sam is glad.'], bg: 'beach', e: ['CHESTOPEN', '^♟️', '🧒', '+😊'] }],
+    { q: 'What is in the chest?', opts: [{ k: 'reading2:chess' }, { k: 'reading2:dish' }, { k: 'sea:shell' }], ans: 'A chess set is in the chest.' }),
+  // ---- Tema 3: Saat kaç? ----
+  L('clk_words', 'Saatler', '🕒', 'match', [["time:seven o'clock", "It's seven o'clock."], ["time:eight o'clock", "It's eight o'clock."], ["time:twelve o'clock", "It's twelve o'clock."],
+    ["time:three o'clock", "It's three o'clock."], ['time:half past three', "It's half past three."], ['time:half past seven', "It's half past seven."]]),
+  R_CLOCK('clk_read', 'Saat kaç?', '👀', [['r', 7, 0], ['r', 3, 0], ['r', 12, 0], ['r', 9, 0], ['r', 5, 0]]),
+  R_CLOCK('clk_set', 'Saati kur', '👆', [['s', 4, 0], ['s', 8, 0], ['s', 11, 0], ['s', 2, 0], ['s', 6, 0]]),
+  R_TALK('clk_talk', 'Saatini sor', '🗣️', { e: '👦' }, [['w', 'What time is it, Nini?'], ['b', "It's eight o'clock."], ['w', 'Oh no! Time for school!']], [
+    { show: "time:eight o'clock", q: 'What time is it?', opts: ["It's eight o'clock.", "It's Monday.", 'I like milk.'], a: 0, re: 'Time for school!' },
+    { show: 'routine:wake up', q: 'What time do you get up?', opts: ["I get up at seven o'clock.", "It's a clock.", 'Good night!'], a: 0 },
+    { show: 'time:half past three', q: 'What time is it?', opts: ["It's half past three.", 'My name is Nini.', "It's red."], a: 0, re: 'Time to play!' },
+    { show: 'home:bed', q: 'What time do you go to bed?', opts: ["I go to bed at eight o'clock.", "I'm eight.", 'Good morning!'], a: 0, re: 'Good night!' }]),
+  R_CLOCK('clk_half', 'Buçuklar', '🕞', [['r', 7, 30], ['r', 3, 30], ['s', 4, 30], ['r', 12, 30], ['s', 9, 30], ['r', 6, 30]]),
+  R_BUILD('clk_build', [["time:seven o'clock", "It's seven o'clock."], ['routine:wake up', 'I get up at seven.'], ['time:half past three', "It's half past three."]]),
+  R_BOOK('clk_book', '⏰', "Nini's Day", [
+    { t: ["It is seven o'clock.", 'Nini gets up.'], bg: 'room', e: ['CLK:7:0', 'BUBU'] },
+    { t: ["It is eight o'clock.", 'Nini goes to school.'], bg: 'park', e: ['CLK:8:0', 'BUBU', '🏫'] },
+    { t: ["It is twelve o'clock.", 'Nini and Ela have lunch.'], bg: 'school', e: ['CLK:12:0', 'BUBU', '🥪', '👧'] },
+    { t: ['It is half past three.', 'Nini and Ela play in the park.'], bg: 'park', e: ['CLK:3:30', 'BUBU', '⚽', '👧'] },
+    { t: ["It is six o'clock.", 'Nini has dinner.'], bg: 'kitchen', e: ['CLK:6:0', 'BUBU', '🍝'] },
+    { t: ['It is half past eight.', 'Good night, Nini!'], bg: 'night', e: ['CLK:8:30', 'BUBU'] }],
+    { q: 'What time does Nini get up?', opts: [{ k: "time:seven o'clock" }, { k: "time:eight o'clock" }, { k: "time:six o'clock" }], ans: "Nini gets up at seven o'clock." }),
+  RV('rv_clock'),
+  // ---- Tema 4: Kasabam ----
+  L('town_words', 'Kasabam', '🏙️', 'match', [['town:park', 'This is the park.'], ['town:hospital', 'This is the hospital.'], ['town:supermarket', 'This is the supermarket.'], ['town:bank', 'This is the bank.']]),
+  L('town_words2', 'Daha çok yer', '🏤', 'match', [['town:post office', 'This is the post office.'], ['town:bus stop', 'This is the bus stop.'], ['town:museum', 'This is the museum.'], ['town:hotel', 'This is the hotel.']]),
+  R_READ('town_read', ['town:hospital', 'town:supermarket', 'town:bank', 'town:museum', 'town:post office', 'town:bus stop'], false),
+  R_MAP('town_map', [
+    { lots: ['hospital', 'bank', 'park', 'hotel', 'HOME'], ask: [[1, 'between', 0, 2], [3, 'next', 2]] },
+    { lots: ['HOME', 'supermarket', 'post office', 'bus stop', 'museum'], ask: [[2, 'between', 1, 3], [4, 'next', 3]] },
+    { lots: ['museum', 'bus stop', 'HOME', 'hospital', 'hotel'], ask: [[3, 'next', 4], [1, 'next', 0]] }]),
+  R_TALK('town_talk', 'Yol sorma', '🧭', { e: '👩' }, [['w', 'Excuse me, where is the bank?'], ['b', "It's next to the park."], ['w', 'Thank you!'], ['b', "You're welcome!"]], [
+    { show: 'town:hospital', q: 'Excuse me, where is the hospital?', opts: ["It's next to the bank.", "It's seven o'clock.", 'My name is Nini.'], a: 0, re: 'Thank you!' },
+    { show: 'town:supermarket', q: 'Where is the supermarket?', opts: ["It's between the bank and the park.", "It's half past three.", 'Good night!'], a: 0, re: 'Thank you!' },
+    { show: 'town:museum', q: 'Is the museum next to the hotel?', opts: ['Yes, it is.', "It's Monday.", "It's a pen."], a: 0 },
+    { show: 'town:bus stop', q: 'Thank you!', opts: ["You're welcome!", "It's a bus.", 'Good morning!'], a: 0 }]),
+  R_BUILD('town_build', [['town:bank', "It's next to the park."], ['town:museum', 'Where is the museum?'], ['town:bus stop', 'This is the bus stop.']]),
+  R_BOOK('town_book', '🏙️', 'Nini in Town', [
+    { t: ['Nini and Ela go to town.'], bg: 'road', e: ['BUBU', '👧'] },
+    { t: ['This is the bank.', 'It is next to the park.'], bg: 'road', e: ['🏦', '🏞️'] },
+    { t: ['“Where is the museum?”', '“It is between the hotel and the hospital.”'], bg: 'road', e: ['🏨', '🏛️', '🏥'] },
+    { t: ['This is the post office.', 'Nini sends a letter.'], bg: 'road', e: ['🏤', 'BUBU', '✉️'] },
+    { t: ['Nini and Ela go to the supermarket.', 'They get apples and milk.'], bg: 'shop', e: ['BUBU', '🍎', '🥛', '👧'] },
+    { t: ['They go to the bus stop.', 'Here is the bus!'], bg: 'road', e: ['🚏', '🚌', 'BUBU', '👧'] }],
+    { q: 'Where is the bank?', opts: [{ k: 'town:park', t: 'next to the park' }, { k: 'town:hotel', t: 'next to the hotel' }, { k: 'town:hospital', t: 'next to the hospital' }], ans: 'The bank is next to the park.' }),
+  RV('rv_town')
 ];
 
 /* ---------- 7–9 oyunları ----------
@@ -7559,7 +7927,7 @@ const R79_STOPS = [
 const trHint = t => S.settings.showTr ? `<p class="r-hint" lang="tr">${t}</p>` : '';
 const JOIN_SVG = '<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M4 16h18m-7-8 8 8-8 8M60 16H42m7-8-8 8 8 8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const syllables = t => Math.max(1, (wordKey(t).match(/[aeiouy]+/g) || []).length);
-const firstHi = (word, l) => word[0].toLowerCase() === l ? `<u>${word[0]}</u>${word.slice(1)}` : word;
+const firstHi = (word, l) => word.slice(0, l.length).toLowerCase() === l ? `<u>${word.slice(0, l.length)}</u>${word.slice(l.length)}` : word;
 const G79 = {};
 // Harfleri birer birer seslendirir; her harf söylenirken parlar. Adım değişirse (çocuk ilerlediyse) durur.
 async function soundOut(T, els, letters){
@@ -7607,7 +7975,7 @@ function letterQuiz(X, pool, rounds, at, total, nOpt, done){
 }
 // Birleştirme turu: harflere dokun (sesleri), birleştir düğmesi, harfler kayarak birleşir, kelime okunur, resmi seçilir.
 function blendRound(X, sp, pool, at, total, first, next){
-  const { T } = X, w = rw(sp), Ls = sp.split(''), b = X.frame(X.bar(at, total));
+  const { T } = X, w = rw(sp), Ls = segs(sp), b = X.frame(X.bar(at, total));
   const opts = shuffle([w].concat(shuffle(pool.filter(x => x !== sp)).slice(0, 2).map(rw)));
   b.innerHTML = tellHTML() + `<div class="act-main"><div class="r-blend">
     <div class="r-word apart" id="rword">${Ls.map((l, k) => `<button class="ltile" data-act="bl" data-k="${k}" aria-label="${l}"><span lang="en">${l}</span></button>`).join('')}</div>
@@ -7706,7 +8074,7 @@ G79.readpic = X => {
   let r = 0;
   function round(){
     if (r >= total){ X.finish(); return; }
-    const x = items[r], w = rw(x), text = say(w), Ls = text.split(''), b = X.frame(X.bar(r, total));
+    const x = items[r], w = rw(x), text = say(w), Ls = segs(text), b = X.frame(X.bar(r, total));
     const opts = shuffle([w].concat(shuffle(stop.words.filter(y => y !== x)).slice(0, 2).map(rw)));
     b.innerHTML = tellHTML() + `<div class="act-main"><div class="r-read">
       <div class="r-word read${dec ? '' : ' whole'}" id="rword" lang="en">${dec ? Ls.map(l => `<button class="ltile flat" data-act="lhear" data-l="${l}" aria-label="${l}">${l}</button>`).join('') : `<span class="r-whole">${text}</span>`}</div>
@@ -7783,7 +8151,7 @@ G79.spell = X => {
   let r = 0;
   function round(){
     if (r >= items.length){ X.finish(); return; }
-    const sp = items[r], w = rw(sp), Ls = sp.split('');
+    const sp = items[r], w = rw(sp), Ls = segs(sp);
     const extra = shuffle((stop.extra || []).filter(l => Ls.indexOf(l) < 0)).slice(0, Ls.length > 3 ? 1 : 2);
     orderRound(X, { at: r, total: items.length, first: r === 0, cls: 'spell', w, parts: Ls, extra, hint: 'Harfleri sıraya diz', bubble: `<b lang="en">${A(sp).slice(0, -1)}</b>`,
       intro: (r === 0 ? [['en', 'Make the word!']] : []).concat([['en', A(sp)]]), prompt: [['en', A(sp)]], say: l => snd(l),
@@ -7871,6 +8239,9 @@ G79.talk = X => {
 const bookItem = e => {
   if (e === 'BUBU') return `<span class="rb-it owl-it">${owlSVG()}</span>`;
   if (e === 'DESK') return `<span class="rb-it">${pic(WORD['school:desk'])}</span>`;
+  if (e === 'CHEST') return `<span class="rb-it">${pic(WORD['reading2:chest'])}</span>`;
+  if (e === 'CHESTOPEN') return `<span class="rb-it chesto"><span class="svgpic">${PIC_SVG.chestopen}</span></span>`;      // kapağı açık sandık ("^x": içinden çıkan)
+  if (/^CLK:/.test(e)){ const q = e.split(':'); return `<span class="rb-it rb-clock">${clockSVG(+q[1], +q[2])}</span>`; }
   const [emo, tint] = e.replace(/^[>^+]/, '').split('~');
   return `<span class="rb-it${tint ? ' tint-' + tint : ''}"><span class="emo">${emo}</span></span>`;
 };
@@ -7949,24 +8320,183 @@ G79.reader = X => {
   }
   cover();
 };
+// Saat kaç?: 'r' turunda saat gösterilir, üç cümleden doğrusu seçilir (yanlışta hangi kola bakılacağı söylenir).
+// 's' turunda saatin rakamlarına dokunulur: kısa kol (akrep) o rakama döner, saat ne gösteriyorsa söylenir; uzun kol sabittir (tam saatte 12'de, buçukta 6'da).
+G79.clock = X => {
+  const { T, stop } = X, R = stop.rounds, total = R.length;
+  X.setWords(R.map(q => WORD[timeKey(q[1], q[2])]).filter((w, k, a) => a.indexOf(w) === k));
+  let r = 0, setDone = 0;
+  const next = () => { r++; round(); };
+  function round(){
+    if (r >= total){ X.finish(); return; }
+    const [mode, h, m] = R[r];
+    if (mode === 'r') readRound(h, m); else setRound(h, m);
+  }
+  function readRound(h, m){
+    const b = X.frame(X.bar(r, total)), prev = h === 1 ? 12 : h - 1;
+    // yanlış seçenekler: kısa kolu bir önceki rakamda okumak ya da uzun kolu saat sanmak
+    const alts = m ? [[prev, 30, 'short'], h === 6 ? [h, 0, 'long'] : [6, 0, 'long']] : [h === 12 ? [6, 0, 'short'] : [12, 0, 'short'], [h, 30, 'long']];
+    const opts = [[h, m, '']].concat(alts), order = shuffle([0, 1, 2]);
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="ck-wrap read"><button class="ck-face" data-act="ckhear" aria-label="Saat: soruyu tekrar dinle">${clockSVG(h, m)}</button>
+      <div class="r-opts" id="field" data-kind="talk" data-want="0">${order.map(k => `<div class="r-opt"><button class="r-ans" data-act="ckpick" data-k="${k}" lang="en">${timeSay(opts[k][0], opts[k][1])}</button><button class="r-ear" data-act="ckear" data-k="${k}" aria-label="Dinle">${ICON.speaker}</button></div>`).join('')}</div>
+      </div>${trHint('Saat kaç? Doğru cümleyi seç')}</div>` + emptyRow;
+    T.bubble('<span class="emo" aria-hidden="true">🕒</span>');
+    const prompt = [['en', 'What time is it?']];
+    T.talk((r === 0 ? [['en', 'Look at the clock!']] : []).concat(prompt), prompt);
+    let miss = 0, over = false;
+    const tried = {}, tEl = () => $('#field .r-ans[data-k="0"]');
+    viewActs.ckhear = el => { retrigger(el, 'bounce'); if (!T.speaking) T.say(prompt); };
+    viewActs.ckear = el => { retrigger(el, 'bounce'); const o = opts[+el.dataset.k]; T.say([['en', timeSay(o[0], o[1])]]); };
+    viewActs.ckpick = el => {
+      if (over || !T.ready()) return;
+      const k = +el.dataset.k, o = opts[k];
+      if (k === 0){ over = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 24); cheerNini(); know(timeKey(h, m), miss === 0); X.after(T.talk([['en', timeSay(h, m)], ['en', praise()]]), next, 400); return; }
+      sfx.hmm(); retrigger(el, 'soft');
+      if (tried[k]){ if (!T.speaking) T.say([['en', timeSay(o[0], o[1])]]); return; }
+      tried[k] = 1; miss++;
+      if (miss === 1) T.talkSoon([['en', timeSay(o[0], o[1])], ['pause', 300], ['en', o[2] === 'short' ? 'Look at the short hand!' : 'Look at the long hand!']].concat(prompt), prompt);
+      else { glow(tEl()); T.talkSoon(prompt, prompt); }
+    };
+    T.demo = () => hopSeq($('#field'));
+    T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }, () => glow(tEl())]);
+  }
+  function setRound(h, m){
+    const b = X.frame(X.bar(r, total));
+    let at = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(x => x !== h))[0], ang = ((at % 12) + m / 60) * 30;
+    const btn = n => { const a = n * Math.PI / 6; return `<button class="ck-n" data-act="ckn" data-n="${n}" style="left:${(50 + 31.5 * Math.sin(a)).toFixed(1)}%;top:${(50 - 31.5 * Math.cos(a)).toFixed(1)}%" aria-label="${n}" lang="en">${n}</button>`; };
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="ck-wrap set"><button class="r-say big ck-ask" data-act="ckask" lang="en">${makeIt(h, m)}</button>
+      <div class="ck-face big" id="field" data-kind="clockset" data-want="${h}">${clockSVG(at, m, { nums: false })}${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(btn).join('')}</div>
+      </div>${trHint('Kısa kolu getir: doğru rakama dokun')}</div>` + emptyRow;
+    T.bubble('<span class="emo" aria-hidden="true">🕒</span>');
+    const prompt = [['en', makeIt(h, m)]];
+    T.talk((setDone++ === 0 ? [['en', 'Tap a number!']] : []).concat(prompt), prompt);
+    let miss = 0, over = false;
+    const tEl = () => $(`#field .ck-n[data-n="${h}"]`);
+    // akrep hep ileri (saat yönünde) döner
+    const turn = n => { const want = ((n % 12) + m / 60) * 30; ang += ((want - ang) % 360 + 360) % 360; const g = $('#field .ck-h'); if (g) g.style.transform = `rotate(${ang}deg)`; at = n; };
+    viewActs.ckask = el => { retrigger(el, 'bounce'); if (!T.speaking) T.say(prompt); };
+    viewActs.ckn = el => {
+      if (over || !T.ready()) return;
+      const n = +el.dataset.n; turn(n); retrigger(el, 'bounce');
+      if (n === h){ over = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 24); cheerNini(); know(timeKey(h, m), miss === 0); X.after(T.talk([['en', timeSay(h, m)], ['en', praise()]]), next, 500); return; }
+      sfx.tap(); miss++;
+      T.talkSoon([['en', timeSay(n, m)], ['pause', 300]].concat(prompt), prompt);
+      if (miss >= 2) glow(tEl());
+    };
+    T.demo = () => hopSeq($('#field'));
+    T.setIdle([() => { T.talk(prompt); }, () => glow(tEl())]);
+  }
+  round();
+};
+// Kasabam haritası: sokakta beş yer. İpucuna göre doğru kapalı yere dokunulur; turun sonunda kalan kapalı yer kendiliğinden açılır: Nini'nin evi.
+// Açık yere dokununca adı okunur; yanlış kapalı yerde ipucu yeniden söylenir, ikinci yanlışta doğru yer parlar.
+const lotName = t => t.replace('supermarket', 'super&shy;market');
+G79.townmap = X => {
+  const { T, stop } = X, Q = [];
+  stop.rounds.forEach((R, ri) => R.ask.forEach((q, qi) => Q.push({ R, ri, q, last: qi === R.ask.length - 1 })));
+  X.setWords(stop.lines.map(l => WORD[l[0]]).filter((w, k, a) => a.indexOf(w) === k));
+  let n = 0, open = {};
+  const lotHTML = (R, i) => {
+    const k = R.lots[i], home = k === 'HOME', w = home ? null : WORD['town:' + k];
+    if (!open[i] && (home || R.ask.some(q => q[0] === i))) return `<button class="tm-lot hid" data-act="tmlot" data-i="${i}" aria-label="Kapalı yer"><span class="tm-pic"><span class="tm-q" aria-hidden="true">?</span></span><b></b></button>`;
+    return `<button class="tm-lot${open[i] ? ' found' : ''}" data-act="tmlot" data-i="${i}" aria-label="${home ? 'house' : say(w)}"><span class="tm-pic">${home ? '<span class="emo">🏡</span>' : pic(w)}</span><b lang="en">${home ? 'my house' : lotName(say(w))}</b></button>`;
+  };
+  const reveal = (R, i) => { open[i] = 1; const el = $(`#field [data-i="${i}"]`); if (!el) return null; el.outerHTML = lotHTML(R, i); const nl = $(`#field [data-i="${i}"]`); retrigger(nl, 'pop-in'); return nl; };
+  function clue(){
+    if (n >= Q.length){ X.finish(); return; }
+    const { R, ri, q, last } = Q[n], text = townClue(R, q);
+    if (n === 0 || Q[n - 1].ri !== ri) open = {};
+    const b = X.frame(X.bar(n, Q.length));
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="tm-wrap"><button class="r-say big tm-clue" data-act="tmhear" lang="en">${text}</button>
+      <div class="tm-town"><div class="tm-street" id="field" data-kind="townmap" data-want="${q[0]}">${R.lots.map((k, i) => lotHTML(R, i)).join('')}</div><div class="tm-road" aria-hidden="true"></div></div>
+      </div>${trHint('İpucunu dinle, doğru kapalı yere dokun')}</div>` + emptyRow;
+    T.bubble('<span class="emo" aria-hidden="true">🗺️</span>');
+    const prompt = [['en', text]];
+    T.talk((n === 0 ? [['en', 'Listen!']] : []).concat(prompt), prompt);
+    let miss = 0, over = false;
+    const tEl = () => $(`#field [data-i="${q[0]}"]`), next = () => { n++; clue(); };
+    viewActs.tmhear = el => { retrigger(el, 'bounce'); if (!T.speaking) T.say(prompt); };
+    viewActs.tmlot = el => {
+      if (over || !T.ready()) return;
+      const i = +el.dataset.i;
+      if (!el.classList.contains('hid')){ retrigger(el, 'bounce'); if (!T.speaking) T.say([['en', R.lots[i] === 'HOME' ? 'This is my house!' : `This is the ${say(WORD['town:' + R.lots[i]])}.`]]); return; }
+      if (i === q[0]){
+        over = true; const nl = reveal(R, i); sfx.good(); confettiAt(nl, 24); cheerNini(); know('town:' + R.lots[i], miss === 0);
+        const segs = [['en', A(say(WORD['town:' + R.lots[i]]))], ['en', praise()]];
+        if (!last){ X.after(T.talk(segs), next); return; }
+        X.after(T.talk(segs), () => { reveal(R, R.lots.indexOf('HOME')); sfx.pop(); X.after(T.talk([['en', 'And this is my house!']]), next, 600); }, 300);
+        return;
+      }
+      sfx.hmm(); retrigger(el, 'soft'); miss++;
+      T.talkSoon([['en', 'Try again!']].concat(prompt), prompt);
+      if (miss >= 2) glow(tEl());
+    };
+    T.demo = () => hopSeq($('#field'));
+    T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }, () => glow(tEl())]);
+  }
+  clue();
+};
+// Sonradan eklenen 4–6 durakları: allLines bunları en sona ekler (başka pakette zaten olan cümle orada kalır, eski paketler değişmez).
+// Dikkat: eski oyunlarda zaten geçen sabit cümle ("Let's play hide and seek!" gibi) buraya yazılmaz: o cümle 'core'dadır, buraya yazılırsa 'more'a kayar ve core paketi değişir.
+const NEW_SAY = ['Find the shadow!', 'Who needs it?', 'Tap a picture first!', 'Not here!', 'Try again!', 'Find it!',
+  "Let's dress up!", 'What else does Nini need?', 'Hmm! Not today!', 'Nini is ready!', "It's sunny!", "It's rainy!", "It's snowy!"];        // yeni oyunların sabit cümleleri (dump-lines.mjs kaynaktaki ['en', …] cümlelerini bulamazsa 'core'a koyar; bu yüzden hepsi burada)
+function lines46new(){
+  const out = [], add = (t, p) => { if (t) out.push([t, p || 'more']); };
+  NEW_SAY.forEach(t => add(t));
+  PATH.forEach(st => {
+    if (!NEW46(st)) return;
+    if (st.type === 'adventure'){
+      if (st.story.calm) sbLines(st.story).forEach(t => add('~' + t, st.id));
+      else { const V = sbVoices(st.story); sbLines(st.story).forEach(t => add(t, 'story2' + (V[t] ? '@' + V[t] : ''))); }
+      return;
+    }
+    (st.lines || []).forEach(l => add(l[1]));
+    (st.say || []).forEach(t => add(t));
+    if (st.type === 'says') st.items.forEach(it => add(A(it[1].slice(0, -1))));
+    if (st.pages){ add(st.title); st.pages.forEach(pg => pg.lines.forEach(t => add(t))); }
+    if (st.type === 'sort') add(st.ask);
+    if (st.qa) [st.model.q, st.model.ans].concat(st.qa.map(r => r.q)).forEach(t => add(t));
+  });
+  return out;
+}
 // 7–9 cümleleri (ses paketi 'r79'): allLines bunları en sona ekler; başka pakette zaten olan cümle orada kalır.
 function lines79(){
   const out = [], add = t => { if (t) out.push(t); };
   ['Listen to the sound!', 'Listen!', 'Find this sound!', "Let's blend!", 'Tap the letters!', 'Find the picture!', 'Read the word!', 'Make the word!', 'Put the words in order!',
     "Let's talk!", 'Help me!', 'Choose the answer!', 'Try again!', "Let's read!", 'Your turn to read!'].forEach(add);   // 'Tap the green button!' çekirdek pakette
-  Object.keys(PHON).forEach(l => { add(snd(l)); add(A(say(WORD[PHON[l]]))); });
+  Object.keys(PHON).filter(l => PHON_NEW.indexOf(l) < 0).forEach(l => { add(snd(l)); add(A(say(WORD[PHON[l]]))); });
   add('/ə/');
-  CATS.filter(c => c.r79).forEach(c => c.words.forEach(w => { add(say(w)); add(A(say(w))); }));
-  Object.keys(RWORD).forEach(x => { add(x); add(A(x)); });
+  CATS.filter(c => c.r79 === 1).forEach(c => c.words.forEach(w => { add(say(w)); add(A(say(w))); }));
+  Object.keys(RWORD).filter(x => RWORD_NEW.indexOf(x) < 0).forEach(x => { add(x); add(A(x)); });
   const toks = s => s.split(' ').forEach(t => add(wordSay(t)));
   PATH.forEach(st => {
-    if (!is79(st)) return;
+    if (!is79(st) || NEW79(st)) return;
     (st.lines || []).forEach(l => { add(l[1]); add(A(say(WORD[l[0]]))); });
     if (st.type === 'says') st.items.forEach(it => add(A(it[1].slice(0, -1))));
     if (st.type === 'chant') add(st.title);
     if (st.type === 'build') st.items.forEach(it => toks(it[1]));
     if (st.type === 'talk'){ st.dlg.forEach(m => add(m[1])); st.turns.forEach(t => { add(t.q); t.opts.forEach(add); add(t.re); }); }
     if (st.type === 'reader'){ add(st.title); st.pages.forEach(pg => pg.t.forEach(s => { add(s); toks(s); })); add(st.quiz.q); add(st.quiz.ans); st.quiz.opts.forEach(o => add(o.t || A(say(WORD[o.k])))); }
+  });
+  return out;
+}
+// Sonradan eklenen 7–9 konularının cümleleri (ses paketi 'r79b'). 7–9 kelimelerinin tekrar soruları ("Find the pen!") da burada.
+const SAY79B = ['Look at the clock!', 'What time is it?', 'Look at the short hand!', 'Look at the long hand!', 'Tap a number!', 'This is my house!', 'And this is my house!'];
+function lines79b(){
+  const out = [], add = t => { if (t) out.push(t); };
+  SAY79B.forEach(add);
+  PHON_NEW.forEach(l => { add(snd(l)); add(A(say(WORD[PHON[l]]))); });
+  CATS.filter(c => c.r79).forEach(c => c.words.forEach(w => { add(say(w)); add(A(say(w))); add(askText(c, w)); }));
+  RWORD_NEW.forEach(x => { add(x); add(A(x)); });
+  for (let h = 1; h <= 12; h++){ add(timeSay(h, 0)); add(timeSay(h, 30)); }
+  const toks = s => s.split(' ').forEach(t => add(wordSay(t)));
+  PATH.forEach(st => {
+    if (!NEW79(st)) return;
+    (st.lines || []).forEach(l => { add(l[1]); add(A(say(WORD[l[0]]))); });
+    if (st.type === 'build') st.items.forEach(it => toks(it[1]));
+    if (st.type === 'talk'){ st.dlg.forEach(m => add(m[1])); st.turns.forEach(t => { add(t.q); t.opts.forEach(add); add(t.re); }); }
+    if (st.type === 'reader'){ add(st.title); st.pages.forEach(pg => pg.t.forEach(s => { add(s); toks(s); })); add(st.quiz.q); add(st.quiz.ans); st.quiz.opts.forEach(o => add(o.t || A(say(WORD[o.k])))); }
+    if (st.type === 'clock') st.rounds.forEach(q => { if (q[0] === 's') add(makeIt(q[1], q[2])); });
   });
   return out;
 }
@@ -8354,6 +8884,107 @@ const PATH = [
     { q: 'Which one is fourteen?', opts: ['numbers:fourteen', 'numbers:twenty-four'], a: 'numbers:fourteen', ans: 'Ten and four make fourteen!' }]),
   FILL('apples2', 'Elma kasaları 2', '🍎', 'apples', [25, 27, 29, 30]),
   SONG('song30', 'Otuza kadar şarkı', '🎵', 'Count to Thirty', [['numbers:twenty-five', 'Twenty-one, twenty-two, twenty-three, twenty-four, twenty-five!'], ['numbers:thirty', 'Twenty-six, twenty-seven, twenty-eight, twenty-nine, thirty!'], ['numbers:twenty-one', 'I can count to thirty!']], 21, 800),
+  // ---- Meslekler ----
+  L('jobs1', 'Meslekler', '🧑‍🚒', 'drag', [['jobs:firefighter', 'I am a firefighter.'], ['jobs:chef', 'I am a chef.'], ['jobs:farmer', 'I am a farmer.'], ['jobs:pilot', 'I am a pilot.']]),
+  CH('chant25', 'Jobs chant', [['jobs:firefighter', 'Firefighter, firefighter, splash, splash, splash!'], ['jobs:chef', 'Chef, chef, stir, stir, stir!'], ['jobs:farmer', 'Farmer, farmer, dig, dig, dig!'], ['jobs:pilot', 'Pilot, pilot, zoom, zoom, zoom!']]),
+  L('jobs2', 'Meslekler 2', '🧑‍🎨', 'match', [['jobs:builder', 'I am a builder.'], ['jobs:astronaut', 'I am an astronaut.'], ['jobs:artist', 'I am an artist.'], ['jobs:singer', 'I am a singer.']]),
+  QA('q_job', 'Ben kimim? (meslek)', '❓', { show: 'jobs:chef', q: 'Who is it?', ans: "It's a chef." }, [
+    { q: 'I cook food. Who am I?', opts: ['jobs:chef', 'jobs:pilot', 'jobs:singer'], a: 'jobs:chef', ans: 'You are a chef!' },
+    { q: 'I fly a plane. Who am I?', opts: ['jobs:pilot', 'jobs:farmer', 'jobs:artist'], a: 'jobs:pilot', ans: 'You are a pilot!' },
+    { q: 'I put out fires. Who am I?', opts: ['jobs:firefighter', 'jobs:chef', 'jobs:astronaut'], a: 'jobs:firefighter', ans: 'You are a firefighter!' },
+    { q: 'I grow food. Who am I?', opts: ['jobs:farmer', 'jobs:builder', 'jobs:singer'], a: 'jobs:farmer', ans: 'You are a farmer!' },
+    { q: 'I go to space. Who am I?', opts: ['jobs:astronaut', 'jobs:pilot', 'jobs:mechanic'], a: 'jobs:astronaut', ans: 'You are an astronaut!' },
+    { q: 'I fix cars. Who am I?', opts: ['jobs:mechanic', 'jobs:artist', 'jobs:farmer'], a: 'jobs:mechanic', ans: 'You are a mechanic!' }
+  ]),
+  L('jobs3', 'Meslekler 3', '🧑‍🔧', 'drag', [['jobs:mechanic', 'I am a mechanic.'], ['jobs:scientist', 'I am a scientist.'], ['people:doctor', 'I am a doctor.'], ['people:police officer', 'I am a police officer.']]),
+  CH('chant26', 'Busy hands', [['jobs:builder', 'Builder, builder, bang, bang, bang!'], ['jobs:artist', 'Artist, artist, paint, paint, paint!'], ['jobs:singer', 'Singer, singer, la, la, la!'], ['jobs:astronaut', 'Astronaut, astronaut, up, up, up!']]),
+  BOOK('book_jobs', '📘', 'What can I be?', [
+    { w: ['jobs:chef'], lines: ['I like to cook.', 'I can be a chef!'] },
+    { w: ['jobs:artist'], lines: ['I like to paint.', 'I can be an artist!'] },
+    { w: ['jobs:singer'], lines: ['I like to sing.', 'I can be a singer!'] },
+    { w: ['jobs:farmer'], lines: ['I like plants and animals.', 'I can be a farmer!'] },
+    { w: ['jobs:astronaut'], lines: ['I like the stars.', 'I can be an astronaut!'] },
+    { e: ['🦉'], lines: ['And you?', 'What can you be?'] }
+  ]),
+  // ---- Deniz canlıları ----
+  L('sea1', 'Denizde', '🐳', 'drag', [['sea:whale', 'The whale is very big.'], ['sea:dolphin', 'The dolphin can jump.'], ['sea:octopus', 'The octopus has eight arms.'], ['sea:crab', 'The crab is red.']]),
+  CH('chant27', 'Under the sea', [['sea:whale', 'Whale, whale, splash, splash, splash!'], ['sea:dolphin', 'Dolphin, dolphin, jump, jump, jump!'], ['sea:crab', 'Crab, crab, snip, snip, snip!'], ['sea:octopus', 'Octopus, octopus, wiggle, wiggle, wiggle!']]),
+  L('sea2', 'Denizde 2', '🦈', 'match', [['sea:shark', 'The shark has big teeth.'], ['sea:jellyfish', 'The jellyfish goes up and down.'], ['sea:seal', 'The seal can clap.'], ['sea:penguin', 'The penguin can swim.']]),
+  QA('q_sea', 'Ben kimim? (deniz)', '❓', { show: 'sea:octopus', q: 'What is it?', ans: "It's an octopus." }, [
+    { q: 'I have eight arms. Who am I?', opts: ['sea:octopus', 'sea:crab', 'sea:whale'], a: 'sea:octopus', ans: 'You are an octopus!' },
+    { q: 'I am very, very big. Who am I?', opts: ['sea:whale', 'sea:shell', 'sea:crab'], a: 'sea:whale', ans: 'You are a whale!' },
+    { q: 'I can jump. Who am I?', opts: ['sea:dolphin', 'sea:lobster', 'sea:shell'], a: 'sea:dolphin', ans: 'You are a dolphin!' },
+    { q: 'I like ice and snow. Who am I?', opts: ['sea:penguin', 'sea:shark', 'sea:jellyfish'], a: 'sea:penguin', ans: 'You are a penguin!' },
+    { q: 'I have big teeth. Who am I?', opts: ['sea:shark', 'sea:seal', 'sea:octopus'], a: 'sea:shark', ans: 'You are a shark!' }
+  ]),
+  L('sea3', 'Kumsal', '🐚', 'drag', [['sea:shell', 'I find a shell.'], ['sea:lobster', 'The lobster has big claws.'], ['animals:turtle', 'The turtle swims in the sea.'], ['animals:fish', 'The little fish swims.']]),
+  SORT('sort_sea', 'Denizde mi karada mı?', '🌊', ['🌊', '🌳'], 'Sea or land?', [['sea:whale', 0, 'A whale lives in the sea.'], ['animals:lion', 1, 'A lion lives on land.'], ['sea:octopus', 0, 'An octopus lives in the sea.'],
+    ['animals:cow', 1, 'A cow lives on land.'], ['sea:shark', 0, 'A shark lives in the sea.'], ['animals:rabbit', 1, 'A rabbit lives on land.']]),
+  BOOK('book_sea', '📗', 'Who lives in the sea?', [
+    { w: ['sea:crab'], lines: ['Who lives in the sea?', 'A little crab!'] },
+    { w: ['sea:octopus'], lines: ['Who lives in the sea?', 'An octopus with eight arms!'] },
+    { w: ['sea:dolphin'], lines: ['Who lives in the sea?', 'A dolphin! Jump, jump!'] },
+    { w: ['sea:shark'], lines: ['Who lives in the sea?', 'A shark with big teeth!'] },
+    { w: ['sea:whale'], lines: ['Who lives in the sea?', 'A big, big whale!'] },
+    { e: ['🦉', '⛵'], lines: ['And who is in the boat?', 'Nini! Hello, sea!'] }
+  ]),
+  // ---- Böcekler ve bahçe ----
+  L('bugs1', 'Böcekler', '🐞', 'drag', [['bugs:bee', 'The bee says buzz.'], ['bugs:ant', 'The ant is very small.'], ['bugs:ladybug', "It's red with black spots."], ['bugs:snail', 'The snail is slow.']]),
+  CH('chant28', 'Garden chant', [['bugs:bee', 'Bee, bee, buzz, buzz, buzz!'], ['bugs:ant', 'Ant, ant, march, march, march!'], ['bugs:snail', 'Snail, snail, slow, slow, slow!'], ['bugs:grasshopper', 'Grasshopper, grasshopper, hop, hop, hop!']]),
+  L('bugs2', 'Böcekler 2', '🐛', 'match', [['bugs:spider', 'The spider has eight legs.'], ['bugs:caterpillar', 'The caterpillar eats a leaf.'], ['bugs:worm', 'The worm is long.'], ['bugs:grasshopper', 'The grasshopper can jump.']]),
+  QA('q_bug', 'Kim o? (böcek)', '❓', { show: 'bugs:bee', q: 'What is it?', ans: "It's a bee." }, [
+    { q: 'Who says buzz, buzz?', opts: ['bugs:bee', 'bugs:ant', 'bugs:worm'], a: 'bugs:bee', ans: 'The bee says buzz!' },
+    { q: 'Who is very slow?', opts: ['bugs:snail', 'bugs:grasshopper', 'bugs:bee'], a: 'bugs:snail', ans: 'The snail is slow.' },
+    { q: 'Who has eight legs?', opts: ['bugs:spider', 'bugs:ant', 'bugs:caterpillar'], a: 'bugs:spider', ans: 'The spider has eight legs.' },
+    { q: 'Who can jump?', opts: ['bugs:grasshopper', 'bugs:snail', 'bugs:worm'], a: 'bugs:grasshopper', ans: 'The grasshopper can jump!' },
+    { q: 'Who eats a leaf?', opts: ['bugs:caterpillar', 'bugs:spider', 'bugs:sunflower'], a: 'bugs:caterpillar', ans: 'The caterpillar eats a leaf.' }
+  ]),
+  L('bugs3', 'Bahçede', '🌻', 'drag', [['bugs:plant', 'The little plant grows.'], ['bugs:sunflower', 'The sunflower is tall.'], ['animals:butterfly', 'The butterfly can fly.'], ['nature:flower', 'The flower smells nice.']]),
+  BOOK('book_garden', '📕', 'The Little Plant', [
+    { w: ['bugs:plant'], lines: ['Look! A little plant.', 'Grow, little plant!'] },
+    { w: ['nature:rain'], lines: ['Drip, drip, drip!', 'The rain helps it grow.'] },
+    { w: ['nature:sun'], lines: ['The sun is warm.', 'The plant grows and grows.'] },
+    { w: ['bugs:sunflower'], lines: ['Wow! A big sunflower!', 'It is very tall.'] },
+    { w: ['bugs:bee'], lines: ['Buzz, buzz!', 'A bee says hello!'] },
+    { e: ['🦉', '🌻'], lines: ['Nini loves the sunflower.', 'Thank you, sun and rain!'] }
+  ]),
+  SHADOW('pair_jobs', 'Kime lazım?', '🧰', [
+    [['vehicles:fire truck', 'jobs:firefighter', 'The firefighter needs a fire truck.'], ['vehicles:tractor', 'jobs:farmer', 'The farmer needs a tractor.'], ['vehicles:rocket', 'jobs:astronaut', 'The astronaut needs a rocket.']],
+    [['food:soup', 'jobs:chef', 'The chef makes soup.'], ['toys:crayon', 'jobs:artist', 'The artist draws with a crayon.'], ['toys:guitar', 'jobs:singer', 'The singer plays the guitar.']],
+    [['vehicles:car', 'jobs:mechanic', 'The mechanic fixes the car.'], ['vehicles:police car', 'people:police officer', 'The police officer needs a police car.'], ['home:book', 'people:teacher', 'The teacher reads a book.']]
+  ], true),
+  SHADOW('shadow_sea', 'Gölgesini bul', '🌑', [
+    [['sea:whale', 'The whale is very big.'], ['sea:crab', 'The crab is red.'], ['sea:octopus', 'The octopus has eight arms.']],
+    [['sea:dolphin', 'The dolphin can jump.'], ['sea:shark', 'The shark has big teeth.'], ['sea:penguin', 'The penguin can swim.']],
+    [['sea:jellyfish', 'The jellyfish goes up and down.'], ['sea:seal', 'The seal can clap.'], ['sea:lobster', 'The lobster has big claws.']]
+  ]),
+  SHADOW('shadow_bugs', 'Gölgesini bul', '🌑', [
+    [['bugs:bee', 'The bee says buzz.'], ['bugs:snail', 'The snail is slow.'], ['bugs:spider', 'The spider has eight legs.']],
+    [['bugs:ladybug', "It's red with black spots."], ['bugs:caterpillar', 'The caterpillar eats a leaf.'], ['bugs:grasshopper', 'The grasshopper can jump.']],
+    [['bugs:sunflower', 'The sunflower is tall.'], ['animals:butterfly', 'The butterfly can fly.'], ['bugs:worm', 'The worm is long.']]
+  ]),
+  HIDE('hide_garden', 'Nerede saklandı?', '🔍', 'garden', [
+    { k: 'bugs:snail', p: 'under', cmd: 'Put the snail under the bench!', line: 'The snail is under the bench.' },
+    { k: 'bugs:bee', p: 'on', cmd: 'Put the bee on the bench!', line: 'The bee is on the bench.' },
+    { k: 'bugs:ant', p: 'in', find: 1, line: 'The ant is in the bucket.' },
+    { k: 'bugs:caterpillar', p: 'in', cmd: 'Put the caterpillar in the bucket!', line: 'The caterpillar is in the bucket.' },
+    { k: 'bugs:grasshopper', p: 'next', find: 1, line: 'The grasshopper is next to the bucket.' },
+    { k: 'bugs:spider', p: 'under', find: 1, line: 'The spider is under the bench.' }
+  ]),
+  HIDE('hide_room', 'Nerede saklandı?', '🔍', 'room', [
+    { k: 'animals:cat', p: 'in', cmd: 'Put the cat in the box!', line: 'The cat is in the box.' },
+    { k: 'animals:dog', p: 'under', cmd: 'Put the dog under the table!', line: 'The dog is under the table.' },
+    { k: 'animals:rabbit', p: 'on', find: 1, line: 'The rabbit is on the table.' },
+    { k: 'toys:ball', p: 'next', cmd: 'Put the ball next to the box!', line: 'The ball is next to the box.' },
+    { k: 'animals:duck', p: 'under', find: 1, line: 'The duck is under the table.' },
+    { k: 'toys:teddy bear', p: 'on', cmd: 'Put the teddy bear on the table!', line: 'The teddy bear is on the table.' }
+  ]),
+  DRESS('dress_weather', 'Havaya göre giyin', '🧣', [
+    { w: 'sunny', bg: 'beach', need: [['weather:sunglasses', 'Put on the sunglasses!'], ['weather:shorts', 'Put on the shorts!']], opts: ['clothes:scarf', 'clothes:boots'] },
+    { w: 'rainy', bg: 'park', rain: 1, need: [['clothes:boots', 'Put on the boots!'], ['seasons:umbrella', 'Take the umbrella!']], opts: ['weather:sandals', 'weather:sunglasses'] },
+    { w: 'snowy', bg: 'snow', need: [['clothes:scarf', 'Put on the scarf!'], ['clothes:gloves', 'Put on the gloves!']], opts: ['weather:shorts', 'weather:sandals'] }
+  ]),
+  RV('rv_jobs'), RV('rv_sea'), RV('rv_bugs'),
   // Her grubun sonunda bir tekrar durağı: o grubun en zayıf kelimeleri sorulur.
   RV('rv_greet'), RV('rv_opp'), RV('rv_rout'), RV('rv_seasons'), RV('rv_letters'),
   RV('rv_animals'), RV('rv_colors'), RV('rv_food'), RV('rv_numbers'), RV('rv_body'), RV('rv_vehicles'), RV('rv_home'), RV('rv_nature'), RV('rv_play'), RV('rv_numbers20'), RV('rv_numbers30')
@@ -8378,11 +9009,11 @@ const GROUPS = [
   { id: 'home', tr: 'Evim ve kıyafetler', en: 'My home and clothes', icon: '🏠', color: '--c-violet', gift: '🕰️',
     stops: ['home1', 'bedtime', 'home2', 'q_home', 'clothes1', 'chant17', 'clothes2', 'dressup', 'rv_home'] },
   { id: 'nature', tr: 'Doğa ve hava', en: 'Nature and weather', icon: '🌈', color: '--c-green', gift: '🌻',
-    stops: ['nature1', 'nature2', 'weather1', 'chant9', 'q_weather', 'rainy', 'rv_nature'] },
+    stops: ['nature1', 'nature2', 'weather1', 'chant9', 'q_weather', 'rainy', 'rv_nature', 'dress_weather'] },
   { id: 'play', tr: 'Oyun ve duygular', en: 'Play and feelings', icon: '🧸', color: '--c-lime', gift: '🎠',
     stops: ['toys1', 'birthday', 'actions1', 'actions2', 'chant10', 'q_can', 'actions3', 'says1', 'says2', 'feelings1', 'chant5', 'feelings2', 'q_feel', 'rv_play'] },
   { id: 'opposites', tr: 'Zıtlıklar ve yerler', en: 'Opposites and places', icon: '📦', color: '--c-orange', gift: '🪄',
-    stops: ['opp1', 'opp2', 'chant19', 'q_opp', 'prep1', 'q_where', 'book_teddy', 'rv_opp'] },
+    stops: ['opp1', 'opp2', 'chant19', 'q_opp', 'prep1', 'q_where', 'book_teddy', 'rv_opp', 'hide_room'] },
   { id: 'routine', tr: 'Günüm', en: 'My day', icon: '⏰', color: '--c-blue', gift: '🛎️',
     stops: ['rout1', 'chant20', 'rout2', 'q_rout', 'book_day', 'rv_rout'] },
   { id: 'seasons', tr: 'Mevsimler ve özel günler', en: 'Seasons and special days', icon: '🍂', color: '--c-green', gift: '🎡',
@@ -8390,7 +9021,7 @@ const GROUPS = [
   { id: 'letters', tr: 'Harfler', en: 'Letters', icon: '🔤', color: '--c-pink', gift: '✏️',
     stops: ['abc1', 'abc2', 'chant22', 'q_letter1', 'abc3', 'abc4', 'q_letter2', 'abc5', 'abc6', 'abc7', 'rv_letters'] },
   { id: 'bedtime', tr: 'Uyku masalları', en: 'Bedtime stories', icon: '🌙', color: '--c-violet', gift: '🌟',
-    stops: ['night1', 'night2', 'night3', 'night4', 'night5'] },
+    stops: ['night1', 'night2', 'night3', 'night4', 'night5', 'night6'] },
   { id: 'adventure', tr: 'Maceralar', en: 'Adventures', icon: '📚', color: '--c-teal', gift: '🧭',
     stops: SB_STOPS.map(st => st.id) },
   // Sonradan eklenen konular sona eklenir: eski grupların sırası, durak sıraları ve hediye yerleri kaymaz.
@@ -8406,7 +9037,21 @@ const GROUPS = [
   { id: 'school', age: '79', tr: 'Okul hayatı', en: 'School Life', icon: '🏫', color: '--c-blue', gift: '🎒',
     stops: ['sch_words', 'sch_hello', 'sch_read', 'sch_who', 'sch_days', 'sch_build', 'sch_where', 'sch_book', 'rv_school'] },
   { id: 'classroom', age: '79', tr: 'Sınıf hayatı', en: 'Classroom Life', icon: '✏️', color: '--c-violet', gift: '🌍',
-    stops: ['cls_words', 'cls_says', 'cls_read', 'cls_what', 'cls_spell', 'cls_build', 'cls_please', 'cls_book', 'rv_classroom'] }
+    stops: ['cls_words', 'cls_says', 'cls_read', 'cls_what', 'cls_spell', 'cls_build', 'cls_please', 'cls_book', 'rv_classroom'] },
+  // ---- Sonradan eklenen 4–6 konuları ----
+  { id: 'jobs', tr: 'Meslekler', en: 'Jobs', icon: '🧑‍🚒', color: '--c-red', gift: '⛑️',
+    stops: ['jobs1', 'chant25', 'jobs2', 'q_job', 'pair_jobs', 'jobs3', 'chant26', 'book_jobs', 'rv_jobs'] },
+  { id: 'sea', tr: 'Deniz canlıları', en: 'Sea animals', icon: '🐳', color: '--c-blue', gift: '⚓',
+    stops: ['sea1', 'chant27', 'sea2', 'shadow_sea', 'q_sea', 'sea3', 'sort_sea', 'book_sea', 'rv_sea'] },
+  { id: 'bugs', tr: 'Böcekler ve bahçe', en: 'Bugs and garden', icon: '🐞', color: '--c-green', gift: '🫙',
+    stops: ['bugs1', 'chant28', 'bugs2', 'q_bug', 'hide_garden', 'bugs3', 'book_garden', 'shadow_bugs', 'rv_bugs'] },
+  // ---- Sonradan eklenen 7–9 konuları ----
+  { id: 'read3', age: '79', tr: 'Okuma 3: sh, ch, th', en: 'Reading 3', icon: '🚢', color: '--c-blue', gift: '🔦',
+    stops: ['r3_snd1', 'r3_find', 'r3_blend', 'r3_read', 'r3_spell', 'r3_book'] },
+  { id: 'clock', age: '79', tr: 'Saat kaç?', en: 'What time is it?', icon: '🕒', color: '--c-violet', gift: '⌚',
+    stops: ['clk_words', 'clk_read', 'clk_set', 'clk_talk', 'clk_half', 'clk_build', 'clk_book', 'rv_clock'] },
+  { id: 'town', age: '79', tr: 'Kasabam', en: 'My town', icon: '🏙️', color: '--c-orange', gift: '🎡',
+    stops: ['town_words', 'town_words2', 'town_read', 'town_map', 'town_talk', 'town_build', 'town_book', 'rv_town'] }
 ];
 GROUPS.forEach((G, k) => { G.k = k; G.stops.forEach((id, n) => { const st = PATH.find(x => x.id === id); if (!st) throw new Error('Grup: bilinmeyen durak ' + id); if (st.g != null) throw new Error('Grup: durak iki grupta ' + id); st.g = k; st.gn = n; }); });
 PATH.forEach(st => { if (st.type !== 'adventure') return; sbPagesOf(st.story).concat(sbCardsOf(st.story)).forEach(pg => { if (!SCENES[pg.bg]) throw new Error('Kitap: bilinmeyen sahne ' + pg.bg); pg.a.forEach(a => { const k = (a[4] || {}).k; if (k && !WORD[k]) throw new Error('Kitap: bilinmeyen kelime ' + k); }); }); });
@@ -8414,6 +9059,12 @@ PATH.forEach(st => (st.qa || []).forEach(r => { if (!r.opts || r.opts[0] !== r.a
 PATH.forEach(st => { if (st.g == null) throw new Error('Grup: gruba girmemiş durak ' + st.id); });
 // 11–30 konularının durakları: bütün cümleleri 'numbers' ses paketine gider (temel paket değişmez, kurulu telefonlar onu yeniden indirmez).
 const NEWNUM = st => st.g != null && /^numbers\d\d$/.test(GROUPS[st.g].id);
+// Sonradan eklenen 4–6 konuları ve eski konuların sonuna eklenen yeni oyunlar: cümleleri 'more' paketinde (kitaplar 'story2', uyku masalı kendi paketinde).
+const NEW_GROUPS = ['jobs', 'sea', 'bugs'], NEW_STOPS = ['hide_room', 'dress_weather', 'bk_fire', 'bk_bee', 'night6'];
+const NEW46 = st => !!st && st.g != null && !is79(st) && (NEW_GROUPS.indexOf(GROUPS[st.g].id) > -1 || NEW_STOPS.indexOf(st.id) > -1);
+// Sonradan eklenen 7–9 konuları: cümleleri 'r79b' paketinde (eski 'r79' paketi değişmez).
+const NEW79_GROUPS = ['read3', 'clock', 'town'];
+const NEW79 = st => is79(st) && NEW79_GROUPS.indexOf(GROUPS[st.g].id) > -1;
 PATH.sort((x, y) => x.g - y.g || x.gn - y.gn);
 // Gruplardan önceki tek sıralı yol; eski kayıttaki "done" sayısı bu sıraya göre aktarılır.
 const LEGACY_PATH = ["animals1", "colors1", "chant1", "fruits1", "picnic", "chant2", "food1", "market", "numbers1", "animals2", "chant3", "q_what", "body1", "family1", "vehicles1", "chant4", "bustrip", "numbers2", "q_howmany", "toys1", "birthday", "nature1", "q_colour", "feelings1", "chant5", "clothes1", "home1", "bedtime", "animals3", "chant6", "zoo", "q_who", "body2", "chant7", "review1", "numbers3", "chant8", "veg1", "farm", "weather1", "chant9", "rainy", "review2", "actions1", "actions2", "chant10", "q_can", "clothes2", "dressup", "home2", "family2", "review3", "animals4", "chant11", "pond", "fruits2", "food2", "lunch", "vehicles2", "space", "review4", "shapes1", "colors2", "q_mix", "review5"];
@@ -8429,7 +9080,7 @@ const DECOR_AT = [[72, 14], [90, 62], [8, 78], [84, 84], [52, 8], [16, 92], [34,
 const WEARS = Object.keys(WEAR_AT);
 // Konu bitirme hediyeleri de odaya konur.
 const ALL_DECOR = DECOR.concat(GROUPS.map(G => G.gift));
-const ALL_DECOR_AT = DECOR_AT.concat([[30, 60], [60, 70], [14, 60], [46, 24], [70, 44], [36, 80], [56, 90], [80, 20], [20, 14], [66, 10], [10, 26], [90, 46], [40, 44], [26, 76], [78, 58], [50, 66], [54, 46], [94, 76], [88, 8], [4, 60], [62, 56], [32, 96]]);
+const ALL_DECOR_AT = DECOR_AT.concat([[30, 60], [60, 70], [14, 60], [46, 24], [70, 44], [36, 80], [56, 90], [80, 20], [20, 14], [66, 10], [10, 26], [90, 46], [40, 44], [26, 76], [78, 58], [50, 66], [54, 46], [94, 76], [88, 8], [4, 60], [62, 56], [32, 96], [22, 46], [6, 8], [70, 80], [94, 94], [78, 34], [80, 72]]);
 function rewardOf(i){
   const n = Math.floor(i / 3);
   if (i % 3 === 1 && n < DECOR.length) return { item: DECOR[n], icon: DECOR[n] };
@@ -8443,7 +9094,7 @@ function pathRec(){
     // Eski kayıt: yalnızca "kaç durak bitti" sayısı vardı.
     const n = Math.floor(Number(r.done)) || 0;
     r.ok = {};
-    if (n >= LEGACY_PATH.length) PATH.forEach(st => { if (!is79(st)) r.ok[st.id] = 1; });     // 7–9 durakları o zaman yoktu
+    if (n >= LEGACY_PATH.length) PATH.forEach(st => { if (!is79(st) && !NEW46(st)) r.ok[st.id] = 1; });     // 7–9 durakları ve sonradan eklenen konular o zaman yoktu
     else LEGACY_PATH.slice(0, Math.max(0, n)).forEach(id => { r.ok[id] = 1; });
   }
   r.done = PATH.reduce((a, st) => a + (r.ok[st.id] ? 1 : 0), 0);
@@ -8463,7 +9114,7 @@ function pathFinish(id){
   else if (rw.item){ if (P.items.indexOf(rw.item) < 0) P.items.push(rw.item); }
   else if (P.closet.indexOf(rw.wear) < 0) P.closet.push(rw.wear);
   // Konunun son durağı da bittiyse: konuya özel büyük hediye.
-  if (groupNow(PATH[i].g) === -1){ const g = GROUPS[PATH[i].g].gift; if (P.items.indexOf(g) < 0) P.items.push(g); rw.big = g; }
+  if (groupNow(PATH[i].g) === -1){ const g = GROUPS[PATH[i].g].gift; if (P.items.indexOf(g) < 0){ P.items.push(g); rw.big = g; } }      // sonradan eklenen durakla grup yeniden biterse büyük hediye ikinci kez verilmez
   save();
   return rw;
 }
@@ -8503,7 +9154,10 @@ const TRAIL = {
   read1: { sc: 'meadow', big: ['⛺', '🌳', '🪁', '🌳'], small: ['🐜', '🌼', '🪺', '🌷'] },
   read2: { sc: 'farm', big: ['🐷', '🌳', '🐔', '🌻'], small: ['🔔', '🌾', '🌼', '🐤'] },
   school: { sc: 'park', big: ['🏫', '🌳', '🚌', '🛝'], small: ['🎒', '✏️', '🌷', '📚'] },
-  classroom: { sc: 'yard', big: ['🏫', '🌳', '📚', '🌳'], small: ['✏️', '📏', '🖍️', '🌼'] }
+  classroom: { sc: 'yard', big: ['🏫', '🌳', '📚', '🌳'], small: ['✏️', '📏', '🖍️', '🌼'] },
+  read3: { sc: 'beach', big: ['🚢', '🌴', '⛱️', '🌴'], small: ['🐚', '🐟', '🦀', '🌼'] },
+  clock: { sc: 'park', big: ['🕰️', '🌳', '🏫', '🌳'], small: ['⏰', '🌷', '☀️', '🌼'] },
+  town: { sc: 'road', road: 'asphalt', big: ['🏦', '🌳', '🏥', '🏪'], small: ['🚏', '🌷', '🚌', '🌼'] }
 };
 const TRAIL_SKY = 150, TRAIL_TOP = TRAIL_SKY + 56, TRAIL_DY = 100, TRAIL_BACK = 62;      // durak aralığı; Nini durağın 62 px önünde durur
 const trailO = k => [0, 1, 0, -1][k % 4];                     // patika: orta → sağ → orta → sol
@@ -8584,8 +9238,8 @@ function initTrail(){
 // Ana sayfa: hikâyeler (maceralar ve uyku masalları) ayrı ve öndedir; konular benzerleriyle başlıklar altında toplanır.
 const HOME_SECTIONS = [
   { tr: 'Ben ve duygularım', en: 'Me and my feelings', ids: ['greetings', 'body', 'play'] },
-  { tr: 'Evim ve günüm', en: 'My home and my day', ids: ['home', 'routine', 'food', 'vehicles'] },
-  { tr: 'Doğa ve canlılar', en: 'Nature and animals', ids: ['animals', 'nature', 'seasons'] },
+  { tr: 'Evim ve günüm', en: 'My home and my day', ids: ['home', 'routine', 'food', 'vehicles', 'jobs'] },
+  { tr: 'Doğa ve canlılar', en: 'Nature and animals', ids: ['animals', 'sea', 'bugs', 'nature', 'seasons'] },
   { tr: 'Renkler, sayılar, harfler', en: 'Colours, numbers, letters', ids: ['colors', 'numbers', 'numbers20', 'numbers30', 'opposites', 'letters'] }
 ];
 function gcardHTML(G, story){
@@ -8601,9 +9255,9 @@ function groupsHTML(){
     const ok = pathRec().ok, P = agePath(), d = P.filter(st => ok[st.id]).length;
     return `<div id="groups" class="age79">
       <div class="section-head"><h2>Okuma</h2><span class="en" lang="en">Reading</span><span class="learned">${d} / ${P.length} durak</span></div>
-      <div class="groups topic">${gcardHTML(by('read1'))}${gcardHTML(by('read2'))}</div>
+      <div class="groups topic">${gcardHTML(by('read1'))}${gcardHTML(by('read2'))}${gcardHTML(by('read3'))}</div>
       <div class="section-head"><h2>Temalar</h2><span class="en" lang="en">Themes</span></div>
-      <div class="groups topic">${gcardHTML(by('school'))}${gcardHTML(by('classroom'))}</div>
+      <div class="groups topic">${gcardHTML(by('school'))}${gcardHTML(by('classroom'))}${gcardHTML(by('clock'))}${gcardHTML(by('town'))}</div>
       <div class="section-head review-head"><h2>Tekrar</h2><span class="en" lang="en">Review</span></div>
       <div class="groups stories">${gcardHTML(by('adventure'), true)}${gcardHTML(by('bedtime'), true)}</div>
       <div class="groups topic mini">${HOME_SECTIONS.reduce((a, sec) => a.concat(sec.ids), []).map(id => gcardHTML(by(id))).join('')}</div></div>`;
@@ -8649,7 +9303,10 @@ const HOME_TASKS = {
   read1: ['Evde m, s, t harflerini kâğıda yazın; birini gösterin, çocuk sesini söylesin: “mmm”, “sss”, “t”.', 'Harfin adını değil sesini söyleyin: “p” için “pe” değil, kısa bir “p” sesi.', '“pen” kelimesini harf harf söyleyip (p-e-n) birleştirin; sonra sırayı ona verin: t-e-n, n-e-t.'],
   read2: ['İngilizce “a” sesini abartarak söyleyin: ağız geniş açık, a ile e arası (apple, hat, bag).', 'İngilizce “r” dili titretmeden söylenir: “red” derken dilin ucu hiçbir yere değmesin.', 'Evde kısa kelimeler arayın ve harf harf okuyun: bed, hat, bag, pig, milk.'],
   school: ['Okul dönüşü sorun: “What day is it today?” — birlikte cevaplayın: “It’s Monday.”', 'Bir oyuncakla tanışma oynayın: “Hello! What’s your name?” — “My name is …”', 'Okul fotoğrafına bakıp “He is my friend.”, “She is my teacher.” gibi cümleler kurun.'],
-  classroom: ['Okul çantasındaki eşyaları tek tek çıkarıp sorun: “What’s this?” — “It’s a pencil.”', 'Evde “Stand up!”, “Sit down!”, “Raise your hand!” oyunu oynayın; sırayla komut verin.', 'Bir şey isterken “Can I have …, please?” demeyi deneyin; verince “Here you are.” deyin.']
+  classroom: ['Okul çantasındaki eşyaları tek tek çıkarıp sorun: “What’s this?” — “It’s a pencil.”', 'Evde “Stand up!”, “Sit down!”, “Raise your hand!” oyunu oynayın; sırayla komut verin.', 'Bir şey isterken “Can I have …, please?” demeyi deneyin; verince “Here you are.” deyin.'],
+  read3: ['“sh” iki harftir ama tek ses çıkarır: “şşş” (ship, fish). “ch” de öyle: “ç” (chess, chest).', '“th” için dilin ucunu üst dişlerin altından hafifçe çıkarıp üfleyin: bath, math, think. “t” ya da “s” demeyin.', 'Evde “sh” ile biten şeyler arayın ve birlikte söyleyin: fish, dish, brush.'],
+  clock: ['Evdeki saate birlikte bakın: “What time is it?” — “It’s seven o’clock.”', 'Kısa kol saati gösterir. Uzun kol 12’deyse “o’clock”, 6’daysa “half past” denir.', 'Günün olaylarını saatle söyleyin: “I get up at seven.”, “I go to bed at eight.”'],
+  town: ['Yolda gördüğünüz yerleri İngilizce söyleyin: bank, hospital, bus stop, park.', '“Where is the bank?” diye sorun; cevabı “It’s next to the park.” gibi verin.', 'Oyuncaklarla bir sokak kurun; “The hotel is between the bank and the museum.” gibi cümlelerle yerleştirin.']
 };
 function homeTask(stop){
   if (!stop || stop.g == null) return '';
@@ -8722,7 +9379,8 @@ function viewStop(i){
   const lineOf = w => stop.lines.find(l => l[0] === w.key)[1];
   preloadPacks(words.concat((stop.qa || []).reduce((a, r) => a.concat(r.show || [], r.opts || []), []).map(k => WORD[k])).map(w => w.cat && w.cat.id).filter(Boolean));
   if (NUM_TYPES.test(stop.type) || NEWNUM(stop)) preloadPacks(['numbers']);
-  if (is79(stop)) preloadPacks(['r79']);
+  if (is79(stop) || words.some(w => w && w.cat && w.cat.r79)) preloadPacks(['r79', 'r79b']);
+  if (NEW46(stop)) preloadPacks(['more']);
   let phase = 0;
   const slotsHTML = (cur, total) => `<div class="slots${total > 5 ? ' many' : ''}">${Array.from({ length: total }, (_, k) => `<span class="slot${k < cur ? ' full' : ''}${k === cur ? ' now' : ''}">${k < cur ? star() : ''}</span>`).join('')}</div>`;
   const bar = (cur, total) => actBar(slotsHTML(cur, total));
@@ -9080,6 +9738,196 @@ function viewStop(i){
         after(T.talk([['en', NUMW[have - 1]], ['en', res], ['en', 'Thank you!']]), round, 500);
       };
       T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }, () => glow(tEl())]);
+    }
+    round();
+  }
+  // ================= Sonradan eklenen oyunlar =================
+  // Birden çok bırakma yeri olan sahne: makePlacer tek hedef bilir; hedef bütün alan olur, bırakılan yer şuradan bulunur:
+  // dokunuşta dokunulan yer (yakalama aşamasında kaydedilir), sürüklemede hayaletin ortasına en yakın yer.
+  function zonePlacer(root, area, zoneSel, o){
+    let tapped = null;
+    area.addEventListener('click', e => { tapped = e.target.closest(zoneSel); setTimeout(() => { tapped = null; }, 0); }, true);
+    const zoneAt = r => {
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let best = null, bd = 1e9;
+      $$(zoneSel, area).forEach(z => { const q = z.getBoundingClientRect(), d = Math.hypot(q.left + q.width / 2 - cx, q.top + q.height / 2 - cy);
+        if (d < bd && d < Math.max(q.width, q.height) * 1.1) { bd = d; best = z; } });
+      return best;
+    };
+    const P = makePlacer(root, { target: area, locked: o.locked, onSelect: o.onSelect, onEmptyTarget: o.onEmptyTarget,
+      onPlace: (el, from) => { const z = tapped || zoneAt(from); if (!z){ if (o.onMiss) o.onMiss(el); return false; } return o.onPlace(el, z, from); } });
+    return P;
+  }
+  // Gölge eşleştirme / Kime lazım?
+  function shadowGame(){
+    const R = stop.rounds, pair = stop.pair, total = R.reduce((n, r) => n + r.length, 0);
+    let r = 0, got = 0;
+    function round(){
+      if (r >= R.length){ finish(); return; }
+      const set = R[r], b = frame(bar(got, total));
+      const items = shuffle(set.map((it, k) => k)), spots = shuffle(set.map((it, k) => k));
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="shw" id="field" data-kind="${pair ? 'pair' : 'shadow'}">
+        <div class="shw-row" id="shw-items">${items.map(k => { const w = WORD[set[k][0]]; return `<button class="item" data-item data-k="${k}" data-key="${w.key}" data-name="${say(w)}" aria-pressed="false"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`; }).join('')}</div>
+        <div class="shw-row shw-shadows" id="shw-spots" data-drop aria-label="${pair ? 'Kişiler' : 'Gölgeler'}">${spots.map(k => { const t = WORD[pair ? set[k][1] : set[k][0]];
+          return `<button class="shd${pair ? ' person' : ''}" data-spot="${k}" aria-label="${pair ? say(t) : 'gölge'}">${pic(t)}</button>`; }).join('')}</div></div></div>` + emptyRow;
+      const intro = pair ? 'Who needs it?' : 'Find the shadow!';
+      T.bubble(`<b lang="en">${intro}</b>`);
+      T.talk([['en', intro]], [['en', intro]]);
+      let left = set.length, miss = {};
+      const spotOf = k => $(`#shw-spots [data-spot="${k}"]`);
+      const selK = () => { const s = T.placer && T.placer.selected; return s ? +s.dataset.k : -1; };
+      T.demo = () => demoRow($('#shw-items'), $('#shw-spots'));
+      if (r === 0) T.later(T.demo, 1500);
+      T.placer = zonePlacer(b, $('#shw-spots'), '.shd', {
+        locked: () => !T.ready() || left === 0,
+        onSelect: el => { sfx.tap(); const w = WORD[el.dataset.key]; if (!T.speaking) T.say([['en', A(say(w))]].concat(pair ? [['en', 'Who needs it?']] : [])); },
+        onEmptyTarget: () => { if (!T.speaking) T.say([['en', 'Tap a picture first!']]); hopSeq($('#shw-items')); },
+        onPlace: (el, z) => {
+          const k = +el.dataset.k, at = +z.dataset.spot;
+          if (z.classList.contains('lit')) return false;
+          if (at !== k){
+            sfx.hmm(); retrigger(z, 'soft'); miss[k] = (miss[k] || 0) + 1;
+            const said = pair ? [['en', A(say(WORD[set[at][1]]))], ['en', 'Try again!']] : [['en', 'Not here!']];
+            T.talkSoon(said.concat([['en', A(say(WORD[set[k][0]]))]]), [['en', intro]]);
+            if (miss[k] >= 2) glow(spotOf(k));
+            T.later(() => { if (T.placer && !el.disabled) T.placer.preselect(el); }, 50);
+            return false;
+          }
+          const w = WORD[set[k][0]], from = el.getBoundingClientRect();
+          el.disabled = true; el.classList.add('gone'); z.classList.remove('hint-glow');
+          const a = flyInto(from, z, pic(w), () => { if (!T.alive) return; z.classList.add('lit'); if (pair) z.insertAdjacentHTML('beforeend', `<span class="shd-got">${pic(w)}</span>`); });
+          if (a) T.anims.push(a);
+          sfx.good(); confettiAt(z, 18); cheerNini();
+          know(pair ? set[k][1] : set[k][0], !miss[k]); left--; got++;
+          const sl = $$('.slots .slot')[got - 1]; if (sl){ sl.classList.add('full'); sl.innerHTML = star(); }
+          const line = [['en', set[k][pair ? 2 : 1]]];
+          if (left === 0){ r++; $('#field').dataset.busy = '1'; after(T.talk(line.concat([['en', praise()]])), round, 500); }
+          else T.talk(line, [['en', intro]]);
+          return true;
+        }
+      });
+      T.setIdle([() => { T.talk([['en', intro]]); hopSeq($('#shw-items')); }, () => { const k = selK(); glow(k > -1 ? spotOf(k) : $('#shw-items .item:not(.gone)')); }]);
+    }
+    round();
+  }
+  // Nerede saklandı?
+  function hideGame(){
+    const R = stop.rounds, total = R.length, skin = stop.skin;
+    let r = 0;
+    function round(){
+      if (r >= total){ finish(); return; }
+      const q = R[r], w = WORD[q.k], b = frame(bar(r, total));
+      let miss = 0, done = false;
+      const ok = el => { done = true; $('#field').dataset.busy = '1'; sfx.good(); confettiAt(el, 24); cheerNini(); know(PREP_KEY[q.p], miss === 0); r++; after(T.talk([['en', q.line], ['en', praise()]]), round, 400); };
+      if (!q.find){
+        // Koy: hayvan aşağıda; sahnedeki yere dokunulur ya da hayvan sürüklenir.
+        const prompt = [['en', q.cmd]];
+        b.innerHTML = tellHTML() + `<div class="act-main" id="hs-main">${hideScene(skin, null, true)}</div>
+          <div class="basket-row"><button class="item" id="hs-item" data-item data-key="${w.key}" data-name="${say(w)}" aria-pressed="false"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button></div>`;
+        const scene = $('#hs-main .hs'); scene.id = 'field'; scene.dataset.kind = 'hide'; scene.dataset.want = q.p; scene.setAttribute('data-drop', '');
+        scene.style.setProperty('--k', scene.getBoundingClientRect().width + 'px');
+        T.bubble(`<b lang="en">${q.cmd}</b>`);
+        T.talk((r === 0 ? [['en', "Let's play hide and seek!"]] : []).concat(prompt), prompt);
+        const item = $('#hs-item'), zone = () => $(`.hs-z[data-zone="${q.p}"]`, scene);
+        T.demo = () => demoRow($('.basket-row'), zone());
+        if (r === 0) T.later(T.demo, 1800);
+        T.placer = zonePlacer(b, scene, '.hs-z', {
+          locked: () => done || !T.ready(),
+          onSelect: () => { sfx.tap(); if (!T.speaking) T.say(prompt); },
+          onEmptyTarget: () => { T.placer.preselect(item); },
+          onMiss: () => { T.later(() => { if (T.placer && !done) T.placer.preselect(item); }, 50); },
+          onPlace: (el, z) => {
+            if (z.dataset.zone !== q.p){
+              sfx.hmm(); retrigger(z, 'soft'); miss++;
+              T.talkSoon([['en', 'Not here!']].concat(prompt), prompt);
+              if (miss >= 2) glow(zone());
+              T.later(() => { if (T.placer && !done) T.placer.preselect(item); }, 50);
+              return false;
+            }
+            item.classList.add('gone'); item.disabled = true;
+            $$('.hs-z', scene).forEach(x => x.remove());
+            scene.insertAdjacentHTML('beforeend', `<span class="hs-a p-${q.p} arrive"><span class="emo">${w.e}</span></span>`);
+            ok(scene); return true;
+          }
+        });
+        T.later(() => { if (T.placer && !done) T.placer.preselect(item); }, 60);
+        T.setIdle([() => { T.talk(prompt); retrigger(item, 'hop'); }, () => glow(zone())]);
+        return;
+      }
+      // Bul: aynı hayvan üç farklı yerde; söylenen resim seçilir.
+      const others = shuffle(['in', 'on', 'under', 'next'].filter(x => x !== q.p)).slice(0, 2);
+      const opts = shuffle([q.p].concat(others));
+      const prompt = [['en', q.line], ['en', 'Find it!']];
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="hs-picks" id="field" data-kind="hidefind" data-want="${q.p}">${opts.map(p => `<button class="hs-pick" data-act="hspick" data-p="${p}" aria-label="${p}">${hideScene(skin, { e: w.e, p }, false)}</button>`).join('')}</div></div>` + emptyRow;
+      $$('.hs-pick .hs', b).forEach(x => x.style.setProperty('--k', x.getBoundingClientRect().width + 'px'));
+      T.bubble(`<b lang="en">${q.line}</b>`);
+      T.talk((r === 0 ? [['en', "Let's play hide and seek!"]] : []).concat(prompt), prompt);
+      const tried = {}, tEl = () => $(`.hs-pick[data-p="${q.p}"]`, b);
+      viewActs.hspick = el => {
+        if (done || !T.ready()) return;
+        const p = el.dataset.p;
+        if (p === q.p){ el.classList.add('chosen'); ok(el); return; }
+        sfx.hmm(); retrigger(el, 'soft');
+        if (tried[p]) return;
+        tried[p] = 1; miss++;
+        T.talkSoon([['en', 'Not here!']].concat(prompt), prompt);
+        if (miss >= 2) glow(tEl());
+      };
+      T.demo = () => hopSeq($('#field'));
+      T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }, () => glow(tEl())]);
+    }
+    round();
+  }
+  // Havaya göre giyin
+  function dressGame(){
+    const R = stop.rounds, total = R.reduce((n, x) => n + x.need.length, 0);
+    let r = 0, got = 0;
+    function round(){
+      if (r >= R.length){ finish(); return; }
+      const x = R[r], b = frame(bar(got, total));
+      const keys = shuffle(x.need.map(n => n[0]).concat(x.opts));
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="dr" id="field" data-kind="dress" data-want="${x.need[0][0]}">
+        <div class="sb-plate${x.rain ? ' wx-rain' : ''}" data-bg="${x.bg}"><div class="sb-cam">${SCENES[x.bg]()}</div>
+          <button class="dr-nini" id="dr-nini" data-drop aria-label="Nini"><span class="emo">🦉</span></button></div></div></div>
+        <div class="basket-row"><div class="dr-items" id="dr-items">${keys.map(k => itemBtn(WORD[k])).join('')}</div></div>`;
+      const plate = $('.dr .sb-plate', b); plate.style.setProperty('--k', plate.getBoundingClientRect().width + 'px');
+      const wx = [['en', `It's ${x.w}!`]];
+      let step = 0, miss = 0, busy = false;
+      const want = () => x.need[step][0];
+      const prompt = () => step === 0 ? [['en', x.need[0][1]]] : [['en', 'What else does Nini need?']];
+      T.bubble(`<b lang="en">It's ${x.w}!</b>`);
+      T.talk((r === 0 ? [['en', "Let's dress up!"]] : []).concat(wx, prompt()), wx.concat(prompt()));
+      const tEl = () => $(`#dr-items [data-key="${CSS.escape(want())}"]`);
+      T.demo = () => demoRow($('#dr-items'), $('#dr-nini'));
+      if (r === 0) T.later(T.demo, 1800);
+      const place = el => {
+        if (busy || !T.ready()) return false;
+        const w = WORD[el.dataset.key];
+        if (w.key !== want()){
+          sfx.hmm(); retrigger(el, 'soft');
+          // ilk adımda öbür uygun giysi seçildiyse: henüz değil (istenen söylenir); ikinci adımda havaya uymayan: bugün değil
+          const fits = x.need.some(n => n[0] === w.key);
+          if (!fits) miss++;
+          T.talkSoon(fits ? [['en', A(say(w))]].concat(prompt()) : [['en', 'Hmm! Not today!']].concat(wx, prompt()), wx.concat(prompt()));
+          if (miss >= 2) glow(tEl());
+          return false;
+        }
+        busy = true; el.disabled = true; el.classList.add('gone'); el.classList.remove('hint-glow');
+        const nini = $('#dr-nini'), fld = $('#field'); fld.dataset.busy = '1';
+        nini.insertAdjacentHTML('beforeend', `<span class="dr-w at-${DRESS_AT[w.key] || 'body'} arrive"><span class="emo">${w.e}</span></span>`);
+        sfx.good(); confettiAt(nini, 20); cheerNini(); know(w.key, miss === 0); got++; miss = 0;
+        const sl = $$('.slots .slot')[got - 1]; if (sl){ sl.classList.add('full'); sl.innerHTML = star(); }
+        const line = [['en', x.need[step][1]]];
+        step++;
+        if (step >= x.need.length){ r++; after(T.talk(line.concat([['en', 'Nini is ready!']])), round, 500); }
+        else after(T.talk(line.concat(prompt())), () => { busy = false; T.line = wx.concat(prompt()); fld.dataset.want = want(); delete fld.dataset.busy; }, 0);
+        return true;
+      };
+      T.placer = makePlacer(b, { target: $('#dr-nini'), locked: () => busy || !T.ready(),
+        onSelect: el => { sfx.tap(); if (!T.speaking) T.say([['en', A(say(WORD[el.dataset.key]))]]); },
+        onPlace: el => place(el),
+        onEmptyTarget: () => { if (!T.speaking) T.say(wx.concat(prompt())); hopSeq($('#dr-items')); } });
+      T.setIdle([() => { T.talk(wx.concat(prompt())); hopSeq($('#dr-items')); }, () => glow(tEl())]);
     }
     round();
   }
@@ -9796,6 +10644,7 @@ function viewStop(i){
   }
   if (stop.type === 'chant') chant(); else if (stop.type === 'review') quiz(); else if (stop.type === 'qa') qa(); else if (stop.type === 'says') says(); else if (stop.type === 'book') book(); else if (stop.type === 'sort') sortGame(); else if (stop.type === 'count') countGame(); else if (stop.type === 'paint') paintGame(); else if (stop.type === 'adventure') adventure();
   else if (stop.type === 'touch') touchGame(); else if (stop.type === 'train') trainGame(); else if (stop.type === 'rocket') rocketGame(); else if (stop.type === 'cake') cakeGame(); else if (stop.type === 'pop') popGame(); else if (stop.type === 'song') songGame(); else if (stop.type === 'trace') traceGame(); else if (stop.type === 'fill') fillGame(); else if (stop.type === 'hop') hopGame();
+  else if (stop.type === 'shadow') shadowGame(); else if (stop.type === 'hide') hideGame(); else if (stop.type === 'dress') dressGame();
   else if (G79[stop.type]) G79[stop.type]({ T, stop, frame, bar, finish, after, setWords: ws => { words = ws; } });
   else teach();
 }
@@ -9806,7 +10655,7 @@ function viewStop(i){
 const PACKS_FOR = { stop: ['core', 'animals', 'colors', 'fruits', 'food', 'vegetables'], home: ['core'], album: ['core'], story: ['core', 'fruits', 'colors', 'animals', 'vegetables', 'food'], market: ['core', 'fruits', 'vegetables'],
   pet: ['core', 'food', 'fruits', 'vegetables', 'animals', 'clothes', 'nature', 'toys', 'greetings', 'vehicles'] };
 function allLines(){
-  const P46 = PATH.filter(st => !is79(st));       // 7–9 durakları kendi paketinde (sonda)
+  const P46 = PATH.filter(st => !is79(st) && !NEW46(st));       // 7–9 durakları ve sonradan eklenen 4–6 durakları kendi paketlerinde (sonda)
   const L = {}, add = (t, pack) => { if (t && !L[t]) L[t] = pack; };
   const APPLE = say(WORD['fruits:apple']), RED = say(WORD['colors:red']), RABBIT = say(WORD['animals:rabbit']);
   [].concat(PRAISE, HELLOS, PET_LOVE, ['You did it!', 'Great job!', 'Fantastic!', 'Well done!', 'Amazing!', 'Bonus star!', 'Wow!', 'Five stars!',
@@ -9867,9 +10716,11 @@ function allLines(){
     if (AN.indexOf(w.key) > -1) add(`A ${say(w)}!`, c.id);
   }));
   lines79().forEach(t => add(t, 'r79'));
+  lines46new().forEach(([t, pack]) => add(t, pack));
+  lines79b().forEach(t => add(t, 'r79b'));
   return L;
 }
-window.__bubu = { native: NATIVE, lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, clip: CLIP };
+window.__bubu = { native: NATIVE, lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, lines79b, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];

@@ -39,7 +39,7 @@ MIX = {}              # main() doldurur: {'styles': karıştırılacak sesin bi�
 NIGHT_VOICE, NIGHT_MIX, NIGHT_SPEED = 'af_nicole', 0.7, 0.8
 NIGHT = {'on': False, 'styles': None}
 # Paketlere özgü hız: resimli kitaplar biraz daha yavaş okunur (4–5 yaş için tane tane).
-PACK_SPEED = {'story': 0.84}
+PACK_SPEED = {'story': 0.84, 'story2': 0.84}
 CUR = {'pack': 'core'}
 # Karakter sesleri: hikâyelerde tırnak içindeki söz karakterin sesiyle, gerisi anlatıcının sesiyle okunur.
 # kim: (ses dosyası, perde oranı). Perde, hızı değiştirmeden kaydırılır (küçük hayvanlar ince, büyükler kalın). Nini anlatıcının sesidir.
@@ -47,7 +47,8 @@ CAST = {'mimi': ('af_bella', 1.06), 'max': ('am_puck', 1.04), 'duck': ('af_nova'
         'crab': ('am_liam', 1.16), 'camel': ('am_fenrir', 0.9), 'hedgehog': ('af_jessica', 1.18), 'bees': ('af_aoede', 1.22), 'mouse': ('af_sky', 1.24),
         'parrot': ('am_puck', 1.22), 'dragon': ('am_liam', 1.08), 'whale': ('am_fenrir', 0.84), 'elephant': ('am_michael', 0.86), 'monkey': ('am_puck', 1.16),
         'hen': ('af_sarah', 1.06), 'cow': ('am_michael', 0.9), 'pig': ('am_liam', 0.96), 'sheep': ('af_aoede', 1.12), 'penguin': ('af_nova', 1.2),
-        'baby': ('af_sky', 1.26), 'mum': ('af_sarah', 1.0)}
+        'baby': ('af_sky', 1.26), 'mum': ('af_sarah', 1.0),
+        'firefighter': ('am_michael', 1.02), 'bee': ('af_aoede', 1.22), 'ladybug': ('af_nova', 1.16), 'snail': ('am_liam', 0.92)}
 CAST_VER = 1          # CAST değişince artırılır: karakter sesli klipler yeniden üretilir
 VOX = {'on': False, 'pitch': 1.0}
 STYLES = {}
@@ -508,7 +509,9 @@ def voiced(sess, tok, styles, cstyles, cpitch, lang, text, asr):
 # Tanıma modeli tek sesleri denetleyemez; bu kliplerin dinlenerek onaylanması gerekir.
 PHONICS = {'m': ('tail', 'ˈʌm', 'N'), 'n': ('tail', 'ˈʌn', 'N'), 'l': ('tail', 'ˈɔl', 'N'), 's': ('tail', 'ˈɪs', 'S'), 'f': ('tail', 'ˈʌf', 'S'),
            'e': ('vowel', 'ˈɛt'), 'i': ('vowel', 'ˈɪt'), 'a': ('vowel', 'ˈæt'), 'r': ('vowel', 'ˈɜɹt'), 'ə': ('vowel', 'ˈʌp'),
-           't': ('clip', 'tə'), 'p': ('clip', 'pə'), 'k': ('clip', 'kə'), 'b': ('clip', 'bə'), 'd': ('clip', 'də'), 'g': ('clip', 'ɡə'), 'h': ('clip', 'hə')}
+           't': ('clip', 'tə'), 'p': ('clip', 'pə'), 'k': ('clip', 'kə'), 'b': ('clip', 'bə'), 'd': ('clip', 'də'), 'g': ('clip', 'ɡə'), 'h': ('clip', 'hə'),
+           # Okuma 3: iki harf, tek ses. sh ve th sızıcı (kelime sonundan kesilir), ch patlamalı-sızıcı (başından kısa kesilir).
+           'sh': ('tail', 'ˈɪʃ', 'S'), 'th': ('tail', 'ˈɪθ', 'S'), 'ch': ('clip', 'tʃə')}
 PHONIC_VER = 2
 
 # Okuma kelimelerinde ünlü açık seçik duyulmalı: "pin" ile "pen", "tin" ile "ten" karışmamalı; kelimenin sonunda fazladan
@@ -559,7 +562,9 @@ def phonic(sess, tok, styles, sym):
     if kind == 'tail':
         lab = frame_classes(a)
         vow = max(runs_of(lab, 'V'), key=lambda r: r[1] - r[0])
-        s0, s1 = max(runs_of(lab, cls[0], vow[1]), key=lambda r: r[1] - r[0])
+        # zayıf sızıcılar ("th") yüksek frekans sınıfına girmeyebilir: ünlüden sonraki sessiz olmayan en uzun dizi alınır
+        tail = runs_of(lab, cls[0], vow[1]) or [(m.start(), m.end()) for m in re.finditer(r'[^V.]+', lab) if m.start() >= vow[1]] or [(vow[1], len(lab))]
+        s0, s1 = max(tail, key=lambda r: r[1] - r[0])
         seg = stretch_to(a[(s0 + 1) * 240:s1 * 240 + 240], 0.45)
     elif kind == 'vowel':
         k = i0 + int(np.argmax(env[i0:i1]))

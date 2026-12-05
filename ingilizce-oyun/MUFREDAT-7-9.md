@@ -1,4 +1,4 @@
-# Nini ile İngilizce — 7–9 yaş müfredatı (ilk sürüm)
+# Nini ile İngilizce — 7–9 yaş müfredatı (3 okuma bölümü, 4 tema, 55 durak)
 
 7–9 yaştaki çocuk Türkçe okumayı yeni oturtmuştur. Bu bölüm İngilizce **okumayı ve yazmayı** başlatır, MEB 2.–3. sınıf İngilizce temalarıyla paralel ilerler. Aynı uygulamadadır: ebeveyn, çocuğun profilinde yaş grubunu **7–9** seçer, ana sayfa o çocuk için değişir. Nini, evcil dost, yıldızlar ve kayıtlar ortaktır.
 
@@ -10,6 +10,7 @@
 - **Sesli okuma adımı yok:** Çocuk dinler, okur ve seçer. Mikrofon yok.
 - **4–6 içeriği:** Ana sayfanın altında **“Tekrar”** bölümü. Hikâyeler, uyku masalları, Minik Dostum ve 4–6 konuları orada durur.
 - **İlk sürümün kapsamı:** 2 okuma bölümü + 2 tema + 4 kitap.
+- **İkinci sürüm (5 Aralık 2026):** Okuma 3 (sh, ch, th) + Tema 3 *Saat kaç?* + Tema 4 *Kasabam* + 3 kitap. Toplam 3 okuma bölümü, 4 tema, 7 kitap, 55 durak.
 
 ## Öğretim yaklaşımı
 - **Sesten harfe, harften kelimeye.** Harfin adı değil önce **sesi** öğretilir (m = /m/, “mmm”). Sesler birleşince kelime olur: p-e-n → pen. Bu yöntemde çocuk yeni kelimeleri ezberlemeden okuyabilir.
@@ -29,6 +30,9 @@
 | **Kelimeyi yaz** | Resim ve sesli kelime; boş kutulara harfler dokunarak ya da sürüklenerek yerleştirilir. Fazladan bir-iki harf de vardır. | Harfleri sıraya diz |
 | **Cümle kur** | Resim ve cümle; kelime kartları doğru sıraya dizilir. Her karta dokununca kelime okunur. | Kelimeleri sıraya diz |
 | **Konuşalım** | Bir karakter soru sorar (yazılı + sesli). Çocuk iki-üç cevaptan uygun olanı seçer; her cevabın yanında dinleme düğmesi var. Doğru cevaptan sonra karakter karşılık verir. | Doğru cevabı seç |
+| **Saat kaç?** | Akrebi kırmızı (kısa), yelkovanı mavi (uzun) bir saat ve üç cevap. Cevaplar okunur, yanındaki düğmeyle dinlenir. İlk yanlışta hangi kola bakılacağı söylenir (“Look at the short hand!” / “Look at the long hand!”), ikincide doğru cevap parlar. | Saati oku |
+| **Saati kur** | “Make it four o'clock!” Saatin çevresindeki rakamlara dokunulur; akrep o rakama döner (yalnızca ileri) ve saat söylenir (“It's six o'clock.”). Yanlış rakam turu bitirmez: Nini o rakamın saatini söyler, istenen saati yineler; ikinci yanlıştan sonra doğru rakam parlar. Buçuk turlarında yelkovan 6'da hazır durur. | Rakama dokun, akrebi çevir |
+| **Kasaba haritası** | Bir sokakta beş yer, bazıları kapalı. Nini ipucu verir (“The bank is between the hospital and the park.”); çocuk doğru kapalı yere dokunur ve yer açılır. Açık yerlere dokununca adı söylenir. Yanlış kapalı yer kapalı kalır, ipucu yinelenir; ikinci yanlışta doğru yer parlar. Turun sonunda Nini'nin evi açılır: “And this is my house!” | İpucunu dinle, yeri bul |
 | **Okuma kitabı** | Resimli sayfa + metin. “Nini okusun”: kelimeler okundukça yanar. “Ben okuyayım”: ses çalmaz, takılınan kelimeye dokununca okunur. Sonunda bir anlama sorusu. | — |
 
 ## Okuma 1 — Tanıdık sesler (m, s, t, p, n, e, i)
@@ -84,6 +88,26 @@ b, d, k, l, f, g, h Türkçedeki gibidir. İngilizce **r** dili titretmeden, yuv
 7. Kelimeyi yaz: bed, hat, bag, pig, red
 8. Kitap: *The Big Red Hen*
 
+## Okuma 3 — İki harf, tek ses (sh, ch, th)
+İki harf yan yana gelince yeni, tek bir ses çıkar. Bu ses Türkçede de vardır ama tek harfle yazılır: **sh** = ş, **ch** = ç. **th** Türkçede yoktur: dilin ucu üst dişlere hafifçe değer ve üflenir (think, bath). Oyunlarda bu iki harf **tek bir kart** olarak durur ve birlikte hareket eder; birleştirme ve yazma oyunlarında da tek kutuya girer (ship = sh·i·p, üç ses).
+
+| Harf | Ses | Anahtar kelime | Türkçede |
+|---|---|---|---|
+| sh | /ʃ/ | ship 🚢 | ş |
+| ch | /tʃ/ | cheese 🧀 | ç |
+| th | /θ/ | three 3️⃣ | yok (yeni ses) |
+
+**Okunan kelimeler:** ship, fish, dish, shell, chess, chest, bench, bath, math, think
+**Ezber kelimeler:** 1–2. bölümdekiler (is, the, has…). Kitaptaki *This* ve *Then* kelimelerinde th yumuşak okunur (/ð/); ayrıca öğretilmez, kitapta dinlenerek tanınır.
+
+**Duraklar (6):**
+1. Sesleri tanı (sh, ch, th): ship, chess, bath
+2. Sesi duy, harfi bul: sh, ch, th ve karışmasın diye tek harfler s, t, h
+3. Birleştir: fish, dish, chest, bench, bath, math
+4. Oku, resmi bul: ship, shell, chess, think, fish, bench
+5. Kelimeyi yaz: ship, fish, chest, bath, math
+6. Kitap: *The Big Chest*
+
 ## Tema 1 — School Life (Okul hayatı)
 **Kelimeler:** school 🏫, teacher 🧑‍🏫, friend 🧒, classroom, library 📚, playground 🛝, garden 🌳, bus 🚌. Ayrıca haftanın günleri: Monday … Sunday 📅.
 
@@ -126,6 +150,47 @@ b, d, k, l, f, g, h Türkçedeki gibidir. İngilizce **r** dili titretmeden, yuv
 8. Kitap: *Where Is My Pencil?*
 9. Tekrar
 
+## Tema 3 — Saat kaç? (What time is it?)
+MEB temalarında *Personal Life* (günlük rutin) ile paraleldir. Yalnızca tam saatler ve buçuklar öğretilir; çeyrekler ve dakikalar sonraki sürüme kalır.
+
+**Kelimeler:** one o'clock … twelve o'clock, half past one … half past twelve (24 saat). Her saatin kartında akrebi kırmızı, yelkovanı mavi bir saat çizilir.
+
+**Kalıplar:**
+- What time is it? — It's seven o'clock. / It's half past three.
+- I get up at seven.
+- What time is it, Nini? — It's eight o'clock. — Oh no! Time for school!
+
+**Duraklar (8):**
+1. Kelimeler: altı saat (seven, eight, twelve, three o'clock; half past three, half past seven)
+2. Saat kaç?: tam saatleri oku
+3. Saati kur: akrebi istenen saate getir
+4. Konuşalım: What time is it, Nini?
+5. Buçuklar: half past okuma ve kurma karışık
+6. Cümle kur: It's seven o'clock. · I get up at seven. · It's half past three.
+7. Kitap: *Nini's Day*
+8. Tekrar
+
+## Tema 4 — Kasabam (My town)
+MEB temalarında *Homes & Houses & Neighbourhoods* ve *Life in the City* ile paraleldir. Yer bildiren iki kalıp öğretilir: **next to** ve **between**.
+
+**Kelimeler:** park 🏞️, hospital 🏥, supermarket 🏪, bank 🏦, post office 🏤, bus stop 🚏, museum 🏛️, hotel 🏨.
+
+**Kalıplar:**
+- This is the park.
+- Excuse me, where is the bank? — It's next to the park. — Thank you! — You're welcome!
+- The bank is between the hospital and the park.
+- Where is the museum?
+
+**Duraklar (8):**
+1. Kelimeler: park, hospital, supermarket, bank
+2. Kelimeler: post office, bus stop, museum, hotel
+3. Oku, resmi bul: yer adları bütün kelime olarak (heceleme yok; çoğu henüz öğretilmemiş harfler içerir)
+4. Harita: üç sokak, ipucuyla kapalı yeri bul (next to / between)
+5. Konuşalım: Excuse me, where is the bank?
+6. Cümle kur: It's next to the park. · Where is the museum? · This is the bus stop.
+7. Kitap: *Nini in Town*
+8. Tekrar
+
 ## Kitaplar
 Okuma bölümlerinin kitapları **yalnızca öğrenilmiş seslerle ve ezber kelimelerle** yazılır (çocuk gerçekten kendisi okuyabilsin). Tema kitapları temanın kalıplarını kullanır.
 
@@ -161,9 +226,33 @@ Okuma bölümlerinin kitapları **yalnızca öğrenilmiş seslerle ve ezber keli
 5. “Can I have a pencil, please?” — “Here you are,” says Ela.
 6. “Thank you!” Look! The pencil is under the chair! — Soru: Kalem nereden çıktı?
 
+**The Big Chest** (Okuma 3) — kumsalda Sam ve babası
+1. This is Sam. Sam and Dad sit in the sand.
+2. Sam has a net. In the net is a shell.
+3. In the net is a dish!
+4. Then Sam gets a big chest!
+5. Sam and Dad lift the lid. Resimde sandık açılır.
+6. In the chest is a chess set! Sam is glad. — Soru: What is in the chest? (satranç / tabak / deniz kabuğu)
+
+**Nini's Day** (Saat kaç?) — her sayfada o saati gösteren bir saat
+1. It is seven o'clock. Nini gets up.
+2. It is eight o'clock. Nini goes to school.
+3. It is twelve o'clock. Nini and Ela have lunch.
+4. It is half past three. Nini and Ela play in the park.
+5. It is six o'clock. Nini has dinner.
+6. It is half past eight. Good night, Nini! — Soru: What time does Nini get up?
+
+**Nini in Town** (Kasabam)
+1. Nini and Ela go to town.
+2. This is the bank. It is next to the park.
+3. “Where is the museum?” “It is between the hotel and the hospital.”
+4. This is the post office. Nini sends a letter.
+5. Nini and Ela go to the supermarket. They get apples and milk.
+6. They go to the bus stop. Here is the bus! — Soru: Where is the bank? (next to the park / the hotel / the hospital)
+
 ## Seslendirme
-- Bütün cümleler ve kelimeler 4–6 bölümüyle aynı anlatıcı sesiyle (Kokoro `af_heart`) üretilir ve ayrı bir ses paketine (`audio/us-r79.mp3`) konur; 4–6 paketleri değişmez. Çocuk 7–9 durağına girince paket inmeye başlar.
-- **Harf sesleri** (/m/, /s/, /e/ …) yazıdan okutulamaz: okutucu “mmm” yazısını “em em em” diye heceler. Bu yüzden her ses, modelin doğal söylediği kısa bir kelimenin içinden kesilir: sürdürülebilen ünsüzler kelime sonundan (um → /m/, is → /s/), ünlüler t/p kapanışından önce (et → /e/, it → /i/, at → /a/), patlamalı sesler patlama + çok kısa ünlü başlangıcı olarak (/t/, /b/). Yöntem `tools/make-voice.py` içindeki `PHONICS` tablosundadır.
+- Bütün cümleler ve kelimeler 4–6 bölümüyle aynı anlatıcı sesiyle (Kokoro `af_heart`) üretilir ve ayrı bir ses paketine (`audio/us-r79.mp3`) konur; 4–6 paketleri değişmez. Çocuk 7–9 durağına girince paket inmeye başlar. İkinci sürümün cümleleri ayrı bir pakettedir (`audio/us-r79b.mp3`): eski paket hiç değişmez, iki paket birlikte iner.
+- **Harf sesleri** (/m/, /s/, /e/ …) yazıdan okutulamaz: okutucu “mmm” yazısını “em em em” diye heceler. Bu yüzden her ses, modelin doğal söylediği kısa bir kelimenin içinden kesilir: sürdürülebilen ünsüzler kelime sonundan (um → /m/, is → /s/), ünlüler t/p kapanışından önce (et → /e/, it → /i/, at → /a/), patlamalı sesler patlama + çok kısa ünlü başlangıcı olarak (/t/, /b/). Yöntem `tools/make-voice.py` içindeki `PHONICS` tablosundadır. İki harfli sesler: /ʃ/ “ish” kelimesinin sonundan, /θ/ “ith” sonundan (hışırtı kısmı), /tʃ/ kısa bir “chə” hecesinin başından (ç patlaması + çok kısa ünlü).
 - Konuşma tanıma tek sesleri denetleyemez: harf sesleri **kulakla dinlenip onaylanmalıdır**. Beğenilmeyen bir ses için `PHONICS` tablosunda kaynak kelime değiştirilir, `PHONIC_VER` artırılır ve araç yeniden çalıştırılır (yalnızca harf sesleri yeniden üretilir).
 - Kitabın “Nini okusun” kipinde kelimeler, klibin süresi hecelere paylaştırılarak sırayla yakılır. Ses klibi yoksa (cihaz sesi) cümle bütün olarak yanar.
 - Arkadaşın adı **Ela**: İngilizce seslendirmede “Ece”den daha doğru okunur.
@@ -173,8 +262,9 @@ Okuma bölümlerinin kitapları **yalnızca öğrenilmiş seslerle ve ezber keli
 - Bu kliplerin de **kulakla dinlenip onaylanması** gerekir.
 
 ## Sonraki sürümler
-- **Okuma 3:** Türkçede böyle, İngilizcede böyle (c, j, w, y, x, o, u).
-- **Okuma 4:** sh, ch, th, ck, ng, ee, oo.
-- **Okuma 5:** ezber kelimeler (said, was, are, you, they…).
-- **Temalar 3–6:** Personal Life, Family Life, Homes & Houses & Neighbourhoods, Life in the City & the World.
+- **Okuma 4:** Türkçede böyle, İngilizcede böyle (c, j, w, y, x, o, u).
+- **Okuma 5:** ck, ng, ee, oo.
+- **Okuma 6:** ezber kelimeler (said, was, are, you, they…).
+- **Saat:** çeyrekler (quarter past / quarter to).
+- **Yeni temalar:** Family Life, Life in the World.
 - **Kitaplık:** her temaya bir kitap, iki seviye.
