@@ -35,28 +35,42 @@ const check = (name, ok, info = '') => { if (ok) console.log(`✓ ${name} — ${
 // Ekran görüntüsü adb ile alınır (WebView'den bağımsız; ekranda ne varsa o).
 const shot = name => { at('ekran görüntüsü: ' + name); try { fs.writeFileSync(path.join(out, name + '.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], { timeout: 30000, maxBuffer: 64 << 20 })); } catch (e) { note('warning', `ekran görüntüsü alınamadı (${name})`); } };
 
-// Bir şey ters giderse: uygulama yaşıyor mu, ekranda ne var, Android ne diyor?
+// Büyük çıktılı adb komutları (logcat, dumpsys) için geniş arabellek.
+const adbBig = (...a) => execFileSync('adb', a, { encoding: 'utf8', timeout: 120000, maxBuffer: 64 << 20 });
+const appPid = () => safe(() => adb('shell', 'pidof', PKG).trim().split(/\s+/)[0], '');
+// Android 11+ her kapanışın nedenini kaydeder (çökme, yerel çökme, bellek yetmezliği, donma...).
+const exitInfo = () => safe(() => adbBig('shell', 'dumpsys', 'activity', 'exit-info', PKG), '').split('\n')
+  .filter(l => /ApplicationExitInfo|reason=|description=|status=|importance=|timestamp=|pss=|rss=/.test(l)).slice(0, 30).map(l => l.trim()).join('\n');
+
+// Bir şey ters giderse: uygulama yaşıyor mu, neden kapandı, ekranda ne var, Android ne diyor?
+let probed = false;
 function probe(){
+  probed = true;
   console.log('----- yoklama -----');
-  console.log('uygulama süreci:', safe(() => adb('shell', 'pidof', PKG).trim(), 'yok') || 'yok');
+  console.log('uygulama süreci:', appPid() || 'yok');
   console.log('odak:', safe(() => (adb('shell', 'dumpsys', 'window').split('\n').find(l => /mCurrentFocus/.test(l)) || '').trim()));
-  console.log('soketler:', safe(() => adb('shell', 'cat', '/proc/net/unix').split('\n').filter(l => /devtools/.test(l)).map(l => l.split('@')[1]).join(', ')));
+  console.log('soketler:', safe(() => adbBig('shell', 'cat', '/proc/net/unix').split('\n').filter(l => /devtools/.test(l)).map(l => l.split('@')[1]).join(', ')));
+  console.log('kapanış kayıtları (exit-info):\n' + (exitInfo() || 'yok'));
   shot('00-takilma');
+  console.log('----- çökme kaydı (logcat -b crash) -----');
+  for (const l of safe(() => adbBig('logcat', '-b', 'crash', '-d', '-v', 'brief'), '').split('\n').filter(l => l.trim()).slice(-60)) console.log(l.slice(0, 300));
   console.log('----- logcat (son ilgili satırlar) -----');
-  const lc = safe(() => adb('logcat', '-d', '-v', 'brief'), '');
-  for (const l of lc.split('\n').filter(l => /chromium|AndroidRuntime|FATAL|ANR|Capacitor|cr_|niniingilizce/i.test(l)).slice(-60)) console.log(l.slice(0, 300));
+  const lc = safe(() => adbBig('logcat', '-d', '-v', 'brief'), '');
+  for (const l of lc.split('\n').filter(l => /chromium|AndroidRuntime|FATAL|ANR|Capacitor|cr_|niniingilizce|lowmemorykiller|lmkd|DEBUG\s*\(|libc\s*\(|has died|Killing/i.test(l)).slice(-80)) console.log(l.slice(0, 300));
 }
 const fail = msg => { note('error', msg); probe(); process.exit(1); };
 
 // ---------- DevTools bağlantısı ----------
 const getJSON = async u => { const r = await within(10000, u, fetch(`http://127.0.0.1:${PORT}${u}`)); return r.json(); };
-let ws = null, nextId = 0;
+let ws = null, nextId = 0, closedAt = 0;
 const waiting = new Map(), errors = [];
 function connect(url){
   return within(15000, 'WebSocket', new Promise((res, rej) => {
     ws = new WebSocket(url.replace(/^ws:\/\/[^/]+/, `ws://127.0.0.1:${PORT}`));
     ws.onopen = () => res();
     ws.onerror = () => rej(new Error('WebSocket açılmadı'));
+    // Bağlantı koparsa (uygulama kapandıysa) bekleyen komutlar hemen hatayla döner.
+    ws.onclose = () => { closedAt = Date.now(); for (const r of waiting.values()) r({ error: { message: 'DevTools bağlantısı koptu' } }); waiting.clear(); };
     ws.onmessage = m => {
       const d = JSON.parse(m.data);
       if (d.id && waiting.has(d.id)){ waiting.get(d.id)(d); waiting.delete(d.id); return; }
@@ -75,11 +89,48 @@ async function js(expression, ms){
 async function waitFor(what, expression, ms){
   const end = Date.now() + ms;
   for (;;){
+    if (closedAt) throw new Error(`${what}: DevTools bağlantısı koptu (uygulama süreci: ${appPid() || 'yok'})`);
     const v = await js(expression).catch(() => null);
     if (v) return v;
     if (Date.now() > end) throw new Error(`${what}: ${ms / 1000} sn içinde olmadı`);
     await sleep(500);
   }
+}
+async function findTarget(tries){
+  for (let k = 0; k < tries; k++){
+    const list = await getJSON('/json/list').catch(() => []);
+    const t = list.find(t => t.type === 'page' && /^https:\/\/localhost\//.test(t.url) && t.webSocketDebuggerUrl);
+    if (t) return t;
+    await sleep(1000);
+  }
+  return null;
+}
+
+// Uygulamayı açar, WebView'e bağlanır ve ana sayfanın gelmesini bekler.
+async function openApp(){
+  at('uygulama açılıyor');
+  launch();
+  at('uygulama süreci ve DevTools soketi bekleniyor');
+  let sock = null;
+  for (let k = 0; k < 60 && !sock; k++){
+    const pid = appPid();
+    if (pid && /^\d+$/.test(pid) && safe(() => adbBig('shell', 'cat', '/proc/net/unix'), '').includes(`webview_devtools_remote_${pid}`)) sock = `webview_devtools_remote_${pid}`;
+    else { if (k === 30) launch(); await sleep(1000); }
+  }
+  if (!sock) throw new Error('WebView DevTools soketi 60 sn içinde açılmadı');
+  safe(() => adb('forward', '--remove', `tcp:${PORT}`));
+  adb('forward', `tcp:${PORT}`, `localabstract:${sock}`);
+  at('sayfa hedefi bekleniyor');
+  const target = await findTarget(60);
+  if (!target) throw new Error('WebView sayfası DevTools listesinde görünmedi');
+  at('sayfaya bağlanılıyor');
+  closedAt = 0;
+  await connect(target.webSocketDebuggerUrl);
+  await send('Runtime.enable');
+  at('ana sayfa bekleniyor');
+  const t0 = Date.now();
+  await waitFor('ana sayfa', `document.readyState === 'complete' && !!document.getElementById('groups')`, 90000);
+  step(`ana sayfa ${((Date.now() - t0) / 1000).toFixed(1)} sn'de geldi`);
 }
 
 // ---------- açılış ----------
@@ -88,38 +139,20 @@ for (let k = 0; k < 30; k++){ try { if (adb('shell', 'pm', 'path', 'android').in
 note('notice', `cihaz: ${safe(() => adb('shell', 'getprop', 'ro.product.model').trim())}, ekran ${safe(() => adb('shell', 'wm', 'size').trim())}, ${safe(() => adb('shell', 'wm', 'density').trim())}`);
 at('APK kuruluyor');
 adb('install', '-r', apk);
-at('uygulama açılıyor');
-launch();
-
-at('uygulama süreci ve DevTools soketi bekleniyor');
-let sock = null;
-for (let k = 0; k < 60 && !sock; k++){
-  const pid = safe(() => adb('shell', 'pidof', PKG).trim().split(/\s+/)[0], '');
-  if (pid && /^\d+$/.test(pid) && safe(() => adb('shell', 'cat', '/proc/net/unix'), '').includes(`webview_devtools_remote_${pid}`)) sock = `webview_devtools_remote_${pid}`;
-  else { if (k === 30) launch(); await sleep(1000); }
+// İlk açılış: uygulama kapanırsa bu bir hatadır (gizlenmez); nedeni yazılır ve kalan denetimler için bir kez yeniden açılır.
+try { await openApp(); check('uygulama kapanmadan açılıyor', true, 'ilk açılış'); }
+catch (e1) {
+  check('uygulama kapanmadan açılıyor', false, e1.message);
+  probe();
+  try { if (ws) ws.close(); } catch (e) {}
+  note('warning', 'uygulama kalan denetimler için yeniden açılıyor');
+  try { await openApp(); } catch (e2) { fail('ikinci açılış da olmadı: ' + e2.message); }
 }
-if (!sock) fail('WebView DevTools soketi 60 sn içinde açılmadı');
-adb('forward', `tcp:${PORT}`, `localabstract:${sock}`);
-
-at('sayfa hedefi bekleniyor');
-let target = null;
-for (let k = 0; k < 60 && !target; k++){
-  const list = await getJSON('/json/list').catch(() => []);
-  target = list.find(t => t.type === 'page' && /^https:\/\/localhost\//.test(t.url) && t.webSocketDebuggerUrl) || null;
-  if (!target) await sleep(1000);
-}
-if (!target) fail('WebView sayfası DevTools listesinde görünmedi');
-const desc = safe(() => JSON.parse(target.description || '{}'), {});
-note('notice', `sayfa: ${target.url} · pencere ${desc.width}×${desc.height} (ekran pikseli), üstten ${desc.screenY}`);
-
-at('sayfaya bağlanılıyor');
-try { await connect(target.webSocketDebuggerUrl); await send('Runtime.enable'); }
-catch (e) { fail('DevTools bağlantısı: ' + e.message); }
-
-at('ana sayfa bekleniyor');
-try { await waitFor('ana sayfa', `document.readyState === 'complete' && !!document.getElementById('groups')`, 90000); }
-catch (e) { fail(e.message); }
 await sleep(2000);
+// Pencere ölçüsü (ekran pikseli): hedefin açıklaması sayfa görünür olunca dolar.
+let desc = {};
+for (let k = 0; k < 15 && !desc.width; k++){ const t = await findTarget(3); desc = safe(() => JSON.parse((t && t.description) || '{}'), {}); if (!desc.width) await sleep(1000); }
+note('notice', `pencere ${desc.width}×${desc.height} (ekran pikseli), üstten ${desc.screenY}`);
 
 // ---------- ölçüler ----------
 const m = await js(`({
@@ -175,5 +208,5 @@ at('bitti');
 try { ws.close(); } catch (e) {}
 safe(() => adb('forward', '--remove', `tcp:${PORT}`));
 note(bad ? 'warning' : 'notice', bad ? `${bad} denetim geçmedi` : 'tablet denetimlerinin hepsi geçti');
-if (bad) probe();
+if (bad && !probed) probe();
 process.exit(bad ? 1 : 0);

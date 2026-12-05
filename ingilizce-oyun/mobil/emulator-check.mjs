@@ -24,6 +24,16 @@ const part = async (name, fn) => { try { await fn(); } catch (e) { check(name + 
 const focusLine = () => { try { return (adb('shell', 'dumpsys', 'window').split('\n').find(l => /mCurrentFocus/.test(l)) || '').trim(); } catch (e) { return 'odak okunamadı'; } };
 const resumed = () => (adb('shell', 'dumpsys', 'activity', 'activities').split('\n').find(l => /mResumedActivity|topResumedActivity/.test(l)) || '').trim();
 const launch = () => adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`);
+// Uygulama kapanırsa nedeni: Android 11+ kapanış kaydı (çökme, yerel çökme, bellek, donma) ve çökme günlüğü.
+const adbBig = (...a) => execFileSync('adb', a, { encoding: 'utf8', timeout: 120000, maxBuffer: 64 << 20 });
+const whyClosed = () => {
+  try {
+    console.log('uygulama süreci: ' + ((() => { try { return adb('shell', 'pidof', PKG).trim(); } catch (e) { return ''; } })() || 'yok'));
+    console.log('kapanış kayıtları (exit-info):\n' + adbBig('shell', 'dumpsys', 'activity', 'exit-info', PKG).split('\n').filter(l => /ApplicationExitInfo|reason=|description=|status=|importance=|timestamp=|pss=|rss=/.test(l)).slice(0, 30).map(l => l.trim()).join('\n'));
+    console.log('----- çökme kaydı (logcat -b crash) -----\n' + adbBig('logcat', '-b', 'crash', '-d', '-v', 'brief').split('\n').filter(l => l.trim()).slice(-60).map(l => l.slice(0, 300)).join('\n'));
+    console.log('----- logcat (son ilgili satırlar) -----\n' + adbBig('logcat', '-d', '-v', 'brief').split('\n').filter(l => /chromium|AndroidRuntime|FATAL|ANR|niniingilizce|lowmemorykiller|lmkd|DEBUG\s*\(|libc\s*\(|has died|Killing/i.test(l)).slice(-80).map(l => l.slice(0, 300)).join('\n'));
+  } catch (e) { console.log('kapanış nedeni okunamadı: ' + String(e.message || e).split('\n')[0]); }
+};
 
 let dev = null, page = null;
 const errors = [];
@@ -64,6 +74,7 @@ try {
 } catch (e) {
   if (dev) await shot('00-acilis-hatasi');
   check('uygulama açılıyor', false, (e && e.message ? e.message : String(e)).split('\n')[0] + ' · ' + focusLine());
+  whyClosed();
   process.exit(1);
 }
 check('uygulama açılıyor', true);
