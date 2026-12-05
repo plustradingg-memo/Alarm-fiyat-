@@ -51,7 +51,7 @@ try {
   catch (e1) {
     // Tanı: sayfa nerede kaldı? Sonra hata dinleyicileri takılıyken sayfa yeniden yüklenir (ilk yüklemedeki hatalar kaçmış olabilir).
     const st = await Promise.race([
-      page.evaluate(() => ({ href: location.href, ready: document.readyState, title: document.title, app: (document.getElementById('app') || { innerHTML: '' }).innerHTML.slice(0, 160), bubu: !!window.__bubu, cap: !!window.Capacitor })),
+      page.evaluate(() => ({ href: location.href, ready: document.readyState, title: document.title, app: (document.getElementById('app') || { innerHTML: '' }).innerHTML.slice(0, 160), bubu: !!window.__bubu, cap: !!window.Capacitor, vis: document.visibilityState, iw: innerWidth, ih: innerHeight, groups: (g => g ? (r => `${Math.round(r.width)}x${Math.round(r.height)} @${Math.round(r.top)} ${getComputedStyle(g).display}/${getComputedStyle(g).visibility}`)(g.getBoundingClientRect()) : 'yok')(document.getElementById('groups')), body: document.body.className })),
       sleep(8000).then(() => ({ evaluate: '8 sn içinde yanıt yok (sayfa meşgul)' }))
     ]).catch(err => ({ evaluateError: err.message.split('\n')[0] }));
     check('ilk açılışta ana sayfa görünür', false, `60 sn geçti · ${JSON.stringify(st)} · ${focusLine()}`);

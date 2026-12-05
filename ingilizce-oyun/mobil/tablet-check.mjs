@@ -9,6 +9,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
+// Tanı için Playwright'ın DevTools trafiği (son 80 satır, kısaltılmış) bellekte tutulur; takılırsa yazdırılır.
+process.env.DEBUG = 'pw:protocol';
+const ring = [];
+const errWrite = process.stderr.write.bind(process.stderr);
+process.stderr.write = (chunk, ...rest) => {
+  const t = String(chunk);
+  if (/pw:protocol/.test(t)){ for (const l of t.split('\n')) if (l.trim()){ ring.push(l.replace(/\s+/g, ' ').slice(0, 260)); if (ring.length > 80) ring.shift(); } return true; }
+  return errWrite(chunk, ...rest);
+};
 const require = createRequire(import.meta.url);
 const { _android } = require('playwright-core');
 const [apk, out = 'tablet-shots'] = process.argv.slice(2);
@@ -27,6 +36,44 @@ const at = msg => { where = msg; step(msg); };
 const note = (level, msg) => console.log(`::${level} title=Tablet${level === 'error' ? ' HATA' : ''}::${String(msg).replace(/\r?\n/g, ' ').slice(0, 900)}`);
 const launch = () => adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`);
 let bad = 0;
+// Playwright'tan bağımsız yoklama: uygulama yaşıyor mu, sayfa (DevTools üzerinden) yanıt veriyor mu, Android ne diyor?
+const safe = (f, d = '') => { try { return f(); } catch (e) { return d || ('hata: ' + String(e.message || e).split('\n')[0]); } };
+async function probe(){
+  console.log('----- Playwright DevTools trafiği (son satırlar) -----');
+  for (const l of ring) console.log(l);
+  console.log('----- yoklama -----');
+  const pid = safe(() => adb('shell', 'pidof', PKG).trim(), 'yok');
+  console.log('uygulama süreci:', pid || 'yok');
+  console.log('odak:', safe(() => (adb('shell', 'dumpsys', 'window').split('\n').find(l => /mCurrentFocus/.test(l)) || '').trim()));
+  console.log('soketler:', safe(() => adb('shell', 'cat', '/proc/net/unix').split('\n').filter(l => /devtools/.test(l)).map(l => l.split('@')[1]).join(', ')));
+  try { fs.writeFileSync(path.join(out, '00-takilma.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], { timeout: 30000, maxBuffer: 64 << 20 })); console.log('ekran görüntüsü: 00-takilma.png'); } catch (e) { console.log('ekran görüntüsü alınamadı'); }
+  const sock = pid && pid !== 'yok' ? `webview_devtools_remote_${pid.split(' ')[0]}` : null;
+  if (sock){
+    try {
+      safe(() => adb('forward', 'tcp:9333', 'localabstract:' + sock));
+      const get = async u => { const r = await within(10000, u, fetch('http://127.0.0.1:9333' + u)); return r.json(); };
+      console.log('json/version:', JSON.stringify(await get('/json/version')).slice(0, 300));
+      const list = await get('/json/list');
+      console.log('hedefler:', JSON.stringify(list.map(t => ({ type: t.type, url: t.url, title: t.title, attached: t.attached, empty: t.description }))).slice(0, 700));
+      const pg = list.find(t => t.type === 'page');
+      if (pg && pg.webSocketDebuggerUrl){
+        const ws = new WebSocket(pg.webSocketDebuggerUrl.replace(/^ws:\/\/[^/]+/, 'ws://127.0.0.1:9333'));
+        await within(10000, 'WebSocket', new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error('WebSocket açılmadı')); }));
+        let id = 0; const wait = new Map();
+        ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && wait.has(d.id)){ wait.get(d.id)(d); wait.delete(d.id); } };
+        const send = (method, params = {}) => within(10000, method, new Promise(res => { const i = ++id; wait.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); }));
+        const ev = await send('Runtime.evaluate', { returnByValue: true, expression: `JSON.stringify({ rs: document.readyState, iw: innerWidth, ih: innerHeight, sw: screen.width, sh: screen.height, dpr: devicePixelRatio, vis: document.visibilityState, meta: document.querySelector('meta[name="viewport"]').content, groups: !!document.getElementById('groups'), app: (document.getElementById('app') || {}).innerHTML ? document.getElementById('app').innerHTML.length : 0 })` }).catch(e => ({ error: e.message }));
+        console.log('Runtime.evaluate:', JSON.stringify(ev).slice(0, 600));
+        const raf = await send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `new Promise(r => requestAnimationFrame(() => r('kare çizildi')))` }).catch(e => ({ error: e.message }));
+        console.log('requestAnimationFrame:', JSON.stringify(raf).slice(0, 200));
+        ws.close();
+      }
+    } catch (e) { console.log('DevTools yoklaması olmadı:', String(e.message || e).split('\n')[0]); }
+  }
+  console.log('----- logcat (son ilgili satırlar) -----');
+  const lc = safe(() => adb('logcat', '-d', '-v', 'brief'), '');
+  for (const l of lc.split('\n').filter(l => /chromium|AndroidRuntime|FATAL|ANR|Capacitor|cr_|WebView|niniingilizce/i.test(l)).slice(-60)) console.log(l.slice(0, 300));
+}
 const check = (name, ok, info = '') => { if (ok) console.log(`✓ ${name} — ${info}`); else { bad++; note('error', `✗ ${name} — ${info}`); } };
 
 at('emülatörün paket yöneticisi bekleniyor');
@@ -48,7 +95,9 @@ for (let k = 0; k < 3 && !wv; k++){
 }
 if (!wv) { note('error', 'WebView\'e bağlanılamadı'); process.exit(1); }
 at('WebView sayfası açılıyor');
-const page = await within(60000, 'WebView sayfası', wv.page());
+let page = null;
+try { page = await within(60000, 'WebView sayfası', wv.page()); }
+catch (e) { note('error', e.message); await probe(); process.exit(1); }
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 at('ana sayfa bekleniyor');
