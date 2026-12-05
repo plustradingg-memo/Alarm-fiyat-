@@ -515,9 +515,13 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       if (wrongFirst){ const bars = await page.$$eval('.xy-bar', els => els.map(e => e.dataset.key)); await tap(page, `.xy-bar[data-key="${bars[6]}"]`); await page.waitForTimeout(300); assert.equal(await page.$eval('#field', e => e.dataset.want), bars[0], 'sırası gelmeyen çubuk sayılmaz'); }
       for (let k = 0; k < 10; k++){ const w = await page.$eval('#field', e => e.dataset.want); await tap(page, `.xy-bar[data-key="${w}"]`); await page.waitForTimeout(160); }
       break;
-    } else if (d.kind === 'trace'){                         // rakam: ilkinde parmakla sürükle, ikincide noktalara dokun, üçüncüde klavye
+    } else if (d.kind === 'trace'){                         // rakam / harf: ilkinde parmakla sürükle, ikincide noktalara dokun, üçüncüde klavye
+      // Önceki tur ("bitti" hâli) birkaç yüz ms daha ekranda kalır: yeni turu (ya da durağın bitişini) bekle, noktaları ondan oku.
+      await page.waitForSelector('#field[data-kind="trace"]:not(.done), .stop-done', { timeout: 15000 });
+      if (await page.locator('.stop-done').count()) break;
+      await page.waitForTimeout(450);
       const pts = await page.$$eval('.tr-pt', els => els.map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }));
-      assert.equal(pts.length, +d.pts);
+      assert.equal(pts.length, await page.$eval('#field', e => +e.dataset.pts));
       const nth = kinds.traceN = (kinds.traceN || 0) + 1;
       if (nth % 3 === 1){
         await page.mouse.move(pts[0][0], pts[0][1]); await page.mouse.down();
@@ -1071,6 +1075,34 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         assert.deepEqual(np.__errors, []);
       }, 'path');
       await np.context().close();
+    }
+    // Harf yaz: rakam çizmenin harf hâli. Çizgiler yazılış sırasında; bitince harfin resmi belirir ve "A! A is for apple." söylenir.
+    for (const [vw, vh, id, first, n] of [[375, 548, 'write1', 'A', 3], [667, 320, 'write5', 'U', 1]]){
+      const lp = await openPage(browser, { viewport: { width: vw, height: vh }, save: { ...OLD_SAVE, path: { ok: {} } } });
+      await step(`${vw}×${vh}: harf yaz (${id}): ${first} harfi ${n} çizgiyle yazılır; bitince harfin resmi çıkar, durak sığar`, async () => {
+        await tapStop(lp, id);
+        await lp.waitForSelector('#field[data-kind="trace"]', { timeout: 15000 });
+        assert.equal(await lp.$eval('#field', e => e.dataset.want), 'letters:' + first);
+        assert.equal(await lp.locator('#tr-svg .tr-guide').count(), n, 'harfin çizgi sayısı');
+        await lp.waitForTimeout(700);                        // sahnenin giriş hareketi bitsin (noktaların yeri sabitlensin)
+        // noktalara sırayla dokununca harf biter ve harfin resmi belirir (A → elma); kalan harfler ortak oynatıcıyla (sürükle / dokun / klavye)
+        const pts = await lp.$$eval('.tr-pt', els => els.map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }));
+        for (const q of pts){ await lp.mouse.click(q[0], q[1]); await lp.waitForTimeout(25); }
+        await lp.waitForSelector('#field.done', { timeout: 8000 });
+        await lp.waitForSelector('#tr-objs .ipic, #tr-objs .emo, #tr-objs img', { timeout: 4000 });
+        await lp.waitForSelector('#field[data-kind="trace"]:not(.done)', { timeout: 15000 });   // sıradaki harf
+        await playLearnStop(lp, { teach: 0, fitEach: true });
+        const f = await fits(lp); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0 && f.docOverflow <= 0, `${id} bitiş ekranı: ` + JSON.stringify(f));
+        const st = await store(lp), L = id === 'write1' ? ['A', 'B', 'C', 'D', 'E'] : ['U', 'V', 'W', 'X', 'Y', 'Z'];
+        assert.ok(st.path.ok[id], 'durak bitti');
+        assert.ok(L.every(l => st.know['letters:' + l]), 'yazılan harfler tekrar motoruna işlenir');
+        const texts = (await spoken(lp)).map(x => x.text), sp = texts.join(' | ');
+        if (id === 'write1') for (const re of [/Let's write!/, /Write the letter A!/, /A! \| A is for apple\./, /Write the letter E!/, /E is for egg\./]) assert.match(sp, re);
+        else for (const re of [/Write the letter U!/, /Write the letter Z!/, /Z is for zebra\./]) assert.match(sp, re);
+        assert.deepEqual([...new Set(texts)].filter(t => !CLIPS_ON_DISK[t]), [], 'söylenen her cümlenin kayıtlı klibi olmalı');
+        assert.deepEqual(lp.__errors, []);
+      }, 'path');
+      await lp.context().close();
     }
     // Sayılar 11–20 ve 21–30: onluk kutusu (yumurta, elma), sayı yolu, iki basamaklı tren, rakam çizme ve ksilofon.
     const TEENS = ['eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
@@ -1827,7 +1859,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         const missing = await mp2.evaluate(a => Object.keys(window.__bubu.lines(a)).filter(t => !window.__bubu.clip.man.clips[t]), acc);
         assert.deepEqual(missing, []);
         const n = await mp2.evaluate(() => window.__bubu.path.length);
-        assert.equal(n, 271);   // 216 durak 4–6 yaş + 55 durak 7–9 yaş
+        assert.equal(n, 276);   // 221 durak 4–6 yaş + 55 durak 7–9 yaş
       });
       await mp2.context().close();
     }

@@ -119,12 +119,12 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 
 > Nini ile İngilizce, 4–6 yaş çocukların okuma bilmeden, tek başına oynayarak İngilizce öğrendiği bir uygulamadır. Sevimli baykuş Nini her şeyi İngilizce söyler; çocuk dokunur, dinler, bulur ve oynar.
 >
-> • 21 konu, 216 durak: selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, harfler, 1'den 30'a sayılar, meslekler, deniz canlıları, böcekler ve bahçe
+> • 21 konu, 221 durak: selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, harfler, 1'den 30'a sayılar, meslekler, deniz canlıları, böcekler ve bahçe
 > • Her konu bir patika: Nini sıradaki durağa yürür, çocuk okumadan nerede olduğunu görür
 > • Resimli kitaplar ve dallanan maceralar; karakterler kendi sesleriyle konuşur
 > • Yumuşak sesli, yavaş anlatılan uyku masalları ve hafif bir ninni
 > • Minik Dostum: yedi hayvandan birini sahiplen; besle, yıkat, giydir, veterinere götür, birlikte dans et
-> • Şarkılar, tekerlemeler, sayma ve eşleştirme oyunları, gölge eşleştirme, saklambaçla yer bildiren sözler (in, on, under), havaya göre giyinme, rakam çizme
+> • Şarkılar, tekerlemeler, sayma ve eşleştirme oyunları, gölge eşleştirme, saklambaçla yer bildiren sözler (in, on, under), havaya göre giyinme, parmakla rakam ve harf yazma
 > • Ceza yok: yanlışta ipucu verilir, hiçbir şey kaybedilmez; rastgele ödül ve günlük seri baskısı yok
 > • Ebeveyn köşesi: ilerleme raporu, evde yapılacak küçük görevler, birden çok çocuk profili
 > • 7–9 yaş için okumaya başlangıç: harf sesleri, sesleri birleştirerek okuma, kelime yazma, sh/ch/th sesleri, saat okuma, kasabada yol tarifi, okul ve sınıf konuşmaları, 7 okuma kitabı (ebeveyn profilde yaşı seçer)
@@ -136,12 +136,12 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 
 > Nini ile İngilizce helps children aged 4–6 learn English on their own through play, before they can read. Nini the friendly owl says everything in English; the child taps, listens, finds and plays.
 >
-> • 21 topics, 216 stops: greetings, animals, colours and shapes, food, body and family, home and clothes, nature and weather, play and feelings, opposites, daily routine, seasons, letters, numbers 1 to 30, jobs, sea animals, bugs and garden
+> • 21 topics, 221 stops: greetings, animals, colours and shapes, food, body and family, home and clothes, nature and weather, play and feelings, opposites, daily routine, seasons, letters, numbers 1 to 30, jobs, sea animals, bugs and garden
 > • Every topic is a winding path: Nini walks to the next stop, so children always know where they are
 > • Picture books and branching adventures, with characters speaking in their own voices
 > • Gentle, slow bedtime stories with a soft lullaby
 > • My Little Pet: adopt one of seven animals; feed, bathe, dress, visit the vet and dance together
-> • Songs, chants, counting and matching games, shadow matching, hide-and-seek with in, on and under, dressing for the weather, number tracing
+> • Songs, chants, counting and matching games, shadow matching, hide-and-seek with in, on and under, dressing for the weather, tracing numbers and letters
 > • No punishment: wrong answers get hints, nothing is ever lost; no random rewards and no streak pressure
 > • Parent corner: progress report, little tasks to do at home, several child profiles
 > • For ages 7–9, first steps in reading: letter sounds, blending sounds into words, spelling, the sh/ch/th sounds, telling the time, asking the way in town, school and classroom talk, 7 reader books (parents choose the age in the profile)

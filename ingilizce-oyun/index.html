@@ -7675,6 +7675,41 @@ const DIGIT_PATHS = {
   9: ['M148 86C148 18 54 20 54 86C54 142 138 142 148 86L148 150C146 206 118 234 68 228'],
   0: ['M100 32C38 32 38 228 100 228C162 228 162 32 100 32']
 };
+// Büyük harflerin çizgileri (rakamlarla aynı 200×260'lık alan). Çizgiler yazılış sırasında ve yönündedir: önce yukarıdan aşağı uzun çizgi, sonra kollar ve yatay çizgiler.
+// I, kartlardaki yazı tipindeki gibi tek düz çizgidir.
+const LETTER_PATHS = {
+  A: ['M100 32L42 230', 'M100 32L158 230', 'M66 158L134 158'],
+  B: ['M56 32L56 230', 'M56 32H106C152 32 152 128 106 128H56', 'M106 128C162 128 162 230 106 230H56'],
+  C: ['M156 72C134 26 46 22 46 130C46 238 134 236 158 190'],
+  D: ['M54 32L54 230', 'M54 32H86C176 32 176 230 86 230H54'],
+  E: ['M60 32L60 230', 'M60 32L150 32', 'M60 130L138 130', 'M60 230L152 230'],
+  F: ['M62 32L62 230', 'M62 32L152 32', 'M62 130L138 130'],
+  G: ['M156 72C134 26 46 22 46 130C46 238 156 238 156 146L112 146'],
+  H: ['M50 32L50 230', 'M150 32L150 230', 'M50 130L150 130'],
+  I: ['M100 32L100 230'],
+  J: ['M140 32L140 172C140 246 54 246 50 186'],
+  K: ['M58 32L58 230', 'M150 32L60 140L154 230'],
+  L: ['M64 32L64 230L152 230'],
+  M: ['M44 32L44 230', 'M44 32L100 150L156 32L156 230'],
+  N: ['M50 32L50 230', 'M50 32L150 230L150 32'],
+  O: ['M100 32C38 32 38 230 100 230C162 230 162 32 100 32'],
+  P: ['M58 32L58 230', 'M58 32H106C156 32 156 136 106 136H58'],
+  Q: ['M100 32C38 32 38 230 100 230C162 230 162 32 100 32', 'M112 178L162 238'],
+  R: ['M56 32L56 230', 'M56 32H104C154 32 154 134 104 134H56', 'M98 134L156 230'],
+  S: ['M152 66C138 26 54 22 54 78C54 132 150 122 150 182C150 242 58 242 46 196'],
+  T: ['M44 32L156 32', 'M100 32L100 230'],
+  U: ['M50 32L50 164C50 248 150 248 150 164L150 32'],
+  V: ['M44 32L100 230L156 32'],
+  W: ['M28 32L62 230L100 92L138 230L172 32'],
+  X: ['M50 32L150 230', 'M150 32L50 230'],
+  Y: ['M46 32L100 128', 'M154 32L100 128L100 230'],
+  Z: ['M50 32L150 32L50 230L150 230']
+};
+// Harfin kelimesi: Harfler duraklarındaki cümlenin aynısı (klibi hazır).
+const LETTER_FOR = { A: 'apple', B: 'ball', C: 'cat', D: 'dog', E: 'egg', F: 'fish', G: 'grapes', H: 'hat', I: 'ice cream', J: 'juice', K: 'kite', L: 'lion', M: 'moon', N: 'nose',
+  O: 'orange', P: 'pizza', Q: 'queen', R: 'rabbit', S: 'sun', T: 'train', U: 'umbrella', V: 'violin', W: 'water', X: 'box', Y: 'yo-yo', Z: 'zebra' };
+// Harf yaz: rakam çizmenin harf hâli. Bitince harfin resmi belirir: "A! A is for apple."
+const LTRACE = (id, tr, icon, items) => ({ id, type: 'ltrace', tr, icon, items, lines: items.map(l => ['letters:' + l, `${l} is for ${LETTER_FOR[l]}.`]), say: items.map(l => `Write the letter ${l}!`).concat(["Let's write!"]) });
 // Sayı şarkısı (ksilofon): önce Nini söyler, çubuklar sırayla çalar; sonra çocuk çubuklara birden ona dokunur.
 // from: ilk çubuğun sayısı (1, 11 ya da 21); gap: çubuklar arası süre (ms), uzun sayı adlarında daha geniş.
 const SONG = (id, tr, icon, title, lines, from = 1, gap = 430) => ({ id, type: 'song', tr, icon, title, lines, from, gap, say: ["Let's sing!", 'Now you! Tap the numbers!'] });
@@ -8979,6 +9014,11 @@ const PATH = [
     { k: 'animals:duck', p: 'under', find: 1, line: 'The duck is under the table.' },
     { k: 'toys:teddy bear', p: 'on', cmd: 'Put the teddy bear on the table!', line: 'The teddy bear is on the table.' }
   ]),
+  LTRACE('write1', 'Harf yaz 1', '✏️', ['A', 'B', 'C', 'D', 'E']),
+  LTRACE('write2', 'Harf yaz 2', '✏️', ['F', 'G', 'H', 'I', 'J']),
+  LTRACE('write3', 'Harf yaz 3', '✏️', ['K', 'L', 'M', 'N', 'O']),
+  LTRACE('write4', 'Harf yaz 4', '✏️', ['P', 'Q', 'R', 'S', 'T']),
+  LTRACE('write5', 'Harf yaz 5', '✏️', ['U', 'V', 'W', 'X', 'Y', 'Z']),
   DRESS('dress_weather', 'Havaya göre giyin', '🧣', [
     { w: 'sunny', bg: 'beach', need: [['weather:sunglasses', 'Put on the sunglasses!'], ['weather:shorts', 'Put on the shorts!']], opts: ['clothes:scarf', 'clothes:boots'] },
     { w: 'rainy', bg: 'park', rain: 1, need: [['clothes:boots', 'Put on the boots!'], ['seasons:umbrella', 'Take the umbrella!']], opts: ['weather:sandals', 'weather:sunglasses'] },
@@ -9019,7 +9059,7 @@ const GROUPS = [
   { id: 'seasons', tr: 'Mevsimler ve özel günler', en: 'Seasons and special days', icon: '🍂', color: '--c-green', gift: '🎡',
     stops: ['seas1', 'chant21', 'q_season', 'seas2', 'snowday', 'rv_seasons'] },
   { id: 'letters', tr: 'Harfler', en: 'Letters', icon: '🔤', color: '--c-pink', gift: '✏️',
-    stops: ['abc1', 'abc2', 'chant22', 'q_letter1', 'abc3', 'abc4', 'q_letter2', 'abc5', 'abc6', 'abc7', 'rv_letters'] },
+    stops: ['abc1', 'abc2', 'chant22', 'q_letter1', 'abc3', 'abc4', 'q_letter2', 'abc5', 'abc6', 'abc7', 'rv_letters', 'write1', 'write2', 'write3', 'write4', 'write5'] },
   { id: 'bedtime', tr: 'Uyku masalları', en: 'Bedtime stories', icon: '🌙', color: '--c-violet', gift: '🌟',
     stops: ['night1', 'night2', 'night3', 'night4', 'night5', 'night6'] },
   { id: 'adventure', tr: 'Maceralar', en: 'Adventures', icon: '📚', color: '--c-teal', gift: '🧭',
@@ -9060,7 +9100,7 @@ PATH.forEach(st => { if (st.g == null) throw new Error('Grup: gruba girmemiş du
 // 11–30 konularının durakları: bütün cümleleri 'numbers' ses paketine gider (temel paket değişmez, kurulu telefonlar onu yeniden indirmez).
 const NEWNUM = st => st.g != null && /^numbers\d\d$/.test(GROUPS[st.g].id);
 // Sonradan eklenen 4–6 konuları ve eski konuların sonuna eklenen yeni oyunlar: cümleleri 'more' paketinde (kitaplar 'story2', uyku masalı kendi paketinde).
-const NEW_GROUPS = ['jobs', 'sea', 'bugs'], NEW_STOPS = ['hide_room', 'dress_weather', 'bk_fire', 'bk_bee', 'night6'];
+const NEW_GROUPS = ['jobs', 'sea', 'bugs'], NEW_STOPS = ['hide_room', 'dress_weather', 'bk_fire', 'bk_bee', 'night6', 'write1', 'write2', 'write3', 'write4', 'write5'];
 const NEW46 = st => !!st && st.g != null && !is79(st) && (NEW_GROUPS.indexOf(GROUPS[st.g].id) > -1 || NEW_STOPS.indexOf(st.id) > -1);
 // Sonradan eklenen 7–9 konuları: cümleleri 'r79b' paketinde (eski 'r79' paketi değişmez).
 const NEW79_GROUPS = ['read3', 'clock', 'town'];
@@ -9294,7 +9334,7 @@ const HOME_TASKS = {
   play: ['“Nini says: jump!” oyununu oynayın; sırayla komut verin.', 'Gün içinde “How are you?” diye sorun: “I’m happy.”, “I’m sleepy.”', 'Yapabildiği bir şey için “I can run!” demesini isteyin.'],
   opposites: ['Evde büyük ve küçük iki şey bulun: “big” ve “small”.', 'Bir oyuncağı kutunun içine, üstüne ve altına koyup “in, on, under” deyin.', 'Hızlı ve yavaş yürüyün: “fast” — “slow”.'],
   seasons: ['Pencereden bakıp mevsimi söyleyin: “It’s winter.”', 'Doğum günü pastası hayal edin; birlikte “Blow out the candle!” deyin.', 'Yağmurlu günde çıkarken “Take your umbrella!” deyin.'],
-  letters: ['Evde A harfiyle başlayan bir şey bulun: “A is for apple.”', 'Çocuğun adının ilk harfini birlikte bulun ve söyleyin.', 'Kitap kapağındaki büyük harfleri parmakla gösterip adlarını söyleyin.'],
+  letters: ['Evde A harfiyle başlayan bir şey bulun: “A is for apple.”', 'Çocuğun adının ilk harfini birlikte bulun ve söyleyin.', 'Kitap kapağındaki büyük harfleri parmakla gösterip adlarını söyleyin.', 'Unlu bir tepside, kumda ya da buğulu camda büyük harfleri parmakla birlikte yazın; yazarken harfin adını söyleyin: “A! A is for apple.”'],
   adventure: ['Okuduğunuz kitabı oyuncaklarla canlandırın; cümleleri birlikte söyleyin: “I can help!”', 'Kitabı birlikte yeniden okuyun; resimde gördüklerinizi sorun: “Can you find the bird?”'],
   bedtime: ['Yatmadan önce birlikte “Good night! Sweet dreams!” deyin.', 'Gökyüzüne bakıp yıldızları İngilizce sayın: “One star, two stars…”'],
   routine: ['Diş fırçalarken “I brush my teeth.” deyin.', 'Yatmadan önce günü sıralayın: “I wake up, I eat breakfast, I go to school…”', 'Ellerini yıkarken “I wash my hands.” deyin.'],
@@ -10308,14 +10348,14 @@ function viewStop(i){
     let r = 0;
     function round(){
       if (r >= total){ finish(); return; }
-      const n = R[r], target = WORD[NUMK(n)], b = frame(bar(r, total));
-      const ask = `Draw number ${NUM_EN[n]}!`, prompt = [['en', ask]], col = DIGIT_COLORS[(n - 1) % 10];
+      const LT = stop.type === 'ltrace', n = R[r], target = LT ? WORD['letters:' + n] : WORD[NUMK(n)], b = frame(bar(r, total));
+      const ask = LT ? `Write the letter ${n}!` : `Draw number ${NUM_EN[n]}!`, prompt = [['en', ask]], col = LT ? DIGIT_COLORS['ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(n) % 10] : DIGIT_COLORS[(n - 1) % 10];
       // İki basamaklı sayı: birler basamağı sağa kayar (10–19: 130 birim; 20–30: 170 birim, "2" ve "3" geniş olduğu için). 10'dan büyükte onlar mavi, birler turuncu çizilir.
-      const D = String(n).split('').map(Number), two = D.length > 1, pv = n > 10, dx = D[0] >= 2 ? 170 : 130, vbW = two ? dx + 200 : 200;
-      const strokes = D.reduce((a, g, i) => a.concat(DIGIT_PATHS[g].map(d => ({ d, dx: i ? dx : 0, i }))), []);
-      b.innerHTML = tellHTML() + `<div class="act-main"><div class="trace${two ? (D[0] >= 2 ? ' wide wider' : ' wide') : ''}" id="field" data-kind="trace" data-want="${target.key}" data-at="0" data-pts="0" tabindex="0" role="button" aria-label="${n} rakamını çiz (Enter: sıradaki nokta)">
+      const D = LT ? [n] : String(n).split('').map(Number), two = D.length > 1, pv = !LT && n > 10, dx = D[0] >= 2 ? 170 : 130, vbW = two ? dx + 200 : 200;
+      const strokes = D.reduce((a, g, i) => a.concat((LT ? LETTER_PATHS : DIGIT_PATHS)[g].map(d => ({ d, dx: i ? dx : 0, i }))), []);
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="trace${two ? (D[0] >= 2 ? ' wide wider' : ' wide') : ''}" id="field" data-kind="trace" data-want="${target.key}" data-at="0" data-pts="0" tabindex="0" role="button" aria-label="${LT ? n + ' harfini' : n + ' rakamını'} çiz (Enter: sıradaki nokta)">
         <svg class="tr-svg" id="tr-svg" viewBox="0 0 ${vbW} 260" aria-hidden="true">${strokes.map(s => `<path class="tr-guide" transform="translate(${s.dx} 0)" d="${s.d}"/>`).join('')}${strokes.map(s => `<path class="tr-ink" transform="translate(${s.dx} 0)" d="${s.d}" style="stroke:${pv ? (s.i ? 'var(--c-orange)' : 'var(--c-blue)') : col}"/>`).join('')}<g id="tr-pts"></g><circle class="tr-start" id="tr-start" r="15"/><circle class="tr-ghost" id="tr-ghost" r="13"/></svg></div></div>
-        <div class="go-row"><span class="tr-objs${n > 6 && n <= 10 ? ' many' : ''}" id="tr-objs" aria-hidden="true"></span></div>`;
+        <div class="go-row"><span class="tr-objs${!LT && n > 6 && n <= 10 ? ' many' : ''}" id="tr-objs" aria-hidden="true"></span></div>`;
       const f = $('#field'), svg = $('#tr-svg'), inks = $$('.tr-ink', svg), startDot = $('#tr-start'), pts = [];
       inks.forEach((p, s) => {
         const len = p.getTotalLength(), cnt = Math.max(2, Math.round(len / 34));
@@ -10334,7 +10374,9 @@ function viewStop(i){
       };
       const win = () => {
         done = true; f.classList.add('done'); sfx.good(); confettiAt(svg, 26); cheerNini(); know(target.key, true); r++;
-        $('#tr-objs').innerHTML = n > 10 ? tensHTML(n, { cls: 'trmini' }) : Array.from({ length: n }, (_, k) => `<span style="--k:${k}">${pic(WORD[NUM_OBJ[n]], true)}</span>`).join('');
+        // harf: harfin resmi belirir (A → elma); rakam: o kadar nesne
+        $('#tr-objs').innerHTML = LT ? `<span style="--k:0">${pic(Object.values(WORD).find(w => w.e === target.b && !w.letter) || { e: target.b }, true)}</span>`
+          : n > 10 ? tensHTML(n, { cls: 'trmini' }) : Array.from({ length: n }, (_, k) => `<span style="--k:${k}">${pic(WORD[NUM_OBJ[n]], true)}</span>`).join('');
         after(T.talk([['en', A(say(target))], ['en', stop.lines[r - 1][1]]]), round, 700);
       };
       const step = k => {                                    // k nokta ilerle
@@ -10367,7 +10409,7 @@ function viewStop(i){
       };
       show();
       T.bubble(`<b lang="en">${ask}</b>`);
-      T.talk((r === 0 ? [['en', "Let's draw!"]] : []).concat(prompt), prompt);
+      T.talk((r === 0 ? [['en', LT ? "Let's write!" : "Let's draw!"]] : []).concat(prompt), prompt);
       T.demo = ghost; T.later(ghost, r === 0 ? 1500 : 700);
       T.setIdle([() => { T.talk(prompt); ghost(); }, ghost]);
     }
@@ -10643,7 +10685,7 @@ function viewStop(i){
     T.demo = () => pointHand($('.big-round.go'));
   }
   if (stop.type === 'chant') chant(); else if (stop.type === 'review') quiz(); else if (stop.type === 'qa') qa(); else if (stop.type === 'says') says(); else if (stop.type === 'book') book(); else if (stop.type === 'sort') sortGame(); else if (stop.type === 'count') countGame(); else if (stop.type === 'paint') paintGame(); else if (stop.type === 'adventure') adventure();
-  else if (stop.type === 'touch') touchGame(); else if (stop.type === 'train') trainGame(); else if (stop.type === 'rocket') rocketGame(); else if (stop.type === 'cake') cakeGame(); else if (stop.type === 'pop') popGame(); else if (stop.type === 'song') songGame(); else if (stop.type === 'trace') traceGame(); else if (stop.type === 'fill') fillGame(); else if (stop.type === 'hop') hopGame();
+  else if (stop.type === 'touch') touchGame(); else if (stop.type === 'train') trainGame(); else if (stop.type === 'rocket') rocketGame(); else if (stop.type === 'cake') cakeGame(); else if (stop.type === 'pop') popGame(); else if (stop.type === 'song') songGame(); else if (stop.type === 'trace' || stop.type === 'ltrace') traceGame(); else if (stop.type === 'fill') fillGame(); else if (stop.type === 'hop') hopGame();
   else if (stop.type === 'shadow') shadowGame(); else if (stop.type === 'hide') hideGame(); else if (stop.type === 'dress') dressGame();
   else if (G79[stop.type]) G79[stop.type]({ T, stop, frame, bar, finish, after, setWords: ws => { words = ws; } });
   else teach();

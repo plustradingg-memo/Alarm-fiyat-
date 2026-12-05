@@ -1,4 +1,4 @@
-# 4–6 yaş müfredatı (21 konu, 216 durak)
+# 4–6 yaş müfredatı (21 konu, 221 durak)
 
 ## Öğretim yaklaşımı
 
@@ -33,6 +33,7 @@
   - *Sayı yolu:* kurbağa (10'dan) ya da tavşan (20'den) başlangıç taşında bekler. "Hop to fifteen!" denince çocuk 15'e dokunur; hayvan taş taş zıplar, Nini her zıplayışı sayar (sayı doğrusu ve "sonra ne gelir" duygusu). Yalnızca söylenen taş yürütür; başka bir taşa dokununca o taşın sayısı söylenir ve soru yinelenir.
   - *Dinleme:* "On üç mü, otuz mu?" turunda yalnızca iki seçenek vardır ve karışan çiftler sorulur (thirteen / thirty, twelve / twenty, fourteen / twenty-four).
   - Tren, rakam çizme, ksilofon ve tekerleme aynı oyunların iki basamaklı hâlidir.
+- **Harf yazma.** Rakam çizmenin aynısı büyük harflerle (A–Z, Harfler konusunun sonunda 5 durak). Çizgiler okulda öğretilen sırada ve yöndedir: önce yukarıdan aşağı uzun çizgi, sonra kollar ve yatay çizgiler (E: aşağı, üst, orta, alt). Her çizginin başlangıç noktası yeşildir; bir çizgi bitince sıradaki çizginin başına geçilir. Harf bitince harfin resmi belirir ve Nini söyler: "A! A is for apple." I harfi, kartlardaki yazı tipindeki gibi tek düz çizgidir.
 - **Melodi.** Tekerlemelerde her satırın dört notalık ezgisi ve ritmi vardır; sözler ritmin üstüne söylenir (şarkıcı sesi değil).
 - **Günün ısınması.** Günde bir kez, bütün konulardan en zayıf ve en uzun süredir sorulmamış 5 kelimelik kısa tekrar (aralıklı tekrar).
 - **Ev bağlantısı.** Durak sonunda ebeveyne Türkçe küçük bir öneri ("Evde deneyin"); ebeveyn raporu konu ilerlemesini ve zorlanılan kelimeleri gösterir.
@@ -309,7 +310,7 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 5 | A Snowy Day (Karlı gün) | Kısa resimli kitap (resimde bul) | gloves, carrot, snow | It's winter! Let's play in the snow! |
 | 6 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Harfler (Letters) — 11 durak
+### Harfler (Letters) — 16 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
@@ -324,6 +325,11 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 9 | Harfler 6 | Öğren + eşleştirme | U, V, W, X | U is for umbrella. |
 | 10 | Harfler 7 | Öğren + kutuya koy | Y, Z, A, B | Y is for yo-yo. |
 | 11 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+| 12 | Harf yaz 1 | Harf yazma (parmakla) | A, B, C, D, E | Write the letter A! / A! A is for apple. |
+| 13 | Harf yaz 2 | Harf yazma (parmakla) | F, G, H, I, J | Write the letter F! / F! F is for fish. |
+| 14 | Harf yaz 3 | Harf yazma (parmakla) | K, L, M, N, O | Write the letter K! / K! K is for kite. |
+| 15 | Harf yaz 4 | Harf yazma (parmakla) | P, Q, R, S, T | Write the letter P! / P! P is for pizza. |
+| 16 | Harf yaz 5 | Harf yazma (parmakla) | U, V, W, X, Y, Z | Write the letter U! / U! U is for umbrella. |
 
 ### Meslekler (Jobs) — 9 durak
 
@@ -397,4 +403,4 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 
 ## Yeni durak eklemek
 
-`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `SB_MINI_STOP` kısa resimli kitap, `QA` soru-cevap, `SAYS` Nini says, `BOOK` resimli kitap, `SORT` sınıflandırma, `COUNT` sayarak alışveriş, `PAINT` boyama, `TOUCH` dokunarak say, `TRAIN` sayı treni, `ROCKET` geri sayım, `CAKE` pasta, `POP` renkli balonlar, `TRACE` rakam çizme, `SONG` ksilofon şarkısı, `SHADOW` gölge eşleştirme / kime lazım, `HIDE` nerede saklandı, `DRESS` havaya göre giyin, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.
+`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `SB_MINI_STOP` kısa resimli kitap, `QA` soru-cevap, `SAYS` Nini says, `BOOK` resimli kitap, `SORT` sınıflandırma, `COUNT` sayarak alışveriş, `PAINT` boyama, `TOUCH` dokunarak say, `TRAIN` sayı treni, `ROCKET` geri sayım, `CAKE` pasta, `POP` renkli balonlar, `TRACE` rakam çizme, `LTRACE` harf yazma, `SONG` ksilofon şarkısı, `SHADOW` gölge eşleştirme / kime lazım, `HIDE` nerede saklandı, `DRESS` havaya göre giyin, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.
