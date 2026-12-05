@@ -3,6 +3,8 @@ name: Bubu mağaza paketi (imzalı)
 # Google Play için imzalı AAB paketi, App Store için TestFlight'a yükleme.
 # Gerçek paket yalnızca ingilizce-oyun/mobil/surum.json değişince (ya da elle çalıştırılınca) üretilir.
 # Bu dosya değişince yalnızca deneme yapılır: geçici bir anahtarla imzalanır, hiçbir yere yüklenmez.
+# Bu dosyayı değiştiren gönderimde surum.json'a da dokunulur; böylece en yeni çalışma her zaman gerçek paket çalışmasıdır
+# (anahtarlar girildikten sonra "Re-run all jobs" ile o çalışma yeniden çalıştırılır).
 # Anahtarlar GitHub Secrets'ta durur, depoda ve kayıtlarda görünmez:
 #   ANDROID_KEYSTORE_PASSWORD, ANDROID_KEYSTORE_BASE64,
 #   APPSTORE_ISSUER_ID, APPSTORE_KEY_ID, APPSTORE_API_KEY, APPLE_TEAM_ID
@@ -23,17 +25,43 @@ concurrency:
   group: bubu-magaza
   cancel-in-progress: false
 
-env:
-  GERCEK: ${{ github.event_name == 'workflow_dispatch' || contains(toJSON(github.event.commits.*.modified), 'ingilizce-oyun/mobil/surum.json') || contains(toJSON(github.event.commits.*.added), 'ingilizce-oyun/mobil/surum.json') }}
-
 jobs:
+  karar:
+    # Gerçek paket mi, deneme mi? Bu gönderimde surum.json değiştiyse (ya da elle çalıştırıldıysa) gerçek.
+    # Yeniden çalıştırmada aynı gönderime bakar, aynı kararı verir.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      gercek: ${{ steps.k.outputs.gercek }}
+    steps:
+      - id: k
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OLAY: ${{ github.event_name }}
+          ONCE: ${{ github.event.before }}
+          SONRA: ${{ github.sha }}
+          DEPO: ${{ github.repository }}
+        run: |
+          set -eo pipefail
+          if [ "$OLAY" = workflow_dispatch ]; then G=true
+          elif [ -z "$ONCE" ] || [ "$ONCE" = 0000000000000000000000000000000000000000 ]; then G=true
+          else
+            F=$(gh api "repos/$DEPO/compare/$ONCE...$SONRA" --jq '.files[].filename')
+            echo "$F"
+            if printf '%s\n' "$F" | grep -qx 'ingilizce-oyun/mobil/surum.json'; then G=true; else G=false; fi
+          fi
+          echo "gercek=$G" >> "$GITHUB_OUTPUT"
+          echo "Gerçek paket: $G"
+
   android:
+    needs: karar
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
       run:
         working-directory: ingilizce-oyun/mobil
     env:
+      GERCEK: ${{ needs.karar.outputs.gercek }}
       KS_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       KS_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
@@ -191,12 +219,14 @@ jobs:
           esac
 
   ios:
+    needs: karar
     runs-on: macos-latest
     timeout-minutes: 45
     defaults:
       run:
         working-directory: ingilizce-oyun/mobil
     env:
+      GERCEK: ${{ needs.karar.outputs.gercek }}
       ASC_ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
       ASC_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
       ASC_KEY: ${{ secrets.APPSTORE_API_KEY }}

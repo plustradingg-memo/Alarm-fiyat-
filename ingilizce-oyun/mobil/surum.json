@@ -1,4 +1,5 @@
 {
+  "not": "surum mağazada görünen sürümdür; derleme her mağaza yüklemesinde bir artar. Bu dosya değişince imzalı mağaza paketi üretilir.",
   "surum": "1.0",
   "derleme": 1
 }

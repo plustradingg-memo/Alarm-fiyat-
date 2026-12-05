@@ -19,11 +19,13 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
   - Her gönderimde imzasız bir Android deneme APK'sı ve iOS simülatör derlemesi üretilir.
   - APK'yı GitHub'da **Actions → “Bubu mobil uygulama” → son çalışma → Artifacts → bubu-android-deneme** yolundan indirirsin.
   - Telefonda kurmak için “bilinmeyen kaynaklardan yükleme”ye izin vermen gerekir.
+- İmzalı mağaza paketi iş akışı (`.github/workflows/bubu-magaza.yml`): Google Play için imzalı AAB, App Store için TestFlight'a otomatik yükleme. Anahtarlar girilince çalışır, adımlar aşağıda: **“İmzalı paketler”**.
 
 **Karar bekleyenler**
 1. **Ad.** Çocuk uygulamalarında “Bubbu” (Bubadu), App Store'da “BUBU” adlı bir İngilizce oyunu ve Lingubi'nin “Bubi” karakteri var. Mağazaya yüklemeden önce isme karar verilmeli; TÜRKPATENT'te 9. ve 41. sınıf araştırması önerilir.
 2. **Paket kimliği.** Şimdilik `com.bubuingilizce.app`. Mağazaya ilk yüklemeden sonra **asla değişmez**; ada karar verilince kesinleştirilir.
 3. **Fiyat.** Ücretsiz mi, tek seferlik ücretli mi? Uygulama içi satın alma ve reklam yok, öyle kalması önerilir.
+   - Google Play'de ücretsiz yayınlanan uygulama sonradan ücretliye çevrilemez (ücretliden ücretsize geçilebilir). Karar ilk yayından önce verilmeli.
 4. **İletişim e-postası.** Mağaza sayfasında ve gizlilik politikasında herkese görünür. Ayrı bir e-posta açman önerilir. Gizlilik sayfasındaki `[İLETİŞİM E-POSTASI]` yerine yazılacak.
 
 ## Senin yapacakların (sırayla)
@@ -38,9 +40,51 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
    - Bireysel hesapta satıcı olarak kendi adın görünür. Kuruluşta D-U-N-S gerekir.
    - AB ülkelerinde yayınlarsan Apple “tacir” bilgisi (adres, telefon) ister ve bunları gösterir. İstersen ilk sürümü yalnızca Türkiye'de yayınlarsın.
    - Mac şart değil: paketleme ve TestFlight'a yükleme GitHub'ın Mac makinesinde otomatik yapılabilir.
-5. **İmza anahtarları:** Hesaplar açılınca birlikte yapacağız.
-   - Android yükleme anahtarı ve Apple App Store Connect API anahtarı **GitHub Secrets**'a girilir. Ben anahtarları görmem, sohbete de yazılmaz.
-   - Sonra imzalı paketleri üreten ve yükleyen iş akışını eklerim.
+5. **İmza anahtarları ve ilk paketler:** aşağıdaki **“İmzalı paketler”** bölümü, adım adım.
+   - Anahtarlar yalnızca **GitHub Secrets**'a girilir. Ben anahtarları görmem, sohbete de yazılmaz.
+
+## İmzalı paketler
+
+İş akışının adı GitHub'da **“Bubu mağaza paketi (imzalı)”**. Anahtarlar yalnızca GitHub Secrets'ta durur; depoda, çalışma kayıtlarında ve sohbette görünmez.
+
+**Secret eklemek:** GitHub → depo → **Settings → Secrets and variables → Actions → New repository secret**. Ad ve değer girilir, kaydedilir. Kaydedilen değer bir daha görüntülenemez, yalnızca değiştirilebilir.
+
+**Bir çalışmayı yeniden çalıştırmak:** GitHub → **Actions** → soldan **“Bubu mağaza paketi (imzalı)”** → en üstteki (en yeni) çalışma → sağ üstte **Re-run jobs → Re-run all jobs**. Çalışma bitince sayfanın üstündeki özet ne yapılacağını Türkçe yazar.
+
+**Depo herkese açık.** Çalışma kayıtları ve indirilecek dosyalar (Artifacts) GitHub hesabı olan herkese görünür. Bu yüzden:
+- Android anahtar dosyası parolayla kilitli üretilir. Parola **en az 20 karakter** olmalı (örneğin birbiriyle ilgisiz 5–6 kelime). Parolayı bir yere yaz ve sakla.
+- Anahtar indirmesi 1 gün sonra kendiliğinden silinir. İndirdikten hemen sonra çalışma sayfasından sen de sil (Artifacts satırındaki çöp kutusu).
+- Google Play'in “Uygulama imzalama” özelliği açıkken (varsayılan), yükleme anahtarı kaybolsa ya da başkasının eline geçse bile Play Console'dan yenisi istenebilir.
+
+### Google Play (Android)
+1. Play Console → **Uygulama oluştur**. Ad sonradan değiştirilebilir. Ücretsiz/ücretli seçimine dikkat: yukarıdaki fiyat notu.
+2. Secret: **ANDROID_KEYSTORE_PASSWORD** = kendi uydurduğun uzun parola.
+3. İş akışını yeniden çalıştır. Özette “yükleme anahtarı üretildi” yazar.
+4. Artifacts → **bubu-android-anahtar** dosyasını indir ve aç:
+   - **ANDROID_KEYSTORE_BASE64.txt** içindeki metnin hepsini kopyala → secret **ANDROID_KEYSTORE_BASE64**.
+   - **bubu-upload.p12** dosyasını parolanla birlikte güvenli bir yerde sakla (yedek).
+   - İndirmeyi çalışma sayfasından sil.
+5. İş akışını yeniden çalıştır. Artifacts → **bubu-google-play-1.0-1** → içindeki **app-release.aab**.
+6. Play Console → **Test et ve yayınla → Test → Kapalı test → Yeni sürüm oluştur** → AAB'yi yükle. “Google Play Uygulama İmzalama” sorulursa kabul et.
+   - **Paket kimliği (`com.bubuingilizce.app`) bu ilk yüklemede kesinleşir.**
+   - İlk yükleme elle yapılmak zorunda. İstersen sonraki sürümler için Play'e otomatik yüklemeyi de eklerim.
+7. Kişisel hesapta üretime çıkmadan önce 12 testçiyle 14 gün kapalı test.
+
+### App Store (iOS)
+1. developer.apple.com → **Certificates, IDs & Profiles → Identifiers → +** → App IDs → App → **Explicit** Bundle ID: `com.bubuingilizce.app`, açıklama “Bubu”. Ek özellik seçmeye gerek yok.
+2. appstoreconnect.apple.com → **Uygulamalar → + → Yeni Uygulama**: iOS, ad (sonradan değiştirilebilir; App Store'da başka bir uygulamada kullanılmıyor olmalı), birincil dil, Bundle ID `com.bubuingilizce.app`, SKU `bubu-ingilizce`.
+3. App Store Connect → **Kullanıcılar ve Erişim → Entegrasyonlar → App Store Connect API → Ekip Anahtarları**. İlk kez açıyorsan önce **Erişim İste**.
+   - **+** ile anahtar oluştur: ad “GitHub”, erişim **Admin** (Apple'ın bulut imzası için gerekli).
+   - Sayfanın üstündeki **Issuer ID** → secret **APPSTORE_ISSUER_ID**.
+   - Anahtarın **Key ID**'si → secret **APPSTORE_KEY_ID**.
+   - **API Anahtarını İndir** → `AuthKey_….p8` dosyası. **Yalnızca bir kez indirilebilir.** Metin düzenleyiciyle aç, `-----BEGIN PRIVATE KEY-----` ve `-----END PRIVATE KEY-----` satırları dahil hepsini kopyala → secret **APPSTORE_API_KEY**. Dosyayı güvenli bir yerde sakla.
+4. developer.apple.com → **Account → Membership details → Team ID** (10 karakter) → secret **APPLE_TEAM_ID**.
+5. İş akışını yeniden çalıştır. Paket imzalanıp TestFlight'a yüklenir; 10–30 dakika sonra App Store Connect → **TestFlight** sekmesinde görünür. Kendi iPhone'una **TestFlight** uygulamasıyla kurarsın.
+
+### Yeni sürüm çıkarmak
+- `mobil/surum.json` iki sayı tutar: **surum** (mağazada görünen sürüm: 1.0, 1.1…) ve **derleme** (her yüklemede bir artar; mağazalar aynı derleme numarasını ikinci kez kabul etmez).
+- Bana “yeni sürüm çıkar” demen yeterli: numarayı artırırım, gönderince iş akışı kendiliğinden çalışır, Android paketi hazırlanır ve iOS TestFlight'a gider.
+- İş akışı dosyası değişince yalnızca deneme yapılır (geçici anahtarla, hiçbir yere yüklenmez).
 
 ## Mağaza metinleri
 
@@ -129,9 +173,7 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 
 ## Teknik notlar
 - **Destek:** Android 7.0 ve üstü (minSdk 24, hedef SDK 36); iOS 15 ve üstü; iPhone ve iPad.
-- **Sürüm numarası:**
-  - Android: `mobil/android/app/build.gradle` → `versionCode` (her yüklemede bir artar) ve `versionName`.
-  - iOS: Xcode projesinde `MARKETING_VERSION` ve `CURRENT_PROJECT_VERSION`.
+- **Sürüm numarası:** `mobil/surum.json`. İş akışı Android'e `-PbubuVersionCode`/`-PbubuVersionName`, iOS'a `CURRENT_PROJECT_VERSION`/`MARKETING_VERSION` olarak verir. Elle derlemede varsayılan 1 / 1.0.
 - **Oyun değişince paketi güncellemek:** `cd mobil && npm run sync`. Bu komut oyun dosyalarını `www/`'ye toplar, Android ve iOS projesine kopyalar. Otomatik derleme bunu kendisi yapar.
 - **Simgeleri yeniden üretmek:** `cd mobil && npm run icons`
 - **Mağaza sürümünde kapalı olanlar:** Service worker, “Ana ekrana ekle”, ses paketi indirme. Hepsi zaten uygulamanın içinde.
