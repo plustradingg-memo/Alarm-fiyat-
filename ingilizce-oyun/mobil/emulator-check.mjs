@@ -64,11 +64,15 @@ try {
   // eski WebView görünmez kalır, yenisi aynı DevTools bağlantısında yeni sayfa olarak gelir. Bu çökme değildir: yeni sayfaya geçilir.
   const ctx = page.context();
   let homeOk = false;
+  // Her turda açık sayfaların hepsine bakılır; ana sayfası gerçekten görünen sayfa seçilir (eski, silinmiş WebView'in boyutu sıfırdır).
+  const seen = p => Promise.race([p.locator('#groups').isVisible().catch(() => false), sleep(3000).then(() => false)]);
   for (const end = Date.now() + 60000; Date.now() < end && !homeOk;){
-    if (await page.waitForSelector('#groups', { timeout: 2000 }).then(() => true).catch(() => false)){ homeOk = true; break; }
-    const np = ctx.pages().filter(p => p !== page && !p.isClosed()).pop();
-    if (np){ note('warning', `Android sayfayı yeniden kurdu (sistem yapılandırma değişikliği; uygulama süreci: ${(() => { try { return adb('shell', 'pidof', PKG).trim(); } catch (e) { return 'yok'; } })()}); yeni sayfaya geçildi · ${focusLine()}`); page = np; watch(page); }
-    else if (page.isClosed()) await sleep(1000);
+    for (const p of [page, ...ctx.pages().filter(p => p !== page)]){
+      if (p.isClosed() || !(await seen(p))) continue;
+      if (p !== page){ note('warning', `Android sayfayı yeniden kurdu (sistem yapılandırma değişikliği; uygulama süreci: ${(() => { try { return adb('shell', 'pidof', PKG).trim(); } catch (e) { return 'yok'; } })()}, açık sayfa: ${ctx.pages().length}); yeni sayfaya geçildi`); page = p; watch(page); }
+      homeOk = true; break;
+    }
+    if (!homeOk) await sleep(1000);
   }
   try { if (!homeOk) throw new Error('ana sayfa görünmedi'); note('notice', `ana sayfa ${((Date.now() - t0) / 1000).toFixed(1)} sn'de göründü`); }
   catch (e1) {
