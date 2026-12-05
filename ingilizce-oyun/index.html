@@ -6533,12 +6533,12 @@ const SB_STORY = {
             { bg: 'oasis', a: [['🌴', 14, 76, 34, { m: 'sway' }], ['🌴', 88, 72, 30, { m: 'sway' }], ['🐪', 30, 72, 28, { id: 'camel', k: 'animals:camel', m: 'bob' }], ['H', 32, 48.5, 13, { id: 'hero', sh: 0, z: 90, m: 'bob' }]],
               t: ['“Thank you, {N}!” says the camel.', '“Sit on my back!”', 'They ride to a blue lake.'], c: [[0, 'camel', 'talk'], [1, 'camel', 'talk'], [2, 'camel', 'to', 58, 72], [2, 'hero', 'to', 60, 48.5]] }
           ] },
-        b: { say: 'Go home!', label: 'Go home', card: { bg: 'pyramids', a: [['🐫', 74, 92, 28, {}], ['🐫', 92, 95, 17, {}]] },
+        b: { say: 'Go home!', label: 'Go home', card: { bg: 'pyramids', a: [['🐪', 72, 92, 30, {}], ['🐪', 91, 95, 16, {}]] },   // anne ve yavru da tek hörgüçlü (arkadaş deve gibi)
           pages: [
             { bg: 'pyramids', a: [['🐪', 6, 95, 30, { id: 'camel', k: 'animals:camel', m: 'bob' }], ['H', 8, 66, 13, { id: 'hero', sh: 0, z: 99, m: 'bob' }], ['hot', 59, 67, 44, { id: 'pyramid', h: 46 }]],
               t: ['“My home is at the big pyramid.”', '{N} sits on the camel.', 'Bump, bump, bump!'], c: [[0, 'camel', 'talk'], [1, 'camel', 'to', 22, 95], [1, 'hero', 'to', 24, 66], [2, 'camel', 'hop'], [2, 'hero', 'hop']],
               find: { id: 'pyramid', ask: 'Can you find the pyramid?', yes: 'There it is! The big pyramid!' } },
-            { bg: 'pyramids', a: [['🐪', 36, 93, 26, { id: 'camel', k: 'animals:camel', f: 1 }], ['🐫', 74, 89, 23, { id: 'mum', k: 'animals:camel', m: 'bob' }], ['🐫', 90, 93, 14, { id: 'baby', k: 'animals:camel' }], ['H', 13, 95, 20, { id: 'hero', f: 1 }]],
+            { bg: 'pyramids', a: [['🐪', 37, 93, 24, { id: 'camel', k: 'animals:camel', f: 1 }], ['🐪', 71, 91, 31, { id: 'mum', k: 'animals:camel', m: 'bob' }], ['🐪', 91, 95, 14, { id: 'baby', k: 'animals:camel' }], ['H', 13, 95, 20, { id: 'hero', f: 1 }]],
               t: ['Mother camel is here. Baby camel is here.', '“You are home!” says {N}.', '“Thank you, {N}!” says the camel.'], c: [[0, 'mum', 'hop'], [0, 'baby', 'hop'], [1, 'hero', 'hop'], [2, 'camel', 'fx', 'hearts']] }
           ] } } },
     { id: 'forest', say: 'The forest!', label: 'The forest', card: { bg: 'forest', a: [['🍄', 30, 94, 22, {}], ['🍄', 70, 96, 14, {}]] },
@@ -6563,8 +6563,8 @@ const SB_STORY = {
             { bg: 'forest', a: [['🐝', 42, 52, 9, { id: 'b1', sh: 0, m: 'fly' }], ['🐝', 56, 42, 8, { id: 'b2', sh: 0, m: 'fly' }], ['🐝', 30, 42, 7, { id: 'b3', sh: 0, m: 'fly' }], ['🌷', 86, 84, 7, { id: 'flowers', k: 'nature:flower', m: 'sway' }], ['🌻', 93, 88, 8, { id: 'flowers', k: 'nature:flower', m: 'sway' }], ['🍄', 68, 95, 10, {}], ['H', 16, 96, 23, { id: 'hero', f: 1, in: 'l' }]],
               t: ['The bees fly round and round.', '“We can\'t find any flowers!”', '“I can help!” says {N}.'], c: [[0, 'b1', 'spin'], [0, 'b2', 'spin'], [0, 'b3', 'spin'], [1, 'b1', 'talk'], [2, 'hero', 'hop']],
               find: { id: 'flowers', ask: 'Can you find the flowers?', yes: '“Look! Flowers!” says {N}.' } },
-            { bg: 'meadow', a: [['🌷', 30, 88, 9, { k: 'nature:flower', m: 'sway' }], ['🌻', 44, 84, 11, { k: 'nature:flower', m: 'sway' }], ['🌼', 56, 92, 9, { k: 'nature:flower', m: 'sway' }], ['🌸', 68, 86, 9, { k: 'nature:flower', m: 'sway' }], ['🌷', 80, 92, 9, { k: 'nature:flower', m: 'sway' }], ['🐝', 20, 30, 8, { id: 'b1', sh: 0, m: 'fly' }], ['🐝', 30, 22, 8, { id: 'b2', sh: 0, m: 'fly' }], ['🐝', 12, 22, 7, { id: 'b3', sh: 0, m: 'fly' }], ['🍯', 90, 96, 11, { id: 'honey', k: 'food:honey', hid: 1 }], ['H', 14, 96, 22, { id: 'hero', f: 1, m: 'bob' }]],
-              t: ['The bees fly to the flowers. Buzz, buzz!', 'They make sweet honey.', '“This honey is for you, {N}!”'], c: [[0, 'b1', 'to', 46, 62], [0, 'b2', 'to', 68, 64], [0, 'b3', 'to', 34, 54], [1, 'honey', 'show'], [1, 'honey', 'hop'], [2, 'b1', 'talk'], [2, 'hero', 'hop']] }
+            { bg: 'meadow', a: [['🌷', 30, 88, 9, { k: 'nature:flower', m: 'sway' }], ['🌻', 44, 84, 11, { k: 'nature:flower', m: 'sway' }], ['🌼', 56, 92, 9, { k: 'nature:flower', m: 'sway' }], ['🌸', 68, 86, 9, { k: 'nature:flower', m: 'sway' }], ['🌷', 80, 92, 9, { k: 'nature:flower', m: 'sway' }], ['🐝', 20, 30, 8, { id: 'b1', sh: 0, m: 'fly', z: 95 }], ['🐝', 30, 22, 8, { id: 'b2', sh: 0, m: 'fly', z: 95 }], ['🐝', 12, 22, 7, { id: 'b3', sh: 0, m: 'fly', z: 95 }], ['🍯', 90, 96, 11, { id: 'honey', k: 'food:honey', hid: 1 }], ['H', 14, 96, 22, { id: 'hero', f: 1, m: 'bob' }]],
+              t: ['The bees fly to the flowers. Buzz, buzz!', 'They make sweet honey.', '“This honey is for you, {N}!”'], c: [[0, 'b1', 'to', 44, 74], [0, 'b2', 'to', 68, 78], [0, 'b3', 'to', 30, 80], [1, 'honey', 'show'], [1, 'honey', 'hop'], [2, 'b1', 'talk'], [2, 'hero', 'hop']] }
           ] } } }
   ],
   close: [
