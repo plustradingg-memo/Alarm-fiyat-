@@ -43,6 +43,21 @@ const S79 = { ...BASE, profiles: [{ id: 'p1', name: 'Ada', icon: '🦊', age: '7
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const stopIndex = (p, id) => p.evaluate(id => window.__bubu.path.findIndex(st => st.id === id), id);
 async function openStop(p, id){ await p.evaluate(i => window.__bubu.go('stop', i), await stopIndex(p, id)); await p.waitForSelector('.act-body'); }
+// Hareketli resimli kitapta kapaktan geçip istenen sayfaya kadar ilerler ("bul" sorularını doğru cevaplar).
+async function storyPage(p, n){
+  await p.waitForSelector('.sb-cover .next-btn:not([hidden]), .sb[data-page]', { timeout: 40000 });
+  await sleep(800);
+  if (await p.locator('.sb-cover .next-btn').count()) await p.click('.sb-cover .next-btn', { force: true });
+  for (let pg = 1; ; pg++){
+    await p.waitForSelector('.sb[data-page]', { timeout: 40000 });
+    if (pg === n){ await sleep(3500); return; }
+    const want = await p.$eval('.sb', e => e.dataset.want || '');
+    if (want){ for (let t = 0; t < 10 && await p.$eval('.sb', e => e.dataset.want || ''); t++){ await p.click(`.sb-a[data-id="${want}"] >> nth=0`, { force: true }).catch(() => {}); await sleep(300); } }
+    await p.waitForSelector('.sb .next-btn:not([hidden])', { timeout: 40000 });
+    const cur = await p.$eval('.sb', e => e.dataset.page);
+    for (let t = 0; t < 10 && await p.$eval('.sb', e => e.dataset.page).catch(() => cur) === cur; t++){ await p.click('.sb .next-btn', { force: true }).catch(() => {}); await sleep(400); }
+  }
+}
 async function next(p){ await p.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 }); await sleep(600); await p.click('.next-btn', { force: true }); }
 
 const SCENES = [
@@ -51,12 +66,13 @@ const SCENES = [
   { name: '03-kelime-karti', save: S46, act: async p => { await openStop(p, 'animals2'); await p.waitForSelector('.teach'); await sleep(1800); } },
   { name: '04-resimli-kitap', save: S46, act: async p => { await openStop(p, 'book_see'); await next(p); await p.waitForSelector('.book-page'); await sleep(1500); } },
   { name: '05-evcil-dost', save: S46, act: async p => { await p.evaluate(() => window.__bubu.go('pet')); await sleep(2500); } },
-  { name: '06-dogum-gunu-pastasi', save: S46, act: async p => { await openStop(p, 'cake1'); await sleep(600); if (await p.locator('.next-btn:not([hidden])').count()) await next(p); await sleep(1800); } },
+  { name: '06-macera-kitabi', save: S46, act: async p => { await openStop(p, 'bk_pirate'); await storyPage(p, 3); } },
   { name: '07-okuma-7-9-yas', save: S79, act: async p => { await p.waitForSelector('#groups.age79'); await sleep(900); } },
   { name: '08-okuma-kitabi', save: S79, act: async p => { await openStop(p, 'cls_book'); await p.waitForSelector('[data-act="rbmode"]'); await sleep(700); await p.click('[data-act="rbmode"][data-m="self"]', { force: true }); await p.waitForSelector('.rbook'); await sleep(1200); } }
 ];
 
-const browser = await chromium.launch();
+// Sesler kullanıcı dokunuşu beklemeden çalsın; kitap sayfası anlatım bitince ilerler.
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const problems = [];
 for (const d of DEVICES){
   fs.mkdirSync(path.join(OUT, d.dir), { recursive: true });
