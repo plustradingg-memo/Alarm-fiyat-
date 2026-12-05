@@ -31,7 +31,8 @@ const rows = await p.evaluate(AGE => {
     else if (s.type === 'cake'){ kind = 'Doğum günü pastası'; pat = s.say.find(t => /candles/.test(t)) + ' / ' + s.lines[0][1]; }
     else if (s.type === 'pop'){ kind = 'Renk + sayı (balon)'; pat = s.say[0] + ' / ' + s.lines[0][1]; }
     else if (s.type === 'trace'){ kind = 'Rakam çizme'; pat = s.say[0] + ' / ' + s.lines[0][1]; }
-    else if (s.type === 'ltrace'){ kind = 'Harf yazma (parmakla)'; words = s.items.join(', '); pat = s.say[0] + ' / ' + s.items[0] + '! ' + s.lines[0][1]; }
+    else if (s.type === 'ltrace' && s.name){ kind = 'Adını yazma (parmakla)'; words = 'profildeki ad (ad yoksa "Nini")'; pat = s.say[0] + ' / Write the letter A! / A! / ' + s.say[1]; }
+    else if (s.type === 'ltrace'){ kind = 'Harf yazma (parmakla)'; words = s.items.join(', '); pat = s.say[0] + ' / ' + s.lines[0][0].split(':')[1] + '! ' + s.lines[0][1]; }
     else if (s.type === 'song'){ kind = 'Şarkı (ksilofon)'; name = s.title; words = s.from > 1 ? s.from + '–' + (s.from + 9) : 'one … ten'; pat = s.lines.map(l => l[1]).join(' '); }
     else if (s.type === 'fill'){ kind = 'Onluk kutusu doldur'; pat = s.say[0] + ' / ' + s.lines[0][1]; }
     else if (s.type === 'hop'){ kind = 'Sayı yolu (zıpla)'; pat = s.lines[0][1] + ' / ' + s.say[1]; }

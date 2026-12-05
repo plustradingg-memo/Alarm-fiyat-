@@ -1,4 +1,4 @@
-# Nini ile İngilizce — 7–9 yaş müfredatı (3 okuma bölümü, 4 tema, 55 durak)
+# Nini ile İngilizce — 7–9 yaş müfredatı (4 okuma bölümü, 5 tema, 70 durak)
 
 7–9 yaştaki çocuk Türkçe okumayı yeni oturtmuştur. Bu bölüm İngilizce **okumayı ve yazmayı** başlatır, MEB 2.–3. sınıf İngilizce temalarıyla paralel ilerler. Aynı uygulamadadır: ebeveyn, çocuğun profilinde yaş grubunu **7–9** seçer, ana sayfa o çocuk için değişir. Nini, evcil dost, yıldızlar ve kayıtlar ortaktır.
 
@@ -11,6 +11,7 @@
 - **4–6 içeriği:** Ana sayfanın altında **“Tekrar”** bölümü. Hikâyeler, uyku masalları, Minik Dostum ve 4–6 konuları orada durur.
 - **İlk sürümün kapsamı:** 2 okuma bölümü + 2 tema + 4 kitap.
 - **İkinci sürüm (5 Aralık 2026):** Okuma 3 (sh, ch, th) + Tema 3 *Saat kaç?* + Tema 4 *Kasabam* + 3 kitap. Toplam 3 okuma bölümü, 4 tema, 7 kitap, 55 durak.
+- **Üçüncü sürüm (5 Aralık 2026):** Okuma 4 (c, j, w, y, x, o, u: Türkçede başka okunan ya da hiç olmayan harfler) + Tema 5 *Ailem* + 2 kitap. Toplam 4 okuma bölümü, 5 tema, 9 kitap, 70 durak.
 
 ## Öğretim yaklaşımı
 - **Sesten harfe, harften kelimeye.** Harfin adı değil önce **sesi** öğretilir (m = /m/, “mmm”). Sesler birleşince kelime olur: p-e-n → pen. Bu yöntemde çocuk yeni kelimeleri ezberlemeden okuyabilir.
@@ -108,6 +109,31 @@ b, d, k, l, f, g, h Türkçedeki gibidir. İngilizce **r** dili titretmeden, yuv
 5. Kelimeyi yaz: ship, fish, chest, bath, math
 6. Kitap: *The Big Chest*
 
+## Okuma 4 — Türkçede başka okunan harfler (c, j, w, y, x, o, u)
+Bu harfler Türkçede ya başka bir ses verir (c, j, o, u) ya da hiç yoktur (w, x). “Sesleri tanı” kartında, harfin altında kısa bir **Türkçe not** çıkar (yalnızca yazı; “Türkçe anlamı” ayarıyla kapanır, konuşma yine İngilizcedir). x kelimenin başında değil sonunda durduğu için (box) anahtar kelimede ortadaki harfin altı çizilir.
+
+| Harf | Ses | Anahtar kelime | Türkçe not |
+|---|---|---|---|
+| c | /k/ | cat 🐱 | Türkçedeki c gibi okunmaz: çoğunlukla “k” sesi verir (cat, cup). |
+| j | /dʒ/ | jam 🫙 | Türkçedeki “c” sesidir (jam, jet). |
+| w | /w/ | web 🕸️ | Türkçede yok: dudaklar “u” der gibi yuvarlanır (web, win). |
+| y | /j/ | yes ✅ | Türkçedeki y ile aynı (yes, yam). |
+| x | /ks/ | box 📦 | Türkçede yok: “k” ile “s” birlikte (box, fox, six). |
+| o | /ɑ/ | octopus 🐙 | Türkçedeki o'dan daha açık, “a”ya yakın (hot, pot). |
+| u | /ʌ/ | umbrella ☂️ | Türkçedeki u değil; kısa bir “a” gibi (sun, bus, cup). |
+
+**Okunan kelimeler:** cat, cup, jam, jet, web, win, yes, yam, box, fox, six, hot, pot, log, sun, bus, nut, hug, pup
+**Ezber kelimeler:** 1–3. bölümdekiler; kitapta *No* ve *can* bütün olarak okunur.
+
+**Duraklar (7):**
+1. Sesleri tanı (c, j, w): cat, jam, web
+2. Sesleri tanı (y, x, o, u): yes, box, hot, sun
+3. Sesi duy, harfi bul: c, j, w, y, x, o, u
+4. Birleştir: jet, fox, cup, nut, yam, win
+5. Oku, resmi bul: jam, web, six, pot, bus, log
+6. Kelimeyi yaz: cup, jam, fox, hug, web
+7. Kitap: *The Fox and the Box*
+
 ## Tema 1 — School Life (Okul hayatı)
 **Kelimeler:** school 🏫, teacher 🧑‍🏫, friend 🧒, classroom, library 📚, playground 🛝, garden 🌳, bus 🚌. Ayrıca haftanın günleri: Monday … Sunday 📅.
 
@@ -191,6 +217,27 @@ MEB temalarında *Homes & Houses & Neighbourhoods* ve *Life in the City* ile par
 7. Kitap: *Nini in Town*
 8. Tekrar
 
+## Tema 5 — Ailem (Family Life)
+MEB temalarında *Family Life* ile paraleldir. **he / she** ayrımı ve yaş sorma öğretilir.
+
+**Kelimeler:** mom 👩, dad 👨, brother 👦, sister 👧, grandma 👵, grandpa 👴, baby 👶, family 👨‍👩‍👧.
+
+**Kalıplar:**
+- This is my mom.
+- He is my brother. · She is my sister.
+- Who is he? — He is my brother.
+- How old is she? — She is seven.
+
+**Duraklar (8):**
+1. Kelimeler: mom, dad, brother, sister
+2. Kelimeler: grandma, grandpa, baby, family
+3. Oku, resmi bul: aile kelimeleri bütün kelime olarak
+4. He mi, she mi?: resim + cümle, “he” ya da “she” kutusuna
+5. Konuşalım: Who is he? · How old is she?
+6. Cümle kur: He is my brother. · She is my grandma. · The baby is one.
+7. Kitap: *My Family*
+8. Tekrar
+
 ## Kitaplar
 Okuma bölümlerinin kitapları **yalnızca öğrenilmiş seslerle ve ezber kelimelerle** yazılır (çocuk gerçekten kendisi okuyabilsin). Tema kitapları temanın kalıplarını kullanır.
 
@@ -250,9 +297,25 @@ Okuma bölümlerinin kitapları **yalnızca öğrenilmiş seslerle ve ezber keli
 5. Nini and Ela go to the supermarket. They get apples and milk.
 6. They go to the bus stop. Here is the bus! — Soru: Where is the bank? (next to the park / the hotel / the hospital)
 
+**The Fox and the Box** (Okuma 4) — ormanda bir tilki ve kutusu
+1. A fox has a box.
+2. The box is big.
+3. Is it a cat? No!
+4. It is a pup! Resimde kutudan yavru köpek çıkar.
+5. The pup can hug the fox.
+6. The sun is hot. The fox and the pup nap. — Soru: What is in the box? (yavru köpek / kedi / jet)
+
+**My Family** (Ailem)
+1. This is my family.
+2. This is my mom. She is a doctor.
+3. This is my dad. He is a chef.
+4. This is my sister. She is seven.
+5. This is my baby brother. He is one.
+6. I love my family! — Soru: How old is my sister? (She is seven. / She is one. / She is a doctor.)
+
 ## Seslendirme
-- Bütün cümleler ve kelimeler 4–6 bölümüyle aynı anlatıcı sesiyle (Kokoro `af_heart`) üretilir ve ayrı bir ses paketine (`audio/us-r79.mp3`) konur; 4–6 paketleri değişmez. Çocuk 7–9 durağına girince paket inmeye başlar. İkinci sürümün cümleleri ayrı bir pakettedir (`audio/us-r79b.mp3`): eski paket hiç değişmez, iki paket birlikte iner.
-- **Harf sesleri** (/m/, /s/, /e/ …) yazıdan okutulamaz: okutucu “mmm” yazısını “em em em” diye heceler. Bu yüzden her ses, modelin doğal söylediği kısa bir kelimenin içinden kesilir: sürdürülebilen ünsüzler kelime sonundan (um → /m/, is → /s/), ünlüler t/p kapanışından önce (et → /e/, it → /i/, at → /a/), patlamalı sesler patlama + çok kısa ünlü başlangıcı olarak (/t/, /b/). Yöntem `tools/make-voice.py` içindeki `PHONICS` tablosundadır. İki harfli sesler: /ʃ/ “ish” kelimesinin sonundan, /θ/ “ith” sonundan (hışırtı kısmı), /tʃ/ kısa bir “chə” hecesinin başından (ç patlaması + çok kısa ünlü).
+- Bütün cümleler ve kelimeler 4–6 bölümüyle aynı anlatıcı sesiyle (Kokoro `af_heart`) üretilir ve ayrı bir ses paketine (`audio/us-r79.mp3`) konur; 4–6 paketleri değişmez. Çocuk 7–9 durağına girince paket inmeye başlar. İkinci sürümün cümleleri ayrı bir pakettedir (`audio/us-r79b.mp3`), üçüncü sürümünkiler de (`audio/us-r79c.mp3`): eski paketler hiç değişmez, paketler birlikte iner.
+- **Harf sesleri** (/m/, /s/, /e/ …) yazıdan okutulamaz: okutucu “mmm” yazısını “em em em” diye heceler. Bu yüzden her ses, modelin doğal söylediği kısa bir kelimenin içinden kesilir: sürdürülebilen ünsüzler kelime sonundan (um → /m/, is → /s/), ünlüler t/p kapanışından önce (et → /e/, it → /i/, at → /a/), patlamalı sesler patlama + çok kısa ünlü başlangıcı olarak (/t/, /b/). Yöntem `tools/make-voice.py` içindeki `PHONICS` tablosundadır. İki harfli sesler: /ʃ/ “ish” kelimesinin sonundan, /θ/ “ith” sonundan (hışırtı kısmı), /tʃ/ kısa bir “chə” hecesinin başından (ç patlaması + çok kısa ünlü). Okuma 4: /k/ (c), /dʒ/ (j), /w/, /j/ (y) kısa hecelerin başından; /ɑ/ (o) “ot”, /ʌ/ (u) “ut” kelimesinden; /ks/ (x) “ex” kelimesinde ünlüden sonraki bütün kapanıştan.
 - Konuşma tanıma tek sesleri denetleyemez: harf sesleri **kulakla dinlenip onaylanmalıdır**. Beğenilmeyen bir ses için `PHONICS` tablosunda kaynak kelime değiştirilir, `PHONIC_VER` artırılır ve araç yeniden çalıştırılır (yalnızca harf sesleri yeniden üretilir).
 - Kitabın “Nini okusun” kipinde kelimeler, klibin süresi hecelere paylaştırılarak sırayla yakılır. Ses klibi yoksa (cihaz sesi) cümle bütün olarak yanar.
 - Arkadaşın adı **Ela**: İngilizce seslendirmede “Ece”den daha doğru okunur.
@@ -262,9 +325,8 @@ Okuma bölümlerinin kitapları **yalnızca öğrenilmiş seslerle ve ezber keli
 - Bu kliplerin de **kulakla dinlenip onaylanması** gerekir.
 
 ## Sonraki sürümler
-- **Okuma 4:** Türkçede böyle, İngilizcede böyle (c, j, w, y, x, o, u).
 - **Okuma 5:** ck, ng, ee, oo.
 - **Okuma 6:** ezber kelimeler (said, was, are, you, they…).
 - **Saat:** çeyrekler (quarter past / quarter to).
-- **Yeni temalar:** Family Life, Life in the World.
+- **Yeni temalar:** Life in the World, Personal Life.
 - **Kitaplık:** her temaya bir kitap, iki seviye.

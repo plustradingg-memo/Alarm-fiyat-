@@ -505,13 +505,18 @@ def voiced(sess, tok, styles, cstyles, cpitch, lang, text, asr):
 #   'tail'  sürdürülebilen ünsüzler (m, n, l, s, f): "um", "un", "all", "is", "uff" kelimesinin sonundaki ünsüz; uzatılır ("mmm")
 #   'vowel' ünlüler (e, i, a, r, ə): "et", "it", "at", "ert", "up" kelimesinde t/p kapanışının sessizliğinden önceki ünlü
 #   'clip'  patlamalı sesler (t, p, k, b, d, g, h): patlama + çok kısa ünlü başlangıcı (uzun "tı" değil, kısa "t")
+#   'coda'  ünsüz öbeği (x = "ks"): "ex" kelimesinde ünlüden sonraki her şey
 # Kareler kaba ses sınıflarına ayrılır (V ünlü, N burun/yan ses, S sızıcı, . sessiz) ve istenen sınıfın en uzun dizisi kesilir.
 # Tanıma modeli tek sesleri denetleyemez; bu kliplerin dinlenerek onaylanması gerekir.
 PHONICS = {'m': ('tail', 'ˈʌm', 'N'), 'n': ('tail', 'ˈʌn', 'N'), 'l': ('tail', 'ˈɔl', 'N'), 's': ('tail', 'ˈɪs', 'S'), 'f': ('tail', 'ˈʌf', 'S'),
            'e': ('vowel', 'ˈɛt'), 'i': ('vowel', 'ˈɪt'), 'a': ('vowel', 'ˈæt'), 'r': ('vowel', 'ˈɜɹt'), 'ə': ('vowel', 'ˈʌp'),
            't': ('clip', 'tə'), 'p': ('clip', 'pə'), 'k': ('clip', 'kə'), 'b': ('clip', 'bə'), 'd': ('clip', 'də'), 'g': ('clip', 'ɡə'), 'h': ('clip', 'hə'),
            # Okuma 3: iki harf, tek ses. sh ve th sızıcı (kelime sonundan kesilir), ch patlamalı-sızıcı (başından kısa kesilir).
-           'sh': ('tail', 'ˈɪʃ', 'S'), 'th': ('tail', 'ˈɪθ', 'S'), 'ch': ('clip', 'tʃə')}
+           'sh': ('tail', 'ˈɪʃ', 'S'), 'th': ('tail', 'ˈɪθ', 'S'), 'ch': ('clip', 'tʃə'),
+           # Okuma 4: c (cat) "k" sesi; j, w, y başlangıç sesleri; o (hot) ve u (sun) kısa ünlüler;
+           # x kelime sonundaki "ks": 'coda' ile "ex" kelimesinde ünlüden sonra gelen bütün kapanış kesilir.
+           'c': ('clip', 'kə'), 'j': ('clip', 'dʒə'), 'w': ('clip', 'wə'), 'y': ('clip', 'jə'),
+           'x': ('coda', 'ˈɛks'), 'o': ('vowel', 'ˈɑt'), 'u': ('vowel', 'ˈʌt')}
 PHONIC_VER = 2
 
 # Okuma kelimelerinde ünlü açık seçik duyulmalı: "pin" ile "pen", "tin" ile "ten" karışmamalı; kelimenin sonunda fazladan
@@ -570,10 +575,14 @@ def phonic(sess, tok, styles, sym):
         k = i0 + int(np.argmax(env[i0:i1]))
         while k < i1 and env[k] > 0.12 * peak: k += 1
         seg = stretch_to(a[i0 * 240:k * 240], 0.4)
+    elif kind == 'coda':
+        lab = frame_classes(a)
+        vow = max(runs_of(lab, 'V'), key=lambda r: r[1] - r[0])
+        seg = a[vow[1] * 240:max(i1, vow[1] + 4) * 240]
     else: seg = a[max(0, i0 - 2) * 240:i0 * 240 + int(SR * 0.17)]
     seg = seg.astype(np.float32).copy()
     fi, fo = min(len(seg) // 6, int(SR * 0.02)), min(len(seg) // 3, int(SR * 0.07))
-    if kind == 'tail': seg[:fi] *= np.linspace(0, 1, fi)
+    if kind in ('tail', 'coda'): seg[:fi] *= np.linspace(0, 1, fi)
     seg[-fo:] *= np.linspace(1, 0, fo)
     return finish(seg)
 

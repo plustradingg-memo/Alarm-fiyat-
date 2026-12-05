@@ -1,4 +1,4 @@
-# 4–6 yaş müfredatı (21 konu, 221 durak)
+# 4–6 yaş müfredatı (23 konu, 245 durak)
 
 ## Öğretim yaklaşımı
 
@@ -71,9 +71,9 @@ Kurallar duraklardakiyle aynıdır: yanlış seçim cezalandırılmaz (hayvan ne
 
 ## Konu grupları
 
-Ana sayfada 21 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
+Ana sayfada 23 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
 
-Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner, arkada konuya uygun neşeli bir gündüz manzarası vardır (Hayvanlar: çiftlik, Sayılar 11–20: gölet, Taşıtlar: asfalt yol, Mevsimler: yeşilden sarıya, sonra kara dönen çimen). Nini sıradaki durağın önünde bekler; bir durak bitince çocuk konuya döndüğünde Nini yürüyerek bir sonraki durağa gider. Böylece çocuk okumadan “sırada ne var, ne kadar yol kaldı” bilgisini görür. Hareket azaltma ayarında Nini yürümeden yerini alır.
+Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner, arkada konuya uygun neşeli bir gündüz manzarası vardır (Hayvanlar: çiftlik, Sayılar 11–20: gölet, Taşıtlar: asfalt yol, Deniz canlıları: kumsal, Dinozorlar: orman ve yanardağ, Uzay: Ay yüzeyi, Mevsimler: yeşilden sarıya, sonra kara dönen çimen). Nini sıradaki durağın önünde bekler; bir durak bitince çocuk konuya döndüğünde Nini yürüyerek bir sonraki durağa gider. Böylece çocuk okumadan “sırada ne var, ne kadar yol kaldı” bilgisini görür. Hareket azaltma ayarında Nini yürümeden yerini alır.
 
 ### Selamlaşma (Hello!) — 6 durak
 
@@ -310,7 +310,7 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 5 | A Snowy Day (Karlı gün) | Kısa resimli kitap (resimde bul) | gloves, carrot, snow | It's winter! Let's play in the snow! |
 | 6 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
-### Harfler (Letters) — 16 durak
+### Harfler (Letters) — 22 durak
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
@@ -330,6 +330,16 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 14 | Harf yaz 3 | Harf yazma (parmakla) | K, L, M, N, O | Write the letter K! / K! K is for kite. |
 | 15 | Harf yaz 4 | Harf yazma (parmakla) | P, Q, R, S, T | Write the letter P! / P! P is for pizza. |
 | 16 | Harf yaz 5 | Harf yazma (parmakla) | U, V, W, X, Y, Z | Write the letter U! / U! U is for umbrella. |
+| 17 | Küçük harf 1 | Harf yazma (parmakla) | a, b, c, d, e | Write the small letter A! / A! A is for apple. |
+| 18 | Küçük harf 2 | Harf yazma (parmakla) | f, g, h, i, j | Write the small letter F! / F! F is for fish. |
+| 19 | Küçük harf 3 | Harf yazma (parmakla) | k, l, m, n, o | Write the small letter K! / K! K is for kite. |
+| 20 | Küçük harf 4 | Harf yazma (parmakla) | p, q, r, s, t | Write the small letter P! / P! P is for pizza. |
+| 21 | Küçük harf 5 | Harf yazma (parmakla) | u, v, w, x, y, z | Write the small letter U! / U! U is for umbrella. |
+| 22 | Adını yaz | Adını yazma (parmakla) | profildeki ad (ad yoksa "Nini") | Let's write your name! / Write the letter A! / A! / That's your name! |
+
+**Küçük harfler** dört çizgili defter satırında yazılır: üst çizgi, kesikli orta çizgi, pembe taban çizgisi ve alt çizgi. g, j, p, q, y taban çizgisinin altına iner; a, okulda öğretilen tek katlı biçimdedir. Nini “Write the small letter A!” der.
+
+**Adını yaz:** profildeki adın ilk kelimesi (en çok 10 harf) harf harf yazılır; ilk harf büyük, ötekiler küçüktür. Yazılan harfler üstte bir şeritte işaretlenir. Türkçe harfler (Ç, Ğ, İ, Ö, Ş, Ü, ı) çizilir ama İngilizce seslendirilmez; ad hiç sesli söylenmez (okutucu Türkçe adları yanlış okur). Profilde ad yoksa “Nini” yazılır ve Nini “That's my name!” der.
 
 ### Meslekler (Jobs) — 9 durak
 
@@ -371,6 +381,36 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 6 | Bahçede | Öğren + kutuya koy | plant, sunflower, butterfly, flower | The little plant grows. |
 | 7 | The Little Plant | Resimli kitap | plant, rain, sun, sunflower, bee | Look! A little plant. Grow, little plant! |
 | 8 | Gölgesini bul | Gölge eşleştirme | bee, snail, spider, ladybug, caterpillar, grasshopper, sunflower, butterfly, worm | Find the shadow! / The bee says buzz. |
+| 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+
+### Dinozorlar (Dinosaurs) — 9 durak
+
+| # | Durak | Tür | Kelimeler | Kalıp |
+|---|---|---|---|---|
+| 1 | Dinozorlar | Öğren + kutuya koy | T-rex, dinosaur, triceratops, stegosaurus | The T-rex has big teeth. |
+| 2 | Dino stomp | Tekerleme | T-rex, dinosaur, pterodactyl, triceratops | T-rex, T-rex, stomp, stomp, stomp! |
+| 3 | Dinozorlar 2 | Öğren + eşleştirme | pterodactyl, volcano, egg, footprint | The pterodactyl can fly. |
+| 4 | Ben kimim? (dinozor) | Soru-cevap | triceratops, pterodactyl, T-rex, stegosaurus, volcano | Who is it? It's a T-rex. / I have three horns. Who am I? / I can fly. Who am I? / I have big teeth. Who am I? |
+| 5 | Gölgesini bul | Gölge eşleştirme | T-rex, triceratops, stegosaurus, dinosaur, pterodactyl, volcano, bone, egg | Find the shadow! / The T-rex has big teeth. |
+| 6 | Müzede | Öğren + kutuya koy | fossil, bone, T-rex, stegosaurus | The fossil is very old. |
+| 7 | Büyük mü küçük mü? | Sınıflandırma | dinosaur, ant, T-rex, ladybug, whale, snail | Big or small? / The dinosaur is big. |
+| 8 | The Dinosaur Egg | Resimli kitap | egg, dinosaur, footprint, pterodactyl | Look! A big egg. Crack, crack, crack! |
+| 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
+
+Dinozor resimlerinin çoğu (triceratops, stegozor, pterodaktil, fosil, ayak izi) emoji olmadığı için oyunun tarzında çizildi. Büyük mü küçük mü? oyununda kutular 4–6 yaşın Zıtlıklar konusundaki big / small resimleridir.
+
+### Uzay (Space) — 9 durak
+
+| # | Durak | Tür | Kelimeler | Kalıp |
+|---|---|---|---|---|
+| 1 | Uzay | Öğren + kutuya koy | Earth, planet, moon, sun | We live on Earth. |
+| 2 | Space chant | Tekerleme | rocket, alien, comet, star | Rocket, rocket, zoom, zoom, zoom! |
+| 3 | Uzay 2 | Öğren + eşleştirme | alien, spaceship, comet, satellite | The alien is green. |
+| 4 | Ne o? (uzay) | Soru-cevap | sun, comet, Earth, telescope, rocket | What is it? It's a planet. / I am hot and bright. What am I? / I have a long tail. What am I? / People live on me. What am I? |
+| 5 | Gölgesini bul | Gölge eşleştirme | rocket, alien, spaceship, planet, telescope, satellite, astronaut, comet, moon | Find the shadow! / The rocket goes up, up, up! |
+| 6 | Astronot | Öğren + kutuya koy | astronaut, rocket, telescope, star | The astronaut goes to the moon. |
+| 7 | Uzayda say | Dokunarak say | five, three, four, two | How many stars? Five stars! |
+| 8 | Let's fly to the moon! | Resimli kitap | rocket, Earth, comet, alien | Nini has a rocket. Let's fly to the moon! |
 | 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Uyku masalları (Bedtime stories) — 6 durak

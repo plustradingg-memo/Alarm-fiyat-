@@ -582,6 +582,8 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       }
       if (firstOfKind) await drag(page, `#dr-items [data-key="${want}"]`, '#dr-nini');
       else { await tap(page, `#dr-items [data-key="${want}"]`); await tap(page, '#dr-nini'); }
+    } else if (d.kind === 'name-done'){                     // adını yaz: ad bitti ekranı, sonra durak biter
+      await page.waitForSelector('.stop-done', { timeout: 20000 }); break;
     } else if (d.kind === 'match'){
       if (shots) await page.screenshot({ path: path.join(SHOTS, shots + '-match.png') });
       const keys = await page.$$eval('#field .mcard', els => els.map(e => e.dataset.key));
@@ -606,14 +608,15 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
   await step('eski kayıt bozulmaz; ana sayfada yalnızca yol ve evcil dost var', async () => {
     const st = await store(page);
     assert.equal(st.stars, 12); assert.deepEqual(st.specials, ['special:dragon']); assert.equal(st.seen['animals:cat'], 1);
-    assert.equal(await page.locator('#groups .gcard').count(), 21);
+    assert.equal(await page.locator('#groups .gcard').count(), 23);
     assert.equal(await page.locator('#groups .gcard.scard').count(), 2, 'maceralar ve uyku masalları ayrı ve önde');
     assert.equal(await page.locator('#groups .sec-t').count(), 4, 'konular dört başlık altında');
     assert.equal(await page.evaluate(() => document.querySelector('#groups .gcard').dataset.g), 'adventure');
-    // Eski kayıtta o zamanki bütün duraklar bitmişti; sonradan eklenen üç konu, zıtlıklar/doğa sonundaki birer yeni durak, iki yeni kitap ve yeni uyku masalı bitmemiş görünür.
-    assert.equal(await page.locator('#groups .gcard.complete').count(), 14, 'eski kayıtta o zamanki bütün duraklar bitmişti');
+    // Eski kayıtta o zamanki bütün duraklar bitmişti; sonradan eklenen beş konu, zıtlıklar/doğa sonundaki birer yeni durak, harflerin sonundaki
+    // küçük harf ve ad yazma durakları, iki yeni kitap ve yeni uyku masalı bitmemiş görünür.
+    assert.equal(await page.locator('#groups .gcard.complete').count(), 13, 'eski kayıtta o zamanki bütün duraklar bitmişti');
     assert.equal(await page.locator('#groups .gcard.scard:not(.complete)').count(), 2, 'yeni kitaplar okunmamış görünür');
-    assert.deepEqual(await page.$$eval('#groups .gcard:not(.complete):not(.scard)', els => els.map(e => e.dataset.g).sort()), ['bugs', 'jobs', 'nature', 'opposites', 'sea']);
+    assert.deepEqual(await page.$$eval('#groups .gcard:not(.complete):not(.scard)', els => els.map(e => e.dataset.g).sort()), ['bugs', 'dino', 'jobs', 'letters', 'nature', 'opposites', 'sea', 'space']);
     assert.equal(await page.locator('.feature').count(), 1);
     assert.equal(await page.locator('.cat-tile, #stat-stars, #stat-stickers, #chest-pill, .wod, .album-banner').count(), 0, 'eski bölümler kaldırılmış olmalı');
     assert.equal(await page.isVisible('.topbar'), true);
@@ -785,7 +788,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
   if (want('path')){
     const rp = await openPage(browser, { save: { ...OLD_SAVE, path: { done: 0 }, settings: { ...(OLD_SAVE.settings || {}), openAll: false } } });
     await step('yol: ilk durak açık, kilitli durak açılmaz, öğren durağı tamamlanır', async () => {
-      assert.equal(await rp.locator('#groups .gcard').count(), 21);
+      assert.equal(await rp.locator('#groups .gcard').count(), 23);
       assert.equal(await rp.locator('#road').count(), 0, 'ana sayfada yalnızca konu kartları');
       await rp.screenshot({ path: path.join(SHOTS, 'path-home.png') });
       await tap(rp, '.gcard[data-g="animals"]'); await rp.waitForSelector('#road');
@@ -1076,14 +1079,58 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       }, 'path');
       await np.context().close();
     }
+    // Dinozorlar ve Uzay (3. parti): kartlar, bilmece, gölge, büyük/küçük, sayma, tekerleme ve kitap; her turda sığar, söylenen her cümlenin klibi var.
+    for (const [vw, vh, ids, expect, known] of [
+      [375, 548, ['dino1', 'q_dino', 'shadow_dino', 'sort_dino', 'chant29', 'book_dino'],
+        [/The T-rex has big teeth\./, /I have three horns\. Who am I\?/, /You are a triceratops!/, /Find the shadow!/, /Big or small\?/, /The dinosaur is big\./, /The ant is small\./, /T-rex, T-rex, stomp, stomp, stomp!/, /Crack, crack, crack!/, /Bye-bye, little dinosaur!/],
+        ['dino:T-rex', 'dino:triceratops', 'dino:stegosaurus', 'dino:pterodactyl', 'bugs:ant']],
+      [667, 320, ['space1', 'q_space', 'shadow_space', 'touch_space', 'chant30', 'book_space'],
+        [/We live on Earth\./, /I have a long tail\. What am I\?/, /You are a comet!/, /How many planets\?/, /Three planets!/, /Alien, alien, beep, beep, beep!/, /Blast off!/, /Hop, hop, hop!/],
+        ['space:Earth', 'space:planet', 'space:comet', 'space:telescope', 'jobs:astronaut']]]){
+      const tp = await openPage(browser, { viewport: { width: vw, height: vh }, save: { ...OLD_SAVE, path: { ok: {} } } });
+      await step(`${vw}×${vh}: yeni konu ${ids[0].replace(/\d/g, '')} (${ids.join(', ')}) baştan sona oynanır ve sığar`, async () => {
+        for (const id of ids){
+          await tapStop(tp, id);
+          if (/^book_/.test(id)){
+            await tp.waitForSelector('.book-cover'); await tp.waitForSelector('.next-btn:not([hidden])'); await tp.waitForTimeout(550); await tap(tp, '.next-btn');
+            for (let n = 0; n < 6; n++){
+              await tp.waitForSelector(`.book-page[data-p="${n}"]`, { timeout: 20000 });
+              await tp.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 }); await tp.waitForTimeout(550);
+              const f = await fits(tp); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, `${id} sayfa ${n}: ` + JSON.stringify(f));
+              if (n === 1) await tp.screenshot({ path: path.join(SHOTS, `${id}-${vw}x${vh}.png`) });
+              await tap(tp, '.next-btn');
+            }
+          } else if (!/^chant/.test(id)) await playLearnStop(tp, { wrongFirst: true, teach: /^(dino|space)\d$/.test(id) ? 4 : /^q_/.test(id) ? 1 : 0, fitEach: true, shots: /^(shadow|sort|touch)_/.test(id) ? id : '' });
+          await waitFor(tp, '.stop-done', 60000);
+          const f = await fits(tp); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0 && f.docOverflow <= 0, `${id} bitiş ekranı: ` + JSON.stringify(f));
+          await tap(tp, '.end-actions [data-act="exit"]'); await tp.waitForSelector('#road');
+        }
+        const st = await store(tp);
+        ids.forEach(id => assert.ok(st.path.ok[id], id + ' tamamlandı'));
+        known.forEach(k => assert.ok(st.know[k], 'bilinen: ' + k));
+        const texts = (await spoken(tp)).map(x => x.text), sp = texts.join(' | ');
+        for (const re of expect) assert.match(sp, re);
+        assert.ok(!texts.some(t => /[çğışöüÇĞİŞÖÜ]/.test(t)), 'konuşma yalnızca İngilizce');
+        assert.deepEqual([...new Set(texts)].filter(t => !CLIPS_ON_DISK[t]), [], 'söylenen her cümlenin kayıtlı klibi olmalı');
+        assert.deepEqual(tp.__errors, []);
+      }, 'path');
+      await tp.context().close();
+    }
     // Harf yaz: rakam çizmenin harf hâli. Çizgiler yazılış sırasında; bitince harfin resmi belirir ve "A! A is for apple." söylenir.
-    for (const [vw, vh, id, first, n] of [[375, 548, 'write1', 'A', 3], [667, 320, 'write5', 'U', 1]]){
+    // Küçük harf (write6–10): çizgili defter (4 çizgi), "Write the small letter A!", bitince yine "A! A is for apple."
+    for (const [vw, vh, id, first, n, L, expect] of [
+      [375, 548, 'write1', 'A', 3, 'ABCDE', [/Let's write!/, /Write the letter A!/, /A! \| A is for apple\./, /Write the letter E!/, /E is for egg\./]],
+      [667, 320, 'write5', 'U', 1, 'UVWXYZ', [/Write the letter U!/, /Write the letter Z!/, /Z is for zebra\./]],
+      [412, 915, 'write6', 'A', 2, 'ABCDE', [/Let's write small letters!/, /Write the small letter A!/, /A! \| A is for apple\./, /Write the small letter E!/, /E is for egg\./]],
+      [667, 320, 'write10', 'U', 2, 'UVWXYZ', [/Write the small letter U!/, /Write the small letter Z!/, /Z is for zebra\./]]]){
+      const small = /write(6|10)/.test(id);
       const lp = await openPage(browser, { viewport: { width: vw, height: vh }, save: { ...OLD_SAVE, path: { ok: {} } } });
       await step(`${vw}×${vh}: harf yaz (${id}): ${first} harfi ${n} çizgiyle yazılır; bitince harfin resmi çıkar, durak sığar`, async () => {
         await tapStop(lp, id);
         await lp.waitForSelector('#field[data-kind="trace"]', { timeout: 15000 });
         assert.equal(await lp.$eval('#field', e => e.dataset.want), 'letters:' + first);
         assert.equal(await lp.locator('#tr-svg .tr-guide').count(), n, 'harfin çizgi sayısı');
+        assert.equal(await lp.locator('#tr-svg .tr-line').count(), small ? 4 : 0, 'küçük harfte defter çizgileri');
         await lp.waitForTimeout(700);                        // sahnenin giriş hareketi bitsin (noktaların yeri sabitlensin)
         // noktalara sırayla dokununca harf biter ve harfin resmi belirir (A → elma); kalan harfler ortak oynatıcıyla (sürükle / dokun / klavye)
         const pts = await lp.$$eval('.tr-pt', els => els.map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }));
@@ -1093,12 +1140,35 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         await lp.waitForSelector('#field[data-kind="trace"]:not(.done)', { timeout: 15000 });   // sıradaki harf
         await playLearnStop(lp, { teach: 0, fitEach: true });
         const f = await fits(lp); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0 && f.docOverflow <= 0, `${id} bitiş ekranı: ` + JSON.stringify(f));
-        const st = await store(lp), L = id === 'write1' ? ['A', 'B', 'C', 'D', 'E'] : ['U', 'V', 'W', 'X', 'Y', 'Z'];
+        const st = await store(lp);
         assert.ok(st.path.ok[id], 'durak bitti');
-        assert.ok(L.every(l => st.know['letters:' + l]), 'yazılan harfler tekrar motoruna işlenir');
+        assert.ok([...L].every(l => st.know['letters:' + l]), 'yazılan harfler tekrar motoruna işlenir');
         const texts = (await spoken(lp)).map(x => x.text), sp = texts.join(' | ');
-        if (id === 'write1') for (const re of [/Let's write!/, /Write the letter A!/, /A! \| A is for apple\./, /Write the letter E!/, /E is for egg\./]) assert.match(sp, re);
-        else for (const re of [/Write the letter U!/, /Write the letter Z!/, /Z is for zebra\./]) assert.match(sp, re);
+        for (const re of expect) assert.match(sp, re);
+        if (small) assert.ok(!/Write the letter/.test(sp), 'küçük harf durağında büyük harf cümlesi söylenmez');
+        assert.deepEqual([...new Set(texts)].filter(t => !CLIPS_ON_DISK[t]), [], 'söylenen her cümlenin kayıtlı klibi olmalı');
+        assert.deepEqual(lp.__errors, []);
+      }, 'path');
+      await lp.context().close();
+    }
+    // Adını yaz: profildeki ad harf harf (ilk harf büyük, gerisi küçük). Ad söylenmez; Türkçe harfler sessiz çizilir; ad yoksa Nini kendi adını yazdırır.
+    for (const [vw, vh, name, word, expect, quiet] of [
+      [412, 915, 'Ece', 'Ece', [/Let's write your name!/, /Write the letter E!/, /E!/, /Write the small letter C!/, /C!/, /That's your name!/], 0],
+      [667, 320, 'çağrı Su', 'Çağrı', [/Let's write your name!/, /Write the small letter A!/, /Write the small letter R!/, /That's your name!/], 3],
+      [375, 548, '  ', 'Nini', [/Let's write my name!/, /Write the letter N!/, /Write the small letter I!/, /That's my name!/], 0]]){
+      const lp = await openPage(browser, { viewport: { width: vw, height: vh }, save: { ...OLD_SAVE, path: { ok: {} }, profiles: [{ id: 'p1', name, icon: '🦊' }], me: 'p1' } });
+      await step(`${vw}×${vh}: adını yaz ("${name.trim() || 'ad yok'}" → ${word}): harf harf yazılır, ad söylenmez, sonunda ad büyükçe görünür`, async () => {
+        await tapStop(lp, 'write_name');
+        await lp.waitForSelector('#field[data-kind="trace"]', { timeout: 15000 });
+        assert.equal(await lp.$$eval('#nm-row span', els => els.map(e => e.textContent).join('')), word, 'harf satırı adı gösterir');
+        await playLearnStop(lp, { teach: 0, fitEach: true });
+        const f = await fits(lp); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0 && f.docOverflow <= 0, 'bitiş ekranı: ' + JSON.stringify(f));
+        const st = await store(lp); assert.ok(st.path.ok.write_name, 'durak bitti');
+        const texts = (await spoken(lp)).map(x => x.text), sp = texts.join(' | ');
+        for (const re of expect) assert.match(sp, re);
+        if (word !== 'Nini') assert.ok(!texts.some(t => t.toLocaleLowerCase('tr').includes(word.toLocaleLowerCase('tr'))), 'çocuğun adı seslendirilmez');
+        assert.equal(new Set(texts.filter(t => /^Write the/.test(t))).size, new Set([...word].filter(ch => /[A-Za-z]/.test(ch))).size, 'yalnızca İngilizce harflerde konuşur');
+        if (quiet) assert.ok(!texts.some(t => /[çğıİöşüÇĞÖŞÜ]/.test(t)), 'Türkçe harflerde (ç, ğ, ı) Nini konuşmaz');
         assert.deepEqual([...new Set(texts)].filter(t => !CLIPS_ON_DISK[t]), [], 'söylenen her cümlenin kayıtlı klibi olmalı');
         assert.deepEqual(lp.__errors, []);
       }, 'path');
@@ -1859,7 +1929,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         const missing = await mp2.evaluate(a => Object.keys(window.__bubu.lines(a)).filter(t => !window.__bubu.clip.man.clips[t]), acc);
         assert.deepEqual(missing, []);
         const n = await mp2.evaluate(() => window.__bubu.path.length);
-        assert.equal(n, 276);   // 221 durak 4–6 yaş + 55 durak 7–9 yaş
+        assert.equal(n, 315);   // 245 durak 4–6 yaş + 70 durak 7–9 yaş
       });
       await mp2.context().close();
     }
@@ -2087,7 +2157,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.equal((await store(ap)).profiles[0].age, '79');
       await tap(ap, '.settings-modal [data-act="close"]'); await ap.waitForTimeout(300);
       await ap.waitForSelector('#groups.age79');
-      for (const g of ['read1', 'read2', 'read3', 'school', 'classroom', 'clock', 'town', 'animals']) assert.equal(await ap.locator(`.gcard[data-g="${g}"]`).count(), 1, g);
+      for (const g of ['read1', 'read2', 'read3', 'read4', 'school', 'classroom', 'clock', 'town', 'family', 'animals', 'dino', 'space']) assert.equal(await ap.locator(`.gcard[data-g="${g}"]`).count(), 1, g);
       assert.match(await ap.locator('#groups').innerText(), /Okuma[\s\S]*Temalar[\s\S]*Tekrar/);
       assert.match(await ap.locator('.gcard[data-g="animals"] .g-n').innerText(), /1\s*\/\s*16/, '4–6 ilerlemesi Tekrar bölümünde korunur');
       assert.match(await ap.locator('.gcard[data-g="read1"] .g-n').innerText(), /0\s*\/\s*7/);
@@ -2261,6 +2331,83 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     }, 'r79');
     await tm.context().close();
 
+    // 3. parti 7–9: söylenen her cümlenin (harf sesleri dışında: file:// açılışta onlar cihaz sesine okunabilir yazımla gider) kaydı olmalı.
+    const CL79 = JSON.parse(fs.readFileSync(path.join(here, '..', 'audio', 'us.json'), 'utf8')).clips;
+    const unrecorded = async p => { const PH = await p.evaluate(() => Object.values(window.__bubu.sndTts)); return [...new Set((await spoken(p)).map(x => x.text))].filter(t => !CL79[t] && !PH.includes(t)); };
+    const op4 = await open79();
+    await step('7–9 Okuma 4 (c j w y x o u): Türkçede başka okunan harfe Türkçe not; x kelimenin içinde işaretli; sesler, birleştirme, yazma ve kitap', async () => {
+      await tapStop(op4, 'r4_snd1');
+      await waitFor(op4, '.r-teach');
+      assert.equal(await op4.locator('.r-big span').innerText(), 'c');
+      assert.match(await op4.locator('.r-teach').innerText(), /Türkçedeki c gibi okunmaz/, 'c için Türkçe not');
+      for (let k = 0; k < 3; k++){ await op4.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 }); await op4.waitForTimeout(450); await tap(op4, '.next-btn'); await op4.waitForTimeout(350); }
+      for (let r = 0; r < 3; r++) assert.ok(['c', 'j', 'w'].includes(await letterRound(op4, r === 0)));
+      for (let r = 0; r < 3; r++) await blendRound(op4, r === 0);
+      await doneOk(op4, 'r4_snd1');
+      await goHome(op4); await tapStop(op4, 'r4_snd2');
+      const keys = [];
+      for (let k = 0; k < 4; k++){
+        await waitFor(op4, '.r-teach'); await op4.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 });
+        keys.push([await op4.locator('.r-big span').innerText(), await op4.locator('.r-key b').innerText(), await op4.locator('.r-key b u').innerText()]);
+        if (k === 1) await op4.screenshot({ path: path.join(SHOTS, 'r79-x.png') });
+        await op4.waitForTimeout(450); await tap(op4, '.next-btn'); await op4.waitForTimeout(350);
+      }
+      assert.deepEqual(keys, [['y', 'yes', 'y'], ['x', 'box', 'x'], ['o', 'octopus', 'o'], ['u', 'umbrella', 'u']]);
+      for (let r = 0; r < 4; r++) assert.ok(['y', 'x', 'o', 'u'].includes(await letterRound(op4, false)));
+      for (let r = 0; r < 4; r++) await blendRound(op4, false);
+      await doneOk(op4, 'r4_snd2');
+      await goHome(op4); await tapStop(op4, 'r4_spell');
+      for (let r = 0; r < 5; r++) await orderRound(op4, r === 0);
+      await doneOk(op4, 'r4_spell');
+      await goHome(op4); await tapStop(op4, 'r4_book');
+      await op4.waitForSelector('[data-act="rbmode"][data-m="listen"]'); await op4.waitForTimeout(550);
+      await tap(op4, '[data-act="rbmode"][data-m="listen"]');
+      const pages = await op4.evaluate(() => window.__bubu.path.find(s => s.id === 'r4_book').pages);
+      for (let n = 0; n < pages.length; n++){
+        await op4.waitForSelector('.rbook', { timeout: 20000 }); await op4.waitForSelector('.next-btn:not([hidden])', { timeout: 30000 });
+        await op4.waitForTimeout(550); await tap(op4, '.next-btn');
+      }
+      await pickRound(op4, 'tap', 'k', true);
+      await doneOk(op4, 'r4_book');
+      const said = (await spoken(op4)).map(x => x.text);
+      for (const pg of pages) for (const t of pg.t) assert.ok(said.includes(t), 'okunmadı: ' + t);
+      for (const t of ['Find this sound!', "Let's blend!", 'What is in the box?', 'A pup is in the box.']) assert.ok(said.includes(t), t + ' söylenmeli');
+      assert.ok(said.includes(await op4.evaluate(() => window.__bubu.sndTts.x)), 'x sesi ("ks") çalınır');
+      assert.ok(said.every(t => !/[çğıöşüÇĞİÖŞÜ]/.test(t)), 'Türkçe konuşma yok');
+      assert.deepEqual(await unrecorded(op4), [], 'söylenen her cümlenin kaydı olmalı');
+      assert.deepEqual(op4.__errors, []);
+    }, 'r79');
+    await op4.context().close();
+
+    const fm = await open79();
+    await step('7–9 Ailem: aile kelimeleri, he/she ayırma, "Kim o?" konuşması, cümle kur ve "My Family" kitabı', async () => {
+      await tapStop(fm, 'fam_words'); await playLearnStop(fm, { wrongFirst: true, teach: 4 }); await doneOk(fm, 'fam_words');
+      await goHome(fm); await tapStop(fm, 'fam_sort'); await playLearnStop(fm, { wrongFirst: true, teach: 0, shots: 'r79-fam' }); await doneOk(fm, 'fam_sort');
+      await goHome(fm); await tapStop(fm, 'fam_talk');
+      await waitFor(fm, '#dialog'); await fm.waitForSelector('.next-btn:not([hidden])', { timeout: 30000 });
+      await fm.waitForTimeout(550); await tap(fm, '.next-btn');
+      for (let r = 0; r < 4; r++) await pickRound(fm, 'talk', 'k', r === 0);
+      await doneOk(fm, 'fam_talk');
+      await goHome(fm); await tapStop(fm, 'fam_build');
+      for (let r = 0; r < 3; r++) await orderRound(fm, r === 0);
+      await doneOk(fm, 'fam_build');
+      await goHome(fm); await tapStop(fm, 'fam_book');
+      await fm.waitForSelector('[data-act="rbmode"][data-m="listen"]'); await fm.waitForTimeout(550);
+      await tap(fm, '[data-act="rbmode"][data-m="listen"]');
+      for (let n = 0; n < 6; n++){
+        await fm.waitForSelector('.rbook', { timeout: 20000 }); await fm.waitForSelector('.next-btn:not([hidden])', { timeout: 30000 });
+        await fm.waitForTimeout(550); await tap(fm, '.next-btn');
+      }
+      await pickRound(fm, 'tap', 'k', true);
+      await doneOk(fm, 'fam_book');
+      const said = (await spoken(fm)).map(x => x.text);
+      for (const t of ['This is my mom.', 'He or she?', 'He is my brother.', 'Who is he?', 'How old is he?', 'She is my sister.', 'I love my family!', 'She is seven.']) assert.ok(said.includes(t), t + ' söylenmeli');
+      assert.ok(said.every(t => !/[çğıöşüÇĞİÖŞÜ]/.test(t)), 'Türkçe konuşma yok');
+      assert.deepEqual(await unrecorded(fm), [], 'söylenen her cümlenin kaydı olmalı');
+      assert.deepEqual(fm.__errors, []);
+    }, 'r79');
+    await fm.context().close();
+
     const tp = await open79();
     await step('7–9 "Konuşalım": örnek konuşma dinlenir, sonra karakterin sorusuna Nini için doğru cevap seçilir', async () => {
       await tapStop(tp, 'sch_hello');
@@ -2346,7 +2493,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       const fp = await open79({ viewport: { width: vw, height: vh } });
       await step(`${vw}×${vh}: 7–9 duraklarının ilk iki ekranı taşmadan sığar`, async () => {
         const ids = await fp.evaluate(() => window.__bubu.path.filter(st => st.g != null && window.__bubu.groups[st.g].age === '79').map(st => st.id));
-        assert.equal(ids.length, 55);
+        assert.equal(ids.length, 70);
         const bad = [];
         for (const id of ids){
           const i = await fp.evaluate(id => window.__bubu.path.findIndex(st => st.id === id), id);
