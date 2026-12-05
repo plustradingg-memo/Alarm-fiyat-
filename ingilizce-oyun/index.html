@@ -3,6 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Tablet: kısa kenarı 700 pikselden büyük ekranlarda sayfa, tarayıcının kendi ölçeklemesiyle büyür.
+// Düzen kısa kenarı 600 piksel olan bir ekrana göre kurulur; dokunma koordinatları ve ölçüler tutarlı kalır.
+// Telefonlarda ve masaüstü tarayıcılarda hiçbir şey değişmez (masaüstü tarayıcılar bu etiketi zaten yok sayar).
+(function(){
+  var m = document.querySelector('meta[name="viewport"]'); if (!m) return;
+  var base = m.getAttribute('content');
+  function fit(){
+    var a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), c = base;
+    if (a >= 700){
+      var land = window.matchMedia && matchMedia('(orientation: landscape)').matches;
+      c = 'width=' + Math.round((land ? b : a) * 600 / a) + ', viewport-fit=cover';
+    }
+    if (m.getAttribute('content') !== c) m.setAttribute('content', c);
+  }
+  fit();
+  window.addEventListener('orientationchange', function(){ setTimeout(fit, 60); });
+  window.addEventListener('resize', fit);
+})();
+</script>
 <meta name="theme-color" content="#AEE2FF">
 <meta name="description" content="4–6 yaş için oyunlarla İngilizce: kelimeler, resimli kitaplar, şarkılar, uyku masalları ve minik dost. Reklam yok, hesap yok.">
 <link rel="manifest" href="manifest.webmanifest">

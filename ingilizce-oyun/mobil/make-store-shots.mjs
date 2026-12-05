@@ -29,6 +29,7 @@ const DEVICES = [
   { dir: 'app-store-ipad-13', w: 1032, h: 1376, scale: 2 }      // 2064×2752
 ];
 
+// isMobile: sayfanın viewport etiketi dikkate alınır (gerçek telefon/tablet gibi); iPad'de tablet büyütmesi görünür.
 // Örnek çocuk: birkaç konuda ilerlemiş, evcil dostu var. Gerçek bir kişiye ait bilgi yok.
 const done = ['animals1', 'colors1', 'chant1', 'fruits1', 'picnic', 'chant2', 'food1', 'market', 'numbers1'];
 const BASE = {
@@ -77,7 +78,7 @@ const problems = [];
 for (const d of DEVICES){
   fs.mkdirSync(path.join(OUT, d.dir), { recursive: true });
   for (const sc of SCENES){
-    const ctx = await browser.newContext({ viewport: { width: d.w, height: d.h }, deviceScaleFactor: d.scale, hasTouch: true, isMobile: d.w < 800, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    const ctx = await browser.newContext({ viewport: { width: d.w, height: d.h }, deviceScaleFactor: d.scale, hasTouch: true, isMobile: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
     const p = await ctx.newPage();
     p.on('pageerror', e => problems.push(`${d.dir}/${sc.name}: ${e.message}`));
     await p.addInitScript(s => { localStorage.setItem('bubu-english-v1', JSON.stringify(s)); }, sc.save);

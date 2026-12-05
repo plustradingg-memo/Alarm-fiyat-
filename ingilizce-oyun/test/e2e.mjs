@@ -68,8 +68,9 @@ async function step(name, fn, section){
   catch (e){ results.push(['FAIL', name, e.message]); console.log('  ✗', name, '\n    ', e.message.split('\n').filter(l => /waiting for|Expected|actual|expected|Error|assert|^[^ ]/.test(l)).slice(0, 4).join(' / ')); }
 }
 
-async function openPage(browser, { viewport = { width: 375, height: 667 }, dark = false, reducedMotion = false, tr = 'local', en = 'local', save = OLD_SAVE, url = '' } = {}){
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: true, colorScheme: dark ? 'dark' : 'light', reducedMotion: reducedMotion ? 'reduce' : 'no-preference' });
+async function openPage(browser, { viewport = { width: 375, height: 667 }, dark = false, reducedMotion = false, tr = 'local', en = 'local', save = OLD_SAVE, url = '', mobile = false } = {}){
+  // mobile: tarayıcı sayfanın viewport etiketini dikkate alır (telefon/tablet tarayıcısı gibi); tablet büyütmesi böyle denenir.
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: true, isMobile: mobile, colorScheme: dark ? 'dark' : 'light', reducedMotion: reducedMotion ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage();
   page.__errors = []; page.__requests = [];
   page.on('pageerror', e => page.__errors.push('pageerror: ' + e.message));
@@ -2151,6 +2152,36 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     await page.waitForSelector('.feature, #road', { timeout: 5000 });
   });
   await page.context().close();
+  }
+
+  console.log('Tablet');
+  if (want('tablet')) {
+    // Kısa kenarı 700 pikselden büyük ekranda düzen 600 piksellik kısa kenara göre kurulur, tarayıcı büyütür.
+    for (const vp of [{ width: 1032, height: 1376 }, { width: 1280, height: 800 }, { width: 412, height: 915 }]){
+      page = await openPage(browser, { viewport: vp, mobile: true, save: { ...OLD_SAVE, path: { ok: {} }, story: { picnic: { plays: 2, stickers: [] } } } });
+      await step(`${vp.width}×${vp.height} (${Math.min(vp.width, vp.height) >= 700 ? 'tablet' : 'telefon'}): sayfa ${Math.min(vp.width, vp.height) >= 700 ? 'büyütülür' : 'büyütülmez'}, sığar, dokunma ve sürükleme doğru yere gider`, async () => {
+        const short = Math.min(vp.width, vp.height), target = short >= 700 ? Math.round(vp.width * 600 / short) : vp.width;
+        await page.waitForSelector('#groups');
+        const iw = await page.evaluate(() => innerWidth);
+        assert.ok(Math.abs(iw - target) <= 2, `düzen genişliği ${iw}, beklenen ${target}`);
+        const f0 = await fits(page); assert.ok(f0.wide <= 1, 'ana sayfa yatay taşıyor: ' + f0.wide);
+        // Sınıflandırma: her turda doğru kutuya dokunulur; her turda ekran sığar, hiçbir parça dışarıda kalmaz.
+        await tapStop(page, 'sort_animals');
+        await page.waitForSelector('#field[data-kind]', { timeout: 20000 }); await page.waitForTimeout(600);
+        await playLearnStop(page, { teach: 0, fitEach: true });
+        await waitFor(page, '.stop-done', 20000);
+        await page.screenshot({ path: path.join(SHOTS, `tablet-${vp.width}x${vp.height}-sort.png`) });
+        await tap(page, '.end-actions [data-act="exit"]'); await page.waitForSelector('#road');
+        // Piknik: elma gerçek sürüklemeyle sepete taşınır.
+        await tapStop(page, 'picnic'); await page.waitForTimeout(550); await tap(page, '.next-btn');
+        await nextVisible(page); await waitFor(page, '#field'); await page.waitForTimeout(600);
+        await drag(page, '#field [data-key="fruits:apple"]', '#basket');
+        await waitFor(page, '.teach .blob');
+        await page.screenshot({ path: path.join(SHOTS, `tablet-${vp.width}x${vp.height}-picnic.png`) });
+        assert.deepEqual(page.__errors, []);
+      });
+      await page.context().close();
+    }
   }
 
   await browser.close();
