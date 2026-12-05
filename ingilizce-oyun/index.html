@@ -1593,6 +1593,12 @@ span.sb-a{cursor:inherit}
 .sb-a.sleep .sb-lid{opacity:1}
 .sb-a.flip .sb-lid{transform:scaleX(-1)}
 .sb-a.sleep.m-breath > .in{animation-duration:4.8s}
+/* uyuyunca yere yatar: gövde bacak boyu kadar iner, bacaklar yerin altında kalır */
+.sb-a[style*="--legs"] > .in > .sb-i{transition:transform 1s ease-in-out,clip-path 1s ease-in-out}
+.sb-a[style*="--legs"] > .in > .sb-lid{transition:opacity .8s ease-in-out,transform 1s ease-in-out}
+.sb-a.sleep[style*="--legs"] > .in > .sb-i{clip-path:inset(0 0 var(--legs) 0);transform:translateY(var(--legs))}
+.sb-a.sleep[style*="--legs"] > .in > .sb-lid{transform:translateY(var(--legs))}
+.sb-a.sleep.flip[style*="--legs"] > .in > .sb-i,.sb-a.sleep.flip[style*="--legs"] > .in > .sb-lid{transform:translateY(var(--legs)) scaleX(-1)}
 .sb-a > .sh{position:absolute;left:14%;right:14%;bottom:-3%;height:11%;border-radius:50%;background:rgba(50,30,10,.3);filter:blur(3px)}
 .sb-a.m-bob > .in{animation:bob 2.4s ease-in-out infinite}
 .sb-a.m-fly > .in{animation:floaty 3s ease-in-out infinite}
@@ -6806,7 +6812,7 @@ const SB_NIGHT = [
         { t: ['One night, the little star came down.', 'Down, down, down, to the sleepy farm.'], c: [[0, 'star', 'to', 55, 44], [1, 'star', 'to', 52, 74, 12], [1, 'sp', 'show', 900]] }),
       Object.assign(SB_FARMNIGHT([['🐄', 40, 90, 30, { id: 'cow', k: 'animals:cow', z: 320, cls: 'dim' }], SB_STAR(72, 60, 11), SB_ZZZ(26, 50)]),
         { t: ['“Good night, cow,” said the little star.', '“Moo,” said the cow, very softly.', 'The cow closed her big brown eyes.'], c: [[0, 'star', 'talk'], [1, 'cow', 'talk'], [2, 'cow', 'nap'], [2, 'z', 'show']] }),
-      Object.assign(SB_FARMNIGHT([['🐎', 42, 90, 30, { id: 'horse', k: 'animals:horse', z: 320, cls: 'dim' }], ['hay', 42.9, 97.0, 26.1, { sh: 0, z: 321, cls: 'dim' }], SB_STAR(74, 58, 11), SB_ZZZ(28, 50)]),
+      Object.assign(SB_FARMNIGHT([['🐎', 42, 90, 30, { id: 'horse', k: 'animals:horse', z: 320, cls: 'dim' }], ['hay', 58, 89, 20, { sh: 0, z: 319, cls: 'dim' }], SB_STAR(74, 58, 11), SB_ZZZ(28, 50)]),
         { t: ['“Good night, horse,” said the little star.', '“Neigh,” said the horse, very softly.', 'The horse closed his eyes too.'], c: [[0, 'star', 'talk'], [1, 'horse', 'talk'], [2, 'horse', 'nap'], [2, 'z', 'show']] }),
       Object.assign(SB_FARMNIGHT([['🐑', 18, 90, 18, { id: 'sh1', k: 'animals:sheep', z: 320, cls: 'dim' }], ['🐑', 42, 92, 18, { id: 'sh2', k: 'animals:sheep', z: 320, cls: 'dim' }], ['🐑', 66, 90, 18, { id: 'sh3', k: 'animals:sheep', z: 320, cls: 'dim' }], SB_STAR(87, 56, 10),
         SB_ZZZ(13, 64, 'z1'), SB_ZZZ(37, 66, 'z2'), SB_ZZZ(61, 64, 'z3')]),
@@ -6815,7 +6821,7 @@ const SB_NIGHT = [
       Object.assign({ bg: 'pond', dusk: [334, 52], a: [SB_STAR(18, 30, 10), ['🐸', 36, 80, 13, { id: 'frog', k: 'animals:frog', sh: 0, m: 'bob', z: 320, cls: 'dim' }], ['🦆', 66, 81, 15, { id: 'duck', k: 'animals:duck', sh: 0, m: 'bob', z: 320, cls: 'dim' }]] },
         { t: ['Next, the star flew to the quiet pond.', '“Good night, duck. Good night, frog.”', '“Quack,” said the duck. “Ribbit,” said the frog.'],
           c: [[0, 'star', 'to', 50, 40, 10], [1, 'star', 'talk'], [2, 'duck', 'talk']] }),
-      Object.assign(SB_FARMNIGHT([['🐄', 16, 88, 19, { z: 320, cls: 'dim sleep' }], ['🐎', 37, 88, 19, { z: 320, cls: 'dim sleep' }], ['hay', 37.6, 92.4, 16.5, { sh: 0, z: 321, cls: 'dim' }], ['🐑', 58, 90, 14, { z: 320, cls: 'dim sleep' }], ['🦆', 77, 95, 9, { z: 320, cls: 'dim sleep' }], SB_STAR(50, 42, 10),
+      Object.assign(SB_FARMNIGHT([['🐄', 16, 88, 19, { z: 320, cls: 'dim sleep' }], ['🐎', 37, 88, 19, { z: 320, cls: 'dim sleep' }], ['hay', 46.5, 87, 13, { sh: 0, z: 319, cls: 'dim' }], ['🐑', 60, 87, 11, { z: 318, cls: 'dim sleep' }], ['🐑', 70, 87.5, 11, { z: 318, cls: 'dim sleep' }], ['🐑', 65, 91, 12, { z: 320, cls: 'dim sleep' }], ['🦆', 84, 95, 9, { z: 320, cls: 'dim sleep' }], SB_STAR(50, 42, 10),
         ['💤', 10, 64, 7, { sh: 0, m: 'fly', z: 400 }], ['💤', 52, 72, 6, { sh: 0, m: 'fly', z: 400 }]]),
         { t: ['Soon, all the animals were asleep.', 'The farm was quiet, very, very quiet.', 'Then the star heard a little sound.'], c: [[2, 'star', 'feel', '❓']] }),
       Object.assign({ bg: 'bigtree', dusk: [334, 52], a: [SB_STAR(34, 36, 10), ['🐇', 54, 96, 21, { id: 'mother', k: 'animals:rabbit', z: 320, cls: 'dim sleep', f: 1 }], ['💤', 48, 66, 7, { id: 'mz', sh: 0, m: 'fly', z: 400 }],
@@ -6836,10 +6842,10 @@ const SB_NIGHT = [
       Object.assign({ bg: 'bigtree', dusk: [334, 52], a: [SB_STAR(74, 54, 10), ['🐇', 54, 96, 21, { id: 'mother', k: 'animals:rabbit', z: 320, cls: 'dim sleep', f: 1 }], ['💤', 48, 66, 7, { sh: 0, m: 'fly', z: 400 }],
         ['🐇', 70, 97, 13, { id: 'bunny', k: 'animals:rabbit', z: 321, cls: 'dim' }], SB_ZZZ(77, 78)] },
         { t: ['“Good night, little rabbit,” whispered the star.', 'One eye closed.', 'Then the other eye closed.'], c: [[0, 'star', 'talk'], [2, 'bunny', 'nap'], [2, 'z', 'show']] }),
-      Object.assign(SB_FARMNIGHT([['🐄', 18, 88, 20, { z: 320, cls: 'dim sleep' }], ['🐎', 40, 88, 20, { z: 320, cls: 'dim sleep' }], ['hay', 40.6, 92.7, 17.4, { sh: 0, z: 321, cls: 'dim' }], ['🐑', 62, 90, 15, { z: 320, cls: 'dim sleep' }], ['🐇', 88, 96, 11, { z: 320, cls: 'dim sleep' }], ['🐇', 79, 97, 7, { f: 1, z: 320, cls: 'dim sleep' }], SB_STAR(50, 70, 12),
+      Object.assign(SB_FARMNIGHT([['🐄', 18, 88, 20, { z: 320, cls: 'dim sleep' }], ['🐎', 40, 88, 20, { z: 320, cls: 'dim sleep' }], ['hay', 50, 87, 14, { sh: 0, z: 319, cls: 'dim' }], ['🐑', 60, 87, 11, { z: 318, cls: 'dim sleep' }], ['🐑', 70, 87.5, 11, { z: 318, cls: 'dim sleep' }], ['🐑', 65, 91, 12, { z: 320, cls: 'dim sleep' }], ['🐇', 88, 96, 11, { z: 320, cls: 'dim sleep' }], ['🐇', 79, 97, 7, { f: 1, z: 320, cls: 'dim sleep' }], SB_STAR(50, 70, 12),
         ['💤', 12, 62, 7, { sh: 0, m: 'fly', z: 400 }], ['💤', 57, 72, 6, { sh: 0, m: 'fly', z: 400 }]].concat(SB_SKYSTARS(0, SB_SKY_R).filter(s => s[4].id !== 's3'))),
         { t: ['Then the little star flew back up to the sky.', 'Up, up, up, over the sleepy farm.'], c: [[0, 'star', 'to', 56, 44, 10], [1, 'star', 'to', 61, 23, 9], [1, 's2', 'show', 400], [1, 's4', 'show', 1000]] }),
-      Object.assign(SB_FARMNIGHT([['🐄', 18, 88, 21, { z: 320, cls: 'dim sleep' }], ['🐎', 41, 90, 21, { z: 320, cls: 'dim sleep' }], ['hay', 41.6, 94.9, 18.3, { sh: 0, z: 321, cls: 'dim' }], ['🐑', 63, 90, 16, { z: 320, cls: 'dim sleep' }], ['🐇', 88, 96, 12, { z: 320, cls: 'dim sleep' }], ['🐇', 79, 97, 8, { f: 1, z: 320, cls: 'dim sleep' }], SB_STAR(61, 23, 9), SB_ZZZ(80, 76), SB_ZZZ(12, 60, 'z2')]
+      Object.assign(SB_FARMNIGHT([['🐄', 18, 88, 21, { z: 320, cls: 'dim sleep' }], ['🐎', 41, 90, 21, { z: 320, cls: 'dim sleep' }], ['hay', 51, 89, 14.5, { sh: 0, z: 319, cls: 'dim' }], ['🐑', 61, 87, 12, { z: 318, cls: 'dim sleep' }], ['🐑', 71, 87.5, 12, { z: 318, cls: 'dim sleep' }], ['🐑', 66, 91, 13, { z: 320, cls: 'dim sleep' }], ['🐇', 88, 96, 12, { z: 320, cls: 'dim sleep' }], ['🐇', 79, 97, 8, { f: 1, z: 320, cls: 'dim sleep' }], SB_STAR(61, 23, 9), SB_ZZZ(80, 76), SB_ZZZ(12, 60, 'z2')]
         .concat(SB_SKYSTARS(5, SB_SKY_R).filter(s => s[4].id !== 's3'))),
         { t: ['The star shone over the farm all night long.', 'It shone for the little rabbit, too.', 'Good night, little star. Sweet dreams.'], c: [[0, 'star', 'grow'], [1, 'z', 'show'], [2, 'z2', 'show']] })
     ] } },
@@ -7255,6 +7261,8 @@ const SB_EYES = {
   '🐇': [[21.1, 42.4, 2.3, 2.7, '#c7bbd1']], '🐢': [[15.4, 69.7, 2.7, 2.7, '#94c15f']], '🐟': [[27.5, 54.5, 2.7, 2.7, '#50bff6']],
   '🐠': [[24.4, 51.6, 5.1, 4.7, '#6c569a']], '🐉': [[34.4, 26.8, 2.3, 5.1, '#42a188']], '🐦': [[30.5, 27.3, 3.1, 3.1, '#e32f5c']],
   '🐖': [[24.4, 53.1, 2.7, 5.5, '#ee7892']], '🐁': [[21.3, 36.5, 2.7, 2.7, '#b9aec1']], '🦔': [[24.4, 71.3, 2.7, 5.9, '#ecae83']] };
+// Uyurken yere yatan hayvanlar: bacak boyu (resim kutusunun yüzdesi; ayak ucundan karın altına).
+const SB_LEGS = { '🐄': 25, '🐎': 34, '🐑': 21, '🐖': 13, '🐥': 12, '🦔': 8 };
 const sbLids = e => `<svg class="sb-lid" viewBox="0 0 100 100" aria-hidden="true">${SB_EYES[e].map(([x, y, w, h, c, big]) => {
   const rx = w / 2 + (big ? .4 : .9), ry = h / 2 + (big ? .4 : .9), aw = big ? w * .36 : Math.max(w / 2 + .8, 2), dy = big ? 1 : h * .12, f = v => +v.toFixed(2);
   return `<ellipse cx="${x}" cy="${y}" rx="${f(rx)}" ry="${f(ry)}" fill="${c}"/>${big ? `<path d="M${f(x - rx)},${y} A${f(rx)} ${f(ry)} 0 0 0 ${f(x + rx)},${y}Z" fill="#3a1f2a" opacity=".22"/>` : ''}`
@@ -7271,7 +7279,7 @@ function sbActor(a, n, dead, H){
   const idle = o.m || (!dead && SB_ALIVE.indexOf(e) > -1 ? 'breath' : '');            // canlılar boştayken hafifçe nefes alır
   const label = o.k && WORD[o.k] ? say(WORD[o.k]) : hero ? H.n : '';
   const from = dead || !(o.in || o.from) ? null : o.from ? o.from : o.in === 'l' ? [-20, a[2]] : o.in === 'r' ? [120, a[2]] : o.in === 'u' ? [a[1], -12] : [a[1], 140];
-  return `<${tag} class="sb-a${flip ? ' flip' : ''}${idle ? ' m-' + idle : ''}${o.cls ? ' ' + o.cls : ''}${o.hid && !dead ? ' gone' : ''}"${dead ? ' aria-hidden="true"' : ` data-act="sbtap" data-n="${n}"${label ? ` aria-label="${label}"` : ' aria-hidden="true" tabindex="-1"'}`}${o.id ? ` data-id="${o.id}"` : ''}${from ? ` data-x="${a[1]}" data-y="${a[2]}"` : ''} style="left:${from ? from[0] : a[1]}%;top:${from ? from[1] : a[2]}%;width:${a[3]}%;z-index:${o.z || Math.round(a[2])}${o.r ? `;rotate:${o.r}deg${sbTilt(o.r)}` : ''};--d:-${(n * .7 % 3).toFixed(1)}s">${o.sh === 0 ? '' : '<span class="sh"></span>'}<span class="in">${sbSprite(e)}${SB_EYES[e] && (o.id && !dead || /\bsleep\b/.test(o.cls || '')) ? sbLids(e) : ''}</span></${tag}>`;
+  return `<${tag} class="sb-a${flip ? ' flip' : ''}${idle ? ' m-' + idle : ''}${o.cls ? ' ' + o.cls : ''}${o.hid && !dead ? ' gone' : ''}"${dead ? ' aria-hidden="true"' : ` data-act="sbtap" data-n="${n}"${label ? ` aria-label="${label}"` : ' aria-hidden="true" tabindex="-1"'}`}${o.id ? ` data-id="${o.id}"` : ''}${from ? ` data-x="${a[1]}" data-y="${a[2]}"` : ''} style="left:${from ? from[0] : a[1]}%;top:${from ? from[1] : a[2]}%;width:${a[3]}%;z-index:${o.z || Math.round(a[2])}${o.r ? `;rotate:${o.r}deg${sbTilt(o.r)}` : ''};--d:-${(n * .7 % 3).toFixed(1)}s${SB_LEGS[e] ? `;--legs:${SB_LEGS[e]}%` : ''}">${o.sh === 0 ? '' : '<span class="sh"></span>'}<span class="in">${sbSprite(e)}${SB_EYES[e] && (o.id && !dead || /\bsleep\b/.test(o.cls || '')) ? sbLids(e) : ''}</span></${tag}>`;
 }
 const SB_MOON = q => `<svg class="sb-stars" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="${q[0]}" cy="${q[1]}" r="46" fill="#FFF6C8" opacity=".16"/><circle cx="${q[0]}" cy="${q[1]}" r="23" fill="#FFF6C8"/><circle cx="${q[0] - 7}" cy="${q[1] - 5}" r="4" fill="#E9DFA6"/><circle cx="${q[0] + 8}" cy="${q[1] + 6}" r="5.5" fill="#E9DFA6"/>${[[30, 30], [96, 60], [150, 20], [210, 52], [262, 26], [300, 96], [372, 110], [20, 104], [180, 96]].filter(p => Math.abs(p[0] - q[0]) > 40 || Math.abs(p[1] - q[1]) > 40).map((p, k) => `<circle class="${k % 2 ? 'sb-twinkle' : ''}" cx="${p[0]}" cy="${p[1]}" r="1.7" fill="#fff" opacity=".85"/>`).join('')}</svg>`;
 const sbPlate = (pg, dead, H) => `<div class="sb-plate${pg.dusk ? ' dusk' : ''}${pg.rain ? ' wx-rain' : ''}${pg.lit ? ' lit' : ''}${dead ? '' : ' live'}" data-bg="${pg.bg}"${pg.lit ? ` style="--lx:${pg.lit[0]}%;--ly:${pg.lit[1]}%"` : ''}><div class="sb-cam">${SCENES[pg.bg]()}${pg.a.map((a, n) => (dead && (a[4] || {}).hid) ? '' : sbActor(a, n, dead, H || SB_HEROES[0])).join('')}</div>${pg.dusk ? SB_MOON(pg.dusk) : ''}</div>`;
