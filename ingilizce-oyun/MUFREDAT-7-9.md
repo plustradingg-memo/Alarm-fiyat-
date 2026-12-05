@@ -1,6 +1,6 @@
-# Bubu ile İngilizce — 7–9 yaş müfredatı (ilk sürüm)
+# Nini ile İngilizce — 7–9 yaş müfredatı (ilk sürüm)
 
-7–9 yaştaki çocuk Türkçe okumayı yeni oturtmuştur. Bu bölüm İngilizce **okumayı ve yazmayı** başlatır, MEB 2.–3. sınıf İngilizce temalarıyla paralel ilerler. Aynı uygulamadadır: ebeveyn, çocuğun profilinde yaş grubunu **7–9** seçer, ana sayfa o çocuk için değişir. Bubu, evcil dost, yıldızlar ve kayıtlar ortaktır.
+7–9 yaştaki çocuk Türkçe okumayı yeni oturtmuştur. Bu bölüm İngilizce **okumayı ve yazmayı** başlatır, MEB 2.–3. sınıf İngilizce temalarıyla paralel ilerler. Aynı uygulamadadır: ebeveyn, çocuğun profilinde yaş grubunu **7–9** seçer, ana sayfa o çocuk için değişir. Nini, evcil dost, yıldızlar ve kayıtlar ortaktır.
 
 ## Kararlar (4 Aralık 2026)
 - **Beceriler:** harf sesleri ve kelime okuma, kelime yazma, cümle kurma, okunan kitaplar, konuşma kalıpları (diyalog).
@@ -29,7 +29,7 @@
 | **Kelimeyi yaz** | Resim ve sesli kelime; boş kutulara harfler dokunarak ya da sürüklenerek yerleştirilir. Fazladan bir-iki harf de vardır. | Harfleri sıraya diz |
 | **Cümle kur** | Resim ve cümle; kelime kartları doğru sıraya dizilir. Her karta dokununca kelime okunur. | Kelimeleri sıraya diz |
 | **Konuşalım** | Bir karakter soru sorar (yazılı + sesli). Çocuk iki-üç cevaptan uygun olanı seçer; her cevabın yanında dinleme düğmesi var. Doğru cevaptan sonra karakter karşılık verir. | Doğru cevabı seç |
-| **Okuma kitabı** | Resimli sayfa + metin. “Bubu okusun”: kelimeler okundukça yanar. “Ben okuyayım”: ses çalmaz, takılınan kelimeye dokununca okunur. Sonunda bir anlama sorusu. | — |
+| **Okuma kitabı** | Resimli sayfa + metin. “Nini okusun”: kelimeler okundukça yanar. “Ben okuyayım”: ses çalmaz, takılınan kelimeye dokununca okunur. Sonunda bir anlama sorusu. | — |
 
 ## Okuma 1 — Tanıdık sesler (m, s, t, p, n, e, i)
 Bu harfler Türkçede de aynı okunur. “e” Türkçe e gibi, “i” Türkçe ı ile i arası kısa bir sestir.
@@ -88,7 +88,7 @@ b, d, k, l, f, g, h Türkçedeki gibidir. İngilizce **r** dili titretmeden, yuv
 **Kelimeler:** school 🏫, teacher 🧑‍🏫, friend 🧒, classroom, library 📚, playground 🛝, garden 🌳, bus 🚌. Ayrıca haftanın günleri: Monday … Sunday 📅.
 
 **Kalıplar:**
-- Hello! I'm Bubu. What's your name? — My name is Ela. — Nice to meet you! — Nice to meet you, too!
+- Hello! I'm Nini. What's your name? — My name is Ela. — Nice to meet you! — Nice to meet you, too!
 - Good morning! — Good morning, teacher! · Goodbye! See you tomorrow!
 - Who is she? — She is my teacher. · Who is he? — He is my friend.
 - Where is the library? — It's here. / It's there.
@@ -102,7 +102,7 @@ b, d, k, l, f, g, h Türkçedeki gibidir. İngilizce **r** dili titretmeden, yuv
 5. Haftanın günleri (şarkı, “Days of the Week”)
 6. Cümle kur: She is my teacher. · He is my friend. · It's Monday.
 7. Konuşalım: Where is the library?
-8. Kitap: *Bubu's First Day*
+8. Kitap: *Nini's First Day*
 9. Tekrar
 
 ## Tema 2 — Classroom Life (Sınıf hayatı)
@@ -117,7 +117,7 @@ b, d, k, l, f, g, h Türkçedeki gibidir. İngilizce **r** dili titretmeden, yuv
 
 **Duraklar (9):**
 1. Kelimeler: sınıf eşyaları
-2. Bubu der ki: komut duyulur, doğru resim seçilir (“Stand up!” → ayağa kalkan çocuk)
+2. Nini der ki: komut duyulur, doğru resim seçilir (“Stand up!” → ayağa kalkan çocuk)
 3. Oku, resmi bul
 4. Konuşalım: What's this? / What colour is it?
 5. Kelimeyi yaz: pen, bag, desk, book
@@ -145,16 +145,16 @@ Okuma bölümlerinin kitapları **yalnızca öğrenilmiş seslerle ve ezber keli
 5. The pig is sad. The pig has no hat. Burada “no” ezber kelime olarak altı çizili.
 6. The hen gets the pig a hat. The pig is glad! — Soru: What does the pig need? (şapka / süt / çanta)
 
-**Bubu's First Day** (School Life)
-1. It is Monday. Bubu goes to school.
+**Nini's First Day** (School Life)
+1. It is Monday. Nini goes to school.
 2. “Good morning!” says the teacher.
-3. “Hello! I'm Bubu. What's your name?” — “My name is Ela.”
-4. “Nice to meet you, Ela!” Ela is Bubu's new friend.
+3. “Hello! I'm Nini. What's your name?” — “My name is Ela.”
+4. “Nice to meet you, Ela!” Ela is Nini's new friend.
 5. “Where is the library?” — “It's there!”
-6. Bubu and Ela read books. “See you tomorrow!” — Soru: Bubu'nun yeni arkadaşının adı ne?
+6. Nini and Ela read books. “See you tomorrow!” — Soru: Nini'nin yeni arkadaşının adı ne?
 
 **Where Is My Pencil?** (Classroom Life)
-1. Bubu has a blue bag.
+1. Nini has a blue bag.
 2. “Open your book,” says the teacher.
 3. Oh no! Where is my pencil?
 4. It is not on the desk. It is not in the bag.
@@ -165,7 +165,7 @@ Okuma bölümlerinin kitapları **yalnızca öğrenilmiş seslerle ve ezber keli
 - Bütün cümleler ve kelimeler 4–6 bölümüyle aynı anlatıcı sesiyle (Kokoro `af_heart`) üretilir ve ayrı bir ses paketine (`audio/us-r79.mp3`) konur; 4–6 paketleri değişmez. Çocuk 7–9 durağına girince paket inmeye başlar.
 - **Harf sesleri** (/m/, /s/, /e/ …) yazıdan okutulamaz: okutucu “mmm” yazısını “em em em” diye heceler. Bu yüzden her ses, modelin doğal söylediği kısa bir kelimenin içinden kesilir: sürdürülebilen ünsüzler kelime sonundan (um → /m/, is → /s/), ünlüler t/p kapanışından önce (et → /e/, it → /i/, at → /a/), patlamalı sesler patlama + çok kısa ünlü başlangıcı olarak (/t/, /b/). Yöntem `tools/make-voice.py` içindeki `PHONICS` tablosundadır.
 - Konuşma tanıma tek sesleri denetleyemez: harf sesleri **kulakla dinlenip onaylanmalıdır**. Beğenilmeyen bir ses için `PHONICS` tablosunda kaynak kelime değiştirilir, `PHONIC_VER` artırılır ve araç yeniden çalıştırılır (yalnızca harf sesleri yeniden üretilir).
-- Kitabın “Bubu okusun” kipinde kelimeler, klibin süresi hecelere paylaştırılarak sırayla yakılır. Ses klibi yoksa (cihaz sesi) cümle bütün olarak yanar.
+- Kitabın “Nini okusun” kipinde kelimeler, klibin süresi hecelere paylaştırılarak sırayla yakılır. Ses klibi yoksa (cihaz sesi) cümle bütün olarak yanar.
 - Arkadaşın adı **Ela**: İngilizce seslendirmede “Ece”den daha doğru okunur.
 - **Okuma kelimelerinde ünlü açık seçik olmalı** (pin ≠ pen, tin ≠ ten, sit ≠ set) ve kelimenin sonunda fazladan bir ünlü olmamalı. Konuşma tanıma bunu tek başına yakalayamaz (belirsiz seste sık kelimeyi seçer: “tin” → “10”). Bu kelimeler için bütün aday söyleyişler üretildi ve ayrıca sözcük bilgisi kullanmayan bir ses tanıyıcıyla (wav2vec2, IPA çıktısı; yalnızca geliştirmede, uygulamaya girmez) ve “pin mi pen mi” türünden iki seçenekli bir tanıma sınavıyla ölçüldü; en iyisi `tools/make-voice.py` içindeki `CHOSEN` tablosuna yazıldı.
 - “s” ile başlayan tek kelimeler (sit, sip, sits) tek başına söylenince başına “ən”, sonuna bir ünlü ekleniyordu. Bunlar önlerine bir seslenme konarak (“Mom, sip.”) söyletilir ve kelime baştaki /s/ hışırtısından kesilir (`önek`). “pig” tek başına “peg”e kayıyordu: “A pig.” söyletilip p’nin kapanış sessizliğinden kesilir (`önek-a`).

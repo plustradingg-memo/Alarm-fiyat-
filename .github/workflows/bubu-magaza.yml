@@ -1,4 +1,4 @@
-name: Bubu mağaza paketi (imzalı)
+name: Nini mağaza paketi (imzalı)
 
 # Google Play için imzalı AAB paketi, App Store için TestFlight'a yükleme.
 # Gerçek paket yalnızca ingilizce-oyun/mobil/surum.json değişince (ya da elle çalıştırılınca) üretilir.
@@ -98,19 +98,19 @@ jobs:
             echo "::error::ANDROID_KEYSTORE_PASSWORD en az 20 karakter olmalı. Daha uzun bir parola gir ve bu çalışmayı yeniden çalıştır."
             exit 1
           fi
-          D="$RUNNER_TEMP/bubu-android-anahtar"; mkdir -p "$D"
-          keytool -genkeypair -storetype PKCS12 -keystore "$D/bubu-upload.p12" -alias bubu \
-            -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Bubu ile Ingilizce" \
+          D="$RUNNER_TEMP/nini-android-anahtar"; mkdir -p "$D"
+          keytool -genkeypair -storetype PKCS12 -keystore "$D/nini-upload.p12" -alias bubu \
+            -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Nini ile Ingilizce" \
             -storepass:env KS_PASSWORD -keypass:env KS_PASSWORD
-          base64 -w0 "$D/bubu-upload.p12" > "$D/ANDROID_KEYSTORE_BASE64.txt"
-          PARMAK=$(keytool -list -keystore "$D/bubu-upload.p12" -storetype PKCS12 -storepass:env KS_PASSWORD -alias bubu -v | grep -m1 "SHA256:" | sed 's/.*SHA256: *//')
+          base64 -w0 "$D/nini-upload.p12" > "$D/ANDROID_KEYSTORE_BASE64.txt"
+          PARMAK=$(keytool -list -keystore "$D/nini-upload.p12" -storetype PKCS12 -storepass:env KS_PASSWORD -alias bubu -v | grep -m1 "SHA256:" | sed 's/.*SHA256: *//')
           {
-            echo "Bubu ile İngilizce: Google Play yükleme anahtarı"
+            echo "Nini ile İngilizce: Google Play yükleme anahtarı"
             echo
             echo "1. ANDROID_KEYSTORE_BASE64.txt dosyasının içindekinin hepsini kopyala."
             echo "   GitHub → depo → Settings → Secrets and variables → Actions → New repository secret"
             echo "   Ad: ANDROID_KEYSTORE_BASE64   Değer: kopyaladığın metin"
-            echo "2. bubu-upload.p12 dosyasını ve parolanı güvenli bir yerde sakla (yedek)."
+            echo "2. nini-upload.p12 dosyasını ve parolanı güvenli bir yerde sakla (yedek)."
             echo "3. Bu indirmeyi GitHub'daki çalışma sayfasından sil (Artifacts yanındaki çöp kutusu)."
             echo "4. Aynı çalışmayı yeniden çalıştır (Re-run all jobs). Bu kez imzalı paket üretilir."
             echo
@@ -121,9 +121,9 @@ jobs:
             echo
             echo "Paket bu kez üretilmedi. Önce anahtarı kaydet:"
             echo
-            echo "1. Bu sayfanın altındaki **Artifacts** bölümünden **bubu-android-anahtar** dosyasını indir (1 gün durur)."
+            echo "1. Bu sayfanın altındaki **Artifacts** bölümünden **nini-android-anahtar** dosyasını indir (1 gün durur)."
             echo "2. İçindeki **ANDROID_KEYSTORE_BASE64.txt** metninin hepsini **ANDROID_KEYSTORE_BASE64** adlı yeni bir secret olarak kaydet."
-            echo "3. **bubu-upload.p12** dosyasını ve parolanı güvenli bir yerde sakla, sonra bu indirmeyi buradan sil."
+            echo "3. **nini-upload.p12** dosyasını ve parolanı güvenli bir yerde sakla, sonra bu indirmeyi buradan sil."
             echo "4. **Re-run all jobs** ile bu çalışmayı yeniden çalıştır."
             echo
             echo "Sertifika parmak izi (SHA-256): \`$PARMAK\`"
@@ -132,15 +132,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: steps.d.outputs.durum == 'anahtar-uret'
         with:
-          name: bubu-android-anahtar
-          path: ${{ runner.temp }}/bubu-android-anahtar
+          name: nini-android-anahtar
+          path: ${{ runner.temp }}/nini-android-anahtar
           retention-days: 1
 
       - name: Kayıtlı anahtarı aç
         if: steps.d.outputs.durum == 'imzala'
         run: |
           set -e
-          K="$RUNNER_TEMP/bubu-upload.p12"
+          K="$RUNNER_TEMP/nini-upload.p12"
           printf '%s' "$KS_BASE64" | tr -d ' \r\n' | base64 -d > "$K"
           if ! keytool -list -keystore "$K" -storetype PKCS12 -storepass:env KS_PASSWORD -alias bubu > /dev/null; then
             echo "::error::Anahtar açılamadı. ANDROID_KEYSTORE_BASE64 metninin tamamının kopyalandığını ve ANDROID_KEYSTORE_PASSWORD parolasının anahtarı üretirkenki parola olduğunu kontrol et."
@@ -157,7 +157,7 @@ jobs:
           P=$(openssl rand -hex 24)
           echo "::add-mask::$P"
           keytool -genkeypair -storetype PKCS12 -keystore "$K" -alias bubu -keyalg RSA -keysize 2048 \
-            -validity 30 -dname "CN=Bubu deneme" -storepass "$P" -keypass "$P"
+            -validity 30 -dname "CN=Nini deneme" -storepass "$P" -keypass "$P"
           echo "BUBU_KEYSTORE=$K" >> "$GITHUB_ENV"
           echo "BUBU_KEYSTORE_PASSWORD=$P" >> "$GITHUB_ENV"
 
@@ -189,7 +189,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: steps.d.outputs.durum == 'imzala'
         with:
-          name: bubu-google-play-${{ steps.d.outputs.surum }}-${{ steps.d.outputs.derleme }}
+          name: nini-google-play-${{ steps.d.outputs.surum }}-${{ steps.d.outputs.derleme }}
           path: ${{ env.AAB }}
           retention-days: 30
 
@@ -204,7 +204,7 @@ jobs:
                 echo
                 echo "Sürüm **$S**, derleme **$N**, boyut yaklaşık **${BOYUT} MB**."
                 echo
-                echo "**Artifacts → bubu-google-play-$S-$N** dosyasını indir, içindeki **app-release.aab** dosyasını Play Console'da yükle:"
+                echo "**Artifacts → nini-google-play-$S-$N** dosyasını indir, içindeki **app-release.aab** dosyasını Play Console'da yükle:"
                 echo "Test ve yayınla → Test → Kapalı test (ya da Dahili test) → Yeni sürüm oluştur."
               } >> "$GITHUB_STEP_SUMMARY" ;;
             anahtar-yok)

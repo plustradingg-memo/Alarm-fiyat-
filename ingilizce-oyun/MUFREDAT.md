@@ -7,26 +7,26 @@
 - **Kelime tek başına kalmaz.** Her kelime bir kalıp cümleyle öğretilir: "It's a cat.", "I like apples!", "I can run.".
 - **Sarmal tekrar.** Her kelimenin ne kadar bilindiği izlenir (güç 0–5). Her durağın oyununa önceki duraklardan en zayıf 2 kelime karışır; her konunun sonundaki tekrar durağı o konunun en zayıf 6 kelimesini sorar.
 - **Üç oyun türü.** Dinle-dokun (anlama), kutuya koy (dinle ve yap), eşleştirme (hafıza). Evet/hayır oyunu kaldırıldı: 4–6 yaşta resme bakıp "yanlış cümleyi" reddetmek kafa karıştırıyor; çocuk her zaman doğru cümleyi duyar ve doğru resmi seçer.
-- **Soru-cevap.** Bubu önce soruyu sorup kendisi cevaplar (model), sonra çocuk doğru resme dokunarak cevaplar; Bubu cevabı tam cümleyle söyler: "It says woof. What is it?" → "It's a dog."
-- **Hareketle öğrenme ("Bubu says").** Bubu "Bubu says: jump!" der; çocuk hareketin resmine dokunur ve kendisi de yapar ("Now you!"). 4–6 yaşta şaşırtmaca turu ("Bubu says" demeden söyleme) yoktur: olumsuz kural bu yaşta kafa karıştırıyor.
+- **Soru-cevap.** Nini önce soruyu sorup kendisi cevaplar (model), sonra çocuk doğru resme dokunarak cevaplar; Nini cevabı tam cümleyle söyler: "It says woof. What is it?" → "It's a dog."
+- **Hareketle öğrenme ("Nini says").** Nini "Nini says: jump!" der; çocuk hareketin resmine dokunur ve kendisi de yapar ("Now you!"). 4–6 yaşta şaşırtmaca turu ("Nini says" demeden söyleme) yoktur: olumsuz kural bu yaşta kafa karıştırıyor.
 - **Tekrarlı resimli kitap.** Her sayfada aynı kalıp tekrarlanır ("Cat, cat, what do you see? I see a dog looking at me."); çocuk sayfayı kendisi çevirir.
 - **Konu hediyesi.** Bir konunun bütün durakları bitince evcil hayvana o konuya özel büyük bir hediye gider.
 - **Resim sözle birebir tutar.** Fiiller ve kalıplar iki resimle anlatılır (ör. "wake up" = esneyen yüz + çalar saat, "goodbye" = el sallama + kapı); "big/small" ve "long/short" ikisi yan yana, sorulan belirgin gösterilir.
 - **Sınıflandırma.** Resim iki kutudan doğru olana konur; kelime bir kategoriyle ve tam cümleyle bağlanır ("The cow lives on the farm.").
-- **Sayarak alışveriş.** "Three apples, please!": ürünler tek tek sepete konur, Bubu her birinde sayar (birebir eşleme).
+- **Sayarak alışveriş.** "Three apples, please!": ürünler tek tek sepete konur, Nini her birinde sayar (birebir eşleme).
 - **Boyama.** "Colour the apple red!": renk ve nesne aynı cümlede; doğru renk seçilince çizim boyanır.
 - **Sayılar: önce say, sonra rakam.** Sayı kartında rakam tek başına durmaz: yanında parmaklarla gösterimi ve o kadar nesne vardır ("It's number three. Three apples!"). Sayma önce elle yapılır, rakam sonra gelir:
-  - *Dokunarak say:* çocuk her resme bir kez dokunur, Bubu sayar ("One! Two! Three!"), dokunulan resmin üstünde sayısı kalır (birebir eşleme); sonra "How many ducks?" sorusunun rakamı seçilir.
+  - *Dokunarak say:* çocuk her resme bir kez dokunur, Nini sayar ("One! Two! Three!"), dokunulan resmin üstünde sayısı kalır (birebir eşleme); sonra "How many ducks?" sorusunun rakamı seçilir.
   - *Sayı kitabı:* on sayfa, her sayfada bir sayı ("Three red apples."); çocuk resimdekilere dokunarak sayar. Saymak isteğe bağlıdır, sayfa saymadan da çevrilir.
   - *Doğum günü pastası:* "I am three!" → pastaya üç mum konur, sonra mumlar üflenir (sayı = yaş, gerçek hayattan bir durum).
   - *Sayı treni:* vagonlar sırayla sayılır, boş vagona gelen sayı seçilir ("What comes next?" / "What is missing?") — sayı sırası.
-  - *Roket geri sayımı:* 3, 5 ve 10'dan geriye; Bubu sayıyı söyler, çocuk rakama dokunur, "one"dan sonra roket kalkar ("Blast off!").
+  - *Roket geri sayımı:* 3, 5 ve 10'dan geriye; Nini sayıyı söyler, çocuk rakama dokunur, "one"dan sonra roket kalkar ("Blast off!").
   - *Renkli balonlar:* "Pop three red balloons!" — renk ve sayı aynı cümlede, iki bilgiyi birlikte dinleme.
   - *Rakam çizme:* rakamın üstündeki noktalar yazılış yönünde parmakla izlenir (ya da sırayla dokunulur); bitince o kadar nesne belirir. Yanlış çizgi yoktur, yalnızca sıradaki nokta ilerler.
-  - *Ksilofon şarkısı:* Bubu "One, two, three, four, five!" derken çubuklar sırayla çalar; sonra çocuk birden ona kendi çalar. Her sayının kendi notası vardır (kalın → ince), sıra kulakla da duyulur.
-- **Sayılar 11–30: onluk mantığı.** 10'dan büyük sayı ezberlenecek yeni bir isim gibi değil, "on ve birkaç" olarak gösterilir. Onlar her yerde mavi, birler turuncudur (rakamda, kutularda, trende); rakamın altında 2×5'lik onluk kutuları durur. Bubu her sayıyı aynı kalıpla bağlar ve cümle hep sayının adıyla biter: "Ten and three make thirteen!", "Two tens make twenty!", "Twenty and three make twenty-three!", "Three tens make thirty!".
-  - *Onluk kutusu:* yumurta kolisi (11–20) ve elma kasası (21–30). Dolu kutular hazır gelir ve sayılır ("Ten!", "Twenty!"); çocuk tavuğa ya da ağaca dokundukça bir yumurta / elma eklenir, Bubu sayar; istenen sayıya gelince kaynak kapanır (fazlası eklenmez), sonra rakam seçilir. 20. yumurtadan her zaman bir civciv çıkar (rastgele değil).
-  - *Sayı yolu:* kurbağa (10'dan) ya da tavşan (20'den) başlangıç taşında bekler. "Hop to fifteen!" denince çocuk 15'e dokunur; hayvan taş taş zıplar, Bubu her zıplayışı sayar (sayı doğrusu ve "sonra ne gelir" duygusu). Yalnızca söylenen taş yürütür; başka bir taşa dokununca o taşın sayısı söylenir ve soru yinelenir.
+  - *Ksilofon şarkısı:* Nini "One, two, three, four, five!" derken çubuklar sırayla çalar; sonra çocuk birden ona kendi çalar. Her sayının kendi notası vardır (kalın → ince), sıra kulakla da duyulur.
+- **Sayılar 11–30: onluk mantığı.** 10'dan büyük sayı ezberlenecek yeni bir isim gibi değil, "on ve birkaç" olarak gösterilir. Onlar her yerde mavi, birler turuncudur (rakamda, kutularda, trende); rakamın altında 2×5'lik onluk kutuları durur. Nini her sayıyı aynı kalıpla bağlar ve cümle hep sayının adıyla biter: "Ten and three make thirteen!", "Two tens make twenty!", "Twenty and three make twenty-three!", "Three tens make thirty!".
+  - *Onluk kutusu:* yumurta kolisi (11–20) ve elma kasası (21–30). Dolu kutular hazır gelir ve sayılır ("Ten!", "Twenty!"); çocuk tavuğa ya da ağaca dokundukça bir yumurta / elma eklenir, Nini sayar; istenen sayıya gelince kaynak kapanır (fazlası eklenmez), sonra rakam seçilir. 20. yumurtadan her zaman bir civciv çıkar (rastgele değil).
+  - *Sayı yolu:* kurbağa (10'dan) ya da tavşan (20'den) başlangıç taşında bekler. "Hop to fifteen!" denince çocuk 15'e dokunur; hayvan taş taş zıplar, Nini her zıplayışı sayar (sayı doğrusu ve "sonra ne gelir" duygusu). Yalnızca söylenen taş yürütür; başka bir taşa dokununca o taşın sayısı söylenir ve soru yinelenir.
   - *Dinleme:* "On üç mü, otuz mu?" turunda yalnızca iki seçenek vardır ve karışan çiftler sorulur (thirteen / thirty, twelve / twenty, fourteen / twenty-four).
   - Tren, rakam çizme, ksilofon ve tekerleme aynı oyunların iki basamaklı hâlidir.
 - **Melodi.** Tekerlemelerde her satırın dört notalık ezgisi ve ritmi vardır; sözler ritmin üstüne söylenir (şarkıcı sesi değil).
@@ -34,8 +34,8 @@
 - **Ev bağlantısı.** Durak sonunda ebeveyne Türkçe küçük bir öneri ("Evde deneyin"); ebeveyn raporu konu ilerlemesini ve zorlanılan kelimeleri gösterir.
 - **Hikâye kitaplığı.** Üç rafta 10 resimli kitap (Büyük maceralar, Doğa ve hayvanlar, Ev ve arkadaşlar); hepsi her zaman açıktır. Her kitap baştan sona bağlı bir maceradır: bir dert ortaya çıkar, kahramanlar yardım eder, mutlu biter. Cümleler 4–5 yaş için kısa ve yalındır (ortalama 5 kelime, bir cümlede tek düşünce, bol tekrar ve ses taklidi). Tam sayfa boyalı resimler; okunan cümle işaretlenir ve o cümleyle birlikte resimdekiler hareket eder (yürür, zıplar, uçar). Her kitapta bir-iki “resimde bul” görevi vardır; resimdeki her şeye dokunulabilir. “Büyük Macera”da çocuk kahramanı, yeri ve yolu seçer (24 farklı okuyuş). Konuşan karakterin üstünde konuşma balonu, üzgün ya da şaşkın olanın üstünde küçük bir işaret (damla, ünlem, soru işareti) belirir; böylece çocuk kimin konuştuğunu ve ne hissettiğini resimden anlar.
 - **Kısa resimli kitaplar.** Her konunun içindeki hikâye durağı da bir kitaptır: kapak + 4 sayfa. Sayfada kısa bir olay anlatılır, sonra konunun bir kelimesi resimde bulunur (“Where is the cow?”, “Give the horse an apple!”); bulunan şey hikâyeye katılır (at elmayı yer, ördek yüzer). Bulunan kelimeler tekrar motoruna işlenir.
-- **Karakter sesleri.** Kitaplarda anlatıcı aynıdır (Bubu’nun sesi), ama tırnak içindeki sözleri karakterler kendi sesleriyle söyler: Mimi, Max, ördek, kaplumbağa, ejderha, balina… Her birinin ayrı sesi ve perdesi vardır (küçük hayvanlar ince, büyükler kalın). Kitap anlatımı oyundaki konuşmadan biraz daha yavaştır.
-- **Uyku masalları.** Beş gerçek masal, her biri 15–16 sayfa (yumuşak sesle yaklaşık 3 dakika). Hepsi “Once upon a time…” ile başlar, küçük bir dert yumuşakça çözülür, çocuğun bekleyip içinden söyleyebileceği bir nakarat tekrar eder, herkes uykuya dalar ve masal “The end” ile biter. *İyi geceler Bubu*: Bubu uyuyamaz; ay “Fly out and ask them” der, Bubu arkadaşlarına nasıl uyuduklarını sorar (köpek “one, two, three” diye döner, civcivler annelerine sarılır, kuş başını kanadının altına sokar; her arkadaş önce sesiyle gelir, çocuk tahmin eder), eve dönünce üçünü de yapar. *Küçük Yıldız*: yıldız çiftliğe iner, hayvanlara tek tek iyi geceler der (“Moo,” said the cow, very softly), uyuyamayan küçük tavşana ninni söyler. *Yıldızları sayalım*: Bubu on yıldız saymak ister; kirpi ve fareyle birlikte çağırdıkça yıldızlar birer birer çıkar, onuncusu ayın arkasında saklanır; yatakta sayarken dokuzda uyur. *Ay Kayığı*: Bubu kayıkla Düşler Ülkesi’ne gider (“Is this Dreamland?” — “Not yet.”); balina, ahtapot ve yengeçle iyi geceleşir. *Küçük Ejderha*: ejderha karanlıktan korkar; yıldız gece lambası olur, karanlıktaki seslere birlikte bakarlar (damlalar, yapraklar, elma yiyen sincap) ve ejderha korkusunu yener. Her masalın sesleri ayrı bir pakettedir: masal açılınca yalnızca onunkiler iner. Aynı resimli kitap biçimi, ama sakin: resimler geceye çevrilir (ay, yıldızlar, ateşböcekleri), metin yumuşak ve yavaş bir sesle okunur, sayfalar kendiliğinden çevrilir. Cümleler arasında kısa bir nefes vardır (yaklaşık yarım saniye); ses zaten yavaş olduğu için uzun bekleme çocuğun dikkatini dağıtıyordu. Arkada çok hafif bir ninni çalar: kayıt değildir, uygulamanın kendi ürettiği özgün bir ezgidir (telif ve indirme yok), anlatıcının sesinin yaklaşık 15 dB altındadır ve Ebeveyn köşesinden kapatılabilir. Çocuk yalnızca dinler; düğme, görev ve kutlama yoktur.
+- **Karakter sesleri.** Kitaplarda anlatıcı aynıdır (Nini’nin sesi), ama tırnak içindeki sözleri karakterler kendi sesleriyle söyler: Mimi, Max, ördek, kaplumbağa, ejderha, balina… Her birinin ayrı sesi ve perdesi vardır (küçük hayvanlar ince, büyükler kalın). Kitap anlatımı oyundaki konuşmadan biraz daha yavaştır.
+- **Uyku masalları.** Beş gerçek masal, her biri 15–16 sayfa (yumuşak sesle yaklaşık 3 dakika). Hepsi “Once upon a time…” ile başlar, küçük bir dert yumuşakça çözülür, çocuğun bekleyip içinden söyleyebileceği bir nakarat tekrar eder, herkes uykuya dalar ve masal “The end” ile biter. *İyi geceler Nini*: Nini uyuyamaz; ay “Fly out and ask them” der, Nini arkadaşlarına nasıl uyuduklarını sorar (köpek “one, two, three” diye döner, civcivler annelerine sarılır, kuş başını kanadının altına sokar; her arkadaş önce sesiyle gelir, çocuk tahmin eder), eve dönünce üçünü de yapar. *Küçük Yıldız*: yıldız çiftliğe iner, hayvanlara tek tek iyi geceler der (“Moo,” said the cow, very softly), uyuyamayan küçük tavşana ninni söyler. *Yıldızları sayalım*: Nini on yıldız saymak ister; kirpi ve fareyle birlikte çağırdıkça yıldızlar birer birer çıkar, onuncusu ayın arkasında saklanır; yatakta sayarken dokuzda uyur. *Ay Kayığı*: Nini kayıkla Düşler Ülkesi’ne gider (“Is this Dreamland?” — “Not yet.”); balina, ahtapot ve yengeçle iyi geceleşir. *Küçük Ejderha*: ejderha karanlıktan korkar; yıldız gece lambası olur, karanlıktaki seslere birlikte bakarlar (damlalar, yapraklar, elma yiyen sincap) ve ejderha korkusunu yener. Her masalın sesleri ayrı bir pakettedir: masal açılınca yalnızca onunkiler iner. Aynı resimli kitap biçimi, ama sakin: resimler geceye çevrilir (ay, yıldızlar, ateşböcekleri), metin yumuşak ve yavaş bir sesle okunur, sayfalar kendiliğinden çevrilir. Cümleler arasında kısa bir nefes vardır (yaklaşık yarım saniye); ses zaten yavaş olduğu için uzun bekleme çocuğun dikkatini dağıtıyordu. Arkada çok hafif bir ninni çalar: kayıt değildir, uygulamanın kendi ürettiği özgün bir ezgidir (telif ve indirme yok), anlatıcının sesinin yaklaşık 15 dB altındadır ve Ebeveyn köşesinden kapatılabilir. Çocuk yalnızca dinler; düğme, görev ve kutlama yoktur.
 - **Ana sayfa.** Hikâyeler (Maceralar ve Uyku masalları) ayrı ve en üsttedir. Konular dört başlık altında toplanır: Ben ve duygularım · Evim ve günüm · Doğa ve canlılar · Renkler, sayılar, harfler.
 - **Canlı sesleri.** Hayvan resmi görününce ve dokununca kendi sesi duyulur (miyav, möö, cıvıltı); kelime sesle eşleşir. Sesler gerçek hayvan kayıtlarıdır (fil: borazan sesi; maymun: gibon çağrısı); her sesin birkaç çeşidi vardır, aynısı art arda çalınmaz.
 - **Ritim ve hikâye.** Tekerlemeler kelimeleri sesle ve hareketle pekiştirir; hikâyeler kelimeleri bir bağlamda kullandırır.
@@ -68,7 +68,7 @@ Kurallar duraklardakiyle aynıdır: yanlış seçim cezalandırılmaz (hayvan ne
 
 Ana sayfada 18 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
 
-Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner, arkada konuya uygun neşeli bir gündüz manzarası vardır (Hayvanlar: çiftlik, Sayılar 11–20: gölet, Taşıtlar: asfalt yol, Mevsimler: yeşilden sarıya, sonra kara dönen çimen). Bubu sıradaki durağın önünde bekler; bir durak bitince çocuk konuya döndüğünde Bubu yürüyerek bir sonraki durağa gider. Böylece çocuk okumadan “sırada ne var, ne kadar yol kaldı” bilgisini görür. Hareket azaltma ayarında Bubu yürümeden yerini alır.
+Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner, arkada konuya uygun neşeli bir gündüz manzarası vardır (Hayvanlar: çiftlik, Sayılar 11–20: gölet, Taşıtlar: asfalt yol, Mevsimler: yeşilden sarıya, sonra kara dönen çimen). Nini sıradaki durağın önünde bekler; bir durak bitince çocuk konuya döndüğünde Nini yürüyerek bir sonraki durağa gider. Böylece çocuk okumadan “sırada ne var, ne kadar yol kaldı” bilgisini görür. Hareket azaltma ayarında Nini yürümeden yerini alır.
 
 ### Selamlaşma (Hello!) — 6 durak
 
@@ -78,7 +78,7 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 2 | Hello chant | Tekerleme | hello, good morning, good night, goodbye | Hello, hello, how are you? |
 | 3 | Nezaket | Öğren + eşleştirme | please, thank you, sorry, you're welcome | Milk, please! |
 | 4 | Ne dersin? | Soru-cevap | good night, thank you, hello, please, goodbye, sorry | It is morning. What do you say? Good morning! / It is night. What do you say? / You get a gift. What do you say? / Your friend is here. What do you say? |
-| 5 | Hello, friends! | Resimli kitap | cat, dog, duck, cow, goodbye | Hello, cat! Meow! Hello, Bubu! |
+| 5 | Hello, friends! | Resimli kitap | cat, dog, duck, cow, goodbye | Hello, cat! Meow! Hello, Nini! |
 | 6 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Hayvanlar (Animals) — 16 durak
@@ -90,16 +90,16 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 3 | Çiftlik | Öğren + eşleştirme | cow, horse, sheep, duck | It's a cow. |
 | 4 | Farm chant | Tekerleme | cow, horse, sheep, duck | Cow, cow, moo, moo, moo! |
 | 5 | Bu ne? | Soru-cevap | dog, fish, horse, cow, sheep, duck | What is it? It's a cat. / It says woof. What is it? / It can swim. What is it? / Where is …? |
-| 6 | Bubu on the Farm (Çiftlikte) | Kısa resimli kitap (resimde bul) | cow, apple, duck | Bubu is on the farm. Hello, animals! |
+| 6 | Nini on the Farm (Çiftlikte) | Kısa resimli kitap (resimde bul) | cow, apple, duck | Nini is on the farm. Hello, animals! |
 | 7 | Vahşi hayvanlar | Öğren + eşleştirme | lion, elephant, monkey, giraffe | It's a lion. |
 | 8 | Wild animal chant | Tekerleme | lion, monkey, elephant, giraffe | Lion, lion, roar, roar, roar! |
-| 9 | Bubu at the Zoo (Hayvanat bahçesi) | Kısa resimli kitap (resimde bul) | lion, banana, elephant | Bubu is at the zoo. So many animals! |
+| 9 | Nini at the Zoo (Hayvanat bahçesi) | Kısa resimli kitap (resimde bul) | lion, banana, elephant | Nini is at the zoo. So many animals! |
 | 10 | Kim? | Soru-cevap | cow, dog, cat, duck, lion, sheep | Who says tweet? The bird says tweet! / Who says …? |
 | 11 | Nerede yaşar? | Sınıflandırma | cow, tiger, horse, monkey, sheep, elephant | Farm or jungle? / The cow lives on the farm. |
 | 12 | Hayvanlar 4 | Öğren + eşleştirme | rabbit, frog, bear, turtle | It's a rabbit. |
 | 13 | Forest chant | Tekerleme | rabbit, frog, bear, turtle | Rabbit, rabbit, hop, hop, hop! |
-| 14 | What do you see? | Resimli kitap | cat, dog, duck, frog, rabbit | Bubu, Bubu, what do you see? I see a cat looking at me. |
-| 15 | Bubu at the Pond (Gölette) | Kısa resimli kitap (resimde bul) | frog, carrot, turtle | Bubu is at the pond. Ribbit, ribbit! Who is it? |
+| 14 | What do you see? | Resimli kitap | cat, dog, duck, frog, rabbit | Nini, Nini, what do you see? I see a cat looking at me. |
+| 15 | Nini at the Pond (Gölette) | Kısa resimli kitap (resimde bul) | frog, carrot, turtle | Nini is at the pond. Ribbit, ribbit! Who is it? |
 | 16 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Renkler ve şekiller (Colours and shapes) — 11 durak
@@ -123,18 +123,18 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
 | 1 | Meyveler | Öğren + eşleştirme | apple, banana, orange, strawberry | I like apples! |
-| 2 | Bubu'nun Pikniği | Hikâye | apple, red, rabbit | Put the apple in the basket! |
+| 2 | Nini'nin Pikniği | Hikâye | apple, red, rabbit | Put the apple in the basket! |
 | 3 | Yiyecekler | Öğren + kutuya koy | milk, bread, egg, water | Milk, please! |
 | 4 | Minik Market | Oyun | meyve ve sebzeler | Banana, please! / Thank you! |
 | 5 | Sebzeler | Öğren + eşleştirme | carrot, tomato, potato, corn | I eat carrots. |
 | 6 | Yummy chant | Tekerleme | apple, milk, soup, ice cream | Apple, apple, crunch, crunch, crunch! |
 | 7 | Bu ne? (yiyecek) | Soru-cevap | banana, milk, carrot, tomato, strawberry, cake | What is it? It's an apple. / It is yellow. What is it? / Where is …? / It is orange. What is it? |
 | 8 | Meyve mi sebze mi? | Sınıflandırma | apple, carrot, banana, potato, strawberry, corn | Fruit or vegetable? / An apple is a fruit. |
-| 9 | Bubu is hungry | Resimli kitap | apple, banana, strawberry, cookie | Bubu is hungry. Bubu eats one apple. |
+| 9 | Nini is hungry | Resimli kitap | apple, banana, strawberry, cookie | Nini is hungry. Nini eats one apple. |
 | 10 | Meyveler 2 | Öğren + kutuya koy | grapes, watermelon, pear, lemon | I like grapes! |
 | 11 | Yiyecekler 2 | Öğren + eşleştirme | cheese, soup, cake, ice cream | I want cheese. |
 | 12 | Markette say | Sayarak alışveriş | tomato, strawberry, pear, potato, lemon | Two tomatoes, please! |
-| 13 | Lunch Time (Öğle yemeği) | Kısa resimli kitap (resimde bul) | soup, cheese, ice cream | Bubu is hungry! It's time for lunch! |
+| 13 | Lunch Time (Öğle yemeği) | Kısa resimli kitap (resimde bul) | soup, cheese, ice cream | Nini is hungry! It's time for lunch! |
 | 14 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Sayılar 1–10 (Numbers) — 18 durak
@@ -154,7 +154,7 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 11 | Sayı treni | Sıradaki sayı (tren) | four, five, six, eight, ten | What comes next? / One, two, three, four! |
 | 12 | Rakam çiz 2 | Rakam çizme | six, seven, eight, nine, ten | Draw number six! / It's number six. |
 | 13 | The Number Song | Şarkı (ksilofon) | one … ten | One, two, three, four, five! Six, seven, eight, nine, ten! I can count from one to ten! |
-| 14 | Bubu Counts to Ten (Sayı kitabı) | Sayı kitabı (resimde say) | one … ten | Three red apples. Tap and count! Three apples! |
+| 14 | Nini Counts to Ten (Sayı kitabı) | Sayı kitabı (resimde say) | one … ten | Three red apples. Tap and count! Three apples! |
 | 15 | Renkli balonlar | Renk + sayı (balon) | red, blue, yellow, green, pink | Pop three red balloons! / Three red balloons! |
 | 16 | Kaç tane? 2 | Soru-cevap | eight, ten, three, nine, seven, one | How many stars? Seven stars! / How many …? |
 | 17 | Roket geri sayımı | Geri sayım (roket) | three, five, ten | 3→1, 5→1, 10→1 / Blast off! |
@@ -202,7 +202,7 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 2 | Vücudum | Öğren + kutuya koy | hand, foot, arm, leg | This is my hand. |
 | 3 | Body chant | Tekerleme | hand, foot, arm, leg | Hand, hand, clap, clap, clap! |
 | 4 | Nerede? | Soru-cevap | eye, hand, ear, foot, mouth, leg | Where is your nose? Here is my nose! / Where is your eye? / Where is your hand? / Where is your ear? |
-| 5 | Bubu says | Bubu says | nose, ear, hand, foot, eye, mouth | Bubu says: touch your nose! / Bubu says: touch your ear! / Bubu says: clap your hands! |
+| 5 | Nini says | Nini says | nose, ear, hand, foot, eye, mouth | Nini says: touch your nose! / Nini says: touch your ear! / Nini says: clap your hands! |
 | 6 | Ailem | Öğren + eşleştirme | mother, father, baby, grandmother | This is my mother. |
 | 7 | Family chant | Tekerleme | mother, father, baby, grandmother | Mother, mother, I love you! |
 | 8 | Ailem 2 | Öğren + kutuya koy | girl, boy, grandfather, teacher | This is a girl. |
@@ -220,7 +220,7 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 5 | Sky and sea chant | Tekerleme | rocket, boat, helicopter, ship | Rocket, rocket, zoom, zoom, zoom! |
 | 6 | Bu ne? (taşıt) | Soru-cevap | train, car, rocket, bicycle, helicopter, boat | What is it? It's a car. / It says choo, choo. What is it? / It says beep, beep. What is it? / Where is …? |
 | 7 | Yolda mı gökte mi? | Sınıflandırma | car, rocket, bus, helicopter, bicycle, airplane | Road or sky? / A car goes on the road. |
-| 8 | Bubu in Space (Uzayda) | Kısa resimli kitap (resimde bul) | rocket, star, moon | Bubu is going to space! Three, two, one, go! |
+| 8 | Nini in Space (Uzayda) | Kısa resimli kitap (resimde bul) | rocket, star, moon | Nini is going to space! Three, two, one, go! |
 | 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Evim ve kıyafetler (My home and clothes) — 9 durak
@@ -228,13 +228,13 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
 | 1 | Evim | Öğren + eşleştirme | house, door, bed, chair | It's a house. |
-| 2 | Time for Bed (Uyku vakti) | Kısa resimli kitap (resimde bul) | teddy bear | Bubu is sleepy! It's time for bed! |
+| 2 | Time for Bed (Uyku vakti) | Kısa resimli kitap (resimde bul) | teddy bear | Nini is sleepy! It's time for bed! |
 | 3 | Evim 2 | Öğren + kutuya koy | window, clock, key, book | It's a window. |
 | 4 | Nerede? (ev) | Soru-cevap | key, bed, chair, window, book, clock | What is it? It's a door. / Where is …? |
 | 5 | Kıyafetler | Öğren + kutuya koy | hat, shoes, socks, coat | Put on your hat. |
 | 6 | Getting dressed chant | Tekerleme | hat, shoes, gloves, coat | Hat, hat, on my head! |
 | 7 | Kıyafetler 2 | Öğren + eşleştirme | dress, scarf, gloves, boots | I'm wearing a dress. |
-| 8 | Getting Dressed (Giyinelim) | Kısa resimli kitap (resimde bul) | hat, coat, shoes | It's cold today! Let's help Bubu get dressed! |
+| 8 | Getting Dressed (Giyinelim) | Kısa resimli kitap (resimde bul) | hat, coat, shoes | It's cold today! Let's help Nini get dressed! |
 | 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
 
 ### Doğa ve hava (Nature and weather) — 7 durak
@@ -254,14 +254,14 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
 | 1 | Oyuncaklar | Öğren + eşleştirme | ball, teddy bear, kite, balloon | I have a ball. |
-| 2 | Bubu’s Birthday (Doğum günü) | Kısa resimli kitap (resimde bul) | cake, balloon, gift | It's Bubu's birthday! Let's have a party! |
+| 2 | Nini’s Birthday (Doğum günü) | Kısa resimli kitap (resimde bul) | cake, balloon, gift | It's Nini's birthday! Let's have a party! |
 | 3 | Hareketler | Öğren + eşleştirme | run, swim, dance, sing | I can run. |
 | 4 | Hareketler 2 | Öğren + kutuya koy | read, sleep, eat, drink | I can read. |
 | 5 | Action chant | Tekerleme | run, dance, sing, swim | Run, run, run with me! |
 | 6 | Kim yapabilir? | Soru-cevap | horse, bird, frog, monkey, duck, teacher | Who can swim? The fish can swim! / Who can run? / Who can sing? / Who can jump? |
 | 7 | Hareketler 3 | Öğren + eşleştirme | jump, clap, walk, climb | I can jump. |
-| 8 | Bubu says | Bubu says | jump, run, clap, dance, sing, swim | Bubu says: jump! / Bubu says: run! / Bubu says: clap! |
-| 9 | Bubu says | Bubu says | walk, eat, sleep, climb, drink, read | Bubu says: walk! / Bubu says: eat! / Bubu says: sleep! |
+| 8 | Nini says | Nini says | jump, run, clap, dance, sing, swim | Nini says: jump! / Nini says: run! / Nini says: clap! |
+| 9 | Nini says | Nini says | walk, eat, sleep, climb, drink, read | Nini says: walk! / Nini says: eat! / Nini says: sleep! |
 | 10 | Duygular | Öğren + eşleştirme | happy, sad, angry, sleepy | I'm happy. |
 | 11 | Feelings chant | Tekerleme | happy, sad, sleepy, angry | Happy, happy, ha, ha, ha! |
 | 12 | Duygular 2 | Öğren + kutuya koy | scared, surprised, hot, cold | I'm scared. |
@@ -323,9 +323,9 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
-| 1 | Good night, Bubu (İyi geceler Bubu) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, there was a little owl. The little owl was called Bubu. |
+| 1 | Good night, Nini (İyi geceler Nini) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, there was a little owl. The little owl was called Nini. |
 | 2 | The Little Star (Küçük Yıldız) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, a little star lived in the sky. Every night, the star looked down at a farm. |
-| 3 | Counting stars (Yıldızları sayalım) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, the night sky was dark. “Where are the stars?” said Bubu. |
+| 3 | Counting stars (Yıldızları sayalım) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, the night sky was dark. “Where are the stars?” said Nini. |
 | 4 | The Moon Boat (Ay Kayığı) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, there was a little boat. Every night, the boat sailed to Dreamland. |
 | 5 | The Little Dragon (Küçük Ejderha) | Uyku masalı (resimli, yumuşak ses) | — | Once upon a time, a little dragon lived in a cave. All day long, the little dragon was brave. |
 
@@ -333,10 +333,10 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 
 | # | Durak | Tür | Kelimeler | Kalıp |
 |---|---|---|---|---|
-| 1 | The Big Adventure (Büyük Macera) | Resimli kitap (seçimli) | park, beach, desert, forest | It is morning. The sun is up. Bubu wakes up. |
-| 2 | Rocket to the Moon (Ay’a Yolculuk) | Resimli kitap | rocket, star | Bubu has a big rocket. “Let's go to the moon!” says Bubu. |
+| 1 | The Big Adventure (Büyük Macera) | Resimli kitap (seçimli) | park, beach, desert, forest | It is morning. The sun is up. Nini wakes up. |
+| 2 | Rocket to the Moon (Ay’a Yolculuk) | Resimli kitap | rocket, star | Nini has a big rocket. “Let's go to the moon!” says Nini. |
 | 3 | The Pirate Treasure (Korsan Hazinesi) | Resimli kitap | — | Max finds a map on the beach. “It is a treasure map!” says Max. |
-| 4 | The Little Dragon (Küçük Ejderha) | Resimli kitap | — | Bubu, Mimi and Max walk in the forest. They hear a big sound. Roar! |
+| 4 | The Little Dragon (Küçük Ejderha) | Resimli kitap | — | Nini, Mimi and Max walk in the forest. They hear a big sound. Roar! |
 | 5 | Under the Sea (Denizin Altında) | Resimli kitap | — | Max is at the beach. Max jumps into the sea. |
 | 6 | The Monkey and the River (Maymun ve Nehir) | Resimli kitap | elephant | Mimi is in the jungle. It is hot and green. |
 | 7 | The Lost Chick (Kayıp Civciv) | Resimli kitap | — | Mother hen is sad. “Where is my baby chick?” |
@@ -344,8 +344,8 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 9 | The Snow Day (Karlı Gün) | Resimli kitap | carrot, hat | It is snowing! Everything is white. |
 | 10 | The Birthday Surprise (Doğum Günü Sürprizi) | Resimli kitap | — | Today is Max's birthday. Shh! It is a surprise. |
 
-Toplam: 18 konu, 184 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, kısa resimli kitap, tekrarlı resimli kitap, "Bubu says", sınıflandırma, sayarak alışveriş, boyama, dokunarak say, sayı treni, geri sayım, doğum günü pastası, renkli balonlar, rakam çizme, ksilofon şarkısı, onluk kutusu (yumurta / elma), sayı yolu, sayı kitabı, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
+Toplam: 18 konu, 184 durak. Durak türleri: öğren (kutuya koy / eşleştirme), tekerleme (melodili), soru-cevap, kısa resimli kitap, tekrarlı resimli kitap, "Nini says", sınıflandırma, sayarak alışveriş, boyama, dokunarak say, sayı treni, geri sayım, doğum günü pastası, renkli balonlar, rakam çizme, ksilofon şarkısı, onluk kutusu (yumurta / elma), sayı yolu, sayı kitabı, uyku masalı, dallanan macera, tekrar. Ayrıca: günün ısınması, ebeveyn raporu, evde görev önerileri, çocuk profilleri.
 
 ## Yeni durak eklemek
 
-`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `SB_MINI_STOP` kısa resimli kitap, `QA` soru-cevap, `SAYS` Bubu says, `BOOK` resimli kitap, `SORT` sınıflandırma, `COUNT` sayarak alışveriş, `PAINT` boyama, `TOUCH` dokunarak say, `TRAIN` sayı treni, `ROCKET` geri sayım, `CAKE` pasta, `POP` renkli balonlar, `TRACE` rakam çizme, `SONG` ksilofon şarkısı, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.
+`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `SB_MINI_STOP` kısa resimli kitap, `QA` soru-cevap, `SAYS` Nini says, `BOOK` resimli kitap, `SORT` sınıflandırma, `COUNT` sayarak alışveriş, `PAINT` boyama, `TOUCH` dokunarak say, `TRAIN` sayı treni, `ROCKET` geri sayım, `CAKE` pasta, `POP` renkli balonlar, `TRACE` rakam çizme, `SONG` ksilofon şarkısı, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.

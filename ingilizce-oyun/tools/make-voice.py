@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bubu ile İngilizce — doğal ses kliplerini üretir.
+"""Nini ile İngilizce — doğal ses kliplerini üretir.
 
 Uygulamanın söylediği her İngilizce cümleyi Kokoro-82M (Apache-2.0) sinir ağı sesiyle seslendirir ve
 audio/ klasörüne paketler. Üretim tamamen bu bilgisayarda yapılır; oyun oynanırken hiçbir yere metin gitmez.
@@ -13,6 +13,8 @@ Kullanım:
   python3 tools/make-voice.py lines.json <model-klasörü> audio/ [denetim-modeli-klasörü [hızlı-denetim-modeli-klasörü]]
   Üretim yarıda kesilirse aynı komut yeniden çalıştırılır: biten paketler yeniden kullanılır.
   Ortam değişkenleri: BUBU_REDO=1 (denetimi geçemeyenleri yeniden dene), BUBU_AUDIT=1 (hazır klipleri yeniden dinle).
+                      BUBU_PHONES="<python> tools/phones.py <wav2vec2-model-klasörü>" (baykuşun adı "Nini" geçen kliplerde adın
+                      "Nii-ni" okunduğunu ayrıca ses tanıyıcıyla denetle; model: facebook/wav2vec2-lv-60-espeak-cv-ft).
 
 Çıktı (her aksan için): audio/us.json  = { packs: [...], sizes: [...], clips: { "metin": [paketNo, başlangıç, uzunluk, kazanç] } }
                         audio/us-<paket>.mp3 = art arda eklenmiş MP3 klipleri
@@ -23,7 +25,7 @@ söyletilince ortadaki söyleyişin başı ve sonu temiz çıkıyor; ortadaki, a
 Denetim modeli verilirse her klip tanımadan geçirilir; metni tutmayanlar başka yöntemle yeniden denenir ve
 en iyi sonuç seçilir. Tutmayanların listesi audio klasörünün yanına <aksan>-denetim.json olarak yazılır.
 """
-import difflib, json, os, re, subprocess, sys, time
+import difflib, json, os, re, shlex, struct, subprocess, sys, time
 import numpy as np
 import onnxruntime as ort
 from kokoro_onnx.tokenizer import Tokenizer
@@ -40,7 +42,7 @@ NIGHT = {'on': False, 'styles': None}
 PACK_SPEED = {'story': 0.84}
 CUR = {'pack': 'core'}
 # Karakter sesleri: hikâyelerde tırnak içindeki söz karakterin sesiyle, gerisi anlatıcının sesiyle okunur.
-# kim: (ses dosyası, perde oranı). Perde, hızı değiştirmeden kaydırılır (küçük hayvanlar ince, büyükler kalın). Bubu anlatıcının sesidir.
+# kim: (ses dosyası, perde oranı). Perde, hızı değiştirmeden kaydırılır (küçük hayvanlar ince, büyükler kalın). Nini anlatıcının sesidir.
 CAST = {'mimi': ('af_bella', 1.06), 'max': ('am_puck', 1.04), 'duck': ('af_nova', 1.14), 'rabbit': ('af_sky', 1.18), 'turtle': ('am_michael', 0.94),
         'crab': ('am_liam', 1.16), 'camel': ('am_fenrir', 0.9), 'hedgehog': ('af_jessica', 1.18), 'bees': ('af_aoede', 1.22), 'mouse': ('af_sky', 1.24),
         'parrot': ('am_puck', 1.22), 'dragon': ('am_liam', 1.08), 'whale': ('am_fenrir', 0.84), 'elephant': ('am_michael', 0.86), 'monkey': ('am_puck', 1.16),
@@ -58,7 +60,8 @@ FMT = 4               # 4: doğal hızda üretim + sonradan yavaşlatma + tanım
 HOMO = [('two', 'to', 'too', '2'), ('four', 'for', '4'), ('eight', 'ate', '8'), ('one', 'won', '1'), ('sea', 'see', 'c'), ('bear', 'bare'), ('pear', 'pair', 'pare'), ('pears', 'pairs'), ('baa', 'bah', 'ba'), ('neigh', 'nay'),
         ('flower', 'flour'), ('rustle', 'russell'), ('i', 'eye', 'aye'), ('hi', 'high'), ('bye', 'by', 'buy'), ('sun', 'son'), ('red', 'read'), ('blue', 'blew'), ('no', 'know'), ('yum', 'yam'),
         ('bubu', 'boo boo', 'booboo', 'boubou', 'bobo', 'boobu', 'boo-boo', 'bu bu', 'bubo', 'booba', 'buba', 'boba'), ('three', '3'), ('five', '5'), ('six', '6'), ('seven', '7'), ('nine', '9'), ('ten', '10'),
-        ('ela', 'ella', 'ellar'), ('bubus', 'booboos', 'boobooz', 'boo boos'), ('ok', 'okay'), ('hooray', 'hurray', 'hurrah', 'horay'), ('t shirt', 'tshirt', 't-shirt'), ('grey', 'gray'), ('colour', 'color'), ('aeroplane', 'airplane'), ('yoyo', 'yo yo', 'yo-yo'),
+        ('ela', 'ella', 'ellar'), ('bubus', 'booboos', 'boobooz', 'boo boos'),
+        ('nini', 'neenee', 'nee nee', 'neeny', 'nee-nee', 'neeni'), ('ninis', 'neenees', 'nee nees', 'neenys', 'neenis'), ('ok', 'okay'), ('hooray', 'hurray', 'hurrah', 'horay'), ('t shirt', 'tshirt', 't-shirt'), ('grey', 'gray'), ('colour', 'color'), ('aeroplane', 'airplane'), ('yoyo', 'yo yo', 'yo-yo'),
         ('im', "i'm", 'i am'), ('its', "it's", 'it is'), ('lets', "let's"), ('whats', "what's", 'what is'), ('thats', "that's", 'that is'), ('youre', "you're", 'you are'),
         ('mimi', 'mimie', 'mimmy', 'me me', 'meme', 'mimi\'s'), ('max', 'macs', 'maxx'), ('whee', 'we', 'wee'), ('wheres', "where's", 'where is'), ('cheep', 'cheap'), ('brr', 'burr', 'bur', 'brrr'), ('bzz', 'buzz'), ('grr', 'gurr', 'gur', 'grrr', 'ger'), ('aww', 'aw', 'awe', 'ah'), ('didnt', "didn't"), ('dont', "don't"), ('isnt', "isn't"), ('cant', "can't"), ('hee hee', 'hehe', 'he he'), ('oops', 'whoops'), ('mum', 'mom'), ('meow', 'miaow'),
         ('goodbye', 'good bye', 'good-bye'), ('bye bye', 'bye-bye', 'byebye'), ('teddy bear', 'teddybear'), ('ice cream', 'icecream', 'ice-cream'), ('good night', 'goodnight'),
@@ -193,6 +196,28 @@ def respell(text):
 # Tek başına okunan birkaç kelimede model doğru ses simgelerini yanlış seslendiriyor: "Ela" (ˈɛlə) -> "e-ley". Bu kelimeler
 # yalnızca kendi başlarına okunurken elle verilen ses simgeleriyle okunur (cümle içinde doğru çıkıyor). Sondaki a, adın Türkçesine de yakın.
 WORD_PH = {'ela': 'ˈɛlɑ'}
+# Baykuşun adı Nini, Türkçedeki gibi "Nii-ni" okunur. Okutucu onu İngilizcedeki "ninny" (aptal) gibi "nˈɪni" okuyor.
+# Model de adı cümlenin içinde bazen "Ney-ni" ya da "Na-ni" söylüyor (en çok "Thank you, Nini!" gibi seslenmelerde) ve
+# sözcük tanıyıcı bunu yakalayamıyor: adı bilmediği için ne duyarsa en yakın kelimeyi yazıyor. Bu yüzden BUBU_PHONES
+# verilirse adın geçtiği her klip ayrıca yalnızca sesleri yazan bir tanıyıcıyla (tools/phones.py) dinlenir ve "n iː n i"
+# duyulana kadar adın aşağıdaki yazılışları ve bütün söyletme yolları denenir.
+NAME_FORMS = ['nˈiːni', 'nˈiːnˌi', 'nˈiːniː', 'nˈiː nˈiː']
+NAME = {'form': NAME_FORMS[0], 'proc': None}
+NAME_OK = re.compile(r'(?:^| )n (?:iː|i) n (?:iː|i)(?= |$)')
+def fix_names(ph): return re.sub(r'(?<![^\s"“(])nˈɪni', NAME['form'], ph)
+def name_check(text): return bool(os.environ.get('BUBU_PHONES')) and 'nini' in text.lower()
+def phones(audio):
+    """24 kHz sesi tools/phones.py'ye verir, duyulan sesleri (IPA) döndürür. Yardımcı süreç bir kez açılır."""
+    if NAME['proc'] is None:
+        NAME['proc'] = subprocess.Popen(shlex.split(os.environ['BUBU_PHONES']), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    a16 = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'pipe:0', '-f', 'f32le', '-ar', '16000', 'pipe:1'],
+                                       input=np.asarray(audio, dtype=np.float32).tobytes(), capture_output=True, check=True).stdout, dtype=np.float32)
+    pr = NAME['proc']; pr.stdin.write(struct.pack('<I', len(a16)) + a16.tobytes()); pr.stdin.flush()
+    return pr.stdout.readline().decode('utf-8').strip()
+def name_ok(audio, text):
+    """Adın her geçişi "n iː n i" (ya da "n i n i") duyuluyor mu? Ad denetimi kapalıysa ya da adı geçmiyorsa hep doğru."""
+    if not name_check(text): return True
+    return len(NAME_OK.findall(phones(audio))) >= len(re.findall(r'(?i)nini', text))
 
 def phon(tok, spoken, lang, native=False):
     """Metni modelin okuyacağı ses simgelerine çevirir."""
@@ -203,7 +228,7 @@ def phon(tok, spoken, lang, native=False):
         ph = tok.phonemize(spoken, lang)
         # "A is for apple": harf adı "ey" okunmalı; okutucu onu belirsiz tanımlık ("ı") sanıyor.
         ph = re.sub(r'(?<![^\s])ɐ(?= ɪz fɔː)', 'ˈeɪ', ph)
-        return ph.replace('ɔɪ', 'Y')
+        return fix_names(ph).replace('ɔɪ', 'Y')
     import phonemizer
     if lang not in BACKENDS: BACKENDS[lang] = phonemizer.backend.EspeakBackend(language=lang, preserve_punctuation=True, with_stress=True, tie='^')
     ps = BACKENDS[lang].phonemize([Tokenizer.normalize_text(spoken)])[0].strip()
@@ -212,7 +237,7 @@ def phon(tok, spoken, lang, native=False):
     ps = re.sub(r'(\S)\u0329', r'ᵊ\1', ps).replace(chr(809), '')
     if lang == 'en-gb': ps = ps.replace('e^ə', 'ɛː').replace('iə', 'ɪə').replace('ə^ʊ', 'Q')
     else: ps = ps.replace('o^ʊ', 'O').replace('ɜːɹ', 'ɜɹ').replace('ɜː', 'ɜɹ').replace('ɪə', 'iə').replace('ː', '')
-    ps = ps.replace('o', 'ɔ').replace('^', '')
+    ps = fix_names(ps.replace('o', 'ɔ').replace('^', ''))
     return ''.join(c for c in ps if c in tok.vocab).strip()
 
 def run(sess, tok, styles, lang, spoken, speed, shift=0, mix=0.0, native=False):
@@ -388,9 +413,10 @@ def decode(mp3):
     p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', 'pipe:0', '-f', 'f32le', '-ar', str(SR), '-ac', '1', 'pipe:1'], input=mp3, capture_output=True, check=True)
     return np.frombuffer(p.stdout, dtype=np.float32)
 
-def best(sess, tok, styles, lang, text, asr, want_pcm=False):
+def best(sess, tok, styles, lang, text, asr, want_pcm=False, skip=0):
     """En iyi söyleyişi seçer ve MP3 olarak döndürür. Dönen bilgi None ise klip denetimi geçti (ya da denetim yok).
-    Denetim, uygulamanın çalacağı dosyanın kendisi üzerinde yapılır: ses önce MP3'e çevrilir, sonra o MP3 dinlenir."""
+    Denetim, uygulamanın çalacağı dosyanın kendisi üzerinde yapılır: ses önce MP3'e çevrilir, sonra o MP3 dinlenir.
+    skip: denetimi geçen ilk `skip` söyleyiş atlanır (karakter sesli cümlede bütün klip tutmazsa sıradaki denenir)."""
     top = None
     text = text.lstrip('~')
     ph = re.fullmatch(r'/(.+)/', text)
@@ -400,23 +426,41 @@ def best(sess, tok, styles, lang, text, asr, want_pcm=False):
     if text in CHOSEN:
         pcm = finish(dict(candidates(sess, tok, styles, lang, text))[CHOSEN[text]]())
         return (pcm if want_pcm else encode(pcm)), None
-    for name, make in candidates(sess, tok, styles, lang, text):
-        raw = make()
-        if raw is None or len(raw) < SR * 0.12: continue
-        pcm = finish(raw); mp3 = encode(pcm)
-        done = lambda info: (pcm, info) if want_pcm else (mp3, info)
-        if asr is None: return done(None)
-        audio = decode(mp3)
-        if isinstance(asr, tuple):
-            heard, lp = hear(asr[0], audio, 1)
-            if same(heard, text) and lp > -0.9: return done(None)
-            heard, lp = hear(asr[1], audio)
-        else: heard, lp = hear(asr, audio)
-        ok = same(heard, text)
-        if ok and lp > -0.75: return done(None)
-        # Hiçbiri tutmazsa: istenen metne en çok benzeyen söyleyiş seçilir (tanımanın kendine güveni değil; emin olunan yanlış daha kötüdür).
-        score = (1 if ok else 0, lp if ok else round(difflib.SequenceMatcher(None, norm(heard), norm(text)).ratio(), 2), lp)
-        if top is None or score > top[0]: top = (score, pcm if want_pcm else mp3, {'yöntem': name, 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': ok})
+    try:
+        for form in (NAME_FORMS if name_check(text) else [NAME['form']]):
+            NAME['form'] = form
+            for name, make in candidates(sess, tok, styles, lang, text):
+                raw = make()
+                if raw is None or len(raw) < SR * 0.12: continue
+                pcm = finish(raw); mp3 = encode(pcm)
+                done = lambda info, pcm=pcm, mp3=mp3: (pcm, info) if want_pcm else (mp3, info)
+                def passed():
+                    nonlocal skip
+                    if skip > 0: skip -= 1; return False
+                    return True
+                if asr is None and not name_check(text):
+                    if passed(): return done(None)
+                    continue
+                audio = decode(mp3)
+                nm = name_ok(audio, text)
+                if asr is None:
+                    if nm and passed(): return done(None)
+                    heard, lp, ok = '', -9.0, False
+                else:
+                    if isinstance(asr, tuple):
+                        heard, lp = hear(asr[0], audio, 1)
+                        if nm and same(heard, text) and lp > -0.9 and passed(): return done(None)
+                        heard, lp = hear(asr[1], audio)
+                    else: heard, lp = hear(asr, audio)
+                    ok = same(heard, text)
+                    if nm and ok and lp > -0.75 and passed(): return done(None)
+                # Hiçbiri tutmazsa: istenen metne en çok benzeyen söyleyiş seçilir (tanımanın kendine güveni değil; emin olunan yanlış daha kötüdür).
+                # Adın doğru duyulması önce gelir.
+                score = (1 if nm else 0, 1 if ok else 0, lp if ok else round(difflib.SequenceMatcher(None, norm(heard), norm(text)).ratio(), 2), lp)
+                info = {'yöntem': name if form == NAME_FORMS[0] else f'{name} ({form})', 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': ok and nm}
+                if not nm: info['ad'] = 'adın okunuşu tutmadı'
+                if top is None or score > top[0]: top = (score, pcm if want_pcm else mp3, info)
+    finally: NAME['form'] = NAME_FORMS[0]
     if top is None:
         pcm = finish(pitch(stretch(run(sess, tok, styles, lang, text, 1.0), target_speed()), VOX['pitch']))
         return (pcm if want_pcm else encode(pcm)), {'yöntem': 'düz', 'duyulan': '', 'güven': -9, 'tuttu': False}
@@ -426,21 +470,32 @@ def voiced(sess, tok, styles, cstyles, cpitch, lang, text, asr):
     """Karakter sesli cümle: tırnak içindeki söz karakterin sesiyle (cstyles, cpitch), gerisi anlatıcının sesiyle okunur;
     parçalar kısa bir nefesle birleştirilir. Her parça ayrı ayrı, sonra bütün klip tanımayla denetlenir."""
     segs = [p.strip() for p in re.split(r'(“[^”]*”)', text.lstrip('~')) if p.strip()]
-    out, bad = [], None
-    for k, seg in enumerate(segs):
-        quote = seg.startswith('“')
-        VOX.update(on=quote, pitch=cpitch if quote else 1.0)
-        try: pcm, info = best(sess, tok, cstyles if quote else styles, lang, seg.strip('“”').strip() if quote else seg, asr, want_pcm=True)
-        finally: VOX.update(on=False, pitch=1.0)
-        bad = bad or info
-        head, tail = int(SR * 0.06), int(SR * 0.22)                      # finish() baş ve sona bu kadar sessizlik ekler
-        if k > 0: pcm = pcm[head:]
-        if k < len(segs) - 1: pcm = pcm[:len(pcm) - tail + int(SR * 0.13)]   # parçalar arasında ~130 ms nefes
-        out.append(pcm)
-    mp3 = encode(np.concatenate(out))
+    made = {}
+    def part(k, seg, skip):
+        if (k, skip) not in made:
+            quote = seg.startswith('“')
+            VOX.update(on=quote, pitch=cpitch if quote else 1.0)
+            try: made[k, skip] = best(sess, tok, cstyles if quote else styles, lang, seg.strip('“”').strip() if quote else seg, asr, want_pcm=True, skip=skip)
+            finally: VOX.update(on=False, pitch=1.0)
+        return made[k, skip]
+    # Ad geçiyorsa bütün klip ayrıca dinlenir: parça tek başına "Nii-ni" duyulup birleşince kayabiliyor. Tutmazsa adın geçtiği
+    # parçalar için sıradaki söyleyişler denenir.
+    tries = 4 if name_check(text) else 1
+    for attempt in range(tries):
+        out, bad = [], None
+        for k, seg in enumerate(segs):
+            pcm, info = part(k, seg, attempt if 'nini' in seg.lower() else 0)
+            bad = bad or info
+            head, tail = int(SR * 0.06), int(SR * 0.22)                      # finish() baş ve sona bu kadar sessizlik ekler
+            if k > 0: pcm = pcm[head:]
+            if k < len(segs) - 1: pcm = pcm[:len(pcm) - tail + int(SR * 0.13)]   # parçalar arasında ~130 ms nefes
+            out.append(pcm)
+        mp3 = encode(np.concatenate(out))
+        if tries == 1 or name_ok(decode(mp3), text): break
+    else: bad = dict(bad or {'yöntem': 'karakter', 'duyulan': '', 'güven': -9, 'tuttu': False}, ad='adın okunuşu tutmadı')
     if asr is None: return mp3, None
     heard, lp = listen(asr, decode(mp3), text)
-    if same(heard, text): return mp3, None
+    if same(heard, text) and not (bad and bad.get('ad')): return mp3, None
     return mp3, (bad or {'yöntem': 'karakter', 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': False})
 
 # Harf sesleri ("/m/", "/e/"): okuma oyunları harfin adını ("em") değil sesini çalar. Metinden okutulamaz (okutucu "mmm"
@@ -463,7 +518,7 @@ PHONIC_VER = 2
 # ölçülerek seçildi. metin: candidates() içindeki yöntemin adı. Bir girdi değişirse yalnızca o klip yeniden üretilir.
 CHOSEN = {'pin': 'karışım-0.5', 'Pin!': 'ilk', 'tin': 'düz', 'Tin!': 'düz', 'pig': 'önek-a', 'Pig!': 'önek-a',
           'sit': 'önek', 'Sit!': 'önek', 'sip': 'önek', 'Sip!': 'önek', 'sits': 'önek', 'mint': 'ünlem',
-          "bubu's": 'karışım-0.5', 'Ela': 'düz', 'ela': 'düz'}
+          'Ela': 'düz', 'ela': 'düz'}
 
 def frame_classes(a, win=480, hop=240):
     n = max(0, (len(a) - win) // hop)

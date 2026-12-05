@@ -1,5 +1,7 @@
 {
   "not": "surum mağazada görünen sürümdür; derleme her mağaza yüklemesinde bir artar. Bu dosya değişince imzalı mağaza paketi üretilir.",
+  "ad": "Nini ile İngilizce",
+  "paket": "com.niniingilizce.app",
   "surum": "1.0",
   "derleme": 1
 }

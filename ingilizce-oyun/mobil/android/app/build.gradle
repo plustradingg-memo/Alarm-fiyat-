@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "com.bubuingilizce.app"
+    namespace = "com.niniingilizce.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.bubuingilizce.app"
+        applicationId "com.niniingilizce.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Mağaza paketinde sürüm numaraları mobil/surum.json'dan gelir (iş akışı -PbubuVersionCode ve -PbubuVersionName verir).

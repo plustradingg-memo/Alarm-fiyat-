@@ -1,4 +1,4 @@
-// Bubu ile İngilizce — çevrimdışı çalışma dosyasını (sw.js) yazar.
+// Nini ile İngilizce — çevrimdışı çalışma dosyasını (sw.js) yazar.
 // Her dosyanın içeriğinden kısa bir parmak izi hesaplanır ve sw.js'e yazılır. Böylece:
 //   • bir dosya değişince sw.js de değişir, telefondaki uygulama yeni sürümü kendiliğinden alır;
 //   • değişmeyen dosyalar (ör. 13 MB'lık ses paketi) yeniden indirilmez, yalnızca değişenler iner.
@@ -39,7 +39,7 @@ for (const f of [...CORE, ...MORE]){
 const VERSION = crypto.createHash('sha256').update(JSON.stringify(FILES)).digest('hex').slice(0, 12);
 
 // 3) sw.js
-const sw = `// Bubu ile İngilizce — çevrimdışı çalışma (service worker). tools/make-sw.mjs yazar: elle düzenlemeyin.
+const sw = `// Nini ile İngilizce — çevrimdışı çalışma (service worker). tools/make-sw.mjs yazar: elle düzenlemeyin.
 // Dosyalar parmak iziyle saklanır ("yol?v=iz"): değişmeyen dosya yeniden inmez, değişen dosyanın eskisi silinir.
 // Yalnızca bu listedeki dosyalara karışır; başka hiçbir isteğe dokunmaz, dışarıya hiçbir şey göndermez.
 const VERSION = ${JSON.stringify(VERSION)};

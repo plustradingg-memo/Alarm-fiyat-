@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
 const { _android } = require('playwright-core');
 const [apk, out = 'emu-shots'] = process.argv.slice(2);
-const PKG = 'com.bubuingilizce.app';
+const PKG = 'com.niniingilizce.app';
 fs.mkdirSync(out, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8' });

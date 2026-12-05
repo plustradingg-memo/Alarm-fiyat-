@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bubu ile İngilizce — resim atlaslarını üretir.
+"""Nini ile İngilizce — resim atlaslarını üretir.
 
 index.html içindeki bütün emojileri bulur, Microsoft Fluent Emoji 3D (MIT) görsellerinden art/a<N>.webp
 atlaslarını oluşturur ve index.html'deki ART haritasını günceller. Böylece resimler her cihazda aynı görünür.

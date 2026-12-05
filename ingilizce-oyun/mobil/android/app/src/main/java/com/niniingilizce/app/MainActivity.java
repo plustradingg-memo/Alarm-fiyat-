@@ -1,4 +1,4 @@
-package com.bubuingilizce.app;
+package com.niniingilizce.app;
 
 import android.os.Bundle;
 import android.webkit.WebSettings;

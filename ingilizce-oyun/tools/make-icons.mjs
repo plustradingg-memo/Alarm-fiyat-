@@ -1,12 +1,12 @@
-// Bubu ile İngilizce — telefona kurulunca görünen simgeleri ve iPhone/iPad açılış ekranlarını üretir.
-// Bubu, oyunda görünen 3B baykuştur: icons/bubu-3d.png (Microsoft Fluent Emoji 3D "Owl", MIT lisansı; boş kenarları kırpılmış).
+// Nini ile İngilizce — telefona kurulunca görünen simgeleri ve iPhone/iPad açılış ekranlarını üretir.
+// Nini, oyunda görünen 3B baykuştur: icons/bubu-3d.png (Microsoft Fluent Emoji 3D "Owl", MIT lisansı; boş kenarları kırpılmış).
 // Kaynak: https://github.com/microsoft/fluentui-emoji (assets/Owl/3D/owl_3d.png). Başlık yazısı oyunun yazı tipiyle yazılır.
 //
 // Kullanım:  node tools/make-icons.mjs            (Playwright gerekli; çıktı icons/ klasörüne yazılır)
 //
 // Çıktı:
 //   icons/icon-192.png, icons/icon-512.png   — her yerde kullanılan simge (kare, kenara kadar gökyüzü)
-//   icons/maskable-512.png                    — Android'in daire/damla biçimine kırptığı simge (Bubu güvenli alanın içinde)
+//   icons/maskable-512.png                    — Android'in daire/damla biçimine kırptığı simge (Nini güvenli alanın içinde)
 //   icons/apple-touch-icon.png (180)          — iPhone/iPad ana ekran simgesi
 //   icons/favicon-32.png                      — tarayıcı sekmesi
 //   icons/splash/<en>x<boy>.png               — iPhone/iPad açılış ekranları (dikey ve yatay)
@@ -55,7 +55,7 @@ const OWL = 'data:image/png;base64,' + fs.readFileSync(path.join(out, 'bubu-3d.p
 const OWL_AR = 178 / 224;                // kırpılmış resmin en/boy oranı
 await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important} #stage{position:fixed;left:0;top:0;z-index:99999;overflow:hidden;background:#AEE2FF}' });
 
-// Sahne: gökyüzü, iki tepe, tepenin üstünde Bubu; isteğe bağlı başlık. Ölçüler piksel olarak verilir.
+// Sahne: gökyüzü, iki tepe, tepenin üstünde Nini; isteğe bağlı başlık. Ölçüler piksel olarak verilir.
 async function shot(file, w, h, o){
   await page.setViewportSize({ width: w, height: h });
   await page.evaluate(({ w, h, o, OWL, OWL_AR }) => {
@@ -71,7 +71,7 @@ async function shot(file, w, h, o){
         <ellipse cx="${w * .22}" cy="${h - hill * .1}" rx="${w * .62}" ry="${hill}" fill="#86D873"/>
         <ellipse cx="${w * .86}" cy="${h + hill * .08}" rx="${w * .56}" ry="${hill * .92}" fill="#62C25C"/></svg>`)
       + `<img src="${OWL}" alt="" style="position:absolute;left:${ox}px;top:${oy}px;width:${ow}px;height:${oh}px">`
-      + (o.title ? `<div style="position:absolute;left:0;right:0;top:${oy + oh + s * .05}px;text-align:center;font:800 ${s * .085}px/1 'Baloo 2',sans-serif;color:#1E2A4A">Bubu <span style="font-weight:700;color:#4D5C82">ile İngilizce</span></div>` : '');
+      + (o.title ? `<div style="position:absolute;left:0;right:0;top:${oy + oh + s * .05}px;text-align:center;font:800 ${s * .085}px/1 'Baloo 2',sans-serif;color:#1E2A4A">Nini <span style="font-weight:700;color:#4D5C82">ile İngilizce</span></div>` : '');
   }, { w, h, o, OWL, OWL_AR });
   await page.waitForFunction(() => [...document.querySelectorAll('#stage img')].every(i => i.complete && i.naturalWidth));
   await page.locator('#stage').screenshot({ path: path.join(out, file), omitBackground: !!o.transparent });
@@ -81,7 +81,7 @@ const ICON = { owl: .7, owlTop: .17, hill: .2 };
 await shot('icon-512.png', 512, 512, ICON);
 await shot('icon-192.png', 192, 192, ICON);
 await shot('apple-touch-icon.png', 180, 180, ICON);
-// Kırpılan simgede güvenli alan, ortadaki %80'lik dairedir: Bubu daha küçük ve ortada.
+// Kırpılan simgede güvenli alan, ortadaki %80'lik dairedir: Nini daha küçük ve ortada.
 await shot('maskable-512.png', 512, 512, { owl: .5, owlTop: .26, hill: .2 });
 await shot('favicon-32.png', 32, 32, { owl: .98, owlTop: .01, transparent: true });
 

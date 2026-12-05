@@ -1,4 +1,4 @@
-# Bubu ile İngilizce — ürün kararları
+# Nini ile İngilizce — ürün kararları
 
 Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıcı dostu. Görseller şimdilik ikincil.
 
@@ -23,12 +23,12 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 1. ✅ Yol haritası + akıllı tekrar motoru; 24 durak (öğren, tekerleme, hikâye, market)
 2. ✅ Ödüller evcil hayvana gider (mama, oda eşyası); rastgele sandık, yıldız, albüm ve eski 15 dünya/oyunlar kaldırıldı
 3. ✅ Durak oyun türleri: dinle-dokun, evet/hayır, kutuya koy (sürükle), eşleştirme. 
-4. ✅ Yeni hikâye durakları (Bubu'nun doğum günü, hayvanat bahçesi); evcil hayvanda gardırop ve oda düzenleme; ödüller mama → eşya → kıyafet
+4. ✅ Yeni hikâye durakları (Nini'nin doğum günü, hayvanat bahçesi); evcil hayvanda gardırop ve oda düzenleme; ödüller mama → eşya → kıyafet
 - (Ertelendi) Telaffuz: şimdilik istenmiyor
 4b. ✅ Müfredat 53 durağa çıktı (MUFREDAT.md): tekrar durakları, hareketler ("I can ..."), 5 hikâye, 11 tekerleme
 4c. ✅ Soru-cevap durakları (6) ve 6 yeni hikâye: 65 durak; deneme için bütün duraklar açık (ebeveyn ayarı)
 4d. ✅ Konu grupları: ana sayfada 9 konu kartı, konu içinde sıralı duraklar; 20 yeni durak (85); ilerleme durak kimliğine göre tutulur
-4e. ✅ 3 yeni konu (selamlaşma, zıtlıklar ve yerler, günüm), "Bubu says" oyunu, tekrarlı resimli kitaplar, konu bitirme hediyesi: 12 konu, 111 durak
+4e. ✅ 3 yeni konu (selamlaşma, zıtlıklar ve yerler, günüm), "Nini says" oyunu, tekrarlı resimli kitaplar, konu bitirme hediyesi: 12 konu, 111 durak
 4f. ✅ Evet/hayır turları kaldırıldı (çocuk anlamadı); tutmayan resimler iki resimli anlatımla düzeltildi, resimler büyütüldü; ses hızı 0.82
 4g. ✅ Evcil dost yenilendi: gün 3 kısa bölüm (9 adım), hayvan isteğini söyler, 4 gezi yeri, her gün değişen menü, oyuncak oyunu / saklambaç / arkadaş ziyareti, gövdeye oturan 12 giysi
 4h. ✅ Efekt ve hareket: fizik tabanlı parçacıklar (konfeti, köpük, damla, kalp, ışıltı, kırıntı, yaprak, çamur/kum), ezilme-uzama ve gölge, hava ve çevre canlılığı
@@ -47,10 +47,10 @@ Amaç: çocuklara İngilizceyi eğlendirerek öğretmek; çocuk dostu, kullanıc
 4u. ✅ Sayılar konusu büyüdü (8 → 18 durak): zengin sayı kartı (rakam + parmaklar + nesneler), dokunarak say, sayı treni, roket geri sayımı, doğum günü pastası, renkli balonlar (renk + sayı), rakam çizme, ksilofonlu sayı şarkısı, on sayfalık sayı kitabı; eski sayma oyununun sekiz nesneden dördünü gizleyen yerleşim hatası giderildi (16 konu, 160 durak)
 4v. ✅ Minik Dostum: hayvan sonradan değiştirilebilir. Odaya pati düğmesi eklendi; seçim ekranı yedi hayvanı yeniden gösterir, şimdiki dost kalple işaretlidir. Yalnızca hayvan ve adı değişir; gün, adım, mamalar, oda eşyaları ve kıyafetler korunur. Seçim ekranında tanıtılan kartın sıradan çıkıp ötekilerin üstüne binmesi de düzeltildi (sınıf adı çakışması).
 4w. ✅ Fil ve maymun da gerçek kayıt: fil borazanı ve gibon çağrısı (USC film ses arşivi, Freesound’da craigsmith, CC0; LAION-Freesound derlemesinden alındı). `tools/make-fx.py` FSD50K’de olmayan kayıtları bu derlemeden tek satır okuyarak indirebiliyor. Sınıflandırıcıda fil ve gibon sınıfı olmadığı için bu ikisi otomatik denetimle doğrulanamıyor; kulakla dinlenmeli.
-4x. ✅ Telefona kurulabilir, internetsiz çalışan sürüm: simge ve iPhone/iPad açılış ekranları (Bubu), manifest, çevrimdışı çalışma (`sw.js`; temel dosyalar ilk açılışta, ses paketleri kurulu uygulamada kendiliğinden ya da “Hepsini indir” ile; güncellemede yalnızca değişen dosya iner), yazı tipleri sayfaya gömüldü (dışarıya hiç istek yok), Ebeveyn köşesinde kurulum ve internetsiz durum. Minik Dostum'da hayvanlar tek tek tanıtılır (önce sesi, sonra adı).
+4x. ✅ Telefona kurulabilir, internetsiz çalışan sürüm: simge ve iPhone/iPad açılış ekranları (Nini), manifest, çevrimdışı çalışma (`sw.js`; temel dosyalar ilk açılışta, ses paketleri kurulu uygulamada kendiliğinden ya da “Hepsini indir” ile; güncellemede yalnızca değişen dosya iner), yazı tipleri sayfaya gömüldü (dışarıya hiç istek yok), Ebeveyn köşesinde kurulum ve internetsiz durum. Minik Dostum'da hayvanlar tek tek tanıtılır (önce sesi, sonra adı).
 4y. ✅ Uyku masalları uzadı ve sürükleyici oldu: beş masal 15–16 sayfa (yumuşak sesle yaklaşık 3 dakika), küçük bir dert, nakarat, tahmin ettiren sesler; her masalın sesleri ayrı pakette
 4z. ✅ Sayılar 11–20 ve 21–30: iki yeni konu (12 + 12 durak), onluk mantığı (onlar mavi, birler turuncu, 2×5 onluk kutuları, “Ten and three make thirteen!”), iki yeni oyun (onluk kutusu: yumurta kolisi / elma kasası; sayı yolu: “Hop to fifteen!”), iki basamaklı tren, rakam çizme ve ksilofon, “On üç mü, otuz mu?” dinleme turu (18 konu, 184 durak)
-4aa. ✅ Konu yolu: konu sayfasındaki duraklar kıvrılan bir patikanın üstünde; her konunun kendi gündüz manzarası (çiftlik, gölet, orman, park, taşıtlarda asfalt yol, mevsimlerde ilkbahardan kışa renk değişimi), yol kenarında süsler; Bubu sıradaki durağın önünde bekler, durak bitince bir sonrakine yürür. Gece düzeninde de patika gündüz ve neşeli kalır.
+4aa. ✅ Konu yolu: konu sayfasındaki duraklar kıvrılan bir patikanın üstünde; her konunun kendi gündüz manzarası (çiftlik, gölet, orman, park, taşıtlarda asfalt yol, mevsimlerde ilkbahardan kışa renk değişimi), yol kenarında süsler; Nini sıradaki durağın önünde bekler, durak bitince bir sonrakine yürür. Gece düzeninde de patika gündüz ve neşeli kalır.
 5. ✅ Çocuk profilleri + ebeveyn paneli; profilde yaş grubu seçimi (4–6 / 7–9)
 6. Uygulama olarak paketleme ve mağaza hazırlığı (Capacitor ile Android ve iOS; `MAGAZA.md`)
 7. ✅ Sıradaki yaş grubu: **7–9, okumaya başlayan** (ilk sürüm: 2 okuma bölümü + 2 tema + 4 kitap, 33 durak; `MUFREDAT-7-9.md`)

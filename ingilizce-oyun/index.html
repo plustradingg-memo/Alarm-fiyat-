@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bubu">
+<meta name="apple-mobile-web-app-title" content="Nini">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- açılış ekranları: tools/make-sw.mjs yazar -->
 <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/1320x2868.png">
@@ -75,7 +75,7 @@
 <!-- açılış ekranları: son -->
 </head>
 <body>
-<title>Bubu ile İngilizce</title>
+<title>Nini ile İngilizce</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* yazı tipleri: tools/make-fonts.py yazar */
@@ -487,7 +487,7 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .go-row,.basket-row{flex:none;display:flex;align-items:flex-end;justify-content:center;gap:16px;min-height:92px}
 .end-row{min-height:116px}
 
-/* Bubu'nun balonu: o an söylenen cümle (yetişkin için yazı; çocuk için ses + resim) */
+/* Nini'nin balonu: o an söylenen cümle (yetişkin için yazı; çocuk için ses + resim) */
 .tell{flex:none;display:flex;align-items:flex-end;gap:10px}
 .act-body > .tell{position:relative;z-index:6}   /* uçan roket ve balonlar konuşma balonunun ve üst çubuğun arkasından geçer, üstünü örtmez */
 .owl-say{position:relative;width:62px;flex:none;background:none;border:0;padding:0}
@@ -1014,7 +1014,7 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .trail-bubu.cheer .owl{animation:hop 1.2s ease-in-out 3}
 @keyframes twaddle{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-5px)}}
 @media (prefers-reduced-motion:reduce){ .tdec.sway,.trail-bubu .owl,.trail-bubu.cheer .owl{animation:none} }
-/* büyük-küçük, yer bildirme resimleri; Bubu says; kitap; konu hediyesi */
+/* büyük-küçük, yer bildirme resimleri; Nini says; kitap; konu hediyesi */
 .prep{position:relative;display:inline-block;width:1.12em;height:1.12em;vertical-align:middle}
 .prep .emo{position:absolute;transform:translate(-50%,-50%)}
 .prep .pb{font-size:.6em;left:50%;top:60%;z-index:2}
@@ -2223,7 +2223,7 @@ span.sb-a{cursor:inherit}
 
 <header class="topbar">
   <div class="topbar-in">
-    <button class="logo" data-act="home" aria-label="Ana sayfa"><span id="logo-owl"></span><span class="logo-text">Bubu<small>ile İngilizce</small></span></button>
+    <button class="logo" data-act="home" aria-label="Ana sayfa"><span id="logo-owl"></span><span class="logo-text">Nini<small>ile İngilizce</small></span></button>
     <div class="stats">
       <button class="gear" id="gear" aria-label="Ebeveyn ayarları (basılı tutun)"></button>
     </div>
@@ -2324,7 +2324,7 @@ CATS.push({ id:'actions', tr:'Hareketler', en:'Actions', icon:'🏃', color:'--c
   W('read','okumak','📖',{b:'👀'}), W('sleep','uyumak','🛌'), W('eat','yemek yemek','😋',{b:'🥄'}), W('drink','içmek','🥤') ]});
 CATS.find(c => c.id === 'animals').words.push(W('camel','deve','🐪'));
 CATS.find(c => c.id === 'nature').words.push(W('cactus','kaktüs','🌵'));
-// Hareketlere ekler ("Bubu says" oyunu için)
+// Hareketlere ekler ("Nini says" oyunu için)
 CATS.find(c => c.id === 'actions').words.push(W('jump','zıplamak','🤾',{b:'⬆️'}), W('clap','alkışlamak','👏'), W('walk','yürümek','🚶'), W('climb','tırmanmak','🧗'));
 // 11–30: "Sayılar 11–20" ve "Sayılar 21–30" konuları. Anahtarlar 'numbers:eleven' … 'numbers:twenty-one' … 'numbers:thirty'.
 CATS.find(c => c.id === 'numbers').words.push(W('eleven','on bir',null,{num:11}), W('twelve','on iki',null,{num:12}), W('thirteen','on üç',null,{num:13}), W('fourteen','on dört',null,{num:14}),
@@ -2393,7 +2393,7 @@ const MODES = {
   balloon: { tr:'Balon Patlat', en:'Pop it', ico:'🎈' }
 };
 const PRAISE = ['Great job!','Super!','Well done!','Amazing!','Fantastic!','Excellent!','Brilliant!','Yes!'];
-const HELLOS = ['Hello! I am Bubu.','Hi, friend!',"Let's play!","Let's learn English!",'Hoot hoot! Hello!'];
+const HELLOS = ['Hello! I am Nini.','Hi, friend!',"Let's play!","Let's learn English!",'Hoot hoot! Hello!'];
 const BALLOON_COLORS = ['var(--c-red)','var(--c-orange)','var(--c-yellow)','var(--c-green)','var(--c-teal)','var(--c-blue)','var(--c-violet)','var(--c-pink)'];
 const DIGIT_COLORS = ['var(--c-red)','var(--c-orange)','var(--c-yellow)','var(--c-green)','var(--c-teal)','var(--c-blue)','var(--c-violet)','var(--c-pink)','var(--c-lime)','var(--c-sand)'];
 
@@ -3350,7 +3350,7 @@ function fxCredits(){
 // Resim, yazı tipi ve ses lisansları. Uygulama dağıtılınca MIT ve OFL lisans notlarının yanında gitmesi gerekir.
 function artCredits(){
   return `<details class="credits"><summary>Resimler, yazı tipleri ve konuşmalar</summary>
-    <p><b>Bubu ve emoji resimleri:</b> Microsoft Fluent Emoji (3D). Copyright (c) Microsoft Corporation. MIT lisansı.</p>
+    <p><b>Nini ve emoji resimleri:</b> Microsoft Fluent Emoji (3D). Copyright (c) Microsoft Corporation. MIT lisansı.</p>
     <p><b>Yazı tipleri:</b> Baloo 2 (Copyright 2019 The Baloo 2 Project Authors) ve Nunito (Copyright 2014 The Nunito Project Authors), SIL Open Font License 1.1.</p>
     <p><b>İngilizce konuşmalar</b> Kokoro ses modeliyle (Apache 2.0) üretildi. Ninni ve oyun efektleri uygulamanın içinde üretilir.</p>
     <p lang="en">MIT License. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
@@ -3540,11 +3540,11 @@ function greet(){
   const ok = pathRec().ok, P = agePath(), d = P.filter(st => ok[st.id]).length;
   const nm = (me().name || '').trim(), hi = nm ? `Merhaba ${nm}!` : 'Merhaba!';
   if (AGE79()){
-    if (d === 0) return `${hi} Ben Bubu. Bugün İngilizce okumaya başlıyoruz!`;
+    if (d === 0) return `${hi} Ben Nini. Bugün İngilizce okumaya başlıyoruz!`;
     if (d >= P.length) return 'Bütün okuma ve tema duraklarını bitirdin! Aşağıdaki “Tekrar” bölümü de seni bekliyor.';
     return `Harika gidiyorsun! ${d} durak bitti. Bugün ne okuyoruz?`;
   }
-  if (d === 0) return `${hi} Ben Bubu. Bir konu seç, birlikte İngilizce öğrenelim!`;
+  if (d === 0) return `${hi} Ben Nini. Bir konu seç, birlikte İngilizce öğrenelim!`;
   if (d >= P.length) return 'Bütün durakları bitirdin! İstediğin konuyu yeniden oynayabilirsin.';
   return `Harika gidiyorsun! ${d} durak bitti. Bugün hangi konuyu seçiyorsun?`;
 }
@@ -3553,7 +3553,7 @@ function viewHome(){
   lastGroup = null;
   app.innerHTML = `
     <section class="hero">
-      <button class="owl-btn" data-act="owl" aria-label="Bubu'ya dokun">${owlSVG()}</button>
+      <button class="owl-btn" data-act="owl" aria-label="Nini'ye dokun">${owlSVG()}</button>
       <div class="bubble"><p class="bubble-text" id="greet">${greet()}</p></div>
       ${profiles().length > 1 ? `<button class="who" data-act="who" aria-label="Oynayan: ${profName(me())}. Değiştirmek için dokun"><span class="emo" aria-hidden="true">${me().icon}</span><b>${profName(me())}</b></button>` : ''}
     </section>
@@ -3773,7 +3773,7 @@ function bushSVG(){
 <circle cx="52" cy="30" r="9" style="fill:#7ACB62"/><circle cx="26" cy="50" r="7" style="fill:#7ACB62"/><circle cx="90" cy="50" r="6" style="fill:#7ACB62"/></svg>`;
 }
 const ORB = '<span class="scene-sun" aria-hidden="true"></span><span class="cloud c-a" aria-hidden="true"></span>';
-const tellHTML = () => `<div class="tell"><button class="owl-say" data-act="replay" aria-label="Bubu’yu tekrar dinle">${owlSVG()}</button>
+const tellHTML = () => `<div class="tell"><button class="owl-say" data-act="replay" aria-label="Nini’yi tekrar dinle">${owlSVG()}</button>
   <div class="prompt-bubble tell-bubble"><p id="tell-text" aria-hidden="true"></p><button class="want-pic" id="want-pic" data-act="replay" aria-label="Tekrar dinle" hidden></button></div></div>`;
 const actBar = middle => `<div class="act-bar">
   <button class="act-btn" data-act="exit" aria-label="Ana sayfaya dön">${ICON.home}</button>
@@ -3791,7 +3791,7 @@ const basketBtn = () => `<button class="basket-drop" data-drop id="basket" aria-
 const goRow = (label, hidden) => `<div class="go-row"><button class="next-btn" data-act="next" aria-label="${label}"${hidden ? ' hidden' : ''}>${ICON.play}</button></div>`;
 const emptyRow = '<div class="go-row" aria-hidden="true"></div>';     // ▶'nin yeri boş kalır: sonraki sahnede oraya cevap gelmez
 function glow(el){ if (el) el.classList.add('hint-glow'); }
-function cheerBubu(){ const o = $('.tell .owl'); if (o) retrigger(o, 'cheer'); }
+function cheerNini(){ const o = $('.tell .owl'); if (o) retrigger(o, 'cheer'); }
 // Sırayla zıplama; azaltılmış harekette 1,5 sn durağan halka.
 function hopSeq(el){
   if (!el) return;
@@ -3942,7 +3942,7 @@ function makeTask(){
   return t;
 }
 
-/* ---------- Bubu'nun Pikniği (hikâye) ---------- */
+/* ---------- Nini'nin Pikniği (hikâye) ---------- */
 const PICNIC_STEPS = ['intro', 'teach-apple', 'task-apple', 'teach-red', 'task-red', 'teach-rabbit', 'task-rabbit', 'finale'];
 function viewStory(){
   const APPLE = WORD['fruits:apple'], RED = WORD['colors:red'], RABBIT = WORD['animals:rabbit'];
@@ -3998,11 +3998,11 @@ function viewStory(){
   const STEP = {
     intro(b){
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="stage scene-intro">${ORB}<span class="scene-tree emo" aria-hidden="true">🌳</span><span class="scene-basket">${basketSVG()}</span><span class="scene-flower emo" aria-hidden="true">🌼</span></div></div>` + goRow('Başla');
-      T.bubble('<span lang="tr">Bubu’nun Pikniği</span>');
+      T.bubble('<span lang="tr">Nini’nin Pikniği</span>');
       T.demo = () => pointHand($('.next-btn'));
       if (T.pic) T.later(T.demo, 900);
       const go = [['en', 'Tap the green button!']];
-      T.talk((firstPlay ? [['en', 'Bubu is going on a picnic!'], ['en', "Let's help Bubu!"]] : [['en', "Let's go on a picnic!"]]).concat(go));
+      T.talk((firstPlay ? [['en', 'Nini is going on a picnic!'], ['en', "Let's help Nini!"]] : [['en', "Let's go on a picnic!"]]).concat(go));
       T.setIdle([() => { T.talk(go); const n = $('.next-btn'); if (n) retrigger(n, 'hop'); }]);
     },
     'teach-apple'(b){ teach(b, APPLE, 'Look!'); },
@@ -4032,7 +4032,7 @@ function viewStory(){
           if (w === APPLE){
             done = true; el.classList.add('gone');
             T.fly(from, $('#basket'), w);
-            sfx.good(); confettiAt($('#basket'), 30); cheerBubu();
+            sfx.good(); confettiAt($('#basket'), 30); cheerNini();
             praiseThen(T.talk([['en', A(say(APPLE))], ['en', 'Great job!']]), 600);
             return true;
           }
@@ -4046,7 +4046,7 @@ function viewStory(){
         }
       });
       T.setIdle([() => { T.talk(prompt); demoRow($('#field'), $('#basket')); }, () => glow(appleEl())]);
-      if (!demoing){ T.talk([['en', 'Bubu is hungry!']].concat(prompt), prompt); return; }
+      if (!demoing){ T.talk([['en', 'Nini is hungry!']].concat(prompt), prompt); return; }
       // "Önce ben yapayım": el ekmeğe dokunur, sonra sepete; ekmek sepete girer. İlk oyunda ve resimli modda.
       (async () => {
         const tok = T.step, bread = $('#demo-bread'), basket = $('#basket');
@@ -4087,7 +4087,7 @@ function viewStory(){
         const w = WORD[el.dataset.key];
         if (w === RED){
           done = true; el.classList.add('chosen');
-          sfx.good(); confettiAt(el, 30); cheerBubu();
+          sfx.good(); confettiAt(el, 30); cheerNini();
           praiseThen(T.talk([['en', A(say(RED))], ['en', 'Super!']]), 600);
           return;
         }
@@ -4123,7 +4123,7 @@ function viewStory(){
         el.classList.add('open'); el.classList.remove('peek', 'hint-glow'); el.setAttribute('aria-label', say(w)); el.lang = 'en';
         if (w === RABBIT){
           done = true;
-          sfx.good(); confettiAt(el, 36); cheerBubu();
+          sfx.good(); confettiAt(el, 36); cheerNini();
           praiseThen(T.talk([['en', A(say(RABBIT))], ['en', 'You found it!']]), 700);
           return;
         }
@@ -4143,7 +4143,7 @@ function viewStory(){
           <span class="fin-basket r0">${basketSVG()}<span class="basket-in">${pic(WORD['food:bread'], true)}${pic(APPLE, true)}</span></span>
           <span class="fin-rabbit r2">${pic(RABBIT)}</span></div></div>` + emptyRow;
       T.bubble(`<b lang="en">${A(say(APPLE))} ${A(say(RED))} ${A(say(RABBIT))}</b>`);
-      sfx.win(); confettiBig(); cheerBubu();
+      sfx.win(); confettiBig(); cheerNini();
       let shownDone = false;
       const showDone = () => {
         if (shownDone || !T.alive) return; shownDone = true;
@@ -4263,7 +4263,7 @@ function viewMarket(){
       await T.beat([['en', A(say(shelf[k]))]], 800);
     }
     if (!live()) return;
-    await T.beat([['en', 'Help Bubu shop!']], 600);
+    await T.beat([['en', 'Help Nini shop!']], 600);
     await T.whenActive();
     if (live()) ask(true);
   }
@@ -4274,7 +4274,7 @@ function viewMarket(){
     $('#mk').innerHTML = tellHTML() + `<div class="act-main"><div class="full-basket"><div class="fb-items" id="fb-items">${bought.map(w => `<button class="r-item" data-act="rhear" data-key="${w.key}"><span class="pic" aria-hidden="true">${pic(w)}</span><b lang="en">${say(w)}</b>${S.settings.showTr ? `<small>${w.tr}</small>` : ''}</button>`).join('')}</div><div class="fb-basket"><span class="fb-heap" aria-hidden="true">${bought.map((w, k) => `<span style="--k:${k}">${pic(w, true)}</span>`).join('')}</span>${basketSVG()}</div></div></div><div class="go-row end-row">${nextIdx(mi) > -1 ? endActions(false).replace(/<\/div>\s*$/, `<button class="big-act" data-act="nextstop" data-i="${mi + 1}"><span class="big-round go">${ICON.play}</span><span>Sıradaki</span></button></div>`).replace('big-round go">' + ICON.again, 'big-round">' + ICON.again) : endActions(false)}</div>`;
     try { $('#mk').focus({ preventScroll: true }); } catch (e) {}
     T.bubble('<b lang="en">Thank you!</b>');
-    sfx.win(); confettiBig(); cheerBubu();
+    sfx.win(); confettiBig(); cheerNini();
     (async () => {
       const tok = T.step, live = () => T.alive && tok === T.step;
       await T.beat([['en', 'The basket is full!']], 700);
@@ -4309,7 +4309,7 @@ function viewMarket(){
         el.classList.add('gone'); el.disabled = true; el.removeAttribute('data-item');
         if (el.parentNode) el.parentNode.classList.add('empty');          // boş raf yeri kalır, diğerleri kaymaz
         T.fly(from, $('#basket'), w);
-        sfx.good(); confettiAt($('#basket'), 24); cheerBubu();
+        sfx.good(); confettiAt($('#basket'), 24); cheerNini();
         round++; slots();
         const last = round >= orders.length;
         T.talk([['en', A(say(w))], ['en', 'Thank you!']]).then(ok => ok ? null : T.quiet())
@@ -4423,7 +4423,7 @@ const PET_PLACES = [
 // Gezi iki günde birdir; aynı havadaki her gezide sıradaki yere gidilir.
 const PLACE_BY_WX = { sunny: ['park', 'beach', 'farm', 'forest'], rainy: ['farm', 'forest', 'park'], snowy: ['snow'] };
 const petPlace = r => { const ids = PLACE_BY_WX[petWeather(r).id], n = Math.floor(Math.floor((r.day - 1) / 2) / 3); return PET_PLACES.find(p => p.id === ids[n % ids.length]); };
-// Oyuncak oyunu: Bubu komutu söyler, çocuk doğru oyuncağa dokunur.
+// Oyuncak oyunu: Nini komutu söyler, çocuk doğru oyuncağa dokunur.
 const PET_TOYS = [
   { k: 'toys:ball', cmd: 'Throw the ball!', re: 'Fetch!' }, { k: 'toys:kite', cmd: 'Fly the kite!', re: 'Up, up, up!' },
   { k: 'toys:balloon', cmd: 'Catch the balloon!', re: 'Jump!' }, { k: 'toys:drum', cmd: 'Play the drum!', re: 'Boom, boom, boom!' },
@@ -6017,12 +6017,12 @@ const CH = (id, title, lines) => ({ id, type: 'chant', tr: 'Tekerleme', icon: '�
 // Tekrar durağı: yeni kelime yok; akıllı tekrarın seçtiği en zayıf kelimeler sorulur.
 const RV = id => ({ id, type: 'review', tr: 'Tekrar', icon: '⭐', lines: [] });
 
-// Soru-cevap durağı: Bubu soruyu sorar, çocuk resme / evet-hayır düğmesine dokunarak cevaplar; Bubu tam cümleyle cevabı söyler.
+// Soru-cevap durağı: Nini soruyu sorar, çocuk resme / evet-hayır düğmesine dokunarak cevaplar; Nini tam cümleyle cevabı söyler.
 //   tur: { show?, n?, q, opts, a, ans }  (evet/hayır turu yok: 4–6 yaşta "yanlış cümle" kafa karıştırıyor)
 const QA = (id, tr, icon, model, rounds) => ({ id, type: 'qa', tr, icon, model, qa: rounds, lines: rounds.map(r => [r.a, r.ans]) });
-// "Bubu says": Bubu "Bubu says: jump!" derse çocuk hareketin resmine dokunur (ve kendisi yapar);
-// tricks: "Bubu says" demeden söylenen şaşırtmaca turları (el düğmesi). 4–6 yaşta kullanılmıyor: olumsuz kural kafa karıştırıyor.
-const SAYS = (id, icon, items, tricks) => ({ id, type: 'says', tr: 'Bubu says', icon, items, tricks, lines: items.map(it => [it[0], 'Bubu says: ' + it[1]]) });
+// "Nini says": Nini "Nini says: jump!" derse çocuk hareketin resmine dokunur (ve kendisi yapar);
+// tricks: "Nini says" demeden söylenen şaşırtmaca turları (el düğmesi). 4–6 yaşta kullanılmıyor: olumsuz kural kafa karıştırıyor.
+const SAYS = (id, icon, items, tricks) => ({ id, type: 'says', tr: 'Nini says', icon, items, tricks, lines: items.map(it => [it[0], 'Nini says: ' + it[1]]) });
 // Dallanan macera: çocuk kahramanı ve gidilecek yeri seçer; her yerde bir yol ayrımı daha vardır.
 // Her yerin akışı aynıdır, böylece hangi seçim yapılırsa yapılsın hikâye tutarlı kalır:
 //   varış → bir şey bulunur (first) → yol ayrımı (fork: a / b) → küçük bir sorun çözülür → mutlu son.
@@ -6470,7 +6470,7 @@ const SB_SVG = {
 //   id yerine 'sfx' (ses adı) ya da 'snd' (kelime anahtarı: hayvanın kendi sesi) yazılabilir. find.cue: görev başarılınca oynayan hareketler (cümle no'suz).
 // Büyük Macera'da metindeki {N} seçilen kahramanın adıdır.
 const SB_HEROES = [
-  { e: '🦉', n: 'Bubu', say: 'Bubu the owl!' },
+  { e: '🦉', n: 'Nini', say: 'Nini the owl!' },
   { e: '🐈', n: 'Mimi', say: 'Mimi the cat!', left: 1 },
   { e: '🐕', n: 'Max', say: 'Max the dog!', left: 1 }
 ];
@@ -6507,7 +6507,7 @@ const SB_STORY = {
               t: ['A little duck is in the pond.', '“I am hungry,” says the duck.', '{N} looks in the bag.'], c: [[1, 'duck', 'talk']].concat(SB_BAG_OPEN(2)),
               find: { id: 'bread', ask: 'Find the bread!', yes: '“Here you are, duck!” says {N}.', move: { to: [52, 84], hide: 1 }, sfx: 'munch' } },
             { bg: 'pond', a: [['🌳', 10, 62, 28, { m: 'sway', k: 'nature:tree' }], ['🌳', 90, 60, 26, { m: 'sway', k: 'nature:tree' }], ['🦆', 58, 82, 20, { id: 'duck', k: 'animals:duck', sh: 0, m: 'bob' }], ['H', 26, 97, 24, { id: 'hero', f: 1, m: 'bob' }], ['🌷', 84, 98, 8, { k: 'nature:flower', m: 'sway' }]],
-              t: ['The duck eats the bread. Yum, yum!', '“Thank you, {N}!” says the duck.', 'Now they are friends.'], c: [[0, 'duck', 'hop'], [1, 'duck', 'talk'], [2, 'duck', 'fx', 'hearts'], [2, 'hero', 'hop']] }
+              t: ['The duck eats the bread. Yum, yum!', '“Thank you, friend!” says the duck.', 'Now they are friends.'], c: [[0, 'duck', 'hop'], [1, 'duck', 'talk'], [2, 'duck', 'fx', 'hearts'], [2, 'hero', 'hop']] }
           ] },
         b: { say: 'The big tree!', label: 'The big tree', card: { bg: 'bigtree', a: [['🪁', 60, 32, 18, { sh: 0, r: -14 }], ['🐇', 34, 94, 24, {}]] },
           pages: [
@@ -6540,7 +6540,7 @@ const SB_STORY = {
               t: ['“Look at my sandcastle!” says the crab.', '“It needs a star on top.”', '“I can help!” says {N}.'], c: [[0, 'crab', 'talk'], [1, 'crab', 'talk'], [2, 'hero', 'hop']],
               find: { id: 'star', ask: 'Can you find the star?', yes: 'The star is on the castle!', move: { to: [50, 46.5], w: 9, z: 60 } } },
             { bg: 'castle', a: [['⭐', 50, 46.5, 9, { id: 'star', k: 'nature:star', sh: 0, m: 'twinkle', z: 60 }], ['✨', 39, 40, 7, { sh: 0, m: 'fly' }], ['✨', 62, 36, 6, { sh: 0, m: 'fly' }], ['🦀', 76, 93, 14, { id: 'crab' }], ['H', 18, 90, 22, { id: 'hero', f: 1 }]],
-              t: ['“Wow! Thank you, {N}!”', 'It is the best sandcastle!', 'They dance. Clap, clap, clap!'], c: [[0, 'crab', 'talk'], [1, 'star', 'fx', 'sparkles'], [2, 'crab', 'hop'], [2, 'hero', 'hop']] }
+              t: ['“Wow! Thank you, friend!”', 'It is the best sandcastle!', 'They dance. Clap, clap, clap!'], c: [[0, 'crab', 'talk'], [1, 'star', 'fx', 'sparkles'], [2, 'crab', 'hop'], [2, 'hero', 'hop']] }
           ] } } },
     { id: 'desert', say: 'The desert!', label: 'The desert', card: { bg: 'pyramids', a: [['🐪', 30, 94, 34, {}]] },
       pages: [
@@ -6582,7 +6582,7 @@ const SB_STORY = {
               t: ['A little hedgehog is under the mushroom.', '“I am hungry,” says the hedgehog.', '{N} looks in the bag.'], c: [[1, 'hedgehog', 'talk']].concat(SB_BAG_OPEN(2)),
               find: { id: 'apple', ask: 'Find the apple!', yes: '“Here you are!” says {N}.', move: { to: [57, 96], hide: 1 }, sfx: 'crunch' } },
             { bg: 'forest', a: [['🍄', 70, 85, 26, {}], ['🦔', 66, 95, 16, { id: 'hedgehog', z: 96 }], ['H', 32, 96, 23, { id: 'hero', f: 1, m: 'bob' }]],
-              t: ['The hedgehog eats the apple. Crunch, crunch!', '“Thank you, {N}!”', 'Now they are friends.'], c: [[0, 'hedgehog', 'hop'], [1, 'hedgehog', 'talk'], [2, 'hedgehog', 'fx', 'hearts'], [2, 'hero', 'hop']] }
+              t: ['The hedgehog eats the apple. Crunch, crunch!', '“{N}, thank you!”', 'Now they are friends.'], c: [[0, 'hedgehog', 'hop'], [1, 'hedgehog', 'talk'], [2, 'hedgehog', 'fx', 'hearts'], [2, 'hero', 'hop']] }
           ] },
         b: { say: 'The bees!', label: 'The bees', card: { bg: 'meadow', a: [['🐝', 40, 60, 22, { sh: 0 }], ['🐝', 66, 46, 16, { sh: 0 }], ['🌻', 50, 96, 20, {}]] },
           pages: [
@@ -6607,9 +6607,9 @@ const SB_BOOKS = [
     cover: { bg: 'space', a: [['🚀', 56, 66, 34, { sh: 0, r: -20 }], ['⭐', 26, 44, 9, { sh: 0 }]] },
     pages: [
       { bg: 'park', a: SB_TREES.concat([['🚀', 70, 92, 30, { id: 'rocket', k: 'vehicles:rocket', r: -45 }], ['🦉', 28, 93, 22, { id: 'bubu', in: 'l' }], ['🐕', 48, 94, 20, { id: 'max', f: 1, in: 'l' }]]),
-        t: ['Bubu has a big rocket.', '“Let\'s go to the moon!” says Bubu.', '“Yes! Let\'s go!” says Max.'], c: [[0, 'rocket', 'hop'], [1, 'bubu', 'talk'], [2, 'max', 'hop']] },
+        t: ['Nini has a big rocket.', '“Let\'s go to the moon!” says Nini.', '“Yes! Let\'s go!” says Max.'], c: [[0, 'rocket', 'hop'], [1, 'bubu', 'talk'], [2, 'max', 'hop']] },
       { bg: 'park', a: SB_TREES.concat([['🚀', 56, 92, 34, { id: 'rocket', k: 'vehicles:rocket', r: -45 }]]),
-        t: ['Bubu and Max sit in the rocket.', 'Are you ready?'], c: [[1, 'rocket', 'shake']],
+        t: ['Nini and Max sit in the rocket.', 'Are you ready?'], c: [[1, 'rocket', 'shake']],
         find: { id: 'rocket', ask: 'Three, two, one… Tap the rocket!', yes: 'Whoosh! Up, up, up!', move: { to: [60, -30] }, sfx: 'whoosh' } },
       { bg: 'space', a: [['🚀', 14, 86, 22, { id: 'rocket', k: 'vehicles:rocket', sh: 0, r: -20 }], ['⭐', 72, 30, 7, { id: 's1', k: 'nature:star', sh: 0, m: 'twinkle' }], ['⭐', 40, 20, 5, { id: 's2', k: 'nature:star', sh: 0, m: 'twinkle' }], ['🌕', 86, 44, 22, { id: 'moon', k: 'nature:moon', sh: 0, hid: 1 }]],
         t: ['The rocket flies in space.', 'It is dark. The stars are bright.', '“Look! The moon!” says Max.'], c: [[0, 'rocket', 'to', 60, 56], [1, 's1', 'grow'], [1, 's2', 'grow'], [2, 'moon', 'show'], [2, 'rocket', 'shake']] },   // Max "Ay!" deyince ay görünür
@@ -6619,7 +6619,7 @@ const SB_BOOKS = [
       { bg: 'moon', a: [['🚀', 14, 82, 24, { k: 'vehicles:rocket', r: -45 }], ['🦉', 38, 92, 19, { id: 'bubu' }], ['🐕', 58, 94, 19, { id: 'max', f: 1 }], ['⭐', 84, 72, 8, { k: 'nature:star', sh: 0, m: 'twinkle' }], ['🐁', 84, 93, 12, { id: 'mouse' }]],
         t: ['The mouse is happy.', 'They jump on the moon.', 'Jump, jump, jump!'], c: [[0, 'mouse', 'fx', 'hearts'], [1, 'bubu', 'hop'], [1, 'max', 'hop'], [2, 'mouse', 'hop'], [2, 'bubu', 'hop'], [2, 'max', 'hop']] },
       { bg: 'night', a: [['🦉', 44, 93, 26, { id: 'bubu', in: 'r' }]],
-        t: ['Then they fly home.', 'Bubu looks at the moon.', '“Good night, moon!” says Bubu.'], c: [[2, 'bubu', 'talk']] }
+        t: ['Then they fly home.', 'Nini looks at the moon.', '“Good night, moon!” says Nini.'], c: [[2, 'bubu', 'talk']] }
     ] } },
   { id: 'bk_pirate', tr: 'Korsan Hazinesi', icon: '🏝️', story: { title: 'The Pirate Treasure',
     cover: { bg: 'island', a: [['🌴', 30, 72, 34, {}], ['chest', 56, 94, 26, {}], ['🦜', 36, 40, 12, { sh: 0 }]] },
@@ -6627,7 +6627,7 @@ const SB_BOOKS = [
       { bg: 'beach', a: [['🌴', 12, 70, 34, { m: 'sway' }], ['🗺', 60, 95, 13, { id: 'map' }], ['🐕', 30, 90, 22, { id: 'max', f: 1, in: 'l' }]],
         t: ['Max finds a map on the beach.', '“It is a treasure map!” says Max.', '“Let\'s find the treasure!”'], c: [[0, 'map', 'hop'], [0, 'max', 'feel', '❗'], [1, 'max', 'talk'], [2, 'max', 'talk']] },
       { bg: 'beach', a: [['⛵', 28, 66, 40, { id: 'boat', k: 'vehicles:boat', sh: 0, m: 'bob' }], ['🐕', 22, 50, 13, { id: 'max', sh: 0, z: 71, f: 1, m: 'bob' }], ['🦉', 35, 50, 12, { id: 'bubu', sh: 0, z: 72, m: 'bob' }]],
-        t: ['Max and Bubu get in a boat.', 'They sail on the big blue sea.', 'Up and down, up and down.'], c: [[1, 'boat', 'to', 68, 66], [1, 'max', 'to', 62, 50], [1, 'bubu', 'to', 75, 50], [2, 'boat', 'hop']] },
+        t: ['Max and Nini get in a boat.', 'They sail on the big blue sea.', 'Up and down, up and down.'], c: [[1, 'boat', 'to', 68, 66], [1, 'max', 'to', 62, 50], [1, 'bubu', 'to', 75, 50], [2, 'boat', 'hop']] },
       { bg: 'island', a: [['🌴', 30, 72, 34, { m: 'sway' }], ['🦜', 37, 41, 10, { id: 'parrot', sh: 0, z: 80, m: 'bob' }], ['🐕', 16, 94, 19, { id: 'max', f: 1, in: 'l' }], ['🦉', 30, 97, 17, { id: 'bubu', in: 'l' }]],
         t: ['They come to a little island.', 'A bird says: “Hello! Hello!”'], c: [[1, 'parrot', 'hop']],
         find: { id: 'parrot', ask: 'Can you find the parrot?', yes: '“Follow me!” says the parrot.' } },
@@ -6637,13 +6637,13 @@ const SB_BOOKS = [
         t: ['The treasure is under the X.'], c: [[0, 'x', 'grow']],
         find: { id: 'x', ask: 'Tap the X! Dig, dig, dig!', yes: 'A treasure box!', cue: [['x', 'hide'], ['chest', 'show'], ['chest', 'hop'], ['chest', 'fx', 'sparkles']] } },
       { bg: 'island', a: [['🌴', 30, 72, 34, { m: 'sway' }], ['🦜', 72, 74, 10, { id: 'parrot', sh: 0, z: 80, m: 'bob' }], ['chest', 72, 99, 20, { id: 'chest' }], ['chestgold', 72, 99, 20, { id: 'gold', hid: 1 }], ['👑', 73, 85, 9, { id: 'crown', z: 99, sh: 0, hid: 1 }], ['🐕', 54, 94, 19, { id: 'max', f: 1 }], ['🦉', 40, 97, 17, { id: 'bubu' }]],
-        t: ['The box is full of gold!', 'Max puts on the crown.', '“Hooray!” say Max and Bubu.'], c: [[0, 'chest', 'hide'], [0, 'gold', 'show'], [0, 'crown', 'show'], [0, 'gold', 'fx', 'sparkles'], [1, 'crown', 'to', 59, 76, 10], [2, 'max', 'hop'], [2, 'bubu', 'hop'], [2, 'parrot', 'spin']] }
+        t: ['The box is full of gold!', 'Max puts on the crown.', '“Hooray!” say Max and Nini.'], c: [[0, 'chest', 'hide'], [0, 'gold', 'show'], [0, 'crown', 'show'], [0, 'gold', 'fx', 'sparkles'], [1, 'crown', 'to', 59, 76, 10], [2, 'max', 'hop'], [2, 'bubu', 'hop'], [2, 'parrot', 'spin']] }
     ] } },
   { id: 'bk_dragon', tr: 'Küçük Ejderha', icon: '🐉', story: { title: 'The Little Dragon',
     cover: { bg: 'cave', a: [['🐉', 62, 88, 36, {}], ['🔥', 30, 94, 16, { sh: 0 }]] },
     pages: [
       { bg: 'forest', a: [['🍄', 86, 92, 11, {}], ['🦉', 24, 96, 20, { id: 'bubu', in: 'l' }], ['🐈', 46, 96, 20, { id: 'mimi', f: 1, in: 'l' }], ['🐕', 68, 96, 20, { id: 'max', f: 1, in: 'l' }]],
-        t: ['Bubu, Mimi and Max walk in the forest.', 'They hear a big sound. Roar!', '“What is that?” says Mimi.'], c: [[1, 'sfx', 'roar'], [1, 'bubu', 'shake'], [1, 'mimi', 'shake'], [1, 'max', 'shake'], [1, 'max', 'feel', '❗'], [2, 'mimi', 'talk']] },
+        t: ['Nini, Mimi and Max walk in the forest.', 'They hear a big sound. Roar!', '“What is that?” says Mimi.'], c: [[1, 'sfx', 'roar'], [1, 'bubu', 'shake'], [1, 'mimi', 'shake'], [1, 'max', 'shake'], [1, 'max', 'feel', '❗'], [2, 'mimi', 'talk']] },
       { bg: 'cave', a: [['🌲', 6, 74, 26, {}], ['hot', 64, 84, 34, { id: 'cave', h: 38 }], ['eyes', 64, 76, 16, { id: 'cave', sh: 0, m: 'twinkle' }], ['🐉', 64, 86, 30, { id: 'dragon', hid: 1 }], ['🦉', 12, 90, 17, { id: 'bubu' }], ['🐈', 26, 95, 17, { id: 'mimi', f: 1 }], ['🐕', 40, 97, 17, { id: 'max', f: 1 }]],
         t: ['They see a big, dark cave.', 'Two yellow eyes look at them.', 'Who is in the cave?'], c: [[1, 'cave', 'grow'], [2, 'bubu', 'feel', '❓']],
         find: { id: 'cave', ask: 'Tap the cave!', yes: 'It is a little dragon!', cue: [['cave', 'hide'], ['dragon', 'show'], ['dragon', 'hop']] } },
@@ -6696,14 +6696,14 @@ const SB_BOOKS = [
     cover: { bg: 'farm', a: [['🐔', 34, 94, 28, { f: 1 }], ['🐥', 66, 96, 16, {}]] },
     pages: [
       { bg: 'farm', a: [['🐔', 30, 93, 19, { id: 'hen', k: 'animals:chicken', f: 1 }], ['🦉', 58, 92, 18, { id: 'bubu', in: 'r' }]],
-        t: ['Mother hen is sad.', '“Where is my baby chick?”', '“Let\'s look!” says Bubu.'], c: [[0, 'hen', 'shake'], [0, 'hen', 'feel', '💧'], [1, 'hen', 'talk'], [2, 'bubu', 'hop']] },
+        t: ['Mother hen is sad.', '“Where is my baby chick?”', '“Let\'s look!” says Nini.'], c: [[0, 'hen', 'shake'], [0, 'hen', 'feel', '💧'], [1, 'hen', 'talk'], [2, 'bubu', 'hop']] },
       { bg: 'farm', a: [['🐔', 12, 94, 16, { id: 'hen', k: 'animals:chicken', f: 1 }], ['🦉', 28, 93, 16, { id: 'bubu' }], ['🐄', 56, 88, 26, { id: 'cow', k: 'animals:cow' }], ['🐖', 86, 96, 19, { id: 'pig' }]],
         t: ['They ask the cow and the pig.', '“Moo! Not here,” says the cow.', '“Oink! Not here,” says the pig.'], c: [[1, 'snd', 'animals:cow'], [1, 'cow', 'talk'], [2, 'pig', 'talk']] },
       { bg: 'farm', a: [['🐔', 12, 94, 16, { id: 'hen', k: 'animals:chicken', f: 1 }], ['🦉', 28, 93, 16, { id: 'bubu' }], ['🐑', 52, 88, 19, { id: 'sheep', k: 'animals:sheep' }], ['🐥', 82, 80, 9, { id: 'chick', hid: 1, sh: 0, z: 80 }], ['hay', 82, 90, 20, { id: 'hay', z: 90 }]],
         t: ['They ask the sheep.', '“Baa! Look in the hay!” says the sheep.'], c: [[1, 'snd', 'animals:sheep'], [1, 'sheep', 'talk']],
         find: { id: 'hay', ask: 'Tap the hay!', yes: 'Cheep, cheep! Here is the baby chick!', cue: [['hay', 'shake'], ['chick', 'show'], ['chick', 'to', 82, 70], ['chick', 'hop']] } },
       { bg: 'farm', a: [['🐔', 36, 94, 19, { id: 'hen', k: 'animals:chicken', f: 1 }], ['🐥', 56, 96, 10, { id: 'chick' }], ['🦉', 14, 92, 17, { id: 'bubu' }], ['hay', 86, 90, 20, {}]],
-        t: ['The baby chick was sleeping!', 'Mother hen is happy.', '“Thank you, Bubu!” says the hen.'], c: [[0, 'chick', 'hop'], [1, 'hen', 'fx', 'hearts'], [2, 'hen', 'talk']] },
+        t: ['The baby chick was sleeping!', 'Mother hen is happy.', '“Nini, thank you!” says the hen.'], c: [[0, 'chick', 'hop'], [1, 'hen', 'fx', 'hearts'], [2, 'hen', 'talk']] },
       { bg: 'farm', a: [['🐄', 20, 88, 24, { id: 'cow', k: 'animals:cow' }], ['🐖', 46, 96, 18, { id: 'pig' }], ['🐑', 68, 88, 18, { id: 'sheep', k: 'animals:sheep' }], ['🐔', 88, 96, 15, { id: 'hen', k: 'animals:chicken' }], ['🐥', 76, 98, 8, { id: 'chick' }]],
         t: ['Now all the animals sing.', 'Moo! Oink! Baa! Cheep!', 'What a happy farm!'], c: [[1, 'snd', 'animals:cow'], [1, 'cow', 'hop'], [1, 'pig', 'hop'], [1, 'sheep', 'hop'], [1, 'chick', 'hop'], [2, 'hen', 'fx', 'notes']] },
       { bg: 'sunset', a: [['🐄', 18, 90, 24, { id: 'cow', k: 'animals:cow' }], ['🐔', 46, 95, 18, { id: 'hen', k: 'animals:chicken', f: 1 }], ['🐥', 62, 97, 10, { id: 'chick' }], ['🐖', 84, 96, 18, { id: 'pig' }]],
@@ -6718,12 +6718,12 @@ const SB_BOOKS = [
         t: ['Mimi looks under the bed.', 'No teddy!'], c: [[0, 'mimi', 'to', 86, 95, 22], [1, 'mimi', 'shake'], [1, 'mimi', 'feel', '❓']],
         find: { id: 'box', ask: 'Look in the box! Tap the box!', yes: 'No teddy. Only a sock!', cue: [['box', 'shake'], ['sock', 'show'], ['sock', 'to', 62, 66], ['sock', 'hop']] } },
       { bg: 'park', a: SB_TREES.concat([['🐈', 30, 93, 22, { id: 'mimi', f: 1, in: 'l' }], ['🦉', 62, 92, 22, { id: 'bubu', in: 'r' }]]),
-        t: ['Mimi goes to the park.', '“Bubu, can you help me?”', '“Yes! Let\'s look!” says Bubu.'], c: [[1, 'mimi', 'talk'], [2, 'bubu', 'hop']] },
+        t: ['Mimi goes to the park.', '“Nini, can you help me?”', '“Yes! Let\'s look!” says Nini.'], c: [[1, 'mimi', 'talk'], [2, 'bubu', 'hop']] },
       { bg: 'bigtree', a: [['🧸', 56, 34, 12, { id: 'teddy', k: 'toys:teddy bear', sh: 0, z: 50, r: 10 }], ['🐦', 67, 30, 8, { id: 'bird', k: 'animals:bird', sh: 0, z: 51, m: 'bob' }], ['🐈', 36, 93, 20, { id: 'mimi', f: 1 }], ['🦉', 14, 94, 21, { id: 'bubu' }]],
-        t: ['They look and look.', 'Bubu looks up.'], c: [[0, 'mimi', 'hop'], [1, 'bubu', 'hop']],
+        t: ['They look and look.', 'Nini looks up.'], c: [[0, 'mimi', 'hop'], [1, 'bubu', 'hop']],
         find: { id: 'teddy', ask: 'Can you find the teddy?', yes: 'Teddy is in the tree!' } },
       { bg: 'bigtree', a: [['🧸', 56, 34, 12, { id: 'teddy', k: 'toys:teddy bear', sh: 0, z: 61, r: 10 }], ['🐦', 67, 30, 8, { id: 'bird', k: 'animals:bird', sh: 0, z: 51, m: 'bob' }], ['🐈', 36, 93, 20, { id: 'mimi', f: 1 }], ['🦉', 14, 94, 21, { id: 'bubu', z: 60, sh: 0 }]],
-        t: ['Bubu flies up, up, up.', 'Bubu gets Teddy.', '“Thank you, Bubu!” says Mimi.'], c: [[0, 'bubu', 'to', 50, 44], [1, 'bubu', 'to', 54, 93], [1, 'teddy', 'to', 46, 94], [2, 'mimi', 'hop'], [2, 'mimi', 'fx', 'hearts']] },
+        t: ['Nini flies up, up, up.', 'Nini gets Teddy.', '“Thank you, Nini!” says Mimi.'], c: [[0, 'bubu', 'to', 50, 44], [1, 'bubu', 'to', 54, 93], [1, 'teddy', 'to', 46, 94], [2, 'mimi', 'hop'], [2, 'mimi', 'fx', 'hearts']] },
       { bg: 'night', a: [['🐈', 74, 62, 20, { id: 'mimi' }], ['🧸', 88, 62, 12, { id: 'teddy', k: 'toys:teddy bear', sh: 0, z: 100 }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['💤', 60, 32, 8, { id: 'zzz', sh: 0, m: 'fly', hid: 1 }]],
         t: ['Now it is night.', 'Mimi hugs Teddy.', 'Good night, Mimi. Good night, Teddy.'], c: [[1, 'teddy', 'to', 80, 63, 12], [1, 'mimi', 'fx', 'hearts'], [2, 'zzz', 'show']] }
     ] } },
@@ -6739,7 +6739,7 @@ const SB_BOOKS = [
         t: ['Brr! It is very cold.', 'The snowman needs a hat.'], c: [[0, 'bubu', 'shake'], [0, 'mimi', 'shake']],
         find: { id: 'hat', ask: 'Can you find the hat?', yes: 'A hat for the snowman!', move: { to: [58, 59.5], w: 13, z: 99 } } },
       { bg: 'snow', a: [['🌲', 8, 60, 22, {}], ['snowman', 58, 90, 30, {}], ['🥕', 58, 69, 6, { k: 'vegetables:carrot', sh: 0, z: 99 }], ['🎩', 58, 59.5, 13, { k: 'clothes:hat', sh: 0, z: 99 }], ['🧣', 30, 97, 10, { id: 'scarf', k: 'clothes:scarf', z: 99 }], ['🦉', 14, 90, 18, { id: 'bubu' }], ['🐧', 88, 93, 15, { id: 'penguin', in: 'r' }]],
-        t: ['A little penguin comes.', '“Brr! I am cold,” says the penguin.', 'Bubu gives the penguin a scarf.'], c: [[1, 'penguin', 'shake'], [2, 'scarf', 'to', 88, 88, 9], [2, 'penguin', 'fx', 'hearts']] },
+        t: ['A little penguin comes.', '“Brr! I am cold,” says the penguin.', 'Nini gives the penguin a scarf.'], c: [[1, 'penguin', 'shake'], [2, 'scarf', 'to', 88, 88, 9], [2, 'penguin', 'fx', 'hearts']] },
       { bg: 'snow', a: [['snowman', 14, 80, 18, {}], ['🛷', 74, 68, 20, { id: 'sled', sh: 0 }], ['🦉', 69, 60, 13, { id: 'bubu', sh: 0, z: 80 }], ['🐈', 79, 61, 13, { id: 'mimi', sh: 0, z: 81 }], ['🐧', 22, 96, 15, { id: 'penguin' }]],
         t: ['Now they all play.', 'They go down the hill. Whee!', 'Fast, fast, fast!'], c: [[1, 'sled', 'to', 46, 94], [1, 'bubu', 'to', 41, 86], [1, 'mimi', 'to', 51, 87], [2, 'penguin', 'hop']] },
       { bg: 'room', a: [['🦉', 26, 93, 22, { id: 'bubu' }], ['🐈', 50, 93, 22, { id: 'mimi', f: 1 }], ['🐧', 73, 88, 18, { id: 'penguin' }], ['tbl', 50, 99, 74, { sh: 0, z: 96 }],
@@ -6750,16 +6750,16 @@ const SB_BOOKS = [
     cover: { bg: 'party', a: [['🎂', 50, 95, 26, {}], ['🎈', 24, 46, 14, { sh: 0 }], ['🎈', 76, 42, 14, { sh: 0 }], ['🎁', 80, 96, 16, {}]] },
     pages: [
       { bg: 'room', a: [['🦉', 30, 93, 22, { id: 'bubu', in: 'l' }], ['🐈', 56, 94, 22, { id: 'mimi', in: 'r' }]],
-        t: ['Today is Max\'s birthday.', 'Shh! It is a surprise.', 'Bubu and Mimi make a party.'], c: [[1, 'bubu', 'talk'], [2, 'bubu', 'hop'], [2, 'mimi', 'hop']] },
+        t: ['Today is Max\'s birthday.', 'Shh! It is a surprise.', 'Nini and Mimi make a party.'], c: [[1, 'bubu', 'talk'], [2, 'bubu', 'hop'], [2, 'mimi', 'hop']] },
       { bg: 'party', a: [['🦉', 16, 93, 20, { id: 'bubu' }], ['🐈', 86, 94, 20, { id: 'mimi' }], ['🎈', 34, 52, 13, { id: 'b1', k: 'toys:balloon', sh: 0, hid: 1, m: 'fly' }], ['🎈', 48, 44, 13, { id: 'b2', k: 'toys:balloon', sh: 0, hid: 1, m: 'fly' }], ['🎈', 62, 52, 13, { id: 'b3', k: 'toys:balloon', sh: 0, hid: 1, m: 'fly' }]],
-        t: ['Bubu has balloons.', 'One, two, three balloons!', 'Up, up, up they go!'], c: [[0, 'b1', 'show'], [1, 'b2', 'show'], [1, 'b3', 'show'], [2, 'b1', 'hop'], [2, 'b2', 'hop'], [2, 'b3', 'hop']] },
+        t: ['Nini has balloons.', 'One, two, three balloons!', 'Up, up, up they go!'], c: [[0, 'b1', 'show'], [1, 'b2', 'show'], [1, 'b3', 'show'], [2, 'b1', 'hop'], [2, 'b2', 'hop'], [2, 'b3', 'hop']] },
       { bg: 'party', a: [['🎈', 34, 52, 13, { k: 'toys:balloon', sh: 0, m: 'fly' }], ['🎈', 48, 44, 13, { k: 'toys:balloon', sh: 0, m: 'fly' }], ['🎈', 62, 52, 13, { k: 'toys:balloon', sh: 0, m: 'fly' }], ['🎂', 48, 96, 18, { id: 'cake', hid: 1 }], ['🐈', 70, 94, 20, { id: 'mimi' }], ['🦉', 16, 93, 20, { id: 'bubu' }], ['🎁', 92, 66, 11, { id: 'gift' }]],
         t: ['Mimi makes a big cake.', 'Yum! It has candles.'], c: [[0, 'cake', 'show'], [0, 'cake', 'hop'], [1, 'cake', 'fx', 'sparkles']],
         find: { id: 'gift', ask: 'Where is the gift? Can you find the gift?', yes: 'Here it is! A gift for Max.', move: { to: [30, 97], w: 13 } } },
       { bg: 'partyx', a: [['🎈', 34, 52, 13, { k: 'toys:balloon', sh: 0, m: 'fly' }], ['🎈', 48, 44, 13, { k: 'toys:balloon', sh: 0, m: 'fly' }], ['🎈', 62, 52, 13, { k: 'toys:balloon', sh: 0, m: 'fly' }], ['door', 75, 68.7, 32, { id: 'door', sh: 0, z: 30 }], ['🎂', 48, 96, 18, {}], ['🎁', 30, 97, 13, {}], ['🦉', 14, 90, 20, { id: 'bubu' }], ['🐈', 56, 94, 20, { id: 'mimi' }]],
         t: ['Max is coming! Quick, hide!', 'Shh! Be quiet.', 'Knock, knock!'], c: [[0, 'bubu', 'to', -14, 90], [0, 'mimi', 'to', 114, 94], [2, 'sfx', 'tap'], [2, 'door', 'shake']] },
       { bg: 'partyx', a: [['🎈', 34, 52, 13, { k: 'toys:balloon', sh: 0, m: 'fly' }], ['🎈', 48, 44, 13, { k: 'toys:balloon', sh: 0, m: 'fly' }], ['🎈', 62, 52, 13, { k: 'toys:balloon', sh: 0, m: 'fly' }], ['door', 75, 68.7, 32, { id: 'door', sh: 0, z: 30 }], ['dooropen', 75, 68.7, 32, { id: 'open', sh: 0, z: 31, hid: 1 }], ['🎂', 48, 96, 18, {}], ['🎁', 30, 97, 13, {}], ['🐕', 75, 69, 12, { id: 'max', z: 90, hid: 1 }], ['🦉', -14, 90, 20, { id: 'bubu' }], ['🐈', 114, 94, 20, { id: 'mimi' }]],
-        t: ['Max opens the door.', '“Surprise!” say Bubu and Mimi.', '“Happy birthday, Max!”'], c: [[0, 'sfx', 'whoosh'], [0, 'door', 'hide'], [0, 'open', 'show'], [0, 'max', 'show'], [0, 'max', 'to', 68, 93, 22], [1, 'bubu', 'to', 12, 90], [1, 'mimi', 'to', 90, 94], [1, 'max', 'fx', 'sparkles'], [1, 'max', 'feel', '❗'], [2, 'max', 'hop'], [2, 'bubu', 'talk'], [2, 'mimi', 'talk']] },
+        t: ['Max opens the door.', '“Surprise!” say Nini and Mimi.', '“Happy birthday, Max!”'], c: [[0, 'sfx', 'whoosh'], [0, 'door', 'hide'], [0, 'open', 'show'], [0, 'max', 'show'], [0, 'max', 'to', 68, 93, 22], [1, 'bubu', 'to', 12, 90], [1, 'mimi', 'to', 90, 94], [1, 'max', 'fx', 'sparkles'], [1, 'max', 'feel', '❗'], [2, 'max', 'hop'], [2, 'bubu', 'talk'], [2, 'mimi', 'talk']] },
       { bg: 'party', a: [['🎈', 34, 52, 13, { k: 'toys:balloon', sh: 0, m: 'fly' }], ['🎈', 48, 44, 13, { k: 'toys:balloon', sh: 0, m: 'fly' }], ['🎈', 62, 52, 13, { k: 'toys:balloon', sh: 0, m: 'fly' }], ['🎂', 48, 96, 18, { id: 'cake' }], ['🍰', 48, 96, 11, { id: 'slice', hid: 1 }], ['🎁', 30, 97, 13, {}], ['🐕', 70, 93, 21, { id: 'max' }], ['🦉', 12, 90, 20, { id: 'bubu' }], ['🐈', 90, 94, 19, { id: 'mimi' }]],
         t: ['They eat the cake. Yum, yum!', 'They dance and sing.', 'What a happy birthday!'], c: [[0, 'sfx', 'munch'], [0, 'cake', 'hide'], [0, 'slice', 'show'], [0, 'max', 'hop'], [1, 'bubu', 'hop'], [1, 'mimi', 'hop'], [1, 'max', 'hop'], [1, 'max', 'fx', 'notes']] }
     ] } }
@@ -6779,46 +6779,46 @@ const SB_OWL = (x, w) => ['🦉', x == null ? 50 : x, 93, w || 22, { id: 'bubu' 
 const SB_FARMNIGHT = a => ({ bg: 'farm', dusk: [60, 52], a });
 const SB_SEANIGHT = a => ({ bg: 'water', dusk: [76, 50], a });
 const SB_CAVENIGHT = a => ({ bg: 'cave', dusk: [70, 70], a });
-const SB_ABOARD = x => [['⛵', x, 76, 30, { id: 'boat', sh: 0, z: 60 }], ['🦉', x - 4, 71, 11, { id: 'bubu', sh: 0, z: 61 }]];      // Bubu kayıkta
+const SB_ABOARD = x => [['⛵', x, 76, 30, { id: 'boat', sh: 0, z: 60 }], ['🦉', x - 4, 71, 11, { id: 'bubu', sh: 0, z: 61 }]];      // Nini kayıkta
 const SB_DRAGON = ['🐉', 62, 93, 32, { id: 'dragon', z: 320, cls: 'dim' }];
 // Mağaraya dönünce: ejderha mağaranın ağzında, yıldız içeride, mağaranın içi sıcak ışıkla dolu.
 const SB_HOME = (glow, nap) => [['glow', 64.5, 83.33, 31, { id: 'glow', sh: 0, z: 305, hid: glow ? 0 : 1 }], ['🐉', 64, 80, 24, { id: 'dragon', z: 320, cls: nap ? 'dim sleep' : 'dim' }]];
 const SB_NIGHT = [
-  { id: 'night1', tr: 'İyi geceler Bubu', icon: '🌙', story: { title: 'Good night, Bubu', calm: 1,
+  { id: 'night1', tr: 'İyi geceler Nini', icon: '🌙', story: { title: 'Good night, Nini', calm: 1,
     cover: { bg: 'night', a: [['🦉', 76, 62, 21, { cls: 'sleep' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 63, 58, 13, { z: 100 }]] },
     pages: [
       { bg: 'sunset', a: [['🦉', 26, 95, 23, { id: 'bubu' }], ['🐦', 72, 34, 7, { id: 'bird', sh: 0, m: 'fly' }]],
-        t: ['Once upon a time, there was a little owl.', 'The little owl was called Bubu.'], c: [[0, 'bird', 'to', 44, 24], [1, 'bubu', 'wave']] },
+        t: ['Once upon a time, there was a little owl.', 'The little owl was called Nini.'], c: [[0, 'bird', 'to', 44, 24], [1, 'bubu', 'wave']] },
       { bg: 'park', dusk: [334, 52], a: SB_TREES.concat(SB_SKYSTARS(0)),
         t: ['One night, the big round moon came up.', 'The stars came out, one by one.'], c: [[1, 's1', 'show'], [1, 's2', 'show', 450], [1, 's3', 'show', 900], [1, 's4', 'show', 1350], [1, 's5', 'show', 1800]] },
       { bg: 'night', a: SB_INBED.concat([['🧸', 63, 58, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }]]),
-        t: ['It was time for bed.', 'But Bubu was not sleepy.', "“I can't sleep,” said Bubu."], c: [[1, 'bubu', 'hop'], [2, 'bubu', 'shake']] },
+        t: ['It was time for bed.', 'But Nini was not sleepy.', "“I can't sleep,” said Nini."], c: [[1, 'bubu', 'hop'], [2, 'bubu', 'shake']] },
       { bg: 'night', a: SB_INBED.concat([['🧸', 63, 58, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], SB_GLINT(30, 34), SB_GLINT(18, 46, 'sp2', 6)]),
-        t: ['The kind old moon looked in the window.', '“How do my friends go to sleep?” asked Bubu.', '“Fly out and ask them,” said the moon.'], c: [[0, 'sp', 'show'], [0, 'sp2', 'show', 500], [1, 'bubu', 'talk'], [2, 'sp', 'grow']] },
+        t: ['The kind old moon looked in the window.', '“How do my friends go to sleep?” asked Nini.', '“Fly out and ask them,” said the moon.'], c: [[0, 'sp', 'show'], [0, 'sp2', 'show', 500], [1, 'bubu', 'talk'], [2, 'sp', 'grow']] },
       { bg: 'park', dusk: [334, 52], a: SB_TREES.concat([['🦉', 14, 46, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }]], SB_SKYSTARS(5)),
-        t: ['So Bubu flew out into the night.', 'Flap, flap, flap, over the quiet park.'], c: [[0, 'bubu', 'to', 36, 40], [1, 'bubu', 'to', 64, 48]] },
+        t: ['So Nini flew out into the night.', 'Flap, flap, flap, over the quiet park.'], c: [[0, 'bubu', 'to', 36, 40], [1, 'bubu', 'to', 64, 48]] },
       { bg: 'yard', dusk: [338, 46], a: [['🦉', 8, 50, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }], ['🐕', 66, 93, 22, { id: 'dog', k: 'animals:dog', hid: 1, z: 320, cls: 'dim' }], ['bedb', 66, 97, 34, { sh: 0, z: 319, cls: 'dim' }], ['bedf', 66, 97, 34, { sh: 0, z: 321, cls: 'dim' }]],
-        t: ['Flap, flap, flap, to the garden.', 'Woof, woof. “Hello, Bubu,” said a little dog.', '“How do you go to sleep?” asked Bubu.'], c: [[0, 'bubu', 'to', 36, 56], [1, 'dog', 'show', 900], [2, 'bubu', 'talk']] },
+        t: ['Flap, flap, flap, to the garden.', 'Woof, woof. “Hello, Nini,” said a little dog.', '“How do you go to sleep?” asked Nini.'], c: [[0, 'bubu', 'to', 36, 56], [1, 'dog', 'show', 900], [2, 'bubu', 'talk']] },
       { bg: 'yard', dusk: [338, 46], a: [['🦉', 36, 56, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }], ['🐕', 66, 93, 22, { id: 'dog', k: 'animals:dog', z: 320, cls: 'dim' }], ['bedb', 66, 97, 34, { sh: 0, z: 319, cls: 'dim' }], ['bedf', 66, 97, 34, { sh: 0, z: 321, cls: 'dim' }], SB_ZZZ(58, 73)],
-        t: ['“I turn around, one, two, three,” said the dog.', '“Good night, Bubu.” And the dog fell asleep.', 'But Bubu was still not sleepy.'], c: [[0, 'dog', 'spin'], [1, 'dog', 'talk'], [1, 'dog', 'to', 66, 96, 20], [1, 'z', 'show', 1200], [1, 'dog', 'nap', 1200], [2, 'bubu', 'hop']] },
+        t: ['“I turn around, one, two, three,” said the dog.', '“Good night, Nini.” And the dog fell asleep.', 'But Nini was still not sleepy.'], c: [[0, 'dog', 'spin'], [1, 'dog', 'talk'], [1, 'dog', 'to', 66, 96, 20], [1, 'z', 'show', 1200], [1, 'dog', 'nap', 1200], [2, 'bubu', 'hop']] },
       { bg: 'garden', dusk: [60, 46], a: [['🦉', 6, 54, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }], ['🐔', 62, 93, 20, { id: 'hen', z: 320, cls: 'dim' }], ['🐥', 46, 95, 9, { id: 'chick', hid: 1, z: 321, cls: 'dim' }], ['🐥', 78, 95, 9, { id: 'chick', f: 1, hid: 1, z: 321, cls: 'dim' }]],
-        t: ['Flap, flap, flap, to the little red house.', 'Cheep, cheep. “Hello, Bubu,” said two chicks.', '“How do you go to sleep?” asked Bubu.'], c: [[0, 'bubu', 'to', 36, 54], [1, 'chick', 'show', 900], [2, 'bubu', 'talk']] },
+        t: ['Flap, flap, flap, to the little red house.', 'Cheep, cheep. “Hello, Nini,” said two chicks.', '“How do you go to sleep?” asked Nini.'], c: [[0, 'bubu', 'to', 36, 54], [1, 'chick', 'show', 900], [2, 'bubu', 'talk']] },
       { bg: 'garden', dusk: [60, 46], a: [['🦉', 36, 54, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }], ['🐔', 62, 93, 20, { id: 'hen', z: 320, cls: 'dim' }], ['🐥', 46, 95, 9, { id: 'ch1', z: 321, cls: 'dim' }], ['🐥', 78, 95, 9, { id: 'ch2', f: 1, z: 321, cls: 'dim' }], SB_ZZZ(64, 64)],
-        t: ['“We give our mother a big hug,” said the chicks.', '“Good night, Bubu.” And the chicks fell asleep.', 'Bubu gave a little yawn.'], c: [[0, 'ch1', 'to', 54, 95], [0, 'ch2', 'to', 70, 95], [0, 'hen', 'feel', '❤'], [1, 'ch1', 'talk'], [1, 'z', 'show', 1200], [1, 'ch1', 'nap', 1200], [1, 'ch2', 'nap', 1200], [2, 'bubu', 'grow']] },
+        t: ['“We give our mother a big hug,” said the chicks.', '“Good night, Nini.” And the chicks fell asleep.', 'Nini gave a little yawn.'], c: [[0, 'ch1', 'to', 54, 95], [0, 'ch2', 'to', 70, 95], [0, 'hen', 'feel', '❤'], [1, 'ch1', 'talk'], [1, 'z', 'show', 1200], [1, 'ch1', 'nap', 1200], [1, 'ch2', 'nap', 1200], [2, 'bubu', 'grow']] },
       { bg: 'bigtree', dusk: [334, 52], a: [['🦉', 8, 50, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }], ['🐦', 58, 36, 10, { id: 'bird', k: 'animals:bird', sh: 0, hid: 1, z: 320, cls: 'dim' }]],
-        t: ['Flap, flap, flap, to the old tree.', 'Tweet, tweet. “Hello, Bubu,” said a little bird.', '“How do you go to sleep?” asked Bubu.'], c: [[0, 'bubu', 'to', 32, 54], [1, 'bird', 'show', 900], [2, 'bubu', 'talk']] },
+        t: ['Flap, flap, flap, to the old tree.', 'Tweet, tweet. “Hello, Nini,” said a little bird.', '“How do you go to sleep?” asked Nini.'], c: [[0, 'bubu', 'to', 32, 54], [1, 'bird', 'show', 900], [2, 'bubu', 'talk']] },
       { bg: 'bigtree', dusk: [334, 52], a: [['🦉', 32, 54, 14, { id: 'bubu', sh: 0, m: 'fly', z: 320, cls: 'dim' }], ['🐦', 58, 36, 10, { id: 'bird', k: 'animals:bird', sh: 0, z: 320, cls: 'dim' }], SB_ZZZ(68, 24)],
-        t: ['“I tuck my head under my wing,” said the bird.', '“Good night, Bubu.” And the bird fell asleep.', 'Bubu gave a big, big yawn.'], c: [[0, 'bird', 'to', 58, 36, 8], [1, 'bird', 'talk'], [1, 'z', 'show', 1200], [1, 'bird', 'nap', 1200], [2, 'bubu', 'grow']] },
+        t: ['“I tuck my head under my wing,” said the bird.', '“Good night, Nini.” And the bird fell asleep.', 'Nini gave a big, big yawn.'], c: [[0, 'bird', 'to', 58, 36, 8], [1, 'bird', 'talk'], [1, 'z', 'show', 1200], [1, 'bird', 'nap', 1200], [2, 'bubu', 'grow']] },
       { bg: 'night', a: [['🦉', 26, 40, 11, { id: 'bubu', sh: 0 }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 63, 58, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 93, 24, { id: 'cat', k: 'animals:cat', z: 95 }], ['bedb', 30, 97, 36, { sh: 0, z: 94 }], ['bedf', 30, 97, 36, { sh: 0, z: 96 }], SB_ZZZ(42, 64)],
-        t: ['Flap... flap... Bubu flew home, slow and sleepy.', 'On the soft rug, the cat fell asleep too.'], c: [[0, 'bubu', 'to', 76, 62, 21], [1, 'cat', 'to', 30, 95, 22], [1, 'cat', 'nap', 600], [1, 'z', 'show', 1200]] },
+        t: ['Flap... flap... Nini flew home, slow and sleepy.', 'On the soft rug, the cat fell asleep too.'], c: [[0, 'bubu', 'to', 76, 62, 21], [1, 'cat', 'to', 30, 95, 22], [1, 'cat', 'nap', 600], [1, 'z', 'show', 1200]] },
       { bg: 'night', a: [['🦉', 76, 62, 21, { id: 'bubu' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 63, 58, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 95, 22, { id: 'cat', k: 'animals:cat', cls: 'sleep', z: 95 }], ['bedb', 30, 97, 36, { sh: 0, z: 94 }], ['bedf', 30, 97, 36, { sh: 0, z: 96 }], ['💤', 42, 64, 7, { id: 'z2', sh: 0, m: 'fly', z: 400 }]],
-        t: ['Bubu turned around, one, two, three, like the dog.', 'Bubu hugged the teddy bear, like the chicks.'], c: [[0, 'bubu', 'spin'], [1, 'teddy', 'to', 68, 62, 13], [1, 'bubu', 'feel', '❤']] },
+        t: ['Nini turned around, one, two, three, like the dog.', 'Nini hugged the teddy bear, like the chicks.'], c: [[0, 'bubu', 'spin'], [1, 'teddy', 'to', 68, 62, 13], [1, 'bubu', 'feel', '❤']] },
       { bg: 'night', a: [['🦉', 76, 62, 21, { id: 'bubu' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 68, 62, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 95, 22, { id: 'cat', k: 'animals:cat', cls: 'sleep', z: 95 }], ['bedb', 30, 97, 36, { sh: 0, z: 94 }], ['bedf', 30, 97, 36, { sh: 0, z: 96 }], ['💤', 42, 64, 7, { id: 'z2', sh: 0, m: 'fly', z: 400 }]],
-        t: ['Bubu tucked in under the blanket, like the bird.', 'So warm, so soft, so sleepy.'], c: [[0, 'bubu', 'to', 78, 66, 20]] },
+        t: ['Nini tucked in under the blanket, like the bird.', 'So warm, so soft, so sleepy.'], c: [[0, 'bubu', 'to', 78, 66, 20]] },
       { bg: 'night', a: [['🦉', 78, 66, 20, { id: 'bubu' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 68, 62, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 95, 22, { id: 'cat', k: 'animals:cat', cls: 'sleep', z: 95 }], ['bedb', 30, 97, 36, { sh: 0, z: 94 }], ['bedf', 30, 97, 36, { sh: 0, z: 96 }], ['💤', 42, 64, 7, { id: 'z2', sh: 0, m: 'fly', z: 400 }], SB_GLINT(30, 34), SB_GLINT(18, 46, 'sp2', 6)],
         t: ['Then the kind old moon looked in again.', '“Close your eyes, little owl,” said the moon.', '“I will watch over you.”'], c: [[0, 'sp', 'show'], [0, 'sp2', 'show', 500], [2, 'sp', 'grow']] },
       { bg: 'night', a: [['🦉', 78, 66, 20, { id: 'bubu' }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }], ['🧸', 68, 62, 13, { id: 'teddy', k: 'toys:teddy bear', z: 100 }], ['🐈', 30, 95, 22, { id: 'cat', k: 'animals:cat', cls: 'sleep', z: 95 }], ['bedb', 30, 97, 36, { sh: 0, z: 94 }], ['bedf', 30, 97, 36, { sh: 0, z: 96 }], ['💤', 42, 64, 7, { id: 'z2', sh: 0, m: 'fly', z: 400 }], SB_ZZZ(64, 34)],
-        t: ['So Bubu closed two sleepy eyes.', 'And Bubu slept all night long.', 'Good night, Bubu. Sweet dreams.'], c: [[0, 'bubu', 'nap', 600], [1, 'z', 'show']] }
+        t: ['So Nini closed two sleepy eyes.', 'And Nini slept all night long.', 'Good night, Nini. Sweet dreams.'], c: [[0, 'bubu', 'nap', 600], [1, 'z', 'show']] }
     ] } },
   { id: 'night2', tr: 'Küçük Yıldız', icon: '🌜', story: { title: 'The Little Star', calm: 1,
     cover: SB_FARMNIGHT([['🐄', 30, 90, 28, {}], ['🐑', 72, 92, 20, {}], ['⭐', 56, 36, 14, { sh: 0, z: 410, m: 'twinkle' }]]),
@@ -6874,11 +6874,11 @@ const SB_NIGHT = [
       ['⭐', 93, 34, 4.5, { sh: 0, z: 410, m: 'twinkle' }]].concat(SB_SKYSTARS(9, SB_SKY.concat([[36, 37], [6, 13], [57, 36], [21, 38]]))) },
     pages: [
       { bg: 'park', dusk: [334, 52], a: [['🦉', 50, 93, 22, { id: 'bubu', z: 320, cls: 'dim' }]],
-        t: ['Once upon a time, the night sky was dark.', 'Only the moon was up, big and round.', '“Where are the stars?” said Bubu.'], c: [[2, 'bubu', 'feel', '❓']] },
+        t: ['Once upon a time, the night sky was dark.', 'Only the moon was up, big and round.', '“Where are the stars?” said Nini.'], c: [[2, 'bubu', 'feel', '❓']] },
       { bg: 'park', dusk: [334, 52], a: [['🦉', 50, 93, 22, { id: 'bubu', z: 320, cls: 'dim' }], SB_GLINT(50, 60, 'sp', 10)],
-        t: ['“I want to count ten stars,” said Bubu.', 'So Bubu made a wish.', '“Little stars, little stars, please come out!”'], c: [[0, 'bubu', 'talk'], [1, 'sp', 'show'], [2, 'bubu', 'talk']] },
+        t: ['“I want to count ten stars,” said Nini.', 'So Nini made a wish.', '“Little stars, little stars, please come out!”'], c: [[0, 'bubu', 'talk'], [1, 'sp', 'show'], [2, 'bubu', 'talk']] },
       { bg: 'park', dusk: [334, 52], a: [['🦉', 50, 93, 22, { id: 'bubu', z: 320, cls: 'dim' }]].concat(SB_SKYSTARS(0, SB_SKY.slice(0, 1))),
-        t: ['One star came out.', '“Only one star,” said Bubu.', '“My voice is too small to call them all.”'], c: [[0, 's1', 'show'], [1, 'bubu', 'talk'], [2, 'bubu', 'talk']] },
+        t: ['One star came out.', '“Only one star,” said Nini.', '“My voice is too small to call them all.”'], c: [[0, 's1', 'show'], [1, 'bubu', 'talk'], [2, 'bubu', 'talk']] },
       { bg: 'park', dusk: [334, 52], a: [['🦉', 50, 93, 22, { id: 'bubu', z: 320, cls: 'dim' }], ['🦔', 25, 95, 15, { id: 'hog', z: 320, cls: 'dim', f: 1, in: 'l' }]].concat(SB_SKYSTARS(1, SB_SKY.slice(0, 1))),
         t: ['Pat, pat, pat. A little hedgehog came by.', '“I can help you call,” said the hedgehog.'], c: [[1, 'hog', 'talk']] },
       { bg: 'park', dusk: [334, 52], a: [['🦉', 50, 93, 22, { id: 'call', z: 320, cls: 'dim' }], ['🦔', 25, 95, 15, { id: 'call', z: 320, cls: 'dim', f: 1 }]].concat(SB_SKYSTARS(1, SB_SKY.slice(0, 3))),
@@ -6888,28 +6888,28 @@ const SB_NIGHT = [
       { bg: 'park', dusk: [334, 52], a: [['🦉', 50, 93, 22, { id: 'call', z: 320, cls: 'dim' }], ['🦔', 25, 95, 15, { id: 'call', z: 320, cls: 'dim', f: 1 }], ['🐁', 75, 96, 12, { id: 'call', z: 320, cls: 'dim' }]].concat(SB_SKYSTARS(3, SB_SKY)),
         t: ['“Little stars, little stars, please come out!”', 'Four stars.', 'Five stars!'], c: [[0, 'call', 'talk'], [1, 's4', 'show'], [2, 's5', 'show']] },
       { bg: 'park', dusk: [334, 52], a: [['🦉', 50, 93, 22, { id: 'bubu', z: 320, cls: 'dim' }], ['🦔', 25, 95, 15, { id: 'fr', z: 320, cls: 'dim', f: 1 }], ['🐁', 75, 96, 12, { id: 'fr', z: 320, cls: 'dim' }]].concat(SB_SKYSTARS(5, SB_SKY.concat([[36, 37], [6, 13], [57, 36], [21, 38]]).slice(0, 7))),
-        t: ["“Let's call one more time,” said Bubu.", '“Little stars, little stars, please come out!”', 'Six stars. Seven stars.'],
+        t: ["“Let's call one more time,” said Nini.", '“Little stars, little stars, please come out!”', 'Six stars. Seven stars.'],
         c: [[0, 'bubu', 'talk'], [1, 'bubu', 'talk'], [1, 'fr', 'talk'], [2, 's6', 'show'], [2, 's7', 'show', 1100]] },
       { bg: 'park', dusk: [334, 52], a: [['🦉', 50, 93, 22, { id: 'bubu', z: 320, cls: 'dim' }], ['🦔', 25, 95, 15, { id: 'fr', z: 320, cls: 'dim', f: 1 }], ['🐁', 75, 96, 12, { id: 'fr', z: 320, cls: 'dim' }]].concat(SB_SKYSTARS(7, SB_SKY.concat([[36, 37], [6, 13], [57, 36], [21, 38]]))),
-        t: ['Eight stars. Nine stars!', '“Where is star number ten?” said Bubu.', 'The friends looked and looked.'],
+        t: ['Eight stars. Nine stars!', '“Where is star number ten?” said Nini.', 'The friends looked and looked.'],
         c: [[0, 's8', 'show'], [0, 's9', 'show', 1100], [1, 'bubu', 'feel', '❓'], [2, 'fr', 'turn']] },
       { bg: 'park', dusk: [334, 52], a: [['🦉', 50, 93, 22, { id: 'call', z: 320, cls: 'dim' }], ['🦔', 25, 95, 15, { id: 'call', z: 320, cls: 'dim', f: 1 }], ['🐁', 75, 96, 12, { id: 'call', z: 320, cls: 'dim', f: 1 }],
         ['⭐', 89.5, 18.5, 4.5, { id: 'bs', sh: 0, z: 301, m: 'twinkle' }]].concat(SB_SKYSTARS(9, SB_SKY.concat([[36, 37], [6, 13], [57, 36], [21, 38]]))),
         t: ['Look! A baby star was hiding behind the moon.', '“Little star, little star, please come out!”'], c: [[0, 'bs', 'grow'], [1, 'call', 'talk']] },
       { bg: 'park', dusk: [334, 52], a: [['🦉', 50, 93, 22, { id: 'call', z: 320, cls: 'dim' }], ['🦔', 25, 95, 15, { id: 'call', z: 320, cls: 'dim', f: 1 }], ['🐁', 75, 96, 12, { id: 'call', z: 320, cls: 'dim', f: 1 }],
         ['⭐', 89.5, 18.5, 4.5, { id: 'bs', sh: 0, z: 301, m: 'twinkle' }]].concat(SB_SKYSTARS(9, SB_SKY.concat([[36, 37], [6, 13], [57, 36], [21, 38]]))),
-        t: ['“Peekaboo!” said the baby star.', '“Ten!” said Bubu. “Ten little stars!”'], c: [[0, 'bs', 'to', 93, 34], [0, 'bs', 'talk'], [1, 'call', 'cheer']] },
+        t: ['“Peekaboo!” said the baby star.', '“Ten!” said Nini. “Ten little stars!”'], c: [[0, 'bs', 'to', 93, 34], [0, 'bs', 'talk'], [1, 'call', 'cheer']] },
       { bg: 'park', dusk: [334, 52], lit: [50, 72], a: [['🦉', 50, 93, 22, { id: 'bubu', z: 320, cls: 'dim' }], ['🦔', 25, 95, 15, { id: 'hog', z: 320, cls: 'dim', f: 1 }], ['🐁', 75, 96, 12, { id: 'mouse', z: 320, cls: 'dim' }],
         ['⭐', 93, 34, 4.5, { id: 'bs', sh: 0, z: 410, m: 'twinkle' }]].concat(SB_SKYSTARS(9, SB_SKY.concat([[36, 37], [6, 13], [57, 36], [21, 38]]))),
         t: ['Now the sky was full of light.', 'The stars danced, and the moon smiled.'], c: [[1, 's2', 'grow'], [1, 's6', 'grow'], [1, 'bs', 'grow']] },
       { bg: 'park', dusk: [334, 52], a: [['🦉', 50, 93, 22, { id: 'bubu', z: 320, cls: 'dim' }], ['🦔', 25, 95, 15, { id: 'hog', z: 320, cls: 'dim', f: 1 }], ['🐁', 75, 96, 12, { id: 'mouse', z: 320, cls: 'dim' }],
         ['⭐', 93, 34, 4.5, { id: 'bs', sh: 0, z: 410, m: 'twinkle' }]].concat(SB_SKYSTARS(9, SB_SKY.concat([[36, 37], [6, 13], [57, 36], [21, 38]]))),
-        t: ['Yawn! The mouse curled up in the soft grass.', 'Yawn! The hedgehog curled up into a ball.', '“Good night, friends,” said Bubu softly.'],
+        t: ['Yawn! The mouse curled up in the soft grass.', 'Yawn! The hedgehog curled up into a ball.', '“Good night, friends,” said Nini softly.'],
         c: [[0, 'mouse', 'to', 75, 98, 9], [0, 'mouse', 'nap', 1000], [1, 'hog', 'to', 25, 97, 11], [1, 'hog', 'spin'], [1, 'hog', 'nap', 1100], [2, 'bubu', 'wave']] },
       { bg: 'night', a: [['🦉', 27, 42, 9, { id: 'bubu', sh: 0 }], ['quilt', 69, 82, 33, { sh: 0, z: 99 }]].concat(
         [[19, 21], [23.5, 24.5], [19.5, 29.5], [29.5, 19.5], [34.5, 19], [18.5, 40.5], [23, 45], [18.5, 50], [30.5, 41.5]].map(q => ['⭐', q[0], q[1], 3, { id: 'w', sh: 0, z: 400, m: 'twinkle' }]),
         [['⭐', 34.5, 48, 2.2, { id: 'w', sh: 0, z: 400, m: 'twinkle' }]]),
-        t: ['Then Bubu flew home to a soft, warm bed.', 'Ten little stars shone in the window.', 'Bubu counted them, again and again.'], c: [[0, 'bubu', 'to', 76, 62, 21], [1, 'w', 'grow'], [2, 'bubu', 'talk']] },
+        t: ['Then Nini flew home to a soft, warm bed.', 'Ten little stars shone in the window.', 'Nini counted them, again and again.'], c: [[0, 'bubu', 'to', 76, 62, 21], [1, 'w', 'grow'], [2, 'bubu', 'talk']] },
       { bg: 'night', a: SB_INBED.concat(
         [[19, 21, 'wa'], [23.5, 24.5, 'wa'], [19.5, 29.5, 'wa'], [29.5, 19.5, 'wa'], [34.5, 19, 'wa'], [18.5, 40.5, 'wb'], [23, 45, 'wb'], [18.5, 50, 'wb'], [30.5, 41.5, 'wc']].map(q => ['⭐', q[0], q[1], 3, { id: q[2], sh: 0, z: 400, m: 'twinkle' }]),
         [['⭐', 34.5, 48, 2.2, { id: 'wd', sh: 0, z: 400, m: 'twinkle' }]]),
@@ -6917,7 +6917,7 @@ const SB_NIGHT = [
       { bg: 'night', a: SB_INBED.concat(
         [[19, 21, 'wa'], [23.5, 24.5, 'wa'], [19.5, 29.5, 'wa'], [29.5, 19.5, 'wa'], [34.5, 19, 'wa'], [18.5, 40.5, 'wb'], [23, 45, 'wb'], [18.5, 50, 'wb'], [30.5, 41.5, 'wc']].map(q => ['⭐', q[0], q[1], 3, { id: q[2], sh: 0, z: 400, m: 'twinkle' }]),
         [['⭐', 34.5, 48, 2.2, { id: 'wd', sh: 0, z: 400, m: 'twinkle' }], SB_ZZZ(64, 34)]),
-        t: ['Nine...', 'And Bubu fell fast asleep.', 'Good night, stars. Sweet dreams.'], c: [[0, 'wc', 'grow'], [1, 'bubu', 'nap'], [1, 'z', 'show']] }
+        t: ['Nine...', 'And Nini fell fast asleep.', 'Good night, stars. Sweet dreams.'], c: [[0, 'wc', 'grow'], [1, 'bubu', 'nap'], [1, 'z', 'show']] }
     ] } },
   { id: 'night4', tr: 'Ay Kayığı', icon: '⛵', story: { title: 'The Moon Boat', calm: 1,
     cover: SB_SEANIGHT([['⛵', 50, 86, 40, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 45, 79, 15, { id: 'bubu', sh: 0, z: 321, cls: 'dim' }], ['✨', 82, 46, 8, { sh: 0, z: 400 }]].concat(SB_SKYSTARS(5, SB_SKY_R))),
@@ -6925,44 +6925,44 @@ const SB_NIGHT = [
       { bg: 'beach', dusk: [76, 50], a: [['⛵', 66, 62, 26, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], SB_GLINT(80, 40, 'sp', 7)].concat(SB_SKYSTARS(5, SB_SKY_R)),
         t: ['Once upon a time, there was a little boat.', 'Every night, the boat sailed to Dreamland.'], c: [[0, 'boat', 'grow'], [1, 'sp', 'show']] },
       { bg: 'beach', dusk: [76, 50], a: [['⛵', 66, 62, 26, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 24, 95, 21, { id: 'bubu', z: 320, cls: 'dim', in: 'l' }], ['✨', 80, 40, 7, { sh: 0, m: 'fly', z: 400 }]].concat(SB_SKYSTARS(5, SB_SKY_R)),
-        t: ['Bubu the little owl sat on the sand.', '“What is Dreamland like?” asked Bubu.'], c: [[1, 'bubu', 'feel', '❓']] },
+        t: ['Nini the little owl sat on the sand.', '“What is Dreamland like?” asked Nini.'], c: [[1, 'bubu', 'feel', '❓']] },
       { bg: 'beach', dusk: [76, 50], a: [['⛵', 66, 62, 26, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 24, 95, 21, { id: 'bubu', z: 321, cls: 'dim' }], ['✨', 80, 40, 7, { sh: 0, m: 'fly', z: 400 }]].concat(SB_SKYSTARS(5, SB_SKY_R)),
-        t: ['“Please take me with you,” said Bubu.', '“Hop in!” said the little boat.', 'And Bubu hopped into the little boat.'], c: [[0, 'bubu', 'wave'], [1, 'boat', 'talk'], [2, 'bubu', 'to', 63, 58, 10]] },
+        t: ['“Please take me with you,” said Nini.', '“Hop in!” said the little boat.', 'And Nini hopped into the little boat.'], c: [[0, 'bubu', 'wave'], [1, 'boat', 'talk'], [2, 'bubu', 'to', 63, 58, 10]] },
       Object.assign(SB_SEANIGHT([['⛵', 22, 76, 30, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 18, 71, 11, { id: 'bubu', sh: 0, z: 321, cls: 'dim' }], ['✨', 80, 48, 7, { sh: 0, m: 'fly', z: 400 }]].concat(SB_SKYSTARS(5, SB_SKY_R))),
         { t: ['The boat sailed over the quiet sea.', 'Swish, swish, swish, went the little waves.'], c: [[0, 'boat', 'to', 52, 76], [0, 'bubu', 'to', 48, 71]] }),
       Object.assign(SB_SEANIGHT([['⛵', 52, 76, 30, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 48, 71, 11, { id: 'bubu', sh: 0, z: 321, cls: 'dim' }], ['✨', 80, 48, 7, { sh: 0, m: 'fly', z: 400 }],
         SB_GLINT(19, 52, 'g1', 5), SB_GLINT(24, 59, 'g1', 5), SB_GLINT(30, 66, 'g2', 6), SB_GLINT(36, 73, 'g2', 6)].concat(SB_SKYSTARS(5, SB_SKY_R))),
-        { t: ['The moon made a path of light on the sea.', '“Is this Dreamland?” asked Bubu.', '“Not yet,” said the little boat.'], c: [[0, 'g1', 'show'], [0, 'g2', 'show', 800], [1, 'bubu', 'talk'], [2, 'boat', 'talk']] }),
+        { t: ['The moon made a path of light on the sea.', '“Is this Dreamland?” asked Nini.', '“Not yet,” said the little boat.'], c: [[0, 'g1', 'show'], [0, 'g2', 'show', 800], [1, 'bubu', 'talk'], [2, 'boat', 'talk']] }),
       Object.assign(SB_SEANIGHT([['⛵', 34, 76, 30, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 30, 71, 11, { id: 'bubu', sh: 0, z: 321, cls: 'dim' }],
         ['🐳', 76, 104, 30, { id: 'whale', sh: 0, hid: 1, z: 320, cls: 'dim' }], SB_GLINT(70, 86, 'sp', 6), SB_GLINT(82, 80, 'sp', 5)].concat(SB_SKYSTARS(5, SB_SKY_R))),
-        { t: ['Blub, blub, blub, went the water.', '“Who is there?” asked Bubu.', 'A big blue whale came up to say hello.'], c: [[0, 'sp', 'show'], [1, 'bubu', 'talk'], [2, 'whale', 'show'], [2, 'whale', 'to', 76, 95]] }),
+        { t: ['Blub, blub, blub, went the water.', '“Who is there?” asked Nini.', 'A big blue whale came up to say hello.'], c: [[0, 'sp', 'show'], [1, 'bubu', 'talk'], [2, 'whale', 'show'], [2, 'whale', 'to', 76, 95]] }),
       Object.assign(SB_SEANIGHT([['⛵', 34, 76, 30, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 30, 71, 11, { id: 'bubu', sh: 0, z: 321, cls: 'dim' }],
         ['🐳', 76, 95, 30, { id: 'whale', sh: 0, z: 320, cls: 'dim' }], ['🎵', 62, 50, 10, { id: 'n', sh: 0, hid: 1, m: 'fly', z: 410 }], ['🎵', 74, 38, 9, { id: 'n', sh: 0, hid: 1, m: 'fly', z: 410 }]].concat(SB_SKYSTARS(5, SB_SKY_R))),
-        { t: ['“Good night, Bubu,” sang the whale.', '“Good night, whale,” said Bubu.', 'Then the whale went down, down, down.'], c: [[0, 'n', 'show'], [1, 'bubu', 'talk'], [2, 'whale', 'to', 76, 135], [2, 'n', 'hide']] }),
+        { t: ['“Good night, Nini,” sang the whale.', '“Good night, whale,” said Nini.', 'Then the whale went down, down, down.'], c: [[0, 'n', 'show'], [1, 'bubu', 'talk'], [2, 'whale', 'to', 76, 135], [2, 'n', 'hide']] }),
       Object.assign(SB_SEANIGHT([['⛵', 28, 76, 30, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 24, 71, 11, { id: 'bubu', sh: 0, z: 321, cls: 'dim' }], ['✨', 80, 48, 7, { sh: 0, m: 'fly', z: 400 }],
         ['🪨', 80, 93, 22, { id: 'rock', sh: 0, z: 322, cls: 'dim' }]].concat(SB_SKYSTARS(5, SB_SKY_R))),
-        { t: ['They sailed on and on, to a big gray rock.', '“Is this Dreamland?” asked Bubu.', '“Not yet,” said the little boat.'], c: [[0, 'boat', 'to', 42, 76], [0, 'bubu', 'to', 38, 71], [1, 'bubu', 'talk'], [2, 'boat', 'talk']] }),
+        { t: ['They sailed on and on, to a big gray rock.', '“Is this Dreamland?” asked Nini.', '“Not yet,” said the little boat.'], c: [[0, 'boat', 'to', 42, 76], [0, 'bubu', 'to', 38, 71], [1, 'bubu', 'talk'], [2, 'boat', 'talk']] }),
       Object.assign(SB_SEANIGHT([['⛵', 42, 76, 30, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 38, 71, 11, { id: 'bubu', sh: 0, z: 321, cls: 'dim' }],
         ['🐙', 80, 90, 17, { id: 'oct', sh: 0, hid: 1, z: 321, cls: 'dim' }], ['🪨', 80, 93, 22, { id: 'rock', sh: 0, z: 322, cls: 'dim' }]].concat(SB_SKYSTARS(5, SB_SKY_R))),
-        { t: ['A little octopus looked over the rock.', 'It waved good night with all eight arms.', '“Good night, octopus,” said Bubu.'], c: [[0, 'oct', 'show'], [0, 'oct', 'to', 80, 70], [1, 'oct', 'wave'], [2, 'bubu', 'talk']] }),
+        { t: ['A little octopus looked over the rock.', 'It waved good night with all eight arms.', '“Good night, octopus,” said Nini.'], c: [[0, 'oct', 'show'], [0, 'oct', 'to', 80, 70], [1, 'oct', 'wave'], [2, 'bubu', 'talk']] }),
       { bg: 'sea', dusk: [-200, -200], lit: [52, 78], a: [['⛵', 50, 27, 22, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 47, 23, 8, { id: 'bubu', sh: 0, z: 321, cls: 'dim' }],
         ['🐢', 30, 93, 21, { id: 'turtle', sh: 0, z: 320, cls: 'dim sleep' }], ['🐟', 68, 66, 13, { sh: 0, z: 320, cls: 'dim sleep' }], ['🐠', 82, 82, 10, { sh: 0, z: 320, cls: 'dim sleep' }], SB_ZZZ(40, 74), SB_ZZZ(76, 52, 'z2')],
         t: ['“Hush,” said the little boat.', 'The turtle was sleeping.', 'The little fish were sleeping too.'], c: [[0, 'boat', 'talk'], [1, 'z', 'show'], [2, 'z2', 'show']] },
       { bg: 'island', dusk: [330, 54], a: [['⛵', 10, 66, 24, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 7, 62, 9, { id: 'bubu', sh: 0, z: 321, cls: 'dim' }]].concat(SB_SKYSTARS(5)),
-        t: ['At last, the boat came to a little island.', '“Is this Dreamland?” asked Bubu.', '“Yes,” said the little boat. “We are here.”'], c: [[0, 'boat', 'to', 20, 66], [0, 'bubu', 'to', 17, 62], [1, 'bubu', 'talk'], [2, 'boat', 'talk']] },
+        t: ['At last, the boat came to a little island.', '“Is this Dreamland?” asked Nini.', '“Yes,” said the little boat. “We are here.”'], c: [[0, 'boat', 'to', 20, 66], [0, 'bubu', 'to', 17, 62], [1, 'bubu', 'talk'], [2, 'boat', 'talk']] },
       { bg: 'island', dusk: [330, 54], lit: [46, 74], a: [['⛵', 20, 66, 24, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 17, 62, 9, { id: 'bubu', sh: 0, z: 321, cls: 'dim' }],
         ['🦀', 72, 77, 12, { id: 'crab', hid: 1, z: 320, cls: 'dim' }]].concat(SB_SKYSTARS(5)),
-        t: ['Bubu hopped out onto the sand.', 'Click, click! “Good night,” said a little red crab.', '“Good night, crab,” said Bubu.'], c: [[0, 'bubu', 'to', 44, 88, 18], [1, 'crab', 'show'], [1, 'crab', 'hop'], [2, 'bubu', 'talk']] },
+        t: ['Nini hopped out onto the sand.', 'Click, click! “Good night,” said a little red crab.', '“Good night, crab,” said Nini.'], c: [[0, 'bubu', 'to', 44, 88, 18], [1, 'crab', 'show'], [1, 'crab', 'hop'], [2, 'bubu', 'talk']] },
       { bg: 'island', dusk: [330, 54], lit: [46, 74], a: [['⛵', 20, 66, 24, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 44, 88, 18, { id: 'bubu', z: 321, cls: 'dim' }], ['🐚', 26, 95, 7, { sh: 0, z: 320, cls: 'dim' }],
         ['🦀', 72, 77, 12, { id: 'crab', z: 320, cls: 'dim' }], SB_GLINT(30, 62, 'sp', 6), SB_GLINT(60, 58, 'sp', 5)].concat(SB_SKYSTARS(5).map(s => [s[0], s[1], s[2], 8, Object.assign({}, s[4], { id: 'stars' })])),
         t: ['It was Dreamland, soft and still.', 'The sand was soft and warm.', 'The stars were big and bright.'], c: [[0, 'sp', 'show'], [2, 'stars', 'grow']] },
       { bg: 'island', dusk: [330, 54], lit: [48, 78], a: [['⛵', 20, 66, 24, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 44, 88, 18, { id: 'bubu', z: 321, cls: 'dim' }], ['🦉', 60, 65, 18, { id: 'bubu2', z: 321, cls: 'dim', r: -80, hid: 1 }],
         ['🐚', 26, 95, 7, { sh: 0, z: 320, cls: 'dim' }], ['🦀', 72, 77, 12, { id: 'crab', z: 320, cls: 'dim' }],
         ['🎵', 9, 82, 8, { id: 'n', sh: 0, hid: 1, m: 'fly', z: 410 }], ['🎵', 90, 70, 7, { id: 'n', sh: 0, hid: 1, m: 'fly', z: 410 }]].concat(SB_SKYSTARS(5).map(s => [s[0], s[1], s[2], 8, s[4]])),
-        t: ['Bubu gave a big, sleepy yawn.', 'Bubu lay down under the stars.', 'Swish... swish... sang the little waves.'], c: [[0, 'bubu', 'grow'], [1, 'bubu', 'hide'], [1, 'bubu2', 'show'], [2, 'n', 'show']] },
+        t: ['Nini gave a big, sleepy yawn.', 'Nini lay down under the stars.', 'Swish... swish... sang the little waves.'], c: [[0, 'bubu', 'grow'], [1, 'bubu', 'hide'], [1, 'bubu2', 'show'], [2, 'n', 'show']] },
       { bg: 'island', dusk: [330, 54], a: [['⛵', 20, 66, 24, { id: 'boat', sh: 0, z: 320, cls: 'dim' }], ['🦉', 60, 65, 18, { id: 'bubu', z: 321, cls: 'dim', r: -80 }],
         ['🐚', 26, 95, 7, { sh: 0, z: 320, cls: 'dim' }], ['🦀', 72, 77, 12, { id: 'crab', z: 320, cls: 'dim' }], SB_ZZZ(40, 74)].concat(SB_SKYSTARS(5).map(s => [s[0], s[1], s[2], 8, s[4]])),
-        t: ['Slowly, slowly, Bubu closed both eyes.', 'The little boat waited until morning.', 'Good night, Bubu. Sweet dreams.'], c: [[0, 'bubu', 'nap', 400], [0, 'z', 'show', 900], [1, 'boat', 'grow']] }
+        t: ['Slowly, slowly, Nini closed both eyes.', 'The little boat waited until morning.', 'Good night, Nini. Sweet dreams.'], c: [[0, 'bubu', 'nap', 400], [0, 'z', 'show', 900], [1, 'boat', 'grow']] }
     ] } },
   { id: 'night5', tr: 'Küçük Ejderha', icon: '🐉', story: { title: 'The Little Dragon', calm: 1,
     cover: Object.assign(SB_CAVENIGHT([['🐉', 60, 93, 34, { z: 320, cls: 'dim' }], ['⭐', 38, 44, 12, { sh: 0, z: 410, m: 'twinkle' }]]), { lit: [38, 40] }),
@@ -7017,15 +7017,15 @@ const SB_NIGHT = [
     ] } }
 ];
 // İşaretler (konuşma ve duygu): ❗ ❓ 💧 ❤ 🎵 💤
-// Konuların içindeki kısa kitaplar: kapak + 4 sayfa, üç "resimde bul" görevi; o konunun kelimeleriyle. Kahraman Bubu'dur.
+// Konuların içindeki kısa kitaplar: kapak + 4 sayfa, üç "resimde bul" görevi; o konunun kelimeleriyle. Kahraman Nini'dir.
 const SB_SUNSET_BYE = (t, extra) => ({ bg: 'sunset', a: [['🦉', 14, 95, 23, { id: 'bubu' }]].concat(extra || []), t, c: [[0, 'bubu', 'wave'], [1, 'bubu', 'to', 52, 95]] });
 const SB_MINI = {
   // Sayı kitabı: her sayfada bir sayı ve o kadar canlı/nesne. Okuma bitince "Tap and count!" — dokunulan her resim sırayla sayılır (isteğe bağlı).
-  countbook: { tr: 'Sayı kitabı', icon: '📖', story: { title: 'Bubu Counts to Ten',
+  countbook: { tr: 'Sayı kitabı', icon: '📖', story: { title: 'Nini Counts to Ten',
     cover: { bg: 'park', a: SB_TREES.concat([['🦉', 30, 93, 26, {}], ['🎈', 58, 52, 12, { sh: 0 }], ['🎈', 70, 40, 12, { sh: 0 }], ['🎈', 82, 54, 12, { sh: 0 }]]) },
     pages: [
       { bg: 'park', a: SB_TREES.concat([['🦉', 50, 93, 28, { id: 'owl', in: 'l' }]]),
-        t: ['One little owl.', 'Hello, Bubu!'], c: [[1, 'owl', 'wave']], cnt: { id: 'owl', say: 'One owl!' } },
+        t: ['One little owl.', 'Hello, Nini!'], c: [[1, 'owl', 'wave']], cnt: { id: 'owl', say: 'One owl!' } },
       { bg: 'park', a: SB_TREES.concat([['🦉', 10, 93, 15, { id: 'bubu' }], ['🐕', 38, 95, 23, { id: 'dog', k: 'animals:dog' }], ['🐕', 70, 95, 23, { id: 'dog', k: 'animals:dog', f: 1 }]]),
         t: ['Two happy dogs.', 'Woof, woof!'], c: [[1, 'snd', 'animals:dog'], [1, 'dog', 'hop']], cnt: { id: 'dog', say: 'Two dogs!' } },
       { bg: 'bigtree', a: [['🦉', 12, 95, 16, { id: 'bubu' }], ['🍎', 40, 96, 12, { id: 'apple', k: 'fruits:apple' }], ['🍎', 58, 98, 12, { id: 'apple', k: 'fruits:apple' }], ['🍎', 76, 96, 12, { id: 'apple', k: 'fruits:apple' }]],
@@ -7036,7 +7036,7 @@ const SB_MINI = {
         t: ['Five green frogs.', 'Jump, jump, jump!'], c: [[0, 'snd', 'animals:frog'], [1, 'frog', 'hop']], cnt: { id: 'frog', say: 'Five frogs!' } },
       { bg: 'meadow', a: [['🦉', 10, 95, 15, { id: 'bubu' }], ['🌷', 28, 92, 11, { id: 'flower', k: 'nature:flower', m: 'sway' }], ['🌷', 41, 98, 11, { id: 'flower', k: 'nature:flower', m: 'sway' }], ['🌷', 54, 92, 11, { id: 'flower', k: 'nature:flower', m: 'sway' }],
           ['🌷', 67, 98, 11, { id: 'flower', k: 'nature:flower', m: 'sway' }], ['🌷', 80, 92, 11, { id: 'flower', k: 'nature:flower', m: 'sway' }], ['🌷', 92, 98, 11, { id: 'flower', k: 'nature:flower', m: 'sway' }]],
-        t: ['Six pretty flowers.', 'Bubu likes flowers.'], c: [[1, 'bubu', 'cheer']], cnt: { id: 'flower', say: 'Six flowers!' } },
+        t: ['Six pretty flowers.', 'Nini likes flowers.'], c: [[1, 'bubu', 'cheer']], cnt: { id: 'flower', say: 'Six flowers!' } },
       { bg: 'meadow', a: [['🌷', 16, 97, 10, { m: 'sway' }], ['🌷', 84, 97, 10, { m: 'sway' }], ['🐝', 14, 52, 11, { id: 'bee', sh: 0, m: 'fly' }], ['🐝', 30, 34, 11, { id: 'bee', sh: 0, m: 'fly' }], ['🐝', 44, 58, 11, { id: 'bee', sh: 0, m: 'fly' }],
           ['🐝', 56, 30, 11, { id: 'bee', sh: 0, m: 'fly' }], ['🐝', 68, 54, 11, { id: 'bee', sh: 0, m: 'fly' }], ['🐝', 82, 36, 11, { id: 'bee', sh: 0, m: 'fly' }], ['🐝', 92, 62, 11, { id: 'bee', sh: 0, m: 'fly' }]],
         t: ['Seven busy bees.', 'Buzz, buzz, buzz!'], c: [[1, 'bee', 'shake']], cnt: { id: 'bee', say: 'Seven bees!' } },
@@ -7048,13 +7048,13 @@ const SB_MINI = {
           ['🎈', 41, 92, 13, { id: 'balloon', k: 'toys:balloon', sh: 0, m: 'bob' }], ['🎈', 60, 84, 13, { id: 'balloon', k: 'toys:balloon', sh: 0, m: 'bob' }], ['🎈', 79, 92, 13, { id: 'balloon', k: 'toys:balloon', sh: 0, m: 'bob' }]],
         t: ['Nine big balloons.', 'Up, up, up!'], c: [[1, 'balloon', 'hop']], cnt: { id: 'balloon', say: 'Nine balloons!' } },
       { bg: 'park', dusk: [334, 52], a: SB_TREES.concat([['🦉', 50, 93, 22, { id: 'bubu' }]], [[12, 14], [30, 12], [48, 14], [64, 12], [20, 28], [38, 29], [56, 28], [70, 31], [44, 44], [60, 45]].map(q => ['⭐', q[0], q[1], 9, { id: 'star', k: 'nature:star', sh: 0, z: 400, m: 'twinkle' }])),
-        t: ['Ten bright stars.', 'Bubu can count to ten!', 'Good night, Bubu!'], c: [[1, 'bubu', 'cheer']], cnt: { id: 'star', say: 'Ten stars!' } }
+        t: ['Ten bright stars.', 'Nini can count to ten!', 'Good night, Nini!'], c: [[1, 'bubu', 'cheer']], cnt: { id: 'star', say: 'Ten stars!' } }
     ] } },
-  farm: { tr: 'Çiftlikte', icon: '🚜', story: { title: 'Bubu on the Farm',
+  farm: { tr: 'Çiftlikte', icon: '🚜', story: { title: 'Nini on the Farm',
     cover: { bg: 'farm', a: [['🦉', 22, 93, 24, {}], ['🐄', 60, 88, 28, {}]] },
     pages: [
       { bg: 'farm', a: [['🦉', 16, 93, 22, { id: 'bubu', in: 'l' }], ['🐄', 54, 88, 26, { id: 'cow', k: 'animals:cow' }], ['🐑', 88, 88, 16, { k: 'animals:sheep' }]],
-        t: ['Bubu is on the farm.', 'Hello, animals!'], c: [[1, 'bubu', 'wave']],
+        t: ['Nini is on the farm.', 'Hello, animals!'], c: [[1, 'bubu', 'wave']],
         find: { id: 'cow', ask: 'Where is the cow?', yes: 'Moo! Hello, cow!', snd: 'animals:cow' } },
       { bg: 'farm', a: [['🦉', 12, 93, 21, { id: 'bubu' }], ['🐎', 66, 88, 28, { id: 'horse', k: 'animals:horse' }], ['🍎', 32, 97, 9, { id: 'apple', k: 'fruits:apple' }], ['⚽', 43, 98, 8, { k: 'toys:ball' }]],
         t: ['The horse is hungry.', 'Horses like apples.'], c: [[0, 'horse', 'feel', '💧']],
@@ -7064,11 +7064,11 @@ const SB_MINI = {
         find: { id: 'duck', ask: 'Find the duck!', yes: 'Hello, duck!', snd: 'animals:duck', cue: [['duck', 'hop']] } },
       SB_SUNSET_BYE(['Bye-bye, farm!', 'See you soon!'])
     ] } },
-  zoo: { tr: 'Hayvanat bahçesi', icon: '🦁', story: { title: 'Bubu at the Zoo',
+  zoo: { tr: 'Hayvanat bahçesi', icon: '🦁', story: { title: 'Nini at the Zoo',
     cover: { bg: 'zoo', a: [['🐘', 64, 72, 40, {}], ['fence', 50, 75, 100, { sh: 0, z: 76, cls: 'nohit' }], ['🦉', 24, 99, 24, {}]] },
     pages: [
       { bg: 'zoo', a: [['🦁', 56, 61, 17, { id: 'lion', k: 'animals:lion' }], ['🦒', 84, 71, 26, { k: 'animals:giraffe' }], ['fence', 50, 75, 100, { sh: 0, z: 76, cls: 'nohit' }], ['🦉', 14, 99, 21, { id: 'bubu', in: 'l' }]],
-        t: ['Bubu is at the zoo.', 'So many animals!'], c: [[1, 'bubu', 'cheer']],
+        t: ['Nini is at the zoo.', 'So many animals!'], c: [[1, 'bubu', 'cheer']],
         find: { id: 'lion', ask: 'Where is the lion?', yes: 'Roar! You found the lion!', snd: 'animals:lion' } },
       { bg: 'zoo', a: [['🐒', 44, 66, 18, { id: 'monkey', k: 'animals:monkey' }], ['fence', 50, 75, 100, { sh: 0, z: 76, cls: 'nohit' }], ['🦉', 12, 99, 20, { id: 'bubu' }], ['🍌', 66, 99, 10, { id: 'banana', k: 'fruits:banana' }], ['🥕', 80, 99, 8, { k: 'vegetables:carrot' }]],
         t: ['The monkey is hungry.', 'Monkeys like bananas.'], c: [[0, 'monkey', 'feel', '💧']],
@@ -7078,11 +7078,11 @@ const SB_MINI = {
         find: { id: 'elephant', ask: 'Find the elephant!', yes: 'Yes! The elephant is big!', snd: 'animals:elephant', cue: [['elephant', 'grow']] } },
       SB_SUNSET_BYE(['Bye-bye, animals!', 'What a fun day!'])
     ] } },
-  pond: { tr: 'Gölette', icon: '🐸', story: { title: 'Bubu at the Pond',
+  pond: { tr: 'Gölette', icon: '🐸', story: { title: 'Nini at the Pond',
     cover: { bg: 'pond', a: [['🐇', 26, 97, 24, { f: 1 }], ['🐢', 72, 97, 22, {}]] },
     pages: [
       { bg: 'pond', a: [['🦉', 15, 97, 22, { id: 'bubu', in: 'l' }], ['🐸', 56, 80, 14, { id: 'frog', k: 'animals:frog', sh: 0, m: 'bob' }], ['🦆', 76, 80, 14, { k: 'animals:duck', sh: 0, m: 'bob' }]],
-        t: ['Bubu is at the pond.', 'Ribbit, ribbit! Who is it?'], c: [[1, 'snd', 'animals:frog']],
+        t: ['Nini is at the pond.', 'Ribbit, ribbit! Who is it?'], c: [[1, 'snd', 'animals:frog']],
         find: { id: 'frog', ask: 'Where is the frog?', yes: 'Hello, frog!', snd: 'animals:frog', cue: [['frog', 'hop']] } },
       { bg: 'pond', a: [['🦉', 12, 97, 21, { id: 'bubu' }], ['🐇', 72, 97, 18, { id: 'rabbit', k: 'animals:rabbit' }], ['🥕', 34, 99, 9, { id: 'carrot', k: 'vegetables:carrot' }], ['🍞', 45, 99, 9, { k: 'food:bread' }]],
         t: ['The rabbit is hungry.', 'Rabbits like carrots.'], c: [[0, 'rabbit', 'feel', '💧']],
@@ -7096,14 +7096,14 @@ const SB_MINI = {
     cover: { bg: 'kitchen', a: [['dtable', 62, 98, 66, { sh: 0, z: 40 }], ['🦉', 22, 93, 26, {}], ['🍲', 52, 67, 15, {}], ['🧀', 74, 67, 12, {}]] },
     pages: [
       { bg: 'kitchen', a: [['dtable', 62, 98, 66, { sh: 0, z: 40 }], ['🦉', 20, 93, 24, { id: 'bubu', in: 'l' }], ['🍲', 46, 67, 13, { id: 'soup', k: 'food:soup' }], ['🍞', 64, 67, 10, { k: 'food:bread' }], ['🥛', 81, 67, 7, { k: 'food:milk' }]],
-        t: ['Bubu is hungry!', "It's time for lunch!"], c: [[0, 'bubu', 'shake']],
+        t: ['Nini is hungry!', "It's time for lunch!"], c: [[0, 'bubu', 'shake']],
         find: { id: 'soup', ask: 'Find the soup!', yes: 'Hot soup!', sfx: 'slurp' } },
       { bg: 'kitchen', a: [['dtable', 62, 98, 66, { sh: 0, z: 40 }], ['🦉', 20, 93, 24, { id: 'bubu' }], ['🧀', 47, 67, 11, { id: 'cheese', k: 'food:cheese' }], ['🥚', 64, 67, 7, { k: 'food:egg' }], ['🍪', 80, 67, 8, { k: 'food:cookie' }]],
-        t: ['Bubu wants cheese.', 'Where is it?'], c: [[1, 'bubu', 'feel', '❓']],
-        find: { id: 'cheese', ask: 'Give Bubu the cheese!', yes: 'Yummy!', move: { to: [24, 84], hide: 1 }, sfx: 'munch', cue: [['bubu', 'cheer']] } },
+        t: ['Nini wants cheese.', 'Where is it?'], c: [[1, 'bubu', 'feel', '❓']],
+        find: { id: 'cheese', ask: 'Give Nini the cheese!', yes: 'Yummy!', move: { to: [24, 84], hide: 1 }, sfx: 'munch', cue: [['bubu', 'cheer']] } },
       { bg: 'kitchen', a: [['dtable', 62, 98, 66, { sh: 0, z: 40 }], ['🦉', 20, 93, 24, { id: 'bubu' }], ['🍰', 50, 67, 11, { k: 'food:cake' }], ['🍦', 70, 67, 12, { id: 'ice', k: 'food:ice cream' }]],
         t: ['Now something sweet and cold!', 'What is it?'], c: [[1, 'bubu', 'feel', '❓']],
-        find: { id: 'ice', ask: 'Where is the ice cream?', yes: 'Ice cream for Bubu!', move: { to: [31, 86] }, cue: [['bubu', 'cheer']] } },
+        find: { id: 'ice', ask: 'Where is the ice cream?', yes: 'Ice cream for Nini!', move: { to: [31, 86] }, cue: [['bubu', 'cheer']] } },
       { bg: 'kitchen', a: [['dtable', 62, 98, 66, { sh: 0, z: 40 }], ['🦉', 30, 93, 26, { id: 'bubu' }]], t: ['What a yummy lunch!', 'Thank you!'], c: [[0, 'bubu', 'fx', 'hearts'], [1, 'bubu', 'wave']] }
     ] } },
   bustrip: { tr: 'Otobüs gezisi', icon: '🚌', story: { title: 'The Bus Trip',
@@ -7116,55 +7116,55 @@ const SB_MINI = {
         t: ['Look! Something long is coming.', 'What is it?'], c: [[0, 'bubu', 'feel', '❗']],
         find: { id: 'train', ask: 'Where is the train?', yes: 'Choo, choo!', snd: 'vehicles:train' } },
       { bg: 'park', a: SB_TREES.concat([['🦉', 20, 93, 22, { id: 'bubu' }], ['🚲', 56, 95, 22, { id: 'bike', k: 'vehicles:bicycle' }], ['🚗', 86, 95, 17, { k: 'vehicles:car' }]]),
-        t: ['Bubu wants to ride.', 'It has two wheels.'],
-        find: { id: 'bike', ask: 'Give Bubu the bicycle!', yes: 'Ring, ring!', move: { to: [26, 96] }, snd: 'vehicles:bicycle' } },
+        t: ['Nini wants to ride.', 'It has two wheels.'],
+        find: { id: 'bike', ask: 'Give Nini the bicycle!', yes: 'Ring, ring!', move: { to: [26, 96] }, snd: 'vehicles:bicycle' } },
       { bg: 'park', a: SB_TREES.concat([['🚲', 26, 96, 24, { id: 'bike', k: 'vehicles:bicycle' }], ['🦉', 26, 80, 17, { id: 'bubu', sh: 0, z: 99 }]]),
         t: ['What a fun ride!', 'Bye-bye!'], c: [[0, 'bike', 'to', 70, 96], [0, 'bubu', 'to', 70, 80], [1, 'bubu', 'wave']] }
     ] } },
-  space: { tr: 'Uzayda', icon: '🚀', story: { title: 'Bubu in Space',
+  space: { tr: 'Uzayda', icon: '🚀', story: { title: 'Nini in Space',
     cover: { bg: 'space', a: [['🚀', 56, 66, 34, { sh: 0, r: -20 }], ['🦉', 22, 62, 18, { sh: 0 }]] },
     pages: [
       { bg: 'park', a: SB_TREES.concat([['🦉', 24, 93, 22, { id: 'bubu', in: 'l' }], ['🚀', 62, 92, 32, { id: 'rocket', k: 'vehicles:rocket', r: -45 }]]),
-        t: ['Bubu is going to space!', 'Three, two, one, go!'], c: [[0, 'bubu', 'cheer'], [1, 'bubu', 'to', 56, 92], [1, 'bubu', 'hide', 950]],   // Bubu roketine biner, sonra roket kalkar
+        t: ['Nini is going to space!', 'Three, two, one, go!'], c: [[0, 'bubu', 'cheer'], [1, 'bubu', 'to', 56, 92], [1, 'bubu', 'hide', 950]],   // Nini roketine biner, sonra roket kalkar
         find: { id: 'rocket', ask: 'Find the rocket!', yes: 'Blast off!', move: { to: [62, -30] }, sfx: 'whoosh' } },
       { bg: 'space', a: [['🚀', 18, 86, 22, { id: 'rocket', k: 'vehicles:rocket', sh: 0, r: -20 }], ['⭐', 72, 34, 9, { id: 'star', k: 'nature:star', sh: 0, m: 'twinkle' }]],
         t: ['The rocket flies up, up, up.', 'The sky is dark.'], c: [[0, 'rocket', 'to', 44, 62]],
         find: { id: 'star', ask: 'Where is the star?', yes: 'A shiny star!', cue: [['star', 'spin']] } },
       { bg: 'space', a: [['🚀', 22, 70, 20, { id: 'rocket', k: 'vehicles:rocket', sh: 0, r: -20, m: 'fly' }], ['🌕', 72, 62, 34, { id: 'moon', k: 'nature:moon', sh: 0 }]],
-        t: ['Bubu sees something big and round.', 'What is it?'],
+        t: ['Nini sees something big and round.', 'What is it?'],
         find: { id: 'moon', ask: 'Find the moon!', yes: 'Hello, moon!', cue: [['moon', 'grow']] } },
       { bg: 'moon', a: [['🚀', 16, 82, 24, { k: 'vehicles:rocket', r: -45 }], ['🦉', 54, 92, 22, { id: 'bubu', in: 'l' }]],
-        t: ['Bubu is on the moon!', 'Hooray!'], c: [[0, 'bubu', 'hop'], [1, 'bubu', 'cheer']] }
+        t: ['Nini is on the moon!', 'Hooray!'], c: [[0, 'bubu', 'hop'], [1, 'bubu', 'cheer']] }
     ] } },
   bedtime: { tr: 'Uyku vakti', icon: '🌙', story: { title: 'Time for Bed',
     cover: { bg: 'night', a: SB_INBED.concat([['🧸', 90, 62, 12, { sh: 0 }]]) },
     pages: [
       { bg: 'night', a: [['hot', 76, 80, 46, { id: 'bed', h: 36 }], ['🦉', 30, 93, 24, { id: 'bubu', in: 'l' }]],
-        t: ['Bubu is sleepy!', "It's time for bed!"], c: [[0, 'bubu', 'feel', '💤']],
+        t: ['Nini is sleepy!', "It's time for bed!"], c: [[0, 'bubu', 'feel', '💤']],
         find: { id: 'bed', ask: 'Find the bed!', yes: 'A cozy bed!', cue: [['bubu', 'to', 76, 62, 21]] } },
       { bg: 'night', a: SB_INBED.concat([['🧸', 24, 95, 15, { id: 'teddy', k: 'toys:teddy bear' }], ['⚽', 42, 96, 9, { k: 'toys:ball' }]]),
-        t: ['Bubu wants the teddy bear.', 'Where is it?'], c: [[1, 'bubu', 'feel', '❓']],
-        find: { id: 'teddy', ask: 'Give Bubu the teddy bear!', yes: 'Thank you!', move: { to: [90, 62], w: 12, z: 98 } } },
+        t: ['Nini wants the teddy bear.', 'Where is it?'], c: [[1, 'bubu', 'feel', '❓']],
+        find: { id: 'teddy', ask: 'Give Nini the teddy bear!', yes: 'Thank you!', move: { to: [90, 62], w: 12, z: 98 } } },
       { bg: 'night', a: SB_INBED.concat([['🧸', 90, 62, 12, { k: 'toys:teddy bear', sh: 0 }], ['hot', 32, 32, 13, { id: 'moon', h: 15 }]]),
         t: ['Look out of the window.', 'Something is in the sky.'],
         find: { id: 'moon', ask: 'Where is the moon?', yes: 'Hello, moon!' } },
       { bg: 'night', a: SB_INBED.concat([['🧸', 90, 62, 12, { k: 'toys:teddy bear', sh: 0 }], SB_ZZZ(64, 32)]),
-        t: ['Good night, Bubu!', 'Sweet dreams!'], c: [[0, 'bubu', 'nap', 500], [1, 'z', 'show']] }
+        t: ['Good night, Nini!', 'Sweet dreams!'], c: [[0, 'bubu', 'nap', 500], [1, 'z', 'show']] }
     ] } },
   dressup: { tr: 'Giyinelim', icon: '🧥', story: { title: 'Getting Dressed',
     cover: { bg: 'snow', a: [['🦉', 40, 92, 26, {}], ['🧥', 70, 96, 18, {}]] },
     pages: [
       { bg: 'hall', a: [['🦉', 36, 92, 24, { id: 'bubu', in: 'l' }], ['🎩', 64, 97, 12, { id: 'hat', k: 'clothes:hat' }], ['🧦', 80, 97, 9, { k: 'clothes:socks' }]],
-        t: ["It's cold today!", "Let's help Bubu get dressed!"], c: [[0, 'bubu', 'shake']],
+        t: ["It's cold today!", "Let's help Nini get dressed!"], c: [[0, 'bubu', 'shake']],
         find: { id: 'hat', ask: 'Find the hat!', yes: 'Put on your hat!', move: { to: [36, 64], w: 13, z: 99 } } },
       { bg: 'hall', a: [['🦉', 36, 92, 24, { id: 'bubu' }], ['🎩', 36, 64, 13, { id: 'bubu', k: 'clothes:hat', sh: 0, z: 99 }], ['🧥', 64, 96, 15, { id: 'coat', k: 'clothes:coat' }], ['👗', 82, 96, 11, { k: 'clothes:dress' }]],
-        t: ['Brr! Bubu is cold.', 'Bubu needs a coat.'], c: [[0, 'bubu', 'shake']],
-        find: { id: 'coat', ask: 'Give Bubu the coat!', yes: 'Warm and cozy!', move: { to: [36, 93], w: 20, z: 98 } } },
+        t: ['Brr! Nini is cold.', 'Nini needs a coat.'], c: [[0, 'bubu', 'shake']],
+        find: { id: 'coat', ask: 'Give Nini the coat!', yes: 'Warm and cozy!', move: { to: [36, 93], w: 20, z: 98 } } },
       { bg: 'hall', a: [['🦉', 36, 92, 24, { id: 'bubu' }], ['🧥', 36, 93, 20, { k: 'clothes:coat', sh: 0, z: 98 }], ['🎩', 36, 64, 13, { k: 'clothes:hat', sh: 0, z: 99 }], ['👟', 64, 97, 11, { id: 'shoes', k: 'clothes:shoes' }], ['🧤', 80, 97, 9, { k: 'clothes:gloves' }]],
         t: ['One more thing!', 'What goes on your feet?'], c: [[1, 'bubu', 'feel', '❓']],
         find: { id: 'shoes', ask: 'Where are the shoes?', yes: 'Shoes on!', move: { to: [36, 97], w: 10, z: 99 } } },
       { bg: 'hallx', a: [['door', 75, 68.7, 32, { id: 'door', sh: 0, z: 30 }], ['doorout', 75, 68.7, 32, { id: 'open', sh: 0, z: 31, hid: 1 }], ['🦉', 36, 92, 24, { id: 'bubu' }], ['🧥', 36, 93, 20, { id: 'coat', k: 'clothes:coat', sh: 0, z: 98 }], ['🎩', 36, 64, 13, { id: 'hat', k: 'clothes:hat', sh: 0, z: 99 }], ['👟', 36, 97, 10, { id: 'shoes', k: 'clothes:shoes', sh: 0, z: 99 }]],
-        t: ['Bubu is ready!', "Let's go outside!"], c: [[0, 'bubu', 'fx', 'sparkles'], [1, 'sfx', 'whoosh'], [1, 'door', 'hide'], [1, 'open', 'show'], [1, 'bubu', 'to', 54, 92], [1, 'coat', 'to', 54, 93], [1, 'hat', 'to', 54, 64], [1, 'shoes', 'to', 54, 97]] }
+        t: ['Nini is ready!', "Let's go outside!"], c: [[0, 'bubu', 'fx', 'sparkles'], [1, 'sfx', 'whoosh'], [1, 'door', 'hide'], [1, 'open', 'show'], [1, 'bubu', 'to', 54, 92], [1, 'coat', 'to', 54, 93], [1, 'hat', 'to', 54, 64], [1, 'shoes', 'to', 54, 97]] }
     ] } },
   rainy: { tr: 'Yağmurlu gün', icon: '☔', story: { title: 'A Rainy Day',
     cover: { bg: 'park', rain: 1, a: SB_TREES.concat([['🌧', 34, 38, 26, { sh: 0 }], ['🦉', 40, 93, 24, {}], ['☂', 66, 93, 18, {}]]) },
@@ -7173,28 +7173,28 @@ const SB_MINI = {
         t: ["It's rainy today!", "Let's get ready!"], c: [[0, 'sfx', 'drip']],
         find: { id: 'boots', ask: 'Find the boots!', yes: 'Boots on!', move: { to: [34, 97], w: 11, z: 99 } } },
       { bg: 'park', rain: 1, a: SB_TREES.concat([['🌧', 30, 36, 22, { sh: 0, m: 'bob' }], ['🌧', 70, 30, 18, { sh: 0, m: 'bob' }], ['🦉', 34, 93, 24, { id: 'bubu' }], ['👢', 34, 97, 11, { id: 'bubu', k: 'clothes:boots', sh: 0, z: 99 }], ['🧥', 62, 96, 15, { id: 'coat', k: 'clothes:coat' }], ['👗', 80, 96, 11, { k: 'clothes:dress' }]]),
-        t: ['Drip, drop! Bubu is wet.', 'Bubu needs a coat.'], c: [[0, 'sfx', 'drip'], [0, 'bubu', 'shake']],
-        find: { id: 'coat', ask: 'Give Bubu the coat!', yes: 'Nice and dry!', move: { to: [34, 94], w: 20, z: 98 } } },
+        t: ['Drip, drop! Nini is wet.', 'Nini needs a coat.'], c: [[0, 'sfx', 'drip'], [0, 'bubu', 'shake']],
+        find: { id: 'coat', ask: 'Give Nini the coat!', yes: 'Nice and dry!', move: { to: [34, 94], w: 20, z: 98 } } },
       { bg: 'park', rain: 1, a: SB_TREES.concat([['rainbow', 58, 66, 60, { id: 'rainbow', k: 'nature:rainbow', sh: 0, z: 3, hid: 1 }], ['🌧', 30, 36, 22, { id: 'cloud', sh: 0, m: 'bob' }], ['🌧', 70, 30, 18, { id: 'cloud', sh: 0, m: 'bob' }], ['🦉', 34, 93, 24, { id: 'bubu' }], ['🧥', 34, 94, 20, { id: 'bubu', k: 'clothes:coat', sh: 0, z: 98 }], ['👢', 34, 97, 11, { id: 'bubu', k: 'clothes:boots', sh: 0, z: 99 }]]),
         t: ['The rain stops.', 'The sun comes out.'], c: [[0, 'sky', 'cloudy'], [1, 'cloud', 'hide'], [1, 'sky', 'clear'], [1, 'rainbow', 'show'], [1, 'bubu', 'hop']],
         find: { id: 'rainbow', ask: 'Where is the rainbow?', yes: 'Wow! A rainbow!', cue: [['rainbow', 'grow']] } },
       { bg: 'park', a: SB_TREES.concat([['rainbow', 58, 66, 60, { k: 'nature:rainbow', sh: 0, z: 3 }], ['🦉', 44, 93, 24, { id: 'bubu' }], ['🧥', 44, 94, 20, { id: 'bubu', k: 'clothes:coat', sh: 0, z: 98 }], ['👢', 44, 97, 11, { id: 'bubu', k: 'clothes:boots', sh: 0, z: 99 }]]),
         t: ['The rain is gone!', 'What a pretty day!'], c: [[0, 'bubu', 'cheer'], [1, 'bubu', 'wave']] }
     ] } },
-  birthday: { tr: 'Doğum günü', icon: '🎂', story: { title: 'Bubu’s Birthday',
+  birthday: { tr: 'Doğum günü', icon: '🎂', story: { title: 'Nini’s Birthday',
     cover: { bg: 'party', a: [['🦉', 28, 93, 26, {}], ['🎂', 60, 95, 22, {}], ['🎈', 82, 50, 15, { sh: 0 }]] },
     pages: [
       { bg: 'party', a: [['🦉', 22, 93, 24, { id: 'bubu', in: 'l' }], ['🎂', 54, 95, 18, { id: 'cake', k: 'food:cake' }], ['🍞', 76, 96, 11, { k: 'food:bread' }]],
-        t: ["It's Bubu's birthday!", "Let's have a party!"], c: [[0, 'bubu', 'cheer']],
+        t: ["It's Nini's birthday!", "Let's have a party!"], c: [[0, 'bubu', 'cheer']],
         find: { id: 'cake', ask: 'Find the cake!', yes: 'Yummy cake!', cue: [['cake', 'hop']] } },
       { bg: 'party', a: [['🦉', 22, 93, 24, { id: 'bubu' }], ['🎂', 54, 95, 18, { k: 'food:cake' }], ['🎈', 70, 56, 14, { id: 'balloon', k: 'toys:balloon', sh: 0, m: 'fly' }], ['🪁', 88, 50, 13, { k: 'toys:kite', sh: 0 }]],
         t: ['A party needs balloons.', 'Up, up, up!'],
-        find: { id: 'balloon', ask: 'Give Bubu a balloon!', yes: 'Thank you!', move: { to: [34, 60] } } },
+        find: { id: 'balloon', ask: 'Give Nini a balloon!', yes: 'Thank you!', move: { to: [34, 60] } } },
       { bg: 'party', a: [['🦉', 22, 93, 24, { id: 'bubu' }], ['🎂', 54, 95, 18, { k: 'food:cake' }], ['🎈', 34, 60, 14, { k: 'toys:balloon', sh: 0, m: 'fly' }], ['🎁', 74, 97, 13, { id: 'gift', k: 'toys:gift' }], ['⚽', 89, 97, 9, { k: 'toys:ball' }]],
-        t: ['Look! Something for Bubu.', 'What is in the box?'], c: [[1, 'bubu', 'feel', '❓']],
-        find: { id: 'gift', ask: 'Where is the gift?', yes: 'A gift for Bubu!', cue: [['gift', 'hop'], ['gift', 'fx', 'sparkles']] } },
+        t: ['Look! Something for Nini.', 'What is in the box?'], c: [[1, 'bubu', 'feel', '❓']],
+        find: { id: 'gift', ask: 'Where is the gift?', yes: 'A gift for Nini!', cue: [['gift', 'hop'], ['gift', 'fx', 'sparkles']] } },
       { bg: 'party', a: [['🦉', 30, 93, 24, { id: 'bubu' }], ['🎂', 58, 95, 18, { id: 'cake', k: 'food:cake' }], ['🎈', 40, 58, 14, { id: 'balloon', k: 'toys:balloon', sh: 0, m: 'fly' }], ['🎁', 80, 97, 13, { k: 'toys:gift' }]],
-        t: ['Happy birthday, Bubu!', 'Hooray!'], c: [[0, 'bubu', 'fx', 'notes'], [1, 'bubu', 'cheer'], [1, 'balloon', 'hop']] }
+        t: ['Happy birthday, Nini!', 'Hooray!'], c: [[0, 'bubu', 'fx', 'notes'], [1, 'bubu', 'cheer'], [1, 'balloon', 'hop']] }
     ] } },
   snowday: { tr: 'Karlı gün', icon: '⛄', story: { title: 'A Snowy Day',
     cover: { bg: 'snow', a: [['🦉', 26, 92, 24, {}], ['snowman', 64, 90, 32, {}]] },
@@ -7203,7 +7203,7 @@ const SB_MINI = {
         t: ["It's winter!", "Let's play in the snow!"], c: [[1, 'bubu', 'cheer']],
         find: { id: 'gloves', ask: 'Find the gloves!', yes: 'Warm hands!', move: { to: [28, 90], w: 9, z: 99 } } },
       { bg: 'snow', a: [['🌲', 8, 60, 22, {}], ['🦉', 16, 90, 18, { id: 'bubu' }], ['🧤', 16, 88.4, 7.4, { k: 'clothes:gloves', sh: 0, z: 99 }], ['snowman', 58, 90, 30, { id: 'snowman' }], ['🥕', 32, 97, 8, { id: 'carrot', k: 'vegetables:carrot' }], ['🍌', 44, 98, 8, { k: 'fruits:banana' }]],
-        t: ['Bubu makes a snowman.', 'The snowman needs a nose!'], c: [[0, 'snowman', 'grow']],
+        t: ['Nini makes a snowman.', 'The snowman needs a nose!'], c: [[0, 'snowman', 'grow']],
         find: { id: 'carrot', ask: 'Give the snowman a carrot!', yes: 'A carrot nose!', move: { to: [58, 69], w: 6, z: 99 } } },
       { bg: 'snow', a: [['🌲', 8, 60, 22, {}], ['🦉', 16, 90, 18, { id: 'bubu' }], ['🧤', 16, 88.4, 7.4, { k: 'clothes:gloves', sh: 0, z: 99 }], ['snowman', 58, 90, 30, {}], ['🥕', 58, 69, 6, { k: 'vegetables:carrot', sh: 0, z: 99 }], ['❄', 78, 34, 11, { id: 'snow', k: 'nature:snow', sh: 0, m: 'fly' }], ['❄', 34, 26, 9, { id: 'snow', k: 'nature:snow', sh: 0, m: 'fly' }]],
         t: ['Look up at the sky.', 'Something white is falling.'],
@@ -7317,7 +7317,7 @@ const BIN_BARN = '<svg class="bin-svg" viewBox="0 0 100 100" aria-hidden="true">
 // Orman kutusu: tek palmiye ormanı anlatmıyordu (kumsal gibi duruyordu); sık ağaçlar ve sarmaşıklar.
 const BIN_JUNGLE = '<svg class="bin-svg" viewBox="0 0 100 100" aria-hidden="true"><path d="M22,92 C23,74 21,58 24,44 H31 C30,58 32,76 32,92Z" fill="#8a5a33" stroke="#5b3a1f" stroke-width="2"/><path d="M66,92 C67,74 65,58 68,44 H75 C74,58 76,76 77,92Z" fill="#8a5a33" stroke="#5b3a1f" stroke-width="2"/><g stroke="#1f5e24" stroke-width="2.5"><circle cx="20" cy="36" r="17" fill="#2f8a3a"/><circle cx="80" cy="36" r="17" fill="#2f8a3a"/><circle cx="50" cy="27" r="21" fill="#3fa34a"/><circle cx="35" cy="45" r="14" fill="#5cbf5a"/><circle cx="65" cy="45" r="14" fill="#4cb050"/></g><g fill="none" stroke="#2f7d2f" stroke-width="2.5" stroke-linecap="round"><path d="M38,56 Q35,66 39,78"/><path d="M58,57 Q62,67 57,76"/><path d="M84,50 Q82,58 86,66"/><path d="M14,50 Q17,58 13,64"/></g><g fill="#6fd06a" stroke="#2f7d2f" stroke-width="1.5"><ellipse cx="35.5" cy="66" rx="3.2" ry="2" transform="rotate(-30 35.5 66)"/><ellipse cx="40" cy="74" rx="3.2" ry="2" transform="rotate(30 40 74)"/><ellipse cx="61" cy="65" rx="3.2" ry="2" transform="rotate(30 61 65)"/><ellipse cx="56.5" cy="73" rx="3.2" ry="2" transform="rotate(-30 56.5 73)"/><ellipse cx="85.5" cy="61" rx="3" ry="1.9" transform="rotate(30 85.5 61)"/><ellipse cx="14" cy="59" rx="3" ry="1.9" transform="rotate(-30 14 59)"/></g><path d="M50,92 C40,90 30,82 28,72 C38,72 47,80 50,92Z" fill="#43a047" stroke="#1f5e24" stroke-width="2" stroke-linejoin="round"/><path d="M50,92 C60,90 71,82 73,71 C62,71 53,80 50,92Z" fill="#5cbf5a" stroke="#1f5e24" stroke-width="2" stroke-linejoin="round"/><path d="M50,92 C49,82 51,72 50,62" fill="none" stroke="#1f5e24" stroke-width="2"/><path d="M4,94 H96" stroke="#5fae4a" stroke-width="5" stroke-linecap="round"/></svg>';
 const SORT = (id, tr, icon, bins, ask, items) => ({ id, type: 'sort', tr, icon, bins, ask, items, lines: items.map(it => [it[0], it[2]]) });
-// Sayarak alışveriş: "Three apples, please!" → çocuk üç elmayı sepete koyar, Bubu sayar.  items: [kelime, adet, istek, sonuç]
+// Sayarak alışveriş: "Three apples, please!" → çocuk üç elmayı sepete koyar, Nini sayar.  items: [kelime, adet, istek, sonuç]
 const COUNT = (id, tr, icon, items) => ({ id, type: 'count', tr, icon, items, lines: items.map(it => [it[0], it[3]]) });
 // Boyama: "Colour the apple red!" → çocuk doğru rengi seçer, resim boyanır.  items: [çizim, renk, istek, sonuç]
 const PAINT = (id, tr, icon, items) => ({ id, type: 'paint', tr, icon, items, lines: items.map(it => [it[1], it[3]]) });
@@ -7351,7 +7351,7 @@ function handSVG(k){
     <rect x="22" y="60" width="62" height="52" rx="20" fill="#FFD25E" ${L}/>${k >= 5 ? '' : `<rect x="26" y="74" width="36" height="14" rx="7" fill="#F2B544" ${L} transform="rotate(-14 44 81)"/>`}</svg>`;
 }
 const handsHTML = n => `<span class="nc-hands">${n > 5 ? handSVG(5) : ''}${handSVG(n > 5 ? n - 5 : n)}</span>`;
-// Dokunarak say: her resme bir kez dokunulur, Bubu sayar; sonra kaç tane olduğu rakamla gösterilir.  items: [kelime, adet, soru, sonuç]
+// Dokunarak say: her resme bir kez dokunulur, Nini sayar; sonra kaç tane olduğu rakamla gösterilir.  items: [kelime, adet, soru, sonuç]
 // Dokunarak sayılan nesneler havada durmaz: her biri kendi zemininde (ördek gölette, araba yolda...). Güneş, yıldız, balon gökyüzünde kalır.
 const TC_GROUND = { 'animals:duck': 'pond', 'animals:cat': 'grass', 'toys:ball': 'grass', 'nature:flower': 'grass', 'food:egg': 'hay', 'vehicles:car': 'road' };
 const TOUCH = (id, tr, icon, items) => ({ id, type: 'touch', tr, icon, items, lines: items.map(it => [NUMK(it[1]), it[3]]), say: items.map(it => it[2]).concat(['Tap and count!']) });
@@ -7381,7 +7381,7 @@ const DIGIT_PATHS = {
   9: ['M148 86C148 18 54 20 54 86C54 142 138 142 148 86L148 150C146 206 118 234 68 228'],
   0: ['M100 32C38 32 38 228 100 228C162 228 162 32 100 32']
 };
-// Sayı şarkısı (ksilofon): önce Bubu söyler, çubuklar sırayla çalar; sonra çocuk çubuklara birden ona dokunur.
+// Sayı şarkısı (ksilofon): önce Nini söyler, çubuklar sırayla çalar; sonra çocuk çubuklara birden ona dokunur.
 // from: ilk çubuğun sayısı (1, 11 ya da 21); gap: çubuklar arası süre (ms), uzun sayı adlarında daha geniş.
 const SONG = (id, tr, icon, title, lines, from = 1, gap = 430) => ({ id, type: 'song', tr, icon, title, lines, from, gap, say: ["Let's sing!", 'Now you! Tap the numbers!'] });
 // Onluk kutusu: dolu kutulardan devam edilerek tek tek sayılır (yumurta kolisi / elma kasası), sonra rakam seçilir. items: [hedef sayı]
@@ -7391,7 +7391,7 @@ const fillNoun = (K, n) => `${capital(NUM_EN[n])} ${K.noun}`;
 const FILL = (id, tr, icon, skin, items) => { const K = FILL_SKINS[skin];
   return { id, type: 'fill', tr, icon, skin, items, lines: items.map(n => [NUMK(n), tensLine(n)]),
     say: items.map(n => fillNoun(K, n) + ', please!').concat(items.map(n => fillNoun(K, n) + '!'), [K.tap], K.last && items.indexOf(K.base + 10) > -1 ? [K.last] : []) }; };
-// Sayı yolu: hayvan söylenen sayıya kadar taş taş zıplar, Bubu her zıplamayı sayar. Yalnızca söylenen taşa dokununca zıplar.  from: başlangıç taşı; items: [hedef]
+// Sayı yolu: hayvan söylenen sayıya kadar taş taş zıplar, Nini her zıplamayı sayar. Yalnızca söylenen taşa dokununca zıplar.  from: başlangıç taşı; items: [hedef]
 // Yuva: kurbağa için çiçekli nilüfer yaprağı, tavşan için toprak yuva.
 const HOP_HOME = {
   pad: `<svg class="hop-home" viewBox="0 0 60 44" aria-hidden="true"><path d="M30 24L46.7 11.7A26 16 0 1 0 54.4 18.5Z" fill="#5DBB63" stroke="#2F7D3A" stroke-width="2.5" stroke-linejoin="round"/>
@@ -7456,7 +7456,7 @@ const R_BLEND = (id, words) => ({ id, type: 'blend', tr: 'Birleştir', icon: '�
 const R_READ = (id, words, dec) => ({ id, type: 'readpic', tr: 'Oku, resmi bul', icon: '👓', words, dec: dec !== false, lines: words.map(w => [RWORD[w] || w, say(rw(w))]) });
 const R_SPELL = (id, words, extra) => ({ id, type: 'spell', tr: 'Kelimeyi yaz', icon: '✍️', words, extra, lines: words.map(w => [RWORD[w], w]) });
 const R_BUILD = (id, items) => ({ id, type: 'build', tr: 'Cümle kur', icon: '🧩', items, lines: items.map(it => [it[0], it[1]]) });       // [resim, cümle]
-// Konuşalım: bir karakter sorar, çocuk Bubu'ya doğru cevabı seçtirir. dlg: [['b' | 'w', söz]] (b: Bubu, w: karakter)
+// Konuşalım: bir karakter sorar, çocuk Nini'ye doğru cevabı seçtirir. dlg: [['b' | 'w', söz]] (b: Nini, w: karakter)
 const R_TALK = (id, tr, icon, who, dlg, turns) => ({ id, type: 'talk', tr, icon, who, dlg, turns, lines: turns.filter(t => t.show).map(t => [t.show, t.opts[t.a]]) });
 // Okuma kitabı. Sayfa: { t: [cümleler], bg: sahne, e: [resimler] } — "BUBU": baykuş, "DESK": sıra çizimi, ">x": öncekinin içinde, "x~blue": renk tonu.
 const R_BOOK = (id, icon, title, pages, quiz) => ({ id, type: 'reader', tr: 'Okuma kitabı', icon, title, pages, quiz, lines: [] });
@@ -7495,11 +7495,11 @@ const R79_STOPS = [
   // ---- Tema 1: School Life ----
   L('sch_words', 'Okulda', '🏫', 'match', [['school:school', 'This is my school.'], ['people:teacher', 'She is my teacher.'], ['school:friend', 'He is my friend.'],
     ['school:classroom', 'This is my classroom.'], ['school:library', 'This is the library.'], ['school:playground', 'This is the playground.']]),
-  R_TALK('sch_hello', 'Tanışma', '👋', { e: '👧' }, [['b', "Hello! I'm Bubu. What's your name?"], ['w', 'My name is Ela.'], ['b', 'Nice to meet you!'], ['w', 'Nice to meet you, too!']], [
-    { q: "Hello! What's your name?", opts: ['My name is Bubu.', "It's Monday.", 'I see a pen.'], a: 0, re: 'Nice to meet you, Bubu!' },
+  R_TALK('sch_hello', 'Tanışma', '👋', { e: '👧' }, [['b', "Hello! I'm Nini. What's your name?"], ['w', 'My name is Ela.'], ['b', 'Nice to meet you!'], ['w', 'Nice to meet you, too!']], [
+    { q: "Hello! What's your name?", opts: ['My name is Nini.', "It's Monday.", 'I see a pen.'], a: 0, re: 'Nice to meet you, Nini!' },
     { q: 'Nice to meet you!', opts: ['Nice to meet you, too!', 'Good night!', "It's a bag."], a: 0 },
     { who: '🧑‍🏫', q: 'Good morning!', opts: ['Good morning, teacher!', 'Good night!', 'He is my friend.'], a: 0 },
-    { who: '🧑‍🏫', q: 'Goodbye! See you tomorrow!', opts: ['Goodbye! See you tomorrow!', 'Good morning!', 'My name is Bubu.'], a: 0 }]),
+    { who: '🧑‍🏫', q: 'Goodbye! See you tomorrow!', opts: ['Goodbye! See you tomorrow!', 'Good morning!', 'My name is Nini.'], a: 0 }]),
   R_READ('sch_read', ['school:school', 'people:teacher', 'school:friend', 'school:library', 'vehicles:bus', 'school:garden'], false),
   R_TALK('sch_who', 'Kim o?', '🧑‍🏫', { e: '👧' }, [['b', 'Who is she?'], ['w', 'She is my teacher.'], ['b', 'Who is he?'], ['w', 'He is my friend.']], [
     { show: 'people:teacher', q: 'Who is she?', opts: ['She is my teacher.', 'He is my friend.', "It's a bag."], a: 0 },
@@ -7512,14 +7512,14 @@ const R79_STOPS = [
     { show: 'school:Monday', q: 'What day is it today?', opts: ["It's Monday.", "It's a pen.", 'He is my friend.'], a: 0 },
     { show: 'school:playground', q: 'Where is the playground?', opts: ["It's there!", 'Good night!', "It's red."], a: 0, re: "Let's play!" },
     { show: 'school:Friday', q: 'What day is it today?', opts: ["It's Friday.", "It's Monday.", "It's a bag."], a: 0 }]),
-  R_BOOK('sch_book', '🏫', "Bubu's First Day", [
-    { t: ['It is Monday.', 'Bubu goes to school.'], bg: 'park', e: ['BUBU', '🏫'] },
+  R_BOOK('sch_book', '🏫', "Nini's First Day", [
+    { t: ['It is Monday.', 'Nini goes to school.'], bg: 'park', e: ['BUBU', '🏫'] },
     { t: ['“Good morning!” says the teacher.'], bg: 'school', e: ['🧑‍🏫'] },
-    { t: ["“Hello! I'm Bubu. What's your name?”", '“My name is Ela.”'], bg: 'school', e: ['BUBU', '👧'] },
-    { t: ['“Nice to meet you, Ela!”', "Ela is Bubu's new friend."], bg: 'school', e: ['BUBU', '👧'] },
+    { t: ["“Hello! I'm Nini. What's your name?”", '“My name is Ela.”'], bg: 'school', e: ['BUBU', '👧'] },
+    { t: ['“Nice to meet you, Ela!”', "Ela is Nini's new friend."], bg: 'school', e: ['BUBU', '👧'] },
     { t: ['“Where is the library?”', "“It's there!”"], bg: 'school', e: ['👧', '📚'] },
-    { t: ['Bubu and Ela read books.', '“See you tomorrow!”'], bg: 'school', e: ['BUBU', '📚', '👧'] }],
-    { q: "What is the name of Bubu's new friend?", opts: [{ t: 'Ela' }, { t: 'Tim' }, { t: 'Sam' }], ans: 'Her name is Ela.' }),
+    { t: ['Nini and Ela read books.', '“See you tomorrow!”'], bg: 'school', e: ['BUBU', '📚', '👧'] }],
+    { q: "What is the name of Nini's new friend?", opts: [{ t: 'Ela' }, { t: 'Tim' }, { t: 'Sam' }], ans: 'Her name is Ela.' }),
   RV('rv_school'),
   // ---- Tema 2: Classroom Life ----
   L('cls_words', 'Sınıf eşyaları', '✏️', 'match', [['home:book', "It's a book."], ['school:pencil', "It's a pencil."], ['school:ruler', "It's a ruler."],
@@ -7536,12 +7536,12 @@ const R79_STOPS = [
   R_SPELL('cls_spell', ['pen', 'bag', 'desk', 'book'], ['a', 'e', 'i', 'o', 's', 't', 'm']),
   R_BUILD('cls_build', [['school:pen', 'It is a red pen.'], ['cmds:open your book', 'Open your book.'], ['school:bag', 'I have a blue bag.']]),
   R_TALK('cls_please', 'Rica etme', '🙏', { e: '👧' }, [['b', 'Can I have a ruler, please?'], ['w', 'Here you are.'], ['b', 'Thank you!']], [
-    { show: 'school:ruler', q: 'What do you need, Bubu?', opts: ['Can I have a ruler, please?', 'Here you are.', "It's Monday."], a: 0, re: 'Here you are.' },
+    { show: 'school:ruler', q: 'What do you need, Nini?', opts: ['Can I have a ruler, please?', 'Here you are.', "It's Monday."], a: 0, re: 'Here you are.' },
     { show: 'school:ruler', q: 'Here you are.', opts: ['Thank you!', 'Good night!', 'Stand up!'], a: 0, re: "You're welcome!" },
-    { show: 'school:pencil', q: 'What do you need, Bubu?', opts: ['Can I have a pencil, please?', "It's a pencil.", 'Goodbye!'], a: 0, re: 'Here you are.' },
-    { show: 'school:eraser', q: 'What do you need, Bubu?', opts: ['Can I have an eraser, please?', 'Open your book.', 'Thank you!'], a: 0, re: 'Here you are.' }]),
+    { show: 'school:pencil', q: 'What do you need, Nini?', opts: ['Can I have a pencil, please?', "It's a pencil.", 'Goodbye!'], a: 0, re: 'Here you are.' },
+    { show: 'school:eraser', q: 'What do you need, Nini?', opts: ['Can I have an eraser, please?', 'Open your book.', 'Thank you!'], a: 0, re: 'Here you are.' }]),
   R_BOOK('cls_book', '✏️', 'Where Is My Pencil?', [
-    { t: ['Bubu has a blue bag.'], bg: 'school', e: ['BUBU', '🎒~blue'] },
+    { t: ['Nini has a blue bag.'], bg: 'school', e: ['BUBU', '🎒~blue'] },
     { t: ['“Open your book,” says the teacher.'], bg: 'school', e: ['🧑‍🏫', '📖'] },
     { t: ['Oh no!', 'Where is my pencil?'], bg: 'school', e: ['BUBU', '❓'] },
     { t: ['It is not on the desk.', 'It is not in the bag.'], bg: 'school', e: ['DESK', '🎒~blue'] },
@@ -7589,7 +7589,7 @@ function letterQuiz(X, pool, rounds, at, total, nOpt, done){
       if (over || !T.ready()) return;
       const o = el.dataset.l;
       if (o === l){
-        over = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 22); cheerBubu(); r++;
+        over = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 22); cheerNini(); r++;
         X.after(T.talk([['en', snd(l)], ['en', A(say(WORD[PHON[l]]))], ['en', praise()]]), round);
         return;
       }
@@ -7648,7 +7648,7 @@ function blendRound(X, sp, pool, at, total, first, next){
   viewActs.bpick = el => {
     if (over || !joined || !T.ready()) return;
     const o = WORD[el.dataset.key];
-    if (o === w){ over = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 24); cheerBubu(); know(w.key, miss === 0); X.after(T.talk([['en', A(say(w))], ['en', praise()]]), next); return; }
+    if (o === w){ over = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 24); cheerNini(); know(w.key, miss === 0); X.after(T.talk([['en', A(say(w))], ['en', praise()]]), next); return; }
     sfx.hmm(); retrigger(el, 'soft');
     if (tried[o.key]){ if (!T.speaking) T.say([['en', A(say(o))]]); return; }
     tried[o.key] = 1; miss++;
@@ -7720,7 +7720,7 @@ G79.readpic = X => {
     viewActs.pickw = el => {
       if (over || !T.ready()) return;
       const o = WORD[el.dataset.key];
-      if (o === w){ over = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 24); cheerBubu(); know(w.key, miss === 0); r++; X.after(T.talk([['en', A(text)], ['en', praise()]]), round); return; }
+      if (o === w){ over = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 24); cheerNini(); know(w.key, miss === 0); r++; X.after(T.talk([['en', A(text)], ['en', praise()]]), round); return; }
       sfx.hmm(); retrigger(el, 'soft');
       if (tried[o.key]){ if (!T.speaking) T.say([['en', A(say(o))]]); return; }
       tried[o.key] = 1; miss++;
@@ -7765,7 +7765,7 @@ function orderRound(X, o){
     slot.innerHTML = `<span lang="en">${txt}</span>`; slot.classList.add('full'); retrigger(slot, 'pop-in'); sfx.pop();
     p++; miss = 0;
     if (p >= o.parts.length){
-      over = true; sfx.good(); confettiAt($('#slots'), 30); cheerBubu(); know(o.w.key, true);
+      over = true; sfx.good(); confettiAt($('#slots'), 30); cheerNini(); know(o.w.key, true);
       X.after(T.talk(o.done.concat([['en', praise()]])), o.next, 500);
     } else T.say([['en', o.say(txt)]]);
     return true;
@@ -7803,7 +7803,7 @@ G79.build = X => {
   }
   round();
 };
-// Konuşalım: önce örnek konuşma dinlenir; sonra karakter sorar, çocuk Bubu'nun cevabını seçer.
+// Konuşalım: önce örnek konuşma dinlenir; sonra karakter sorar, çocuk Nini'nin cevabını seçer.
 G79.talk = X => {
   const { T, stop } = X, turns = stop.turns, total = turns.length + 1;
   X.setWords(turns.filter(t => t.show).map(t => WORD[t.show]).filter((w, k, a) => a.indexOf(w) === k));
@@ -7838,7 +7838,7 @@ G79.talk = X => {
     b.innerHTML = tellHTML() + `<div class="act-main"><div class="r-talk">
       <div class="r-chat">${av(who)}<button class="r-say big" data-act="qhear" lang="en">${t.q}</button>${t.show ? `<span class="r-show small">${pic(WORD[t.show])}</span>` : ''}</div>
       <div class="r-opts" id="field" data-kind="talk" data-want="${t.a}">${opts.map(k => `<div class="r-opt"><button class="r-ans" data-act="tpick" data-k="${k}" lang="en">${t.opts[k]}</button><button class="r-ear" data-act="thear" data-k="${k}" aria-label="Dinle">${ICON.speaker}</button></div>`).join('')}</div>
-      </div>${trHint('Bubu’ya yardım et: doğru cevabı seç')}</div>` + emptyRow;
+      </div>${trHint('Nini’ye yardım et: doğru cevabı seç')}</div>` + emptyRow;
     T.bubble('<b lang="en">Help me!</b>');
     const prompt = [['en', t.q]];
     T.talk((n === 0 ? [['en', 'Help me!'], ['en', 'Choose the answer!']] : []).concat(prompt), prompt);
@@ -7850,7 +7850,7 @@ G79.talk = X => {
       if (over || !T.ready()) return;
       const k = +el.dataset.k;
       if (k === t.a){
-        over = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 24); cheerBubu();
+        over = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 24); cheerNini();
         if (t.show) know(t.show, miss === 0);
         X.after(T.talk([['en', t.opts[k]], ['pause', 300]].concat(t.re ? [['en', t.re]] : [], [['en', praise()]])), () => turn(n + 1), 400);
         return;
@@ -7866,7 +7866,7 @@ G79.talk = X => {
   }
   model();
 };
-// Okuma kitabı: "Bubu okusun" (kelimeler okundukça yanar) ya da "Ben okuyayım" (ses yok; dokunulan kelime okunur). Sonunda bir anlama sorusu.
+// Okuma kitabı: "Nini okusun" (kelimeler okundukça yanar) ya da "Ben okuyayım" (ses yok; dokunulan kelime okunur). Sonunda bir anlama sorusu.
 const bookItem = e => {
   if (e === 'BUBU') return `<span class="rb-it owl-it">${owlSVG()}</span>`;
   if (e === 'DESK') return `<span class="rb-it">${pic(WORD['school:desk'])}</span>`;
@@ -7884,7 +7884,7 @@ G79.reader = X => {
   X.setWords(stop.quiz.opts.filter(o => o.k).map(o => WORD[o.k]));
   let mode = 'listen';
   const sentHTML = (s, si) => `<span class="rb-sent" data-s="${si}">${s.split(' ').map(tok => `<button class="rw${SIGHT.indexOf(wordKey(tok)) > -1 ? ' sight' : ''}" data-act="rword" data-w="${wordSay(tok)}">${tok}</button>`).join(' ')}</span>`;
-  // Bubu okurken kelimeler sırayla yanar: klibin süresi kelimelerin hece sayısına göre paylaştırılır.
+  // Nini okurken kelimeler sırayla yanar: klibin süresi kelimelerin hece sayısına göre paylaştırılır.
   function karaoke(el, dur){
     const ws = $$('.rw', el);
     ws.forEach(w => w.classList.remove('on'));
@@ -7897,7 +7897,7 @@ G79.reader = X => {
   function cover(){
     const b = X.frame(X.bar(0, total));
     b.innerHTML = tellHTML() + `<div class="act-main"><div class="rb-cover"><div class="rb-jacket"><span class="emo" aria-hidden="true">${stop.icon}</span><b lang="en">${stop.title}</b></div>
-      <div class="end-actions rb-modes"><button class="big-act" data-act="rbmode" data-m="listen"><span class="big-round go">${ICON.speaker}</span><span>Bubu okusun</span></button>
+      <div class="end-actions rb-modes"><button class="big-act" data-act="rbmode" data-m="listen"><span class="big-round go">${ICON.speaker}</span><span>Nini okusun</span></button>
       <button class="big-act" data-act="rbmode" data-m="self"><span class="big-round"><span class="emo">📖</span></span><span>Ben okuyayım</span></button></div></div></div>` + emptyRow;
     T.bubble(`<b lang="en">${stop.title}</b>`);
     const go = [['en', "Let's read!"], ['en', stop.title]];
@@ -7936,7 +7936,7 @@ G79.reader = X => {
     viewActs.qpick = el => {
       if (over || !T.ready()) return;
       const k = +el.dataset.k;
-      if (k === 0){ over = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 26); cheerBubu(); X.after(T.talk([['en', Q.ans], ['en', praise()]]), X.finish, 400); return; }
+      if (k === 0){ over = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 26); cheerNini(); X.after(T.talk([['en', Q.ans], ['en', praise()]]), X.finish, 400); return; }
       sfx.hmm(); retrigger(el, 'soft');
       if (tried[k]){ if (!T.speaking) T.say([['en', oSay(Q.opts[k])]]); return; }
       tried[k] = 1; miss++;
@@ -8162,7 +8162,7 @@ const PATH = [
     { q: 'Who is scared?', opts: ['feelings:scared', 'feelings:sleepy', 'feelings:sad'], a: 'feelings:scared', ans: "I'm scared." }
   ]),
   // ---- Selamlaşma ve nezaket ----
-  L('greet1', 'Selamlaşma', '👋', 'drag', [['greetings:hello', 'Hello! How are you?'], ['greetings:goodbye', 'Goodbye! See you soon!'], ['greetings:good morning', 'Good morning, Bubu!'], ['greetings:good night', 'Good night, Bubu!']]),
+  L('greet1', 'Selamlaşma', '👋', 'drag', [['greetings:hello', 'Hello! How are you?'], ['greetings:goodbye', 'Goodbye! See you soon!'], ['greetings:good morning', 'Good morning, Nini!'], ['greetings:good night', 'Good night, Nini!']]),
   CH('chant18', 'Hello chant', [['greetings:hello', 'Hello, hello, how are you?'], ['greetings:good morning', 'Good morning, good morning, wake up!'], ['greetings:good night', 'Good night, good night, sleep tight!'], ['greetings:goodbye', 'Goodbye, goodbye, see you soon!']]),
   L('greet2', 'Nezaket', '🙏', 'match', [['greetings:please', 'Milk, please!'], ['greetings:thank you', 'Thank you very much!'], ['greetings:sorry', "I'm sorry!"], ["greetings:you're welcome", "You're welcome!"]]),
   QA('q_greet', 'Ne dersin?', '💬', { show: 'greetings:good morning', q: 'It is morning. What do you say?', ans: 'Good morning!' }, [
@@ -8174,10 +8174,10 @@ const PATH = [
     { q: 'Oops! What do you say?', opts: ['greetings:sorry', 'greetings:thank you', 'greetings:good morning'], a: 'greetings:sorry', ans: "I'm sorry!" }
   ]),
   BOOK('book_hello', '📗', 'Hello, friends!', [
-    { w: ['animals:cat'], lines: ['Hello, cat!', 'Meow! Hello, Bubu!'] },
-    { w: ['animals:dog'], lines: ['Hello, dog!', 'Woof! Hello, Bubu!'] },
-    { w: ['animals:duck'], lines: ['Hello, duck!', 'Quack! Hello, Bubu!'] },
-    { w: ['animals:cow'], lines: ['Hello, cow!', 'Moo! Hello, Bubu!'] },
+    { w: ['animals:cat'], lines: ['Hello, cat!', 'Meow! Hello, Nini!'] },
+    { w: ['animals:dog'], lines: ['Hello, dog!', 'Woof! Hello, Nini!'] },
+    { w: ['animals:duck'], lines: ['Hello, duck!', 'Quack! Hello, Nini!'] },
+    { w: ['animals:cow'], lines: ['Hello, cow!', 'Moo! Hello, Nini!'] },
     { w: ['greetings:goodbye'], lines: ['Goodbye, friends!', 'See you soon!'] }
   ]),
   // ---- Zıtlıklar ve yer bildirme ----
@@ -8228,25 +8228,25 @@ const PATH = [
     { w: ['routine:go to school'], lines: ['Then I go to school.'], bg: 'road' },
     { w: ['routine:read a story'], lines: ['At night, I read a story.', 'Good night!'], bg: 'night' }
   ]),
-  // ---- "Bubu says" ve kitaplar (mevcut gruplara) ----
+  // ---- "Nini says" ve kitaplar (mevcut gruplara) ----
   L('actions3', 'Hareketler 3', '🤾', 'match', [['actions:jump', 'I can jump.'], ['actions:clap', 'I can clap.'], ['actions:walk', 'I can walk.'], ['actions:climb', 'I can climb.']]),
   SAYS('says1', '🙌', [['actions:jump', 'jump!'], ['actions:run', 'run!'], ['actions:clap', 'clap!'], ['actions:dance', 'dance!'], ['actions:sing', 'sing!'], ['actions:swim', 'swim!']], []),
   SAYS('says2', '🙌', [['actions:walk', 'walk!'], ['actions:eat', 'eat!'], ['actions:sleep', 'sleep!'], ['actions:climb', 'climb!'], ['actions:drink', 'drink!'], ['actions:read', 'read!']], []),
   SAYS('says_body', '🙌', [['body:nose', 'touch your nose!'], ['body:ear', 'touch your ear!'], ['body:hand', 'clap your hands!'], ['body:foot', 'stomp your feet!'], ['body:eye', 'close your eyes!'], ['body:mouth', 'open your mouth!']], []),
   BOOK('book_see', '📙', 'What do you see?', [
-    { w: ['animals:cat'], lines: ['Bubu, Bubu, what do you see?', 'I see a cat looking at me.'] },
+    { w: ['animals:cat'], lines: ['Nini, Nini, what do you see?', 'I see a cat looking at me.'] },
     { w: ['animals:dog'], lines: ['Cat, cat, what do you see?', 'I see a dog looking at me.'] },
     { w: ['animals:duck'], lines: ['Dog, dog, what do you see?', 'I see a duck looking at me.'] },
     { w: ['animals:frog'], lines: ['Duck, duck, what do you see?', 'I see a frog looking at me.'] },
     { w: ['animals:rabbit'], lines: ['Frog, frog, what do you see?', 'I see a rabbit looking at me.'] },
-    { e: ['🦉'], lines: ['Rabbit, rabbit, what do you see?', 'I see Bubu looking at me!'] }
+    { e: ['🦉'], lines: ['Rabbit, rabbit, what do you see?', 'I see Nini looking at me!'] }
   ]),
-  BOOK('book_hungry', '😋', 'Bubu is hungry', [
-    { w: ['fruits:apple'], n: 1, lines: ['Bubu is hungry.', 'Bubu eats one apple.'] },
-    { w: ['fruits:banana'], n: 2, lines: ['Bubu is still hungry!', 'Bubu eats two bananas.'] },
-    { w: ['fruits:strawberry'], n: 3, lines: ['Bubu is still hungry!', 'Bubu eats three strawberries.'] },
-    { w: ['food:cookie'], n: 4, lines: ['Bubu is still hungry!', 'Bubu eats four cookies.'] },
-    { e: ['🦉'], lines: ['Now Bubu is full!', 'Yummy!'] }
+  BOOK('book_hungry', '😋', 'Nini is hungry', [
+    { w: ['fruits:apple'], n: 1, lines: ['Nini is hungry.', 'Nini eats one apple.'] },
+    { w: ['fruits:banana'], n: 2, lines: ['Nini is still hungry!', 'Nini eats two bananas.'] },
+    { w: ['fruits:strawberry'], n: 3, lines: ['Nini is still hungry!', 'Nini eats three strawberries.'] },
+    { w: ['food:cookie'], n: 4, lines: ['Nini is still hungry!', 'Nini eats four cookies.'] },
+    { e: ['🦉'], lines: ['Now Nini is full!', 'Yummy!'] }
   ]),
   // ---- Sınıflandırma, sayarak alışveriş, boyama ----
   SORT('sort_animals', 'Nerede yaşar?', '🏡', [BIN_BARN, BIN_JUNGLE], 'Farm or jungle?', [['animals:cow', 0, 'The cow lives on the farm.'], ['animals:tiger', 1, 'The tiger lives in the jungle.'], ['animals:horse', 0, 'The horse lives on the farm.'],
@@ -8421,7 +8421,7 @@ PATH.forEach(s => [].concat(s.model ? [s.model.show] : [], (s.pages || []).reduc
   .forEach(k => { if (!WORD[k]) throw new Error('Yol: bilinmeyen kelime ' + k + ' (' + s.id + ')'); }));
 const STOP_LINES = ['New words!', "Let's play!", 'Listen and tap!', 'You did it!', 'Next stop!', "Let's chant!", 'Now you! Tap the pictures!', 'Say it!',
   'Put it in the box!', 'Now tap the box!', 'Find the pairs!', 'A treat for your pet!', 'A gift for your pet!', "Let's dress up!", "Let's decorate!", 'So pretty!', "Let's remember!", 'Listen!', 'Now you!',
-  "Let's play Bubu says!", 'Bubu says: jump! Then you jump!', "Let's read!", "Let's sort!", "Let's count!", "Let's colour!", 'Not here!', "It's story time.", 'Listen.', 'Good night!', 'Sweet dreams!', 'The end!', 'You finished it all!', 'A big gift for your pet!'];
+  "Let's play Nini says!", 'Nini says: jump! Then you jump!', "Let's read!", "Let's sort!", "Let's count!", "Let's colour!", 'Not here!', "It's story time.", 'Listen.', 'Good night!', 'Sweet dreams!', 'The end!', 'You finished it all!', 'A big gift for your pet!'];
 // Durak ödülleri evcil hayvana gider: sırayla mama (2 adet) ve oda eşyası. Rastgelelik yok.
 const DECOR = ['🖼️', '🪴', '🧸', '📚', '🎈', '⚽', '🏆', '🪁', '🎸', '🌈', '🪀', '👑', '🎁'];
 const DECOR_AT = [[72, 14], [90, 62], [8, 78], [84, 84], [52, 8], [16, 92], [34, 14], [92, 30], [6, 44], [62, 26], [74, 94], [24, 30], [44, 92]];
@@ -8479,7 +8479,7 @@ function reviewWords(n, exclude){
     .map(k => ({ k, score: (Number(K[k].s) || 0) - Math.min(3, (now - (K[k].t || 0)) / 864e5) + Math.random() * .5 }))
     .sort((a, b) => a.score - b.score).slice(0, n).map(x => WORD[x.k]);
 }
-// Konu yolu: duraklar manzaranın içinden kıvrılarak geçen bir patikanın üstündedir; Bubu sıradaki durağın önünde bekler.
+// Konu yolu: duraklar manzaranın içinden kıvrılarak geçen bir patikanın üstündedir; Nini sıradaki durağın önünde bekler.
 // Manzara her konuya özeldir ve koyu modda da gündüzdür (çocuk için hep neşeli). sc: üstteki boyalı sahne, g: çimen renkleri,
 // big / small: patikanın boş yanına sırayla konan süsler (seq: sırayla ilerler; mevsimlerde ilkbahardan kışa), road: yol türü.
 const TRAIL = {
@@ -8504,9 +8504,9 @@ const TRAIL = {
   school: { sc: 'park', big: ['🏫', '🌳', '🚌', '🛝'], small: ['🎒', '✏️', '🌷', '📚'] },
   classroom: { sc: 'yard', big: ['🏫', '🌳', '📚', '🌳'], small: ['✏️', '📏', '🖍️', '🌼'] }
 };
-const TRAIL_SKY = 150, TRAIL_TOP = TRAIL_SKY + 56, TRAIL_DY = 100, TRAIL_BACK = 62;      // durak aralığı; Bubu durağın 62 px önünde durur
+const TRAIL_SKY = 150, TRAIL_TOP = TRAIL_SKY + 56, TRAIL_DY = 100, TRAIL_BACK = 62;      // durak aralığı; Nini durağın 62 px önünde durur
 const trailO = k => [0, 1, 0, -1][k % 4];                     // patika: orta → sağ → orta → sol
-const trailAt = {};                                           // her konuda Bubu'nun son durduğu yer (yürüyüş buradan başlar)
+const trailAt = {};                                           // her konuda Nini'nin son durduğu yer (yürüyüş buradan başlar)
 function roadHTML(g){
   const now = groupNow(g), G = GROUPS[g], th = TRAIL[G.id] || TRAIL.greetings, ids = PATH.map((st, i) => st.g === g ? i : -1).filter(i => i > -1), n = ids.length;
   const y = k => TRAIL_TOP + k * TRAIL_DY, H = y(n - 1) + 120, pick = (list, k) => th.seq ? list[Math.min(list.length - 1, Math.floor(k / Math.max(1, n - 1) * list.length))] : list[(k >> 1) % list.length];
@@ -8528,7 +8528,7 @@ function roadHTML(g){
     <svg class="trail-path" height="${H}" aria-hidden="true"><path class="tp-edge"/><path class="tp-fill"/><path class="tp-dash"/><path class="tp-meas"/></svg>
     ${decor}${stops}<span class="trail-bubu" id="trail-bubu" aria-hidden="true"><span class="tb-in">${owlSVG()}</span></span></div>`;
 }
-// Patikayı çizer, Bubu'yu yerleştirir; Bubu son görüldüğü yerden ilerideyse yeni durağa yürür. Genişlik değişince yeniden çizer.
+// Patikayı çizer, Nini'yi yerleştirir; Nini son görüldüğü yerden ilerideyse yeni durağa yürür. Genişlik değişince yeniden çizer.
 function initTrail(){
   const road = $('#road.trail'); if (!road) return;
   const g = +road.dataset.g, n = +road.dataset.n, svg = road.querySelector('.trail-path'), bub = $('#trail-bubu'), [edge, fill, dash, meas] = svg.querySelectorAll('path');
@@ -8555,7 +8555,7 @@ function initTrail(){
   const from = trailAt[g]; trailAt[g] = kNow;
   bub.classList.toggle('cheer', kNow >= n);
   const target = restAt(kNow);
-  // Bubu (ve yürüyorsa gideceği yer) ekranda değilse sayfa oraya kayar; sayfa açılışındaki en üste kaydırmadan sonra çalışır.
+  // Nini (ve yürüyorsa gideceği yer) ekranda değilse sayfa oraya kayar; sayfa açılışındaki en üste kaydırmadan sonra çalışır.
   const absY = l => road.getBoundingClientRect().top + window.scrollY + meas.getPointAtLength(l).y;
   const frameTo = (a, b) => setTimeout(() => {
     if (!road.isConnected) return;
@@ -8565,7 +8565,7 @@ function initTrail(){
   }, 30);
   if (from == null || from >= kNow || reduced){ place(target); frameTo(target, target); }
   else {
-    // Bubu bir önceki durağın önünden yeni durağın önüne patika boyunca yürür (yavaşça başlar, yavaşça durur).
+    // Nini bir önceki durağın önünden yeni durağın önüne patika boyunca yürür (yavaşça başlar, yavaşça durur).
     const l0 = restAt(from), dur = Math.min(2600, Math.max(1000, 750 * (kNow - from))), t0 = performance.now();
     place(l0); bub.classList.add('walk'); frameTo(l0, target);
     let last = l0;
@@ -8632,11 +8632,11 @@ const HOME_TASKS = {
   colors: ['Evde kırmızı üç şey bulun ve her biri için “red” deyin.', 'Çamaşır katlarken her parçanın rengini İngilizce söyleyin.', 'Evde daire, kare ve üçgen şeklinde birer eşya bulun.'],
   food: ['Sofrada bir yiyeceği “Milk, please!” diye isteyin; verince “Thank you!” deyin.', 'Markette meyveleri İngilizce söyleyin: apple, banana, orange.', 'Sevdiği bir yiyecek için “I like apples!” demeyi deneyin.'],
   numbers: ['Sofra kurarken “Three spoons, please!” gibi sayıyla isteyin.', 'Merdiven çıkarken basamakları İngilizce sayın.', 'Oyuncakları toplarken “one, two, three…” diye sayın.', '“How many spoons?” diye sorun; birlikte sayıp cevaplayın.'],
-  body: ['“Where is your nose?” diye sorun, çocuk göstersin; sonra sırayı ona verin.', 'Aile fotoğrafına bakıp “This is my mother.” gibi cümleler kurun.', '“Bubu says: touch your ear!” oyununu evde oynayın.'],
+  body: ['“Where is your nose?” diye sorun, çocuk göstersin; sonra sırayı ona verin.', 'Aile fotoğrafına bakıp “This is my mother.” gibi cümleler kurun.', '“Nini says: touch your ear!” oyununu evde oynayın.'],
   vehicles: ['Yolda gördüğünüz araçları İngilizce söyleyin: car, bus, bicycle.', 'Oyuncak arabalarla “It’s a red car.” gibi cümleler kurun.'],
   home: ['Giyinirken her giysiyi söyleyin: “Put on your socks.”', 'Odadaki eşyaları gösterip “It’s a door.”, “It’s a bed.” deyin.', 'Bir eşyayı saklayıp “Where is the key?” diye sorun.'],
   nature: ['Sabah pencereden bakıp havayı söyleyin: “It’s sunny.” ya da “It’s rainy.”', 'Yürüyüşte tree, flower ve bird arayın; görünce “I see a bird!” deyin.'],
-  play: ['“Bubu says: jump!” oyununu oynayın; sırayla komut verin.', 'Gün içinde “How are you?” diye sorun: “I’m happy.”, “I’m sleepy.”', 'Yapabildiği bir şey için “I can run!” demesini isteyin.'],
+  play: ['“Nini says: jump!” oyununu oynayın; sırayla komut verin.', 'Gün içinde “How are you?” diye sorun: “I’m happy.”, “I’m sleepy.”', 'Yapabildiği bir şey için “I can run!” demesini isteyin.'],
   opposites: ['Evde büyük ve küçük iki şey bulun: “big” ve “small”.', 'Bir oyuncağı kutunun içine, üstüne ve altına koyup “in, on, under” deyin.', 'Hızlı ve yavaş yürüyün: “fast” — “slow”.'],
   seasons: ['Pencereden bakıp mevsimi söyleyin: “It’s winter.”', 'Doğum günü pastası hayal edin; birlikte “Blow out the candle!” deyin.', 'Yağmurlu günde çıkarken “Take your umbrella!” deyin.'],
   letters: ['Evde A harfiyle başlayan bir şey bulun: “A is for apple.”', 'Çocuğun adının ilk harfini birlikte bulun ve söyleyin.', 'Kitap kapağındaki büyük harfleri parmakla gösterip adlarını söyleyin.'],
@@ -8771,7 +8771,7 @@ function viewStop(i){
       let miss = 0, done = false;
       const tried = {};
       const ok = (el, praiseSegs) => {
-        done = true; sfx.good(); confettiAt(el, 26); cheerBubu();
+        done = true; sfx.good(); confettiAt(el, 26); cheerNini();
         know(target.key, miss === 0); r++;
         after(T.talk(praiseSegs), round);
       };
@@ -8890,7 +8890,7 @@ function viewStop(i){
     T.line = [['en', "Let's chant!"]];
     play();
   }
-  // Soru-cevap durağı: önce Bubu soruyu sorup kendisi cevaplar (model), sonra çocuk cevaplar.
+  // Soru-cevap durağı: önce Nini soruyu sorup kendisi cevaplar (model), sonra çocuk cevaplar.
   function qa(){
     const R = stop.qa, total = R.length, kinds = {};
     // Harf sorularında seçenekler yalnızca harfi gösterir (yanındaki resim cevabı ele vermesin).
@@ -8915,7 +8915,7 @@ function viewStop(i){
       const b = frame(bar(r, total)), prompt = [['en', q.q]];
       let miss = 0, done = false;
       const tried = {};
-      const ok = (el, segs) => { done = true; sfx.good(); confettiAt(el, 26); cheerBubu(); know(target.key, miss === 0); r++; after(T.talk(segs), round); };
+      const ok = (el, segs) => { done = true; sfx.good(); confettiAt(el, 26); cheerNini(); know(target.key, miss === 0); r++; after(T.talk(segs), round); };
       T.bubble(`<b lang="en">${q.q}</b>`);
       const opts = shuffle(q.opts.map(k => WORD[k]));
       const tEl = () => $(`#field [data-key="${CSS.escape(target.key)}"]`);
@@ -8937,16 +8937,16 @@ function viewStop(i){
     }
     model();
   }
-  // "Bubu says" durağı
+  // "Nini says" durağı
   function says(){
     const items = stop.items.map(it => ({ w: WORD[it[0]], cmd: it[1], plain: A(it[1].slice(0, -1)) })), total = items.length;
     let r = 0;
     function intro(){
       const b = frame(bar(0, total));
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="stage tale-stage">${ORB}<span class="tale-ico emo">${stop.icon}</span></div></div>` + goRow('Başla');
-      T.bubble('<b lang="en">Bubu says</b>');
+      T.bubble('<b lang="en">Nini says</b>');
       const go = [['en', 'Tap the green button!']];
-      T.talk([['en', "Let's play Bubu says!"], ['en', 'Bubu says: jump! Then you jump!']].concat(stop.tricks.length ? [['en', 'No Bubu says? Tap the hand!']] : [], go));
+      T.talk([['en', "Let's play Nini says!"], ['en', 'Nini says: jump! Then you jump!']].concat(stop.tricks.length ? [['en', 'No Nini says? Tap the hand!']] : [], go));
       T.demo = () => pointHand($('.next-btn'));
       viewActs.next = () => { if (!T.ready()) return; sfx.tap(); round(); };
       T.setIdle([() => { T.talk(go); const n = $('.next-btn'); if (n) retrigger(n, 'hop'); }]);
@@ -8954,27 +8954,27 @@ function viewStop(i){
     function round(){
       if (r >= total){ finish(); return; }
       const q = items[r], target = q.w, trick = stop.tricks.indexOf(r) > -1;
-      const said = trick ? q.plain : 'Bubu says: ' + q.cmd, prompt = [['en', said]];
+      const said = trick ? q.plain : 'Nini says: ' + q.cmd, prompt = [['en', said]];
       const opts = shuffle([q].concat(shuffle(items.filter(x => x !== q)).slice(0, 2)));
       const b = frame(bar(r, total));
       let miss = 0, done = false;
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="field quiz" id="field" data-kind="says" data-want="${target.key}" data-answer="${trick ? 'freeze' : 'act'}">${opts.map(o => `<button class="item big" data-act="pickw" data-key="${o.w.key}"><span class="ipic" aria-hidden="true">${pic(o.w)}</span><span class="sr-only" lang="en">${say(o.w)}</span></button>`).join('')}</div></div>
-        ${stop.tricks.length ? `<div class="go-row yn-row"><button class="yn-btn freeze" data-act="freeze" aria-label="Bubu demedi: kıpırdama"><span class="emo">✋</span></button></div>` : emptyRow}`;
+        ${stop.tricks.length ? `<div class="go-row yn-row"><button class="yn-btn freeze" data-act="freeze" aria-label="Nini demedi: kıpırdama"><span class="emo">✋</span></button></div>` : emptyRow}`;
       T.bubble(`<b lang="en">${said}</b>`);
       T.talk(prompt, prompt);
       const tEl = () => trick ? $('.yn-btn.freeze') : $(`#field [data-key="${CSS.escape(target.key)}"]`);
-      const ok = (el, segs) => { done = true; sfx.good(); confettiAt(el, 26); cheerBubu(); know(target.key, miss === 0); r++; after(T.talk(segs), round); };
+      const ok = (el, segs) => { done = true; sfx.good(); confettiAt(el, 26); cheerNini(); know(target.key, miss === 0); r++; after(T.talk(segs), round); };
       const hint = segs => { miss++; if (miss >= 2) glow(tEl()); T.talkSoon(segs, prompt); };
       viewActs.pickw = el => {
         if (done || !T.ready()) return;
         const o = items.find(x => x.w.key === el.dataset.key);
-        if (trick){ sfx.hmm(); retrigger(el, 'soft'); hint([['en', "Bubu didn't say!"], ['en', 'Tap the hand!']]); if (miss === 1) pointHand($('.yn-btn.freeze')); return; }
+        if (trick){ sfx.hmm(); retrigger(el, 'soft'); hint([['en', "Nini didn't say!"], ['en', 'Tap the hand!']]); if (miss === 1) pointHand($('.yn-btn.freeze')); return; }
         if (o === q){ el.classList.add('chosen'); ok(el, [['en', q.plain], ['en', 'Now you!'], ['pause', 1500], ['en', praise()]]); return; }
         sfx.hmm(); retrigger(el, 'soft'); hint([['en', o.plain]].concat(prompt));
       };
       viewActs.freeze = el => {
         if (done || !T.ready()) return;
-        if (trick){ el.classList.add('chosen'); ok(el, [['en', "Bubu didn't say!"], ['en', praise()]]); return; }
+        if (trick){ el.classList.add('chosen'); ok(el, [['en', "Nini didn't say!"], ['en', praise()]]); return; }
         sfx.hmm(); retrigger(el, 'soft'); hint(prompt);
       };
       T.demo = () => hopSeq($('#field'));
@@ -9042,14 +9042,14 @@ function viewStop(i){
         if (+el.dataset.b !== bin){ sfx.hmm(); retrigger(el, 'soft'); miss++; if (miss >= 2) glow(right()); T.talkSoon([['en', 'Not here!']].concat(prompt), prompt); return; }
         done = true; sfx.good(); el.classList.add('chosen');
         const it = $('#sortitem'); T.fly(it.getBoundingClientRect(), el, w, null); it.classList.add('gone');
-        confettiAt(el, 22); cheerBubu(); know(w.key, miss === 0); r++;
+        confettiAt(el, 22); cheerNini(); know(w.key, miss === 0); r++;
         after(T.talk([['en', line]]), round);
       };
       T.setIdle([() => { T.talk(prompt); hopSeq($('.sort-bins')); }, () => glow(right())]);
     }
     round();
   }
-  // Sayarak alışveriş: istenen sayıda ürün sepete konur; her üründe Bubu sayar.
+  // Sayarak alışveriş: istenen sayıda ürün sepete konur; her üründe Nini sayar.
   function countGame(){
     const R = stop.items, total = R.length, NUMW = ['One!', 'Two!', 'Three!', 'Four!', 'Five!', 'Six!'];
     const pool = PATH.filter(st => st.type === 'count').reduce((a, st) => a.concat(st.items.map(it => it[0])), []).filter((k, i, a) => a.indexOf(k) === i);
@@ -9075,7 +9075,7 @@ function viewStop(i){
         T.fly(el.getBoundingClientRect(), $('#dropbox'), w, $('#count-in'));
         $('#field').dataset.have = have; $('#count-num').textContent = have; retrigger($('#count-num'), 'bump');
         if (have < n){ T.say([['en', NUMW[have - 1]]]); return; }
-        done = true; sfx.good(); confettiAt($('#dropbox'), 24); cheerBubu(); know(w.key, miss === 0); r++;
+        done = true; sfx.good(); confettiAt($('#dropbox'), 24); cheerNini(); know(w.key, miss === 0); r++;
         after(T.talk([['en', NUMW[have - 1]], ['en', res], ['en', 'Thank you!']]), round, 500);
       };
       T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }, () => glow(tEl())]);
@@ -9091,7 +9091,7 @@ function viewStop(i){
     return shuffle([n].concat(shuffle(near).slice(0, 2)));
   };
   const numRow = (list, wait) => `<div class="go-row num-row${wait ? ' wait' : ''}" id="num-row">${list.map(x => `<button class="item" data-act="npick" data-key="${NUMK(x)}"><span class="ipic" aria-hidden="true">${numPic(x)}</span><span class="sr-only" lang="en">${NUM_EN[x]}</span></button>`).join('')}</div>`;
-  // Dokunarak say: her resme bir kez dokunulur, Bubu sayar ("One! Two! Three!"); sonra kaç tane olduğu rakamla gösterilir.
+  // Dokunarak say: her resme bir kez dokunulur, Nini sayar ("One! Two! Three!"); sonra kaç tane olduğu rakamla gösterilir.
   function touchGame(){
     const R = stop.items, total = R.length;
     let r = 0;
@@ -9126,7 +9126,7 @@ function viewStop(i){
           tried[x.key] = 1; miss++; if (miss >= 2) glow(tEl());
           T.talkSoon([['en', A(say(x))]].concat(prompt), prompt); return;
         }
-        done = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 24); cheerBubu(); know(target.key, miss === 0); r++;
+        done = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 24); cheerNini(); know(target.key, miss === 0); r++;
         after(T.talk([['en', res]]), round, 450);
       };
       T.setIdle([() => { T.talk(prompt); hopSeq(f); }, () => glow($('#field .tc-item:not(.on)'))]);
@@ -9171,7 +9171,7 @@ function viewStop(i){
         }
         done = true; el.classList.add('chosen'); sfx.good();
         const g = $('#gapw'); g.classList.remove('gap'); g.style.setProperty('--d', DIGIT_COLORS[(ans - 1) % 10]); g.innerHTML = `<b class="digit${ans > 10 ? ' pv' : ''}">${numDigits(ans)}</b>`; retrigger(g, 'soft');
-        confettiAt(g, 22); cheerBubu(); know(target.key, miss === 0); r++;
+        confettiAt(g, 22); cheerNini(); know(target.key, miss === 0); r++;
         after(T.talk([['en', A(say(target))], ['en', full]]), () => {
           const f = $('#field'); if (f) f.classList.add('go');
           if (!sfx.of('vehicles:train')) sfx.tap();
@@ -9182,7 +9182,7 @@ function viewStop(i){
     }
     round();
   }
-  // Geri sayım: Bubu sayıyı söyler, çocuk o rakama dokunur ("Five! Four! Three! Two! One!"); sonra roket kalkar.
+  // Geri sayım: Nini sayıyı söyler, çocuk o rakama dokunur ("Five! Four! Three! Two! One!"); sonra roket kalkar.
   function rocketGame(){
     const R = stop.items, total = R.length;
     let r = 0;
@@ -9210,7 +9210,7 @@ function viewStop(i){
         if (cur > 0){ word(); T.talk(now(), now()); T.setIdle(idle()); return; }
         done = true; know(NUMK(from), true); r++;
         T.bubble('<b lang="en">Blast off!</b>');
-        f.classList.add('go'); if (!sfx.of('vehicles:rocket')) sfx.tap(); cheerBubu();
+        f.classList.add('go'); if (!sfx.of('vehicles:rocket')) sfx.tap(); cheerNini();
         T.later(() => { const p = $('.rk-pad'); if (p) confettiAt(p, 30); }, 600);
         after(Promise.all([T.talk([['en', 'Blast off!']]), wait(reduced ? 1000 : 2200)]).then(v => v[0]), round, 300);
       };
@@ -9218,9 +9218,9 @@ function viewStop(i){
     }
     round();
   }
-  // Doğum günü pastası: "I am three!" → pastaya üç mum konur (Bubu sayar), sonra pastaya dokunup mumlar üflenir.
-  // Onluk kutusu: dolu kutular onar onar sayılır ("Ten!", "Twenty!"), sonra büyük düğmeye her dokunuşta bir yumurta / elma gelir ve Bubu sayar.
-  // Sayı tamamlanınca düğme kapanır (fazla doldurulamaz), Bubu kalıp cümleyi söyler ve çocuk rakamı seçer. Öğrenme kaydı yalnızca bu seçimde tutulur.
+  // Doğum günü pastası: "I am three!" → pastaya üç mum konur (Nini sayar), sonra pastaya dokunup mumlar üflenir.
+  // Onluk kutusu: dolu kutular onar onar sayılır ("Ten!", "Twenty!"), sonra büyük düğmeye her dokunuşta bir yumurta / elma gelir ve Nini sayar.
+  // Sayı tamamlanınca düğme kapanır (fazla doldurulamaz), Nini kalıp cümleyi söyler ve çocuk rakamı seçer. Öğrenme kaydı yalnızca bu seçimde tutulur.
   function fillGame(){
     const R = stop.items, total = R.length, K = FILL_SKINS[stop.skin];
     let r = 0;
@@ -9249,7 +9249,7 @@ function viewStop(i){
         else put();
         retrigger(src, 'soft'); cnt.textContent = have; retrigger(cnt, 'bump'); f.dataset.have = have;
         sfx.pop(); sfx.bar(numNote(have)); if (have === K.base + 1) sfx.of(K.src);
-        // İstek duyulmadan dokunulduysa (Bubu onlukları sayarken) istenen sayı ilk sayıdan hemen sonra söylenir.
+        // İstek duyulmadan dokunulduysa (Nini onlukları sayarken) istenen sayı ilk sayıdan hemen sonra söylenir.
         if (have < n){ T.say([['en', NUMSAY(have)]].concat(asked ? [] : ask)); asked = true; return; }
         phase = 'pick'; f.dataset.phase = 'pick'; src.disabled = true; row.classList.remove('wait');
         if (n % 10 === 0) frames.forEach((fr, k) => T.later(() => retrigger(fr, 'soft'), 900 + k * 420));      // "Two tens make twenty!": kutular sırayla zıplar
@@ -9265,7 +9265,7 @@ function viewStop(i){
           tried[x.key] = 1; miss++; if (miss >= 2) glow(tEl());
           T.talkSoon([['en', A(say(x))]].concat(pick), pick); return;
         }
-        done = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 24); cheerBubu(); know(target.key, miss === 0); r++;
+        done = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 24); cheerNini(); know(target.key, miss === 0); r++;
         const end = [['en', fillNoun(K, n) + '!']];
         // 20. yumurtadan her zaman bir civciv çıkar (rastgele değil, hikâyenin bir parçası).
         if (K.last && n === K.base + 10) after(T.talk(end), () => { const c = cells[n - 1]; c.innerHTML = `<span class="emo hatch">${K.lastE}</span>`; retrigger(c, 'soft'); sfx.of(K.src); after(T.talk([['en', K.last]]), round, 600); }, 300);
@@ -9275,7 +9275,7 @@ function viewStop(i){
     }
     round();
   }
-  // Sayı yolu: hayvan başlangıç taşında (10 ya da 20) bekler; "Hop to twelve!" denince çocuk 12'ye dokunur, hayvan taş taş zıplar ve Bubu her zıplamayı sayar.
+  // Sayı yolu: hayvan başlangıç taşında (10 ya da 20) bekler; "Hop to twelve!" denince çocuk 12'ye dokunur, hayvan taş taş zıplar ve Nini her zıplamayı sayar.
   // Yalnızca söylenen taş hayvanı yürütür; başka bir taşa dokunmak ipucu verir (o sayı söylenir), geçilen taşlara dokunmak yalnızca adını söyletir.
   function hopGame(){
     const K = HOP_SKINS[stop.skin], F = stop.from, R = stop.items, total = R.length;
@@ -9322,7 +9322,7 @@ function viewStop(i){
             at = k; f.dataset.at = k; const pk = pad(k); if (pk) pk.classList.add('past');
           }
           if (!sfx.of(K.pet)) sfx.pop();
-          confettiAt(pad(t), 24); cheerBubu(); know(target.key, miss === 0); r++;
+          confettiAt(pad(t), 24); cheerNini(); know(target.key, miss === 0); r++;
           if (r < total){ T.later(round, 700); return; }
           await wait(450); if (!live()) return;
           move(11); sfx.good(); after(T.talk([['en', K.end]]), finish, 500);
@@ -9373,14 +9373,14 @@ function viewStop(i){
         if (done) return;
         if (phase !== 'blow'){ retrigger(el, 'soft'); sfx.tap(); if (!T.speaking) T.say(prompt); return; }
         done = true; el.classList.add('out'); el.classList.remove('hint-glow'); sfx.blow(); know(target.key, true); r++;
-        T.later(() => { sfx.good(); confettiAt(el, 30); cheerBubu(); const pal = $('#pal'); if (pal) retrigger(pal, 'soft'); sfx.of(key); }, 500);
+        T.later(() => { sfx.good(); confettiAt(el, 30); cheerNini(); const pal = $('#pal'); if (pal) retrigger(pal, 'soft'); sfx.of(key); }, 500);
         after(Promise.all([T.talk([['en', 'Happy birthday!']]), wait(1800)]).then(v => v[0]), round, 300);
       };
       T.setIdle([() => { T.talk(prompt); pointHand($('#candles')); }, () => glow($('#candles'))]);
     }
     round();
   }
-  // Renk + sayı: "Pop three red balloons!" → doğru renkteki balonlar patlatılır, Bubu sayar.
+  // Renk + sayı: "Pop three red balloons!" → doğru renkteki balonlar patlatılır, Nini sayar.
   function popGame(){
     const R = stop.items, total = R.length, COLS = R.map(it => it[0]).concat(['colors:orange', 'colors:purple']);
     let r = 0;
@@ -9404,17 +9404,17 @@ function viewStop(i){
         have++; el.classList.add('gone'); el.classList.remove('hint-glow'); sfx.pop(); confettiAt(el, 8);
         f.dataset.have = have; const cn = $('#count-num'); cn.textContent = have; cn.style.setProperty('--d', c.color); retrigger(cn, 'bump');
         if (have < n){ T.say([['en', NUMSAY(have)]]); return; }
-        done = true; f.classList.add('done'); sfx.good(); cheerBubu(); know(c.key, miss === 0); r++;
+        done = true; f.classList.add('done'); sfx.good(); cheerNini(); know(c.key, miss === 0); r++;
         after(T.talk([['en', NUMSAY(n)], ['en', res]]), round, 450);
       };
       T.setIdle([() => { T.talk(prompt); hopSeq(f); }, () => glow(tEl())]);
     }
     round();
   }
-  // Sayı şarkısı (ksilofon): Bubu söylerken çubuklar sırayla çalar; sonra çocuk birden ona sırayla dokunur. Her çubuğun kendi notası vardır.
+  // Sayı şarkısı (ksilofon): Nini söylerken çubuklar sırayla çalar; sonra çocuk birden ona sırayla dokunur. Her çubuğun kendi notası vardır.
   function songGame(){
     const b = frame(bar(0, 2));
-    // F: ilk çubuğun sayısı (1, 11, 21); G: Bubu söylerken çubuklar arası süre; Lb: bir satırın en kısa süresi (uzun sayı adları daha uzun sürer).
+    // F: ilk çubuğun sayısı (1, 11, 21); G: Nini söylerken çubuklar arası süre; Lb: bir satırın en kısa süresi (uzun sayı adları daha uzun sürer).
     const F = stop.from || 1, G = stop.gap || 430, Lb = F > 1 ? Math.max(2300, 5 * G + 300) : 2300;      // 1–10 şarkısının zamanlaması aynı kalır
     b.innerHTML = tellHTML() + `<div class="act-main"><div class="xylo${F > 1 ? ' two' : ''}" id="field" data-kind="song" data-phase="listen" data-want="">${Array.from({ length: 10 }, (_, k) => `<button class="xy-bar" data-act="xy" data-key="${NUMK(F + k)}" style="--d:${DIGIT_COLORS[k]};--h:${100 - k * 5}%"><span class="digit" aria-hidden="true">${F + k}</span><span class="sr-only" lang="en">${NUM_EN[F + k]}</span></button>`).join('')}</div></div>` + emptyRow;
     T.bubble(`<b lang="en">${stop.title}</b>`);
@@ -9447,7 +9447,7 @@ function viewStop(i){
       miss = 0; el.classList.add('lit'); el.classList.remove('hint-glow'); next++;
       f.dataset.want = next <= 10 ? NUMK(F + next - 1) : '';
       if (next <= 10){ mark(); T.say([['en', NUMSAY(n)]]); T.setIdle(idle()); return; }
-      phase = 'done'; f.dataset.phase = 'done'; mark(); cheerBubu();
+      phase = 'done'; f.dataset.phase = 'done'; mark(); cheerNini();
       for (let j = 0; j < 10; j++) know(NUMK(F + j), true);      // yalnızca bu şarkının on sayısı
       T.later(() => { sfx.good(); confettiAt(f, 30); run(1, 10, 90); }, 700);
       after(Promise.all([T.talk([['en', NUMSAY(F + 9)], ['en', stop.lines[2][1]]]), wait(1900)]).then(v => v[0]), finish, 400);
@@ -9484,7 +9484,7 @@ function viewStop(i){
         if (nx){ startDot.setAttribute('cx', nx.x.toFixed(1)); startDot.setAttribute('cy', nx.y.toFixed(1)); startDot.classList.toggle('begin', nx.first); } else startDot.style.display = 'none';
       };
       const win = () => {
-        done = true; f.classList.add('done'); sfx.good(); confettiAt(svg, 26); cheerBubu(); know(target.key, true); r++;
+        done = true; f.classList.add('done'); sfx.good(); confettiAt(svg, 26); cheerNini(); know(target.key, true); r++;
         $('#tr-objs').innerHTML = n > 10 ? tensHTML(n, { cls: 'trmini' }) : Array.from({ length: n }, (_, k) => `<span style="--k:${k}">${pic(WORD[NUM_OBJ[n]], true)}</span>`).join('');
         after(T.talk([['en', A(say(target))], ['en', stop.lines[r - 1][1]]]), round, 700);
       };
@@ -9551,7 +9551,7 @@ function viewStop(i){
         }
         done = true; sfx.good(); el.classList.add('chosen');
         const pp = $('#paintpic'); pp.style.setProperty('--paint', c.color); pp.classList.add('painted');
-        fx.sparkles(pp, 10); T.later(() => confettiAt(pp, 18), 450); cheerBubu(); know(c.key, miss === 0); r++;
+        fx.sparkles(pp, 10); T.later(() => confettiAt(pp, 18), 450); cheerNini(); know(c.key, miss === 0); r++;
         after(Promise.all([T.talk([['en', res]]), wait(1100)]).then(x2 => x2[0]), round);
       };
       T.setIdle([() => { T.talk(prompt); hopSeq($('.paint-row')); }, () => glow(tEl())]);
@@ -9786,7 +9786,7 @@ function viewStop(i){
     const calm = !!(stop.story && stop.story.calm);
     if (calm){ const a = $('#act'); if (a) a.classList.add('nightly'); const ic = $('.stop-done-ico', b); if (ic) ic.insertAdjacentHTML('afterend', '<p class="tale-end" lang="en">The end</p>'); }
     T.bubble(calm ? '<b lang="en">Good night!</b>' : '<b lang="en">You did it!</b>');
-    if (calm){ if (LULL.on) lullLinger(); else sfx.lull(); } else { sfx.win(); confettiBig(); cheerBubu(); }
+    if (calm){ if (LULL.on) lullLinger(); else sfx.lull(); } else { sfx.win(); confettiBig(); cheerNini(); }
     viewActs.rhear = el => { const w = WORD[el.dataset.key]; sfx.tap(); retrigger(el, 'bounce'); T.say([['en', A(say(w))]]); };
     const line = calm ? [['en', SB_END], ['en', 'Good night!'], ['en', 'Sweet dreams!']] : rw && rw.big ? [['en', 'You finished it all!'], ['en', 'A big gift for your pet!']] : [['en', 'You did it!']].concat(rw ? [['en', rw.treat ? 'A treat for your pet!' : 'A gift for your pet!']] : []);
     if (rw && rw.big && !calm) T.later(confettiBig, 900);
@@ -9809,7 +9809,7 @@ function allLines(){
   const L = {}, add = (t, pack) => { if (t && !L[t]) L[t] = pack; };
   const APPLE = say(WORD['fruits:apple']), RED = say(WORD['colors:red']), RABBIT = say(WORD['animals:rabbit']);
   [].concat(PRAISE, HELLOS, PET_LOVE, ['You did it!', 'Great job!', 'Fantastic!', 'Well done!', 'Amazing!', 'Bonus star!', 'Wow!', 'Five stars!',
-    'Hello! This is British English.', 'Hello! This is American English.', "Hello! Let's learn English.", 'Hello! I am Bubu.',
+    'Hello! This is British English.', 'Hello! This is American English.', "Hello! Let's learn English.", 'Hello! I am Nini.',
     'One!', 'Two!', 'Three!', 'Four!', 'Five!', 'I like it!', 'I like them!', 'Look!', 'Look! The apple is red.', 'Yes!', 'Thank you!', 'Soap!', 'Towel!', 'Toothbrush!',
     `Put the ${APPLE} in the basket!`, `Find the ${APPLE}!`, `Look! The ${APPLE}!`, `Find the ${RED} blanket!`, `Find ${RED}! Like the apple!`,
     `Here it is! ${A(RED)}`, `Find the ${RABBIT}!`, `The ${RABBIT} is hiding!`, `The ${RABBIT} is here!`, `A ${RED} ${APPLE}!`
@@ -9836,7 +9836,7 @@ function allLines(){
   SPECIALS.concat(STORY_STICKERS).forEach(w => { add(say(w), 'core'); add(A(say(w)), 'core'); });
   STOP_LINES.forEach(t => add(t, 'core'));
   P46.forEach(st => { if (!NUM_TYPES.test(st.type) && !NEWNUM(st)) (st.lines || []).forEach(l => add(l[1], 'core')); });
-  if (P46.some(st => st.tricks && st.tricks.length)) ['No Bubu says? Tap the hand!', "Bubu didn't say!", 'Tap the hand!'].forEach(t => add(t, 'core'));
+  if (P46.some(st => st.tricks && st.tricks.length)) ['No Nini says? Tap the hand!', "Nini didn't say!", 'Tap the hand!'].forEach(t => add(t, 'core'));
   P46.forEach(st => { if (st.type === 'says') st.items.forEach(it => add(A(it[1].slice(0, -1)), 'core')); if (st.pages){ add(st.title, 'core'); st.pages.forEach(pg => pg.lines.forEach(t => add(t, 'core'))); } });
   // Uyku masalları yumuşak sesle okunur ("~"). Her masalın kendi paketi vardır (night1…): uzun masal açılırken yalnızca onun sesleri iner.
   // Kapak ve son cümleleri ile birden çok masalda geçen cümleler ortak 'night' paketindedir.
@@ -9889,7 +9889,7 @@ window.addEventListener('popstate', () => {
 document.addEventListener('visibilitychange', () => {
   if (!inAct()) return;
   const T = curTask;
-  if (document.hidden){                                  // kilitli ekranda Bubu konuşmasın, sürükleme yarıda kalmasın
+  if (document.hidden){                                  // kilitli ekranda Nini konuşmasın, sürükleme yarıda kalmasın
     if (T){ T.paused = true; if (T.placer) T.placer.cancelDrag(); clearTimeout(T.idleT); }
     stopSpeech(); lullHush(true);
   } else {
@@ -9955,7 +9955,7 @@ const ACT = {
     if (k === 'accent') speak(v === 'uk' ? 'Hello! This is British English.' : 'Hello! This is American English.');
     if (k === 'slow') speak("Hello! Let's learn English.");
   },
-  testvoice(){ speak(['Hello! I am Bubu.', 'Cat!', 'Dog!', 'Apple!']); },
+  testvoice(){ speak(['Hello! I am Nini.', 'Cat!', 'Dog!', 'Apple!']); },
   reset(){
     if (!resetArmed){
       resetArmed = true; renderSettings();

@@ -6,7 +6,7 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
 
 **Hazır olanlar**
 - Android ve iOS projesi (`mobil/`, Capacitor 8.6.2). Bütün oyun dosyaları uygulamanın içinde: internet izni gerekmeden, ilk açılıştan itibaren internetsiz çalışır.
-- Bubu simgeleri ve açılış görüntüleri (`mobil/make-native-icons.mjs`). Telefonun ana ekranındaki ad kısa: **Bubu**.
+- Nini simgeleri ve açılış görüntüleri (`mobil/make-native-icons.mjs`). Telefonun ana ekranındaki ad kısa: **Nini**.
 - Uygulamaya özel davranışlar (`index.html`):
   - Android geri tuşu önce açık pencereyi kapatır, sonra etkinlikten ve konudan çıkar. Ana sayfada uygulamayı kapatmaz, arka plana alır.
   - Çocuğun ilerlemesi ayrıca uygulamanın kalıcı alanına yedeklenir. İşletim sistemi tarayıcı belleğini silerse ilerleme geri gelir.
@@ -14,40 +14,34 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
 - 7–9 yaş bölümü: ebeveyn çocuğun profilinde yaşı seçince okumaya başlangıç konuları öne çıkar (4 konu, 33 durak).
 - Lisans notları ebeveyn köşesinde. Resimler Microsoft Fluent Emoji (MIT), yazı tipleri OFL lisanslı.
 - Gizlilik politikası (`gizlilik.html`, Türkçe ve İngilizce). Site açılınca adresi: `https://plustradingg-memo.github.io/Alarm-fiyat-/gizlilik.html`.
-  - **Site henüz açık değil:** GitHub'da depo **Settings → Pages → Build and deployment → Source: “GitHub Actions”** seçilmeli. Seçilmediği için “Bubu ile İngilizce sitesi” iş akışı her gönderimde hata veriyor. Mağazalar gizlilik politikası adresini zorunlu istiyor.
+  - **Site henüz açık değil:** GitHub'da depo **Settings → Pages → Build and deployment → Source: “GitHub Actions”** seçilmeli. Seçilmediği için “Nini ile İngilizce sitesi” iş akışı her gönderimde hata veriyor. Mağazalar gizlilik politikası adresini zorunlu istiyor.
 - Otomatik deneme derlemesi (`.github/workflows/bubu-mobil.yml`):
   - Her gönderimde imzasız bir Android deneme APK'sı ve iOS simülatör derlemesi üretilir.
-  - APK'yı GitHub'da **Actions → “Bubu mobil uygulama” → son çalışma → Artifacts → bubu-android-deneme** yolundan indirirsin.
+  - APK'yı GitHub'da **Actions → “Nini mobil uygulama” → son çalışma → Artifacts → nini-android-deneme** yolundan indirirsin.
   - Telefonda kurmak için “bilinmeyen kaynaklardan yükleme”ye izin vermen gerekir.
 - İmzalı mağaza paketi iş akışı (`.github/workflows/bubu-magaza.yml`): Google Play için imzalı AAB, App Store için TestFlight'a otomatik yükleme. Anahtarlar girilince çalışır, adımlar aşağıda: **“İmzalı paketler”**.
 
 **Karar bekleyenler**
-1. **Ad ve baykuşun adı: marka vekiline danışılıyor.** Cevap gelene kadar mağazaya yükleme yapılmaz.
-   - **Önemli bulgu:** Brezilya yapımı “Bubu and the Little Owls” (Bubu e as Corujinhas, 2018) adlı çocuk dizisinin kahramanı **Bubu adında bir baykuş**.
-     - Yan dizisi **“Learn with Bubu”** küçük çocuklara İngilizce öğretiyor.
-     - Dizi Apple TV ve Prime Video'da, Prime Video'nun Türkiye sayfasında da var.
-     - Araştırmaya göre ABD'de “BUBU AND THE LITTLE OWLS” adına tescilli bir marka da var (kayıt no 6091652). Bunu ayrıca doğrulayamadım.
-     - Bizim uygulamada da Bubu adlı bir baykuş çocuklara İngilizce öğretiyor: ad, hayvan ve konu aynı.
-   - **Diğer benzer adlar:**
-     - Türkiye'de “Bubu” adlı bir çocuk boya ve kırtasiye markası satılıyor.
-     - Mağazalarda “Bubbu” (Bubadu, sanal evcil hayvan oyunu; Bubbu School 6–8 yaşa İngilizce kelime öğretiyor) ve “BUBU English Learning RPG” var.
-     - Lingubi'nin rehber karakteri “Bubi” (bir robot).
-   - **Mağaza adı adayı (beğenilen): “Huhu İngilizce”**, ana ekranda “Huhu”. Baykuşun adı da Huhu olabilir (“Thank you, Huhu!”).
-     - Web aramasında aynı türde bir uygulama çıkmadı; yalnız “Huhu Games” adlı bir aile kelime oyunu ve Yeni Zelanda'da Maori dilinde bir çocuk programı var.
-     - Diğer adaylar: “Hello Baykuş: İngilizce Öğren” (çakışma bulunamadı), “Baykuş Bubu ile İngilizce” (dizi yüzünden riskli).
+1. **Ad: “Nini ile İngilizce” seçildi (5 Aralık 2026); marka vekiline yine de sorulmalı.** Baykuşun adı Nini, telefonun ana ekranında “Nini”, paket kimliği `com.niniingilizce.app`. Mağazaya ilk yüklemeden önce vekilin cevabı beklenmeli.
+   - **Neden değişti:** Önceki ad Bubu'ydu. Brezilya yapımı “Bubu and the Little Owls” (Bubu e as Corujinhas, 2018) dizisinin kahramanı da **Bubu adında bir baykuş**, yan dizisi “Learn with Bubu” küçük çocuklara İngilizce öğretiyor (Apple TV ve Prime Video'da, Prime Video'nun Türkiye sayfasında da var). ABD'de “BUBU AND THE LITTLE OWLS” adına tescilli bir marka olduğu da yazılıyor (kayıt no 6091652; ayrıca doğrulayamadım). Ad, hayvan ve konu aynı olduğu için ad değiştirildi.
+   - **“Nini” araştırması (web araması):** İngilizce öğreten Nini adlı bir baykuş ya da “Nini” adlı bir İngilizce uygulaması bulunamadı. Benzer adlar:
+     - “Nini learns to count” (Tangible Fun): sayma öğreten bir çocuk uygulaması.
+     - NiniNana (22MEDIA): kahramanı Nini adlı bir tavşan, 2–6 yaş için.
+     - Pinkfong'un “Ninimo” adlı kedi karakteri; “Ni Ni's Treehouse”; uyku masalı uygulaması “Ninni”.
+     - Türkçede “nini” bebek dilinde uyku demek. Uygulamadaki uyku masallarıyla uyumlu, ama ad aramasında uyku içerikleri de çıkar.
    - **Marka vekiline sorulacaklar:**
-     - Bubu adlı baykuşun İngilizce öğreten bir uygulamada kullanılması, Brezilya dizisinin ve markasının hakları açısından Türkiye'de ve yayınlanacak ülkelerde sorun olur mu?
-     - TÜRKPATENT'te ve WIPO Global Brand Database'de “Bubu” ve “Huhu” için 9. sınıf (yazılım) ve 41. sınıf (eğitim, eğlence) araştırması. İleride oyuncak veya kitap düşünülürse 16. ve 28. sınıflar da.
-     - “Huhu İngilizce” tescil ettirilebilir mi?
-   - **Baykuşun adı değişirse ne yapılır:** Adın geçtiği yazılar değişir ve yaklaşık 200 ses kaydı aynı seslerle yeniden üretilir. Kayıtlı ilerleme bozulmaz. Bunu ben yaparım; sesleri dinleyemediğim için kontrolü sen yaparsın.
-2. **Paket kimliği.** Şimdilik `com.bubuingilizce.app`. Mağazaya ilk yüklemeden sonra **asla değişmez**. Ad Huhu olursa ilk yüklemeden önce `com.huhuingilizce.app` gibi yeni ada uygun bir kimliğe geçilmeli (Android, iOS, iş akışı ve belgeler; bunu ben yaparım).
+     - TÜRKPATENT'te ve WIPO Global Brand Database'de “Nini” ve “Nini ile İngilizce” için 9. sınıf (yazılım) ve 41. sınıf (eğitim, eğlence) araştırması. İleride oyuncak veya kitap düşünülürse 16. ve 28. sınıflar da.
+     - Yukarıdaki benzer adlar (özellikle çocuk uygulamaları) sorun olur mu? “Nini ile İngilizce” tescil ettirilebilir mi?
+   - **Vekil itiraz ederse:** ad, ilk yüklemeden önce yine değiştirilebilir. Yazılar değişir, adın geçtiği yaklaşık 200 ses kaydı aynı seslerle yeniden üretilir, paket kimliği yeni ada göre değişir. Kayıtlı ilerleme bozulmaz.
+   - **Sesler:** adın geçtiği bütün cümleler Nini adıyla yeniden üretildi. Ses modeli “Nini”yi İngilizcedeki “ninny” (aptal) gibi “Nı-ni” okuyordu; Türkçedeki gibi “Nii-ni” okunacak şekilde düzeltildi. Model adı bazı cümlelerde yine “Ney-ni” ya da “Na-ni” söylüyordu; bu yüzden her klip ayrıca yalnızca sesleri yazan bir tanıyıcıyla denetlendi ve tutmayanlar tutana kadar yeniden üretildi (202 klibin hepsi geçti). Karakter seslerinde ad hiç tutmayan üç cümle değiştirildi: ördek ve yengeç “Thank you, friend!”, tavuk “Nini, thank you!” diyor. Ben sesleri dinleyemiyorum: birkaç cümleyi dinleyip okunuşu kontrol etmen gerekir (örneğin ana sayfada baykuşa dokun: “Hello! I am Nini.”).
+2. **Paket kimliği:** `com.niniingilizce.app`. Mağazaya ilk yüklemeden sonra **asla değişmez**. Ad yine değişirse ilk yüklemeden önce yeni ada uygun bir kimliğe geçilir (Android, iOS, iş akışı ve belgeler; bunu ben yaparım).
 3. **Fiyat.** Ücretsiz mi, tek seferlik ücretli mi? Uygulama içi satın alma ve reklam yok, öyle kalması önerilir.
    - Google Play'de ücretsiz yayınlanan uygulama sonradan ücretliye çevrilemez (ücretliden ücretsize geçilebilir). Karar ilk yayından önce verilmeli.
 4. **İletişim e-postası.** Mağaza sayfasında ve gizlilik politikasında herkese görünür. Ayrı bir e-posta açman önerilir. Gizlilik sayfasındaki `[İLETİŞİM E-POSTASI]` yerine yazılacak.
 
 ## Senin yapacakların (sırayla)
 
-1. **Ad kararı:** marka vekiline yukarıdaki soruları sor. Cevaba göre baykuşun adı, mağaza adı ve paket kimliği kesinleşir.
+1. **Ad kontrolü:** marka vekiline yukarıdaki soruları sor. Ad değişirse ilk yüklemeden önce haber ver.
 2. **İletişim e-postası** aç ve bana yaz. Gizlilik sayfasına ben eklerim.
 3. **Google Play Console hesabı:** play.google.com/console → tek seferlik **25 dolar**, kimlik doğrulama.
    - **Kişisel hesap:** Üretime çıkmadan önce **en az 12 testçiyle, aralıksız 14 gün kapalı test** zorunlu (Kasım 2023'ten sonra açılan kişisel hesaplar). Testçiler aile ve arkadaşlar olabilir, Google hesabıyla katılırlar.
@@ -62,11 +56,11 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
 
 ## İmzalı paketler
 
-İş akışının adı GitHub'da **“Bubu mağaza paketi (imzalı)”**. Anahtarlar yalnızca GitHub Secrets'ta durur; depoda, çalışma kayıtlarında ve sohbette görünmez.
+İş akışının adı GitHub'da **“Nini mağaza paketi (imzalı)”**. Anahtarlar yalnızca GitHub Secrets'ta durur; depoda, çalışma kayıtlarında ve sohbette görünmez.
 
 **Secret eklemek:** GitHub → depo → **Settings → Secrets and variables → Actions → New repository secret**. Ad ve değer girilir, kaydedilir. Kaydedilen değer bir daha görüntülenemez, yalnızca değiştirilebilir.
 
-**Bir çalışmayı yeniden çalıştırmak:** GitHub → **Actions** → soldan **“Bubu mağaza paketi (imzalı)”** → en üstteki (en yeni) çalışma → sağ üstte **Re-run jobs → Re-run all jobs**. Çalışma bitince sayfanın üstündeki özet ne yapılacağını Türkçe yazar.
+**Bir çalışmayı yeniden çalıştırmak:** GitHub → **Actions** → soldan **“Nini mağaza paketi (imzalı)”** → en üstteki (en yeni) çalışma → sağ üstte **Re-run jobs → Re-run all jobs**. Çalışma bitince sayfanın üstündeki özet ne yapılacağını Türkçe yazar.
 
 **Depo herkese açık.** Çalışma kayıtları ve indirilecek dosyalar (Artifacts) GitHub hesabı olan herkese görünür. Bu yüzden:
 - Android anahtar dosyası parolayla kilitli üretilir. Parola **en az 20 karakter** olmalı (örneğin birbiriyle ilgisiz 5–6 kelime). Parolayı bir yere yaz ve sakla.
@@ -77,19 +71,19 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
 1. Play Console → **Uygulama oluştur**. Ad sonradan değiştirilebilir. Ücretsiz/ücretli seçimine dikkat: yukarıdaki fiyat notu.
 2. Secret: **ANDROID_KEYSTORE_PASSWORD** = kendi uydurduğun uzun parola.
 3. İş akışını yeniden çalıştır. Özette “yükleme anahtarı üretildi” yazar.
-4. Artifacts → **bubu-android-anahtar** dosyasını indir ve aç:
+4. Artifacts → **nini-android-anahtar** dosyasını indir ve aç:
    - **ANDROID_KEYSTORE_BASE64.txt** içindeki metnin hepsini kopyala → secret **ANDROID_KEYSTORE_BASE64**.
-   - **bubu-upload.p12** dosyasını parolanla birlikte güvenli bir yerde sakla (yedek).
+   - **nini-upload.p12** dosyasını parolanla birlikte güvenli bir yerde sakla (yedek).
    - İndirmeyi çalışma sayfasından sil.
-5. İş akışını yeniden çalıştır. Artifacts → **bubu-google-play-1.0-1** → içindeki **app-release.aab**.
+5. İş akışını yeniden çalıştır. Artifacts → **nini-google-play-1.0-1** → içindeki **app-release.aab**.
 6. Play Console → **Test et ve yayınla → Test → Kapalı test → Yeni sürüm oluştur** → AAB'yi yükle. “Google Play Uygulama İmzalama” sorulursa kabul et.
-   - **Paket kimliği (`com.bubuingilizce.app`) bu ilk yüklemede kesinleşir.**
+   - **Paket kimliği (`com.niniingilizce.app`) bu ilk yüklemede kesinleşir.**
    - İlk yükleme elle yapılmak zorunda. İstersen sonraki sürümler için Play'e otomatik yüklemeyi de eklerim.
 7. Kişisel hesapta üretime çıkmadan önce 12 testçiyle 14 gün kapalı test.
 
 ### App Store (iOS)
-1. developer.apple.com → **Certificates, IDs & Profiles → Identifiers → +** → App IDs → App → **Explicit** Bundle ID: `com.bubuingilizce.app`, açıklama “Bubu”. Ek özellik seçmeye gerek yok.
-2. appstoreconnect.apple.com → **Uygulamalar → + → Yeni Uygulama**: iOS, ad (sonradan değiştirilebilir; App Store'da başka bir uygulamada kullanılmıyor olmalı), birincil dil, Bundle ID `com.bubuingilizce.app`, SKU `bubu-ingilizce`.
+1. developer.apple.com → **Certificates, IDs & Profiles → Identifiers → +** → App IDs → App → **Explicit** Bundle ID: `com.niniingilizce.app`, açıklama “Nini”. Ek özellik seçmeye gerek yok.
+2. appstoreconnect.apple.com → **Uygulamalar → + → Yeni Uygulama**: iOS, ad (sonradan değiştirilebilir; App Store'da başka bir uygulamada kullanılmıyor olmalı), birincil dil, Bundle ID `com.niniingilizce.app`, SKU `nini-ingilizce`.
 3. App Store Connect → **Kullanıcılar ve Erişim → Entegrasyonlar → App Store Connect API → Ekip Anahtarları**. İlk kez açıyorsan önce **Erişim İste**.
    - **+** ile anahtar oluştur: ad “GitHub”, erişim **Admin** (Apple'ın bulut imzası için gerekli).
    - Sayfanın üstündeki **Issuer ID** → secret **APPSTORE_ISSUER_ID**.
@@ -107,7 +101,7 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
 
 Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anahtar kelimeler 100 karakter. Aşağıdakiler sınırların içinde (sayıldı).
 
-**Ad:** Bubu ile İngilizce (18)
+**Ad:** Nini ile İngilizce (18)
 
 **Google Play kısa açıklama**
 - TR (77): Okul öncesine oyunlarla İngilizce: kelimeler, kitaplar, şarkılar. Reklam yok.
@@ -123,10 +117,10 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 
 **Uzun açıklama (TR)**
 
-> Bubu ile İngilizce, 4–6 yaş çocukların okuma bilmeden, tek başına oynayarak İngilizce öğrendiği bir uygulamadır. Sevimli baykuş Bubu her şeyi İngilizce söyler; çocuk dokunur, dinler, bulur ve oynar.
+> Nini ile İngilizce, 4–6 yaş çocukların okuma bilmeden, tek başına oynayarak İngilizce öğrendiği bir uygulamadır. Sevimli baykuş Nini her şeyi İngilizce söyler; çocuk dokunur, dinler, bulur ve oynar.
 >
 > • 18 konu, 184 durak: selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, harfler, 1'den 30'a sayılar
-> • Her konu bir patika: Bubu sıradaki durağa yürür, çocuk okumadan nerede olduğunu görür
+> • Her konu bir patika: Nini sıradaki durağa yürür, çocuk okumadan nerede olduğunu görür
 > • Resimli kitaplar ve dallanan maceralar; karakterler kendi sesleriyle konuşur
 > • Yumuşak sesli, yavaş anlatılan uyku masalları ve hafif bir ninni
 > • Minik Dostum: yedi hayvandan birini sahiplen; besle, yıkat, giydir, veterinere götür, birlikte dans et
@@ -140,10 +134,10 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 
 **Uzun açıklama (EN)**
 
-> Bubu ile İngilizce helps children aged 4–6 learn English on their own through play, before they can read. Bubu the friendly owl says everything in English; the child taps, listens, finds and plays.
+> Nini ile İngilizce helps children aged 4–6 learn English on their own through play, before they can read. Nini the friendly owl says everything in English; the child taps, listens, finds and plays.
 >
 > • 18 topics, 184 stops: greetings, animals, colours and shapes, food, body and family, home and clothes, nature and weather, play and feelings, opposites, daily routine, seasons, letters, numbers 1 to 30
-> • Every topic is a winding path: Bubu walks to the next stop, so children always know where they are
+> • Every topic is a winding path: Nini walks to the next stop, so children always know where they are
 > • Picture books and branching adventures, with characters speaking in their own voices
 > • Gentle, slow bedtime stories with a soft lullaby
 > • My Little Pet: adopt one of seven animals; feed, bathe, dress, visit the vet and dance together

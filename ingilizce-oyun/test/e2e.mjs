@@ -1,4 +1,4 @@
-// Bubu ile İngilizce — uçtan uca test (Playwright, Chromium).
+// Nini ile İngilizce — uçtan uca test (Playwright, Chromium).
 // Çalıştırma (repo kökünden):
 //   npm install --no-save playwright@1.48.2 && npx playwright install chromium   (bir kez)
 //   node ingilizce-oyun/test/e2e.mjs            -> ekran görüntüleri: ingilizce-oyun/test/shots/
@@ -108,7 +108,7 @@ async function drag(page, fromSel, toSel){
   for (let k = 1; k <= 12; k++) await page.mouse.move(x0 + (x1 - x0) * k / 12, y0 + (y1 - y0) * k / 12);
   await page.mouse.up();
 }
-// Konu sayfasından ana sayfaya geri düğmesiyle döner. Konu sayfası açıldıktan kısa süre sonra Bubu'ya doğru kayar;
+// Konu sayfasından ana sayfaya geri düğmesiyle döner. Konu sayfası açıldıktan kısa süre sonra Nini'ye doğru kayar;
 // dokunuş o kaymayla çakışırsa düğme ekrandan çıkar ve dokunuş boşa gider. Bu yüzden kayma bitince en üste çıkılıp dokunulur.
 async function backHome(page){
   await page.waitForSelector('.group-head .back-btn'); await page.waitForTimeout(300);
@@ -452,7 +452,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       if (firstOfKind && wrongFirst){ const wr = await page.$$eval('.paint-row .item', (els, k) => els.find(e => e.dataset.key !== k).dataset.key, d.want); await tap(page, `.paint-row [data-key="${wr}"]`); await page.waitForTimeout(500); }
       await tap(page, `.paint-row [data-key="${d.want}"]`);
       if (shots && firstOfKind){ await page.waitForTimeout(900); await page.screenshot({ path: path.join(SHOTS, shots + '-paint.png') }); }
-    } else if (d.kind === 'touch'){                         // her resme bir kez dokun (Bubu sayar), sonra rakamı seç
+    } else if (d.kind === 'touch'){                         // her resme bir kez dokun (Nini sayar), sonra rakamı seç
       const n = +d.n;
       for (let k = 0; k < n; k++){ await tap(page, '#field .tc-item:not(.on) >> nth=0'); await page.waitForTimeout(200); }
       await page.waitForSelector('#field[data-phase="pick"]', { timeout: 15000 }); await page.waitForTimeout(450);
@@ -564,7 +564,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     await page.screenshot({ path: path.join(SHOTS, 'home-light.png') });
   });
 
-  console.log('Bubu’nun Pikniği (ilk oyun, dokun-seç / dokun-bırak, yanlışlarla)');
+  console.log('Nini’nin Pikniği (ilk oyun, dokun-seç / dokun-bırak, yanlışlarla)');
   await clearSpoken(page);
   await step('ilk oyun: "önce ben yapayım" gösterimi ekmeği sepete koyar', async () => {
     await tapStop(page, 'picnic');
@@ -795,7 +795,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.equal(st.pet.closet.length, 1, '21. durak (i=20) kıyafet kazandırır');
       assert.ok(st.know['food:cake'] && st.know['toys:gift'] && st.know['toys:balloon'], 'bulunan konu kelimeleri kaydedilir');
       const sp = (await spoken(tp2)).map(x => x.text).join(' | ');
-      assert.match(sp, /It's Bubu's birthday!/); assert.match(sp, /Find the cake!/); assert.match(sp, /Happy birthday, Bubu!/);
+      assert.match(sp, /It's Nini's birthday!/); assert.match(sp, /Find the cake!/); assert.match(sp, /Happy birthday, Nini!/);
       await tap(tp2, '.end-actions [data-act="exit"]'); await tp2.waitForSelector('#road'); await tp2.waitForTimeout(300);
       r = await readBook(tp2, 'zoo', {}, '');
       assert.equal(r.pages, 4); assert.equal(r.finds, 3);
@@ -867,7 +867,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await hp.context().close();
     }
     const bs = await openPage(browser, { save: { ...OLD_SAVE, path: { ok: {} } } });
-    await step('"Bubu says": söylenen harekete dokunulur; şaşırtmaca turu ve el düğmesi yok', async () => {
+    await step('"Nini says": söylenen harekete dokunulur; şaşırtmaca turu ve el düğmesi yok', async () => {
       await tapStop(bs, 'says1');
       await bs.waitForSelector('.next-btn:not([hidden])'); await bs.waitForTimeout(550); await tap(bs, '.next-btn');
       let tricks = 0;
@@ -891,7 +891,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       const st = await store(bs);
       assert.ok(st.path.ok.says1); assert.equal(st.path.done, 1);
       const sp = (await spoken(bs)).map(x => x.text).join(' | ');
-      assert.match(sp, /Let's play Bubu says!/); assert.match(sp, /Bubu says: jump!/); assert.match(sp, /Now you!/); assert.doesNotMatch(sp, /Bubu didn't say!|Tap the hand!/);
+      assert.match(sp, /Let's play Nini says!/); assert.match(sp, /Nini says: jump!/); assert.match(sp, /Now you!/); assert.doesNotMatch(sp, /Nini didn't say!|Tap the hand!/);
       assert.deepEqual(bs.__errors, []);
     }, 'path');
     await bs.context().close();
@@ -1030,12 +1030,12 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await np.context().close();
     }
     const tp = await openPage(browser, { viewport: { width: 375, height: 667 }, dark: true, save: { ...OLD_SAVE, path: { ok: { numbers1: 1, touch1: 1, numbers2: 1, trace1: 1, q_howmany: 1 } } } });
-    await step('konu yolu: kıvrılan patika, Bubu sıradaki durağın önünde; durak bitince bir sonrakine yürür (koyu modda da gündüz)', async () => {
+    await step('konu yolu: kıvrılan patika, Nini sıradaki durağın önünde; durak bitince bir sonrakine yürür (koyu modda da gündüz)', async () => {
       await tp.evaluate(() => window.__bubu.go('group', 'numbers')); await tp.waitForSelector('#road.trail'); await tp.waitForTimeout(400);
       const near = () => tp.evaluate(() => { const b = document.querySelector('#trail-bubu').getBoundingClientRect(), s = document.querySelector('#road .stop.now').getBoundingClientRect();
         return { d: Math.round(Math.hypot((b.left + b.width / 2) - (s.left + s.width / 2), b.bottom - (s.top + s.height / 2))), now: document.querySelector('#road .stop.now').dataset.id, walk: document.querySelector('#trail-bubu').classList.contains('walk') }; });
       assert.ok((await tp.getAttribute('#road .tp-fill', 'd') || '').split('C').length >= 18, 'patika her duraktan geçer');
-      let r = await near(); assert.equal(r.now, 'count1'); assert.ok(r.d < 110, 'Bubu sıradaki durağın yanında: ' + JSON.stringify(r));
+      let r = await near(); assert.equal(r.now, 'count1'); assert.ok(r.d < 110, 'Nini sıradaki durağın yanında: ' + JSON.stringify(r));
       const vis = await tp.evaluate(() => { const b = document.querySelector('#road .stop.now').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; });
       assert.ok(vis, 'sayfa sıradaki durağa kayar');
       assert.equal(await tp.$eval('#road .stop.open', e => getComputedStyle(e).backgroundColor), 'rgb(255, 255, 255)', 'koyu modda da duraklar aydınlık manzarada beyaz');
@@ -1043,15 +1043,15 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await tp.screenshot({ path: path.join(SHOTS, 'trail-dark.png') });
       await tp.evaluate(() => { window.__bubu.markDone('count1'); window.__bubu.go('home'); window.__bubu.go('group', 'numbers'); });
       await tp.waitForTimeout(150);
-      assert.equal((await near()).walk, true, 'Bubu yürüyor');
+      assert.equal((await near()).walk, true, 'Nini yürüyor');
       await tp.waitForFunction(() => !document.querySelector('#trail-bubu').classList.contains('walk'), null, { timeout: 5000 });
-      r = await near(); assert.equal(r.now, 'cake1'); assert.ok(r.d < 110, 'Bubu yeni durağa vardı: ' + JSON.stringify(r));
+      r = await near(); assert.equal(r.now, 'cake1'); assert.ok(r.d < 110, 'Nini yeni durağa vardı: ' + JSON.stringify(r));
       await tap(tp, '#road .stop.now'); await tp.waitForSelector('#field, .teach, .act-main', { timeout: 8000 });
       assert.deepEqual(tp.__errors, []);
     }, 'path');
     await tp.context().close();
     const ep = await openPage(browser, { viewport: { width: 375, height: 548 }, save: { ...OLD_SAVE, path: { ok: {} } } });
-    await step('onluk kutusu: Bubu sayarken hemen dokunan çocuk istenen sayıyı yine duyar', async () => {
+    await step('onluk kutusu: Nini sayarken hemen dokunan çocuk istenen sayıyı yine duyar', async () => {
       await tapStop(ep, 'apples2');
       await ep.waitForSelector('#field[data-kind="fill"]', { timeout: 15000 });
       await tap(ep, '#fl-src');                              // "Ten! Twenty!" bitmeden ağaca dokun
@@ -1192,7 +1192,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         const r = await readBook(lb, 'bk_rocket', {}, 'rocket');
         assert.equal(r.pages, 6); assert.equal(r.finds, 2);
         const sp = (await spoken(lb)).map(x => x.text).join(' | ');
-        [/Rocket to the Moon/, /Bubu has a big rocket\./, /Three, two, one… Tap the rocket!/, /Whoosh! Up, up, up!/, /Can you find the star\?/, /Jump, jump, jump!/, /“Good night, moon!” says Bubu\./, /The end\./].forEach(re => assert.match(sp, re));
+        [/Rocket to the Moon/, /Nini has a big rocket\./, /Three, two, one… Tap the rocket!/, /Whoosh! Up, up, up!/, /Can you find the star\?/, /Jump, jump, jump!/, /“Good night, moon!” says Nini\./, /The end\./].forEach(re => assert.match(sp, re));
         assert.ok((await store(lb)).path.ok.bk_rocket);
         await tap(lb, '.end-actions [data-act="exit"]'); await lb.waitForSelector('#road.lib');
         assert.equal(await lb.locator('.lib .book.done').count(), 1, 'okunan kitap işaretlenir');
@@ -1812,7 +1812,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     });
     await step('manifest ve simgeler: ad, başlangıç adresi, tam ekran; simgeler doğru boyutta; iPhone açılış ekranları sayfada', async () => {
       const m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
-      assert.equal(m.name, 'Bubu ile İngilizce'); assert.equal(m.short_name, 'Bubu'); assert.equal(m.start_url, './'); assert.equal(m.scope, './'); assert.equal(m.display, 'standalone'); assert.equal(m.lang, 'tr');
+      assert.equal(m.name, 'Nini ile İngilizce'); assert.equal(m.short_name, 'Nini'); assert.equal(m.start_url, './'); assert.equal(m.scope, './'); assert.equal(m.display, 'standalone'); assert.equal(m.lang, 'tr');
       for (const ic of m.icons){ const [w, h] = pngSize(ic.src); assert.equal(`${w}x${h}`, ic.sizes, ic.src); }
       assert.ok(m.icons.some(i => i.purpose === 'maskable' && i.sizes === '512x512') && m.icons.some(i => i.purpose === 'any' && i.sizes === '192x192'));
       assert.deepEqual(pngSize('icons/apple-touch-icon.png'), [180, 180]); assert.deepEqual(pngSize('icons/favicon-32.png'), [32, 32]);
@@ -1853,7 +1853,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       // İnternet yokken: konuşma dizini, temel ses paketi, hayvan sesleri ve resim atlası cihazdan gelir.
       await ap.waitForFunction(() => window.__bubu.clip.man && window.__bubu.clip.packs['us-core'] && window.__bubu.fx.pack && document.body.classList.contains('has-art'), null, { timeout: 10000 });
       const r = await ap.evaluate(() => ({ fonts: document.fonts.check('800 24px "Baloo 2"'), title: document.title }));
-      assert.ok(r.fonts); assert.equal(r.title, 'Bubu ile İngilizce');
+      assert.ok(r.fonts); assert.equal(r.title, 'Nini ile İngilizce');
       await ap.context().setOffline(false);
       assert.deepEqual(ap.__errors.filter(e => !/ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e)), []);
     });
@@ -2030,12 +2030,12 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     await wp.context().close();
 
     const tp = await open79();
-    await step('7–9 "Konuşalım": örnek konuşma dinlenir, sonra karakterin sorusuna Bubu için doğru cevap seçilir', async () => {
+    await step('7–9 "Konuşalım": örnek konuşma dinlenir, sonra karakterin sorusuna Nini için doğru cevap seçilir', async () => {
       await tapStop(tp, 'sch_hello');
       await waitFor(tp, '#dialog');
       await tp.waitForSelector('.next-btn:not([hidden])', { timeout: 30000 });
       const said = (await spoken(tp)).map(x => x.text);
-      assert.ok(said.includes("Hello! I'm Bubu. What's your name?") && said.includes('My name is Ela.'), said.join(' | '));
+      assert.ok(said.includes("Hello! I'm Nini. What's your name?") && said.includes('My name is Ela.'), said.join(' | '));
       await tp.waitForTimeout(550); await tap(tp, '.next-btn');
       const turns = await tp.evaluate(() => window.__bubu.path.find(s => s.id === 'sch_hello').turns.length);
       for (let r = 0; r < turns; r++) await pickRound(tp, 'talk', 'k', r === 0);
@@ -2046,7 +2046,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     await tp.context().close();
 
     const bp = await open79();
-    await step('7–9 okuma kitabı: "Bubu okusun" her cümleyi okur, sonunda anlama sorusu; "Ben okuyayım" kendiliğinden okumaz, dokunulan kelime okunur', async () => {
+    await step('7–9 okuma kitabı: "Nini okusun" her cümleyi okur, sonunda anlama sorusu; "Ben okuyayım" kendiliğinden okumaz, dokunulan kelime okunur', async () => {
       await tapStop(bp, 'r1_book');
       await bp.waitForSelector('[data-act="rbmode"][data-m="listen"]'); await bp.waitForTimeout(550);
       await tap(bp, '[data-act="rbmode"][data-m="listen"]');
@@ -2079,7 +2079,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     await bp.context().close();
 
     const cp = await open79();
-    await step('7–9 sınıf komutları: "Bubu says" demeden söylenen turda el düğmesine basılır', async () => {
+    await step('7–9 sınıf komutları: "Nini says" demeden söylenen turda el düğmesine basılır', async () => {
       await tapStop(cp, 'cls_says');
       await cp.waitForSelector('.next-btn:not([hidden])'); await cp.waitForTimeout(550); await tap(cp, '.next-btn');
       let tricks = 0;
@@ -2096,7 +2096,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await doneOk(cp, 'cls_says');
       assert.equal(tricks, 1, '7–9 yaşta bir şaşırtmaca turu var');
       const said = (await spoken(cp)).map(x => x.text);
-      assert.ok(said.includes('No Bubu says? Tap the hand!') && said.includes("Bubu didn't say!"));
+      assert.ok(said.includes('No Nini says? Tap the hand!') && said.includes("Nini didn't say!"));
       assert.deepEqual(cp.__errors, []);
     }, 'r79');
     await cp.context().close();

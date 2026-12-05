@@ -1,6 +1,6 @@
-name: Bubu mobil uygulama (deneme derlemesi)
+name: Nini mobil uygulama (deneme derlemesi)
 
-# Android: telefona kurulup denenebilen imzasız deneme APK'sı (Actions sayfasından "bubu-android-deneme" olarak indirilir).
+# Android: telefona kurulup denenebilen imzasız deneme APK'sı (Actions sayfasından "nini-android-deneme" olarak indirilir).
 # iOS: projenin derlendiğini doğrular (simülatör için, imzasız). App Store paketi için Apple geliştirici hesabı gerekir.
 # Mağazaya yüklenecek imzalı paketler bu iş akışında üretilmez.
 
@@ -55,12 +55,12 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: bubu-android-deneme
+          name: nini-android-deneme
           path: ingilizce-oyun/mobil/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
 
   android-dene:
-    # Deneme APK'sını Android emülatöründe kurup açar: ses, ekran, geri tuşu, kayıt yedeği; ekran görüntüleri "bubu-android-ekranlar".
+    # Deneme APK'sını Android emülatöründe kurup açar: ses, ekran, geri tuşu, kayıt yedeği; ekran görüntüleri "nini-android-ekranlar".
     needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -69,7 +69,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: bubu-android-deneme
+          name: nini-android-deneme
           path: apk
 
       - uses: actions/setup-node@v5
@@ -100,13 +100,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bubu-android-ekranlar
+          name: nini-android-ekranlar
           path: emu-shots
           retention-days: 14
 
   android-tablet:
     # Aynı deneme APK'sını tablet emülatöründe açar: sayfa tablette büyütülüyor mu, dokunuş doğru yere gidiyor mu?
-    # Ekran görüntüleri "bubu-android-tablet".
+    # Ekran görüntüleri "nini-android-tablet".
     needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -115,7 +115,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: bubu-android-deneme
+          name: nini-android-deneme
           path: apk
 
       - uses: actions/setup-node@v5
@@ -146,7 +146,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bubu-android-tablet
+          name: nini-android-tablet
           path: tablet-shots
           retention-days: 14
 
@@ -180,7 +180,7 @@ jobs:
 
       - name: iPad ve iPhone simülatöründe aç (ekran görüntüsü)
         # Tablette büyütme gerçek WebKit'te çalışıyor mu? iPad'de ana sayfa telefon düzenine yakın, büyük görünmeli.
-        # Ekran görüntüleri "bubu-ios-ekranlar".
+        # Ekran görüntüleri "nini-ios-ekranlar".
         run: |
           set -e
           APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
@@ -190,7 +190,7 @@ jobs:
             U=$(pick "$NAME"); [ -n "$U" ] || { echo "simülatör yok: $NAME"; continue; }
             xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b > /dev/null
             xcrun simctl install "$U" "$APP"
-            xcrun simctl launch "$U" com.bubuingilizce.app
+            xcrun simctl launch "$U" com.niniingilizce.app
             sleep 25
             xcrun simctl io "$U" screenshot "$RUNNER_TEMP/ios-shots/${NAME// /-}.png"
             xcrun simctl shutdown "$U"
@@ -200,6 +200,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bubu-ios-ekranlar
+          name: nini-ios-ekranlar
           path: ${{ runner.temp }}/ios-shots
           retention-days: 14

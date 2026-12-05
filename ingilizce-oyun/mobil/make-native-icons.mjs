@@ -1,4 +1,4 @@
-// Android ve iOS projesindeki simge ve açılış görüntülerini Bubu'yla değiştirir (oyundaki simgenin aynısı: gökyüzü, tepeler, baykuş).
+// Android ve iOS projesindeki simge ve açılış görüntülerini Nini'yle değiştirir (oyundaki simgenin aynısı: gökyüzü, tepeler, baykuş).
 // Var olan her PNG dosyasının boyutu okunur ve aynı boyutta yeniden çizilir; dosya adları ve klasörler Capacitor'ın şablonundaki gibi kalır.
 //
 // Kullanım:  node make-native-icons.mjs      (Playwright ve Python + Pillow gerekli; "npx cap add" sonrasında bir kez)
@@ -50,7 +50,7 @@ async function shot(file, o){
         <ellipse cx="${w * .22}" cy="${h - hill * .1}" rx="${w * .62}" ry="${hill}" fill="#86D873"/>
         <ellipse cx="${w * .86}" cy="${h + hill * .08}" rx="${w * .56}" ry="${hill * .92}" fill="#62C25C"/></svg>`)
       + `<img src="${OWL}" alt="" style="position:absolute;left:${ox}px;top:${oy}px;width:${ow}px;height:${oh}px">`
-      + (o.title ? `<div style="position:absolute;left:0;right:0;top:${oy + oh + s * .05}px;text-align:center;font:800 ${s * .085}px/1 'Baloo 2',sans-serif;color:#1E2A4A">Bubu <span style="font-weight:700;color:#4D5C82">ile İngilizce</span></div>` : '');
+      + (o.title ? `<div style="position:absolute;left:0;right:0;top:${oy + oh + s * .05}px;text-align:center;font:800 ${s * .085}px/1 'Baloo 2',sans-serif;color:#1E2A4A">Nini <span style="font-weight:700;color:#4D5C82">ile İngilizce</span></div>` : '');
   }, { w, h, o, OWL, OWL_AR, SKY });
   await page.waitForFunction(() => [...document.querySelectorAll('#stage img')].every(i => i.complete && i.naturalWidth));
   await page.locator('#stage').screenshot({ path: file, omitBackground: !!(o.bare || o.round) });
@@ -62,13 +62,13 @@ const done = [];
 const each = (dir, re, fn) => { if (!fs.existsSync(dir)) return []; return fs.readdirSync(dir, { recursive: true }).filter(f => re.test(f)).map(f => path.join(dir, f)); };
 for (const f of each(RES, /ic_launcher\.png$/)) done.push(await shot(f, ICON));
 for (const f of each(RES, /ic_launcher_round\.png$/)) done.push(await shot(f, { ...ICON, round: true }));
-// Uyarlanabilir simgenin ön katmanı: 108 birimlik tuvalin ortadaki 66 birimi her biçimde görünür; Bubu bu dairenin içinde.
+// Uyarlanabilir simgenin ön katmanı: 108 birimlik tuvalin ortadaki 66 birimi her biçimde görünür; Nini bu dairenin içinde.
 for (const f of each(RES, /ic_launcher_foreground\.png$/)) done.push(await shot(f, { owl: .44, owlTop: .28, hill: .16 }));
 for (const f of each(RES, /splash\.png$/)){
   const [w, h] = pngSize(f);
   done.push(await shot(f, h >= w ? { owl: .3, owlTop: .32, hill: .1, title: true, sun: true } : { owl: .34, owlTop: .24, hill: .14, title: true, sun: true }));
 }
-// iOS: tek 1024 simge (saydamlık olmamalı) ve kare açılış görüntüsü (ekrana kırpılarak yayılır: başlık yok, Bubu ortada).
+// iOS: tek 1024 simge (saydamlık olmamalı) ve kare açılış görüntüsü (ekrana kırpılarak yayılır: başlık yok, Nini ortada).
 for (const f of each(XC, /AppIcon.*\.png$/)) done.push(await shot(f, ICON));
 for (const f of each(XC, /splash-.*\.png$/)) done.push(await shot(f, { owl: .22, owlTop: .36, hill: .12, sun: false }));
 await browser.close();

@@ -1,7 +1,7 @@
 {
   "name": "bubu-mobil",
   "private": true,
-  "description": "Bubu ile İngilizce — Google Play ve App Store paketi (Capacitor). Bütün dosyalar uygulamanın içindedir.",
+  "description": "Nini ile İngilizce — Google Play ve App Store paketi (Capacitor). Bütün dosyalar uygulamanın içindedir.",
   "scripts": {
     "www": "node build-www.mjs",
     "sync": "node build-www.mjs && cap sync",
