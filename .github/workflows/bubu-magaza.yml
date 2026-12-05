@@ -1,0 +1,300 @@
+name: Bubu mağaza paketi (imzalı)
+
+# Google Play için imzalı AAB paketi, App Store için TestFlight'a yükleme.
+# Gerçek paket yalnızca ingilizce-oyun/mobil/surum.json değişince (ya da elle çalıştırılınca) üretilir.
+# Bu dosya değişince yalnızca deneme yapılır: geçici bir anahtarla imzalanır, hiçbir yere yüklenmez.
+# Anahtarlar GitHub Secrets'ta durur, depoda ve kayıtlarda görünmez:
+#   ANDROID_KEYSTORE_PASSWORD, ANDROID_KEYSTORE_BASE64,
+#   APPSTORE_ISSUER_ID, APPSTORE_KEY_ID, APPSTORE_API_KEY, APPLE_TEAM_ID
+# Adım adım kurulum: ingilizce-oyun/MAGAZA.md → "İmzalı paketler".
+
+on:
+  push:
+    branches: [claude/nice-gates-0qq937]
+    paths:
+      - 'ingilizce-oyun/mobil/surum.json'
+      - '.github/workflows/bubu-magaza.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bubu-magaza
+  cancel-in-progress: false
+
+env:
+  GERCEK: ${{ github.event_name == 'workflow_dispatch' || contains(toJSON(github.event.commits.*.modified), 'ingilizce-oyun/mobil/surum.json') || contains(toJSON(github.event.commits.*.added), 'ingilizce-oyun/mobil/surum.json') }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ingilizce-oyun/mobil
+    env:
+      KS_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KS_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Sürüm ve anahtar durumu
+        id: d
+        run: |
+          SURUM=$(node -p "require('./surum.json').surum")
+          DERLEME=$(node -p "require('./surum.json').derleme")
+          if [ "$GERCEK" != "true" ]; then DURUM=deneme
+          elif [ -z "$KS_PASSWORD" ]; then DURUM=anahtar-yok
+          elif [ -z "$KS_BASE64" ]; then DURUM=anahtar-uret
+          else DURUM=imzala; fi
+          echo "surum=$SURUM" >> "$GITHUB_OUTPUT"
+          echo "derleme=$DERLEME" >> "$GITHUB_OUTPUT"
+          echo "durum=$DURUM" >> "$GITHUB_OUTPUT"
+          echo "Sürüm $SURUM, derleme $DERLEME, durum: $DURUM"
+
+      - name: Yükleme anahtarı üret (ilk kez)
+        if: steps.d.outputs.durum == 'anahtar-uret'
+        run: |
+          set -e
+          if [ ${#KS_PASSWORD} -lt 20 ]; then
+            echo "::error::ANDROID_KEYSTORE_PASSWORD en az 20 karakter olmalı. Daha uzun bir parola gir ve bu çalışmayı yeniden çalıştır."
+            exit 1
+          fi
+          D="$RUNNER_TEMP/bubu-android-anahtar"; mkdir -p "$D"
+          keytool -genkeypair -storetype PKCS12 -keystore "$D/bubu-upload.p12" -alias bubu \
+            -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Bubu ile Ingilizce" \
+            -storepass:env KS_PASSWORD -keypass:env KS_PASSWORD
+          base64 -w0 "$D/bubu-upload.p12" > "$D/ANDROID_KEYSTORE_BASE64.txt"
+          PARMAK=$(keytool -list -keystore "$D/bubu-upload.p12" -storetype PKCS12 -storepass:env KS_PASSWORD -alias bubu -v | grep -m1 "SHA256:" | sed 's/.*SHA256: *//')
+          {
+            echo "Bubu ile İngilizce: Google Play yükleme anahtarı"
+            echo
+            echo "1. ANDROID_KEYSTORE_BASE64.txt dosyasının içindekinin hepsini kopyala."
+            echo "   GitHub → depo → Settings → Secrets and variables → Actions → New repository secret"
+            echo "   Ad: ANDROID_KEYSTORE_BASE64   Değer: kopyaladığın metin"
+            echo "2. bubu-upload.p12 dosyasını ve parolanı güvenli bir yerde sakla (yedek)."
+            echo "3. Bu indirmeyi GitHub'daki çalışma sayfasından sil (Artifacts yanındaki çöp kutusu)."
+            echo "4. Aynı çalışmayı yeniden çalıştır (Re-run all jobs). Bu kez imzalı paket üretilir."
+            echo
+            echo "Sertifika parmak izi (SHA-256): $PARMAK"
+          } > "$D/OKU-BENI.txt"
+          {
+            echo "## Android: yükleme anahtarı üretildi"
+            echo
+            echo "Paket bu kez üretilmedi. Önce anahtarı kaydet:"
+            echo
+            echo "1. Bu sayfanın altındaki **Artifacts** bölümünden **bubu-android-anahtar** dosyasını indir (1 gün durur)."
+            echo "2. İçindeki **ANDROID_KEYSTORE_BASE64.txt** metninin hepsini **ANDROID_KEYSTORE_BASE64** adlı yeni bir secret olarak kaydet."
+            echo "3. **bubu-upload.p12** dosyasını ve parolanı güvenli bir yerde sakla, sonra bu indirmeyi buradan sil."
+            echo "4. **Re-run all jobs** ile bu çalışmayı yeniden çalıştır."
+            echo
+            echo "Sertifika parmak izi (SHA-256): \`$PARMAK\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.d.outputs.durum == 'anahtar-uret'
+        with:
+          name: bubu-android-anahtar
+          path: ${{ runner.temp }}/bubu-android-anahtar
+          retention-days: 1
+
+      - name: Kayıtlı anahtarı aç
+        if: steps.d.outputs.durum == 'imzala'
+        run: |
+          set -e
+          K="$RUNNER_TEMP/bubu-upload.p12"
+          printf '%s' "$KS_BASE64" | tr -d ' \r\n' | base64 -d > "$K"
+          if ! keytool -list -keystore "$K" -storetype PKCS12 -storepass:env KS_PASSWORD -alias bubu > /dev/null; then
+            echo "::error::Anahtar açılamadı. ANDROID_KEYSTORE_BASE64 metninin tamamının kopyalandığını ve ANDROID_KEYSTORE_PASSWORD parolasının anahtarı üretirkenki parola olduğunu kontrol et."
+            exit 1
+          fi
+          echo "BUBU_KEYSTORE=$K" >> "$GITHUB_ENV"
+          echo "BUBU_KEYSTORE_PASSWORD=$KS_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Deneme için geçici anahtar
+        if: steps.d.outputs.durum == 'deneme' || steps.d.outputs.durum == 'anahtar-yok'
+        run: |
+          set -e
+          K="$RUNNER_TEMP/gecici.p12"
+          P=$(openssl rand -hex 24)
+          echo "::add-mask::$P"
+          keytool -genkeypair -storetype PKCS12 -keystore "$K" -alias bubu -keyalg RSA -keysize 2048 \
+            -validity 30 -dname "CN=Bubu deneme" -storepass "$P" -keypass "$P"
+          echo "BUBU_KEYSTORE=$K" >> "$GITHUB_ENV"
+          echo "BUBU_KEYSTORE_PASSWORD=$P" >> "$GITHUB_ENV"
+
+      - name: Bağımlılıklar ve oyun dosyaları
+        if: steps.d.outputs.durum != 'anahtar-uret'
+        run: npm ci && npm run www && npx cap sync android
+
+      - name: İmzalı AAB paketi
+        if: steps.d.outputs.durum != 'anahtar-uret'
+        working-directory: ingilizce-oyun/mobil/android
+        run: |
+          set -e
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease \
+            -PbubuVersionCode=${{ steps.d.outputs.derleme }} -PbubuVersionName=${{ steps.d.outputs.surum }}
+          A=app/build/outputs/bundle/release/app-release.aab
+          ls -l "$A"
+          # İmza paketin içinde ve anahtarla aynı mı?
+          IMZA=$(keytool -printcert -jarfile "$A" | grep -m1 "SHA256:" | sed 's/.*SHA256: *//')
+          ANAHTAR=$(keytool -list -v -keystore "$BUBU_KEYSTORE" -storetype PKCS12 -storepass:env BUBU_KEYSTORE_PASSWORD -alias bubu | grep -m1 "SHA256:" | sed 's/.*SHA256: *//')
+          if [ -z "$IMZA" ] || [ "$IMZA" != "$ANAHTAR" ]; then echo "::error::Paket beklenen anahtarla imzalanmamış."; exit 1; fi
+          # Sürüm numarası pakete girdi mi?
+          grep -rl --include=AndroidManifest.xml "android:versionCode=\"${{ steps.d.outputs.derleme }}\"" app/build/intermediates | grep -i release | head -1 | grep -q . \
+            || { echo "::error::Sürüm numarası pakete girmedi."; exit 1; }
+          echo "İmza parmak izi: $IMZA"
+          echo "AAB=$PWD/$A" >> "$GITHUB_ENV"
+          echo "BOYUT=$(du -m "$A" | cut -f1)" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.d.outputs.durum == 'imzala'
+        with:
+          name: bubu-google-play-${{ steps.d.outputs.surum }}-${{ steps.d.outputs.derleme }}
+          path: ${{ env.AAB }}
+          retention-days: 30
+
+      - name: Özet
+        if: steps.d.outputs.durum != 'anahtar-uret'
+        run: |
+          S="${{ steps.d.outputs.surum }}"; N="${{ steps.d.outputs.derleme }}"
+          case "${{ steps.d.outputs.durum }}" in
+            imzala)
+              {
+                echo "## Android: Google Play paketi hazır"
+                echo
+                echo "Sürüm **$S**, derleme **$N**, boyut yaklaşık **${BOYUT} MB**."
+                echo
+                echo "**Artifacts → bubu-google-play-$S-$N** dosyasını indir, içindeki **app-release.aab** dosyasını Play Console'da yükle:"
+                echo "Test ve yayınla → Test → Kapalı test (ya da Dahili test) → Yeni sürüm oluştur."
+              } >> "$GITHUB_STEP_SUMMARY" ;;
+            anahtar-yok)
+              {
+                echo "## Android: anahtar henüz yok"
+                echo
+                echo "Paket geçici bir anahtarla denendi ve başarıyla oluştu, ama mağazaya yüklenemez."
+                echo "Önce **ANDROID_KEYSTORE_PASSWORD** secret'ını oluştur (en az 20 karakter), sonra bu çalışmayı **Re-run all jobs** ile yeniden çalıştır."
+              } >> "$GITHUB_STEP_SUMMARY" ;;
+            *)
+              echo "## Android: deneme başarılı (geçici anahtar, yüklenmedi, ${BOYUT} MB)" >> "$GITHUB_STEP_SUMMARY" ;;
+          esac
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ingilizce-oyun/mobil
+    env:
+      ASC_ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+      ASC_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      ASC_KEY: ${{ secrets.APPSTORE_API_KEY }}
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Sürüm ve anahtar durumu
+        id: d
+        run: |
+          SURUM=$(node -p "require('./surum.json').surum")
+          DERLEME=$(node -p "require('./surum.json').derleme")
+          if [ "$GERCEK" != "true" ]; then DURUM=deneme
+          elif [ -z "$ASC_ISSUER" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_KEY" ] || [ -z "$TEAM" ]; then DURUM=anahtar-yok
+          else DURUM=yukle; fi
+          echo "surum=$SURUM" >> "$GITHUB_OUTPUT"
+          echo "derleme=$DERLEME" >> "$GITHUB_OUTPUT"
+          echo "durum=$DURUM" >> "$GITHUB_OUTPUT"
+          echo "Sürüm $SURUM, derleme $DERLEME, durum: $DURUM"
+          xcodebuild -version
+
+      - name: Bağımlılıklar ve oyun dosyaları
+        run: npm ci && npm run www && npx cap sync ios
+
+      - name: Arşiv (imzasız)
+        working-directory: ingilizce-oyun/mobil/ios/App
+        run: |
+          set -eo pipefail
+          X="$RUNNER_TEMP/App.xcarchive"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$X" \
+            MARKETING_VERSION=${{ steps.d.outputs.surum }} CURRENT_PROJECT_VERSION=${{ steps.d.outputs.derleme }} \
+            CODE_SIGNING_ALLOWED=NO archive | tail -n 30
+          P="$X/Products/Applications/App.app/Info.plist"
+          V=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$P")
+          B=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$P")
+          I=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$P")
+          echo "Arşiv: $I $V ($B)"
+          [ "$V" = "${{ steps.d.outputs.surum }}" ] && [ "$B" = "${{ steps.d.outputs.derleme }}" ]
+          du -sh "$X/Products/Applications/App.app"
+
+      - name: İmzala ve TestFlight'a yükle
+        # İmzayı Apple'ın bulut imzası atar (App Store Connect API anahtarıyla); sertifika bu makineye inmez.
+        if: steps.d.outputs.durum == 'yukle'
+        working-directory: ingilizce-oyun/mobil/ios/App
+        run: |
+          set -eo pipefail
+          K="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s\n' "$ASC_KEY" > "$K"
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$K" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER" | tail -n 40
+          rm -f "$K"
+
+      - name: Özet
+        if: always()
+        run: |
+          S="${{ steps.d.outputs.surum }}"; N="${{ steps.d.outputs.derleme }}"
+          case "${{ steps.d.outputs.durum }}" in
+            yukle)
+              if [ "${{ job.status }}" = "success" ]; then
+                {
+                  echo "## iOS: TestFlight'a yüklendi"
+                  echo
+                  echo "Sürüm **$S**, derleme **$N**. Apple'ın işlemesi 10–30 dakika sürer."
+                  echo "Sonra App Store Connect → uygulama → **TestFlight** sekmesinde görünür."
+                } >> "$GITHUB_STEP_SUMMARY"
+              else
+                echo "## iOS: yükleme olmadı, kayda bakılmalı" >> "$GITHUB_STEP_SUMMARY"
+              fi ;;
+            anahtar-yok)
+              {
+                echo "## iOS: App Store anahtarları henüz yok"
+                echo
+                echo "Uygulama imzasız olarak denendi. TestFlight'a yüklemek için dört secret gerekir:"
+                echo "**APPSTORE_ISSUER_ID**, **APPSTORE_KEY_ID**, **APPSTORE_API_KEY**, **APPLE_TEAM_ID**."
+                echo "Ekledikten sonra bu çalışmayı **Re-run all jobs** ile yeniden çalıştır."
+              } >> "$GITHUB_STEP_SUMMARY" ;;
+            *)
+              echo "## iOS: deneme arşivi (imzasız, yüklenmedi)" >> "$GITHUB_STEP_SUMMARY" ;;
+          esac

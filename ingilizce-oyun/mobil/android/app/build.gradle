@@ -7,8 +7,9 @@ android {
         applicationId "com.bubuingilizce.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // Mağaza paketinde sürüm numaraları mobil/surum.json'dan gelir (iş akışı -PbubuVersionCode ve -PbubuVersionName verir).
+        versionCode Integer.parseInt((project.findProperty('bubuVersionCode') ?: '1').toString())
+        versionName((project.findProperty('bubuVersionName') ?: '1.0').toString())
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +17,24 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // İmzalı mağaza paketi: anahtar dosyası ve parolası iş akışından ortam değişkeniyle gelir (GitHub Secrets).
+    // Anahtar depoda durmaz. Ortam değişkeni yoksa release paketi imzasız kalır.
+    signingConfigs {
+        release {
+            if (System.getenv('BUBU_KEYSTORE')) {
+                storeFile file(System.getenv('BUBU_KEYSTORE'))
+                storeType 'pkcs12'
+                storePassword System.getenv('BUBU_KEYSTORE_PASSWORD')
+                keyAlias 'bubu'
+                keyPassword System.getenv('BUBU_KEYSTORE_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv('BUBU_KEYSTORE')) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
