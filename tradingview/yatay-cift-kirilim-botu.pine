@@ -1,0 +1,468 @@
+//@version=6
+// ════════════════════════════════════════════════════════════════════════════
+//  YATAY PİYASA ÇİFT KIRILIM BOTU  —  TradingView strateji (Pine Script v6)
+// ────────────────────────────────────────────────────────────────────────────
+//  Piyasalar çoğu zaman yatay gider ve bandın uçlarında stoplar sık avlanır.
+//  Bu bot stop avına yakalanmak yerine onu sinyal olarak kullanır.
+//
+//  SAT kurulumu (bandın tepesinde)
+//    1) 1. KIRILIM : Fiyat yatay bandın tepesini yukarı kırar (stop avı).
+//    2) GERİ DÖNÜŞ : Birkaç bar içinde kapanış tekrar bandın içine döner,
+//                    yani yukarı kırılım tutmaz.
+//    3) 2. KIRILIM : Kapanış, avın en uç fitilini yapan mumun dibini aşağı
+//                    kırar → SAT.
+//    Stop : av tepesinin biraz üstü (oraya giderse bant gerçekten kırılmıştır)
+//    Hedef: 1) bandın ortası (kısmi kâr + stop başa baş)  2) bandın dibi
+//  AL kurulumu, bandın dibinde bunun aynasıdır.
+//
+//  Yatay rejim filtresi (ADX düşük, bant genişliği makul, seviye eski) trend
+//  dönemlerinde kurulum başlatmaz. Kripto ve forex/emtia, 15 dk – 1 saat için
+//  ayarlandı. Sinyaller kapanmış mumla üretilir, emirler bir sonraki mumun
+//  açılışında gerçekleşir; geriye dönük değişmez (repaint yok).
+//
+//  Kurulum ve alarm/webhook: tradingview/README.md
+//  Yatırım tavsiyesi değildir. Önce geriye dönük test ve paper trading yapın.
+// ════════════════════════════════════════════════════════════════════════════
+strategy("Yatay Piyasa Çift Kırılım Botu", shorttitle = "Yatay ÇK", overlay = true,
+     initial_capital = 10000, currency = currency.NONE,
+     default_qty_type = strategy.percent_of_equity, default_qty_value = 10,
+     commission_type = strategy.commission.percent, commission_value = 0.05,
+     slippage = 2, pyramiding = 0, margin_long = 1, margin_short = 1,
+     process_orders_on_close = false, calc_on_every_tick = false,
+     max_labels_count = 500, max_bars_back = 2000)
+
+// ═══ GİRDİLER ═══════════════════════════════════════════════════════════════
+G_BANT = "① Yatay bant ve rejim"
+G_KUR  = "② Çift kırılım (stop avı)"
+G_RISK = "③ Stop ve hedefler"
+G_POZ  = "④ Pozisyon büyüklüğü"
+G_GEN  = "⑤ Genel"
+G_GOR  = "⑥ Görünüm"
+G_ALR  = "⑦ Alarm / webhook"
+
+bantUz     = input.int(50, "Bant uzunluğu (bar)", minval = 10, group = G_BANT, tooltip = "Yatay bandın tepesi / dibi = son N barın en yüksek / en düşük fiyatı (mevcut bar hariç). 15 dk'da 50 bar ≈ 12,5 saat, 1 saatte ≈ 2 gün.")
+minYas     = input.int(5, "Seviyenin en az yaşı (bar)", minval = 1, group = G_BANT, tooltip = "Kırılan tepe / dip en az bu kadar bar önce oluşmuş olmalı. Az önce yapılmış tepeyi kırmak trenddir; stopların biriktiği eski seviyeyi kırmak stop avıdır.")
+adxKullan  = input.bool(true, "ADX ile yatay rejim", inline = "adx", group = G_BANT)
+adxEsik    = input.float(25, "ADX <", minval = 0, inline = "adx", group = G_BANT, tooltip = "ADX bu değerin altındaysa piyasa yatay sayılır. ADX yüksekken (trend) yeni kurulum başlamaz.")
+adxUz      = input.int(14, "ADX uzunluğu", minval = 1, group = G_BANT)
+chopKullan = input.bool(false, "Choppiness ile yatay rejim", inline = "chop", group = G_BANT)
+chopEsik   = input.float(50, "CHOP >", minval = 0, maxval = 100, inline = "chop", group = G_BANT, tooltip = "Choppiness Index (bant uzunluğu üzerinden). 61.8 üstü güçlü yatay, 38.2 altı trend kabul edilir.")
+genKullan  = input.bool(true, "Bant genişliği (ATR)", inline = "gen", group = G_BANT)
+minGen     = input.float(3, "en az", minval = 0, step = 0.5, inline = "gen", group = G_BANT)
+maxGen     = input.float(15, "en çok", minval = 0, step = 0.5, inline = "gen", group = G_BANT, tooltip = "Bant genişliği ATR × bu aralıkta olmalı. Çok dar bant = gürültü, hedef yok; çok geniş bant = trend.")
+
+tasmaMin     = input.float(0.05, "1. kırılım: en az taşma (ATR)", minval = 0, step = 0.05, group = G_KUR, tooltip = "Fiyatın (fitil dahil) bandın dışına en az ATR × bu kat kadar taşması gerekir.")
+tasmaMax     = input.float(1.5, "1. kırılım: en çok taşma (ATR)", minval = 0.1, step = 0.1, group = G_KUR, tooltip = "Taşma bundan büyükse kırılım gerçek (trend başlangıcı) sayılır ve kurulum iptal edilir.")
+donusMaxBar  = input.int(3, "Banda geri dönüş: en fazla bar", minval = 1, group = G_KUR, tooltip = "Kapanış, 1. kırılımdan itibaren bu kadar bar içinde bandın içine dönmeli. 1 = aynı mumda fitil atıp içeride kapanmalı. Dönmezse kırılım gerçek sayılır, kurulum iptal edilir.")
+ikinciMaxBar = input.int(6, "2. kırılım: en fazla bar", minval = 1, group = G_KUR, tooltip = "Banda döndükten sonra 2. kırılım bu kadar bar içinde gelmezse kurulum iptal edilir.")
+tetikTipi    = input.string("Av mumunun dibi / tepesi", "2. kırılım", options = ["Av mumunun dibi / tepesi", "Banda dönüş kapanışı"], group = G_KUR, tooltip = "Av mumu: en uç fitili yapan mumun dibi (SAT) / tepesi (AL) kapanışla kırılınca giriş (teyitli). Banda dönüş: kapanış bandın içine döndüğü anda giriş (agresif, daha erken).")
+kirPay       = input.float(0.0, "2. kırılım payı (ATR)", minval = 0, step = 0.05, group = G_KUR)
+hacimKullan  = input.bool(false, "Av mumunda hacim artışı", inline = "hcm", group = G_KUR)
+hacimKat     = input.float(1.5, "× ortalama", minval = 0, step = 0.1, inline = "hcm", group = G_KUR, tooltip = "Stop avları genelde hacim sıçramasıyla olur. Hacim verisi olmayan sembollerde filtre otomatik devre dışı kalır.")
+hacimUz      = input.int(20, "Hacim ortalaması uzunluğu", minval = 1, group = G_KUR)
+
+atrUz      = input.int(14, "ATR uzunluğu", minval = 1, group = G_RISK)
+stopPay    = input.float(0.25, "Stop: av ucunun ötesi (ATR)", minval = 0, step = 0.05, group = G_RISK, tooltip = "Stop, avın yaptığı en uç fiyatın (SAT: tepe, AL: dip) ATR × bu kat ötesine konur.")
+minStopAtr = input.float(0.5, "En küçük stop (ATR)", minval = 0, step = 0.1, group = G_RISK)
+maxStopAtr = input.float(3.0, "En büyük stop (ATR)", minval = 0.1, step = 0.1, group = G_RISK, tooltip = "Stop mesafesi bundan büyükse işlem açılmaz.")
+tpKullan   = input.bool(true, "Hedef 1: bandın ortası", inline = "tp1", group = G_RISK)
+tpYuzde    = input.int(50, "kapat %", minval = 1, maxval = 99, inline = "tp1", group = G_RISK, tooltip = "Fiyat bandın ortasına gelince pozisyonun bu yüzdesi kapatılır ve stop giriş fiyatına çekilir.")
+hedefPay   = input.float(0.2, "Hedef 2: karşı uca kalan pay (ATR)", minval = 0, step = 0.05, group = G_RISK, tooltip = "Kalan pozisyon bandın karşı ucuna ATR × bu kat kala kapatılır; karşı uçtaki emirlerin önünde çıkmak için.")
+minRR      = input.float(1.5, "En az ödül / risk (hedef 2'ye göre)", minval = 0, step = 0.1, group = G_RISK, tooltip = "Girişten hedef 2'ye mesafe ÷ stop mesafesi bundan küçükse işlem açılmaz.")
+zamanStop  = input.int(0, "Zaman stopu (bar, 0 = kapalı)", minval = 0, group = G_RISK, tooltip = "Pozisyon bu kadar bar içinde hedefe ulaşmazsa kapatılır.")
+tersKapat  = input.bool(true, "Ters yönde 2. kırılımda pozisyonu kapat", group = G_RISK)
+
+bykTipi      = input.string("Risk yüzdesi", "Yöntem", options = ["Risk yüzdesi", "Sermaye yüzdesi"], group = G_POZ, tooltip = "Risk yüzdesi: stop olunursa sermayenin en fazla bu kadarı kaybedilecek şekilde adet hesaplanır. Sermaye yüzdesi: her işleme sermayenin sabit bir yüzdesi ayrılır.")
+riskYuzde    = input.float(1.0, "İşlem başına risk (%)", minval = 0.01, step = 0.1, group = G_POZ)
+sermayeYuzde = input.float(10, "İşlem başına sermaye (%)", minval = 0.1, step = 1, group = G_POZ)
+kaldirac     = input.float(1.0, "En fazla kaldıraç (x)", minval = 0.1, step = 0.5, group = G_POZ, tooltip = "Pozisyon değeri sermayenin bu katını geçemez. Spot: 1. Forex / vadeli: kendi uygun gördüğünüz değer (ör. 5–10). Stop yakınken seçtiğiniz risk yüzdesine ulaşmak için kaldıraç gerekebilir.")
+adetAdim     = input.float(0.0, "Adet adımı (0 = otomatik)", minval = 0, step = 0.001, group = G_POZ, tooltip = "Borsanın izin verdiği en küçük miktar artışı (ör. BTC için 0.001). 0: forex / vadeli / hissede tam sayı, diğerlerinde ondalıklı.")
+
+yon         = input.string("Her ikisi", "İşlem yönü", options = ["Her ikisi", "Sadece AL (long)", "Sadece SAT (short)"], group = G_GEN, tooltip = "Spot kripto için 'Sadece AL (long)' seçin.")
+seansKullan = input.bool(false, "Seans filtresi", inline = "ss", group = G_GEN)
+seans       = input.session("1000-2000:23456", "", inline = "ss", group = G_GEN, tooltip = "Yalnızca bu saatlerde yeni işlem açılır. Varsayılan: hafta içi 10:00–20:00 (aşağıdaki saat diliminde), Londra + New York. Kripto için genelde kapalı bırakın.")
+seansTz     = input.string("Europe/Istanbul", "Seans saat dilimi", group = G_GEN)
+seansKapat  = input.bool(false, "Seans dışında açık pozisyonu kapat", group = G_GEN)
+baslangic   = input.time(timestamp("01 Jan 2020 00:00 +0000"), "Başlangıç tarihi", group = G_GEN)
+bitis       = input.time(timestamp("31 Dec 2099 00:00 +0000"), "Bitiş tarihi", group = G_GEN)
+
+gosterBant    = input.bool(true, "Yatay bandı göster", group = G_GOR)
+gosterKurulum = input.bool(true, "Kurulum adımlarını işaretle", group = G_GOR, tooltip = "1 = bant dışına taşma (stop avı), ↩ = banda geri dönüş, ✗ = iptal (kırılım gerçek çıktı), × = 2. kırılım oldu ama işlem açılmadı (risk / ödül, filtre ya da zaten pozisyonda).")
+gosterSeviye  = input.bool(true, "Stop ve hedefleri göster", group = G_GOR)
+gosterArka    = input.bool(true, "Trend rejimini gri boya", group = G_GOR)
+gosterPanel   = input.bool(true, "Bilgi paneli", group = G_GOR)
+renkAl        = input.color(#00c853, "AL", inline = "rnk", group = G_GOR)
+renkSat       = input.color(#ff1744, "SAT", inline = "rnk", group = G_GOR)
+renkBant      = input.color(#2962ff, "Bant", inline = "rnk", group = G_GOR)
+
+alarmSablon = input.text_area('{"sembol":"{sembol}","borsa":"{borsa}","islem":"{islem}","fiyat":{fiyat},"stop":{stop},"tp1":{tp1},"tp2":{tp2},"adet":{adet},"zd":"{zd}"}', "Mesaj şablonu", group = G_ALR, tooltip = "Alarm mesajları bu şablondan üretilir. Yer tutucular: {sembol} {borsa} {islem} {fiyat} {stop} {tp1} {tp2} {adet} {zd}. {islem}: long_giris, short_giris, long_kismi_cikis, short_kismi_cikis, long_cikis, short_cikis. Botunuzun beklediği formatı buraya yazın.")
+erkenUyari  = input.bool(false, "Kurulum adımları için de alarm gönder", group = G_ALR, tooltip = "Açıksa 1. kırılım ve banda dönüşte de mesaj gider ({islem}: long_av, long_donus, short_av, short_donus). Elle işlem yapanlar için; botlar bu mesajları yok saymalı.")
+
+// ═══ TEMEL HESAPLAR ═════════════════════════════════════════════════════════
+atrD     = ta.atr(atrUz)
+[diArti, diEksi, adxD] = ta.dmi(adxUz, adxUz)
+hacimOrt = ta.sma(volume, hacimUz)[1]
+poz      = strategy.position_size
+pozOnce  = nz(strategy.position_size[1])
+
+// Yatay bant (mevcut bar hariç son N bar)
+ustBant  = ta.highest(high, bantUz)[1]
+altBant  = ta.lowest(low, bantUz)[1]
+ortaBant = (ustBant + altBant) / 2
+bantGen  = ustBant - altBant
+ustYas   = 1 - ta.highestbars(high, bantUz)[1]   // bant tepesi kaç bar önce yapıldı
+altYas   = 1 - ta.lowestbars(low, bantUz)[1]
+
+// Choppiness Index
+trToplam = math.sum(ta.atr(1), bantUz)
+hlAralik = ta.highest(high, bantUz) - ta.lowest(low, bantUz)
+chopD    = hlAralik > 0 ? 100 * math.log10(trToplam / hlAralik) / math.log10(bantUz) : na
+
+// Yatay rejim: bir önceki kapanmış mumun değerleriyle (taşma mumu rejimi bozmasın)
+yatayRejim = (not adxKullan or adxD[1] < adxEsik) and (not chopKullan or chopD[1] > chopEsik) and (not genKullan or (bantGen >= minGen * atrD[1] and bantGen <= maxGen * atrD[1]))
+
+hacimVar = not na(hacimOrt) and hacimOrt > 0
+hacimOk  = not hacimKullan or not hacimVar or volume >= hacimOrt * hacimKat
+donusModu = tetikTipi == "Banda dönüş kapanışı"
+
+// ═══ SAT KURULUMU: tepe taşması → banda dönüş → 2. kırılım ═══════════════════
+// Durum: 0 bekliyor · 1 bant dışında (dönüş bekleniyor) · 2 bant içinde (2. kırılım bekleniyor)
+var int   kSDurum  = 0
+var float kSUst    = na   // kurulum başında dondurulan bant tepesi
+var float kSAlt    = na
+var float kSUc     = na   // avın en uç fiyatı (tepe)
+var float kSTetik  = na   // en uç fitili yapan mumun dibi
+var int   kS1X     = na
+var int   kSDonusX = na
+
+sKirilim = false
+sDonus   = false
+sIptal   = false
+sIkinci  = false
+
+if kSDurum == 0 and yatayRejim and ustYas >= minYas and high > ustBant + tasmaMin * atrD and hacimOk
+    kSDurum  := 1
+    kSUst    := ustBant
+    kSAlt    := altBant
+    kSUc     := high
+    kSTetik  := low
+    kS1X     := bar_index
+    sKirilim := true
+
+if kSDurum == 1
+    if high > kSUc
+        kSUc    := high
+        kSTetik := low
+    if kSUc > kSUst + tasmaMax * atrD or (close >= kSUst and bar_index - kS1X >= donusMaxBar - 1)
+        kSDurum := 0
+        sIptal  := true
+    else if close < kSUst
+        kSDurum  := 2
+        kSDonusX := bar_index
+        sDonus   := true
+
+if kSDurum == 2
+    if high > kSUc
+        kSUc    := high
+        kSTetik := low
+    if kSUc > kSUst + tasmaMax * atrD or close >= kSUst or bar_index - kSDonusX > ikinciMaxBar
+        kSDurum := 0
+        sIptal  := true
+    else if (donusModu ? sDonus : close < kSTetik - kirPay * atrD)
+        kSDurum := 0
+        sIkinci := true
+
+// ═══ AL KURULUMU: dip taşması → banda dönüş → 2. kırılım ════════════════════
+var int   kLDurum  = 0
+var float kLUst    = na
+var float kLAlt    = na   // kurulum başında dondurulan bant dibi
+var float kLUc     = na   // avın en uç fiyatı (dip)
+var float kLTetik  = na   // en uç fitili yapan mumun tepesi
+var int   kL1X     = na
+var int   kLDonusX = na
+
+lKirilim = false
+lDonus   = false
+lIptal   = false
+lIkinci  = false
+
+if kLDurum == 0 and yatayRejim and altYas >= minYas and low < altBant - tasmaMin * atrD and hacimOk
+    kLDurum  := 1
+    kLUst    := ustBant
+    kLAlt    := altBant
+    kLUc     := low
+    kLTetik  := high
+    kL1X     := bar_index
+    lKirilim := true
+
+if kLDurum == 1
+    if low < kLUc
+        kLUc    := low
+        kLTetik := high
+    if kLUc < kLAlt - tasmaMax * atrD or (close <= kLAlt and bar_index - kL1X >= donusMaxBar - 1)
+        kLDurum := 0
+        lIptal  := true
+    else if close > kLAlt
+        kLDurum  := 2
+        kLDonusX := bar_index
+        lDonus   := true
+
+if kLDurum == 2
+    if low < kLUc
+        kLUc    := low
+        kLTetik := high
+    if kLUc < kLAlt - tasmaMax * atrD or close <= kLAlt or bar_index - kLDonusX > ikinciMaxBar
+        kLDurum := 0
+        lIptal  := true
+    else if (donusModu ? lDonus : close > kLTetik + kirPay * atrD)
+        kLDurum := 0
+        lIkinci := true
+
+// ═══ GİRİŞ UYGUNLUĞU: stop, hedefler, ödül/risk ═════════════════════════════
+float lStopAday = na
+float lTp1Aday  = na
+float lTp2Aday  = na
+if lIkinci
+    lStopAday := math.min(kLUc - stopPay * atrD, close - minStopAtr * atrD)
+    lTp1Aday  := (kLUst + kLAlt) / 2
+    lTp2Aday  := kLUst - hedefPay * atrD
+lRiskM = close - lStopAday
+lUygun = lIkinci and lRiskM <= maxStopAtr * atrD and (not tpKullan or close < lTp1Aday) and lTp2Aday - close >= minRR * lRiskM
+
+float sStopAday = na
+float sTp1Aday  = na
+float sTp2Aday  = na
+if sIkinci
+    sStopAday := math.max(kSUc + stopPay * atrD, close + minStopAtr * atrD)
+    sTp1Aday  := (kSUst + kSAlt) / 2
+    sTp2Aday  := kSAlt + hedefPay * atrD
+sRiskM = sStopAday - close
+sUygun = sIkinci and sRiskM <= maxStopAtr * atrD and (not tpKullan or close > sTp1Aday) and close - sTp2Aday >= minRR * sRiskM
+
+seansZamani = time(timeframe.period, seans, seansTz)
+seansIci    = not na(seansZamani)
+ortakFiltre = (not seansKullan or seansIci) and time >= baslangic and time <= bitis
+longIzin    = yon != "Sadece SAT (short)"
+shortIzin   = yon != "Sadece AL (long)"
+
+longHam     = lUygun and longIzin and ortakFiltre
+shortHam    = sUygun and shortIzin and ortakFiltre
+longSinyal  = longHam and not shortHam and poz <= 0
+shortSinyal = shortHam and not longHam and poz >= 0
+
+// ═══ YARDIMCI FONKSİYONLAR ══════════════════════════════════════════════════
+adetHesapla(float stopMesafe) =>
+    float pv      = syminfo.pointvalue
+    float sermaye = strategy.convert_to_symbol(strategy.equity)
+    float q       = bykTipi == "Risk yüzdesi" ? sermaye * riskYuzde / 100 / (stopMesafe * pv) : sermaye * sermayeYuzde / 100 / (close * pv)
+    q := math.min(q, sermaye * kaldirac / (close * pv))
+    if adetAdim > 0
+        q := math.floor(q / adetAdim) * adetAdim
+    else if syminfo.type == "forex" or syminfo.type == "futures" or syminfo.type == "stock" or syminfo.type == "fund"
+        q := math.floor(q)
+    q
+
+fiyatYaz(float x) =>
+    na(x) ? "0" : str.tostring(x, format.mintick)
+
+mesaj(string islem, float fiyat, float stopF, float tp1F, float tp2F, float adet) =>
+    string m = alarmSablon
+    m := str.replace_all(m, "{sembol}", syminfo.ticker)
+    m := str.replace_all(m, "{borsa}", syminfo.prefix)
+    m := str.replace_all(m, "{islem}", islem)
+    m := str.replace_all(m, "{fiyat}", fiyatYaz(fiyat))
+    m := str.replace_all(m, "{stop}", fiyatYaz(stopF))
+    m := str.replace_all(m, "{tp1}", fiyatYaz(tp1F))
+    m := str.replace_all(m, "{tp2}", fiyatYaz(tp2F))
+    m := str.replace_all(m, "{adet}", na(adet) ? "0" : str.tostring(adet))
+    m := str.replace_all(m, "{zd}", timeframe.period)
+    m
+
+// ═══ POZİSYON DURUMU ════════════════════════════════════════════════════════
+var float pLStop = na
+var float pLTp1  = na
+var float pLTp2  = na
+var float pLAdet = na
+var bool  pLTp1A = false   // hedef 1 alındı mı
+var int   pLBar  = na
+var float pSStop = na
+var float pSTp1  = na
+var float pSTp2  = na
+var float pSAdet = na
+var bool  pSTp1A = false
+var int   pSBar  = na
+var int   lKapatBar = -1   // kapanış emrinin (ters kurulum / zaman / seans) verildiği bar
+var int   sKapatBar = -1
+var string sonSinyal = "—"
+
+if poz <= 0
+    pLStop := na
+    pLTp1  := na
+    pLTp2  := na
+    pLAdet := na
+    pLTp1A := false
+if poz >= 0
+    pSStop := na
+    pSTp1  := na
+    pSTp2  := na
+    pSAdet := na
+    pSTp1A := false
+
+// ═══ GİRİŞLER ═══════════════════════════════════════════════════════════════
+longGiris  = false
+shortGiris = false
+
+if longSinyal
+    float q = adetHesapla(lRiskM)
+    if q > 0
+        pLStop := lStopAday
+        pLTp1  := lTp1Aday
+        pLTp2  := lTp2Aday
+        pLAdet := q
+        pLTp1A := false
+        pLBar  := bar_index
+        longGiris := true
+        sonSinyal := "AL  " + str.format_time(time, "dd.MM HH:mm", syminfo.timezone)
+        string msj = mesaj("long_giris", close, pLStop, tpKullan ? pLTp1 : na, pLTp2, q)
+        strategy.entry("Long", strategy.long, qty = q, comment = "ÇK AL", alert_message = msj)
+        alert(msj, alert.freq_once_per_bar_close)
+
+if shortSinyal
+    float q = adetHesapla(sRiskM)
+    if q > 0
+        pSStop := sStopAday
+        pSTp1  := sTp1Aday
+        pSTp2  := sTp2Aday
+        pSAdet := q
+        pSTp1A := false
+        pSBar  := bar_index
+        shortGiris := true
+        sonSinyal := "SAT  " + str.format_time(time, "dd.MM HH:mm", syminfo.timezone)
+        string msj = mesaj("short_giris", close, pSStop, tpKullan ? pSTp1 : na, pSTp2, q)
+        strategy.entry("Short", strategy.short, qty = q, comment = "ÇK SAT", alert_message = msj)
+        alert(msj, alert.freq_once_per_bar_close)
+
+// ═══ POZİSYON YÖNETİMİ: hedef 1 sonrası stop başa baş ═══════════════════════
+if poz > 0
+    if pozOnce > 0 and poz < pozOnce
+        pLTp1A := true
+    if pLTp1A
+        pLStop := math.max(pLStop, strategy.position_avg_price)
+if poz < 0
+    if pozOnce < 0 and poz > pozOnce
+        pSTp1A := true
+    if pSTp1A
+        pSStop := math.min(pSStop, strategy.position_avg_price)
+
+// ═══ ÇIKIŞ EMİRLERİ ═════════════════════════════════════════════════════════
+if poz > 0 or longGiris
+    if tpKullan and not pLTp1A
+        strategy.exit("L-TP1", "Long", qty_percent = tpYuzde, limit = pLTp1, stop = pLStop, comment_profit = "TP1 orta", comment_loss = "Stop", alert_message = mesaj("long_kismi_cikis", pLTp1, pLStop, pLTp1, pLTp2, pLAdet * tpYuzde / 100))
+    strategy.exit("L-TP2", "Long", limit = pLTp2, stop = pLStop, comment_profit = "TP2 karşı uç", comment_loss = "Stop", alert_message = mesaj("long_cikis", pLTp2, pLStop, pLTp1, pLTp2, pLAdet))
+
+if poz < 0 or shortGiris
+    if tpKullan and not pSTp1A
+        strategy.exit("S-TP1", "Short", qty_percent = tpYuzde, limit = pSTp1, stop = pSStop, comment_profit = "TP1 orta", comment_loss = "Stop", alert_message = mesaj("short_kismi_cikis", pSTp1, pSStop, pSTp1, pSTp2, pSAdet * tpYuzde / 100))
+    strategy.exit("S-TP2", "Short", limit = pSTp2, stop = pSStop, comment_profit = "TP2 karşı uç", comment_loss = "Stop", alert_message = mesaj("short_cikis", pSTp2, pSStop, pSTp1, pSTp2, pSAdet))
+
+// Piyasa emriyle kapatma: ters kurulum, zaman stopu, seans sonu
+lKapatNeden = poz > 0 and not shortGiris ? (tersKapat and sIkinci ? "Ters ÇK" : zamanStop > 0 and bar_index - pLBar > zamanStop ? "Zaman stopu" : seansKullan and seansKapat and not seansIci ? "Seans sonu" : "") : ""
+sKapatNeden = poz < 0 and not longGiris ? (tersKapat and lIkinci ? "Ters ÇK" : zamanStop > 0 and bar_index - pSBar > zamanStop ? "Zaman stopu" : seansKullan and seansKapat and not seansIci ? "Seans sonu" : "") : ""
+if lKapatNeden != ""
+    string msj = mesaj("long_cikis", close, na, na, na, pLAdet)
+    strategy.close("Long", comment = lKapatNeden, alert_message = msj)
+    alert(msj, alert.freq_once_per_bar_close)
+    lKapatBar := bar_index
+if sKapatNeden != ""
+    string msj = mesaj("short_cikis", close, na, na, na, pSAdet)
+    strategy.close("Short", comment = sKapatNeden, alert_message = msj)
+    alert(msj, alert.freq_once_per_bar_close)
+    sKapatBar := bar_index
+
+// alert() bildirimleri: stop / hedef dolumları (dolumun olduğu mumun kapanışında)
+if pozOnce > 0 and poz == 0 and lKapatBar != bar_index - 1
+    alert(mesaj("long_cikis", close, na, na, na, pozOnce), alert.freq_once_per_bar_close)
+if pozOnce < 0 and poz == 0 and sKapatBar != bar_index - 1
+    alert(mesaj("short_cikis", close, na, na, na, -pozOnce), alert.freq_once_per_bar_close)
+if pozOnce > 0 and poz > 0 and poz < pozOnce
+    alert(mesaj("long_kismi_cikis", close, pLStop, pLTp1, pLTp2, pozOnce - poz), alert.freq_once_per_bar_close)
+if pozOnce < 0 and poz < 0 and poz > pozOnce
+    alert(mesaj("short_kismi_cikis", close, pSStop, pSTp1, pSTp2, poz - pozOnce), alert.freq_once_per_bar_close)
+
+// Kurulum adımı alarmları (isteğe bağlı)
+if erkenUyari
+    if sKirilim
+        alert(mesaj("short_av", close, na, na, na, na), alert.freq_once_per_bar_close)
+    if sDonus
+        alert(mesaj("short_donus", close, na, na, na, na), alert.freq_once_per_bar_close)
+    if lKirilim
+        alert(mesaj("long_av", close, na, na, na, na), alert.freq_once_per_bar_close)
+    if lDonus
+        alert(mesaj("long_donus", close, na, na, na, na), alert.freq_once_per_bar_close)
+
+// ═══ ÇİZİMLER ═══════════════════════════════════════════════════════════════
+bantRenk = yatayRejim ? color.new(renkBant, 25) : color.new(color.gray, 70)
+pUst = plot(gosterBant ? ustBant : na, title = "Bant tepesi", color = bantRenk, style = plot.style_stepline)
+pAlt = plot(gosterBant ? altBant : na, title = "Bant dibi", color = bantRenk, style = plot.style_stepline)
+plot(gosterBant ? ortaBant : na, title = "Bant ortası", color = color.new(bantRenk, 75), style = plot.style_stepline)
+fill(pUst, pAlt, color = gosterBant and yatayRejim ? color.new(renkBant, 94) : na, title = "Yatay bant dolgusu")
+bgcolor(gosterArka and not yatayRejim ? color.new(color.gray, 90) : na, title = "Trend rejimi (kurulum yok)")
+
+plot(gosterSeviye and poz > 0 ? pLStop : na, title = "Long stop", color = renkSat, style = plot.style_linebr, linewidth = 2)
+plot(gosterSeviye and poz > 0 and tpKullan and not pLTp1A ? pLTp1 : na, title = "Long hedef 1", color = color.new(renkAl, 40), style = plot.style_linebr)
+plot(gosterSeviye and poz > 0 ? pLTp2 : na, title = "Long hedef 2", color = renkAl, style = plot.style_linebr, linewidth = 2)
+plot(gosterSeviye and poz < 0 ? pSStop : na, title = "Short stop", color = renkSat, style = plot.style_linebr, linewidth = 2)
+plot(gosterSeviye and poz < 0 and tpKullan and not pSTp1A ? pSTp1 : na, title = "Short hedef 1", color = color.new(renkAl, 40), style = plot.style_linebr)
+plot(gosterSeviye and poz < 0 ? pSTp2 : na, title = "Short hedef 2", color = renkAl, style = plot.style_linebr, linewidth = 2)
+
+// Kurulum etiketleri: SAT tarafı mumun üstünde, AL tarafı altında
+if shortGiris
+    label.new(bar_index, high, "ÇK SAT", yloc = yloc.abovebar, style = label.style_label_down, color = renkSat, textcolor = color.white, size = size.small)
+else if gosterKurulum
+    string t = (sKirilim ? "1" : "") + (sDonus ? "↩" : "") + (sIptal ? "✗" : "") + (sIkinci ? "×" : "")
+    if t != ""
+        label.new(bar_index, high, t, yloc = yloc.abovebar, style = label.style_label_down, color = color.new(sIptal or sIkinci ? color.gray : renkSat, 55), textcolor = color.white, size = size.tiny)
+
+if longGiris
+    label.new(bar_index, low, "ÇK AL", yloc = yloc.belowbar, style = label.style_label_up, color = renkAl, textcolor = color.white, size = size.small)
+else if gosterKurulum
+    string t = (lKirilim ? "1" : "") + (lDonus ? "↩" : "") + (lIptal ? "✗" : "") + (lIkinci ? "×" : "")
+    if t != ""
+        label.new(bar_index, low, t, yloc = yloc.belowbar, style = label.style_label_up, color = color.new(lIptal or lIkinci ? color.gray : renkAl, 55), textcolor = color.white, size = size.tiny)
+
+// ═══ BİLGİ PANELİ ═══════════════════════════════════════════════════════════
+var table panel = table.new(position.top_right, 2, 13, bgcolor = color.new(#131722, 10), frame_color = color.new(color.gray, 60), frame_width = 1, border_color = color.new(color.gray, 85), border_width = 1)
+
+satir(int i, string baslik, string deger, color renk) =>
+    table.cell(panel, 0, i, baslik, text_color = color.gray, text_size = size.small, text_halign = text.align_left)
+    table.cell(panel, 1, i, deger, text_color = renk, text_size = size.small, text_halign = text.align_right)
+
+kurulumMetni(int durum, float tetik) =>
+    durum == 0 ? "bekliyor" : durum == 1 ? "1. kırılım ✓ → dönüş bekleniyor" : "döndü ✓ → tetik " + str.tostring(tetik, format.mintick)
+
+var bool panelBirlesti = false
+if gosterPanel and barstate.islast
+    color beyaz = color.white
+    table.cell(panel, 0, 0, "YATAY ÇİFT KIRILIM BOTU", text_color = beyaz, text_size = size.small)
+    if not panelBirlesti
+        table.merge_cells(panel, 0, 0, 1, 0)
+        panelBirlesti := true
+
+    satir(1, "Rejim", yatayRejim ? "YATAY ✓ (kurulum aranıyor)" : "TREND ✗ (bekleniyor)", yatayRejim ? renkBant : color.gray)
+    satir(2, "ADX / CHOP", (na(adxD) ? "—" : str.tostring(adxD, "#.0")) + "  /  " + (na(chopD) ? "—" : str.tostring(chopD, "#.0")), beyaz)
+    satir(3, "Bant tepe / dip", str.tostring(ustBant, format.mintick) + "  /  " + str.tostring(altBant, format.mintick), beyaz)
+    satir(4, "Bant genişliği", na(atrD) or atrD == 0 ? "—" : str.tostring(bantGen / atrD, "#.0") + " ATR", beyaz)
+    satir(5, "Tepe kurulumu (SAT)", kurulumMetni(kSDurum, kSTetik), renkSat)
+    satir(6, "Dip kurulumu (AL)", kurulumMetni(kLDurum, kLTetik), renkAl)
+    satir(7, "Son sinyal", sonSinyal, beyaz)
+
+    string pozM    = poz > 0 ? "LONG  " + str.tostring(poz) : poz < 0 ? "SHORT  " + str.tostring(-poz) : "yok"
+    float  stopNow = poz > 0 ? pLStop : poz < 0 ? pSStop : na
+    satir(8, "Pozisyon / stop", pozM + (na(stopNow) ? "" : "  @ " + str.tostring(stopNow, format.mintick)), poz > 0 ? renkAl : poz < 0 ? renkSat : beyaz)
+
+    float netYuzde = strategy.netprofit / strategy.initial_capital * 100
+    satir(9, "Net kâr", str.tostring(strategy.netprofit, "#,##0.00") + "  (" + str.tostring(netYuzde, "#,##0.0") + "%)", strategy.netprofit >= 0 ? renkAl : renkSat)
+    float kazanma = strategy.closedtrades > 0 ? float(strategy.wintrades) / strategy.closedtrades * 100 : 0.0
+    satir(10, "İşlem / kazanma", str.tostring(strategy.closedtrades) + "  /  " + str.tostring(kazanma, "#0.0") + "%", beyaz)
+    satir(11, "Kâr faktörü", strategy.grossloss > 0 ? str.tostring(strategy.grossprofit / strategy.grossloss, "#0.00") : "—", beyaz)
+    satir(12, "Maks. düşüş", str.tostring(strategy.max_drawdown, "#,##0.00"), renkSat)
