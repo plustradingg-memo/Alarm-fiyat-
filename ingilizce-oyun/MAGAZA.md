@@ -22,15 +22,32 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
 - İmzalı mağaza paketi iş akışı (`.github/workflows/bubu-magaza.yml`): Google Play için imzalı AAB, App Store için TestFlight'a otomatik yükleme. Anahtarlar girilince çalışır, adımlar aşağıda: **“İmzalı paketler”**.
 
 **Karar bekleyenler**
-1. **Ad.** Çocuk uygulamalarında “Bubbu” (Bubadu), App Store'da “BUBU” adlı bir İngilizce oyunu ve Lingubi'nin “Bubi” karakteri var. Mağazaya yüklemeden önce isme karar verilmeli; TÜRKPATENT'te 9. ve 41. sınıf araştırması önerilir.
-2. **Paket kimliği.** Şimdilik `com.bubuingilizce.app`. Mağazaya ilk yüklemeden sonra **asla değişmez**; ada karar verilince kesinleştirilir.
+1. **Ad ve baykuşun adı: marka vekiline danışılıyor.** Cevap gelene kadar mağazaya yükleme yapılmaz.
+   - **Önemli bulgu:** Brezilya yapımı “Bubu and the Little Owls” (Bubu e as Corujinhas, 2018) adlı çocuk dizisinin kahramanı **Bubu adında bir baykuş**.
+     - Yan dizisi **“Learn with Bubu”** küçük çocuklara İngilizce öğretiyor.
+     - Dizi Apple TV ve Prime Video'da, Prime Video'nun Türkiye sayfasında da var.
+     - Araştırmaya göre ABD'de “BUBU AND THE LITTLE OWLS” adına tescilli bir marka da var (kayıt no 6091652). Bunu ayrıca doğrulayamadım.
+     - Bizim uygulamada da Bubu adlı bir baykuş çocuklara İngilizce öğretiyor: ad, hayvan ve konu aynı.
+   - **Diğer benzer adlar:**
+     - Türkiye'de “Bubu” adlı bir çocuk boya ve kırtasiye markası satılıyor.
+     - Mağazalarda “Bubbu” (Bubadu, sanal evcil hayvan oyunu; Bubbu School 6–8 yaşa İngilizce kelime öğretiyor) ve “BUBU English Learning RPG” var.
+     - Lingubi'nin rehber karakteri “Bubi” (bir robot).
+   - **Mağaza adı adayı (beğenilen): “Huhu İngilizce”**, ana ekranda “Huhu”. Baykuşun adı da Huhu olabilir (“Thank you, Huhu!”).
+     - Web aramasında aynı türde bir uygulama çıkmadı; yalnız “Huhu Games” adlı bir aile kelime oyunu ve Yeni Zelanda'da Maori dilinde bir çocuk programı var.
+     - Diğer adaylar: “Hello Baykuş: İngilizce Öğren” (çakışma bulunamadı), “Baykuş Bubu ile İngilizce” (dizi yüzünden riskli).
+   - **Marka vekiline sorulacaklar:**
+     - Bubu adlı baykuşun İngilizce öğreten bir uygulamada kullanılması, Brezilya dizisinin ve markasının hakları açısından Türkiye'de ve yayınlanacak ülkelerde sorun olur mu?
+     - TÜRKPATENT'te ve WIPO Global Brand Database'de “Bubu” ve “Huhu” için 9. sınıf (yazılım) ve 41. sınıf (eğitim, eğlence) araştırması. İleride oyuncak veya kitap düşünülürse 16. ve 28. sınıflar da.
+     - “Huhu İngilizce” tescil ettirilebilir mi?
+   - **Baykuşun adı değişirse ne yapılır:** Adın geçtiği yazılar değişir ve yaklaşık 200 ses kaydı aynı seslerle yeniden üretilir. Kayıtlı ilerleme bozulmaz. Bunu ben yaparım; sesleri dinleyemediğim için kontrolü sen yaparsın.
+2. **Paket kimliği.** Şimdilik `com.bubuingilizce.app`. Mağazaya ilk yüklemeden sonra **asla değişmez**. Ad Huhu olursa ilk yüklemeden önce `com.huhuingilizce.app` gibi yeni ada uygun bir kimliğe geçilmeli (Android, iOS, iş akışı ve belgeler; bunu ben yaparım).
 3. **Fiyat.** Ücretsiz mi, tek seferlik ücretli mi? Uygulama içi satın alma ve reklam yok, öyle kalması önerilir.
    - Google Play'de ücretsiz yayınlanan uygulama sonradan ücretliye çevrilemez (ücretliden ücretsize geçilebilir). Karar ilk yayından önce verilmeli.
 4. **İletişim e-postası.** Mağaza sayfasında ve gizlilik politikasında herkese görünür. Ayrı bir e-posta açman önerilir. Gizlilik sayfasındaki `[İLETİŞİM E-POSTASI]` yerine yazılacak.
 
 ## Senin yapacakların (sırayla)
 
-1. **Ad kararı ve marka araştırması.** turkpatent.gov.tr → Marka Araştırma → “Bubu” (ve seçeceğin ad), 9. sınıf (yazılım) ve 41. sınıf (eğitim).
+1. **Ad kararı:** marka vekiline yukarıdaki soruları sor. Cevaba göre baykuşun adı, mağaza adı ve paket kimliği kesinleşir.
 2. **İletişim e-postası** aç ve bana yaz. Gizlilik sayfasına ben eklerim.
 3. **Google Play Console hesabı:** play.google.com/console → tek seferlik **25 dolar**, kimlik doğrulama.
    - **Kişisel hesap:** Üretime çıkmadan önce **en az 12 testçiyle, aralıksız 14 gün kapalı test** zorunlu (Kasım 2023'ten sonra açılan kişisel hesaplar). Testçiler aile ve arkadaşlar olabilir, Google hesabıyla katılırlar.
@@ -173,6 +190,7 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 
 ## Teknik notlar
 - **Destek:** Android 7.0 ve üstü (minSdk 24, hedef SDK 36); iOS 15 ve üstü; iPhone ve iPad.
+- **Tablet:** Kısa kenarı 700 pikselden büyük ekranlarda (iPad, 8–13 inç Android tabletler) sayfa büyütülür; düzen kısa kenarı 600 piksel olan bir ekrana göre kurulur. Telefonlarda değişiklik yok. Android'de `MainActivity` WebView'e sayfanın viewport genişliğini kullandırır; iOS'ta iPad mobil içerik modunda açılır. CI'da tablet emülatörü ve iPad simülatörüyle denenir.
 - **Sürüm numarası:** `mobil/surum.json`. İş akışı Android'e `-PbubuVersionCode`/`-PbubuVersionName`, iOS'a `CURRENT_PROJECT_VERSION`/`MARKETING_VERSION` olarak verir. Elle derlemede varsayılan 1 / 1.0.
 - **Oyun değişince paketi güncellemek:** `cd mobil && npm run sync`. Bu komut oyun dosyalarını `www/`'ye toplar, Android ve iOS projesine kopyalar. Otomatik derleme bunu kendisi yapar.
 - **Simgeleri yeniden üretmek:** `cd mobil && npm run icons`
