@@ -2571,9 +2571,9 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
   }
 
   await browser.close();
-  { // bilgi: kaydı olmayan cümleler (Türkçe ses denemeleri ve harf sesi yaklaşık okunuşları hariç)
+  { // bilgi: kaydı olmayan cümleler (uyku masallarının yumuşak "~" kayıtları sayılır; Türkçe ses denemeleri ve harf sesi yaklaşık okunuşları hariç)
     const CLIPS = JSON.parse(fs.readFileSync(path.join(here, '..', 'audio', 'us.json'), 'utf8')).clips;
-    const miss = [...SAID_ALL].filter(t => !CLIPS[t] && !(SND_VALS || []).includes(t) && !/[çğıöşüÇĞİÖŞÜ]/.test(t)).sort();
+    const miss = [...SAID_ALL].filter(t => !CLIPS[t] && !CLIPS['~' + t] && !(SND_VALS || []).includes(t) && !/[çğıöşüÇĞİÖŞÜ]/.test(t)).sort();
     console.log(`\nKaydı olmayan, cihaz sesine düşen cümleler (${miss.length}):` + (miss.length ? '\n  ' + miss.join('\n  ') : ' yok'));
   }
   const fails = results.filter(r => r[0] === 'FAIL');
