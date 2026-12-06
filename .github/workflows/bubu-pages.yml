@@ -1,7 +1,7 @@
 name: Nini ile İngilizce sitesi (GitHub Pages)
 
 # Yalnızca ingilizce-oyun/ içindeki uygulama dosyaları yayınlanır
-# (sayfa, gizlilik politikası, service worker, manifest, simgeler, resimler, sesler, yazı tipleri).
+# (sayfa, gizlilik politikası, destek sayfası, service worker, manifest, simgeler, resimler, sesler, yazı tipleri).
 # Testler, araçlar, notlar ve depodaki diğer proje siteye girmez.
 
 on:
@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir _site
           cd ingilizce-oyun
-          cp -r index.html gizlilik.html sw.js manifest.webmanifest icons art audio fonts ../_site/
+          cp -r index.html gizlilik.html destek.html sw.js manifest.webmanifest icons art audio fonts ../_site/
           du -sh ../_site
 
       - uses: actions/configure-pages@v5

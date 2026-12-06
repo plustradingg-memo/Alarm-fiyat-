@@ -192,7 +192,10 @@ Google Play:
 - **Teacher Approved (öğretmen onaylı):** Aileler politikasına uyan uygulamalar değerlendirmeye alınabilir; seçilme garantisi yoktur.
 
 ### App Store Connect
-- **Kategori:** Eğitim. **Kids** kategorisi seçilirse tek bir yaş bandı seçilir: asıl kitle 4–6 olduğu için “5 ve altı” önerilir (7–9 bölümü de var; “6–8” de seçilebilir).
+- **Kategori:** Eğitim. **Kids (Çocuklar) kategorisi: evet, “5 yaş ve altı” (karar 6 Aralık 2026).** Yaş derecelendirmesinde “Made for Kids” sorusuyla seçilir.
+- **Ülkeler: AB hariç bütün ülkeler (karar 6 Aralık 2026).** AB'de Apple geliştiricinin adresini ve telefonunu gösteriyor (Dijital Hizmetler Yasası); AB sonra açılabilir.
+- **İçerik hakları:** üçüncü taraf içerik var (lisanslı birkaç gerçek hayvan sesi), gerekli haklar var.
+- **Destek adresi:** `https://plustradingg-memo.github.io/Alarm-fiyat-/destek.html`
   - Kids kategorisinde dış bağlantı, satın alma ve izin isteği için ebeveyn kapısı gerekir. Uygulamada bunların hiçbiri yok. Ebeveyn köşesi zaten basılı tutarak açılıyor.
 - **Uygulama gizliliği:** “Veri toplanmıyor” (Data Not Collected).
 - **Yaş derecelendirmesi:** Bütün sorulara “Yok”. Beklenen sonuç: 4+.

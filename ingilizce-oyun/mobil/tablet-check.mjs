@@ -240,7 +240,16 @@ try {
   adb('shell', 'input', 'tap', String(p.x), String(p.y));
   await sleep(1500);
   // Doğru kutuya dokunulunca kutu "chosen" olur ve resim kutuya uçar; sonraki tur cümle bitince gelir.
-  const after = await js(`(() => { const c = document.querySelector('.sort-bin.chosen'); return { chosen: c ? c.dataset.b : '', gone: !!document.querySelector('#sortitem.gone'), want: (document.querySelector('#field') || { dataset: {} }).dataset.want || '' }; })()`);
+  const look = () => js(`(() => { const c = document.querySelector('.sort-bin.chosen'); return { chosen: c ? c.dataset.b : '', gone: !!document.querySelector('#sortitem.gone'), want: (document.querySelector('#field') || { dataset: {} }).dataset.want || '' }; })()`);
+  let after = await look();
+  if (!(after.chosen === before.want && after.gone) && after.want === before.want){
+    // Tanı: dokunulan noktanın üstünde ne var, hangi kutu sallandı, odak uygulamada mı? Sonra bir kez daha dokunulur.
+    const d = await js(`(() => { const e = document.elementFromPoint(${before.x}, ${before.y}); const soft = [...document.querySelectorAll('.sort-bin.soft')].map(b => b.dataset.b).join(','); return { at: e ? (e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && e.className.baseVal === undefined ? '.' + String(e.className).trim().replace(/\\s+/g, '.') : '')) : 'yok', soft, modal: !document.querySelector('#modal-root').hidden }; })()`).catch(e => ({ hata: e.message }));
+    note('warning', `ilk dokunuş işlenmedi · noktadaki öğe: ${JSON.stringify(d)} · odak: ${safe(() => adb('shell', 'dumpsys', 'window').split('\n').find(l => l.includes('mCurrentFocus')) || '').trim().slice(0, 140)}; bir kez daha dokunuluyor`);
+    adb('shell', 'input', 'tap', String(p.x), String(p.y));
+    await sleep(1500);
+    after = await look();
+  }
   shot('03-siniflandirma');
   check('büyütülmüş ekranda dokunuş doğru kutuya gidiyor', (after.chosen === before.want && after.gone) || after.want !== before.want, `istenen kutu ${before.want}, seçilen ${after.chosen || 'yok'}`);
 } catch (e) { check('sınıflandırma oyunu (çöktü)', false, e.message.split('\n')[0]); }
