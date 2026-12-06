@@ -94,9 +94,13 @@ await step('yaş derecesi', async () => {
 });
 await step('kategori', async () => {
   const c = (await get(`/v1/appInfos/${info.id}/primaryCategory`)).data;
-  say(`birincil kategori: ${c ? c.id : 'yok'}`);
+  const c2 = (await get(`/v1/appInfos/${info.id}/secondaryCategory`)).data;
+  say(`kategori: birincil ${c ? c.id : 'yok'}, ikincil ${c2 ? c2.id : 'yok'}`);
   if (!c || c.id !== 'EDUCATION'){
-    if (WRITE){ await api('PATCH', `/v1/appInfos/${info.id}`, { data: { type: 'appInfos', id: info.id, relationships: { primaryCategory: { data: { type: 'appCategories', id: 'EDUCATION' } } } } }); done.push('Birincil kategori: Eğitim'); }
+    // Eğitim ikincil olarak seçildiyse birincile taşınır (aynı kategori iki kez seçilemez)
+    const rel = { primaryCategory: { data: { type: 'appCategories', id: 'EDUCATION' } } };
+    if (c2 && c2.id === 'EDUCATION') rel.secondaryCategory = { data: null };
+    if (WRITE){ await api('PATCH', `/v1/appInfos/${info.id}`, { data: { type: 'appInfos', id: info.id, relationships: rel } }); done.push('Birincil kategori: Eğitim' + (rel.secondaryCategory ? ' (ikincilden taşındı)' : '')); }
     else missing.push('Birincil kategori: Eğitim');
   }
 });
@@ -167,12 +171,10 @@ await step('inceleme bilgileri', async () => {
   const a = d ? d.attributes : {};
   say(`inceleme bilgileri: ${d ? `ad ${a.contactFirstName || '-'}, telefon ${a.contactPhone ? 'var' : 'yok'}, not ${a.notes ? 'var' : 'yok'}` : 'yok'}`);
   const diff = Object.keys(want).filter(k => a[k] !== want[k]);
-  if (diff.length){
-    if (WRITE){
-      if (d) await api('PATCH', `/v1/appStoreReviewDetails/${d.id}`, { data: { type: 'appStoreReviewDetails', id: d.id, attributes: want } });
-      else await api('POST', '/v1/appStoreReviewDetails', { data: { type: 'appStoreReviewDetails', attributes: want, relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } } } });
-      done.push('İnceleme bilgileri: giriş gerekmiyor, not, iletişim adı ve e-postası');
-    } else missing.push('İnceleme bilgileri (not, iletişim)');
+  // Apple bu kaydı telefonsuz oluşturmuyor: önce kullanıcı telefonu girip kaydeder, sonra gerisi buradan güncellenir.
+  if (diff.length && d){
+    if (WRITE){ await api('PATCH', `/v1/appStoreReviewDetails/${d.id}`, { data: { type: 'appStoreReviewDetails', id: d.id, attributes: want } }); done.push('İnceleme bilgileri: giriş gerekmiyor, not, iletişim adı ve e-postası'); }
+    else missing.push('İnceleme bilgileri: ' + diff.join(', '));
   }
   if (!a.contactPhone) missing.push('İnceleme iletişim telefonu (Sürüm sayfası → Uygulama İnceleme Bilgileri; kullanıcı yazar)');
 });
@@ -226,10 +228,14 @@ await step('ekran görüntüleri', async () => {
   for (const S of SHOT_SETS){
     let set = sets.find(s => s.attributes.screenshotDisplayType === S.type);
     const have = set ? await all(`/v1/appScreenshotSets/${set.id}/appScreenshots`) : [];
-    say(`ekran görüntüleri ${S.type} (${main.attributes.locale}): ${have.length}`);
+    const ready = have.filter(h => ((h.attributes || {}).assetDeliveryState || {}).state === 'COMPLETE').length;
+    const bad = have.filter(h => ((h.attributes || {}).assetDeliveryState || {}).state === 'FAILED').length;
+    say(`ekran görüntüleri ${S.type} (${main.attributes.locale}): ${have.length} (hazır ${ready}${bad ? ', hatalı ' + bad : ''})`);
     const dir = path.join(SHOTS, S.dir);
-    if (!WRITE || !fs.existsSync(dir)){ if (!have.length) missing.push(`Ekran görüntüleri: ${S.type}`); continue; }
-    const files = fs.readdirSync(dir).filter(f => /\.(png|jpe?g)$/i.test(f)).sort();
+    const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /\.(png|jpe?g)$/i.test(f)).sort() : [];
+    // Aynı dosyalar zaten yüklüyse ve hatasızsa yeniden yüklenmez
+    const same = have.length === files.length && have.every((h, i) => (h.attributes || {}).fileName === files[i]) && !bad;
+    if (!WRITE || !files.length || same){ if (!have.length || bad) missing.push(`Ekran görüntüleri: ${S.type}`); continue; }
     if (!set) set = (await api('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: S.type }, relationships: { appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: main.id } } } } })).data;
     for (const h of have) await api('DELETE', `/v1/appScreenshots/${h.id}`);
     for (const f of files){
