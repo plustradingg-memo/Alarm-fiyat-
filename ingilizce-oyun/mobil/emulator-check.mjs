@@ -38,12 +38,27 @@ const whyClosed = () => {
 // Ekran kenarları: sistem çubuklarının ve çentiğin ekrandaki yeri (Android'in pencere kaydından, ekran pikseli).
 function systemBars(){
   const d = adbBig('shell', 'dumpsys', 'window');
-  const fr = [...d.matchAll(/type=(statusBars|navigationBars|displayCutout) frame=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/g)].map(m => ({ t: m[1], x1: +m[2], y1: +m[3], x2: +m[4], y2: +m[5] })).filter(f => f.y2 > f.y1 && f.x2 > f.x1);
+  // Her çubuk kaydı, dökümde bağlı olduğu üst başlıkla birlikte okunur (girinti azalan ilk satır).
+  const lines = d.split('\n'), ind = l => l.search(/\S/);
+  const fr = [];
+  lines.forEach((l, i) => {
+    const m = l.match(/type=(statusBars|navigationBars|displayCutout) frame=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/);
+    if (!m) return;
+    let j = i - 1; while (j >= 0 && (ind(lines[j]) >= ind(l) || !lines[j].trim())) j--;
+    let k = i - 1; while (k >= 0 && !/InsetsStateController|InsetsSourceProvider|Window\{|DisplayFrames|Control map/.test(lines[k])) k--;
+    const f = { t: m[1], x1: +m[2], y1: +m[3], x2: +m[4], y2: +m[5], parent: j >= 0 ? lines[j].trim().slice(0, 50) : '-', sect: k >= 0 ? lines[k].trim().slice(0, 40) : '-' };
+    if (f.y2 > f.y1 && f.x2 > f.x1) fr.push(f);
+  });
   const size = (adb('shell', 'wm', 'size').match(/(\d+)x(\d+)\s*$/m) || []).slice(1).map(Number);
   const H = size[1] || 0;
-  const topEdge = Math.max(0, ...fr.filter(f => f.y1 <= 0 && f.t !== 'navigationBars').map(f => f.y2));
-  const bottomEdge = Math.min(H || 1e9, ...fr.filter(f => H && f.y2 >= H && f.y1 > H / 2).map(f => f.y1));
-  return { found: fr.length, topEdge, bottomEdge, H, cut: fr.filter(f => f.t === 'displayCutout').map(f => `[${f.x1},${f.y1}][${f.x2},${f.y2}]`).join(' ') || 'yok', raw: fr.length ? '' : (d.split('\n').filter(l => /statusBars|navigationBars/.test(l)).slice(0, 4).join(' | ').slice(0, 400)) };
+  // Ekranın şu anki geçerli durumu InsetsStateController'daki kayıttır; başka kopyalar (eski ya da başka pencereye ait) değer ayrışırsa yanıltabilir.
+  const live = fr.filter(f => /InsetsStateController/.test(f.sect) && !/InsetsSourceProvider|Control map/.test(f.sect));
+  const use = live.length ? live : fr;
+  const topEdge = Math.max(0, ...use.filter(f => f.y1 <= 0 && f.t !== 'navigationBars').map(f => f.y2));
+  const bottomEdge = Math.min(H || 1e9, ...use.filter(f => H && f.y2 >= H && f.y1 > H / 2).map(f => f.y1));
+  const cutAll = [...new Set(fr.filter(f => f.t === 'displayCutout').map(f => `[${f.x1},${f.y1}][${f.x2},${f.y2}]`))];
+  const where = cutAll.length > 1 ? ' · çentik kayıtları: ' + fr.filter(f => f.t === 'displayCutout').map(f => `${f.y2}@${f.sect}>${f.parent}`).join(' | ') : '';
+  return { found: fr.length, topEdge, bottomEdge, H, src: live.length ? 'InsetsStateController' : 'tüm döküm', cut: (use.filter(f => f.t === 'displayCutout').map(f => `[${f.x1},${f.y1}][${f.x2},${f.y2}]`).filter((v, i, a) => a.indexOf(v) === i).join(' ') || 'yok') + where, raw: fr.length ? '' : (d.split('\n').filter(l => /statusBars|navigationBars/.test(l)).slice(0, 4).join(' | ').slice(0, 400)) };
 }
 // WebView'in ekrandaki yeri: DevTools hedef açıklaması (ekran pikseli). Playwright'tan ayrı, adb yönlendirmesiyle okunur.
 async function webviewWindow(){
@@ -167,7 +182,7 @@ await part('ekran', async () => {
   if (!bars.found || !win){ note('warning', `ekran kenarları ölçülemedi · çubuklar: ${bars.found} ${bars.raw} · WebView: ${JSON.stringify(win)}`); return; }
   const k = win.width / l.w;                                   // ekran pikseli / CSS pikseli
   const safeTop = win.screenY + l.env.t * k, safeBottom = win.screenY + win.height - l.env.b * k, barTop = win.screenY + l.top * k;
-  const info = `durum çubuğu+çentik ${bars.topEdge} px, gezinme çubuğu ${bars.bottomEdge}/${bars.H} px, çentik ${bars.cut} · WebView y=${win.screenY} h=${win.height} · güvenli alan ${Math.round(safeTop)}–${Math.round(safeBottom)} · üst çubuk ${Math.round(barTop)}`;
+  const info = `durum çubuğu+çentik ${bars.topEdge} px (${bars.src}), gezinme çubuğu ${bars.bottomEdge}/${bars.H} px, çentik ${bars.cut} · WebView y=${win.screenY} h=${win.height} · güvenli alan ${Math.round(safeTop)}–${Math.round(safeBottom)} · üst çubuk ${Math.round(barTop)}`;
   check('üstte içerik durum çubuğunun ve çentiğin altında kalmıyor', safeTop >= bars.topEdge - 1 && barTop >= bars.topEdge - 1, info);
   check('altta güvenli alan gezinme çubuğunu örtüyor', safeBottom <= bars.bottomEdge + 1, info);
 });
