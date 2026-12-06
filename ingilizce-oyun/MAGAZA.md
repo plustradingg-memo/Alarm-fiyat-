@@ -64,6 +64,7 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
 
 **Depo herkese açık.** Çalışma kayıtları ve indirilecek dosyalar (Artifacts) GitHub hesabı olan herkese görünür. Bu yüzden:
 - Android anahtar dosyası parolayla kilitli üretilir. Parola **en az 20 karakter** olmalı (örneğin birbiriyle ilgisiz 5–6 kelime). Parolayı bir yere yaz ve sakla.
+- Parolada **yalnızca İngilizce harf, rakam ve tire** olsun: **ç, ğ, ı, İ, ö, ş, ü kullanma**. Java'nın anahtar aracı Türkçe harfli parolayı kabul etmiyor ("Password is not ASCII" hatası; 6 Aralık 2026'da yaşandı).
 - Anahtar indirmesi 1 gün sonra kendiliğinden silinir. İndirdikten hemen sonra çalışma sayfasından sen de sil (Artifacts satırındaki çöp kutusu).
 - Google Play'in “Uygulama imzalama” özelliği açıkken (varsayılan), yükleme anahtarı kaybolsa ya da başkasının eline geçse bile Play Console'dan yenisi istenebilir.
 
