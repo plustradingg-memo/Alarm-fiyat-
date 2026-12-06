@@ -170,6 +170,8 @@ await step('inceleme bilgileri', async () => {
   const want = { contactFirstName: META.iletisim.ad, contactLastName: META.iletisim.soyad, contactEmail: META.iletisim.eposta, demoAccountRequired: false, notes: META.inceleme_notu };
   const a = d ? d.attributes : {};
   say(`inceleme bilgileri: ${d ? `ad ${a.contactFirstName || '-'}, telefon ${a.contactPhone ? 'var' : 'yok'}, not ${a.notes ? 'var' : 'yok'}` : 'yok'}`);
+  // Kullanıcının kendi girdiği ad ve e-posta korunur; yalnızca boşsa doldurulur
+  for (const k of ['contactFirstName', 'contactLastName', 'contactEmail']) if (a[k]) delete want[k];
   const diff = Object.keys(want).filter(k => a[k] !== want[k]);
   // Apple bu kaydı telefonsuz oluşturmuyor: önce kullanıcı telefonu girip kaydeder, sonra gerisi buradan güncellenir.
   if (diff.length && d){
