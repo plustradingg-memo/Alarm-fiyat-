@@ -3626,18 +3626,27 @@ function startNative(){
     const diag = { n: 0, err: '' }; window.__bubu.back = diag;      // emülatör denetimi için: tuş oyuna ulaştı mı, hata oldu mu
     let last = 0;
     const onBack = () => {
-      const now = Date.now(); if (now - last < 250) return; last = now;  // aynı basış iki kayıttan gelirse bir kez işlenir
+      if (Date.now() - last < 300) return;                             // aynı basış iki kez gelirse bir kez işlenir
       diag.n++;
       try {
         if (!modalRoot.hidden){ closeModal(); return; }
         if (inAct()){ leaveTo('home'); return; }
         if (current.name !== 'home'){ go('home'); return; }
-      } catch (e) { diag.err = String(e); try { go('home'); } catch (e2) {} return; }
-      if (P.App.minimizeApp) P.App.minimizeApp().catch(() => {}); else P.App.exitApp();
+        if (P.App.minimizeApp) P.App.minimizeApp().catch(() => {}); else P.App.exitApp();
+      } catch (e) { diag.err = String(e); try { go('home'); } catch (e2) {} }
+      finally { last = Date.now(); }                                    // süre, işlem bittikten sonra başlar (ekran çizimi uzun sürebilir)
     };
-    const listen = () => { try { const r = P.App.addListener('backButton', onBack); if (r && r.catch) r.catch(() => {}); } catch (e) {} };
+    // Tek kayıt tutulur: yenisi yapılınca eskisi kaldırılır (geç gelen eski kayıt da kaldırılır), tuş iki kez işlenmez.
+    let handle = null, pend = null;
+    const listen = () => {
+      try {
+        if (handle){ const old = handle; handle = null; Promise.resolve(old.remove()).catch(() => {}); }
+        const r = P.App.addListener('backButton', onBack); pend = r;
+        Promise.resolve(r).then(h => { if (pend === r) handle = h; else if (h && h.remove) Promise.resolve(h.remove()).catch(() => {}); }).catch(() => {});
+      } catch (e) {}
+    };
     listen();
-    // Yavaş açılışta ilk kayıt yerel tarafa ulaşmayabiliyor (Android 14 emülatöründe görüldü): sayfa yüklendikten sonra bir kez daha kaydolunur.
+    // Yavaş açılışta ilk kayıt yerel tarafa ulaşmayabiliyor (Android 14 emülatöründe görüldü): sayfa yüklendikten sonra kayıt yenilenir.
     const again = () => setTimeout(listen, 1500);
     if (document.readyState === 'complete') again(); else addEventListener('load', again, { once: true });
   }
