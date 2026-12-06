@@ -4103,6 +4103,8 @@ function pointHand(el){
   setTimeout(() => h.remove(), 2800);
 }
 let curTask = null;
+// İpucu (el gösterimi, parlama, soruyu yineleme) sorudan bu kadar sonra gelir: önce çocuk kendisi keşfetsin.
+const HELP_WAIT = 6500;
 // Bir etkinliğin ortak durumu: zamanlayıcılar, tekrar dinlenecek cümle, bekleme ipuçları, sahne koruması.
 function makeTask(){
   const t = { alive: true, timers: [], anims: [], line: null, speaking: false, talkId: 0, step: 0, demo: null, pic: false,
@@ -4111,8 +4113,11 @@ function makeTask(){
   t.later = (fn, ms) => { const id = setTimeout(() => { if (t.alive) fn(); }, ms); t.timers.push(id); return id; };
   t.guard = ms => { t.readyAt = performance.now() + ms; };          // sahne değişince çift dokunuş taşmasın
   t.ready = () => performance.now() >= t.readyAt;
-  // Resimli mod: cihazda Türkçe ses yoksa (ya da kapalıysa) yönergeler el gösterimi ve resimle verilir.
-  t.checkPic = () => { t.pic = enState() !== 'ok' && enState() !== 'unknown'; return t.pic; };
+  // Resimli mod: hiç ses yoksa (kayıtlı sesler yüklenemedi ve cihazda İngilizce ses de yok) yönergeler el gösterimi ve resimle verilir.
+  // Android uygulamasında cihaz sesi (speechSynthesis) yoktur ama kayıtlı sesler çalar: orada resimli moda geçilmez.
+  t.checkPic = () => { t.pic = !CLIP.man && enState() !== 'ok' && enState() !== 'unknown'; return t.pic; };
+  // Resimli modda gösterim de hemen değil, çocuk bir süre kendisi denedikten sonra gelir (gösterim değiştiyse ya da sahne geçtiyse gelmez).
+  t.picDemo = () => { const d = t.demo; if (!t.pic || !d) return; t.later(() => { if (t.demo === d && !document.hidden) d(); }, HELP_WAIT); };
   // Balon her sahnede sabit, kısa içerik gösterir (İngilizce kelime); ipuçları balonu değiştirmez.
   // Balon çoğu yerde ekran çizilmeden hemen önce ayarlanır; çizimden sonra bir kez daha yazılır.
   t.bubble = html => { const set = () => { const el = $('#tell-text'); if (el && t.alive !== false) el.innerHTML = html; }; set(); setTimeout(set, 0); };
@@ -4162,7 +4167,8 @@ function makeTask(){
     if (!r[0] && t.alive && step === t.step) await t.quiet();
     return r[0];
   };
-  // Bekleme merdiveni: söz bittikten 8 sn sonra 1. ipucu, 12 sn sonra 2. ipucu, sonra susar. Dokunuş sayacı sıfırlar.
+  // Bekleme merdiveni: söz bittikten 6,5 sn sonra 1. ipucu, 12 sn sonra 2. ipucu, sonra susar. Dokunuş sayacı sıfırlar.
+  // Önce çocuk kendisi keşfetsin, sonra yardım gelsin.
   t.setIdle = fns => { t.idle = fns || []; t.idleStage = 0; t.armIdle(); };
   t.armIdle = () => {
     clearTimeout(t.idleT);
@@ -4173,7 +4179,7 @@ function makeTask(){
       const fn = t.idle[t.idleStage++];
       fn();
       t.armIdle();
-    }, t.idleStage === 0 ? 8000 : 12000);
+    }, t.idleStage === 0 ? HELP_WAIT : 12000);
   };
   t.poke = () => { if (t.paused) t.resume(); if (!t.speaking) t.armIdle(); };
   t.clearStep = () => {
@@ -4246,7 +4252,7 @@ function viewStory(){
       const n = $('.next-btn', b); if (!n || shown) return;
       shown = true; n.hidden = false;
       T.demo = () => pointHand($('.next-btn', b));
-      if (T.pic) T.later(T.demo, 400);
+      T.picDemo();
     };
     T.talk(segs).then(showNext);
     T.later(showNext, 7000);
@@ -4258,7 +4264,7 @@ function viewStory(){
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="stage scene-intro">${ORB}<span class="scene-tree emo" aria-hidden="true">🌳</span><span class="scene-basket">${basketSVG()}</span><span class="scene-flower emo" aria-hidden="true">🌼</span></div></div>` + goRow('Başla');
       T.bubble('<span lang="tr">Nini’nin Pikniği</span>');
       T.demo = () => pointHand($('.next-btn'));
-      if (T.pic) T.later(T.demo, 900);
+      T.picDemo();
       const go = [['en', 'Tap the green button!']];
       T.talk((firstPlay ? [['en', 'Nini is going on a picnic!'], ['en', "Let's help Nini!"]] : [['en', "Let's go on a picnic!"]]).concat(go));
       T.setIdle([() => { T.talk(go); const n = $('.next-btn'); if (n) retrigger(n, 'hop'); }]);
@@ -4338,7 +4344,7 @@ function viewStory(){
       const prompt = [['en', `Find the ${say(RED)} blanket!`]];
       const redEl = () => $(`#blankets [data-key="${CSS.escape(RED.key)}"]`);
       T.demo = () => hopSeq($('#blankets'));
-      if (T.pic){ setWant(`<span class="blob" style="--blob:${RED.color}"></span>`, 2); T.demo(); }
+      if (T.pic){ setWant(`<span class="blob" style="--blob:${RED.color}"></span>`, 2); T.picDemo(); }
       T.talk([['en', "Let's find a blanket!"]].concat(prompt), prompt);
       viewActs.blanket = el => {
         if (done || !T.ready()) return;
@@ -5155,7 +5161,7 @@ function viewPet(){
       // Doğru düğme baştan parlamaz: çocuk isteği dinleyip seçer. Yanlış seçince ya da beklerse gösterilir.
       const show = () => { const c = right(); if (c){ c.classList.add('now'); pointHand(c); } };
       T.demo = show;
-      if (T.pic) T.later(show, 900);
+      T.picDemo();
       viewActs.treat = () => {
         if (!T.ready() || R.treats <= 0) return;
         R.treats--; save();
@@ -5303,7 +5309,7 @@ function viewPet(){
           st.replay = [['en', P.play]];
           T.talk([['en', "Let's play!"], ['en', P.play]], st.replay);
           T.demo = () => pointHand($('#park .ball'));
-          if (T.pic) T.later(T.demo, 600);
+          T.picDemo();
         });
       };
       viewActs.ball = el => {
@@ -5561,7 +5567,7 @@ function viewPet(){
       sfx.tap(); T.later(() => sfx.tap(), 250);
       T.talk([['en', 'Knock, knock!'], ['en', 'Open the door!']], prompt);
       T.demo = () => phase === 'door' ? pointHand($('#door')) : hopSeq($('#field'));
-      if (T.pic) T.later(T.demo, 900);
+      T.picDemo();
       viewActs.door = el => {
         if (phase !== 'door' || !T.ready()) return;
         busy = true; sfx.good(); el.classList.add('open'); $('#friend').hidden = false; walkFriend(false, () => fx.hearts($('#friend'), 4)); confettiAt(el, 16);
@@ -5640,7 +5646,7 @@ function viewPet(){
             T.later(() => {
               phase = 'water'; const sh = $('#shower'); if (!sh) return; sh.disabled = false; glow(sh);
               T.talk([['en', 'Bubbles!'], ['en', 'Now the water!']], lines.water);
-              if (T.pic) T.later(T.demo, 600);
+              T.picDemo();
             }, 2050);
             return true;
           }
@@ -5675,7 +5681,7 @@ function viewPet(){
         T.later(() => {
           phase = 'towel'; const tw = $('#towel'); if (!tw) return; tw.disabled = false; glow(tw);
           T.talk([['en', 'Splash!'], ['en', 'Now the towel!']], lines.towel);
-          if (T.pic) T.later(T.demo, 900);
+          T.picDemo();
         }, 1650);
       };
       T.setIdle([() => { T.talk(lines[phase] || []); T.demo(); }, () => { const t = tool(); if (t) glow(t); }]);
@@ -5720,7 +5726,7 @@ function viewPet(){
                 $('#bedroom .bed-slot').appendChild(p);           // başı yastığa, yorgan çenesine kadar
                 const lamp = $('#lamp'); lamp.disabled = false; glow(lamp);
                 T.talk([['en', 'Cozy!'], ['en', 'Turn off the light!']], lines.light);
-                if (T.pic) T.later(T.demo, 600);
+                T.picDemo();
                 return true;
               }
             });
@@ -5768,7 +5774,7 @@ function viewPet(){
       T.bubble(`<b lang="en">My ${rounds[0]} hurts!</b>`);
       T.talk([['en', 'Hello, doctor!']].concat(hurts()), hurts());
       T.demo = () => { const t = tEl(); if (t) pointHand(t); };
-      if (T.pic) T.later(T.demo, 900);
+      T.picDemo();
       viewActs.spot = el => {
         if (busy || phase !== 'spots' || !T.ready()) return;
         const k = el.dataset.part;
@@ -5797,7 +5803,7 @@ function viewPet(){
           const sb = $('#steth'); sb.disabled = false; glow(sb);
           T.bubble('<b lang="en">Listen to my heart!</b>');
           T.talk(heart, heart);
-          if (T.pic) T.later(T.demo, 600);
+          T.picDemo();
         });
       };
       viewActs.steth = el => {
@@ -5949,7 +5955,7 @@ function viewPet(){
       T.bubble('<b lang="en">Plant the seeds!</b>');
       T.talk([['en', "Let's grow some food!"]].concat(lines.seed), lines.seed);
       T.demo = () => { if (phase === 'pick') hopSeq($('#plots')); else { const t = toolEl(); if (t) pointHand(t); } };
-      if (T.pic) T.later(T.demo, 900);
+      T.picDemo();
       viewActs.gtool = el => {
         if (!lines[phase] || phase === 'pick' || !T.ready()) return;
         const tool = el.dataset.tool;
@@ -5963,11 +5969,11 @@ function viewPet(){
         if (tool === 'seed'){
           phase = 'busy';
           const ms = pourOver(TOOL_SVG.seed, -105, [15, 11], [32, 33], 'seed', pl => { pl.classList.add('seeded'); sfx.pop(); });
-          T.later(() => { setPhase('water'); T.bubble('<b lang="en">Now the water!</b>'); T.talk([['en', 'Good!']].concat(lines.water), lines.water); if (T.pic) T.later(T.demo, 600); }, ms + 100);
+          T.later(() => { setPhase('water'); T.bubble('<b lang="en">Now the water!</b>'); T.talk([['en', 'Good!']].concat(lines.water), lines.water); T.picDemo(); }, ms + 100);
         } else if (tool === 'water'){
           phase = 'busy';
           const ms = pourOver(TOOL_SVG.water.replace(/<path d="M5 33[^>]*>/, ''), -40, [7, 20], [36, 40], 'drop', (pl, i) => { if (!i) sfx.shower(1.6); pl.classList.add('sprout'); pl.querySelector('.plot-in').innerHTML = '<span class="emo">🌱</span>'; });
-          T.later(() => { setPhase('sun'); T.bubble('<b lang="en">Now the sun!</b>'); T.talk([['en', 'Splash!']].concat(lines.sun), lines.sun); if (T.pic) T.later(T.demo, 600); }, ms + 200);
+          T.later(() => { setPhase('sun'); T.bubble('<b lang="en">Now the sun!</b>'); T.talk([['en', 'Splash!']].concat(lines.sun), lines.sun); T.picDemo(); }, ms + 200);
         } else {
           phase = 'busy'; sfx.star();
           const sn = $('#gsun'); if (sn) sn.classList.add('on');
@@ -6249,7 +6255,7 @@ function viewPet(){
       T.bubble('<b lang="en">Zzz…</b>');
       T.talk([['en', 'Sweet dreams!'], ['en', 'Tap the sun!']], [['en', 'Tap the sun!']]);
       T.demo = () => pointHand($('.sun-btn'));
-      if (T.pic) T.later(T.demo, 900);
+      T.picDemo();
       viewActs.morning = () => {
         if (!T.ready()) return;
         const before = petStage(R);
@@ -8248,7 +8254,7 @@ G79.sounds = X => {
       <button class="r-key" data-act="khear" aria-label="${say(w)}"><span class="r-kpic">${pic(w)}</span><b lang="en">${firstHi(say(w), l)}</b></button></div>${trHint(TR_TIP[l] || 'Harfin sesini dinle')}</div>` + goRow('Devam', true);
     T.bubble(`<b lang="en">${l}</b>`);
     let shown = false;
-    const showNext = () => { const x = $('.next-btn', b); if (!x || shown) return; shown = true; x.hidden = false; T.demo = () => pointHand(x); if (T.pic) T.later(T.demo, 400); };
+    const showNext = () => { const x = $('.next-btn', b); if (!x || shown) return; shown = true; x.hidden = false; T.demo = () => pointHand(x); T.picDemo(); };
     T.talk(segs).then(showNext); T.later(showNext, 9000);
     viewActs.lhear = el => { retrigger(el, 'bounce'); T.say([['en', snd(l)]]); };
     viewActs.khear = el => { retrigger(el, 'bounce'); if (!T.speaking) T.say([['en', A(say(w))], ['en', snd(l)]]); };
@@ -8390,7 +8396,7 @@ G79.talk = X => {
     T.bubble(`<b lang="en">Let's talk!</b>`);
     const lines = stop.dlg.map(m => ['en', m[1]]);
     let shown = false;
-    const showNext = () => { const x = $('.next-btn', b); if (!x || shown) return; shown = true; x.hidden = false; T.demo = () => pointHand(x); if (T.pic) T.later(T.demo, 400); };
+    const showNext = () => { const x = $('.next-btn', b); if (!x || shown) return; shown = true; x.hidden = false; T.demo = () => pointHand(x); T.picDemo(); };
     (async () => {
       const step = T.step;
       await T.beat([['en', "Let's talk!"], ['en', 'Listen!']], 200, lines);
@@ -8490,7 +8496,7 @@ G79.reader = X => {
     b.innerHTML = tellHTML() + `<div class="act-main"><div class="rbook">${bookPlate(pg)}<div class="rb-text" id="rbtext" lang="en">${pg.t.map(sentHTML).join(' ')}</div></div>${mode === 'self' ? trHint('Takıldığın kelimeye dokun') : ''}</div>` + goRow('Devam', mode === 'listen');
     T.bubble(`<b lang="en">${n + 1} / ${N}</b>`);
     let shown = mode === 'self';
-    const showNext = () => { const x = $('.next-btn', b); if (!x || shown) return; shown = true; x.hidden = false; T.demo = () => pointHand(x); if (T.pic) T.later(T.demo, 400); };
+    const showNext = () => { const x = $('.next-btn', b); if (!x || shown) return; shown = true; x.hidden = false; T.demo = () => pointHand(x); T.picDemo(); };
     const read = () => {
       CLIP.onPlay = (text, dur) => { if (!T.alive){ CLIP.onPlay = null; return; } const si = pg.t.indexOf(text); const el = si > -1 && $(`#rbtext .rb-sent[data-s="${si}"]`); if (el) karaoke(el, dur); };
       return T.talk(segs.concat([['pause', 600]]), segs);
@@ -9724,7 +9730,7 @@ function viewStop(i){
     T.bubble(word(w));
     const segs = [['en', phase === 0 ? 'New words!' : 'Look!'], ['en', A(say(w))], ['en', 'Say it!'], ['pause', 1500], ['en', A(say(w))], ['en', lineOf(w)]].concat(nObj ? [['en', nObj]] : []);
     let shown = false;
-    const showNext = () => { const n = $('.next-btn', b); if (!n || shown) return; shown = true; n.hidden = false; T.demo = () => pointHand(n); if (T.pic) T.later(T.demo, 400); };
+    const showNext = () => { const n = $('.next-btn', b); if (!n || shown) return; shown = true; n.hidden = false; T.demo = () => pointHand(n); T.picDemo(); };
     T.talk(segs).then(showNext); T.later(showNext, 9000);
     T.later(() => sfx.of(w.key), 250);
     viewActs.teachhear = el => { retrigger(el, 'bounce'); if (!sfx.of(w.key)) sfx.tap(); if (!T.speaking) T.later(() => T.say([['en', A(say(w))], ['en', lineOf(w)]].concat(nObj ? [['en', nObj]] : [])), SOUND_OF[w.key] ? 450 : 0); };
@@ -9882,7 +9888,7 @@ function viewStop(i){
       T.bubble(`<b lang="en">${m.q}</b>`);
       const segs = [['en', 'Listen!'], ['en', m.q], ['pause', 900], ['en', m.ans], ['pause', 500], ['en', m.q], ['pause', 900], ['en', m.ans], ['en', 'Now you!']];
       let shown = false;
-      const showNext = () => { const n = $('.next-btn', b); if (!n || shown) return; shown = true; n.hidden = false; T.demo = () => pointHand(n); if (T.pic) T.later(T.demo, 400); };
+      const showNext = () => { const n = $('.next-btn', b); if (!n || shown) return; shown = true; n.hidden = false; T.demo = () => pointHand(n); T.picDemo(); };
       T.talk(segs).then(showNext); T.later(showNext, 12000);
       viewActs.next = () => { if (!T.ready()) return; sfx.tap(); round(); };
       T.setIdle([() => { T.talk([['en', 'Tap the green button!']], segs); const n = $('.next-btn', b); if (n) retrigger(n, 'hop'); }]);
@@ -9981,7 +9987,7 @@ function viewStop(i){
       b.innerHTML = tellHTML() + `<div class="act-main"><button class="teach qa-model book-page" data-act="teachhear" data-p="${n}" aria-label="Sayfayı tekrar dinle">${picsHTML(pg)}${pg.lines.map(l => `<span class="teach-line" lang="en">${l}</span>`).join('')}</button></div>` + goRow('Devam', true);
       T.bubble(`<b lang="en">${pg.lines[pg.lines.length - 1]}</b>`);
       let shown = false;
-      const showNext = () => { const x = $('.next-btn', b); if (!x || shown) return; shown = true; x.hidden = false; T.demo = () => pointHand(x); if (T.pic) T.later(T.demo, 400); };
+      const showNext = () => { const x = $('.next-btn', b); if (!x || shown) return; shown = true; x.hidden = false; T.demo = () => pointHand(x); T.picDemo(); };
       T.talk(segs.concat([['pause', 700]]), segs).then(showNext); T.later(showNext, 9000);
       viewActs.teachhear = el => { retrigger(el, 'bounce'); sfx.tap(); if (!T.speaking) T.say(segs); };
       viewActs.next = () => { if (!T.ready()) return; sfx.flip(); if (n + 1 < N) page(n + 1); else end(); };
@@ -10407,7 +10413,7 @@ function viewStop(i){
         if (r === 0){ await T.beat([['en', "Let's count!"]], 300, ask); if (!live()) return; }
         for (let k = 0; k < K.base / 10; k++){ retrigger(frames[k], 'soft'); sfx.bar(numNote(10 * (k + 1))); await T.beat([['en', NUMSAY(10 * (k + 1))]], 380, ask); if (!live()) return; }
         await T.beat(ask, 300, ask); asked = true; if (!live()) return;
-        if (r === 0){ T.talk([['en', K.tap]], ask); pointHand(src); }
+        if (r === 0){ T.talk([['en', K.tap]], ask); T.later(() => { if (live()) pointHand(src); }, HELP_WAIT); }
       })();
       viewActs.fsrc = () => {
         if (done || phase !== 'fill') return;
@@ -10534,7 +10540,7 @@ function viewStop(i){
         T.bubble('<b lang="en">Blow out the candles!</b>');
         T.talk([['en', NUMSAY(n)], ['en', 'Make a wish!']].concat(blowQ), blowQ);
         T.demo = () => pointHand($('#cake'));
-        if (r === 0) T.later(() => { if (!done) pointHand($('#cake')); }, 2800);
+        if (r === 0) T.later(() => { if (!done && phase === 'blow') pointHand($('#cake')); }, HELP_WAIT);
         T.setIdle([() => { T.talk(blowQ); pointHand($('#cake')); }, () => glow($('#cake'))]);
       };
       viewActs.blow = el => {
@@ -10604,7 +10610,7 @@ function viewStop(i){
       const mid = $('.act-mid'); if (mid) mid.innerHTML = slotsHTML(1, 2);
       phase = 'play'; f.dataset.phase = 'play'; f.dataset.want = NUMK(F); mark();
       T.talk(invite, invite); T.demo = () => pointHand(want());
-      if (T.pic) T.later(T.demo, 400);
+      T.picDemo();
       T.setIdle(idle());
     })();
     viewActs.xy = el => {
@@ -10792,7 +10798,7 @@ function viewStop(i){
       T.talk(title, title);
       const nb = $('.next-btn', b);
       T.demo = () => pointHand(nb);
-      if (T.pic) T.later(T.demo, 500);
+      T.picDemo();
       T.setIdle([() => { T.talk(title, title); retrigger(nb, 'hop'); }, () => pointHand(nb)]);
       viewActs.next = () => { if (!T.ready()) return; sfx.tap(); next(); };
     }
@@ -10860,7 +10866,7 @@ function viewStop(i){
         if (calm){ mode = 'done'; mark(-1); const tok = T.step; T.whenActive().then(() => { if (T.alive && tok === T.step) T.later(() => { pageNo++; next(); }, 380); }); return; }
         mode = 'done'; mark(-1); nextBtn.hidden = false;
         T.demo = () => pointHand(nextBtn);
-        if (T.pic) T.later(T.demo, 400);
+        T.picDemo();
         T.setIdle([() => retrigger(nextBtn, 'hop'), () => pointHand(nextBtn)]);
       }
       function askFind(){
@@ -10869,8 +10875,9 @@ function viewStop(i){
         const q = [['en', tx(F.ask)]];
         T.talk(q, q);
         T.demo = () => pointHand(targets()[0]);
-        if (T.pic) T.later(T.demo, 500);
-        T.setIdle([() => T.talk(q, q), hint]);
+        T.picDemo();
+        // Önce çocuk kendisi arasın; beklerse soru yinelenir ve el gösterir, sonra aranan şey parlar.
+        T.setIdle([() => { T.talk(q, q); T.demo(); }, hint]);
       }
       // Sayma sayfası: düğme hemen gelir (sayma isteğe bağlıdır); dokunulan her resim sırayla sayılır.
       const cnts = () => C ? $$(`.sb-a[data-id="${C.id}"]`, b) : [];
@@ -10879,7 +10886,7 @@ function viewStop(i){
         const q = [['en', SB_COUNT]];
         T.talk(q, q);
         T.demo = () => pointHand(cnts()[0]);
-        if (T.pic) T.later(T.demo, 500);
+        T.picDemo();
         T.setIdle([() => { T.talk(q, q); cnts().forEach((el, k) => T.later(() => retrigger(el, 'poke'), k * 140)); }, () => retrigger(nextBtn, 'hop')]);
       }
       T.later(() => read(all).then(ok => { if (!ok || !T.alive) return; if (F) askFind(); else if (C) askCount(); else showNext(); }), calm ? 420 : 500);
@@ -10948,7 +10955,7 @@ function viewStop(i){
       b.innerHTML = `<div class="sb sb-choose turn"><p class="sb-ask" lang="en">${ask}</p><div class="sb-cards" id="field" data-kind="adv" data-step="${kind}">${opts.map((o, k) => `<button class="sb-card adv-opt" data-act="advpick" data-k="${k}" aria-label="${o.label || o.n}">${card(o)}<b lang="en">${o.label || o.n}</b></button>`).join('')}</div></div>`;
       T.talk(prompt, prompt);
       T.demo = () => hopSeq($('#field'));
-      if (T.pic) T.later(T.demo, 500);
+      T.picDemo();
       let done = false;
       viewActs.advpick = el => {
         if (done || !T.ready()) return;

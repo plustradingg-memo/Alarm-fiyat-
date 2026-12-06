@@ -45,6 +45,7 @@
 - **Canlı sesleri.** Hayvan resmi görününce ve dokununca kendi sesi duyulur (miyav, möö, cıvıltı); kelime sesle eşleşir. Sesler gerçek hayvan kayıtlarıdır (fil: borazan sesi; maymun: gibon çağrısı); her sesin birkaç çeşidi vardır, aynısı art arda çalınmaz.
 - **Ritim ve hikâye.** Tekerlemeler kelimeleri sesle ve hareketle pekiştirir; hikâyeler kelimeleri bir bağlamda kullandırır.
 - **Ceza yok.** Yanlışta ne seçildiği söylenir, ipucu adım adım artar; hiçbir şey kaybedilmez. Kelime duraklarında seçilen şey, kaydı olan kategorilerde (meyve, sebze, yiyecek, giysi, renk, sayı ve birkaç hayvan/doğa kelimesi) "That's a banana." diye, ötekilerde yalnızca adıyla ("Cow!") söylenir. Böylece hiçbir cümle cihazın robot sesine düşmez, "That's a happy." gibi bozuk cümle de çıkmaz.
+- **Önce keşif, sonra yardım.** Soru sorulunca ipucu hemen gelmez: çocuk yaklaşık 6,5 saniye kendisi arar. Beklerse soru yinelenir ve el doğru yeri gösterir, daha da beklerse doğru olan parlar. Telefonda cihazın kendi İngilizce sesi olmasa da (Android uygulaması) kayıtlı sesler çaldığı için bu sıra aynıdır; ipucunu baştan gösteren resimli mod yalnızca hiç ses yokken açılır ve orada da el aynı süre sonra gelir.
 - **Ödül.** Her durak evcil hayvana mama, oda eşyası ya da kıyafet kazandırır (sırayla, rastgele değil).
 
 ## Minik Dostum: günlük rutinin içinde dil
