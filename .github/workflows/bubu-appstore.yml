@@ -1,0 +1,52 @@
+name: Nini App Store bilgileri
+
+# App Store Connect'teki mağaza bilgilerini okur ("durum") ya da gönderir ("yaz"):
+# açıklama, anahtar kelimeler, alt başlık, destek ve gizlilik adresleri, ekran görüntüleri, paket seçimi,
+# telif, inceleme notu, fiyat (ücretsiz), ülkeler (AB ve Çin hariç).
+# Metinler: ingilizce-oyun/mobil/appstore-metin.json · görseller: ingilizce-oyun/mobil/magaza-gorselleri/
+# Anahtarlar GitHub Secrets'ta durur (APPSTORE_ISSUER_ID, APPSTORE_KEY_ID, APPSTORE_API_KEY), kayıtlarda görünmez.
+# Uygulama gizliliği ve inceleme telefonu API'de yok; App Store Connect'te elle girilir.
+
+on:
+  # Bu dosya, betik ya da metinler değişince yalnızca okur (durum); gönderme elle çalıştırılır.
+  push:
+    branches: [claude/nice-gates-0qq937]
+    paths:
+      - '.github/workflows/bubu-appstore.yml'
+      - 'ingilizce-oyun/mobil/appstore-meta.mjs'
+      - 'ingilizce-oyun/mobil/appstore-metin.json'
+  workflow_dispatch:
+    inputs:
+      islem:
+        description: 'durum (yalnızca okur) ya da yaz (gönderir)'
+        required: true
+        default: durum
+        type: choice
+        options: [durum, yaz]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bubu-appstore
+  cancel-in-progress: false
+
+jobs:
+  appstore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ingilizce-oyun
+    env:
+      ASC_ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+      ASC_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      ASC_KEY: ${{ secrets.APPSTORE_API_KEY }}
+      ISLEM: ${{ inputs.islem || 'durum' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: App Store Connect
+        run: node mobil/appstore-meta.mjs "$ISLEM"

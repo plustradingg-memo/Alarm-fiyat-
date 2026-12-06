@@ -14,6 +14,9 @@ on:
       - 'ingilizce-oyun/fonts/**'
       - 'ingilizce-oyun/icons/**'
       - 'ingilizce-oyun/mobil/**'
+      # Mağaza bilgileri ve görselleri uygulamayı değiştirmez
+      - '!ingilizce-oyun/mobil/appstore-*'
+      - '!ingilizce-oyun/mobil/magaza-gorselleri/**'
       - '.github/workflows/bubu-mobil.yml'
   workflow_dispatch:
 

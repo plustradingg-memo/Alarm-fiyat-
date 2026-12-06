@@ -9,6 +9,8 @@ on:
     branches: [claude/nice-gates-0qq937]
     paths:
       - 'ingilizce-oyun/**'
+      # Mobil klasörü siteye kopyalanmaz
+      - '!ingilizce-oyun/mobil/**'
       - '.github/workflows/bubu-pages.yml'
   workflow_dispatch:
 
