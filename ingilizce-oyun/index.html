@@ -3622,14 +3622,25 @@ function startOffline(){
 function startNative(){
   const P = (window.Capacitor && window.Capacitor.Plugins) || {};
   // Android geri tuşu: önce açık pencere kapanır, sonra etkinlikten / konudan çıkılır; ana sayfada uygulama kapanmaz, arka plana alınır.
-  if (P.App) try {
-    P.App.addListener('backButton', () => {
-      if (!modalRoot.hidden){ closeModal(); return; }
-      if (inAct()){ leaveTo('home'); return; }
-      if (current.name !== 'home'){ go('home'); return; }
+  if (P.App){
+    const diag = { n: 0, err: '' }; window.__bubu.back = diag;      // emülatör denetimi için: tuş oyuna ulaştı mı, hata oldu mu
+    let last = 0;
+    const onBack = () => {
+      const now = Date.now(); if (now - last < 250) return; last = now;  // aynı basış iki kayıttan gelirse bir kez işlenir
+      diag.n++;
+      try {
+        if (!modalRoot.hidden){ closeModal(); return; }
+        if (inAct()){ leaveTo('home'); return; }
+        if (current.name !== 'home'){ go('home'); return; }
+      } catch (e) { diag.err = String(e); try { go('home'); } catch (e2) {} return; }
       if (P.App.minimizeApp) P.App.minimizeApp().catch(() => {}); else P.App.exitApp();
-    });
-  } catch (e) {}
+    };
+    const listen = () => { try { const r = P.App.addListener('backButton', onBack); if (r && r.catch) r.catch(() => {}); } catch (e) {} };
+    listen();
+    // Yavaş açılışta ilk kayıt yerel tarafa ulaşmayabiliyor (Android 14 emülatöründe görüldü): sayfa yüklendikten sonra bir kez daha kaydolunur.
+    const again = () => setTimeout(listen, 1500);
+    if (document.readyState === 'complete') again(); else addEventListener('load', again, { once: true });
+  }
   // Kayıt yedeği: bubu-english-v1 ile başlayan bütün anahtarlar (ana kayıt ve diğer çocuklar) tek bir yedekte tutulur.
   // "bubu-native-ok" işareti yoksa WebView belleği silinmiş (ya da ilk açılış) demektir: yedek varsa geri yüklenir ve sayfa bir kez yenilenir.
   const Pref = P.Preferences; if (!Pref) return;

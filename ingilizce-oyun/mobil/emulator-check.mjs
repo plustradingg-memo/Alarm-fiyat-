@@ -206,7 +206,7 @@ await part('geri tuşu', async () => {
   const f0 = focusLine();
   if (!f0.includes(PKG)){ try { adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS'); } catch (e) {} launch(); await sleep(1500); }
   note('notice', `geri tuşu tanısı: App eklentisi=${pre.app}${pre.err ? ' hata=' + pre.err : ''} · önce: ${f0.slice(0, 140)} · şimdi: ${focusLine().slice(0, 140)}`);
-  const st = () => page.evaluate(() => ({ bk: window.__bk || 0, doc: window.__bkDoc || 0, focus: document.body.classList.contains('focus-mode'), road: !!document.querySelector('#road'), groups: !!document.querySelector('#groups'), modal: !document.querySelector('#modal-root').hidden, hist: history.length }));
+  const st = () => page.evaluate(() => ({ bk: window.__bk || 0, doc: window.__bkDoc || 0, focus: document.body.classList.contains('focus-mode'), road: !!document.querySelector('#road'), groups: !!document.querySelector('#groups'), modal: !document.querySelector('#modal-root').hidden, hist: history.length, oyun: window.__bubu.back ? window.__bubu.back.n : -1, hata: window.__bubu.back ? window.__bubu.back.err : '' }));
   // Önce adb ile; hiçbir şey olmazsa Playwright'ın kendi tuş gönderimiyle bir kez daha (hangi yolun çalıştığını ayırt etmek için)
   const back = async (ms = 1200) => {
     const a = await st();
