@@ -50,7 +50,7 @@ ${OWL}
 <div class="bub" style="left:926px;top:296px;background:#51CF66;transform:rotate(-5deg)">c</div>
 <h1>Nini ile<br><span>İngilizce</span></h1>
 <p>Oyunlarla, okumadan İngilizce</p>
-<div class="tags"><b>Reklam yok</b><b>İnternetsiz</b><b>4–9 yaş</b></div>
+<div class="tags"><b>4–9 yaş</b><b>Uyku masalları</b><b>İnternetsiz</b></div>
 </body></html>`;
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });

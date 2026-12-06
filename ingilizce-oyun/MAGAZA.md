@@ -35,9 +35,16 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
    - **Vekil itiraz ederse:** ad, ilk yüklemeden önce yine değiştirilebilir. Yazılar değişir, adın geçtiği yaklaşık 200 ses kaydı aynı seslerle yeniden üretilir, paket kimliği yeni ada göre değişir. Kayıtlı ilerleme bozulmaz.
    - **Sesler:** adın geçtiği bütün cümleler Nini adıyla yeniden üretildi. Ses modeli “Nini”yi İngilizcedeki “ninny” (aptal) gibi “Nı-ni” okuyordu; Türkçedeki gibi “Nii-ni” okunacak şekilde düzeltildi. Model adı bazı cümlelerde yine “Ney-ni” ya da “Na-ni” söylüyordu; bu yüzden her klip ayrıca yalnızca sesleri yazan bir tanıyıcıyla denetlendi ve tutmayanlar tutana kadar yeniden üretildi (202 klibin hepsi geçti). Karakter seslerinde ad hiç tutmayan üç cümle değiştirildi: ördek ve yengeç “Thank you, friend!”, tavuk “Nini, thank you!” diyor. Ben sesleri dinleyemiyorum: birkaç cümleyi dinleyip okunuşu kontrol etmen gerekir (örneğin ana sayfada baykuşa dokun: “Hello! I am Nini.”).
 2. **Paket kimliği:** `com.niniingilizce.app`. Mağazaya ilk yüklemeden sonra **asla değişmez**. Ad yine değişirse ilk yüklemeden önce yeni ada uygun bir kimliğe geçilir (Android, iOS, iş akışı ve belgeler; bunu ben yaparım).
-3. **Fiyat: ücretsiz (6 Aralık 2026).** Uygulama içi satın alma ve reklam yok.
+3. **Fiyat: ücretsiz (6 Aralık 2026).** Uygulama içi satın alma yok.
    - Google Play'de ücretsiz yayınlanan uygulama sonradan ücretliye çevrilemez.
 4. **İletişim: Mehmet Karakoç, mhmtkarakoc21@gmail.com (6 Aralık 2026).** Gizlilik sayfasına yazıldı. Mağaza sayfalarında da bu adres kullanılır, herkese görünür.
+5. **Reklam: yalnızca Android'de, menülerde küçük bant (6 Aralık 2026).**
+   - Yer: menü ve konu seçme ekranlarının en altında tek bir bant. Oyun, kitap, şarkı ve uyku masalı sırasında reklam yok. Tam ekran reklam yok.
+   - iPhone ve iPad sürümü reklamsız kalır; Apple çocuk uygulamalarında dış reklamı çok kısıtlıyor. Web sürümünde de reklam yok.
+   - Zamanlama: kapalı test reklamsız ilk paketle başlar. Reklamlı sürüm test sürerken eklenir; herkese açık yayın reklamlı olur. Mağaza formları şimdiden “reklam var” diye doldurulur.
+   - Google Play Aileler politikası (uygulama yalnızca çocuk yaş gruplarına yönelik işaretlenir): yalnızca Aileler programına uygun reklam yazılımı (Google AdMob), kişiye özel reklam ve yeniden pazarlama yok, reklam kimliği gönderilmez, `AD_ID` izni istenmez, sayfada birden fazla reklam yok, açılışta tam ekran reklam yok. Reklam isteklerinde “çocuklara yönelik” (COPPA) ve “rıza yaşının altında” (Avrupa) işaretleri, en yüksek içerik derecesi G.
+   - Senin yapacağın: AdMob hesabı açmak ve uygulamayı orada kaydetmek. Uygulama kimliği ve reklam birimi kimliği gizli değildir, sohbete yazılabilir.
+   - Gelir notu: çocuk uygulamalarında kişiye özel reklam yasak olduğu için reklam geliri düşüktür.
 
 ## Senin yapacakların (sırayla)
 
@@ -104,11 +111,11 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 
 **Ad:** Nini ile İngilizce (18)
 
-**Google Play kısa açıklama**
-- TR (77): Okul öncesine oyunlarla İngilizce: kelimeler, kitaplar, şarkılar. Reklam yok.
-- EN (78): English for little kids through play: words, books, songs. No ads, no account.
+**Google Play kısa açıklama** (Android'de reklam olduğu için “reklam yok” yazmaz)
+- TR (75): Okul öncesine oyunlarla İngilizce: kelimeler, kitaplar, şarkılar, masallar.
+- EN (70): English for little kids through play: words, books, songs and stories.
 
-**App Store alt başlık**
+**App Store alt başlık** (iPhone sürümü reklamsız)
 - TR (30): Oyunlarla İngilizce, reklamsız
 - EN (26): Learn English through play
 
@@ -116,7 +123,7 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 - TR (94): ingilizce,çocuk,okul öncesi,kelime,oyun,masal,şarkı,sayılar,renkler,hayvanlar,harfler,anaokulu
 - EN (91): english,kids,preschool,toddler,words,phonics,stories,songs,numbers,colors,animals,abc,learn
 
-**Uzun açıklama (TR)**
+**Uzun açıklama (TR)** (iki mağazada aynı; yalnızca “internetsiz” maddesi ve son paragraf farklı, ikisi de aşağıda)
 
 > Nini ile İngilizce, 4–6 yaş çocukların okuma bilmeden, tek başına oynayarak İngilizce öğrendiği bir uygulamadır. Sevimli baykuş Nini her şeyi İngilizce söyler; çocuk dokunur, dinler, bulur ve oynar.
 >
@@ -133,7 +140,13 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 >
 > Reklam yok. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Hiçbir kişisel veri toplanmaz; çocuğun ilerlemesi yalnızca cihazda kalır.
 
-**Uzun açıklama (EN)**
+Google Play'de son madde ve son paragraf şöyle (Android'de reklam bandı var):
+
+> • İnternetsiz de çalışır (internet yokken reklam da gösterilmez)
+>
+> Oyun, kitap, şarkı ve uyku masalı sırasında reklam yok: yalnızca menü ekranlarının altında, çocuklara uygun ve kişiye özel olmayan küçük bir reklam bandı var. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Çocuğun ilerlemesi yalnızca cihazda kalır.
+
+**Uzun açıklama (EN)** (aynı şekilde: App Store metni, altında Google Play farkı)
 
 > Nini ile İngilizce helps children aged 4–6 learn English on their own through play, before they can read. Nini the friendly owl says everything in English; the child taps, listens, finds and plays.
 >
@@ -150,15 +163,29 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 >
 > No ads. No in-app purchases. No account. No microphone or camera. No personal data is collected; the child’s progress stays on the device.
 
+Google Play:
+
+> • Works offline too (no ads are shown without internet)
+>
+> No ads during games, books, songs or bedtime stories: only a small, child-safe, non-personalised banner at the bottom of the menu screens. No in-app purchases. No account. No microphone or camera. The child’s progress stays on the device.
+
 ## Formlara verilecek cevaplar
 
 ### Google Play Console
 - **Uygulama mı oyun mu:** Uygulama · **Kategori:** Eğitim · **Ücretsiz/ücretli:** Ücretsiz
-- **Hedef kitle ve içerik:** “5 yaş ve altı” ve “6–8” (7–9 yaş bölümü olduğu için “9–12” de işaretlenebilir; asıl kitle 4–6). Uygulama çocuklara yöneliktir, bu yüzden **Aileler politikası** geçerlidir. Reklam, satın alma ve veri toplama olmadığı için ek bir şey gerekmez.
-- **Reklamlar:** Reklam içermiyor.
+- **Hedef kitle ve içerik:** “5 yaş ve altı” ve “6–8” (7–9 yaş bölümü olduğu için “9–12” de işaretlenebilir; asıl kitle 4–6). Uygulama çocuklara yöneliktir, bu yüzden **Aileler politikası** geçerlidir. Yalnızca çocuk yaş gruplarını işaretle (13 ve üstünü işaretleme); böylece yaş sorma ekranı gerekmez.
+- **Reklamlar:** **Evet, reklam içeriyor** (Android'de menü bandı; kapalı testteki ilk paket henüz reklamsız).
 - **Uygulama erişimi:** Bütün işlevler kısıtlamasız (giriş yok).
-- **Veri güvenliği:**
-  - “Uygulamanız gerekli kullanıcı veri türlerinden herhangi birini topluyor veya paylaşıyor mu?” → **Hayır**.
+- **Veri güvenliği** (Android'deki AdMob reklamı yüzünden; kaynak: Google'ın “Play data disclosure” sayfası, AdMob SDK'sı IP adresi, uygulama etkileşimleri, tanılama bilgileri ve cihaz kimliklerini reklam, analiz ve sahtekârlığı önleme için toplar ve paylaşır, hepsi TLS ile şifreli):
+  - “Gerekli kullanıcı veri türlerinden herhangi birini topluyor veya paylaşıyor mu?” → **Evet**.
+  - “Toplanan bütün veriler aktarım sırasında şifreleniyor mu?” → **Evet**.
+  - “Kullanıcılar verilerinin silinmesini isteyebiliyor mu?” → **Hayır** (hesap yok; reklam verileri Google'da).
+  - Veri türleri, her biri **toplanıyor ve paylaşılıyor**, **zorunlu** (kullanıcı kapatamaz), anlık işlenmiyor; amaçlar **Reklam veya pazarlama**, **Analiz**, **Dolandırıcılığı önleme, güvenlik ve uyumluluk**:
+    - Konum → **Yaklaşık konum** (IP adresinden tahmin)
+    - Uygulama etkinliği → **Uygulama etkileşimleri**
+    - Uygulama bilgileri ve performansı → **Kilitlenme günlükleri**, **Teşhis**
+    - Cihaz veya diğer kimlikler → **Cihaz veya diğer kimlikler** (reklam kimliği gönderilmez ama “app set ID” gönderilir)
+  - Kapalı testteki ilk paket henüz reklamsız; form şimdiden reklamlı sürüme göre doldurulur, fazla beyan sorun değildir.
   - Ebeveynin yazdığı çocuk adı yalnızca cihazda saklanır, cihazdan çıkmaz. Google'ın tanımında bu “toplama” sayılmaz.
 - **İçerik derecelendirmesi (IARC anketi):** Kategori “Referans, haber veya eğitim”. Şiddet, korku, cinsellik, küfür, kumar, uyuşturucu, kullanıcılar arası iletişim, konum paylaşımı, dijital satın alma: hepsine **Hayır**. Beklenen sonuç: PEGI 3 / Everyone.
 - **Haber, sağlık, finans, devlet uygulaması:** Hayır.
