@@ -21,8 +21,8 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
   - Telefonda kurmak için “bilinmeyen kaynaklardan yükleme”ye izin vermen gerekir.
 - İmzalı mağaza paketi iş akışı (`.github/workflows/bubu-magaza.yml`): Google Play için imzalı AAB, App Store için TestFlight'a otomatik yükleme. Anahtarlar girilince çalışır, adımlar aşağıda: **“İmzalı paketler”**.
 
-**Karar bekleyenler**
-1. **Ad: “Nini ile İngilizce” seçildi (5 Aralık 2026); marka vekiline yine de sorulmalı.** Baykuşun adı Nini, telefonun ana ekranında “Nini”, paket kimliği `com.niniingilizce.app`. Mağazaya ilk yüklemeden önce vekilin cevabı beklenmeli.
+**Kararlar**
+1. **Ad: “Nini ile İngilizce” (5 Aralık 2026). Marka vekiline soruldu, sorun yok (6 Aralık 2026).** Baykuşun adı Nini, telefonun ana ekranında “Nini”, paket kimliği `com.niniingilizce.app`. Mağazaya ilk yüklemeden önce vekilin cevabı beklenmeli.
    - **Neden değişti:** Önceki ad Bubu'ydu. Brezilya yapımı “Bubu and the Little Owls” (Bubu e as Corujinhas, 2018) dizisinin kahramanı da **Bubu adında bir baykuş**, yan dizisi “Learn with Bubu” küçük çocuklara İngilizce öğretiyor (Apple TV ve Prime Video'da, Prime Video'nun Türkiye sayfasında da var). ABD'de “BUBU AND THE LITTLE OWLS” adına tescilli bir marka olduğu da yazılıyor (kayıt no 6091652; ayrıca doğrulayamadım). Ad, hayvan ve konu aynı olduğu için ad değiştirildi.
    - **“Nini” araştırması (web araması):** İngilizce öğreten Nini adlı bir baykuş ya da “Nini” adlı bir İngilizce uygulaması bulunamadı. Benzer adlar:
      - “Nini learns to count” (Tangible Fun): sayma öğreten bir çocuk uygulaması.
@@ -35,13 +35,13 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
    - **Vekil itiraz ederse:** ad, ilk yüklemeden önce yine değiştirilebilir. Yazılar değişir, adın geçtiği yaklaşık 200 ses kaydı aynı seslerle yeniden üretilir, paket kimliği yeni ada göre değişir. Kayıtlı ilerleme bozulmaz.
    - **Sesler:** adın geçtiği bütün cümleler Nini adıyla yeniden üretildi. Ses modeli “Nini”yi İngilizcedeki “ninny” (aptal) gibi “Nı-ni” okuyordu; Türkçedeki gibi “Nii-ni” okunacak şekilde düzeltildi. Model adı bazı cümlelerde yine “Ney-ni” ya da “Na-ni” söylüyordu; bu yüzden her klip ayrıca yalnızca sesleri yazan bir tanıyıcıyla denetlendi ve tutmayanlar tutana kadar yeniden üretildi (202 klibin hepsi geçti). Karakter seslerinde ad hiç tutmayan üç cümle değiştirildi: ördek ve yengeç “Thank you, friend!”, tavuk “Nini, thank you!” diyor. Ben sesleri dinleyemiyorum: birkaç cümleyi dinleyip okunuşu kontrol etmen gerekir (örneğin ana sayfada baykuşa dokun: “Hello! I am Nini.”).
 2. **Paket kimliği:** `com.niniingilizce.app`. Mağazaya ilk yüklemeden sonra **asla değişmez**. Ad yine değişirse ilk yüklemeden önce yeni ada uygun bir kimliğe geçilir (Android, iOS, iş akışı ve belgeler; bunu ben yaparım).
-3. **Fiyat.** Ücretsiz mi, tek seferlik ücretli mi? Uygulama içi satın alma ve reklam yok, öyle kalması önerilir.
-   - Google Play'de ücretsiz yayınlanan uygulama sonradan ücretliye çevrilemez (ücretliden ücretsize geçilebilir). Karar ilk yayından önce verilmeli.
+3. **Fiyat: ücretsiz (6 Aralık 2026).** Uygulama içi satın alma ve reklam yok.
+   - Google Play'de ücretsiz yayınlanan uygulama sonradan ücretliye çevrilemez.
 4. **İletişim e-postası.** Mağaza sayfasında ve gizlilik politikasında herkese görünür. Ayrı bir e-posta açman önerilir. Gizlilik sayfasındaki `[İLETİŞİM E-POSTASI]` yerine yazılacak.
 
 ## Senin yapacakların (sırayla)
 
-1. **Ad kontrolü:** marka vekiline yukarıdaki soruları sor. Ad değişirse ilk yüklemeden önce haber ver.
+1. ~~**Ad kontrolü**~~ yapıldı: vekil sorun görmedi (6 Aralık 2026).
 2. **İletişim e-postası** aç ve bana yaz. Gizlilik sayfasına ben eklerim.
 3. **Google Play Console hesabı:** play.google.com/console → tek seferlik **25 dolar**, kimlik doğrulama.
    - **Kişisel hesap:** Üretime çıkmadan önce **en az 12 testçiyle, aralıksız 14 gün kapalı test** zorunlu (Kasım 2023'ten sonra açılan kişisel hesaplar). Testçiler aile ve arkadaşlar olabilir, Google hesabıyla katılırlar.
