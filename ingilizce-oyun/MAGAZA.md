@@ -153,7 +153,7 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 ## Formlara verilecek cevaplar
 
 ### Google Play Console
-- **Uygulama mı oyun mu:** Uygulama · **Kategori:** Eğitim · **Ücretsiz/ücretli:** karar bekliyor
+- **Uygulama mı oyun mu:** Uygulama · **Kategori:** Eğitim · **Ücretsiz/ücretli:** Ücretsiz
 - **Hedef kitle ve içerik:** “5 yaş ve altı” ve “6–8” (7–9 yaş bölümü olduğu için “9–12” de işaretlenebilir; asıl kitle 4–6). Uygulama çocuklara yöneliktir, bu yüzden **Aileler politikası** geçerlidir. Reklam, satın alma ve veri toplama olmadığı için ek bir şey gerekmez.
 - **Reklamlar:** Reklam içermiyor.
 - **Uygulama erişimi:** Bütün işlevler kısıtlamasız (giriş yok).
@@ -170,7 +170,7 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 - **Uygulama gizliliği:** “Veri toplanmıyor” (Data Not Collected).
 - **Yaş derecelendirmesi:** Bütün sorulara “Yok”. Beklenen sonuç: 4+.
 - **Şifreleme beyanı:** Standart dışı şifreleme yok. Bu beyan `Info.plist` içinde hazır, her yüklemede ayrıca sorulmaz.
-- **Gizlilik politikası adresi:** `…/gizlilik.html` (site açılınca).
+- **Gizlilik politikası adresi:** `https://plustradingg-memo.github.io/Alarm-fiyat-/gizlilik.html`
 
 ## Görseller
 
@@ -178,7 +178,7 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 |---|---|---|
 | Google Play simgesi | 512×512 PNG | `icons/icon-512.png` |
 | App Store simgesi | 1024×1024, saydamsız | projede (`mobil/ios/…/AppIcon-512@2x.png`) |
-| Google Play öne çıkan görsel | 1024×500 | ad kesinleşince üretilecek |
+| Google Play öne çıkan görsel | 1024×500 | `mobil/make-feature-graphic.mjs` ile üretilir |
 | Google Play telefon ekran görüntüleri | 1080×1920, 2–8 adet | `mobil/make-store-shots.mjs` ile üretilir |
 | App Store iPhone 6,9" | 1320×2868 | aynı araçla |
 | App Store iPad 13" | 2064×2752 | aynı araçla (uygulama iPad'de de çalıştığı için gerekli) |
