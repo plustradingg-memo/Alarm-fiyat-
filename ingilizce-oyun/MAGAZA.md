@@ -37,12 +37,12 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
 2. **Paket kimliği:** `com.niniingilizce.app`. Mağazaya ilk yüklemeden sonra **asla değişmez**. Ad yine değişirse ilk yüklemeden önce yeni ada uygun bir kimliğe geçilir (Android, iOS, iş akışı ve belgeler; bunu ben yaparım).
 3. **Fiyat: ücretsiz (6 Aralık 2026).** Uygulama içi satın alma ve reklam yok.
    - Google Play'de ücretsiz yayınlanan uygulama sonradan ücretliye çevrilemez.
-4. **İletişim e-postası.** Mağaza sayfasında ve gizlilik politikasında herkese görünür. Ayrı bir e-posta açman önerilir. Gizlilik sayfasındaki `[İLETİŞİM E-POSTASI]` yerine yazılacak.
+4. **İletişim: Mehmet Karakoç, mhmtkarakoc21@gmail.com (6 Aralık 2026).** Gizlilik sayfasına yazıldı. Mağaza sayfalarında da bu adres kullanılır, herkese görünür.
 
 ## Senin yapacakların (sırayla)
 
 1. ~~**Ad kontrolü**~~ yapıldı: vekil sorun görmedi (6 Aralık 2026).
-2. **İletişim e-postası** aç ve bana yaz. Gizlilik sayfasına ben eklerim.
+2. ~~**İletişim e-postası**~~ yapıldı: gizlilik sayfasında (6 Aralık 2026).
 3. **Google Play Console hesabı:** play.google.com/console → tek seferlik **25 dolar**, kimlik doğrulama.
    - **Kişisel hesap:** Üretime çıkmadan önce **en az 12 testçiyle, aralıksız 14 gün kapalı test** zorunlu (Kasım 2023'ten sonra açılan kişisel hesaplar). Testçiler aile ve arkadaşlar olabilir, Google hesabıyla katılırlar.
    - **Kuruluş hesabı:** Bu test şartı yok, ama D-U-N-S numarası gerekir (almak 30 güne kadar sürebilir).
