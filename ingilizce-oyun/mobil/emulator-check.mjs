@@ -95,7 +95,13 @@ try {
   try {
     const ov = adb('shell', 'cmd', 'overlay', 'list');
     const tall = (ov.match(/com\.android\.internal\.display\.cutout\.emulation\.tall/) || [])[0];
-    if (tall){ adb('shell', 'cmd', 'overlay', 'enable', tall); await sleep(5000); note('notice', 'yapay çentik açıldı (tall)'); }
+    if (tall){
+      adb('shell', 'cmd', 'overlay', 'enable', tall); await sleep(3000);
+      // Çentik bazen geç oturur (uygulama eski çentiğe göre yerleşir, ölçüm yenisini görür): üst kenar art arda 3 okumada aynı olana kadar beklenir.
+      let last = -1, same = 0, seen = [];
+      for (const end = Date.now() + 30000; Date.now() < end && same < 3;){ const e = systemBars().topEdge; seen.push(e); same = e === last ? same + 1 : 1; last = e; if (same < 3) await sleep(1000); }
+      note('notice', `yapay çentik açıldı (tall), üst kenar ${last} px${new Set(seen).size > 1 ? ` (oturana kadar: ${[...new Set(seen)].join('→')})` : ''}`);
+    }
     else note('notice', 'yapay çentik bu sistemde yok');
   } catch (e) { note('warning', 'yapay çentik açılamadı: ' + e.message.split('\n')[0]); }
   adb('install', '-r', apk);
@@ -181,8 +187,17 @@ await part('ekran', async () => {
   l.env = await page.evaluate(safeArea);
   check('ekran taşmıyor', l.wide <= 0, `${l.w}×${l.h}, üst çubuk y=${Math.round(l.top)}, env üst/alt=${l.env.t}/${l.env.b}, capacitor-üst=${l.safe}`);
   // Ekran kenarları: sayfanın bildiği güvenli alan, durum çubuğunu, çentiği ve gezinme çubuğunu örtmeli; üst çubuk da bu alanın altında başlamalı.
-  const bars = systemBars(), win = await webviewWindow();
+  let bars = systemBars(), win = await webviewWindow();
   if (!bars.found || !win){ note('warning', `ekran kenarları ölçülemedi · çubuklar: ${bars.found} ${bars.raw} · WebView: ${JSON.stringify(win)}`); return; }
+  // Sistem çubukları/çentik ölçümden hemen önce değiştiyse pencere yeniden yerleşene kadar birkaç kez yeniden ölçülür.
+  const fits = () => { const k = win.width / l.w; return win.screenY + l.env.t * k >= bars.topEdge - 1 && win.screenY + l.top * k >= bars.topEdge - 1 && win.screenY + win.height - l.env.b * k <= bars.bottomEdge + 1; };
+  for (let n = 1; n <= 3 && !fits(); n++){
+    const was = `üst kenar ${bars.topEdge}, WebView y=${win.screenY}`;
+    await sleep(4000);
+    Object.assign(l, await page.evaluate(() => ({ w: innerWidth, top: document.querySelector('.topbar').getBoundingClientRect().top }))); l.env = await page.evaluate(safeArea);
+    bars = systemBars(); win = await webviewWindow() || win;
+    note('warning', `ekran kenarı ${n}. yeniden ölçüm (${was} → üst kenar ${bars.topEdge}, WebView y=${win.screenY})`);
+  }
   const k = win.width / l.w;                                   // ekran pikseli / CSS pikseli
   const safeTop = win.screenY + l.env.t * k, safeBottom = win.screenY + win.height - l.env.b * k, barTop = win.screenY + l.top * k;
   const info = `durum çubuğu+çentik ${bars.topEdge} px (${bars.src}), gezinme çubuğu ${bars.bottomEdge}/${bars.H} px · ${bars.cut} · WebView y=${win.screenY} h=${win.height} · güvenli alan ${Math.round(safeTop)}–${Math.round(safeBottom)} · üst çubuk ${Math.round(barTop)}`;
