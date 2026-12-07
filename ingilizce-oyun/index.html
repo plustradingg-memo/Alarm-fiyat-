@@ -10412,7 +10412,8 @@ function viewStop(i){
         if (r === 0){ await T.beat([['en', "Let's count!"]], 300, ask); if (!live()) return; }
         for (let k = 0; k < K.base / 10; k++){ retrigger(frames[k], 'soft'); sfx.bar(numNote(10 * (k + 1))); await T.beat([['en', NUMSAY(10 * (k + 1))]], 380, ask); if (!live()) return; }
         await T.beat(ask, 300, ask); asked = true; if (!live()) return;
-        if (r === 0){ T.talk([['en', K.tap]], ask); T.later(() => { if (live()) pointHand(src); }, HELP_WAIT); }
+        // El, söz bittikten HELP_WAIT sonra gelir (çocuk o arada dokunmaya başladıysa gelmez).
+        if (r === 0) T.talk([['en', K.tap]], ask).then(() => T.later(() => { if (live()) pointHand(src); }, HELP_WAIT));
       })();
       viewActs.fsrc = () => {
         if (done || phase !== 'fill') return;
@@ -10539,7 +10540,6 @@ function viewStop(i){
         T.bubble('<b lang="en">Blow out the candles!</b>');
         T.talk([['en', NUMSAY(n)], ['en', 'Make a wish!']].concat(blowQ), blowQ);
         T.demo = () => pointHand($('#cake'));
-        if (r === 0) T.later(() => { if (!done && phase === 'blow') pointHand($('#cake')); }, HELP_WAIT);
         T.setIdle([() => { T.talk(blowQ); pointHand($('#cake')); }, () => glow($('#cake'))]);
       };
       viewActs.blow = el => {
