@@ -5305,7 +5305,7 @@ function viewPet(){
         doneThen(T.talk([['en', 'Yes!'], ['en', yes]]), () => {
           if (idx < finds.length){ phase = 'find'; st.miss = 0; st.tried = {}; st.replay = [['en', ask(finds[idx].w)]]; $('#park').dataset.want = finds[idx].w.key; T.talk(st.replay); return; }
           phase = 'ball'; $('#park').dataset.want = 'toy';
-          const ball = $('#park .ball'); ball.disabled = false; glow(ball);
+          const ball = $('#park .ball'); ball.disabled = false;
           st.replay = [['en', P.play]];
           T.talk([['en', "Let's play!"], ['en', P.play]], st.replay);
           T.demo = () => pointHand($('#park .ball'));
@@ -5644,7 +5644,7 @@ function viewPet(){
             T.talk([['en', 'Scrub, scrub!']]);
             [0, 1, 2, 3].forEach(i => T.later(() => { sfx.scrub(); T.later(() => sfx.bubble(), 160); const p = pet(); if (p){ p.classList.add('soapy', 'c' + i); fx.bubbles(p, 7); } }, 180 + i * 430));
             T.later(() => {
-              phase = 'water'; const sh = $('#shower'); if (!sh) return; sh.disabled = false; glow(sh);
+              phase = 'water'; const sh = $('#shower'); if (!sh) return; sh.disabled = false;
               T.talk([['en', 'Bubbles!'], ['en', 'Now the water!']], lines.water);
               T.picDemo();
             }, 2050);
@@ -5679,7 +5679,7 @@ function viewPet(){
         const p0 = pet(); if (p0) p0.classList.add('rinsing');
         T.later(() => { const p = pet(); if (p){ p.classList.remove('soapy', 'muddy', 'rinsing', 'c0', 'c1', 'c2', 'c3'); p.classList.add('wet'); } const h = $('.showerhead'); if (h) h.classList.remove('on'); }, 1500);
         T.later(() => {
-          phase = 'towel'; const tw = $('#towel'); if (!tw) return; tw.disabled = false; glow(tw);
+          phase = 'towel'; const tw = $('#towel'); if (!tw) return; tw.disabled = false;
           T.talk([['en', 'Splash!'], ['en', 'Now the towel!']], lines.towel);
           T.picDemo();
         }, 1650);
@@ -5724,14 +5724,14 @@ function viewPet(){
                 phase = 'light'; sfx.good();
                 const p = $('#petdrop'); p.classList.add('in-bed'); p.removeAttribute('data-item');
                 $('#bedroom .bed-slot').appendChild(p);           // başı yastığa, yorgan çenesine kadar
-                const lamp = $('#lamp'); lamp.disabled = false; glow(lamp);
+                const lamp = $('#lamp'); lamp.disabled = false;
                 T.talk([['en', 'Cozy!'], ['en', 'Turn off the light!']], lines.light);
                 T.picDemo();
                 return true;
               }
             });
             T.talk(lines.bed, lines.bed);
-            if (T.pic || R.days === 0) T.later(T.demo, 700);
+            T.picDemo();
           });
           return true;
         }
@@ -5742,7 +5742,6 @@ function viewPet(){
         $('#bedroom').classList.add('dark');
         $$('#stars .star-btn').forEach(s => { s.disabled = false; });
         T.talk([['en', 'Click!'], ['en', "Let's count the stars!"]], lines.stars);
-        T.later(() => hopSeq($('#stars')), 400);
       };
       viewActs.star = el => {
         if (phase !== 'stars' || el.classList.contains('lit')) return;
@@ -5800,7 +5799,7 @@ function viewPet(){
           phase = 'heart'; busy = false; $('#vet').dataset.want = 'steth';
           const p = pet(); if (p) p.classList.remove('hurt');
           $$('#pet .spot:not(.fixed)').forEach(x => x.remove());
-          const sb = $('#steth'); sb.disabled = false; glow(sb);
+          const sb = $('#steth'); sb.disabled = false;
           T.bubble('<b lang="en">Listen to my heart!</b>');
           T.talk(heart, heart);
           T.picDemo();
@@ -5983,7 +5982,7 @@ function viewPet(){
             doneThen(T.talk([['en', 'Look!'], ['en', capital(many) + '!']]), () => {
               setPhase('pick'); plots().forEach(pl => { pl.disabled = false; });
               T.bubble(`<b lang="en">Pick the ${many}!</b>`);
-              T.talk(lines.pick, lines.pick); T.later(() => hopSeq($('#plots')), 400);
+              T.talk(lines.pick, lines.pick);
             });
           }, 1300);
         }
@@ -6244,7 +6243,7 @@ function viewPet(){
         if (sel){ R.place[sel.dataset.it] = moveTo(sel, e.clientX, e.clientY); save(); sfx.pop(); confettiAt(sel, 8); setSel(null); }
       });
       T.demo = () => { const f = $('.decor-btn'); if (f) pointHand(f); };
-      T.later(T.demo, 1200);
+      T.picDemo();
       T.setIdle([() => { T.talk([['en', "Let's decorate!"]]); T.demo(); }]);
     },
     night(b){
@@ -8200,9 +8199,9 @@ function blendRound(X, sp, pool, at, total, first, next){
   let joined = false, miss = 0, over = false;
   const tapPrompt = [['en', 'Tap the letters!']];
   T.talk(first ? [['en', "Let's blend!"]].concat(tapPrompt) : tapPrompt, tapPrompt);
+  // Harfler ve birleştir düğmesi hemen gösterilmez: çocuk beklerse ipucu sırası (HELP_WAIT) gösterir.
   T.demo = () => hopSeq($('#rword'));
-  if (first) T.later(T.demo, 1200);
-  const showJoin = () => { const j = $('.r-join', b); if (!j || !j.hidden) return; j.hidden = false; retrigger(j, 'pop-in'); T.demo = () => pointHand(j); T.later(T.demo, 500); T.setIdle([() => { pointHand($('.r-join', b)); }]); };
+  const showJoin = () => { const j = $('.r-join', b); if (!j || !j.hidden) return; j.hidden = false; retrigger(j, 'pop-in'); T.demo = () => pointHand(j); T.setIdle([() => { pointHand($('.r-join', b)); }]); };
   viewActs.bl = el => {
     if (!T.ready()) return;
     const k = +el.dataset.k; heard[k] = 1; el.classList.add('heard'); retrigger(el, 'bounce');
@@ -8330,7 +8329,7 @@ function orderRound(X, o){
   T.bubble(o.bubble);
   T.talk(o.intro, o.prompt);
   T.demo = () => demoRow($('#field'), $('#slots'));
-  if (o.first) T.later(T.demo, 1600);
+  T.picDemo();
   let p = 0, miss = 0, over = false;
   const want = () => $$('#field [data-item]').find(el => !el.disabled && piece(+el.dataset.v) === o.parts[p]);
   const place = el => {
@@ -9777,7 +9776,7 @@ function viewStop(i){
           <div class="basket-row"><button class="dropbox" data-drop id="dropbox" aria-label="Kutu"><span class="emo">📦</span></button></div>`;
         T.talk((firstOfKind ? [['en', 'Put it in the box!']] : []).concat(prompt), prompt);
         T.demo = () => demoRow($('#field'), $('#dropbox'));
-        if (firstOfKind) T.later(T.demo, 1400);
+        T.picDemo();
         T.placer = makePlacer(b, {
           target: $('#dropbox'), locked: () => done || !T.ready(),
           onSelect: el => { sfx.tap(); if (!T.speaking) T.say([['en', A(say(WORD[el.dataset.key]))]]); },
@@ -10102,7 +10101,7 @@ function viewStop(i){
       const spotOf = k => $(`#shw-spots [data-spot="${k}"]`);
       const selK = () => { const s = T.placer && T.placer.selected; return s ? +s.dataset.k : -1; };
       T.demo = () => demoRow($('#shw-items'), $('#shw-spots'));
-      if (r === 0) T.later(T.demo, 1500);
+      T.picDemo();
       T.placer = zonePlacer(b, $('#shw-spots'), '.shd', {
         locked: () => !T.ready() || left === 0,
         onSelect: el => { sfx.tap(); const w = WORD[el.dataset.key]; if (!T.speaking) T.say([['en', A(say(w))]].concat(pair ? [['en', 'Who needs it?']] : [])); },
@@ -10155,7 +10154,7 @@ function viewStop(i){
         T.talk((r === 0 ? [['en', "Let's play hide and seek!"]] : []).concat(prompt), prompt);
         const item = $('#hs-item'), zone = () => $(`.hs-z[data-zone="${q.p}"]`, scene);
         T.demo = () => demoRow($('.basket-row'), zone());
-        if (r === 0) T.later(T.demo, 1800);
+        T.picDemo();
         T.placer = zonePlacer(b, scene, '.hs-z', {
           locked: () => done || !T.ready(),
           onSelect: () => { sfx.tap(); if (!T.speaking) T.say(prompt); },
@@ -10224,7 +10223,7 @@ function viewStop(i){
       T.talk((r === 0 ? [['en', "Let's dress up!"]] : []).concat(wx, prompt()), wx.concat(prompt()));
       const tEl = () => $(`#dr-items [data-key="${CSS.escape(want())}"]`);
       T.demo = () => demoRow($('#dr-items'), $('#dr-nini'));
-      if (r === 0) T.later(T.demo, 1800);
+      T.picDemo();
       const place = el => {
         if (busy || !T.ready()) return false;
         const w = WORD[el.dataset.key];
