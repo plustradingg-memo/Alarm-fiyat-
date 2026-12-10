@@ -404,6 +404,9 @@ def candidates(sess, tok, styles, lang, text):
     yield 'ünlem', lambda: slow(run(sess, tok, styles, lang, spoken[:-1] + ('.' if spoken[-1] == '!' else '!'), 1.0), 1.0)
     yield 'ilk', lambda: slow(first2(1.0), 1.0)
     yield 'düz-yavaş', lambda: slow(run(sess, tok, styles, lang, spoken, 0.94), 0.94)
+    # Tireli sayılar ("fifty-six") tek kelime gibi okununca son hecenin ünlüsü kayabiliyor ("fifty-sex"); tiresiz de denenir.
+    if re.search(r'[a-z]-[a-z]', spoken):
+        yield 'tiresiz', lambda: slow(run(sess, tok, styles, lang, re.sub(r'(?<=[a-z])-(?=[a-z])', ' ', spoken), 1.0), 1.0)
     # Buradan sonrası yalnızca yukarıdakilerin hiçbiri denetimi geçmediyse denenir.
     bare = spoken.rstrip('.!?')
     yield 'öz-abc', lambda: slow(run(sess, tok, styles, lang, spoken, 1.0, native=True), 1.0)     # modelin kendi ses alfabesiyle
