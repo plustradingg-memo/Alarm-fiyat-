@@ -15,6 +15,10 @@ Kullanım:
   Ortam değişkenleri: BUBU_REDO=1 (denetimi geçemeyenleri yeniden dene), BUBU_AUDIT=1 (hazır klipleri yeniden dinle).
                       BUBU_PHONES="<python> tools/phones.py <wav2vec2-model-klasörü>" (baykuşun adı "Nini" geçen kliplerde adın
                       "Nii-ni" okunduğunu ayrıca ses tanıyıcıyla denetle; model: facebook/wav2vec2-lv-60-espeak-cv-ft).
+                      Bu verilince her klibin söyleyişi de denetlenir (tools/phonecheck.py): "Six" -> "zix" gibi ünsüz ve
+                      vurgulu ünlü kaymaları tutmazsa sıradaki söyletme yolu denenir. Kapatmak için BUBU_PHONECHECK=0.
+                      ONNX model (torch gerekmez): onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX.
+                      BUBU_REDO_FILE=<json listesi>: listedeki cümleleri yeniden üret.
 
 Çıktı (her aksan için): audio/us.json  = { packs: [...], sizes: [...], clips: { "metin": [paketNo, başlangıç, uzunluk, kazanç] } }
                         audio/us-<paket>.mp3 = art arda eklenmiş MP3 klipleri
@@ -149,6 +153,10 @@ def main(lines_path, model_dir, out_dir, asr_dir=None, fast_dir=None):
                 redo = os.environ.get('BUBU_REDO')
                 if redo and redo != '1':
                     for text in [t for t in old if re.search(redo, t + ' | ' + phon(tok, t, lang))]: del old[text]; gains.pop(text, None)
+                # BUBU_REDO_FILE=<json>: bu listedeki cümleler (ör. söyleyiş denetiminde tutmayanlar) yeniden üretilir.
+                if os.environ.get('BUBU_REDO_FILE'):
+                    for text in json.load(open(os.environ['BUBU_REDO_FILE'], encoding='utf-8')):
+                        if old.pop(text, None) is not None: gains.pop(text, None)
                 for text in list(report):
                     if same(report[text].get('duyulan', ''), text): del report[text]          # eşitleme kuralı genişlediyse artık tutuyor
                     elif redo: old.pop(text, None); gains.pop(text, None)
@@ -221,6 +229,24 @@ def name_ok(audio, text):
     """Adın her geçişi "n iː n i" (ya da "n i n i") duyuluyor mu? Ad denetimi kapalıysa ya da adı geçmiyorsa hep doğru."""
     if not name_check(text): return True
     return len(NAME_OK.findall(phones(audio))) >= len(re.findall(r'(?i)nini', text))
+
+# Söyleyiş denetimi (tools/phonecheck.py): BUBU_PHONES verilince her klip ayrıca yalnızca sesleri yazan tanıyıcıyla dinlenir.
+# Sözcük tanıyıcı "zix" duyduğunda da "Six." yazar; bu denetim s→z gibi ünsüz ve vurgulu ünlü kaymalarını yakalar.
+# Beklenen sesler, modele verilen ses simgelerinden (phon) alınır: adın "Nii-ni" okunuşu ve elle verilen okunuşlar da sayılır.
+PHONECHECK = {}
+def say_check(audio, text, lang):
+    """Klip doğru söylenmiş mi? Dönen: None (denetim kapalı) ya da (geçti, toplam, en kötü, açıklama, duyulan)."""
+    if not os.environ.get('BUBU_PHONES') or os.environ.get('BUBU_PHONECHECK') == '0': return None
+    if not PHONECHECK:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import phonecheck; PHONECHECK['m'] = phonecheck; PHONECHECK['tok'] = Tokenizer()
+    pc = PHONECHECK['m']
+    want = phon(PHONECHECK['tok'], text, lang)
+    for a, b in (('Y', 'ɔɪ'), ('A', 'eɪ'), ('I', 'aɪ'), ('W', 'aʊ'), ('O', 'oʊ'), ('ʤ', 'dʒ'), ('ʧ', 'tʃ'), ('ᵊ', 'ə')): want = want.replace(a, b)
+    want = re.sub(r'[“”"!?.,;:…]', ' ', want)
+    heard = phones(audio)
+    ok, tot, worst, why = pc.check(text, heard, want)
+    return ok, tot, worst, why, heard
 
 def phon(tok, spoken, lang, native=False):
     """Metni modelin okuyacağı ses simgelerine çevirir."""
@@ -467,22 +493,31 @@ def best(sess, tok, styles, lang, text, asr, want_pcm=False, skip=0):
                     continue
                 audio = decode(mp3)
                 nm = name_ok(audio, text)
+                sc = {}
+                def say_ok():                                           # söyleyiş denetimi yalnızca gerekince (sözcük denetimi geçince) çalışır
+                    if 'r' not in sc: sc['r'] = say_check(audio, text, lang)
+                    return sc['r'] is None or sc['r'][0]
                 if asr is None:
-                    if nm and passed(): return done(None)
+                    if nm and say_ok() and passed(): return done(None)
                     heard, lp, ok = '', -9.0, False
                 else:
                     if isinstance(asr, tuple):
                         heard, lp = hear(asr[0], audio, 1)
-                        if nm and same(heard, text) and lp > -0.9 and passed(): return done(None)
+                        if nm and same(heard, text) and lp > -0.9 and say_ok() and passed(): return done(None)
                         heard, lp = hear(asr[1], audio)
                     else: heard, lp = hear(asr, audio)
                     ok = same(heard, text)
-                    if nm and ok and lp > -0.75 and passed(): return done(None)
+                    if nm and ok and lp > -0.75 and say_ok() and passed(): return done(None)
                 # Hiçbiri tutmazsa: istenen metne en çok benzeyen söyleyiş seçilir (tanımanın kendine güveni değil; emin olunan yanlış daha kötüdür).
-                # Adın doğru duyulması önce gelir.
-                score = (1 if nm else 0, 1 if ok else 0, lp if ok else round(difflib.SequenceMatcher(None, norm(heard), norm(text)).ratio(), 2), lp)
-                info = {'yöntem': name if form == NAME_FORMS[0] else f'{name} ({form})', 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': ok and nm}
+                # Adın doğru duyulması önce gelir; sonra söyleyişin doğruluğu (ses sesine), sonra sözcük tanıma.
+                say_ok()
+                r = sc.get('r')
+                pok = r is None or r[0]
+                score = (1 if nm else 0, 1 if (ok and pok) else 0, 1 if pok else 0, -(r[2] if r else 0), -(r[1] if r else 0), 1 if ok else 0,
+                         lp if ok else round(difflib.SequenceMatcher(None, norm(heard), norm(text)).ratio(), 2), lp)
+                info = {'yöntem': name if form == NAME_FORMS[0] else f'{name} ({form})', 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': ok and nm and pok}
                 if not nm: info['ad'] = 'adın okunuşu tutmadı'
+                if r and not r[0]: info.update(sesler=r[4], söyleyiş=r[3], bedel=r[1])
                 if top is None or score > top[0]: top = (score, pcm if want_pcm else mp3, info)
     finally: NAME['form'] = NAME_FORMS[0]
     if top is None:
