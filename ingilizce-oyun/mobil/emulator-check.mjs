@@ -190,7 +190,10 @@ await part('ekran', async () => {
   let bars = systemBars(), win = await webviewWindow();
   if (!bars.found || !win){ note('warning', `ekran kenarları ölçülemedi · çubuklar: ${bars.found} ${bars.raw} · WebView: ${JSON.stringify(win)}`); return; }
   // Sistem çubukları/çentik ölçümden hemen önce değiştiyse pencere yeniden yerleşene kadar birkaç kez yeniden ölçülür.
-  const fits = () => { const k = win.width / l.w; return win.screenY + l.env.t * k >= bars.topEdge - 1 && win.screenY + l.top * k >= bars.topEdge - 1 && win.screenY + win.height - l.env.b * k <= bars.bottomEdge + 1; };
+  // Pay: 1 CSS pikseli (ekran pikseline çevrilmiş). Android 14 emülatöründe sistem pencereyi çentiğin altına 126 px'e yerleştirip
+  // çentiği 128 px bildirebiliyor (sistemin kendi yuvarlama farkı); 1 CSS pikselinden küçük bir fark ekranda görünmez.
+  const tol = () => Math.max(1, win.width / l.w);
+  const fits = () => { const k = win.width / l.w, t = tol(); return win.screenY + l.env.t * k >= bars.topEdge - t && win.screenY + l.top * k >= bars.topEdge - t && win.screenY + win.height - l.env.b * k <= bars.bottomEdge + t; };
   for (let n = 1; n <= 3 && !fits(); n++){
     const was = `üst kenar ${bars.topEdge}, WebView y=${win.screenY}`;
     await sleep(4000);
@@ -201,8 +204,8 @@ await part('ekran', async () => {
   const k = win.width / l.w;                                   // ekran pikseli / CSS pikseli
   const safeTop = win.screenY + l.env.t * k, safeBottom = win.screenY + win.height - l.env.b * k, barTop = win.screenY + l.top * k;
   const info = `durum çubuğu+çentik ${bars.topEdge} px (${bars.src}), gezinme çubuğu ${bars.bottomEdge}/${bars.H} px · ${bars.cut} · WebView y=${win.screenY} h=${win.height} · güvenli alan ${Math.round(safeTop)}–${Math.round(safeBottom)} · üst çubuk ${Math.round(barTop)}`;
-  check('üstte içerik durum çubuğunun ve çentiğin altında kalmıyor', safeTop >= bars.topEdge - 1 && barTop >= bars.topEdge - 1, info);
-  check('altta güvenli alan gezinme çubuğunu örtüyor', safeBottom <= bars.bottomEdge + 1, info);
+  check('üstte içerik durum çubuğunun ve çentiğin altında kalmıyor', safeTop >= bars.topEdge - tol() && barTop >= bars.topEdge - tol(), info);
+  check('altta güvenli alan gezinme çubuğunu örtüyor', safeBottom <= bars.bottomEdge + tol(), info);
 });
 
 // 4) Konu yolu ve bir durak

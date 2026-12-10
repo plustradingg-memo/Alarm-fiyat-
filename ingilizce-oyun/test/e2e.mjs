@@ -2046,7 +2046,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         const missing = await mp2.evaluate(a => Object.keys(window.__bubu.lines(a)).filter(t => !window.__bubu.clip.man.clips[t]), acc);
         assert.deepEqual(missing, []);
         const n = await mp2.evaluate(() => window.__bubu.path.length);
-        assert.equal(n, 315);   // 245 durak 4–6 yaş + 70 durak 7–9 yaş
+        assert.equal(n, 329);   // 245 durak 4–6 yaş + 70 durak 7–9 yaş + 14 durak sayı yazma (iki yaş için ortak)
       });
       await mp2.context().close();
     }
