@@ -1,4 +1,4 @@
-# 4–6 yaş müfredatı (23 konu, 245 durak)
+# 4–6 yaş müfredatı (23 konu, 245 durak) + Yazma dersi (14 durak)
 
 ## Öğretim yaklaşımı
 
@@ -442,6 +442,58 @@ Dinozor resimlerinin çoğu (triceratops, stegozor, pterodaktil, fosil, ayak izi
 | 11 | The Fire Truck (İtfaiye Geliyor) | Resimli kitap | fire truck | Mimi the cat climbs up a big tree. Up, up, up! Now Mimi is stuck. |
 | 12 | The Little Bee (Küçük Arı) | Resimli kitap (sayfada say) | ladybug | The bee flies over the fence. Tap and count! Three sunflowers! |
 
+### Yazma dersi: Sayı yazma 0–100 (Writing numbers) — 14 durak
+
+Ayrı bir bölümdür: ana sayfada “Yazma dersi” başlığı altında, hem 4–6 hem 7–9 yaş profilinde görünür (okul öncesi, 1. ve 2. sınıf). Konuşma İngilizce, ekrandaki yönergeler Türkçedir. Harf yazma ileride bu bölüme eklenecek.
+
+**MEB'e göre sıralama**
+
+- Okul öncesi matematik kılavuzu: çocuk rakamları tanır, verilen sayıyı rakamla yazar ya da o kadar nesneyle gösterir. Önce yazmaya hazırlık çizgileri, sonra 1–9, sonra 0 ve 10.
+- 1. sınıf MAT.1.1.1: rakamları ve 20'ye kadar sayıları okur ve yazar. Sıfırın “hiç” demek olduğu vurgulanır (boş sepet: “Zero! The basket is empty!”). 10'dan sonra onluk ve birlik gösterilir: onluk çubukları mavi, birlik küpleri turuncu; rakamda da onlar basamağı mavi, birler turuncu yazılır (“Ten and three make thirteen!”).
+- 1. sınıf MAT.1.1.5: 100'e kadar birer, beşer ve onar; 20'ye kadar ikişer; 20'den geriye birer ve ikişer ritmik sayar, dizideki boşluğu bulur. Nini diziyi okur (“Ten! Twenty! Thirty!”), çocuk eksik sayıyı seçer ve yazar.
+- 2. sınıf MAT.2.1.1–2.1.2: 100'e kadar sayıları okur, yazar; onluk ve birliği gösterir. Bu aşamada 21–100 arası çalışılır, 100 üç basamaklıdır (yüzler mor).
+
+**Yardım adım adım azalır.** Bu, MEB özel eğitim programındaki “ipucunun giderek azaltılması” yöntemidir.
+
+1. **Nini yazar.** Nini önce “Watch me!” deyip sayıyı kalemle yazar. Sonra “Your turn!” der ve çocuk kalın izdeki noktaları takip eder.
+2. **Noktalı iz.**
+3. **Silik iz.** Çalışma kâğıtlarındaki gibi noktalı ince çizgi kalır, nokta yoktur; başlangıç noktası yalnızca çizginin başında görünür.
+4. **Bakarak yaz.** İz yoktur; alttaki örnek rakama bakarak yazılır, yalnızca başlangıç noktası görünür.
+
+Çocuğun parmak izi kurşun kalem gibi görünür, doğru yoldaki kısım boyanır.
+
+Çocuk takılırsa yardım bir basamak geri gelir. Yazma 6,5 saniye durursa önce silik iz, 12 saniye sonra noktalar geri gelir ve Nini yolu kalemle gösterir. Yanlış yerde iki uzun çizgi çizilirse de yardım bir basamak geri gelir. Ceza yoktur.
+
+**Tur türleri**
+
+- **Yaz:** sayı yazılır. Bitince miktarı görünür ve Nini söyler: “Three! Three apples!”, “Forty and two make forty-two!”.
+- **Say ve yaz:** “How many?” sorulur. Nesneler onluk çerçevede, onluklar çubukla gösterilir. Çocuk üç rakamdan doğrusunu seçer, sonra sayıyı yazar. Seçeneklerde basamak karışıklığı (47 ↔ 74) da vardır. Takılırsa Nini nesneleri tek tek, onlukları onar sayar.
+- **Dizi:** “What comes next?” ya da “What is missing?” sorulur. Çocuk eksik sayıyı seçer ve yazar; Nini diziyi okur: “Ten, twenty, thirty, forty!”
+
+| # | Durak | Turlar (yardım: 0 Nini yazar · 1 noktalı · 2 silik · 3 bakarak) | MEB |
+|---|---|---|---|
+| 1 | Yazmaya hazırlık | aşağı, yana, eğik, kavis, çember (Draw a line down! … Draw a circle!) | okul öncesi: yazmaya hazırlık |
+| 2 | 1, 2, 3 yaz | 1, 2, 3 (önce Nini yazar, sonra silik iz); 2 tane say ve yaz | okul öncesi; MAT.1.1.1 |
+| 3 | 4, 5, 6 yaz | 4, 5, 6; 5 tane say ve yaz | okul öncesi; MAT.1.1.1 |
+| 4 | 7, 8, 9 yaz | 7, 8, 9; 8 tane say ve yaz | okul öncesi; MAT.1.1.1 |
+| 5 | 0 ve 10 yaz | 0 (boş sepet), 10 (bir onluk); 0 ve 10 tane say ve yaz | MAT.1.1.1 (sıfır = hiç) |
+| 6 | 0–10 bakarak yaz | 3, 7, 4 bakarak; 6 ve 9 say; 5 6 7 _, 2 4 6 _ | MAT.1.1.1, MAT.1.1.5 |
+| 7 | 11–15 yaz | 11–15 (onluk + birlik); 13 say ve yaz | MAT.1.1.1 |
+| 8 | 16–20 yaz | 16–20; 18 say; 20 19 18 _ (geriye) | MAT.1.1.1, MAT.1.1.5 |
+| 9 | Onar onar 10–100 | 10 20 30 _, 50, 40 50 60 _, 60 70 80 _, 70 80 90 _ (100'ü Nini yazar), 100 | MAT.1.1.5 |
+| 10 | 21–40 yaz | 21, 25, 34; 32 ve 40 say; 26 27 28 _, 5 10 15 _ | MAT.1.1.5, MAT.2.1.1 |
+| 11 | 41–60 yaz | 43, 56; 47 ve 60 say; 48 49 _ 51, 40 45 50 _ | MAT.2.1.1–2.1.2 |
+| 12 | 61–80 yaz | 62, 73, 80; 68 say; 65 70 75 _, 76 77 _ 79 | MAT.2.1.1–2.1.2 |
+| 13 | 81–100 yaz | 84, 89, 100; 91 say; 80 85 90 _, 97 98 99 _ | MAT.2.1.1–2.1.2 |
+| 14 | 0–100 tekrar | hepsi bakarak: 26, 73, 85 say; 30 40 _ 60, 20 18 16 _, 97 98 99 _; 57 | MAT.1.1.5, MAT.2.1.1 |
+
+Kaynaklar:
+
+- [Türkiye Yüzyılı Maarif Modeli, ilkokul matematik 1. sınıf](https://tymm.meb.gov.tr/ilkokul-matematik-dersi/unite/45)
+- [Türkiye Yüzyılı Maarif Modeli, ilkokul matematik 2. sınıf](https://tymm.meb.gov.tr/ilkokul-matematik-dersi/unite/116)
+- [Okul öncesi matematik alanı öğretmen kılavuz kitabı](https://tymm.meb.gov.tr/assets/pdf/okul-oncesi-matematik-alani-ogretmen-kilavuz-kitabi_20261027_120801_805.pdf)
+- [Özel eğitim matematik 1. kademe programı](https://mufredat.meb.gov.tr/Dosyalar/202091594735157-matematik%201.kademe.pdf)
+
 ## Yeni durak eklemek
 
-`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `SB_MINI_STOP` kısa resimli kitap, `QA` soru-cevap, `SAYS` Nini says, `BOOK` resimli kitap, `SORT` sınıflandırma, `COUNT` sayarak alışveriş, `PAINT` boyama, `TOUCH` dokunarak say, `TRAIN` sayı treni, `ROCKET` geri sayım, `CAKE` pasta, `POP` renkli balonlar, `TRACE` rakam çizme, `LTRACE` harf yazma, `SONG` ksilofon şarkısı, `SHADOW` gölge eşleştirme / kime lazım, `HIDE` nerede saklandı, `DRESS` havaya göre giyin, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.
+`index.html` içindeki `PATH` listesine bir satır eklenir ve durağın kimliği `GROUPS` içinde bir konunun `stops` listesine yazılır (`L` öğren, `CH` tekerleme, `SB_MINI_STOP` kısa resimli kitap, `QA` soru-cevap, `SAYS` Nini says, `BOOK` resimli kitap, `SORT` sınıflandırma, `COUNT` sayarak alışveriş, `PAINT` boyama, `TOUCH` dokunarak say, `TRAIN` sayı treni, `ROCKET` geri sayım, `CAKE` pasta, `POP` renkli balonlar, `TRACE` rakam çizme, `LTRACE` harf yazma, `WRITE` sayı yazma dersi (turlar: `ww` yaz, `wc` say ve yaz, `wg` dizi, `wl` ısınma çizgisi), `SONG` ksilofon şarkısı, `SHADOW` gölge eşleştirme / kime lazım, `HIDE` nerede saklandı, `DRESS` havaya göre giyin, `RV` tekrar). Sonra ses klipleri ve resimler yeniden üretilir (README'deki araçlar); bu tablo `node tools/dump-path.mjs` ile yenilenir.
