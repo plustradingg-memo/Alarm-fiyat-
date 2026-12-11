@@ -512,11 +512,12 @@ def best(sess, tok, styles, lang, text, asr, want_pcm=False, skip=0):
                     ok = same(heard, text)
                     if nm and ok and lp > -0.75 and say_ok() and passed(): return done(None)
                 # Hiçbiri tutmazsa: istenen metne en çok benzeyen söyleyiş seçilir (tanımanın kendine güveni değil; emin olunan yanlış daha kötüdür).
-                # Adın doğru duyulması önce gelir; sonra söyleyişin doğruluğu (ses sesine), sonra sözcük tanıma.
+                # Adın doğru duyulması önce gelir; sonra iki denetimi birden geçmesi, sonra sözcüklerin doğru duyulması
+                # (söyleyiş denetimine uyan ama sözcüğü bozuk söyleyiş seçilmez: "lid" -> "Z L I D"), en son söyleyiş bedeli.
                 say_ok()
                 r = sc.get('r')
                 pok = r is None or r[0]
-                score = (1 if nm else 0, 1 if (ok and pok) else 0, 1 if pok else 0, -(r[2] if r else 0), -(r[1] if r else 0), 1 if ok else 0,
+                score = (1 if nm else 0, 1 if (ok and pok) else 0, 1 if ok else 0, 1 if pok else 0, -(r[2] if r else 0), -(r[1] if r else 0),
                          lp if ok else round(difflib.SequenceMatcher(None, norm(heard), norm(text)).ratio(), 2), lp)
                 info = {'yöntem': name if form == NAME_FORMS[0] else f'{name} ({form})', 'duyulan': heard, 'güven': round(lp, 2), 'tuttu': ok and nm and pok}
                 if not nm: info['ad'] = 'adın okunuşu tutmadı'
