@@ -4312,13 +4312,24 @@ function partyNini(){
     const sdCs = getComputedStyle(sd), gap = parseFloat(sdCs.rowGap) || 0, free = body.clientHeight - used - gap - 12;
     let size = Math.min(140, innerWidth * .4, (free + 6) / 1.1);
     p.classList.add('stay');
-    if (size >= 64 && sdCs.gridTemplateAreas === 'none'){ p.style.width = size + 'px'; sd.insertBefore(p, sd.querySelector('.stop-done-ico')); }
-    else {                                                     // yer çok darsa: elin üstünde, üstteki boşluğa taşarak (dokunmayı engellemez)
-      size = 84; p.classList.add('float'); p.style.width = size + 'px';
-      p.style.left = (ico.left + ico.width / 2 - sd.getBoundingClientRect().left) + 'px';
-      p.style.bottom = (sd.getBoundingClientRect().bottom - ico.top - 4) + 'px';
-      sd.appendChild(p);
-    }
+    // Yer çok darsa (ya da sonradan içerik büyüyüp sayfa taşarsa): Nini elin üstünde, üstteki boşluğa taşarak durur; yer kaplamaz, dokunmayı engellemez.
+    const toFloat = () => {
+      const ic = sd.querySelector('.stop-done-ico'), ir = ic && ic.getBoundingClientRect(), sr = sd.getBoundingClientRect();
+      if (!ir || !ir.height){ p.remove(); return; }
+      p.classList.add('float'); p.style.width = '84px';
+      p.style.left = (ir.left + ir.width / 2 - sr.left) + 'px'; p.style.bottom = (sr.bottom - ir.top - 4) + 'px';
+      if (p.parentNode !== sd || p.nextSibling) sd.appendChild(p);
+    };
+    // Sayfa taşıyorsa Nini küçülür; çok küçülecekse yer kaplamayan biçime geçer. İçerik sonradan değişebildiği için birkaç kez bakılır.
+    const place = () => {
+      if (!p.isConnected || !body.isConnected) return;
+      if (p.classList.contains('float')){ toFloat(); return; }
+      const over = body.scrollHeight - body.clientHeight;
+      if (over > 0){ size -= (over + 2) / 1.1; if (size < 64) toFloat(); else p.style.width = size + 'px'; }
+    };
+    if (size >= 64 && sdCs.gridTemplateAreas === 'none'){ p.style.width = size + 'px'; sd.insertBefore(p, sd.querySelector('.stop-done-ico')); place(); }
+    else toFloat();
+    [60, 250, 600, 1200, 2500].forEach(t => setTimeout(place, t));
     return;
   }
   // Yer yoksa (ya da başka bir ekranda): kısa bir kutlama, ekranın üst ortasında; kendiliğinden gider.
