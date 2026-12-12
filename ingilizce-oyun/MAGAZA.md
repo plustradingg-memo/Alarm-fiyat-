@@ -127,7 +127,7 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 
 > Nini ile İngilizce, 4–6 yaş çocukların okuma bilmeden, tek başına oynayarak İngilizce öğrendiği bir uygulamadır. Sevimli baykuş Nini her şeyi İngilizce söyler; çocuk dokunur, dinler, bulur ve oynar.
 >
-> • 23 konu, 245 durak: selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, harfler, 1'den 30'a sayılar, meslekler, deniz canlıları, böcekler ve bahçe, dinozorlar, uzay
+> • 22 konu, 236 durak: selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, harfler, 1'den 30'a sayılar, meslekler, deniz canlıları, böcekler ve bahçe, uzay
 > • Her konu bir patika: Nini sıradaki durağa yürür, çocuk okumadan nerede olduğunu görür
 > • Resimli kitaplar ve dallanan maceralar; karakterler kendi sesleriyle konuşur
 > • Yumuşak sesli, yavaş anlatılan uyku masalları ve hafif bir ninni
@@ -150,7 +150,7 @@ Google Play'de son madde ve son paragraf şöyle (Android'de reklam bandı var):
 
 > Nini ile İngilizce helps children aged 4–6 learn English on their own through play, before they can read. Nini the friendly owl says everything in English; the child taps, listens, finds and plays.
 >
-> • 23 topics, 245 stops: greetings, animals, colours and shapes, food, body and family, home and clothes, nature and weather, play and feelings, opposites, daily routine, seasons, letters, numbers 1 to 30, jobs, sea animals, bugs and garden, dinosaurs, space
+> • 22 topics, 236 stops: greetings, animals, colours and shapes, food, body and family, home and clothes, nature and weather, play and feelings, opposites, daily routine, seasons, letters, numbers 1 to 30, jobs, sea animals, bugs and garden, space
 > • Every topic is a winding path: Nini walks to the next stop, so children always know where they are
 > • Picture books and branching adventures, with characters speaking in their own voices
 > • Gentle, slow bedtime stories with a soft lullaby

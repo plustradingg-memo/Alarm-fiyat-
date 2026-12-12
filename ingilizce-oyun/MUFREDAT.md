@@ -1,4 +1,4 @@
-# 4–6 yaş müfredatı (23 konu, 245 durak) + Yazma dersi (14 durak)
+# 4–6 yaş müfredatı (22 konu, 236 durak) + Yazma dersi (14 durak)
 
 ## Öğretim yaklaşımı
 
@@ -72,9 +72,9 @@ Kurallar duraklardakiyle aynıdır: yanlış seçim cezalandırılmaz (hayvan ne
 
 ## Konu grupları
 
-Ana sayfada 23 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
+Ana sayfada 22 konu kartı vardır; çocuk istediği konuya girer. Konunun içinde duraklar sıralıdır: kelimeler → tekerleme → soru-cevap → hikâye → tekrar. Şimdilik bütün duraklar açıktır (ebeveyn ayarından "Sırayla" yapılabilir).
 
-Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner, arkada konuya uygun neşeli bir gündüz manzarası vardır (Hayvanlar: çiftlik, Sayılar 11–20: gölet, Taşıtlar: asfalt yol, Deniz canlıları: kumsal, Dinozorlar: orman ve yanardağ, Uzay: Ay yüzeyi, Mevsimler: yeşilden sarıya, sonra kara dönen çimen). Nini sıradaki durağın önünde bekler; bir durak bitince çocuk konuya döndüğünde Nini yürüyerek bir sonraki durağa gider. Böylece çocuk okumadan “sırada ne var, ne kadar yol kaldı” bilgisini görür. Hareket azaltma ayarında Nini yürümeden yerini alır.
+Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner, arkada konuya uygun neşeli bir gündüz manzarası vardır (Hayvanlar: çiftlik, Sayılar 11–20: gölet, Taşıtlar: asfalt yol, Deniz canlıları: kumsal, Uzay: Ay yüzeyi, Mevsimler: yeşilden sarıya, sonra kara dönen çimen). Nini sıradaki durağın önünde bekler; bir durak bitince çocuk konuya döndüğünde Nini yürüyerek bir sonraki durağa gider. Böylece çocuk okumadan “sırada ne var, ne kadar yol kaldı” bilgisini görür. Hareket azaltma ayarında Nini yürümeden yerini alır.
 
 ### Selamlaşma (Hello!) — 6 durak
 
@@ -383,22 +383,6 @@ Duraklar bir **patika** gibi dizilir: yol sağa sola kıvrılarak aşağı iner,
 | 7 | The Little Plant | Resimli kitap | plant, rain, sun, sunflower, bee | Look! A little plant. Grow, little plant! |
 | 8 | Gölgesini bul | Gölge eşleştirme | bee, snail, spider, ladybug, caterpillar, grasshopper, sunflower, butterfly, worm | Find the shadow! / The bee says buzz. |
 | 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
-
-### Dinozorlar (Dinosaurs) — 9 durak
-
-| # | Durak | Tür | Kelimeler | Kalıp |
-|---|---|---|---|---|
-| 1 | Dinozorlar | Öğren + kutuya koy | T-rex, dinosaur, triceratops, stegosaurus | The T-rex has big teeth. |
-| 2 | Dino stomp | Tekerleme | T-rex, dinosaur, pterodactyl, triceratops | T-rex, T-rex, stomp, stomp, stomp! |
-| 3 | Dinozorlar 2 | Öğren + eşleştirme | pterodactyl, volcano, egg, footprint | The pterodactyl can fly. |
-| 4 | Ben kimim? (dinozor) | Soru-cevap | triceratops, pterodactyl, T-rex, stegosaurus, volcano | Who is it? It's a T-rex. / I have three horns. Who am I? / I can fly. Who am I? / I have big teeth. Who am I? |
-| 5 | Gölgesini bul | Gölge eşleştirme | T-rex, triceratops, stegosaurus, dinosaur, pterodactyl, volcano, bone, egg | Find the shadow! / The T-rex has big teeth. |
-| 6 | Müzede | Öğren + kutuya koy | fossil, bone, T-rex, stegosaurus | The fossil is very old. |
-| 7 | Büyük mü küçük mü? | Sınıflandırma | dinosaur, ant, T-rex, ladybug, whale, snail | Big or small? / The dinosaur is big. |
-| 8 | The Dinosaur Egg | Resimli kitap | egg, dinosaur, footprint, pterodactyl | Look! A big egg. Crack, crack, crack! |
-| 9 | **Tekrar** | Tekrar | grubun en zayıf 6 kelimesi | — |
-
-Dinozor resimlerinin çoğu (triceratops, stegozor, pterodaktil, fosil, ayak izi) emoji olmadığı için oyunun tarzında çizildi. Büyük mü küçük mü? oyununda kutular 4–6 yaşın Zıtlıklar konusundaki big / small resimleridir.
 
 ### Uzay (Space) — 9 durak
 

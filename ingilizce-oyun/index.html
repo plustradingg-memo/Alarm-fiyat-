@@ -2601,10 +2601,7 @@ CATS.push({ id:'bugs', tr:'Böcekler ve bahçe', en:'Bugs and garden', icon:'�
   W('caterpillar','tırtıl','🐛'), W('worm','solucan','🪱'), W('grasshopper','çekirge','🦗'), W('plant','fide','🌱'), W('sunflower','ayçiçeği','🌻') ]});
 CATS.push({ id:'weather', tr:'Hava giysileri', en:'Weather clothes', icon:'🕶️', color:'--c-yellow', words:[
   W('sunglasses','güneş gözlüğü','🕶️',{pl:1}), W('shorts','şort','🩳',{pl:1}), W('sandals','sandalet','🩴',{pl:1}) ]});
-// ---- 3. parti 4–6 konuları (kelimeleri kendi ses paketlerinde: dino, space) ----
-CATS.push({ id:'dino', tr:'Dinozorlar', en:'Dinosaurs', icon:'🦖', color:'--c-lime', words:[
-  W('dinosaur','dinozor','🦕'), W('T-rex','T-rex','🦖'), W('triceratops','triceratops','🦕',{svg:'triceratops'}), W('stegosaurus','stegozor','🦕',{svg:'stegosaurus'}),
-  W('pterodactyl','pterodaktil','🦅',{svg:'pterodactyl'}), W('volcano','yanardağ','🌋'), W('bone','kemik','🦴'), W('footprint','ayak izi','👣',{svg:'footprint'}), W('fossil','fosil','🐚',{svg:'fossil'}) ]});
+// ---- 3. parti 4–6 konuları (kelimeleri kendi ses paketinde: space) ----
 CATS.push({ id:'space', tr:'Uzay', en:'Space', icon:'🪐', color:'--c-violet', words:[
   W('planet','gezegen','🪐'), W('Earth','Dünya','🌍'), W('comet','kuyruklu yıldız','☄️'), W('alien','uzaylı','👽'),
   W('spaceship','uzay gemisi','🛸'), W('telescope','teleskop','🔭'), W('satellite','uydu','🛰️') ]});
@@ -7640,7 +7637,7 @@ const SB_MINI = {
 };
 // Tekrarlı resimli kitapların arka planı.
 // Kitabın genel arka planı; bir sayfa kendi yerini `bg` ile söyleyebilir ('' = sahnesiz).
-const SB_BOOKBG = { book_hello: 'park', book_see: 'park', book_hungry: 'kitchen', book_teddy: 'room', book_day: 'room', book_dino: 'jungle', book_space: 'space' };
+const SB_BOOKBG = { book_hello: 'park', book_see: 'park', book_hungry: 'kitchen', book_teddy: 'room', book_day: 'room', book_space: 'space' };
 // Kitaplık rafları: kitaplar başlıklar altında toplanır.
 const SB_SHELVES = [
   { tr: 'Büyük maceralar', en: 'Big adventures', books: ['adv1', 'bk_rocket', 'bk_pirate', 'bk_dragon', 'bk_fire'] },
@@ -7764,7 +7761,7 @@ function sbLines(st){
 }
 /* ---------- kelime kartı: konuya uygun boyalı arka plan ---------- */
 // Somut kelimelerde resim, geçtiği yerin önünde durur (inek çiftlikte, elma masada, otobüs yolda). Soyut kelimelerde (renk, sayı, duygu…) arka plan yoktur.
-const CARD_BG = { animals: 'park', fruits: 'table', vegetables: 'table', food: 'table', vehicles: 'road', clothes: 'nook', toys: 'nook', home: 'nook', sea: 'sea', bugs: 'garden', dino: 'jungle', space: 'space' };
+const CARD_BG = { animals: 'park', fruits: 'table', vegetables: 'table', food: 'table', vehicles: 'road', clothes: 'nook', toys: 'nook', home: 'nook', sea: 'sea', bugs: 'garden', space: 'space' };
 const CARD_BG_WORD = { cow: 'farm', horse: 'farm', sheep: 'farm', chicken: 'farm', pig: 'farm', duck: 'pond', frog: 'pond', turtle: 'pond', fish: 'sea', lion: 'savanna', tiger: 'jungle', elephant: 'savanna', monkey: 'jungle', giraffe: 'savanna',
   bear: 'forest', rabbit: 'meadow', boat: 'water', ship: 'water', train: 'rails', rocket: 'space', airplane: 'sky', helicopter: 'sky', kite: 'sky', tree: 'meadow', flower: 'meadow', leaf: 'meadow', house: 'park',
   camel: 'desert', butterfly: 'meadow', tractor: 'farm', door: '', window: '', bathtub: '',
@@ -9613,33 +9610,6 @@ const PATH = [
     { w: ['bugs:bee'], lines: ['Buzz, buzz!', 'A bee says hello!'] },
     { e: ['🦉', '🌻'], lines: ['Nini loves the sunflower.', 'Thank you, sun and rain!'] }
   ]),
-  // ---- Dinozorlar (3. parti) ----
-  L('dino1', 'Dinozorlar', '🦖', 'drag', [['dino:T-rex', 'The T-rex has big teeth.'], ['dino:dinosaur', 'This dinosaur has a long neck.'], ['dino:triceratops', 'The triceratops has three horns.'], ['dino:stegosaurus', 'The stegosaurus has spikes.']]),
-  CH('chant29', 'Dino stomp', [['dino:T-rex', 'T-rex, T-rex, stomp, stomp, stomp!'], ['dino:dinosaur', 'Long neck, long neck, munch, munch, munch!'], ['dino:pterodactyl', 'Pterodactyl, flap, flap, flap!'], ['dino:triceratops', 'Triceratops, roar, roar, roar!']]),
-  L('dino2', 'Dinozorlar 2', '🌋', 'match', [['dino:pterodactyl', 'The pterodactyl can fly.'], ['dino:volcano', 'The volcano is hot!'], ['food:egg', 'The egg is cracking!'], ['dino:footprint', 'Look! A big footprint.']]),
-  QA('q_dino', 'Ben kimim? (dinozor)', '❓', { show: 'dino:T-rex', q: 'Who is it?', ans: "It's a T-rex." }, [
-    { q: 'I have three horns. Who am I?', opts: ['dino:triceratops', 'dino:T-rex', 'dino:pterodactyl'], a: 'dino:triceratops', ans: 'You are a triceratops!' },
-    { q: 'I can fly. Who am I?', opts: ['dino:pterodactyl', 'dino:stegosaurus', 'dino:dinosaur'], a: 'dino:pterodactyl', ans: 'You are a pterodactyl!' },
-    { q: 'I have big teeth. Who am I?', opts: ['dino:T-rex', 'dino:triceratops', 'dino:stegosaurus'], a: 'dino:T-rex', ans: 'You are a T-rex!' },
-    { q: 'I have spikes on my back. Who am I?', opts: ['dino:stegosaurus', 'dino:pterodactyl', 'dino:T-rex'], a: 'dino:stegosaurus', ans: 'You are a stegosaurus!' },
-    { q: 'I am very hot. What am I?', opts: ['dino:volcano', 'dino:bone', 'dino:fossil'], a: 'dino:volcano', ans: 'You are a volcano!' }
-  ]),
-  L('dino3', 'Müzede', '🦴', 'drag', [['dino:fossil', 'The fossil is very old.'], ['dino:bone', 'The bone is very big.'], ['dino:T-rex', 'The T-rex says roar!'], ['dino:stegosaurus', 'The stegosaurus eats plants.']]),
-  SORT('sort_dino', 'Büyük mü küçük mü?', '📏', ['@opposites:big', '@opposites:small'], 'Big or small?', [['dino:dinosaur', 0, 'The dinosaur is big.'], ['bugs:ant', 1, 'The ant is small.'],
-    ['dino:T-rex', 0, 'The T-rex is big.'], ['bugs:ladybug', 1, 'The ladybug is small.'], ['sea:whale', 0, 'The whale is big.'], ['bugs:snail', 1, 'The snail is small.']]),
-  BOOK('book_dino', '📗', 'The Dinosaur Egg', [
-    { w: ['food:egg'], lines: ['Look! A big egg.', 'Crack, crack, crack!'] },
-    { w: ['dino:dinosaur'], lines: ['A baby dinosaur!', 'Hello, baby dinosaur!'] },
-    { w: ['dino:footprint'], lines: ['Stomp, stomp, stomp!', 'The baby dinosaur walks.'] },
-    { w: ['dino:pterodactyl'], lines: ['Who is in the sky?', 'A pterodactyl! Flap, flap!'] },
-    { e: ['🦕', '🦕'], lines: ['Who is that?', 'It is Mommy dinosaur!'] },
-    { e: ['🦉', '🦕'], lines: ['Nini waves.', 'Bye-bye, little dinosaur!'] }
-  ]),
-  SHADOW('shadow_dino', 'Gölgesini bul', '🌑', [
-    [['dino:T-rex', 'The T-rex has big teeth.'], ['dino:triceratops', 'The triceratops has three horns.'], ['dino:stegosaurus', 'The stegosaurus has spikes.']],
-    [['dino:dinosaur', 'This dinosaur has a long neck.'], ['dino:pterodactyl', 'The pterodactyl can fly.'], ['dino:volcano', 'The volcano is hot!']],
-    [['dino:bone', 'The bone is very big.'], ['food:egg', 'The egg is cracking!'], ['dino:T-rex', 'The T-rex says roar!']]
-  ]),
   // ---- Uzay (3. parti) ----
   L('space1', 'Uzay', '🪐', 'drag', [['space:Earth', 'We live on Earth.'], ['space:planet', 'The planet has a ring.'], ['nature:moon', 'The moon is in the sky.'], ['nature:sun', 'The sun is very hot.']]),
   CH('chant30', 'Space chant', [['vehicles:rocket', 'Rocket, rocket, zoom, zoom, zoom!'], ['space:alien', 'Alien, alien, beep, beep, beep!'], ['space:comet', 'Comet, comet, whoosh, whoosh, whoosh!'], ['nature:star', 'Star, star, twinkle, twinkle, twinkle!']]),
@@ -9713,7 +9683,7 @@ const PATH = [
     { w: 'rainy', bg: 'park', rain: 1, need: [['clothes:boots', 'Put on the boots!'], ['seasons:umbrella', 'Take the umbrella!']], opts: ['weather:sandals', 'weather:sunglasses'] },
     { w: 'snowy', bg: 'snow', need: [['clothes:scarf', 'Put on the scarf!'], ['clothes:gloves', 'Put on the gloves!']], opts: ['weather:shorts', 'weather:sandals'] }
   ]),
-  RV('rv_jobs'), RV('rv_sea'), RV('rv_bugs'), RV('rv_dino'), RV('rv_space'),
+  RV('rv_jobs'), RV('rv_sea'), RV('rv_bugs'), RV('rv_space'),
   // Her grubun sonunda bir tekrar durağı: o grubun en zayıf kelimeleri sorulur.
   RV('rv_greet'), RV('rv_opp'), RV('rv_rout'), RV('rv_seasons'), RV('rv_letters'),
   RV('rv_animals'), RV('rv_colors'), RV('rv_food'), RV('rv_numbers'), RV('rv_body'), RV('rv_vehicles'), RV('rv_home'), RV('rv_nature'), RV('rv_play'), RV('rv_numbers20'), RV('rv_numbers30')
@@ -9782,8 +9752,6 @@ const GROUPS = [
     stops: ['clk_words', 'clk_read', 'clk_set', 'clk_talk', 'clk_half', 'clk_build', 'clk_book', 'rv_clock'] },
   { id: 'town', age: '79', tr: 'Kasabam', en: 'My town', icon: '🏙️', color: '--c-orange', gift: '🎡',
     stops: ['town_words', 'town_words2', 'town_read', 'town_map', 'town_talk', 'town_build', 'town_book', 'rv_town'] },
-  { id: 'dino', tr: 'Dinozorlar', en: 'Dinosaurs', icon: '🦖', color: '--c-lime', gift: '🥚',
-    stops: ['dino1', 'chant29', 'dino2', 'q_dino', 'shadow_dino', 'dino3', 'sort_dino', 'book_dino', 'rv_dino'] },
   { id: 'space', tr: 'Uzay', en: 'Space', icon: '🪐', color: '--c-violet', gift: '🛸',
     stops: ['space1', 'chant30', 'space2', 'q_space', 'shadow_space', 'space3', 'touch_space', 'book_space', 'rv_space'] },
   { id: 'read4', age: '79', tr: 'Okuma 4: c, j, w, y, x, o, u', en: 'Reading 4', icon: '🦊', color: '--c-orange', gift: '🪵',
@@ -9803,7 +9771,7 @@ const NEWNUM = st => st.g != null && /^numbers\d\d$/.test(GROUPS[st.g].id);
 // Sonradan eklenen 4–6 konuları ve eski konuların sonuna eklenen yeni oyunlar: cümleleri 'more' paketinde (kitaplar 'story2', uyku masalı kendi paketinde).
 const NEW_GROUPS = ['jobs', 'sea', 'bugs'], NEW_STOPS = ['hide_room', 'dress_weather', 'bk_fire', 'bk_bee', 'night6', 'write1', 'write2', 'write3', 'write4', 'write5'];
 // 3. parti (küçük harf, adını yaz, ...): cümleleri 'more3' paketinde (kitaplar 'story3'). 'more' ve 'story2' yayımlandı, değişmez.
-const NEW3_GROUPS = ['dino', 'space'], NEW3_STOPS = ['write6', 'write7', 'write8', 'write9', 'write10', 'write_name'];
+const NEW3_GROUPS = ['space'], NEW3_STOPS = ['write6', 'write7', 'write8', 'write9', 'write10', 'write_name'];
 const NEW3 = st => !!st && st.g != null && !is79(st) && (NEW3_GROUPS.indexOf(GROUPS[st.g].id) > -1 || NEW3_STOPS.indexOf(st.id) > -1);
 const NEW46 = st => !!st && st.g != null && !is79(st) && (NEW_GROUPS.indexOf(GROUPS[st.g].id) > -1 || NEW_STOPS.indexOf(st.id) > -1 || NEW3(st));
 // Sonradan eklenen 7–9 konuları: cümleleri 'r79b' paketinde (eski 'r79' paketi değişmez).
@@ -9913,7 +9881,6 @@ const TRAIL = {
   jobs: { sc: 'road', road: 'asphalt', big: ['🚒', '🌳', '🏥', '🏫'], small: ['🚧', '🌷', '🧰', '🌼'] },
   sea: { sc: 'beach', big: ['🌴', '⛵', '🌴', '🏖️'], small: ['🐚', '🦀', '🪸', '🌼'] },
   bugs: { sc: 'garden', big: ['🌻', '🌳', '🌻', '🌳'], small: ['🐞', '🌷', '🐌', '🌼'] },
-  dino: { sc: 'jungle', big: ['🌋', '🌴', '🦕', '🌴'], small: ['🦴', '🥚', '🌿', '🌺'] },
   space: { sc: 'moon', g: ['#E4E1F2', '#C9C3E4'], big: ['🚀', '🪐', '🛸', '🌍'], small: ['⭐', '🌙', '☄️', '✨'] },
   read4: { sc: 'forest', big: ['🦊', '🌲', '📦', '🌲'], small: ['🍄', '🥜', '🌼', '🪵'] },
   family: { sc: 'yard', big: ['🏡', '🌳', '🛝', '🌳'], small: ['🌷', '🐈', '🌼', '🧸'] }
@@ -9998,7 +9965,7 @@ function initTrail(){
 const HOME_SECTIONS = [
   { tr: 'Ben ve duygularım', en: 'Me and my feelings', ids: ['greetings', 'body', 'play'] },
   { tr: 'Evim ve günüm', en: 'My home and my day', ids: ['home', 'routine', 'food', 'vehicles', 'jobs'] },
-  { tr: 'Doğa ve canlılar', en: 'Nature and animals', ids: ['animals', 'sea', 'bugs', 'dino', 'nature', 'seasons', 'space'] },
+  { tr: 'Doğa ve canlılar', en: 'Nature and animals', ids: ['animals', 'sea', 'bugs', 'nature', 'seasons', 'space'] },
   { tr: 'Renkler, sayılar, harfler', en: 'Colours, numbers, letters', ids: ['colors', 'numbers', 'numbers20', 'numbers30', 'opposites', 'letters'] }
 ];
 function gcardHTML(G, story){
@@ -10057,7 +10024,6 @@ const HOME_TASKS = {
     'Bir kâğıda 1’den 20’ye kadar sayıları yazın, birkaçını boş bırakın; eksik sayıyı o yazsın.'],
   read4: ['“c” ve “j” Türkçedekinden farklı okunur: cat “ket”, jam “cem” gibi. Bu kelimeleri birlikte söyleyin.', 'Bir kutuya (box) oyuncak tilki (fox) koyun; “The fox is in the box.” cümlesini birlikte okuyun.', '“sun, bus, nut” kelimelerinde u harfinin kısa bir “a” gibi okunduğunu gösterin.'],
   family: ['Aile fotoğrafına bakıp “This is my mom.”, “He is my brother.” cümlelerini kurun.', '“Who is she?” diye sorun; çocuk “She is my sister.” gibi cevap versin.', '“How old is he?” — “He is six.” Aile üyelerinin yaşlarını İngilizce söyleyin.'],
-  dino: ['Oyuncak dinozorlarla “Stomp, stomp, stomp!” diye yürüyün; büyük olanı gösterip “It’s big!”, küçüğü gösterip “It’s small!” deyin.', 'Hamura ya da kuma oyuncakla ayak izi basın ve “Look! A big footprint.” deyin.', 'Bir yumurta kartonundan dinozor yumurtası yapın; içinden oyuncak çıkınca “Hello, baby dinosaur!” deyin.'],
   space: ['Akşam pencereden gökyüzüne bakın: “Look! The moon!”, “I can see the stars.”', 'Kalkış sayımı yapın: “Three, two, one, blast off!” deyip birlikte zıplayın.', 'Bir karton kutudan roket yapın; oyuncak astronotu içine koyup “The rocket goes up, up, up!” deyin.'],
   greetings: ['Sabah kalkınca birbirinize “Good morning!”, yatarken “Good night!” deyin.', 'Bugün bir şey isterken “please”, alınca “thank you” demeyi deneyin.', 'Evden çıkarken el sallayıp “Goodbye! See you soon!” deyin.'],
   animals: ['Oyuncak hayvanları sıralayın; her birini gösterip “It’s a cat.” gibi söyleyin.', 'Biri hayvan sesi çıkarsın, diğeri İngilizce adını söylesin: “Moo!” — “Cow!”', 'Bir kitapta ya da sokakta gördüğünüz hayvanları İngilizce adlandırın.'],

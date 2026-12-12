@@ -644,7 +644,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
   await step('eski kayıt bozulmaz; ana sayfada yalnızca yol ve evcil dost var', async () => {
     const st = await store(page);
     assert.equal(st.stars, 12); assert.deepEqual(st.specials, ['special:dragon']); assert.equal(st.seen['animals:cat'], 1);
-    assert.equal(await page.locator('#groups .gcard').count(), 24);      // 23 konu + yazma dersi
+    assert.equal(await page.locator('#groups .gcard').count(), 23);      // 22 konu + yazma dersi
     assert.equal(await page.locator('#groups .gcard.scard').count(), 2, 'maceralar ve uyku masalları ayrı ve önde');
     assert.equal(await page.locator('#groups .sec-t').count(), 4, 'konular dört başlık altında');
     assert.equal(await page.evaluate(() => document.querySelector('#groups .gcard').dataset.g), 'adventure');
@@ -652,7 +652,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     // küçük harf ve ad yazma durakları, iki yeni kitap ve yeni uyku masalı bitmemiş görünür.
     assert.equal(await page.locator('#groups .gcard.complete').count(), 13, 'eski kayıtta o zamanki bütün duraklar bitmişti');
     assert.equal(await page.locator('#groups .gcard.scard:not(.complete)').count(), 2, 'yeni kitaplar okunmamış görünür');
-    assert.deepEqual(await page.$$eval('#groups .gcard:not(.complete):not(.scard)', els => els.map(e => e.dataset.g).sort()), ['bugs', 'dino', 'jobs', 'letters', 'nature', 'opposites', 'sea', 'space', 'write100']);      // yazma dersi eski kayıtta yoktu
+    assert.deepEqual(await page.$$eval('#groups .gcard:not(.complete):not(.scard)', els => els.map(e => e.dataset.g).sort()), ['bugs', 'jobs', 'letters', 'nature', 'opposites', 'sea', 'space', 'write100']);      // yazma dersi eski kayıtta yoktu
     assert.equal(await page.locator('.feature').count(), 1);
     assert.equal(await page.locator('.cat-tile, #stat-stars, #stat-stickers, #chest-pill, .wod, .album-banner').count(), 0, 'eski bölümler kaldırılmış olmalı');
     assert.equal(await page.isVisible('.topbar'), true);
@@ -1119,11 +1119,8 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       }, 'path');
       await np.context().close();
     }
-    // Dinozorlar ve Uzay (3. parti): kartlar, bilmece, gölge, büyük/küçük, sayma, tekerleme ve kitap; her turda sığar, söylenen her cümlenin klibi var.
+    // Uzay (3. parti): kartlar, bilmece, gölge, büyük/küçük, sayma, tekerleme ve kitap; her turda sığar, söylenen her cümlenin klibi var.
     for (const [vw, vh, ids, expect, known] of [
-      [375, 548, ['dino1', 'q_dino', 'shadow_dino', 'sort_dino', 'chant29', 'book_dino'],
-        [/The T-rex has big teeth\./, /I have three horns\. Who am I\?/, /You are a triceratops!/, /Find the shadow!/, /Big or small\?/, /The dinosaur is big\./, /The ant is small\./, /T-rex, T-rex, stomp, stomp, stomp!/, /Crack, crack, crack!/, /Bye-bye, little dinosaur!/],
-        ['dino:T-rex', 'dino:triceratops', 'dino:stegosaurus', 'dino:pterodactyl', 'bugs:ant']],
       [667, 320, ['space1', 'q_space', 'shadow_space', 'touch_space', 'chant30', 'book_space'],
         [/We live on Earth\./, /I have a long tail\. What am I\?/, /You are a comet!/, /How many planets\?/, /Three planets!/, /Alien, alien, beep, beep, beep!/, /Blast off!/, /Hop, hop, hop!/],
         ['space:Earth', 'space:planet', 'space:comet', 'space:telescope', 'jobs:astronaut']]]){
@@ -1140,7 +1137,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
               if (n === 1) await tp.screenshot({ path: path.join(SHOTS, `${id}-${vw}x${vh}.png`) });
               await tap(tp, '.next-btn');
             }
-          } else if (!/^chant/.test(id)) await playLearnStop(tp, { wrongFirst: true, teach: /^(dino|space)\d$/.test(id) ? 4 : /^q_/.test(id) ? 1 : 0, fitEach: true, shots: /^(shadow|sort|touch)_/.test(id) ? id : '' });
+          } else if (!/^chant/.test(id)) await playLearnStop(tp, { wrongFirst: true, teach: /^space\d$/.test(id) ? 4 : /^q_/.test(id) ? 1 : 0, fitEach: true, shots: /^(shadow|sort|touch)_/.test(id) ? id : '' });
           await waitFor(tp, '.stop-done', 60000);
           const f = await fits(tp); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0 && f.docOverflow <= 0, `${id} bitiş ekranı: ` + JSON.stringify(f));
           await tap(tp, '.end-actions [data-act="exit"]'); await tp.waitForSelector('#road');
@@ -1891,6 +1888,17 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
   console.log('Telefon ekranları (açık / koyu), sığma kontrolü');
   if (want('screens')) {
     // Nini çizimi, dokunma tepkisi, ekran geçişleri, ödül anı
+    {
+      const dp = await openPage(browser, { save: { ...OLD_SAVE, path: { ok: { dino1: 1, q_dino: 1, rv_dino: 1 }, done: 3 }, words: { ...(OLD_SAVE.words || {}), 'dino:T-rex': { n: 3, ok: 3 }, 'dino:fossil': { n: 1, ok: 0 } } } });
+      await step('kaldırılan Dinozorlar konusu: eski kayıtta izi olsa da uygulama açılır, konu görünmez', async () => {
+        await dp.waitForSelector('#groups .gcard');
+        assert.equal(await dp.locator('.gcard[data-g="dino"]').count(), 0);
+        assert.equal(await dp.evaluate(() => /dinozor/i.test(document.querySelector('#groups').textContent)), false);
+        await tap(dp, '.gcard[data-g="space"]'); await dp.waitForSelector('.group-head');
+        assert.deepEqual(dp.__errors, []);
+      });
+      await dp.context().close();
+    }
     const np = await openPage(browser);
     await step('Nini: her yerde aynı çizim; düşünür, sevinir, esner', async () => {
       const a = await np.evaluate(() => ({ nini: document.querySelectorAll('svg.owl.nini').length, emo: document.querySelectorAll('.owl.emo').length, defs: !!document.querySelector('#nini-defs #ng-body'), sb: document.querySelectorAll('.sb-a .sb-nini').length,
@@ -2091,7 +2099,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         const missing = await mp2.evaluate(a => Object.keys(window.__bubu.lines(a)).filter(t => !window.__bubu.clip.man.clips[t]), acc);
         assert.deepEqual(missing, []);
         const n = await mp2.evaluate(() => window.__bubu.path.length);
-        assert.equal(n, 329);   // 245 durak 4–6 yaş + 70 durak 7–9 yaş + 14 durak sayı yazma (iki yaş için ortak)
+        assert.equal(n, 320);   // 236 durak 4–6 yaş + 70 durak 7–9 yaş + 14 durak sayı yazma (iki yaş için ortak)
       });
       await mp2.context().close();
     }
@@ -2319,7 +2327,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.equal((await store(ap)).profiles[0].age, '79');
       await tap(ap, '.settings-modal [data-act="close"]'); await ap.waitForTimeout(300);
       await ap.waitForSelector('#groups.age79');
-      for (const g of ['read1', 'read2', 'read3', 'read4', 'school', 'classroom', 'clock', 'town', 'family', 'animals', 'dino', 'space']) assert.equal(await ap.locator(`.gcard[data-g="${g}"]`).count(), 1, g);
+      for (const g of ['read1', 'read2', 'read3', 'read4', 'school', 'classroom', 'clock', 'town', 'family', 'animals', 'space']) assert.equal(await ap.locator(`.gcard[data-g="${g}"]`).count(), 1, g);
       assert.match(await ap.locator('#groups').innerText(), /Okuma[\s\S]*Temalar[\s\S]*Tekrar/);
       assert.match(await ap.locator('.gcard[data-g="animals"] .g-n').innerText(), /1\s*\/\s*16/, '4–6 ilerlemesi Tekrar bölümünde korunur');
       assert.match(await ap.locator('.gcard[data-g="read1"] .g-n').innerText(), /0\s*\/\s*7/);
