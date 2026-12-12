@@ -11,8 +11,9 @@
   const PENDING_CAP = 8, GIVE_UP = 40;
   // demiryolu bölümlerinde tren, havalimanında uçak (uzun araç: makastan kuyruğu çıkınca ayrılır)
   const VEH = { rail: { v0: 3.2, a: 1.3, b: 2.6, T: 0.7, s0: 0.45 }, air: { v0: 2.3, a: 1.1, b: 2.4, T: 0.8, s0: 0.5 } };
-  const TS = 0.52, PS = 0.56, RPS = 0.62;
-  const LAND = 2.4; // iniş süresi (pist çıkışına varış)
+  const TS = 0.52, PS = 0.56;
+  const LAND = 2.4; // iniş süresi: inişin başlamasından uçağın pist çıkışında sıraya girmesine (oyun zamanlaması)
+  const INIS_ONCE = 2.0; // iniş gösterisi bu kadar erken başlar: uçak tam sıraya girerken pist çıkışına varır
   let uid = 1;
   // araç modelleri (havuz anahtarı + kurucu); kurulan model havuza girer, yoldan çıkınca geri döner
   const golgesiz = (m) => { m.traverse((o) => { if (o.isMesh) o.castShadow = false; }); return m; };
@@ -53,7 +54,14 @@
     const d = new T.Mesh(TAVAN_GEO, mt); d.scale.set(s, 1, s); d.position.set(x, y, 0); d.renderOrder = 2; m.add(d);
     return m;
   };
-  const PV = 1.2; // uçaklar ekranda biraz büyük çizilir (çarpışma uzunluğu aynı kalır)
+  // uçak çizim ölçeği: taksi eden, kapıda duran, inen, kalkan ve pist trafiğindeki uçaklar aynı boyda (pistten çıkarken,
+  // kapıya yanaşırken boyu değişmez). Çarpışma uzunluğu (c.L) ayrıdır; uçak ekranda ondan biraz uzun çizilir.
+  const UO = 0.72, U_YOFF = UO * 0.32 + 0.035; // tekerlek altı yolun üstünde
+  LV.UCAK = { olcek: UO, yOff: U_YOFF + 0.02 };
+  const yonAci = (dx, dz) => -Math.atan2(dz, dx); // hareket yönü → model dönüşü (model +x ileri)
+  const aciFark = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+  // ikinci derece Bezier eğrisi örnekleri (pist çıkışı, kalkışta piste giriş)
+  const bezier = (A, B, C, n) => { const out = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; out.push({ x: u * u * A.x + 2 * u * t * B.x + t * t * C.x, z: u * u * A.z + 2 * u * t * B.z + t * t * C.z }); } return out; };
 
   class LvSim {
     constructor(game) {
@@ -112,7 +120,8 @@
     }
     clear() {
       for (const c of this.cars) this.vehOut(c);
-      for (const f of this.fx || []) { this.scene.remove(f.g); RA.havuz.birak(f.g); }
+      for (const f of this.fx || []) this.fxAt(f);
+      for (const h of this.houses || []) { h.bekleyen = []; h.onGorsel = false; }
       this.fx = [];
       for (const tr of this.trains) this.trainOut(tr);
       this.cars = []; this.trains = [];
@@ -213,11 +222,13 @@
         else {
           const iv = (h.aralik || h.b.every || L.spawn) * RA.lerp(1.2, 0.85, prog) * rushK;
           h.timer -= dt;
+          // iniş gösterisi zamanlayıcıdan önce başlar (yaklaşma uzun sürer); oyun zamanlaması eskisi gibi kalır
+          if (h.b.role === 'arr' && !h.onGorsel && !this.level.para && h.timer > 0 && h.timer <= INIS_ONCE) { h.onGorsel = true; this.inisGorsel(h, h.timer + LAND); }
           const bagli = !this.level.para || this.hedefler(h.b.color).some((b) => this.ulasir(h, b)); // para: ulaşabildiği iş yeri yoksa evden kimse çıkmaz
           if (h.timer <= 0 && !bagli) h.timer += iv; // para bölümü: yolu olmayan evden kimse yola çıkmaz
           else if (h.timer <= 0) {
             h.timer += iv;
-            if (h.b.role === 'arr') { h.landing++; this.landFx(h); } // uçak iniyor: piste değince sıraya girer
+            if (h.b.role === 'arr') { if (!h.onGorsel) this.inisGorsel(h, LAND); h.onGorsel = false; h.landing++; this.landFx(h); } // uçak iniyor: piste değince sıraya girer
             else h.pending++;
           }
         }
@@ -292,8 +303,18 @@
         c.units = us; c.sc = TS; c.L = off; c.P = VEH.rail; c.long = true;
       } else {
         const g = arac(KUR.lplane(color)); g.userData.gear.visible = true; g.userData.landing.material.opacity = 0;
-        this.scene.add(g);
-        c.g = g; c.sc = PS * PV; c.L = 2.05 * PS; c.P = VEH.air; c.long = true; c.yOff = 0.33 * PS;
+        g.scale.setScalar(UO); this.scene.add(g); // havuzdan gelen model küçülerek çıkmış olabilir
+        c.g = g; c.sc = UO; c.L = 2.05 * PS; c.P = VEH.air; c.long = true; c.yOff = U_YOFF;
+        // uçak belirmez: pist çıkışında bekleyen (inmiş) uçağın ya da kapıdaki uçağın yerinden aynı boyda yola çıkar.
+        // Yolun ilk ve son 1,4 m'sinde şerit yerine bina girişinin ortasına doğru kayar (park yeriyle aynı nokta).
+        const b = h.b, son = r.segs[r.segs.length - 1].to;
+        c.e0 = { x: b.ex, z: b.ez, yaw: yonAci(b.ux, b.uz) };
+        if (son && son.bld) c.e1 = { x: son.bld.ex, z: son.bld.ez, yaw: yonAci(-son.bld.ux, -son.bld.uz) };
+        if (h.bekleyen && h.bekleyen.length) { const f = h.bekleyen.shift(); this.fxSil(f); }
+        c.appear = 0;
+        this.cars.push(c); this.stats.launched++;
+        this.place(c);
+        return c;
       }
       this.setScale(c, 0.3);
       this.cars.push(c); this.stats.launched++;
@@ -389,7 +410,7 @@
           if (r.runway) {
             // pist trafiği: sırayla iniş ve kalkış (bekleme çizgisindeki uçaklar bunu bekler)
             const pc = RA.pick([0xd8432f, 0x2f7fe0, 0x22a45a, 0x9050d8, 0x34495e], this.rnd);
-            const pl = arac(KUR.plane(pc)); pl.scale.setScalar(RPS * PV); this.scene.add(pl);
+            const pl = arac(KUR.plane(pc)); pl.scale.setScalar(UO); this.scene.add(pl);
             const land = (st.n = (st.n || 0) + 1) % 2 === 1;
             this.trains.push({ k, dir, path, s: -1, len: 1.3, units: [{ g: pl, off: 0.65 / 0.85, len: 1.3 }], runway: true, land, v: 6.5 });
           } else {
@@ -408,8 +429,11 @@
           // iniş: tahtaya alçalarak girer; kalkış: pistin sonuna doğru yükselir
           const alt = (d) => (tr.land ? Math.max(0, (3.5 - d) * 0.28) : Math.max(0, (d - (L - 9)) * 0.26));
           const y = alt(tr.s);
-          g.position.set(F.x, y + 0.2, F.z);
-          g.rotation.set(0, -Math.atan2(F.z - R.z, F.x - R.x), Math.atan2(alt(tr.s) - alt(tr.s - 0.6), 0.6));
+          g.position.set(F.x, y + U_YOFF + 0.02, F.z);
+          // burun: inişte havadayken hafif yukarıda, kalkışta tekerlek kesilmeden önce kalkar
+          const pitch = tr.land ? (y > 0 ? (y < 0.5 ? 0.13 : 0.07) : 0) : y > 0 ? 0.2 : tr.s > L - 10.5 ? 0.12 : 0;
+          g.rotation.set(0, -Math.atan2(F.z - R.z, F.x - R.x), pitch);
+          if (tr.land && y <= 0 && !tr.indi) { tr.indi = true; if (g.visible) this.duman(F.x, F.z, (F.x - R.x) / 0.6, (F.z - R.z) / 0.6); }
           g.userData.gear.visible = y < 0.8; g.userData.landing.material.opacity = 0.9;
           g.visible = Math.abs(F.x) < LV.C.W / 2 + 0.6 && Math.abs(F.z) < LV.C.D / 2 + 0.6;
           if (tr.s - tr.len > L + 2) { this.trainOut(tr); this.trains.splice(this.trains.indexOf(tr), 1); }
@@ -454,43 +478,101 @@
       (this.net.rails || []).forEach((r) => { if (!r.def.runway) return; const q = LV.geo.nearest(r, x, z); if (!best || q.d < best.q.d) best = { r, q }; });
       return best;
     }
-    // uçak piste alçalıp iner, pist çıkışına yuvarlanır; varınca iniş noktasında sıraya girer
-    landFx(h) {
-      const b = h.b, rn = this.runwayNear(b.x, b.z);
-      const done = () => { h.landing--; h.pending++; };
-      if (!rn) { done(); return; }
-      const path = new RA.Path(rn.r.pts), sEnd = rn.q.s, dir = sEnd > path.length / 2 ? 1 : -1;
-      const cols = b.colors || [], ck = cols.length ? cols[(h.k + h.pending + h.landing - 1) % cols.length] : null;
-      const g = arac(KUR.lplane(ck)); g.userData.landing.material.opacity = 0;
-      g.scale.setScalar(RPS * PV); this.scene.add(g);
-      const dist = 15, sStart = sEnd - dir * dist;
-      this.fx.push({ g, t: 0, dur: LAND, step: (f) => {
-        const k = RA.clamp(f.t / f.dur, 0, 1), e = 1 - (1 - k) * (1 - k); // yavaşlayarak
-        const s0 = sStart + dir * dist * e, P = path.at(RA.clamp(s0, -20, path.length + 20)), T0 = path.tan(RA.clamp(s0, 0, path.length));
-        const ext = s0 < 0 ? s0 : s0 > path.length ? s0 - path.length : 0;
-        const y = Math.max(0, (0.45 - k) * 5.5);
-        g.position.set(P.x + T0.x * ext, 0.2 + y, P.z + T0.z * ext); g.rotation.set(0, -Math.atan2(T0.z * dir, T0.x * dir), y > 0 ? -0.12 : 0);
-        g.userData.gear.visible = y < 1.2; g.visible = Math.abs(g.position.x) < LV.C.W / 2 + 0.6;
-        if (k >= 1) { done(); return false; }
-        return true;
-      } });
+    // gösteri nesnesini sahneden kaldır (havuz modeli havuza döner; kendi duman sprite'ı atılır)
+    fxAt(f) { if (!f.g) return; this.scene.remove(f.g); if (f.own) f.g.material.dispose(); else RA.havuz.birak(f.g); }
+    fxSil(f) { const i = this.fx.indexOf(f); if (i >= 0) this.fx.splice(i, 1); this.fxAt(f); }
+    // iniş anında tekerlek dumanı (tarayıcısız testlerde yok)
+    duman(x, z, gx, gz) {
+      if (!LV.tex || !LV.tex.duman || typeof document === 'undefined') return;
+      for (const sg of [-1, 1]) {
+        const sp = new T.Sprite(new T.SpriteMaterial({ map: LV.tex.duman(), transparent: true, depthWrite: false, opacity: 0.8 }));
+        const x0 = x - gz * sg * 0.12, z0 = z + gx * sg * 0.12; sp.position.set(x0, 0.12, z0); sp.renderOrder = 8; this.scene.add(sp);
+        this.fx.push({ g: sp, own: true, t: 0, step: (f) => {
+          const k = f.t / 0.9; sp.scale.setScalar(0.25 + k * 0.75); sp.material.opacity = 0.8 * (1 - k);
+          sp.position.set(x0 - gx * f.t * 0.6, 0.12 + f.t * 0.15, z0 - gz * f.t * 0.6);
+          return f.t < 0.9;
+        } });
+      }
     }
-    // kalkış noktasına varan uçak pistte hızlanıp havalanır
-    takeoffFx(dn, color) {
+    // iniş (oyun zamanlaması): LAND saniye sonra uçak pist çıkışında sıraya girer (bekleyen sayısı artar)
+    landFx(h) {
+      const done = () => { h.landing--; h.pending++; };
+      if (!this.runwayNear(h.b.x, h.b.z)) { done(); return; }
+      this.fx.push({ g: null, t: 0, dur: LAND, step: (f) => { if (f.t >= f.dur) { done(); return false; } return true; } });
+    }
+    // İniş gösterisi: uçak tahtanın dışından pistin uzak ucuna alçalır, burnu hafif yukarıda yere değer (tekerlek
+    // dumanı), pistte yavaşlar, pist çıkışından kıvrılıp iniş noktasının (bina girişi) önünde durur; sure saniye içinde
+    // varır. Bekleyen ikinci uçak bir uçak boyu geride sıraya girer; daha fazlası görünmez. Taksi eden uçak sıradaki
+    // ilk uçağın yerinden yola çıkar (makeVeh).
+    inisGorsel(h, sure) {
+      const b = h.b, rn = this.runwayNear(b.x, b.z); if (!rn) return;
+      if (!h.bekleyen) h.bekleyen = [];
+      const path = new RA.Path(rn.r.pts), L = path.length, sEx = rn.q.s, dir = sEx > L / 2 ? 1 : -1, R = 1.3;
+      // renk: bu uçağın kalkış sırası (önce inenler önce taksiye çıkar)
+      const cols = b.colors || [], ck = cols.length ? cols[(h.k + h.pending + h.landing) % cols.length] : null;
+      const g = arac(KUR.lplane(ck)); g.userData.gear.visible = true; g.userData.landing.material.opacity = 0.9;
+      g.scale.setScalar(UO); g.visible = false; this.scene.add(g);
+      // pist çıkışı: pistte dönüş başı → köşe → pist dışı, sonra düz bina girişine
+      const Q = path.at(sEx), T0 = path.tan(sEx), Tx = T0.x * dir, Tz = T0.z * dir, E = { x: b.ex, z: b.ez };
+      let ux = E.x - Q.x, uz = E.z - Q.z; const ul = Math.hypot(ux, uz) || 1; ux /= ul; uz /= ul;
+      const sB0 = sEx - dir * R, B0 = path.at(sB0), C2 = { x: Q.x + ux * R, z: Q.z + uz * R };
+      const cik = new RA.Path(bezier(B0, Q, C2, 10).concat(ul > R + 0.05 ? [E] : []));
+      // A: yaklaşma ve pistte yavaşlama (tahtanın 2,8 m dışından dönüş başına, 3,5 m/sn'ye), B: çıkış yolunda sıradaki
+      // yerine (2,4 m/sn² frenle). A'nın süresi B'nin tahmini süresine göre: uçak tam zamanında varır.
+      const VB = 3.5, FB = 2.4, sStart = dir > 0 ? -2.0 : L + 2.0, D = Math.abs(sB0 - sStart), tdU = D - Math.min(7.5, D * 0.55);
+      const TB = Math.max(0, cik.length - (VB * VB) / (2 * FB)) / VB + VB / FB;
+      const TA = Math.min(RA.clamp(sure - TB, 1.2, Math.max(1.9, (2 * D) / 17.5)), (2 * D) / (2 * VB)), vA = (2 * D) / TA - VB;
+      const yer = U_YOFF + 0.02;
+      const f = { g, t: 0, keep: true, faz: 0, u: 0, v: VB, step: (f, dt) => {
+        if (f.faz === 0) {
+          const t = Math.min(f.t, TA), u = vA * t - ((vA - VB) * t * t) / (2 * TA), P = path.at(sStart + dir * u);
+          const dd = Math.max(0, tdU - u), alt = (0.2 * dd * dd) / (dd + 0.8);
+          const pitch = dd > 1.6 ? 0.06 : dd > 0 ? 0.06 + 0.07 * (1 - dd / 1.6) : 0.13 * Math.max(0, 1 - (u - tdU) / 2.2);
+          if (dd <= 0 && !f.dumanOldu) { f.dumanOldu = true; this.duman(P.x, P.z, Tx, Tz); }
+          g.position.set(P.x, yer + alt, P.z); g.rotation.set(0, yonAci(Tx, Tz), pitch);
+          g.visible = Math.abs(P.x) < LV.C.W / 2 + 2.5 && Math.abs(P.z) < LV.C.D / 2 + 2.5;
+          if (f.t >= TA) { f.faz = 1; f.u = 0; f.v = VB; g.userData.landing.material.opacity = 0; }
+          return true;
+        }
+        // sıradaki yer: ilk uçak girişte, ikincisi 1,8 m geride; daha gerisi görünmez (ikincinin yerinde bekler)
+        const sira = h.bekleyen.indexOf(f), hedef = cik.length - Math.min(1, Math.max(0, sira)) * 1.8, kalan = hedef - f.u;
+        const vh = Math.min(VB, Math.sqrt(Math.max(0, 2 * FB * kalan)));
+        f.v = kalan <= 0.005 ? 0 : Math.max(Math.min(vh, f.v + 2.5 * dt), Math.min(0.25, kalan / Math.max(dt, 1e-3)));
+        f.u = Math.min(hedef, f.u + f.v * dt);
+        const P = cik.at(f.u), A = cik.at(Math.max(0, f.u - 0.12)), B = cik.at(Math.min(cik.length, f.u + 0.12));
+        g.position.set(P.x, yer, P.z); g.rotation.set(0, yonAci(B.x - A.x, B.z - A.z), 0);
+        g.visible = sira <= 1;
+        return true;
+      } };
+      h.bekleyen.push(f); this.fx.push(f);
+    }
+    // Kalkış: kalkış noktasına varan uçak (aynı yer ve yönden) piste kıvrılır, hizalanır, hızlanır, burnunu kaldırıp
+    // havalanır; tekerlekler toplanır, tahtanın dışına tırmanır.
+    takeoffFx(dn, color, c) {
       if (!dn) return;
       const rn = this.runwayNear(dn.x, dn.z); if (!rn) return;
-      const path = new RA.Path(rn.r.pts), s0 = rn.q.s, dir = s0 < path.length / 2 ? 1 : -1;
-      const g = arac(KUR.lplane(color)); g.scale.setScalar(RPS * PV); this.scene.add(g);
-      this.fx.push({ g, t: 0, dur: 4, step: (f) => {
-        const u = 1.2 * f.t * f.t + 0.4 * f.t, s = s0 + dir * u, P = path.at(RA.clamp(s, 0, path.length)), T0 = path.tan(RA.clamp(s, 0, path.length));
-        const y = Math.max(0, (u - 5) * 0.3);
-        g.position.set(P.x, 0.2 + y, P.z); g.rotation.set(0, -Math.atan2(T0.z * dir, T0.x * dir), y > 0 ? 0.22 : 0);
-        g.userData.gear.visible = y < 0.6; g.userData.landing.material.opacity = 0.9; g.visible = Math.abs(P.x) < LV.C.W / 2 + 0.6 && u < 26;
-        return f.t < f.dur;
+      const path = new RA.Path(rn.r.pts), L = path.length, s0 = rn.q.s, dir = s0 < L / 2 ? 1 : -1, R = 1.3;
+      const g = arac(KUR.lplane(color)); g.scale.setScalar(UO); g.userData.gear.visible = true; g.userData.landing.material.opacity = 0.9; this.scene.add(g);
+      const p0 = c && c.g ? { x: c.g.position.x, z: c.g.position.z } : { x: dn.x, z: dn.z };
+      const Q = path.at(s0), T0 = path.tan(s0), Tx = T0.x * dir, Tz = T0.z * dir, C2 = { x: Q.x + Tx * R, z: Q.z + Tz * R };
+      const giris = new RA.Path(bezier(p0, Q, C2, 12)), v0 = RA.clamp(c ? c.v : 1.2, 0.6, 2.3), T1 = (2 * giris.length) / (v0 + 1.0);
+      const yer = U_YOFF + 0.02, sC = s0 + dir * R;
+      this.fx.push({ g, t: 0, step: (f) => {
+        if (f.t < T1) {
+          const t = f.t, u = v0 * t + ((1.0 - v0) * t * t) / (2 * T1), P = giris.at(u), A = giris.at(Math.max(0, u - 0.12)), B = giris.at(Math.min(giris.length, u + 0.12));
+          g.position.set(P.x, yer, P.z); g.rotation.set(0, yonAci(B.x - A.x, B.z - A.z), 0); g.visible = true;
+          return true;
+        }
+        const t = f.t - T1, u = 1.0 * t + 1.3 * t * t, P = path.at(sC + dir * u), alt = Math.max(0, (u - 8.5) * 0.25);
+        const pitch = u < 7 ? 0 : u < 8.5 ? 0.14 * ((u - 7) / 1.5) : Math.min(0.2, 0.14 + (u - 8.5) * 0.02);
+        g.position.set(P.x, yer + alt, P.z); g.rotation.set(0, yonAci(Tx, Tz), pitch);
+        g.userData.gear.visible = alt < 0.5;
+        g.visible = Math.abs(P.x) < LV.C.W / 2 + 2.5 && Math.abs(P.z) < LV.C.D / 2 + 2.5;
+        return t < 7 && (g.visible || u < 6);
       } });
     }
     updateFx(dt) {
-      for (let i = this.fx.length - 1; i >= 0; i--) { const f = this.fx[i]; f.t += dt; if (!f.step(f)) { this.scene.remove(f.g); RA.havuz.birak(f.g); this.fx.splice(i, 1); } }
+      for (let i = this.fx.length - 1; i >= 0; i--) { const f = this.fx[i]; f.t += dt; if (!f.step(f, dt)) { this.fx.splice(i, 1); this.fxAt(f); } }
     }
 
     /* ---------- araçlar ---------- */
@@ -610,12 +692,13 @@
         if (c.idx >= c.segs.length - 1 && c.s >= c.seg.len - 0.05) {
           // vardı: iş yerine girip kaybolur (havalimanında: kapıya yanaşır ya da kalkar)
           c.fade = 0.0001; this.release(c);
+          if (this.mode === 'air') c.g.visible = false; // kapıdaki uçak ya da kalkış gösterisi aynı yerden devam eder
           const dn = c.seg.to; if (dn && dn.bld) dn.bld.pulse = 1;
           if (c.amb) { const gec = this.t - c.t0 > c.limit; if (gec) this.stats.ambLate++; else this.stats.ambOk++; if (this.game.onAmbVar) this.game.onAmbVar(c, gec); continue; }
           if (this.mode !== 'air' || c.dep) { this.stats.delivered += c.yolcu || 1; if (this.level.para) this.stats.kazanc = (this.stats.kazanc || 0) + this.level.para.gelir * (c.yolcu || 1); } // otobüs birden çok kişi taşır; para bölümünde kazanç
           if (this.mode === 'air') {
-            if (c.dep) this.takeoffFx(dn, c.color);
-            else { const gh = this.houses.find((q) => q.b === (dn && dn.bld)); if (gh) gh.queue.push(this.t + (this.level.dwell || 2.5)); }
+            if (c.dep) this.takeoffFx(dn, c.color, c);
+            else { const gh = this.houses.find((q) => q.b === (dn && dn.bld)); if (gh) gh.queue.push(this.t + LvSim.kapiSure(this.level)); }
           }
           this.game.onDeliver(c);
           continue;
@@ -635,6 +718,7 @@
         return;
       }
       const seg = c.seg, s = Math.min(c.s, seg.len);
+      if (c.e0 || c.e1) { this.placeUcak(c, seg, s); return; }
       const P = seg.path.at(s), Tn = seg.path.tan(s);
       const y = seg.y(s);
       const yb = seg.y(Math.max(0, s - 0.5)), yf = seg.y(Math.min(seg.len, s + 0.5));
@@ -643,6 +727,24 @@
       if (c.amb && c.g.userData.isik) { const on = (this.t * 5) % 2 < 1; c.g.userData.isik[0].visible = on; c.g.userData.isik[1].visible = !on; }
     }
 
+    // taksi eden uçak: rotanın başında ve sonunda bina girişinin ortasına kayar (kapıdaki / pist çıkışındaki uçakla aynı yer)
+    placeUcak(c, seg, s) {
+      const ilk = c.idx === 0 && c.e0, son = c.idx === c.segs.length - 1 && c.e1;
+      const Ls = Math.min(1.4, seg.len * 0.8), P0 = ilk && seg.path.at(0), P1 = son && seg.path.at(seg.len);
+      const pos = (q, out) => {
+        q = RA.clamp(q, 0, seg.len); seg.path.at(q, out);
+        if (ilk && q < Ls) { const k = 1 - RA.smooth(q / Ls); out.x += (c.e0.x - P0.x) * k; out.z += (c.e0.z - P0.z) * k; }
+        if (son && seg.len - q < Ls) { const k = 1 - RA.smooth((seg.len - q) / Ls); out.x += (c.e1.x - P1.x) * k; out.z += (c.e1.z - P1.z) * k; }
+        return out;
+      };
+      const P = pos(s, this._PA || (this._PA = { x: 0, z: 0 })), A = pos(s - 0.12, this._PB || (this._PB = { x: 0, z: 0 })), B = pos(s + 0.12, this._PC || (this._PC = { x: 0, z: 0 }));
+      let yaw = yonAci(B.x - A.x, B.z - A.z);
+      if (ilk && s < Ls) yaw = c.e0.yaw + aciFark(c.e0.yaw, yaw) * RA.smooth(s / Ls);
+      if (son && seg.len - s < Ls) yaw = yaw + aciFark(yaw, c.e1.yaw) * (1 - RA.smooth((seg.len - s) / Ls));
+      const y = seg.y(s), yb = seg.y(Math.max(0, s - 0.5)), yf = seg.y(Math.min(seg.len, s + 0.5));
+      c.g.position.set(P.x, y + 0.02 + c.yOff, P.z);
+      c.g.rotation.set(0, yaw, Math.atan2(yf - yb, 1));
+    }
     checkEnd() {
       if (this.stats.delivered >= this.level.goal) { this.ended = 'win'; this.game.onEnd('win'); return; }
       const h = this.houses.find((q) => q.pending >= PENDING_CAP);
@@ -650,6 +752,8 @@
     }
   }
   LvSim.PENDING_CAP = PENDING_CAP;
+  // kapıda kalış: yolcu inip biner; yanaşma, geri itme ve dönüş bu sürenin içinde gösterilir (lv-view.js)
+  LvSim.kapiSure = (level) => (level && level.dwell) || 2.5;
   // bölüm görevleri: ölçüm (oyun ve test/gorev-uret.cjs aynı ölçüyü kullanır) ve denetim
   LV.gorevOlc = (net, sim) => ({ sure: Math.round(sim.t * 10) / 10, kavsak: net.nodes.filter((n) => n.kind === 'j').length, gecis: (net.usage.bridges || 0) + (net.usage.tunnels || 0), peak: sim.stats.peak, len: Math.round(net.usage.len * 10) / 10 });
   LV.gorevTamam = (g, o) => (g[0] === 'sure' ? o.sure <= g[1] : g[0] === 'kavsak' ? o.kavsak <= g[1] : g[0] === 'gecis' ? o.gecis <= g[1] : g[0] === 'bekleme' ? o.peak <= g[1] : g[0] === 'asfalt' ? o.len <= g[1] : false);

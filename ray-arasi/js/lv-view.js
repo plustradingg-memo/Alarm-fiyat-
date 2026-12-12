@@ -71,6 +71,20 @@
       yline: RA.mat(0xf2c230, { roughness: 0.6 }),
       blueL: new T.MeshStandardMaterial({ color: 0x0a1630, emissive: 0x3b6dff, emissiveIntensity: 1.6 }),
       glass: RA.mat(0x8fc3e0, { roughness: 0.15, metalness: 0.3 }),
+      // gerçekçi havalimanı: taksi yolu beton çekirdek + koyu asfalt omuz, terminal, körük, çit, levhalar
+      taxiCore: RA.mat(0x60666d, { roughness: 0.92 }),
+      taxiShoulder: RA.mat(0x4a4f56, { roughness: 0.96 }),
+      fence: RA.mat(0x8d949b, { roughness: 0.5, metalness: 0.4 }),
+      signK: RA.mat(0x1d2126, { roughness: 0.6 }),
+      signR: RA.mat(0xc8261e, { roughness: 0.6 }),
+      term: RA.mat(0xeef0f2, { roughness: 0.7 }),
+      termCam: RA.mat(0x5d8fb0, { roughness: 0.12, metalness: 0.45 }),
+      koruk: RA.mat(0xd7dbe0, { roughness: 0.5, metalness: 0.2 }),
+      papiR: new T.MeshStandardMaterial({ color: 0x220000, emissive: 0xff2a1f, emissiveIntensity: 2.2 }),
+      papiW: new T.MeshStandardMaterial({ color: 0x222222, emissive: 0xfff4dc, emissiveIntensity: 2.0 }),
+      esikL: new T.MeshStandardMaterial({ color: 0x002200, emissive: 0x3bff6a, emissiveIntensity: 1.8 }),
+      taxiMavi: new T.MeshStandardMaterial({ color: 0x0a1630, emissive: 0x3b6dff, emissiveIntensity: 2.2 }),
+      taxiYesil: new T.MeshStandardMaterial({ color: 0x002210, emissive: 0x33ff88, emissiveIntensity: 1.6 }),
     };
     return MAT;
   }
@@ -86,6 +100,16 @@
     }
     return d;
   }
+  // [x,z] çoklu çizgiye en kısa uzaklık; örnek çözümün çizgileri (havalimanı süslerini yolların dışına koymak için)
+  function segDist(pts, x, z) {
+    let d = 1e9;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, az] = pts[i], [bx, bz] = pts[i + 1], vx = bx - ax, vz = bz - az, l2 = vx * vx + vz * vz || 1, t = RA.clamp(((x - ax) * vx + (z - az) * vz) / l2, 0, 1);
+      d = Math.min(d, Math.hypot(ax + vx * t - x, az + vz * t - z));
+    }
+    return d;
+  }
+  const cozumCizgi = (level) => (level.solution || []).filter((q) => Array.isArray(q[1]) && Array.isArray(q[1][0])).map((q) => q[1]);
   const HILL_B = 0.9; // dağın eteği: çokgenden bu kadar taşar
   const clipHill = (poly) => poly.map(([x, z]) => [RA.clamp(x, -LV.C.W / 2 + 0.05 + HILL_B, LV.C.W / 2 - 0.05 - HILL_B), RA.clamp(z, -LV.C.D / 2 + 0.05 + HILL_B, LV.C.D / 2 - 0.05 - HILL_B)]);
   // dağ yüksekliği: kenardan içeri doğru yumuşakça yükselir (eteği çokgenden HILL_B taşar), tepesi hafif engebeli
@@ -143,6 +167,17 @@
     draw(g, w, h);
     const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = RA.maxAniso || 8; texCache[key] = t; return t;
   }
+  // pist numarası (beyaz, saydam zemin): üstte paralel pist harfi (L/C/R), altta iki haneli yön
+  const pistNoTex = (no, harf) => canvasTex('pistno' + no + harf, 64, harf ? 112 : 64, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '700 46px Fredoka, "Arial Narrow", Arial, sans-serif';
+    if (harf) g.fillText(harf, w / 2, 26);
+    g.fillText(no, w / 2, h - 30);
+  });
+  // iniş anında tekerlek dumanı: yumuşak beyaz-gri leke
+  const dumanTex = () => canvasTex('duman', 64, 64, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(236,238,240,0.95)'); gr.addColorStop(0.5, 'rgba(220,224,228,0.55)'); gr.addColorStop(1, 'rgba(220,224,228,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  // biçilmiş çim: piste paralel açık-koyu şeritler (çimenin üstüne yarı saydam serilir)
+  const bicimTex = () => { const t = canvasTex('bicim', 4, 64, (g, w, h) => { g.fillStyle = 'rgba(255,255,240,0.11)'; g.fillRect(0, 0, w, h / 2); g.fillStyle = 'rgba(20,40,10,0.05)'; g.fillRect(0, h / 2, w, h / 2); }); t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   // gökyüzü: yukarıdan aşağı açılan mavi (menü için bulutlu ve tepeli)
   RA.skyTexture = function (menu) {
@@ -282,7 +317,7 @@
       g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.ellipse(44, 44, 9, 6, -0.6, 0, Math.PI * 2); g.fill();
     });
   }
-  LV.tex = { markTex, signTex, pendTex, heartTex, rozetTex, anchorTex, tavanTex };
+  LV.tex = { markTex, signTex, pendTex, heartTex, rozetTex, anchorTex, tavanTex, duman: dumanTex };
 
   class LvView {
     constructor(scene) { this.scene = scene; this.base = null; this.roads = null; this.prev = null; this.anims = []; this.lastNow = 0; this.pops = 0; }
@@ -446,9 +481,13 @@
         const wm = new T.Mesh(new T.ShapeGeometry(shape(0.88)), m.water); wm.rotation.x = -Math.PI / 2; wm.position.y = 0.03; wm.receiveShadow = true; root.add(wm);
       }
       this.mode = level.mode || 'road';
+      if (this.mode === 'air') {
+        const bm = new T.Mesh(new T.PlaneGeometry(BW, BD), new T.MeshStandardMaterial({ map: RA.tex.clone(bicimTex(), 1, BD / 3.2), transparent: true, depthWrite: false, roughness: 1 }));
+        bm.rotation.x = -Math.PI / 2; bm.position.y = 0.004; bm.renderOrder = 1; root.add(bm);
+      }
       // dağlar (demiryolu): içinden geçen hat tünel olur
       for (const poly of level.hills || []) root.add(this.hillMesh(poly, level));
-      // havalimanı: kapıların önünde apron
+      // havalimanı: kapıların önünde apron, yan yana kapıları birleştiren terminal binası
       if (this.mode === 'air') {
         for (const b of level.blds) if (b.role === 'gate') { const ap = mesh(new T.BoxGeometry(b.ux ? 4.2 : b.w + 2.2, 0.03, b.uz ? 4.2 : b.d + 2.6), m.apron, b.x + b.ux * 1.2, 0.012, b.z + b.uz * 1.2, false); ap.receiveShadow = true; root.add(ap); }
       }
@@ -457,7 +496,8 @@
       // süs ağaçları (yolların altında kalanlar gizlenir)
       const rnd = RA.rng(level.id * 977 + 13);
       this.trees = [];
-      const nT = Math.round(70 * (BW * BD) / 640);
+      const nT = this.mode === 'air' ? 0 : Math.round(70 * (BW * BD) / 640); // havalimanında pistlerin arası açık çim (ağaç yok)
+      this.airYer = this.mode === 'air' ? this.airYerBul(level, net) : null;
       for (let k = 0; k < nT * 2 && this.trees.length < nT; k++) {
         const x = -BW / 2 + 0.6 + rnd() * (BW - 1.2), z = -BD / 2 + 0.6 + rnd() * (BD - 1.2);
         if (level.blds.some((b) => Math.hypot(b.x - x, b.z - z) < 2.6 || Math.hypot(b.ex - x, b.ez - z) < 1.4)) continue;
@@ -468,11 +508,65 @@
         this.trees.push({ x, z, kind: rnd() < 0.6 ? 'round' : 'cone', s: 0.9 + rnd() * 0.5, seed: Math.floor(rnd() * 1e6), bush: rnd() < 0.25 });
       }
       // demiryolu
-      net.rails.forEach((r, k) => root.add(r.def.runway ? this.runwayMesh(r) : this.railMesh(r, (s) => net.railY[k](s))));
+      net.rails.forEach((r, k) => root.add(r.def.runway ? this.runwayMesh(r, net) : this.railMesh(r, (s) => net.railY[k](s))));
       root.add(RA.mergeStatic(stat));
       this.scene.add(root);
       this.base = root;
       this.railRoot = null;
+    }
+    // havalimanı süslerinin yeri (kule, hangar, rüzgâr tulumu, PAPI ışıkları): örnek çözümün taksi yollarından, pistlerden
+    // ve binalardan uzak boş çim. Oyuncunun çizdiği yolun altında kalanlar buildRoads'da gizlenir.
+    airYerBul(level, net) {
+      const BW = LV.C.W, BD = LV.C.D, yollar = cozumCizgi(level);
+      const pistler = net.rails.filter((r) => r.def.runway);
+      const pc = pistler.map((r) => r.pts.map((p) => [p.x, p.z]));
+      // binanın kapladığı dikdörtgene uzaklık (kapının önündeki park yeri ve pist bağlantısı dahil)
+      const bina = (x, z) => {
+        let d = 1e9;
+        for (const b of level.blds) {
+          const dx = x - b.x, dz = z - b.z, lz = dx * b.ux + dz * b.uz, lx = dx * b.uz - dz * b.ux;
+          const [cz, hx, hz] = b.role === 'gate' ? [0.7, b.w / 2 + 0.9, 2.2] : b.role ? [-0.5, 1.6, 1.3] : [0, b.w / 2 + 0.2, b.d / 2 + 0.6];
+          d = Math.min(d, Math.hypot(Math.max(0, Math.abs(lx) - hx), Math.max(0, Math.abs(lz - cz) - hz)));
+        }
+        return d;
+      };
+      const engel = (x, z) => (level.water || []).some((p) => LV.geo.inPoly(p, x, z) || polyDist(p, x, z) < 1) || (level.hills || []).some((p) => LV.geo.inPoly(p, x, z) || polyDist(p, x, z) < HILL_B + 0.6);
+      const sdF = (x, z) => yollar.reduce((d, q) => Math.min(d, segDist(q, x, z)), 1e9);
+      const rdF = (x, z) => pc.reduce((d, q) => Math.min(d, segDist(q, x, z)), 1e9);
+      const aday = [];
+      for (let x = -BW / 2 + 1.4; x <= BW / 2 - 1.4 + 1e-6; x += 0.5) for (let z = -BD / 2 + 1.4; z <= BD / 2 - 1.4 + 1e-6; z += 0.5) {
+        if (engel(x, z)) continue;
+        aday.push({ x, z, sd: sdF(x, z), rd: rdF(x, z), bd: bina(x, z) });
+      }
+      const enYakin = (liste, f) => { let best = null, bv = 1e9; for (const a of liste) { const v = f(a); if (v < bv) { bv = v; best = a; } } return best; };
+      const kapilar = level.blds.filter((b) => b.role === 'gate');
+      const gx = kapilar.length ? kapilar.reduce((q, b) => q + b.x, 0) / kapilar.length : 0, gz = kapilar.length ? kapilar.reduce((q, b) => q + b.z, 0) / kapilar.length : 0;
+      const p0 = pistler[0], yon = p0 ? LV.geo.tan(p0, p0.len / 2) : { x: 1, z: 0 }, pistAci = -Math.atan2(yon.z, yon.x);
+      // PAPI: her pist ucunda, inişe göre solda 4 ışık (içteki ikisi kırmızı, dıştaki ikisi beyaz); sol dolu ise sağda
+      const papi = [];
+      for (const r of pistler) for (const uc of [0, 1]) {
+        const s = uc ? r.len - 5.3 : 5.3, P = LV.geo.at(r, s), Tn = LV.geo.tan(r, s), sol = uc ? 1 : -1;
+        const birimler = (yan) => [0, 1, 2, 3].map((k) => { const lat = yan * (1.72 + k * 0.17); return { x: P.x - Tn.z * lat, z: P.z + Tn.x * lat, kirmizi: k < 2 }; });
+        for (const yan of [sol, -sol]) {
+          const bs = birimler(yan);
+          if (bs.every((u) => bina(u.x, u.z) > 0.5 && sdF(u.x, u.z) > 1.3 && Math.abs(u.x) < BW / 2 - 0.4 && Math.abs(u.z) < BD / 2 - 0.4)) { bs.forEach((u) => papi.push(Object.assign(u, { a: -Math.atan2(Tn.z, Tn.x) }))); break; }
+        }
+      }
+      const papiUzak = (a, r) => papi.every((u) => Math.hypot(u.x - a.x, u.z - a.z) > r);
+      const kule = enYakin(aday.filter((a) => a.sd >= 2.4 && a.rd >= 3.6 && a.bd >= 2.6 && papiUzak(a, 1.6)), (a) => Math.hypot(a.x - gx, a.z - gz));
+      const hangar = enYakin(aday.filter((a) => Math.abs(a.x) >= BW / 2 - 3.4 && Math.abs(a.x) <= BW / 2 - 1.8 && Math.abs(a.z) <= BD / 2 - 1.8 && a.sd >= 2.6 && a.rd >= 3.6 && a.bd >= 2.4 && papiUzak(a, 2) && (!kule || Math.hypot(a.x - kule.x, a.z - kule.z) >= 3.4)),
+        (a) => Math.abs(a.z - gz) * 0.6 + (BW / 2 - Math.abs(a.x)));
+      let tulum = null;
+      if (p0) {
+        const H = LV.geo.at(p0, Math.min(p0.len / 2, 9.5));
+        tulum = enYakin(aday.filter((a) => a.rd >= 2.3 && a.rd <= 3.0 && a.sd >= 1.8 && a.bd >= 2.0 && papiUzak(a, 1.2) && (!kule || Math.hypot(a.x - kule.x, a.z - kule.z) > 2) && (!hangar || Math.hypot(a.x - hangar.x, a.z - hangar.z) > 2.4)), (a) => Math.hypot(a.x - H.x, a.z - H.z));
+      }
+      return {
+        kule: kule && { x: kule.x, z: kule.z, a: pistAci },
+        hangar: hangar && { x: hangar.x, z: hangar.z, a: hangar.x > 0 ? Math.PI : 0 },
+        tulum: tulum && { x: tulum.x, z: tulum.z },
+        papi,
+      };
     }
     building(b) {
       const g = new T.Group();
@@ -480,25 +574,60 @@
       const col = LV.COLORS[b.color] || { hex: 0x5d6d7e, css: '#3f5163', roof: 0x4a5a6a };
       const ang = Math.atan2(b.ux, b.uz); // yerel +z giriş yönü
       const body = new T.Group(); body.position.set(b.x, 0, b.z); body.rotation.y = ang; g.add(body);
-      // renkli taban
-      body.add(mesh(rb(b.w + 0.3, 0.06, b.d + 0.3, 0.05), RA.mat(col.hex, { roughness: 0.7 }), 0, 0.03, 0, false));
-      body.add(mesh(rb(b.w + 0.05, 0.07, b.d + 0.05, 0.05), RA.mat(0xe9e4d6, { roughness: 0.9 }), 0, 0.045, 0, false));
+      // renkli taban (havalimanında yok: bina doğrudan apronda / çimde durur)
+      if (mode !== 'air') {
+        body.add(mesh(rb(b.w + 0.3, 0.06, b.d + 0.3, 0.05), RA.mat(col.hex, { roughness: 0.7 }), 0, 0.03, 0, false));
+        body.add(mesh(rb(b.w + 0.05, 0.07, b.d + 0.05, 0.05), RA.mat(0xe9e4d6, { roughness: 0.9 }), 0, 0.045, 0, false));
+      }
       const rnd = RA.rng(Math.round(b.x * 31 + b.z * 7));
       const front = b.d / 2;
       if (b.role === 'arr' || b.role === 'dep') {
-        // pist çıkışı / kalkış noktası: beton bekleme yeri ve sarı yön levhası
-        body.add(mesh(rb(b.w, 0.05, b.d, 0.03), m.concrete, 0, 0.06, 0, false));
-        for (const x of [-0.6, 0.6]) body.add(mesh(rb(0.06, 0.4, 0.06, 0.01), RA.mat(0x3d4249), x, 0.26, -0.2));
-        body.add(mesh(rb(1.5, 0.34, 0.08, 0.03), m.yline, 0, 0.55, -0.2));
-        body.add(mesh(rb(0.5, 0.06, 0.09, 0.01), RA.mat(0x1d2126), b.role === 'arr' ? -0.2 : 0.2, 0.55, -0.15, false));
+        // pist çıkışı / kalkış bekleme noktası: pistten girişe uzanan beton bağlantı, piste bakan yanda bekleme
+        // çizgisi (kesikli + düz çift sarı çizgi), iki yanda levha: solda kırmızı pist levhası, sağda sarı-siyah yer
+        // levhası. Levhalar uçağın geçtiği yolun dışında durur. Pist bina merkezinin 2,6 m gerisindedir (-z).
+        body.add(mesh(rb(b.w, 0.05, b.d, 0.03), m.taxiCore, 0, 0.05, 0, false));
+        body.add(mesh(rb(1.7, 0.05, 0.75, 0.02), m.taxiCore, 0, 0.048, -0.8, false));
+        for (const z of [-0.2, -0.29]) body.add(mesh(rb(b.w - 0.12, 0.012, 0.035, 0.005), m.yline, 0, 0.079, z, false));
+        for (const z of [-0.4, -0.49]) for (let x = -0.85; x <= 0.86; x += 0.34) body.add(mesh(rb(0.19, 0.012, 0.035, 0.005), m.yline, x, 0.079, z, false));
+        for (const [x, kirmizi] of [[-1.28, true], [1.28, false]]) {
+          for (const px of [-0.17, 0.17]) body.add(mesh(rb(0.025, 0.2, 0.025, 0.005), RA.mat(0x3d4249), x + px, 0.1, -0.3, false));
+          body.add(mesh(rb(0.5, 0.17, 0.05, 0.02), kirmizi ? m.signR : m.signK, x, 0.27, -0.3));
+          body.add(mesh(rb(kirmizi ? 0.34 : 0.2, 0.08, 0.052, 0.01), kirmizi ? RA.mat(0xffffff) : m.yline, x + (kirmizi ? 0 : 0.11), 0.27, -0.3, false));
+        }
       } else if (b.role === 'gate') {
-        // terminal kapısı: camlı bina, renkli şerit, körük
-        body.add(mesh(rb(b.w, 0.85, 1.1, 0.05), m.glass, 0, 0.5, -0.25));
-        body.add(mesh(rb(b.w + 0.12, 0.1, 1.24, 0.04), RA.mat(0xf2f2ee), 0, 0.97, -0.25));
-        body.add(mesh(rb(b.w + 0.02, 0.12, 0.04, 0.02), RA.mat(col.hex), 0, 0.78, 0.31, false));
-        const jb = mesh(rb(0.26, 0.26, 1.0, 0.04), RA.mat(0xdfe3e6), 0.7, 0.55, 0.75); body.add(jb);
-        body.add(mesh(rb(0.08, 0.42, 0.08, 0.02), RA.mat(0x5a6068), 0.7, 0.22, 1.1));
-        const pk = M.plane(col.hex); pk.userData.gear.visible = true; pk.scale.setScalar(0.46); pk.rotation.y = Math.PI / 2; pk.position.set(0.1, 0.17, 1.45); pk.visible = false; body.add(pk);
+        // terminal modülü: camlı cephe, beyaz çatı, kapı renginde şerit, çatıda klima kutuları; önünde apron işaretleri,
+        // yolcu köprüsü (körük) ve uçak yanaşınca görünen yer araçları. Uçak burnu terminale dönük park eder; merkezi
+        // bina girişindedir (taksi eden uçakla aynı yer ve ölçü: yanaşırken yer değiştirmez).
+        const U = LV.UCAK || { olcek: 0.784, yOff: 0.286 };
+        body.add(mesh(rb(b.w + 0.4, 0.05, 1.05, 0.02), m.term, 0, 0.025, -0.42));
+        body.add(mesh(rb(b.w + 0.4, 0.62, 0.98, 0.03), m.termCam, 0, 0.36, -0.42));
+        body.add(mesh(rb(b.w + 0.52, 0.09, 1.1, 0.03), m.term, 0, 0.71, -0.42));
+        body.add(mesh(rb(b.w + 0.44, 0.08, 0.03, 0.01), RA.mat(col.hex), 0, 0.6, 0.085, false));
+        for (const x of [-0.7, 0.55]) body.add(mesh(rb(0.32, 0.1, 0.26, 0.02), RA.mat(0xb9bec4), x, 0.8, -0.55));
+        const burunZ = 1.3 - 0.93 * U.olcek;
+        body.add(mesh(rb(0.035, 0.01, 2.75 - burunZ, 0.004), m.yline, 0, 0.032, (burunZ + 2.75) / 2, false));
+        body.add(mesh(rb(0.36, 0.01, 0.04, 0.004), m.yline, 0, 0.032, burunZ - 0.05, false));
+        // körük: terminalin önündeki döner gövdeden (rotunda) uçağın sol ön kapısına
+        const kx = -0.14 * U.olcek - 0.1, kz = 1.3 - 0.48 * U.olcek, rx = -0.95, rz = 0.05;
+        body.add(mesh(RA.geo('rotunda', () => new T.CylinderGeometry(0.11, 0.11, 0.44, 12)), m.koruk, rx, 0.22, rz));
+        const dx = kx - rx, dz = kz - rz, kl = Math.hypot(dx, dz), kp = new T.Group(); kp.position.set(rx, 0, rz); body.add(kp);
+        kp.add(mesh(rb(0.15, 0.15, kl - 0.14, 0.03), m.koruk, 0, 0.36, (kl - 0.14) / 2 + 0.04));
+        kp.add(mesh(rb(0.16, 0.03, kl - 0.2, 0.01), RA.mat(0x9aa2ab), 0, 0.445, (kl - 0.14) / 2 + 0.04, false));
+        kp.add(mesh(rb(0.2, 0.19, 0.17, 0.03), m.koruk, 0, 0.36, kl - 0.07));
+        for (const sx of [-0.055, 0.055]) kp.add(mesh(rb(0.024, 0.27, 0.024, 0.005), RA.mat(0x5a6068), sx, 0.15, kl - 0.32, false));
+        kp.add(mesh(rb(0.16, 0.045, 0.07, 0.01), RA.mat(0x2d3036), 0, 0.03, kl - 0.32, false));
+        const a1 = Math.atan2(dx, dz); kp.rotation.y = a1 - 0.6;
+        b.koruk = { g: kp, a1, a0: a1 - 0.6 };
+        // yer araçları: sağda bant yükleyici ve bagaj treni (arka ambar), sağ kanadın önünde yakıt kamyonu
+        const sv = new T.Group(); sv.visible = false; body.add(sv);
+        const bl = M.bantYukleyici(); bl.position.set(0.42, 0.03, 1.3 + 0.5 * U.olcek); bl.rotation.y = Math.PI; sv.add(bl);
+        const bt = M.bagajTreni(); bt.position.set(0.95, 0.03, 1.85); bt.rotation.y = Math.PI / 2; sv.add(bt);
+        const yk = M.yakitKamyonu(); yk.position.set(0.98, 0.03, 0.85); yk.rotation.y = -Math.PI / 2; sv.add(yk);
+        b.servis = sv;
+        // uçak girişte (1,7) durur, 0,4 m ileri yanaşır; kalkışta çekici onu geri iterek döndürür (frame)
+        const pk = M.plane(col.hex); pk.userData.gear.visible = true; pk.scale.setScalar(U.olcek); pk.rotation.y = Math.PI / 2; pk.position.set(0, U.yOff, 1.3); pk.visible = false; body.add(pk);
+        const tg = M.tug(); tg.visible = false; body.add(tg); b.cekici = tg;
+        if (col.sym && typeof document !== 'undefined') { const rz = new T.Sprite(new T.SpriteMaterial({ map: rozetTex(col.css, col.sym), depthTest: false, transparent: true })); rz.center.set(0.5, 0); rz.scale.set(1.15, 1.15, 1); rz.position.set(0, 0.55, 0); rz.renderOrder = 17; pk.add(rz); }
         b.parked = pk;
       } else if (mode === 'rail' && b.kind === 'house') {
         // istasyon: peron, sundurma, küçük bina
@@ -536,14 +665,16 @@
         body.add(mesh(rb(b.w * 0.9, 0.12, 0.06, 0.02), RA.mat(col.hex), 0, 0.5, b.d / 2 + 0.02, false));
       }
       // giriş yolu
-      const drive = mesh(rb(mode === 'air' ? 1.5 : 0.9, 0.05, 0.9, 0.02), mode === 'rail' ? m.ballast : mode === 'air' ? m.concrete : m.drive, 0, 0.03, b.d / 2 + 0.45, false); body.add(drive);
+      if (b.role !== 'gate') { const drive = mesh(rb(mode === 'air' ? 1.6 : 0.9, 0.05, 0.9, 0.02), mode === 'rail' ? m.ballast : mode === 'air' ? m.taxiCore : m.drive, 0, mode === 'air' ? 0.05 : 0.03, b.d / 2 + 0.45, false); body.add(drive); }
       // tabela ve giriş işareti
       const label = b.role === 'arr' ? RA.t('İNİŞ') : b.role === 'dep' ? RA.t('KALKIŞ') : b.role === 'gate' ? RA.t('KAPI {g}', { g: RA.LV.GATE_L[b.color] || '' }) :
         RA.t(mode === 'rail' ? (b.kind === 'house' ? 'İSTASYON' : ({ gar: 'GAR', liman: 'LİMAN', maden: 'MADEN' }[b.type] || 'GAR')) :
           b.kind === 'house' ? 'EVLER' : ({ fabrika: 'FABRİKA', okul: 'OKUL', avm: 'AVM', ofis: 'OFİS', hastane: 'HASTANE', stadyum: 'STADYUM' }[b.type] || 'İŞ YERİ'));
       // tabela hep büyük harf (sözlükteki karşılık başka ekranda küçük harfle tanımlı olabilir: AVM → Mall)
       const sp = new T.Sprite(new T.SpriteMaterial({ map: signTex(label.toLocaleUpperCase(RA.dil === 'tr' ? 'tr-TR' : 'en-US'), col.css, col.sym), depthTest: false, transparent: true }));
-      sp.center.set(0.5, 0); sp.scale.set(2.6, 0.98, 1); sp.position.set(b.x - b.ux * 0.6, 2.1, b.z - b.uz * 0.6); sp.renderOrder = 15; g.add(sp);
+      // kapı tabelası terminalin üstünde (önündeki park yerini ve yanaşan uçağı kapatmaz)
+      const tk = b.role === 'gate' ? 1.15 : 0.6, ty = b.role === 'gate' ? 1.0 : 2.1;
+      sp.center.set(0.5, 0); sp.scale.set(2.6, 0.98, 1); sp.position.set(b.x - b.ux * tk, ty, b.z - b.uz * tk); sp.renderOrder = 15; g.add(sp);
       // gece: pencerelerden sıcak ışık ve kapı önünde ışık havuzu
       if (this.hv && this.hv.gece) {
         const w = RA.glowSprite(0xffc56a, 3.2, 0.55); w.position.set(b.x, 1.0, b.z); w.renderOrder = 4; g.add(w);
@@ -583,22 +714,51 @@
       }
       return RA.mergeStatic(g);
     }
-    // pist: koyu asfalt, kenar ve orta çizgiler, kenar ışıkları
-    runwayMesh(r) {
+    // pist: asfalt, beyaz kenar çizgisi, kesik orta çizgi, kenar ışıkları; iki uçta: yeşil eşik ışıkları, eşik çizgileri
+    // (piyano tuşları), pist numarası (pusula yönünün onda biri; paralel pistlerde L/C/R harfi), nişan noktası ve
+    // konma bölgesi çizgileri. Pist uçları tahtanın 0,8 dışında: işaretler görünen kısımdan başlar.
+    runwayMesh(r, net) {
       const m = mats();
-      const g = new T.Group(), path = new RA.Path(r.pts), y0 = () => 0;
+      const g = new T.Group(), path = new RA.Path(r.pts), y0 = () => 0, L = path.length;
       g.add(new T.Mesh(ribbonY(path, -1.5, 1.5, y0, 0.02, 0.5), m.concrete));
       g.add(new T.Mesh(ribbonY(path, -1.2, 1.2, y0, 0.04, 0.5), m.runway));
-      for (const x of [-1.08, 1.08]) g.add(new T.Mesh(ribbonY(path, x - 0.04, x + 0.04, y0, 0.05, 0.5), m.line));
-      for (let s = 0.6; s < path.length - 0.6; s += 1.9) {
+      for (const x of [-1.08, 1.08]) g.add(new T.Mesh(ribbonY(path, x - 0.03, x + 0.03, y0, 0.05, 0.5), m.line));
+      const serit = (key, l, w, mt, s, lat, y) => {
         const P = path.at(s), Tn = path.tan(s);
-        const d = mesh(RA.geo('rwdash', () => new T.BoxGeometry(1.0, 0.012, 0.09)), m.line, P.x, 0.052, P.z, false); d.rotation.y = -Math.atan2(Tn.z, Tn.x); g.add(d);
-        for (const x of [-1.32, 1.32]) { const l = mesh(RA.geo('rwl', () => new T.SphereGeometry(0.05, 8, 6)), RA.glow(0xfff1c8, 1.6), P.x - Tn.z * x, 0.08, P.z + Tn.x * x, false); g.add(l); }
+        const b = mesh(RA.geo(key, () => new T.BoxGeometry(l, 0.012, w)), mt, P.x - Tn.z * lat, y, P.z + Tn.x * lat, false); b.rotation.y = -Math.atan2(Tn.z, Tn.x); g.add(b);
+      };
+      for (let s = 4.4; s + 1.2 < L - 4.4; s += 2.15) serit('rwcl', 1.2, 0.055, m.line, s + 0.6, 0, 0.052);
+      for (let s = 0.6; s < L - 0.6; s += 1.9) {
+        const P = path.at(s), Tn = path.tan(s);
+        for (const x of [-1.32, 1.32]) g.add(mesh(RA.geo('rwl', () => new T.SphereGeometry(0.05, 8, 6)), RA.glow(0xfff1c8, 1.6), P.x - Tn.z * x, 0.08, P.z + Tn.x * x, false));
       }
-      // pist başı işaretleri (piyano tuşları) iki uçta
-      for (const end of [0, 1]) {
-        const s = end ? path.length - 2.2 : 2.2, P = path.at(s), Tn = path.tan(s);
-        for (let k = -3; k <= 3; k++) { if (!k) continue; const b = mesh(RA.geo('rwkey', () => new T.BoxGeometry(1.1, 0.012, 0.12)), m.line, P.x - Tn.z * k * 0.27, 0.052, P.z + Tn.x * k * 0.27, false); b.rotation.y = -Math.atan2(Tn.z, Tn.x); g.add(b); }
+      // pist numarası: iniş yönünün pusula açısı (kuzey = -z); paralel pistler soldan sağa L, C, R
+      const tum = net ? net.rails.filter((q) => q.def.runway) : [r];
+      const genel = (q) => { const a = q.pts[0], b = q.pts[q.pts.length - 1], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return { x: (b.x - a.x) / l, z: (b.z - a.z) / l, mx: (a.x + b.x) / 2, mz: (a.z + b.z) / 2 }; };
+      const bu = genel(r);
+      for (const uc of [0, 1]) {
+        const ic = uc ? -1 : 1, sAt = (d) => (uc ? L - d : d); // ic: pistin içine (iniş yönü) doğru işaret
+        const Dx = bu.x * ic, Dz = bu.z * ic;
+        for (let k = 0; k < 12; k++) { const P = path.at(sAt(0.85)), Tn = path.tan(sAt(0.85)), lat = -1.1 + k * 0.2; g.add(mesh(RA.geo('rwth', () => new T.SphereGeometry(0.038, 8, 6)), m.esikL, P.x - Tn.z * lat, 0.06, P.z + Tn.x * lat, false)); }
+        for (let k = 0; k < 6; k++) for (const sg of [-1, 1]) serit('rwkey2', 1.2, 0.085, m.line, sAt(1.65), sg * (0.14 + k * 0.16), 0.052);
+        serit('rwbar', 0.06, 2.2, m.line, sAt(1.0), 0, 0.052);
+        for (const sg of [-1, 1]) serit('rwaim', 1.0, 0.2, m.line, sAt(5.3), sg * 0.4, 0.052);
+        for (const sg of [-1, 1]) { for (const lat of [0.3, 0.46]) serit('rwtdz', 0.6, 0.075, m.line, sAt(6.6), sg * lat, 0.052); serit('rwtdz', 0.6, 0.075, m.line, sAt(7.6), sg * 0.38, 0.052); }
+        let hd = Math.round((Math.atan2(Dx, -Dz) * 180) / Math.PI / 10); hd = ((hd % 36) + 36) % 36 || 36;
+        const no = String(hd).padStart(2, '0');
+        const paralel = tum.filter((q) => { const o = genel(q); return Math.abs(o.x * bu.z - o.z * bu.x) < 0.05; });
+        let harf = '';
+        if (paralel.length > 1) {
+          const solu = (q) => { const o = genel(q); return o.mx * Dz - o.mz * Dx; }; // iniş yönüne göre sol tarafa uzaklık
+          const sira = paralel.slice().sort((a, b) => solu(b) - solu(a)), i = sira.indexOf(r);
+          harf = i === 0 ? 'L' : i === sira.length - 1 ? 'R' : 'C';
+        }
+        const tex = typeof document !== 'undefined' ? pistNoTex(no, harf) : null;
+        if (tex) {
+          const h = harf ? 1.66 : 0.95, P = path.at(sAt(2.65 + h / 2));
+          const pm = new T.Mesh(RA.geo('rwno' + (harf ? 'h' : ''), () => { const q = new T.PlaneGeometry(0.95, h); q.rotateX(-Math.PI / 2); return q; }), new T.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.8 }));
+          pm.position.set(P.x, 0.053, P.z); pm.rotation.y = Math.atan2(-Dx, -Dz); pm.renderOrder = 2; pm.receiveShadow = true; g.add(pm);
+        }
       }
       return RA.mergeStatic(g);
     }
@@ -672,14 +832,30 @@
       const m = mats();
       const root = new T.Group(), stat = new T.Group();
       const mode = this.mode || 'road', HW = HALF[mode];
+      // havalimanı gece / akşam: mavi kenar ve yeşil orta çizgi ışıkları
+      const taksiIsik = mode === 'air' && this.hv && (this.hv.gece || this.havaAd === 'aksam');
+      // kavşak dolgusunun beton yarıçapı (kenar çizgileri burada biter)
+      const dolguR = (kind) => (kind === 'j' ? LV.C.JR + 0.35 : 1.15);
       for (const e of net.edges) {
         const path = new RA.Path(LV.geo.slicePts(e.st, e.s0, e.s1));
         const yf = (s) => e.y(e.s0 + (s / path.length) * e.len);
         if (mode === 'rail') { stat.add(new T.Mesh(ribbonY(path, -0.66, 0.66, yf, 0.04, 0.2), m.ballast)); this.elevated(stat, path, yf, HW); continue; }
         if (mode === 'air') {
-          stat.add(new T.Mesh(ribbonY(path, -1.14, 1.14, yf, 0.045, 0.2), m.concrete));
-          // tek sarı orta çizgi (eskiden her şeritte ve kavşak dönüşlerinde ayrı çizgiler ve mavi kenar ışıkları vardı)
-          if (path.length > 0.3) stat.add(new T.Mesh(ribbonY(path, -0.05, 0.05, yf, 0.058, 0.2), m.yline));
+          // taksi yolu: koyu asfalt omuz, beton gövde, tek sarı orta çizgi ve sarı kenar çizgileri (kavşak dolgusunda kesilir)
+          stat.add(new T.Mesh(ribbonY(path, -1.14, 1.14, yf, 0.042, 0.2), m.taxiShoulder));
+          stat.add(new T.Mesh(ribbonY(path, -0.8, 0.8, yf, 0.048, 0.2), m.taxiCore));
+          if (path.length > 0.3) stat.add(new T.Mesh(ribbonY(path, -0.035, 0.035, yf, 0.058, 0.2), m.yline));
+          const kes = (n) => (n.kind === 'j' || n.kind === 'joint' ? Math.sqrt(Math.max(0, dolguR(n.kind) ** 2 - 0.64)) : 0);
+          const c0 = kes(e.a), c1 = path.length - kes(e.b);
+          if (c1 - c0 > 0.2) {
+            const cp = path.slice(c0, c1), cy = (q) => yf(c0 + q);
+            for (const x of [-0.8, 0.8]) stat.add(new T.Mesh(ribbonY(cp, x - 0.022, x + 0.022, cy, 0.055, 0.2), m.yline));
+            if (taksiIsik) for (let q = 0.3; q < cp.length - 0.1; q += 0.9) {
+              const P = cp.at(q), Tn = cp.tan(q), y = cy(q);
+              for (const x of [-0.98, 0.98]) stat.add(mesh(RA.geo('txl', () => new T.SphereGeometry(0.035, 8, 6)), m.taxiMavi, P.x - Tn.z * x, y + 0.075, P.z + Tn.x * x, false));
+              stat.add(mesh(RA.geo('txc', () => new T.SphereGeometry(0.026, 8, 6)), m.taxiYesil, P.x, y + 0.062, P.z, false));
+            }
+          }
           this.elevated(stat, path, yf, HW);
           continue;
         }
@@ -739,7 +915,7 @@
         }
       }
       // türü seçilmemiş kesişim: iki yolun üst üste binen çizgi ve kaldırımları yerine temiz bir yüzey
-      const padM = mode === 'rail' ? m.ballast : mode === 'air' ? m.concrete : m.asphalt;
+      const padM = mode === 'rail' ? m.ballast : mode === 'air' ? m.taxiCore : m.asphalt;
       for (const c of net.crossings) {
         if (c.type !== 'pending' || c.kind !== 'road' || !c.ta) continue;
         const k = (HW + 0.11) / Math.max(0.45, Math.abs(c.ta.x * c.tb.z - c.ta.z * c.tb.x));
@@ -752,8 +928,10 @@
         if (mode === 'road' && n.kind === 'j') { if (n.round) this.roundJunction(stat, root, n, net, m); else this.roadJunction(stat, n, net, m); continue; }
         if (n.kind === 'j' || n.kind === 'joint') {
           // kavşak zemini: kolların arasını dolduran düz asfalt / balast / beton
-          const r = mode === 'rail' ? (n.kind === 'j' ? LV.C.JR + 0.25 : 0.7) : mode === 'air' ? (n.kind === 'j' ? LV.C.JR + 0.35 : 1.15) : n.kind === 'j' ? LV.C.JR + 0.02 : 0.9;
-          const pad = mesh(RA.geo('jpad' + r, () => { const c = new T.CircleGeometry(r, 32); c.rotateX(-Math.PI / 2); return c; }), padM, n.x, mode === 'road' ? 0.05 : 0.045, n.z, false); pad.receiveShadow = true; stat.add(pad);
+          const r = mode === 'rail' ? (n.kind === 'j' ? LV.C.JR + 0.25 : 0.7) : mode === 'air' ? dolguR(n.kind) : n.kind === 'j' ? LV.C.JR + 0.02 : 0.9;
+          const daire = (rr, mt, y) => { const pad = mesh(RA.geo('jpad' + rr.toFixed(3), () => { const c = new T.CircleGeometry(rr, 36); c.rotateX(-Math.PI / 2); return c; }), mt, n.x, y, n.z, false); pad.receiveShadow = true; stat.add(pad); };
+          if (mode === 'air') { daire(r + 0.34, m.taxiShoulder, 0.043); daire(r, m.taxiCore, 0.049); } // taksi yolu kavşağı: geniş beton dolgu, çevresinde omuz
+          else daire(r, padM, mode === 'road' ? 0.05 : 0.045);
           // kolların arasındaki köşeler: kaldırım kavisi
           if (n.kind === 'j' && mode === 'road') {
             const angs = n.arms.map((a) => a.ang).sort((p, q) => p - q);
@@ -803,6 +981,17 @@
           const ln = net.lanes.find((l) => l.e === arm.e && l.to === n);
           let side = -1;
           if (ln) { const E = ln.path.at(ln.len); side = Math.sign((E.x - n.x) * rx + (E.z - n.z) * rz) || -1; }
+          if (mode === 'air') {
+            // taksi yolu kavşağı: direk yerine yere gömülü durma çizgisi (kırmızı ışık sırası) ve gelen şeritte yeşil
+            // yönlendirme ışıkları; parıltı gelen şeridin üstünde, ışığın rengini taşır
+            const mk = (col) => new T.MeshStandardMaterial({ color: 0x111111, emissive: col, emissiveIntensity: 0.08, roughness: 0.3 });
+            const red = mk(0xff2a1f), amber = mk(0xffb400), green = mk(0x22e06a), R = LV.C.JR + 0.45, lo = side * LV.C.LO;
+            for (let k = -2; k <= 2; k++) { const b = new T.Mesh(RA.geo('sbar', () => new T.SphereGeometry(0.045, 8, 6)), red); b.position.set(n.x + dx * R + rx * k * 0.3, 0.07, n.z + dz * R + rz * k * 0.3); root.add(b); }
+            for (const q of [0.4, 0.8]) { const b = new T.Mesh(RA.geo('sbar', () => new T.SphereGeometry(0.045, 8, 6)), green); b.position.set(n.x + dx * (R - q) + rx * lo, 0.07, n.z + dz * (R - q) + rz * lo); root.add(b); }
+            const glow = RA.glowSprite(0xff3b2f, 0.5, 0.65); glow.position.set(n.x + dx * R + rx * lo, 0.12, n.z + dz * R + rz * lo); root.add(glow);
+            this.lamps.push({ n, e: arm.e.id, red, amber, green, glow, air: true });
+            continue;
+          }
           const R = (mode === 'road' ? LV.C.JR : LV.C.JR + 0.2) + 0.75, off = mode === 'air' ? 1.35 : mode === 'rail' ? 0.95 : 1.12;
           const x = n.x + dx * R + rx * side * off, z = n.z + dz * R + rz * side * off;
           const grp = new T.Group(); grp.position.set(x, 0, z); grp.rotation.y = -Math.atan2(dz, dx); // yerel +x: koldan dışarı (gelen araca bakar)
@@ -860,6 +1049,8 @@
         o.position.set(tr.x, 0, tr.z); tg.add(o);
       }
       root.add(RA.mergeStatic(tg));
+      this.radar = this.tulum = null;
+      if (mode === 'air') this.airSus(level, net, root);
       // bağlanan binaların giriş işareti kaybolur
       for (const bn of net.bNodes) if (bn.bld.anchor) bn.bld.anchor.visible = bn.deg === 0;
       // otobüs hattı açık evler: önünde mavi durak tabelası
@@ -883,6 +1074,74 @@
       }
       this.scene.add(root);
       this.roads = root;
+    }
+
+    // havalimanı çevresi (her yol çiziminde yeniden): tahta kenarında tel çit, yan yana kapıların terminallerini birleştiren
+    // bina, kontrol kulesi, hangar, rüzgâr tulumu, PAPI ışıkları, gece apron projektörleri. Oyuncunun yolu üstüne
+    // gelen parça konmaz (çit o noktada açılır).
+    airSus(level, net, root) {
+      const m = mats(), st = new T.Group(), BW = LV.C.W, BD = LV.C.D;
+      const yakin = (x, z, r) => net.S.some((q) => x > q.bb[0] - r && x < q.bb[2] + r && z > q.bb[1] - r && z < q.bb[3] + r && LV.geo.nearest(q, x, z).d < r);
+      const pistler = net.rails.filter((r) => r.def.runway);
+      const engel = (x, z) => (level.water || []).some((p) => LV.geo.inPoly(p, x, z)) || (level.hills || []).some((p) => LV.geo.inPoly(p, x, z) || polyDist(p, x, z) < HILL_B);
+      // çit: 1 m arayla direk, iki sıra tel; pist ağızlarında ve yolların geçtiği yerde açık
+      const xs = BW / 2 - 0.3, zs = BD / 2 - 0.3;
+      const kenarlar = [[[-xs, -zs], [xs, -zs]], [[xs, -zs], [xs, zs]], [[xs, zs], [-xs, zs]], [[-xs, zs], [-xs, -zs]]];
+      for (const [[ax, az], [bx, bz]] of kenarlar) {
+        const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 1.0)), dirs = [];
+        for (let i = 0; i <= n; i++) {
+          const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n;
+          const ok = !yakin(x, z, 1.3) && !engel(x, z) && !pistler.some((r) => LV.geo.nearest(r, x, z).d < 1.8);
+          dirs.push(ok ? { x, z } : null);
+          if (ok) st.add(mesh(RA.geo('cdirek', () => new T.CylinderGeometry(0.018, 0.022, 0.5, 6)), m.fence, x, 0.25, z, false));
+        }
+        for (let i = 0; i < dirs.length - 1; i++) {
+          const a = dirs[i], b = dirs[i + 1]; if (!a || !b) continue;
+          for (const y of [0.22, 0.44]) { const t = mesh(RA.geo('ctel', () => new T.BoxGeometry(1, 0.012, 0.012)), m.fence, (a.x + b.x) / 2, y, (a.z + b.z) / 2, false); t.scale.x = Math.hypot(b.x - a.x, b.z - a.z); t.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); st.add(t); }
+        }
+      }
+      // terminal: aynı yöne bakan yan yana kapıların binaları arasına bağlantı binası
+      const kapilar = level.blds.filter((b) => b.role === 'gate'), siralar = new Map();
+      for (const b of kapilar) { const key = b.ux + ',' + b.uz + ',' + Math.round((b.x * b.ux + b.z * b.uz) * 2); if (!siralar.has(key)) siralar.set(key, []); siralar.get(key).push(b); }
+      for (const sira of siralar.values()) {
+        const vk = (b) => b.x * b.uz - b.z * b.ux;
+        sira.sort((a, b) => vk(a) - vk(b));
+        for (let i = 0; i < sira.length - 1; i++) {
+          const A = sira[i], B = sira[i + 1], bos = vk(B) - vk(A) - (A.w + 0.4) / 2 - (B.w + 0.4) / 2;
+          if (bos < 0.05 || bos > 6.5) continue;
+          const cx = (A.x + B.x) / 2 - A.ux * 0.42, cz = (A.z + B.z) / 2 - A.uz * 0.42, ang = Math.atan2(A.ux, A.uz);
+          let kapali = false;
+          for (let t = 0; t <= 1.001; t += 0.25) { const x = A.x + (B.x - A.x) * t - A.ux * 0.42, z = A.z + (B.z - A.z) * t - A.uz * 0.42; if (yakin(x, z, 1.5)) kapali = true; }
+          if (kapali) continue;
+          const bg = new T.Group(); bg.position.set(cx, 0, cz); bg.rotation.y = ang;
+          bg.add(mesh(rb(bos + 0.04, 0.5, 0.72, 0.02), m.termCam, 0, 0.29, -0.05));
+          bg.add(mesh(rb(bos + 0.08, 0.07, 0.82, 0.02), m.term, 0, 0.56, -0.05));
+          bg.add(mesh(rb(bos + 0.04, 0.04, 0.74, 0.01), m.term, 0, 0.02, -0.05, false));
+          st.add(bg);
+        }
+      }
+      // PAPI: pist yanında dört kutu ışık
+      const Y = this.airYer || {};
+      for (const u of Y.papi || []) {
+        if (yakin(u.x, u.z, 0.6)) continue;
+        const k = mesh(rb(0.12, 0.07, 0.1, 0.015), RA.mat(0x2d3036), u.x, 0.045, u.z, false); k.rotation.y = u.a; st.add(k);
+        st.add(mesh(RA.geo('papil', () => new T.SphereGeometry(0.035, 8, 6)), u.kirmizi ? m.papiR : m.papiW, u.x, 0.1, u.z, false));
+      }
+      root.add(RA.mergeStatic(st));
+      if (Y.kule && !yakin(Y.kule.x, Y.kule.z, 1.6)) { const k = M.kule(); k.position.set(Y.kule.x, 0, Y.kule.z); k.rotation.y = Y.kule.a; root.add(k); this.radar = k.userData.radar; }
+      if (Y.hangar && !yakin(Y.hangar.x, Y.hangar.z, 2.0)) { const h = M.hangar(); h.position.set(Y.hangar.x, 0, Y.hangar.z); h.rotation.y = Y.hangar.a; root.add(h); }
+      if (Y.tulum && !yakin(Y.tulum.x, Y.tulum.z, 0.9)) { const t = M.ruzgarTulumu(); t.position.set(Y.tulum.x, 0, Y.tulum.z); t.rotation.y = 0.6; root.add(t); this.tulum = t.userData.tulum; }
+      // gece: her kapının apronunda yüksek projektör direği ve yerde ışık havuzu
+      if (this.hv && this.hv.gece) {
+        const direkM = RA.mat(0x8d949b, { roughness: 0.5, metalness: 0.4 });
+        for (const b of kapilar) {
+          const vx = b.uz, vz = -b.ux, x = b.x - vx * (b.w / 2 + 0.45) + b.ux * 2.9, z = b.z - vz * (b.w / 2 + 0.45) + b.uz * 2.9;
+          if (yakin(x, z, 1.3)) continue;
+          root.add(mesh(RA.geo('adirek', () => new T.CylinderGeometry(0.035, 0.05, 2.2, 8)), direkM, x, 1.1, z, false));
+          const gl = RA.glowSprite(0xfff0d0, 1.6, 0.9); gl.position.set(x, 2.25, z); gl.renderOrder = 6; root.add(gl);
+          const pool = RA.glowDecal(0xffe6b8, 4.2, 4.2, 0.5); pool.position.set(x + vx * 1.1, 0.075, z + vz * 1.1); root.add(pool);
+        }
+      }
     }
 
     // döner kavşak: halka asfalt, ortada çimenli ada (kaldırımlı, çalılı), kollar arasında dış kaldırım,
@@ -1043,6 +1302,38 @@
       this.scene.add(g); this.hintG = g;
     }
 
+    // Kapıdaki uçak (oyun zamanlaması değişmez; kapıda kalış süresi içinde): girişte duran uçak 0,4 m yanaşır, körük
+    // takılır, yer araçları gelir; kalkıştan 1,25 sn önce körük çekilir, çekici burna bağlanır ve uçağı geri iterek
+    // 180° döndürür. Kalkışta uçak girişte, yüzü taksi yoluna dönük durur; taksi eden uçak tam buradan yola çıkar.
+    // Çekici ayrılıp yana çekilir.
+    kapiKare(h, b, sim, dt) {
+      const DQ = LV.Sim.kapiSure ? LV.Sim.kapiSure(sim.level) : 2.5, U = LV.UCAK || { olcek: 0.72 }, zS = 1.3, zE = 1.7;
+      const tq = h.queue.length ? h.queue[0] : null; if (tq != null) b.sonTq = tq;
+      const td = tq != null ? tq - sim.t : b.sonTq != null ? b.sonTq - sim.t : -9, ta = tq != null ? sim.t - (tq - DQ) : 9;
+      // aynı kapıdan önceki uçak hâlâ çıkıştaysa sıradaki gösterilmez
+      const cikista = sim.cars.some((c) => c.house === h && c.idx === 0 && !c.fade && c.s < 2.6);
+      const pk = b.parked, gor = h.queue.length + h.pending > 0 && !cikista;
+      pk.visible = gor;
+      let z = zS, yaw = Math.PI / 2;
+      if (ta < 0.4) z = zE - (zE - zS) * (1 - (1 - ta / 0.4) * (1 - ta / 0.4));
+      if (td < 1.0) { const k = RA.smooth(1 - Math.max(0, td)); z = zS + (zE - zS) * k; yaw = Math.PI / 2 + Math.PI * k; }
+      pk.position.z = z; pk.rotation.y = yaw;
+      const binis = gor && ta > 0.35 && td > 1.3;
+      if (b.servis) b.servis.visible = binis;
+      if (b.koruk) { const k = b.koruk, hd = binis ? k.a1 : k.a0; k.g.rotation.y += (hd - k.g.rotation.y) * Math.min(1, dt * 7); }
+      // çekici: burna bağlı (geri itme), sonra sağa çekilip kaybolur
+      const tg = b.cekici; if (!tg) return;
+      const d = 0.93 * U.olcek + 0.2;
+      if (td <= 1.25 && td > 0 && gor) {
+        tg.visible = true; tg.scale.setScalar(Math.min(1, (1.25 - td) / 0.15));
+        tg.position.set(Math.cos(yaw) * d, 0.03, z - Math.sin(yaw) * d); tg.rotation.y = yaw + Math.PI;
+      } else if (td <= 0 && td > -1.0 && b.sonTq != null) {
+        const q = -td, k = RA.smooth(q / 0.3);
+        tg.visible = true; tg.scale.setScalar(q > 0.75 ? Math.max(0.01, 1 - (q - 0.75) / 0.25) : 1);
+        tg.position.set(q * 1.4, 0.03, zE + d - k * 0.25); tg.rotation.y = Math.PI / 2 - (Math.PI / 2) * k;
+      } else tg.visible = false;
+    }
+
     /* ---------- her kare: ışıklar, bariyerler, bekleyen sayıları ---------- */
     frame(sim, now, running) {
       const dt = this.lastNow ? Math.min(0.05, Math.max(0, now - this.lastNow)) : 0.016; this.lastNow = now;
@@ -1053,7 +1344,8 @@
         const ph = ctl.n.phases.findIndex((p) => p.includes(L.e));
         const st = ph === ctl.cur ? (ctl.clearing ? 'amber' : 'green') : 'red';
         L.red.emissiveIntensity = st === 'red' ? 2.6 : 0.08; L.amber.emissiveIntensity = st === 'amber' ? 2.6 : 0.08; L.green.emissiveIntensity = st === 'green' ? 2.6 : 0.08;
-        L.glow.material.color.setHex(st === 'green' ? 0x3bff7a : st === 'amber' ? 0xffc23a : 0xff3b2f); L.glow.position.y = st === 'red' ? 1.13 : st === 'amber' ? 1.02 : 0.91;
+        L.glow.material.color.setHex(st === 'green' ? 0x3bff7a : st === 'amber' ? 0xffc23a : 0xff3b2f);
+        if (!L.air) L.glow.position.y = st === 'red' ? 1.13 : st === 'amber' ? 1.02 : 0.91;
       }
       if (this.gates) for (const gt of this.gates) {
         const gs = sim.gateSt && sim.gateSt.get(gt.key); const a = gs ? gs.arm : 0;
@@ -1063,12 +1355,14 @@
       }
       for (const h of sim.houses || []) {
         const b = h.b;
-        if (b.parked) b.parked.visible = h.queue.length + h.pending > 0; // kapıda yanaşmış uçak
+        if (b.parked) this.kapiKare(h, b, sim, dt);
         if (!b.pend) continue;
         const n = Math.min(h.pending, LV.Sim.PENDING_CAP);
         if (n !== b.pendN) { b.pendN = n; b.pend.material.map = pendTex(n, LV.Sim.PENDING_CAP); b.pend.material.needsUpdate = true; }
         b.pend.visible = running || n > 0;
       }
+      if (this.radar) this.radar.rotation.y = now * 1.6;
+      if (this.tulum) { this.tulum.rotation.y = Math.sin(now * 0.7) * 0.18; this.tulum.rotation.z = -0.12 + Math.sin(now * 1.9) * 0.05; }
       if (this.cloudG) for (const c of this.cloudG.children) c.position.x = c.userData.x0 + Math.sin(now * c.userData.v * 0.3) * 2.5;
       if (this.planG) for (const o of this.planG.children) if (o.isSprite) o.position.y = 2.7 + Math.sin(now * 3 + o.userData.bob) * 0.15;
       if (this.spotL) for (const s of this.spotL) {

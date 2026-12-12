@@ -426,49 +426,178 @@
   };
 
   /* ================= HAVA ================= */
+  // Yolcu uçağı (dar gövde, A320/737 oranları): gövdenin üst yarısı ve kuyruk havayolu renginde, karın beyaz;
+  // ok açılı alçak kanat gri, kanat ucu (winglet) ve motorlar renkli. Yukarıdan bakınca renk gövde, kuyruk,
+  // motorlar ve kanat uçlarından okunur; üstündeki rozet rengin şeklini de gösterir.
+  // Ölçüler: burun +x 0.93, kuyruk -1.22, kanat açıklığı 1.9; iniş takımı tekerlekleri y = -0.32'ye değer.
+  const UCAK_GRI = mat(0xc9ced4, { roughness: 0.45, metalness: 0.15 });
+  const UCAK_BEYAZ = mat(0xf6f6f2, { roughness: 0.35 });
+  const UCAK_KOYU = mat(0x3a4652, { roughness: 0.5 });
+  // z'de aynalanmış geometri (negatif ölçek birleştirmede yüzleri ters çevirirdi: kanat siyah görünüyordu)
+  const aynaZ = (ad, kur) => RA.geo(ad + ':z-', () => {
+    const q = kur().clone(); q.scale(1, 1, -1);
+    if (q.index) { const a = q.index.array; for (let i = 0; i < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; } }
+    else { const P = q.attributes.position; for (let i = 0; i < P.count; i += 3) for (const at of Object.values(q.attributes)) { const n = at.itemSize, a = at.array; for (let k = 0; k < n; k++) { const t = a[(i + 1) * n + k]; a[(i + 1) * n + k] = a[(i + 2) * n + k]; a[(i + 2) * n + k] = t; } } }
+    q.computeVertexNormals(); return q;
+  });
   M.plane = function (livery) {
     const g = new T.Group();
     g.rotation.order = 'YZX';
     const body = new T.Group(); g.add(body);
-    const white = mat(0xf6f6f2, { roughness: 0.35 });
     const tailM = mat(livery, { roughness: 0.4 });
-    // gövde ve kanatlar renkli: yukarıdan bakınca uçak açık renkli taksi yolunda kaybolmaz (eskiden beyazdı)
-    const fus = mesh(RA.geo('fus', () => new T.CylinderGeometry(0.15, 0.15, 1.3, 16)), tailM, 0, 0, 0); fus.rotation.z = Math.PI / 2; body.add(fus);
-    const nose = mesh(RA.geo('nose', () => { const s = new T.SphereGeometry(0.15, 16, 10); s.scale(1.9, 1, 1); return s; }), white, 0.63, -0.005, 0); body.add(nose);
-    const tail = mesh(RA.geo('tailc', () => new T.ConeGeometry(0.15, 0.55, 16)), tailM, -0.9, 0.04, 0); tail.rotation.z = Math.PI / 2; tail.scale.set(1, 1, 0.85); body.add(tail);
-    // kokpit camı ve pencere şeridi
-    body.add(mesh(rb(0.12, 0.05, 0.2, 0.02), GLASS, 0.82, 0.07, 0, false));
-    body.add(mesh(rb(1.15, 0.035, 0.305, 0.015), mat(0x2d3a4a), -0.02, 0.05, 0, false));
-    body.add(mesh(rb(1.3, 0.04, 0.31, 0.02), tailM, -0.05, -0.07, 0, false));
-    // kanatlar (ok açılı)
-    const wingShape = new T.Shape();
-    wingShape.moveTo(0.18, 0); wingShape.lineTo(-0.12, 0.92); wingShape.lineTo(-0.3, 0.92); wingShape.lineTo(-0.28, 0); wingShape.lineTo(0.18, 0);
-    const wg = RA.geo('wing', () => { const e = new T.ExtrudeGeometry(wingShape, { depth: 0.04, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1 }); e.rotateX(Math.PI / 2); return e; });
-    for (const sz of [1, -1]) {
-      const w = mesh(wg, tailM, 0.05, -0.06, 0); w.scale.z = sz; body.add(w);
-      const eng = mesh(RA.geo('eng', () => new T.CylinderGeometry(0.065, 0.075, 0.28, 12)), tailM, 0.12, -0.14, sz * 0.38); eng.rotation.z = Math.PI / 2; body.add(eng);
-      const tip = new T.Mesh(RA.geo('tip', () => new T.SphereGeometry(0.035, 8, 6)), RA.glow(sz > 0 ? 0x33ff66 : 0xff3333, 2.5));
-      tip.position.set(-0.2, -0.04, sz * 0.93); body.add(tip);
+    // gövde: beyaz karın + renkli üst yarı (biraz daha geniş yarım silindir)
+    const fus = mesh(RA.geo('fus2', () => new T.CylinderGeometry(0.14, 0.14, 1.36, 18)), UCAK_BEYAZ, -0.05, 0, 0); fus.rotation.z = Math.PI / 2; body.add(fus);
+    const ust = mesh(RA.geo('fusUst', () => new T.CylinderGeometry(0.143, 0.143, 1.36, 18, 1, true, -0.12, Math.PI + 0.24)), tailM, -0.05, 0, 0); ust.rotation.z = Math.PI / 2; body.add(ust);
+    // burun (radom) ve kokpit camı
+    const nose = mesh(RA.geo('nose2', () => { const q = new T.SphereGeometry(0.14, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2); q.rotateZ(-Math.PI / 2); q.scale(2.1, 1, 1); return q; }), tailM, 0.63, 0, 0); body.add(nose);
+    const cam = mesh(RA.geo('kokpit2', () => new T.BoxGeometry(0.07, 0.022, 0.15)), GLASS, 0.765, 0.097, 0, false); cam.rotation.z = -0.62; body.add(cam);
+    // kuyruk konisi: hafif yukarı kalkık
+    const tail = mesh(RA.geo('tailc2', () => { const q = new T.CylinderGeometry(0.04, 0.14, 0.52, 18); q.rotateZ(Math.PI / 2); return q; }), tailM, -0.99, 0.035, 0); tail.rotation.z = -0.12; body.add(tail);
+    // pencere şeritleri (iki yan) ve kapılar
+    for (const z of [-0.141, 0.141]) {
+      body.add(mesh(rb(1.08, 0.016, 0.004, 0.002), UCAK_KOYU, -0.1, 0.045, z, false));
+      for (const x of [0.48, -0.66]) body.add(mesh(rb(0.035, 0.08, 0.004, 0.003), UCAK_KOYU, x, 0.025, z * 1.005, false));
     }
-    // kuyruk
-    const finShape = new T.Shape(); finShape.moveTo(0, 0); finShape.lineTo(-0.32, 0.42); finShape.lineTo(-0.44, 0.42); finShape.lineTo(-0.36, 0); finShape.lineTo(0, 0);
-    const fin = mesh(RA.geo('fin', () => new T.ExtrudeGeometry(finShape, { depth: 0.03, bevelEnabled: false })), tailM, -0.8, 0.08, -0.015); body.add(fin);
-    const stabShape = new T.Shape(); stabShape.moveTo(0, 0); stabShape.lineTo(-0.16, 0.36); stabShape.lineTo(-0.26, 0.36); stabShape.lineTo(-0.24, 0); stabShape.lineTo(0, 0);
-    const sg = RA.geo('stab', () => { const e = new T.ExtrudeGeometry(stabShape, { depth: 0.025, bevelEnabled: false }); e.rotateX(Math.PI / 2); return e; });
-    for (const sz of [1, -1]) { const s = mesh(sg, white, -0.86, 0.03, 0); s.scale.z = sz; body.add(s); }
-    // iniş takımı
+    // kanatlar: ok açılı, hafif yukarı (dihedral); kök gövdenin altında
+    const wingShape = new T.Shape();
+    wingShape.moveTo(0.24, 0); wingShape.lineTo(-0.2, 0.95); wingShape.lineTo(-0.34, 0.95); wingShape.lineTo(-0.3, 0.2); wingShape.lineTo(-0.36, 0); wingShape.lineTo(0.24, 0);
+    const kanat = () => { const e = new T.ExtrudeGeometry(wingShape, { depth: 0.03, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 1 }); e.rotateX(Math.PI / 2); e.rotateX(-0.07); return e; };
+    const wg = { 1: RA.geo('wing2', kanat), '-1': aynaZ('wing2', kanat) };
+    for (const sz of [1, -1]) {
+      const w = mesh(wg[sz], UCAK_GRI, 0.02, -0.075, 0); body.add(w);
+      // kanat ucu (winglet) renkli
+      const wl = mesh(RA.geo('winglet', () => { const sh = new T.Shape(); sh.moveTo(0, 0); sh.lineTo(-0.1, 0.16); sh.lineTo(-0.16, 0.16); sh.lineTo(-0.13, 0); sh.lineTo(0, 0); return new T.ExtrudeGeometry(sh, { depth: 0.018, bevelEnabled: false }); }), tailM, -0.18, -0.02, sz * 0.955 - 0.009); body.add(wl);
+      // motor: kanadın önünde, altında; renkli kaporta, koyu hava girişi, pilon
+      const ez = sz * 0.36;
+      const eng = mesh(RA.geo('eng2', () => { const q = new T.CylinderGeometry(0.068, 0.078, 0.3, 14); q.rotateZ(Math.PI / 2); return q; }), tailM, 0.16, -0.15, ez); body.add(eng);
+      body.add(mesh(RA.geo('engIn', () => { const q = new T.CylinderGeometry(0.062, 0.062, 0.01, 14); q.rotateZ(Math.PI / 2); return q; }), UCAK_KOYU, 0.312, -0.15, ez, false));
+      body.add(mesh(rb(0.2, 0.06, 0.025, 0.01), UCAK_GRI, 0.1, -0.1, ez, false));
+      const tip = new T.Mesh(RA.geo('tip', () => new T.SphereGeometry(0.035, 8, 6)), RA.glow(sz > 0 ? 0x33ff66 : 0xff3333, 2.5));
+      tip.position.set(-0.24, -0.01, sz * 0.96); body.add(tip);
+    }
+    // dikey kuyruk (renkli) ve yatay dengeleyiciler
+    const finShape = new T.Shape(); finShape.moveTo(0, 0); finShape.lineTo(-0.3, 0.44); finShape.lineTo(-0.44, 0.44); finShape.lineTo(-0.4, 0); finShape.lineTo(0, 0);
+    const fin = mesh(RA.geo('fin2', () => new T.ExtrudeGeometry(finShape, { depth: 0.026, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 1 })), tailM, -0.82, 0.1, -0.013); body.add(fin);
+    const stabShape = new T.Shape(); stabShape.moveTo(0, 0); stabShape.lineTo(-0.16, 0.38); stabShape.lineTo(-0.26, 0.38); stabShape.lineTo(-0.25, 0); stabShape.lineTo(0, 0);
+    const dengeleyici = () => { const e = new T.ExtrudeGeometry(stabShape, { depth: 0.022, bevelEnabled: false }); e.rotateX(Math.PI / 2); e.rotateX(-0.1); return e; };
+    const sg = { 1: RA.geo('stab2', dengeleyici), '-1': aynaZ('stab2', dengeleyici) };
+    for (const sz of [1, -1]) body.add(mesh(sg[sz], tailM, -0.9, 0.05, 0));
+    // iniş takımı: burun dikmesi (çift teker) ve iki ana takım (çift teker)
     const gear = new T.Group();
-    for (const [x, z] of [[0.55, 0], [-0.05, 0.12], [-0.05, -0.12]]) {
-      gear.add(mesh(cyl(0.012, 0.16, 6), DARK, x, -0.2, z));
-      const w = wheel(0.04, 0.04); w.position.set(x, -0.28, z); gear.add(w);
+    gear.add(mesh(cyl(0.012, 0.2, 6), DARK, 0.6, -0.2, 0));
+    for (const z of [-0.035, 0.035]) { const w = wheel(0.04, 0.03); w.position.set(0.6, -0.28, z); gear.add(w); }
+    for (const sz of [1, -1]) {
+      gear.add(mesh(cyl(0.016, 0.2, 6), DARK, -0.1, -0.2, sz * 0.15));
+      for (const x of [-0.05, -0.15]) { const w = wheel(0.045, 0.045); w.position.set(x, -0.275, sz * 0.15); gear.add(w); }
     }
     gear.visible = false; body.add(gear);
+    gear.traverse((o) => { if (o.isMesh) o.userData.keep = true; });
     // ışıklar
-    const strobe = RA.glowSprite(0xffffff, 0.5, 0); strobe.position.set(-1.0, 0.25, 0); body.add(strobe);
-    const landing = RA.glowSprite(0xfff3c8, 0.9, 0); landing.position.set(0.95, -0.05, 0); body.add(landing);
-    const beacon = RA.glowSprite(0xff4a3a, 0.4, 0.8); beacon.position.set(0, 0.2, 0); body.add(beacon);
+    const strobe = RA.glowSprite(0xffffff, 0.5, 0); strobe.position.set(-1.1, 0.42, 0); body.add(strobe);
+    const landing = RA.glowSprite(0xfff3c8, 0.9, 0); landing.position.set(0.98, -0.05, 0); body.add(landing);
+    const beacon = RA.glowSprite(0xff4a3a, 0.4, 0.8); beacon.position.set(-0.1, 0.18, 0); body.add(beacon);
     g.userData = { body, gear, strobe, landing, beacon };
     body.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+    // hareketsiz parçalar malzemeye göre birleşir (uçak başına ~8 çizim); iniş takımı ayrı kalır (aç/kapa)
+    const merged = RA.mergeStatic(body);
+    merged.children.forEach((m) => { m.castShadow = false; m.receiveShadow = false; });
+    body.add(merged);
+    return g;
+  };
+
+  /* ================= HAVALİMANI YER ARAÇLARI VE YAPILARI (dünya ölçüsünde: uçak ~1.7 m) ================= */
+  const SARI_YA = mat(0xf2c230, { roughness: 0.55 });
+  const BEYAZ_YA = mat(0xf2f2ee, { roughness: 0.5 });
+  const GRI_YA = mat(0x6d747c, { roughness: 0.6 });
+  const tekerYa = (g, x, z, r) => { const w = wheel(r || 0.026, 0.022); w.position.set(x, r || 0.026, z); g.add(w); };
+  // geri itme çekicisi: alçak, sarı gövde, arkada küçük kabin; +x ileri (uçağa doğru)
+  M.tug = function () {
+    const g = new T.Group();
+    g.add(mesh(rb(0.3, 0.06, 0.15, 0.015), SARI_YA, 0, 0.055, 0));
+    g.add(mesh(rb(0.08, 0.06, 0.12, 0.01), GLASS, -0.09, 0.11, 0, false));
+    g.add(mesh(rb(0.09, 0.012, 0.13, 0.004), DARK, -0.09, 0.145, 0, false));
+    g.add(mesh(rb(0.12, 0.012, 0.02, 0.004), DARK, 0.2, 0.04, 0, false)); // çeki demiri
+    for (const x of [-0.09, 0.09]) for (const z of [-0.07, 0.07]) tekerYa(g, x, z, 0.03);
+    const isik = RA.glowSprite(0xffb020, 0.18, 0.9); isik.position.set(-0.09, 0.17, 0); g.add(isik); g.userData.isik = isik;
+    return RA.compact(g);
+  };
+  // bagaj treni: çekici ve iki bagaj arabası (renkli bavullar)
+  M.bagajTreni = function () {
+    const g = new T.Group();
+    g.add(mesh(rb(0.12, 0.05, 0.08, 0.012), BEYAZ_YA, 0.2, 0.05, 0));
+    g.add(mesh(rb(0.05, 0.05, 0.07, 0.008), GLASS, 0.17, 0.095, 0, false));
+    tekerYa(g, 0.24, -0.04, 0.02); tekerYa(g, 0.24, 0.04, 0.02); tekerYa(g, 0.16, -0.04, 0.02); tekerYa(g, 0.16, 0.04, 0.02);
+    const bav = [0x2f7fe0, 0xd8432f, 0x22a45a, 0x2d3036, 0x9050d8];
+    for (const [k, x] of [[0, 0.04], [1, -0.13]]) {
+      g.add(mesh(rb(0.15, 0.015, 0.09, 0.004), GRI_YA, x, 0.035, 0));
+      for (let i = 0; i < 3; i++) g.add(mesh(rb(0.04, 0.035, 0.06, 0.006), mat(bav[(i + k * 2) % bav.length]), x - 0.045 + i * 0.045, 0.06, (i % 2 ? 0.01 : -0.01), false));
+      tekerYa(g, x - 0.05, -0.04, 0.016); tekerYa(g, x - 0.05, 0.04, 0.016); tekerYa(g, x + 0.05, -0.04, 0.016); tekerYa(g, x + 0.05, 0.04, 0.016);
+    }
+    return RA.compact(g);
+  };
+  // yakıt kamyonu: beyaz kabin, gümüş tank
+  M.yakitKamyonu = function () {
+    const g = new T.Group();
+    g.add(mesh(rb(0.12, 0.1, 0.13, 0.02), BEYAZ_YA, 0.21, 0.09, 0));
+    g.add(mesh(rb(0.02, 0.05, 0.11, 0.006), GLASS, 0.272, 0.11, 0, false));
+    const tank = mesh(RA.geo('ytank', () => { const q = new T.CylinderGeometry(0.065, 0.065, 0.34, 14); q.rotateZ(Math.PI / 2); return q; }), STEEL, -0.04, 0.11, 0); g.add(tank);
+    g.add(mesh(rb(0.42, 0.03, 0.12, 0.01), DARK, 0.02, 0.04, 0));
+    g.add(mesh(rb(0.3, 0.02, 0.135, 0.005), mat(0xd8432f), -0.04, 0.11, 0, false));
+    for (const x of [0.2, -0.08, -0.15]) { tekerYa(g, x, -0.06, 0.03); tekerYa(g, x, 0.06, 0.03); }
+    return RA.compact(g);
+  };
+  // bant yükleyici: bagaj ambarına uzanan eğik bant
+  M.bantYukleyici = function () {
+    const g = new T.Group();
+    g.add(mesh(rb(0.3, 0.04, 0.1, 0.01), BEYAZ_YA, 0, 0.05, 0));
+    g.add(mesh(rb(0.06, 0.05, 0.08, 0.01), GLASS, -0.1, 0.1, 0, false));
+    const bant = mesh(rb(0.34, 0.02, 0.06, 0.006), DARK, 0.04, 0.13, 0); bant.rotation.z = 0.32; g.add(bant);
+    for (const x of [-0.1, 0.1]) { tekerYa(g, x, -0.045, 0.025); tekerYa(g, x, 0.045, 0.025); }
+    return RA.compact(g);
+  };
+  // kontrol kulesi: alçak bina, gövde, camlı kabin ve dönen radar (userData.radar)
+  M.kule = function () {
+    const g = new T.Group(), st = new T.Group(); g.add(st);
+    const beton = mat(0xe6e2d8, { roughness: 0.85 });
+    st.add(mesh(rb(1.3, 0.45, 0.8, 0.04), beton, 0.15, 0.225, 0));
+    st.add(mesh(rb(1.1, 0.04, 0.08, 0.01), GLASS, 0.15, 0.26, 0.41, false));
+    st.add(mesh(RA.geo('kulegov', () => new T.CylinderGeometry(0.15, 0.19, 2.1, 14)), beton, -0.2, 1.05, 0));
+    st.add(mesh(RA.geo('kulebal', () => new T.CylinderGeometry(0.36, 0.3, 0.1, 8)), BEYAZ_YA, -0.2, 2.12, 0));
+    st.add(mesh(RA.geo('kulecam', () => new T.CylinderGeometry(0.38, 0.32, 0.3, 8)), mat(0x4f7fa0, { roughness: 0.12, metalness: 0.4 }), -0.2, 2.32, 0));
+    st.add(mesh(RA.geo('kulecat', () => new T.CylinderGeometry(0.42, 0.42, 0.06, 8)), mat(0x3d4249), -0.2, 2.5, 0));
+    st.add(mesh(cyl(0.012, 0.45, 6), DARK, -0.2, 2.75, 0));
+    RA.compact(st);
+    const isik = RA.glowSprite(0xff3b2f, 0.3, 0.95); isik.position.set(-0.2, 2.98, 0); g.add(isik);
+    // radar: binanın çatısında dönen anten
+    const radar = new T.Group(); radar.position.set(0.55, 0.45, 0);
+    radar.add(mesh(cyl(0.025, 0.25, 8), DARK, 0, 0.12, 0));
+    const ant = mesh(rb(0.06, 0.12, 0.5, 0.02), BEYAZ_YA, 0.03, 0.27, 0); ant.rotation.z = -0.25; radar.add(ant);
+    g.add(radar); g.userData.radar = radar;
+    return g;
+  };
+  // hangar: kemerli çatı, büyük kapı, yan ofis
+  M.hangar = function () {
+    const g = new T.Group();
+    const gov = mat(0xd9dde2, { roughness: 0.6, metalness: 0.2 });
+    const kemer = mesh(RA.geo('hkemer', () => { const q = new T.CylinderGeometry(0.85, 0.85, 2.4, 20, 1, false, 0, Math.PI); q.rotateZ(Math.PI / 2); q.scale(1, 0.7, 1); return q; }), gov, 0, 0.0, 0); g.add(kemer);
+    g.add(mesh(rb(0.06, 0.5, 1.5, 0.01), mat(0x8a939c, { roughness: 0.5, metalness: 0.4 }), 1.2, 0.3, 0, false));
+    g.add(mesh(rb(0.05, 0.06, 1.66, 0.01), mat(0x2f6fd6), 1.21, 0.6, 0, false));
+    g.add(mesh(rb(0.8, 0.4, 0.5, 0.03), mat(0xe9e4d6), -0.4, 0.2, 1.1));
+    g.add(mesh(rb(0.7, 0.05, 0.02, 0.01), GLASS, -0.4, 0.28, 1.36, false));
+    return RA.compact(g);
+  };
+  // rüzgâr tulumu: direk ve turuncu-beyaz halkalı tulum (+x rüzgârın estiği yön; userData.tulum sallanır)
+  M.ruzgarTulumu = function () {
+    const g = new T.Group();
+    g.add(mesh(cyl(0.015, 0.75, 6), mat(0xe6e6e0), 0, 0.375, 0));
+    const tl = new T.Group(); tl.position.set(0, 0.72, 0);
+    const tur = mat(0xff7a1a, { roughness: 0.7 }), bey = mat(0xf6f6f0, { roughness: 0.7 });
+    for (let i = 0; i < 4; i++) {
+      const r0 = 0.07 - i * 0.012, r1 = r0 - 0.012;
+      const h = mesh(RA.geo('tulum' + i, () => { const q = new T.CylinderGeometry(r1, r0, 0.09, 10, 1, true); q.rotateZ(-Math.PI / 2); return q; }), i % 2 ? bey : tur, 0.05 + i * 0.09, 0, 0);
+      h.material = h.material.clone(); h.material.side = T.DoubleSide; tl.add(h);
+    }
+    g.add(tl); g.userData.tulum = tl;
     return g;
   };
 })();

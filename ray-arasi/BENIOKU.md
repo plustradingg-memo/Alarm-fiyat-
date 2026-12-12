@@ -425,6 +425,29 @@ Havalimanında da **40 bölüm** ve dört bölge var: **Küçük havalimanı** (
 
 Yıldız kapıları ve yoğun saatler burada da var. Eski 6 bölüm ilk bölgeye yayıldı; kazandığın yıldızlar korunur.
 
+**Gerçekçi havalimanı görünümü** (oyun zamanlaması değişmedi; yalnız görüntü):
+
+- **Uçak:** dar gövdeli yolcu uçağı (beyaz gövde, kapı renginde kuyruk, motorlar, kanat ucu, ok açılı kanat, burun ve
+  ana iniş takımı, seyir ışıkları). Taksi eden, kapıda duran, inen, kalkan ve pistten geçen uçaklar aynı boyda.
+- **İniş:** uçak tahtanın dışından alçalır, burnu hafif yukarıda piste değer (tekerlek dumanı), yavaşlar, pist
+  çıkışından kıvrılıp İNİŞ noktasında durur; ikinci uçak bir uçak boyu geride sıraya girer. Taksi eden uçak bu
+  uçağın yerinden yola çıkar (birden belirmez). İniş gösterisi zamanlayıcıdan 2 sn önce başlar, uçak tam sıraya
+  girerken varır.
+- **Kapı:** terminal modülü (cam cephe, çatı, klima kutuları), yan yana kapıların arası bağlantı binası, park yeri
+  çizgileri. Uçak burnu terminale dönük yanaşır, **körük** takılır, bant yükleyici, bagaj treni ve yakıt kamyonu
+  gelir; kalkıştan önce körük çekilir, **çekici** uçağı geri iterek döndürür, sonra yana çekilip gider.
+- **Kalkış:** KALKIŞ noktasından piste kıvrılır, hizalanır, hızlanır, burnunu kaldırıp havalanır, tekerlekler
+  toplanır.
+- **Pist:** eşik çizgileri (piyano tuşları), yeşil eşik ışıkları, pist numarası (iniş yönünün pusula açısı; paralel
+  pistlerde L/C/R), nişan noktası ve konma bölgesi çizgileri, kesik orta çizgi, kenar ışıkları, PAPI ışıkları.
+- **Taksi yolu:** beton gövde, koyu asfalt omuz, sarı orta ve kenar çizgileri; kavşakta geniş beton dolgu ve direk
+  yerine yere gömülü kırmızı durma çizgisi (yeşilde yönlendirme ışıkları). Gece ve akşam mavi kenar, yeşil orta
+  çizgi ışıkları; gece kapılarda projektör direği.
+- **Çevre:** ağaç yok, biçilmiş çim şeritleri, tahta kenarında tel çit (pist ve yol geçen yerde açık), kontrol
+  kulesi (dönen radar), hangar, rüzgâr tulumu. Süsler örnek çözümün yollarından uzak yere konur; oyuncunun yolu
+  üstüne gelen süs gizlenir. İNİŞ / KALKIŞ noktalarında bekleme çizgisi ve pist levhaları, kapı tabelası terminalin
+  üstünde.
+
 | # | Bölüm | Harita | İçerik |
 |---|---|---|---|
 | | **Küçük havalimanı** (bölüm 1–10) | | |
