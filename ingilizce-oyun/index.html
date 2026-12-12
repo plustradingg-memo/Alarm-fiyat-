@@ -4308,10 +4308,11 @@ function partyNini(){
     // Ekranda boş kalan yükseklik kadar yer açılır (sayfa kaymaz); Nini o yerde, elin hemen üstünde durur.
     const body = sd.closest('.act-body'), kids = Array.from(body.children).filter(k => k.getBoundingClientRect().height > 0);
     const used = kids.reduce((h, k) => h + k.getBoundingClientRect().height, 0) + Math.max(0, kids.length - 1) * (parseFloat(getComputedStyle(body).rowGap) || 0);
-    const free = body.clientHeight - used - 10;
-    let size = Math.min(140, innerWidth * .4, free / 0.95);
+    // Nini'nin yüksekliği genişliğinin 1,1 katıdır; araya bir satır boşluğu da girer. Izgara alanlarıyla dizilen (yatay) bitiş ekranına araya öğe eklenmez.
+    const sdCs = getComputedStyle(sd), gap = parseFloat(sdCs.rowGap) || 0, free = body.clientHeight - used - gap - 12;
+    let size = Math.min(140, innerWidth * .4, (free + 6) / 1.1);
     p.classList.add('stay');
-    if (size >= 64){ p.style.width = size + 'px'; sd.insertBefore(p, sd.querySelector('.stop-done-ico')); }
+    if (size >= 64 && sdCs.gridTemplateAreas === 'none'){ p.style.width = size + 'px'; sd.insertBefore(p, sd.querySelector('.stop-done-ico')); }
     else {                                                     // yer çok darsa: elin üstünde, üstteki boşluğa taşarak (dokunmayı engellemez)
       size = 84; p.classList.add('float'); p.style.width = size + 'px';
       p.style.left = (ico.left + ico.width / 2 - sd.getBoundingClientRect().left) + 'px';
