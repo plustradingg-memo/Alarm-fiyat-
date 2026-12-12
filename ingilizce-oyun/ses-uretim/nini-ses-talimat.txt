@@ -1,0 +1,70 @@
+NINI İLE İNGİLİZCE — SES ÜRETİM TALİMATI
+(Türkçe not: Bu dosyayı ve nini-ses-listesi.csv dosyasını ses yapay zekâsına birlikte ver.
+Her satır için ayrı bir ses dosyası istenir; dosya adı "file" sütunundaki numara olmalı (0001.mp3 ...).
+Sesler gelince dosyaları bana numaralarıyla ver, ben uygulamaya yerleştiririm.)
+
+------------------------------------------------------------
+INSTRUCTIONS FOR THE VOICE GENERATOR (English)
+------------------------------------------------------------
+App: "Nini ile İngilizce", an English-learning app for Turkish children aged 4–9.
+The listener is a small child who is just starting English. Every line must be
+very clear, warm, friendly and a little slower than normal speech.
+
+FILE LIST: nini-ses-listesi.csv  (4302 lines, about 75,000 characters)
+  no            line number
+  file          output file name — use EXACTLY this name (0001.mp3, 0002.mp3 ...)
+  text_to_read  the exact words to say. Do not add, drop or change any word.
+  voice         who speaks (see VOICES)
+  style         normal / story / bedtime / letter sound (see STYLES)
+  note          extra direction for that line
+  section       app section (only for grouping; lines are ordered by importance)
+  app_key       internal key — do NOT read this column
+
+OUTPUT FORMAT
+  - One audio file per line, named as in "file".
+  - MP3, mono, 44.1 kHz or 24 kHz, 64–128 kbps.
+  - Trim silence: at most 0.1 s silence at the start and 0.2 s at the end.
+  - Same voice, same loudness and same microphone feel in every file
+    (normalize to about -16 LUFS).
+  - American English accent.
+
+VOICES
+  Narrator (Nini)  Main voice for almost all lines. Nini is a kind, cheerful owl
+                   who teaches the child. Warm young adult female voice, smiling,
+                   like a friendly preschool teacher. Not childish, not sing-song.
+                   The name "Nini" is pronounced "NEE-nee".
+  Lines marked "Narrator (Nini) + <character>": words inside “ ” are spoken by that
+  character, everything else (for example: says Max.) by the narrator.
+    Max          playful little boy (about 6)
+    Mimi         cheerful little girl (about 6)
+    Mum          gentle mother
+    Baby         tiny baby voice
+    Firefighter  friendly adult man
+    Duck, Rabbit, Mouse, Parrot, Bee, Bees, Ladybug, Penguin, Crab, Hedgehog,
+    Monkey, Sheep, Hen
+                 small animals: cute, light, higher voices
+    Turtle, Snail, Pig, Cow
+                 slow, calm, a bit lower voices
+    Camel, Elephant, Whale
+                 big animals: deep, slow, kind voices
+    Dragon       friendly (not scary) young dragon
+
+STYLES
+  normal        clear, friendly, about 90% of normal speed.
+  story         picture-book reading for a 4–5 year old: about 85% speed,
+                expressive, short pauses at full stops.
+  bedtime       bedtime story: soft, calm, almost a whisper, about 80% speed,
+                slow and sleepy. No excitement.
+  letter sound  ONLY the sound of the letter, never the letter name.
+                Example: /m/ = "mmm", NOT "em". /t/ = a short "t" puff,
+                NOT "tee" and NOT "tuh". The note column says each sound.
+
+IMPORTANT
+  - Single words (for example "Apple!", "Two!") must be one clean word with no
+    extra sounds before or after.
+  - Numbers, letters and animal noises (Moo!, Baa!, Hoot hoot!) are read exactly
+    as written.
+  - Do not translate anything. Do not add music or sound effects.
+  - Please send a small test first: lines 0001–0030 plus one "story",
+    one "bedtime" and two "letter sound" lines, so the voice can be approved
+    before making all 4302 files.
