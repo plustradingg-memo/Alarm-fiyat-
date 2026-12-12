@@ -1,11 +1,10 @@
 // Nini ile İngilizce — telefona kurulunca görünen simgeleri ve iPhone/iPad açılış ekranlarını üretir.
-// Nini, oyunda görünen 3B baykuştur: icons/bubu-3d.png (Microsoft Fluent Emoji 3D "Owl", MIT lisansı; boş kenarları kırpılmış).
-// Kaynak: https://github.com/microsoft/fluentui-emoji (assets/Owl/3D/owl_3d.png). Başlık yazısı oyunun yazı tipiyle yazılır.
+// Nini, oyundaki çizimin aynısıdır (index.html → owlSVG); sahne tools/nini-stage.mjs içinde çizilir. Başlık yazısı oyunun yazı tipiyle yazılır.
 //
 // Kullanım:  node tools/make-icons.mjs            (Playwright gerekli; çıktı icons/ klasörüne yazılır)
 //
 // Çıktı:
-//   icons/icon-192.png, icons/icon-512.png   — her yerde kullanılan simge (kare, kenara kadar gökyüzü)
+//   icons/icon-192.png, icons/icon-512.png   — her yerde kullanılan simge (kare, güneş ışınlı sarı zemin, el sallayan Nini)
 //   icons/maskable-512.png                    — Android'in daire/damla biçimine kırptığı simge (Nini güvenli alanın içinde)
 //   icons/apple-touch-icon.png (180)          — iPhone/iPad ana ekran simgesi
 //   icons/favicon-32.png                      — tarayıcı sekmesi
@@ -16,6 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { drawStage } from './nini-stage.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -51,39 +51,22 @@ const browser = await chromium.launch();
 const page = await (await browser.newContext({ viewport: { width: 400, height: 400 }, deviceScaleFactor: 1, colorScheme: 'light', reducedMotion: 'reduce' })).newPage();
 await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
 await page.evaluate(() => document.fonts.ready);
-const OWL = 'data:image/png;base64,' + fs.readFileSync(path.join(out, 'bubu-3d.png')).toString('base64');
-const OWL_AR = 178 / 224;                // kırpılmış resmin en/boy oranı
-await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important} #stage{position:fixed;left:0;top:0;z-index:99999;overflow:hidden;background:#AEE2FF}' });
+await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important} html,body{background:transparent!important} body::before{display:none!important} body>*:not(#stage):not(#nini-defs){visibility:hidden!important} #stage{visibility:visible!important;position:fixed;left:0;top:0;z-index:99999;overflow:hidden}' });
 
-// Sahne: gökyüzü, iki tepe, tepenin üstünde Nini; isteğe bağlı başlık. Ölçüler piksel olarak verilir.
+// Ölçüler piksel olarak verilir; sahnenin kendisi nini-stage.mjs içindedir.
 async function shot(file, w, h, o){
   await page.setViewportSize({ width: w, height: h });
-  await page.evaluate(({ w, h, o, OWL, OWL_AR }) => {
-    let st = document.getElementById('stage');
-    if (!st){ st = document.createElement('div'); st.id = 'stage'; document.body.appendChild(st); }
-    const s = Math.min(w, h), oh = o.owl * s, ow = oh * OWL_AR;
-    const ox = (w - ow) / 2, oy = o.owlTop * h;
-    const hill = o.hill * h;
-    st.style.width = w + 'px'; st.style.height = h + 'px';
-    st.style.background = o.transparent ? 'transparent' : '#AEE2FF';
-    st.innerHTML = (o.transparent ? '' : `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="position:absolute;inset:0">
-        <circle cx="${w * .82}" cy="${h * .16}" r="${s * .075}" fill="#FFE27A" opacity="${o.sun ? 1 : 0}"/>
-        <ellipse cx="${w * .22}" cy="${h - hill * .1}" rx="${w * .62}" ry="${hill}" fill="#86D873"/>
-        <ellipse cx="${w * .86}" cy="${h + hill * .08}" rx="${w * .56}" ry="${hill * .92}" fill="#62C25C"/></svg>`)
-      + `<img src="${OWL}" alt="" style="position:absolute;left:${ox}px;top:${oy}px;width:${ow}px;height:${oh}px">`
-      + (o.title ? `<div style="position:absolute;left:0;right:0;top:${oy + oh + s * .05}px;text-align:center;font:800 ${s * .085}px/1 'Baloo 2',sans-serif;color:#1E2A4A">Nini <span style="font-weight:700;color:#4D5C82">ile İngilizce</span></div>` : '');
-  }, { w, h, o, OWL, OWL_AR });
-  await page.waitForFunction(() => [...document.querySelectorAll('#stage img')].every(i => i.complete && i.naturalWidth));
-  await page.locator('#stage').screenshot({ path: path.join(out, file), omitBackground: !!o.transparent });
+  await page.evaluate(drawStage, { w, h, o });
+  await page.locator('#stage').screenshot({ path: path.join(out, file), omitBackground: o.bg === 'none' });
 }
 
-const ICON = { owl: .7, owlTop: .17, hill: .2 };
+const ICON = { bg: 'sun', owl: .93, owlTop: .075 };
 await shot('icon-512.png', 512, 512, ICON);
 await shot('icon-192.png', 192, 192, ICON);
 await shot('apple-touch-icon.png', 180, 180, ICON);
 // Kırpılan simgede güvenli alan, ortadaki %80'lik dairedir: Nini daha küçük ve ortada.
-await shot('maskable-512.png', 512, 512, { owl: .5, owlTop: .26, hill: .2 });
-await shot('favicon-32.png', 32, 32, { owl: .98, owlTop: .01, transparent: true });
+await shot('maskable-512.png', 512, 512, { bg: 'sun', owl: .62, owlTop: .2 });
+await shot('favicon-32.png', 32, 32, { bg: 'none', owl: 1, owlTop: .02 });
 
 const splash = [];
 for (const [cw, ch, r] of DEVICES){
@@ -91,7 +74,7 @@ for (const [cw, ch, r] of DEVICES){
     const w = (portrait ? cw : ch) * r, h = (portrait ? ch : cw) * r;
     const file = `splash/${w}x${h}.png`;
     if (!splash.some(x => x.file === file)){
-      await shot(file, w, h, portrait ? { owl: .3, owlTop: .32, hill: .1, title: true, sun: true } : { owl: .34, owlTop: .24, hill: .14, title: true, sun: true });
+      await shot(file, w, h, portrait ? { bg: 'sky', owl: .36, owlTop: .3, hill: .1, title: true, sun: true } : { bg: 'sky', owl: .4, owlTop: .2, hill: .14, title: true, sun: true });
     }
     splash.push({ file, media: `(device-width: ${cw}px) and (device-height: ${ch}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: ${portrait ? 'portrait' : 'landscape'})` });
   }

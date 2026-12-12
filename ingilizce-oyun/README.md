@@ -35,7 +35,7 @@ Sayfa bir **web adresinden** (https; ör. GitHub Pages) açılınca telefona uyg
 
 Kurulan uygulama tam ekran açılır, simgesi ve açılış ekranında Nini vardır. İlk açılışta oyun, resimler, temel konuşmalar ve hayvan sesleri cihaza kaydedilir (≈ 17 MB); internet olmadan da açılır. Ana ekrandan açılan uygulamada geri kalan ses paketleri (hikâyeler, uyku masalları, konular, 7–9 yaş; ≈ 30 MB) kendiliğinden iner; tarayıcıda Ebeveyn köşesindeki **“Hepsini indir”** ile. Güncellemede yalnızca değişen dosyalar iner. Dışarıya hiçbir veri gönderilmez; dosyadan (`file://`) ya da başka bir sayfanın içinde açılınca hiçbir şey kurulmaz.
 
-Dosyalar: `manifest.webmanifest`, `sw.js` (çevrimdışı çalışma; elle düzenlenmez), `icons/` (simgeler, iPhone/iPad açılış ekranları; Nini resmi Microsoft Fluent Emoji 3D “Owl”, MIT), yazı tipleri sayfanın içinde (Baloo 2 ve Nunito, SIL OFL; kaynak dosyalar ve lisanslar `fonts/`). Bir dosya değişince:
+Dosyalar: `manifest.webmanifest`, `sw.js` (çevrimdışı çalışma; elle düzenlenmez), `icons/` (simgeler, iPhone/iPad açılış ekranları; Nini, oyundaki çizimin aynısıdır: `index.html` → `owlSVG`, sahne `tools/nini-stage.mjs`), yazı tipleri sayfanın içinde (Baloo 2 ve Nunito, SIL OFL; kaynak dosyalar ve lisanslar `fonts/`). Bir dosya değişince:
 ```bash
 node ingilizce-oyun/tools/make-sw.mjs
 ```

@@ -213,15 +213,73 @@ h1,h2,h3{font-family:var(--font-display);line-height:1.05;margin:0;text-wrap:bal
 .ndots{display:grid;grid-template-columns:repeat(5,.15em);gap:.05em;justify-content:center}
 .ndots i{width:.15em;height:.15em;border-radius:50%;background:var(--d);border:.025em solid var(--line)}
 
-/* ---------- maskot ---------- */
+/* ---------- maskot: Nini ---------- */
 .owl{overflow:visible}
-.owl .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 5s infinite}
+.nini .n-lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 5s infinite}
+.nini .n-happy{opacity:0}
+.nini .n-body{transform-box:fill-box;transform-origin:50% 100%;animation:n-breathe 3.4s ease-in-out infinite}
+.nini .n-head{transform-box:fill-box;transform-origin:50% 92%;animation:n-head 11s ease-in-out infinite}
+.nini .n-look{animation:n-look 9s ease-in-out infinite}
+.nini .n-wing{transform-box:fill-box}
+.nini .n-wing-l{transform-origin:73% 6%}
+.nini .n-wing-r{transform-origin:27% 6%}
+.nini .n-beak-lo{transform-box:fill-box;transform-origin:50% 0}
+@keyframes n-breathe{50%{transform:scale(1.025,.985)}}
+@keyframes n-head{0%,38%,62%,100%{transform:rotate(0)}44%,56%{transform:rotate(-6deg)}82%,90%{transform:rotate(5deg)}}
+@keyframes n-blink2{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+@keyframes n-head2{0%,38%,62%,100%{transform:rotate(0)}44%,56%{transform:rotate(-6deg)}82%,90%{transform:rotate(5deg)}}
+@keyframes n-look2{0%,20%,34%,70%,84%,100%{transform:translate(0,0)}24%,30%{transform:translate(4px,-1px)}74%,80%{transform:translate(-4px,1px)}}
+@keyframes n-look{0%,20%,34%,70%,84%,100%{transform:translate(0,0)}24%,30%{transform:translate(4px,-1px)}74%,80%{transform:translate(-4px,1px)}}
+/* konuşurken gaga oynar */
+.tell.talking .nini .n-beak-lo,.nini.talk .n-beak-lo{animation:n-talk .34s ease-in-out infinite}
+@keyframes n-talk{0%,100%{transform:translateY(0)}30%{transform:translateY(7px)}60%{transform:translateY(2px)}80%{transform:translateY(8px)}}
+/* sevinç: zıplar, kanat çırpar, gözleri güler */
 .owl.cheer{animation:hop .75s cubic-bezier(.3,1.4,.5,1)}
-.owl .wing{transform-box:fill-box}
-.owl .wing-l{transform-origin:90% 10%}
-.owl .wing-r{transform-origin:10% 10%}
-.owl.cheer .wing-l{animation:flap-l .25s 3}
-.owl.cheer .wing-r{animation:flap-r .25s 3}
+.nini.cheer .n-wing-l{animation:n-flap-l .25s 3}
+.nini.cheer .n-wing-r{animation:n-flap-r .25s 3}
+.nini.cheer .n-lid{animation:n-shut .9s,n-blink2 5s .9s infinite}
+.nini.cheer .n-happy{animation:n-show .9s}
+@keyframes n-flap-l{50%{transform:rotate(62deg)}}
+@keyframes n-flap-r{50%{transform:rotate(-62deg)}}
+@keyframes n-shut{0%,82%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+@keyframes n-show{0%,82%{opacity:1}100%{opacity:0}}
+/* düşünme: başını yana eğer, yukarı bakar */
+.nini.think .n-head{animation:n-think 1.5s ease-in-out,n-head2 11s 1.5s ease-in-out infinite}
+.nini.think .n-look{animation:n-think-look 1.5s ease-in-out,n-look2 9s 1.5s ease-in-out infinite}
+.nini.think .n-wing-r{animation:n-think-wing 1.5s ease-in-out}
+@keyframes n-think{0%,100%{transform:rotate(0)}20%,80%{transform:rotate(11deg)}}
+@keyframes n-think-look{0%,100%{transform:translate(0,0)}20%,80%{transform:translate(-5px,-5px)}}
+@keyframes n-think-wing{0%,100%{transform:rotate(0)}25%,75%{transform:rotate(-34deg)}}
+/* beklerken esner */
+.nini.yawn .n-beak-lo{animation:n-yawn 2.4s ease-in-out}
+.nini.yawn .n-lid{animation:n-drowse 2.4s ease-in-out,n-blink2 5s 2.4s infinite}
+.nini.yawn .n-head{animation:n-yawn-head 2.4s ease-in-out,n-head2 11s 2.4s ease-in-out infinite}
+@keyframes n-yawn{0%,100%{transform:translateY(0) scaleY(1)}30%,65%{transform:translateY(9px) scaleY(1.5)}}
+@keyframes n-drowse{0%,100%{transform:scaleY(0)}25%,70%{transform:scaleY(.72)}}
+@keyframes n-yawn-head{0%,100%{transform:rotate(0)}30%,65%{transform:rotate(-5deg) translateY(-3px)}}
+/* 🦉 emojisinin yerine geçen Nini */
+.sb-nini .n-shadow{display:none}
+.emo.art.nini-emo{background:none;overflow:visible;color:inherit}
+.emo.art.nini-emo > svg{display:block;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){.nini *,.owl.cheer{animation:none!important}}
+
+/* ---------- dokunma tepkisi ---------- */
+.tap-ring{position:fixed;z-index:9998;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px rgba(255,197,46,.75),inset 0 0 0 2px rgba(255,197,46,.5);pointer-events:none;animation:tap-ring .45s ease-out forwards}
+@keyframes tap-ring{from{opacity:.9;transform:scale(.25)}to{opacity:0;transform:scale(1.25)}}
+
+/* ---------- ödül anı: Nini kutlaması ---------- */
+.party{position:fixed;z-index:9997;left:50%;bottom:0;width:clamp(120px,34vw,220px);margin-left:calc(clamp(120px,34vw,220px) / -2);pointer-events:none;animation:party-in 2.3s cubic-bezier(.3,1.3,.5,1) forwards}
+.party .owl{display:block;width:100%;height:auto;animation:party-dance .46s ease-in-out .35s 4}
+.party .n-wing-l{animation:n-flap-l .23s .35s 8}
+.party .n-wing-r{animation:n-flap-r .23s .35s 8}
+.party .nini .n-lid{animation:n-shut 2.2s,n-blink2 5s 2.2s infinite}
+.party .nini .n-happy{animation:n-show 2.2s}
+.party .nini .n-beak-lo{animation:n-talk .34s ease-in-out 6}
+.party-star{position:absolute;left:50%;top:20%;font-size:clamp(20px,6vw,34px);animation:party-star 1.3s ease-out .3s both}
+@keyframes party-in{0%{transform:translateY(110%)}14%{transform:translateY(-6%)}20%,82%{transform:translateY(0)}100%{transform:translateY(115%)}}
+@keyframes party-dance{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-16%) rotate(-8deg)}75%{transform:translateY(-16%) rotate(8deg)}}
+@keyframes party-star{from{opacity:1;transform:translate(-50%,0) scale(.3)}to{opacity:0;transform:translate(calc(-50% + var(--dx)),var(--dy)) scale(1.2) rotate(140deg)}}
+@media (prefers-reduced-motion:reduce){.tap-ring,.party{display:none}}
 
 /* ---------- ana sayfa ---------- */
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:6px 16px;margin-block:10px 26px}
@@ -2072,7 +2130,16 @@ span.sb-a{cursor:inherit}
   .next-btn,.big-round.go,.pet-do.now{--lip:color-mix(in srgb,var(--go) 68%,#1E2A4A)}
   .say-btn,.act-btn.replay,.btn.primary,.sun-btn,#toast{--lip:color-mix(in srgb,var(--sun) 70%,#5A3A00)}
 }
+#app{overflow-x:clip}
 #app > *{animation:view-in .28s cubic-bezier(.2,.8,.3,1)}
+/* Ekran geçişleri: ileri giderken sağdan, geri dönerken soldan kayar; etkinlik ekranı büyüyerek açılır. */
+#app[data-nav="fwd"] > *{animation:nav-fwd .36s cubic-bezier(.2,.85,.3,1) backwards}
+#app[data-nav="back"] > *{animation:nav-back .36s cubic-bezier(.2,.85,.3,1) backwards}
+#app[data-nav="open"] > *{animation:nav-open .38s cubic-bezier(.25,1.2,.4,1) backwards}
+@keyframes nav-fwd{from{opacity:0;transform:translateX(min(22vw,120px))}}
+@keyframes nav-back{from{opacity:0;transform:translateX(max(-22vw,-120px))}}
+@keyframes nav-open{from{opacity:0;transform:scale(.9)}}
+@media (prefers-reduced-motion:reduce){#app[data-nav] > *{animation:none}}
 .act-body > *{animation:view-in .3s cubic-bezier(.2,.8,.3,1) backwards}
 .act-body > *:nth-child(2){animation-delay:.05s}
 .act-body > *:nth-child(3){animation-delay:.1s}
@@ -2722,23 +2789,49 @@ const ICON = {
   sticker:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="stk" d="M5 3.5h10.5l5 5V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5z"/><path class="stk-fold" d="M15.5 3.5V7a1.5 1.5 0 0 0 1.5 1.5h3.5z"/></svg>',
   gear:'<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="10.2" y="1.6" width="3.6" height="20.8" rx="1.3"/><rect x="10.2" y="1.6" width="3.6" height="20.8" rx="1.3" transform="rotate(45 12 12)"/><rect x="10.2" y="1.6" width="3.6" height="20.8" rx="1.3" transform="rotate(90 12 12)"/><rect x="10.2" y="1.6" width="3.6" height="20.8" rx="1.3" transform="rotate(135 12 12)"/><circle cx="12" cy="12" r="7.2"/></g><circle class="gear-hole" cx="12" cy="12" r="2.9"/></svg>'
 };
+// Nini: katmanlı, boyalı baykuş. Parçalar (baş, göz, göz kapağı, gaga, kanat, gövde) ayrı ayrı canlandırılır.
+// Renk geçişleri sayfada bir kez tanımlanır (NINI_DEFS); bütün Nini çizimleri onları kullanır.
+const NINI_DEFS = `<svg id="nini-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<radialGradient id="ng-body" cx=".36" cy=".24" r=".95"><stop offset="0" stop-color="#C98F58"/><stop offset=".5" stop-color="#9C6538"/><stop offset="1" stop-color="#5F3A20"/></radialGradient>
+<radialGradient id="ng-head" cx=".36" cy=".2" r=".95"><stop offset="0" stop-color="#D49A62"/><stop offset=".5" stop-color="#A66C3C"/><stop offset="1" stop-color="#68401F"/></radialGradient>
+<radialGradient id="ng-belly" cx=".42" cy=".22" r=".9"><stop offset="0" stop-color="#FFF6DE"/><stop offset=".6" stop-color="#FBE0AE"/><stop offset="1" stop-color="#E3B678"/></radialGradient>
+<radialGradient id="ng-face" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#FFF3D6"/><stop offset=".7" stop-color="#F6D9A6"/><stop offset="1" stop-color="#DDB077"/></radialGradient>
+<linearGradient id="ng-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E5A31"/><stop offset="1" stop-color="#4F2F19"/></linearGradient>
+<radialGradient id="ng-eye" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".75" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D9E2F2"/></radialGradient>
+<radialGradient id="ng-iris" cx=".5" cy=".62" r=".62"><stop offset="0" stop-color="#FFD84A"/><stop offset=".55" stop-color="#FFB21E"/><stop offset="1" stop-color="#D9780A"/></radialGradient>
+<radialGradient id="ng-pupil" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#3A3050"/><stop offset="1" stop-color="#14101F"/></radialGradient>
+<linearGradient id="ng-beak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC94A"/><stop offset="1" stop-color="#F28A14"/></linearGradient>
+<linearGradient id="ng-beak2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8780F"/><stop offset="1" stop-color="#C85A08"/></linearGradient>
+<linearGradient id="ng-foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB93A"/><stop offset="1" stop-color="#E8780F"/></linearGradient>
+<linearGradient id="ng-lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C08A52"/><stop offset="1" stop-color="#9A6236"/></linearGradient>
+</defs></svg>`;
 function owlSVG(cls){
-  const ln = 'stroke:var(--line)';
-  return `<svg class="owl ${cls || ''}" viewBox="0 0 120 126" aria-hidden="true">
-<path class="wing wing-l" d="M22 58C4 68 4 98 20 108C27 93 29 74 22 58Z" style="fill:#7E5131;${ln}" stroke-width="4" stroke-linejoin="round"/>
-<path class="wing wing-r" d="M98 58C116 68 116 98 100 108C93 93 91 74 98 58Z" style="fill:#7E5131;${ln}" stroke-width="4" stroke-linejoin="round"/>
-<path d="M27 38L32 8L52 27ZM93 38L88 8L68 27Z" style="fill:#7E5131;${ln}" stroke-width="4" stroke-linejoin="round"/>
-<ellipse cx="60" cy="72" rx="44" ry="48" style="fill:#A8703F;${ln}" stroke-width="4"/>
-<ellipse cx="60" cy="91" rx="27" ry="25" style="fill:#F6DDB0"/>
-<path d="M49 87q5 5 11 0q5 5 11 0M44 99q5 5 11 0q5 5 11 0q5 5 11 0" fill="none" style="stroke:#D7AE73" stroke-width="3" stroke-linecap="round"/>
-<circle cx="29" cy="76" r="5.5" style="fill:#FF9FB0;opacity:.75"/><circle cx="91" cy="76" r="5.5" style="fill:#FF9FB0;opacity:.75"/>
-<circle cx="42" cy="56" r="17" style="fill:#FFFFFF;${ln}" stroke-width="4"/><circle cx="78" cy="56" r="17" style="fill:#FFFFFF;${ln}" stroke-width="4"/>
-<circle cx="44" cy="58" r="8.5" style="fill:#1E2A4A"/><circle cx="80" cy="58" r="8.5" style="fill:#1E2A4A"/>
-<circle cx="47" cy="54.5" r="2.8" style="fill:#FFFFFF"/><circle cx="83" cy="54.5" r="2.8" style="fill:#FFFFFF"/>
-<ellipse class="lid" cx="42" cy="56" rx="15.5" ry="15.5" style="fill:#A8703F"/><ellipse class="lid" cx="78" cy="56" rx="15.5" ry="15.5" style="fill:#A8703F"/>
-<path d="M53 69L67 69L60 81Z" style="fill:#FFB020;${ln}" stroke-width="3.5" stroke-linejoin="round"/>
-<ellipse cx="46" cy="119" rx="9" ry="5" style="fill:#FFB020;${ln}" stroke-width="3"/><ellipse cx="74" cy="119" rx="9" ry="5" style="fill:#FFB020;${ln}" stroke-width="3"/>
-</svg>`;
+  const eye = cx => `<g class="n-eye">
+<circle cx="${cx}" cy="96" r="34" fill="#7A4A26"/><circle cx="${cx}" cy="96" r="30.5" fill="url(#ng-eye)"/>
+<g class="n-look"><circle cx="${cx}" cy="98" r="22.5" fill="url(#ng-iris)"/><circle cx="${cx}" cy="98" r="22.5" fill="none" stroke="#B8610A" stroke-width="1.6" opacity=".55"/>
+<circle cx="${cx}" cy="99" r="15.5" fill="url(#ng-pupil)"/><circle cx="${cx + 7}" cy="90" r="6.2" fill="#fff"/><circle cx="${cx - 6.5}" cy="105" r="2.8" fill="#fff" opacity=".85"/></g>
+<circle class="n-lid" cx="${cx}" cy="96" r="34.5" fill="url(#ng-lid)"/>
+<path class="n-happy" d="M${cx - 22} 104q22 -26 44 0" fill="none" stroke="#3A2212" stroke-width="6.5" stroke-linecap="round"/></g>`;
+  return `<svg class="owl nini ${cls || ''}" viewBox="0 0 240 ${cls === 'sb-nini' ? 252 : 264}" aria-hidden="true">
+<ellipse class="n-shadow" cx="120" cy="250" rx="66" ry="9" fill="#1E2A4A" opacity=".16"/>
+<g class="n-all">
+<path class="n-foot" d="M78 236q-14 2 -16 13q8 4 15 -2q4 7 12 2q8 5 12 -3q-3 -12 -23 -10Z" fill="url(#ng-foot)" stroke="#B85C08" stroke-width="2"/>
+<path class="n-foot" d="M162 236q14 2 16 13q-8 4 -15 -2q-4 7 -12 2q-8 5 -12 -3q3 -12 23 -10Z" fill="url(#ng-foot)" stroke="#B85C08" stroke-width="2"/>
+<g class="n-wing n-wing-l"><path d="M44 138C12 150 6 200 34 226C40 214 43 204 50 214C54 196 58 160 44 138Z" fill="url(#ng-wing)"/><path d="M30 178q6 14 4 30M40 166q6 18 5 36" fill="none" stroke="#3E2413" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></g>
+<g class="n-wing n-wing-r"><path d="M196 138C228 150 234 200 206 226C200 214 197 204 190 214C186 196 182 160 196 138Z" fill="url(#ng-wing)"/><path d="M210 178q-6 14 -4 30M200 166q-6 18 -5 36" fill="none" stroke="#3E2413" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></g>
+<g class="n-body"><ellipse cx="120" cy="170" rx="82" ry="76" fill="url(#ng-body)"/><ellipse cx="120" cy="184" rx="54" ry="56" fill="url(#ng-belly)"/>
+<path d="M92 168q9 9 18 0q10 9 20 0q9 9 18 0M84 190q9 9 18 0q9 9 18 0q9 9 18 0q9 9 18 0M96 212q8 8 16 0q8 8 16 0q8 8 16 0" fill="none" stroke="#D9A866" stroke-width="3.4" stroke-linecap="round" opacity=".8"/></g>
+<g class="n-head">
+<path d="M42 70C36 40 40 18 50 8C62 24 78 34 96 40ZM198 70C204 40 200 18 190 8C178 24 162 34 144 40Z" fill="url(#ng-wing)"/>
+<path d="M50 26q8 14 22 22M190 26q-8 14 -22 22" fill="none" stroke="#C98F58" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<ellipse cx="120" cy="94" rx="92" ry="74" fill="url(#ng-head)"/>
+<path d="M120 46C150 30 196 50 200 96C204 134 170 152 120 146C70 152 36 134 40 96C44 50 90 30 120 46Z" fill="url(#ng-face)"/>
+<ellipse cx="72" cy="42" rx="26" ry="9" fill="#fff" opacity=".16" transform="rotate(-24 72 42)"/>
+<circle cx="46" cy="126" r="11" fill="#FF8FA3" opacity=".6"/><circle cx="194" cy="126" r="11" fill="#FF8FA3" opacity=".6"/>
+${eye(80)}${eye(160)}
+<path class="n-beak-lo" d="M108 124q12 12 24 0q-4 16 -12 17q-8 -1 -12 -17Z" fill="url(#ng-beak2)"/>
+<path d="M104 118q16 -12 32 0q-6 12 -16 18q-10 -6 -16 -18Z" fill="url(#ng-beak)" stroke="#C0640A" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="115" cy="119" rx="5" ry="2.4" fill="#fff" opacity=".55"/>
+</g></g></svg>`;
 }
 function chestSVG(cls){
   const ln = 'stroke:var(--line)';
@@ -2773,6 +2866,7 @@ function artify(el){
   const m = ART[el.textContent.trim().replace(/\uFE0F/g, '')];
   if (!m) return;
   if (el.matches('.ph-icon,.f-badge')){ el.innerHTML = `<span class="emo">${el.textContent}</span>`; el.classList.remove('emo'); return; }
+  if (el.textContent.trim().replace(/\uFE0F/g, '') === '🦉'){ el.innerHTML = owlSVG(); el.classList.add('art', 'nini-emo'); return; }   // baykuş her yerde Nini'dir
   el.style.setProperty('--a', `url(art/a${m[0]}.webp)`);
   el.style.setProperty('--ax', m[1]); el.style.setProperty('--ay', m[2]);
   el.classList.add('art');
@@ -2782,11 +2876,8 @@ function startArt(){
   const probe = new Image();
   probe.onload = () => {
     document.body.classList.add('has-art');
-    const owl = el => { const sp = document.createElement('span'); sp.className = el.getAttribute('class') + ' emo'; sp.textContent = '🦉'; el.replaceWith(sp); artify(sp); };
     const scan = root => {
       if (root.nodeType !== 1) return;
-      if (root.matches('svg.owl')){ owl(root); return; }
-      root.querySelectorAll('svg.owl').forEach(owl);
       if (root.classList.contains('emo')) artify(root);
       root.querySelectorAll('.emo').forEach(artify);
     };
@@ -3405,6 +3496,27 @@ function caption(text, lang){
   capT = setTimeout(() => capEl.classList.remove('show'), 1600 + text.length * 45);
 }
 function retrigger(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+// Yanlış/ipucu sesi çalınca Nini düşünür (başını eğer). Oyunların hepsi bu sesi kullandığı için tek yerden bağlanır.
+{ const hmm = sfx.hmm; sfx.hmm = function(){ try { thinkNini(); } catch (e) {} return hmm.apply(this, arguments); }; }
+// Dokunma tepkisi: basılan düğme esneyip yerine oturur, parmağın değdiği yerde halka açılır.
+// "scale" özelliği kullanılır: öğenin kendi transform'unu ve CSS canlandırmalarını bozmaz.
+let lastTouchAt = Date.now();
+document.addEventListener('pointerdown', () => { lastTouchAt = Date.now(); }, true);
+document.addEventListener('pointerup', e => {
+  if (reduced || !e.target || !e.target.closest) return;
+  const el = e.target.closest('button,[data-act],.gcard,.stop');
+  if (!el || el.disabled) return;
+  if (el.animate) el.animate([{ scale: '1' }, { scale: '.93', offset: .25 }, { scale: '1.06', offset: .6 }, { scale: '1' }], { duration: 300, easing: 'ease-out' });
+  const r = document.createElement('span'); r.className = 'tap-ring'; r.setAttribute('aria-hidden', 'true');
+  r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
+  document.body.appendChild(r); setTimeout(() => r.remove(), 460);
+}, true);
+// Uzun süre dokunulmazsa Nini esner (yalnızca görüntü; ses yok).
+if (!reduced) setInterval(() => {
+  if (Date.now() - lastTouchAt < 28000 || document.hidden || $('.tell.talking')) return;
+  lastTouchAt = Date.now();
+  $$('svg.nini').forEach(o => { if (!o.closest('.party')) niniDo(o, 'yawn'); });
+}, 4000);
 function nope(el){ retrigger(el, 'nope'); sfx.bad(); }
 
 const cv = $('#confetti'), cx = cv.getContext('2d');
@@ -3569,7 +3681,7 @@ function confettiAt(el, n){
   if (n >= 16){ fx.ring(q.x, q.y, Math.max(q.w, q.h) * .6); fx.sparkles(el, 5); }
 }
 // Büyük kutlama: iki alt köşeden yukarı fırlatılan konfeti topları; kâğıtlar süzülerek iner.
-function confettiBig(){
+function confettiBig(){ partyNini();
   const shoot = () => { burst(innerWidth * .08, innerHeight * .96, 46, 1.15, true); burst(innerWidth * .92, innerHeight * .96, 46, 1.15, true); };
   shoot(); if (!reduced) setTimeout(shoot, 380);
 }
@@ -3813,9 +3925,12 @@ function go(name, arg){
   viewActs = {};
   stopSpeech();
   closeModal();
+  // Geçiş yönü: ana sayfa (0) → konu (1) → etkinlik (2). Derine inerken sağdan kayar ya da açılır, dönerken soldan kayar.
+  const depth = v => v === 'home' ? 0 : v === 'group' ? 1 : 2, d0 = depth(current.name), d1 = depth(name);
+  app.dataset.nav = d1 > d0 ? (d1 === 2 ? 'open' : 'fwd') : d1 < d0 ? 'back' : (current.name === name && current.arg === arg ? 'same' : d1 === 2 ? 'open' : 'fwd');
   current = { name, arg };
   clearTimeout(capT); capEl.classList.remove('show');
-  $$('.hand, .fly-item, .drag-ghost').forEach(n => n.remove());
+  $$('.hand, .fly-item, .drag-ghost, .party').forEach(n => n.remove());
   const isAct = ACT_VIEWS.indexOf(name) > -1;
   preloadPacks(PACKS_FOR[name] || ['core']);
   document.body.classList.toggle('focus-mode', isAct);
@@ -4087,7 +4202,17 @@ const basketBtn = () => `<button class="basket-drop" data-drop id="basket" aria-
 const goRow = (label, hidden) => `<div class="go-row"><button class="next-btn" data-act="next" aria-label="${label}"${hidden ? ' hidden' : ''}>${ICON.play}</button></div>`;
 const emptyRow = '<div class="go-row" aria-hidden="true"></div>';     // ▶'nin yeri boş kalır: sonraki sahnede oraya cevap gelmez
 function glow(el){ if (el) el.classList.add('hint-glow'); }
-function cheerNini(){ const o = $('.tell .owl'); if (o) retrigger(o, 'cheer'); }
+function niniDo(o, cls){ if (!o) return; ['cheer', 'think', 'yawn'].forEach(c => { if (c !== cls) o.classList.remove(c); }); retrigger(o, cls); }
+function cheerNini(){ niniDo($('.tell .owl') || $('.owl-btn .owl'), 'cheer'); }
+function thinkNini(){ niniDo($('.tell .owl') || $('.owl-btn .owl'), 'think'); }
+// Ödül anı: Nini ekranın altından zıplayıp dans eder, yıldızlar saçılır (dokunmayı engellemez, kendiliğinden kaybolur).
+function partyNini(){
+  if (reduced || $('.party')) return;
+  const p = document.createElement('div'); p.className = 'party'; p.setAttribute('aria-hidden', 'true');
+  p.innerHTML = owlSVG() + [[-34, -18], [-19, -30], [0, -36], [19, -30], [34, -18]].map(([x, y], k) => `<span class="party-star" style="--dx:${x}vmin;--dy:${y}vmin;animation-delay:${.3 + k * .09}s">⭐</span>`).join('');
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 2400);
+}
 // Sırayla zıplama; azaltılmış harekette 1,5 sn durağan halka.
 function hopSeq(el){
   if (!el) return;
@@ -7651,7 +7776,7 @@ const cardBg = w => { if (!w || !w.key || !w.e || w.b || w.pair || w.prep || w.l
 const SB_ALIVE = '🦉🐈🐕🐇🦆🐢🦀🐪🐫🐿🦔🐝🐦🐁🐉🐙🐳🐠🐟🐧🐔🐥🐄🐖🐑🐎🐒🐘🦜🦁🦒🐸🦋';
 // Uyuyan karakter: göz kapakları. Her resimde gözün yeri (resmin yüzdesi): [x, y, en, boy, kapak rengi, büyük göz?]
 const SB_EYES = {
-  '🦉': [[33.6, 30.3, 24.6, 24.6, '#7d5845', 1], [66.6, 30.3, 24.6, 24.6, '#7d5845', 1]],
+  '🦉': [[34.1, 38.1, 27, 27, '#A8703F', 1], [65.9, 38.1, 27, 27, '#A8703F', 1]],
   '🐸': [[30.4, 30.5, 23.6, 23.6, '#4cc884', 1], [69.5, 30.5, 23.6, 23.6, '#4cc884', 1]],
   '🐕': [[24.4, 35, 2.7, 5.9, '#daa881']], '🐥': [[39.3, 30.3, 2.7, 2.7, '#f0c94a'], [60.4, 30.3, 2.7, 2.7, '#fce962']],
   '🐔': [[40.8, 50, 5.9, 5.5, '#d4cad9']], '🐈': [[21.3, 38.1, 2.7, 5.9, '#e4a872']], '🐄': [[24.2, 31.8, 3.1, 5.9, '#6f6873']],
@@ -7665,7 +7790,7 @@ const sbLids = e => `<svg class="sb-lid" viewBox="0 0 100 100" aria-hidden="true
   const rx = w / 2 + (big ? .4 : .9), ry = h / 2 + (big ? .4 : .9), aw = big ? w * .36 : Math.max(w / 2 + .8, 2), dy = big ? 1 : h * .12, f = v => +v.toFixed(2);
   return `<ellipse cx="${x}" cy="${y}" rx="${f(rx)}" ry="${f(ry)}" fill="${c}"/>${big ? `<path d="M${f(x - rx)},${y} A${f(rx)} ${f(ry)} 0 0 0 ${f(x + rx)},${y}Z" fill="#3a1f2a" opacity=".22"/>` : ''}`
     + `<path d="M${f(x - aw)},${f(y + dy)} Q${x},${f(y + dy + aw * .75)} ${f(x + aw)},${f(y + dy)}" fill="none" stroke="#2b1c18" stroke-width="${big ? 2.4 : 1.3}" stroke-linecap="round"/>`; }).join('')}</svg>`;
-const sbSprite = e => SB_SVG[e] || (SBART[e] ? `<span class="sb-i" style="--sa:url(art/s${SBART[e][0]}.webp);--sx:${SBART[e][1]};--sy:${SBART[e][2]}">${e}</span>` : '');
+const sbSprite = e => e === '🦉' ? owlSVG('sb-nini') : SB_SVG[e] || (SBART[e] ? `<span class="sb-i" style="--sa:url(art/s${SBART[e][0]}.webp);--sx:${SBART[e][1]};--sy:${SBART[e][2]}">${e}</span>` : '');
 // Tek bir resim (karakter ya da nesne). dead: dokunulmaz küçük resim (kapak, seçim kartı). H: Büyük Macera'nın seçilen kahramanı.
 // Resim ayak noktasına (alt orta) yerleşir. Hafif eğik çizilenler (roket, uçurtma) kendi ortaları etrafında döner; yoksa
 // dönme, kutunun yerleşmeden önceki ortası etrafında olur ve resim olduğu yerden kayar. Yatan resimlerin (−80°) yeri buna göre ayarlıdır.
@@ -11399,7 +11524,7 @@ function allLines(){
   linesWrite().forEach(t => add(t, 'write'));
   return L;
 }
-window.__bubu = { native: NATIVE, lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, lines79b, clip: CLIP };
+window.__bubu = { native: NATIVE, party: partyNini, nini: owlSVG, niniDo, go, lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, lines79b, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];
@@ -11506,6 +11631,7 @@ document.addEventListener('click', e => {
 });
 
 /* ================= başlat ================= */
+document.body.insertAdjacentHTML('afterbegin', NINI_DEFS);
 $('#logo-owl').innerHTML = owlSVG();
 updateStats();
 loadManifest();

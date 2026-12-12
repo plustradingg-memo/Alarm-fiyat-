@@ -1890,6 +1890,51 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
 
   console.log('Telefon ekranları (açık / koyu), sığma kontrolü');
   if (want('screens')) {
+    // Nini çizimi, dokunma tepkisi, ekran geçişleri, ödül anı
+    const np = await openPage(browser);
+    await step('Nini: her yerde aynı çizim; düşünür, sevinir, esner', async () => {
+      const a = await np.evaluate(() => ({ nini: document.querySelectorAll('svg.owl.nini').length, emo: document.querySelectorAll('.owl.emo').length, defs: !!document.querySelector('#nini-defs #ng-body'), sb: document.querySelectorAll('.sb-a .sb-nini').length,
+        old: [...document.querySelectorAll('.sb-i,.emo')].filter(e => e.textContent.trim() === '🦉' && !e.querySelector('svg')).length }));
+      assert.ok(a.nini >= 2 && a.defs, JSON.stringify(a)); assert.equal(a.emo, 0); assert.equal(a.old, 0, 'eski baykuş resmi kaldı'); assert.ok(a.sb >= 1, 'hikâye kapağında Nini yok');
+      for (const st of ['cheer', 'think', 'yawn']){
+        const names = await np.evaluate(st => { const o = document.querySelector('.owl-btn .owl'); window.__bubu.niniDo(o, st); return o.getAnimations({ subtree: true }).map(x => x.animationName).join(' '); }, st);
+        assert.match(names, { cheer: /n-shut.*n-show|n-show.*n-shut/, think: /n-think/, yawn: /n-yawn/ }[st], st + ': ' + names);
+      }
+      assert.equal(await np.evaluate(() => document.querySelector('.owl-btn .owl').getAttribute('class').split(' ').filter(c => ['cheer', 'think', 'yawn'].includes(c)).join()), 'yawn', 'durumlar üst üste binmemeli');
+    });
+    await step('dokunma tepkisi ve ekran geçişleri: ileri sağdan, geri soldan, etkinlik açılarak; yana taşma yok', async () => {
+      const bb = await (await np.$('.gcard')).boundingBox();
+      await np.touchscreen.tap(bb.x + 30, bb.y + 30); await np.waitForTimeout(60);
+      const a = await np.evaluate(() => ({ ring: !!document.querySelector('.tap-ring'), nav: document.querySelector('#app').dataset.nav, sw: document.documentElement.scrollWidth, w: innerWidth, an: getComputedStyle(document.querySelector('#app > *')).animationName }));
+      assert.ok(a.ring, 'dokunma halkası yok'); assert.equal(a.nav, 'fwd'); assert.equal(a.an, 'nav-fwd'); assert.ok(a.sw <= a.w, 'geçişte yana taşma: ' + a.sw);
+      await np.waitForTimeout(600);
+      assert.equal(await np.evaluate(() => document.querySelectorAll('.tap-ring').length), 0, 'halka kalmamalı');
+      await np.evaluate(() => window.__bubu.go('home'));
+      assert.equal(await np.evaluate(() => document.querySelector('#app').dataset.nav), 'back');
+      await tapStop(np, 'picnic'); await np.waitForTimeout(200);
+      const b = await np.evaluate(() => ({ nav: document.querySelector('#app').dataset.nav, sw: document.documentElement.scrollWidth, w: innerWidth }));
+      assert.equal(b.nav, 'open'); assert.ok(b.sw <= b.w);
+    });
+    await step('ödül anı: Nini zıplayıp kutlar, dokunmayı engellemez, kendiliğinden gider', async () => {
+      await np.evaluate(() => window.__bubu.party()); await np.waitForTimeout(500);
+      const a = await np.evaluate(() => { const p = document.querySelector('.party'); return p && { pe: getComputedStyle(p).pointerEvents, owl: !!p.querySelector('svg.nini'), stars: p.querySelectorAll('.party-star').length, hid: p.getAttribute('aria-hidden') }; });
+      assert.deepEqual(a, { pe: 'none', owl: true, stars: 5, hid: 'true' });
+      await np.waitForTimeout(2300);
+      assert.equal(await np.evaluate(() => document.querySelectorAll('.party').length), 0);
+      assert.deepEqual(np.__errors, []);
+    });
+    await np.context().close();
+    const rp2 = await openPage(browser, { reducedMotion: true });
+    await step('hareketi azalt: halka, kutlama ve kayma yok', async () => {
+      const bb = await (await rp2.$('.gcard')).boundingBox();
+      await rp2.evaluate(() => window.__bubu.party());
+      await rp2.touchscreen.tap(bb.x + 30, bb.y + 30); await rp2.waitForTimeout(60);
+      const a = await rp2.evaluate(() => ({ ring: document.querySelectorAll('.tap-ring').length, party: document.querySelectorAll('.party').length, an: getComputedStyle(document.querySelector('#app > *')).animationName, owl: document.querySelector('svg.nini .n-body') ? getComputedStyle(document.querySelector('svg.nini .n-body')).animationName : '' }));
+      assert.deepEqual(a, { ring: 0, party: 0, an: 'none', owl: 'none' });
+    });
+    await rp2.context().close();
+  }
+  if (want('screens')) {
   const VIEWS = [[375, 548, 'iphone-safari', 1], [360, 560, 'android', 0], [390, 664, 'iphone-se3', 0], [390, 844, 'iphone-pro', 1], [320, 460, 'tiny', 0], [667, 320, 'landscape', 1], [740, 360, 'landscape-wide', 0]];
   for (const [w, h, label, both] of VIEWS){
     for (const dark of (both ? [false, true] : [false])){
