@@ -130,7 +130,13 @@ async function tapStop(page, id){
     // Konu sayfası sıradaki durağa kaymış olabilir (geri düğmesi üst çubuğun altında kalır): önce en üste çık.
     if (!(await page.locator('#groups').count())) await backHome(page);
     const g = await page.evaluate(k => { const st = window.__bubu.path.find(s => s.id === k); return window.__bubu.groups[st.g].id; }, id);
-    await tap(page, `.gcard[data-g="${g}"]`); await page.waitForSelector(`#road [data-act="stop"][data-id="${id}"]`);
+    await tap(page, `.gcard[data-g="${g}"]`);
+    // yük altında dokunuş ana sayfanın giriş kaymasıyla çakışıp boşa gidebilir: konu sayfası açılmadıysa bir kez daha dokun
+    try { await page.waitForSelector(`#road [data-act="stop"][data-id="${id}"]`, { timeout: 12000 }); }
+    catch (e){
+      if (await page.locator('#road').count()) throw e;
+      await tap(page, `.gcard[data-g="${g}"]`); await page.waitForSelector(`#road [data-act="stop"][data-id="${id}"]`);
+    }
   }
   // Uzun yolda durak üst çubuğun altında kalabilir: önce ekranın ortasına getir, sonra dokun.
   await page.$eval(`#road [data-act="stop"][data-id="${id}"]`, e => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(150);
@@ -2447,7 +2453,11 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         const want = +(await kp.$eval('#field', e => e.dataset.want)); n = await slotsFull(kp);
         if (r === 0){
           await clearSpoken(kp);
-          const w1 = want % 12 + 1, w2 = (want + 1) % 12 + 1, before = await kp.$eval('#field .ck-h', e => e.style.transform);
+          const before = await kp.$eval('#field .ck-h', e => e.style.transform);
+          // akrep rastgele bir rakamda başlar; o rakama dokunmak akrebi döndürmez, başka rakam seç
+          const deg = parseFloat(/rotate\(([-\d.]+)deg/.exec(before)[1]), cur = (Math.floor((deg % 360 + 360) % 360 / 30 + 0.01) + 11) % 12 + 1;
+          let w1 = want % 12 + 1, w2 = (want + 1) % 12 + 1;
+          if (w1 === cur){ w1 = w2; w2 = (want + 2) % 12 + 1; }
           await tap(kp, `#field .ck-n[data-n="${w1}"]`);
           await kp.waitForFunction(t => window.__spoken.some(x => x.text === t), `It's ${HN[w1]} o'clock.`, { timeout: 15000 });
           assert.notEqual(await kp.$eval('#field .ck-h', e => e.style.transform), before, 'akrep dokunulan rakama döner');
