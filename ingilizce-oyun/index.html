@@ -276,6 +276,19 @@ h1,h2,h3{font-family:var(--font-display);line-height:1.05;margin:0;text-wrap:bal
 .party .nini .n-happy{animation:n-show 2.2s}
 .party .nini .n-beak-lo{animation:n-talk .34s ease-in-out 6}
 .party-star{position:absolute;z-index:-1;left:50%;top:0;width:28%;text-align:center;font-size:clamp(16px,5vw,26px);animation:party-star 1.3s ease-out .3s both}
+.stop-done{position:relative}
+.party.stay{position:relative;left:auto;top:auto;z-index:3;margin:0 0 -6px;translate:none;transform-origin:50% 100%;animation:party-pop .55s cubic-bezier(.3,1.5,.5,1) both}
+.party.stay.float{position:absolute;top:auto;margin:0;translate:-50% 0}
+.party.stay .owl{animation:party-dance .46s ease-in-out .45s 4,party-sway 2.8s ease-in-out 2.4s infinite}
+.party.stay .nini .n-lid{animation:none;transform:scaleY(1)}
+.party.stay .nini .n-happy{animation:none;opacity:1}
+.party.stay .nini .n-beak-lo{animation:none}
+.party.stay .n-wing-l{animation:n-flap-l .23s .45s 8,n-wave-l 2.8s ease-in-out 2.4s infinite}
+.party.stay .n-wing-r{animation:n-flap-r .23s .45s 8,n-wave-r 2.8s ease-in-out 2.4s infinite}
+@keyframes party-pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes party-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes n-wave-l{0%,100%{transform:rotate(8deg)}50%{transform:rotate(26deg)}}
+@keyframes n-wave-r{0%,100%{transform:rotate(-26deg)}50%{transform:rotate(-8deg)}}
 @keyframes party-in{0%{transform:scale(0);opacity:0}12%{transform:scale(1.15);opacity:1}18%,84%{transform:scale(1);opacity:1}100%{transform:scale(0);opacity:0}}
 @keyframes party-dance{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-9%) rotate(-8deg)}75%{transform:translateY(-9%) rotate(8deg)}}
 @keyframes party-star{from{opacity:1;translate:-50% 0;scale:.3}to{opacity:0;translate:calc(-50% + var(--dx)) var(--dy);scale:1.2;rotate:140deg}}
@@ -2096,6 +2109,11 @@ span.sb-a{cursor:inherit}
 .dropbox.awaiting,.dropbox.hover{outline:4px dashed var(--sun);outline-offset:2px}
 .dropbox.awaiting{animation:breathe 1.1s ease-in-out infinite}
 .dropbox.hover{transform:scale(1.08)}
+.dropbox .bx{display:block;width:100%;height:100%;overflow:visible}
+.dropbox .bx-tape{transition:opacity .12s}
+.dropbox.open .bx-tape{opacity:0}
+.dropbox.gulp .bx-all{transform-box:fill-box;transform-origin:50% 100%;animation:bx-gulp .42s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bx-gulp{0%{transform:scale(1)}30%{transform:scale(1.1,.86)}65%{transform:scale(.95,1.07)}100%{transform:scale(1)}}
 .stop-match{grid-template-columns:repeat(3,minmax(0,1fr));max-width:min(420px,58svh);width:100%}
 .gift{display:flex;align-items:center;gap:10px;padding:8px 18px;background:var(--paper);border:2px solid var(--edge);border-radius:99px;box-shadow:0 4px 0 var(--lip);font-family:var(--font-display);font-weight:800;font-size:22px;animation:pop-in .5s .6s backwards}
 .gift-ico{font-size:40px}
@@ -2139,14 +2157,14 @@ span.sb-a{cursor:inherit}
 @keyframes nav-fwd{from{opacity:0;transform:translateX(min(22vw,120px))}}
 @keyframes nav-back{from{opacity:0;transform:translateX(max(-22vw,-120px))}}
 @keyframes nav-open{from{opacity:0;transform:scale(.9)}}
+#app[data-nav="page"] > *,#app[data-nav="page"] .act-body > *{animation:none}
 @media (prefers-reduced-motion:reduce){#app[data-nav] > *{animation:none}}
-.act-body > *{animation:page-in .42s cubic-bezier(.2,.75,.3,1) backwards}
+.act-body > *{animation:view-in .3s cubic-bezier(.2,.8,.3,1) backwards}
 .act-body > *:nth-child(2){animation-delay:.05s}
 .act-body > *:nth-child(3){animation-delay:.1s}
 @keyframes view-in{from{opacity:0;transform:translateY(14px)}}
-/* Bölüm içinde yeni sayfa: soldan menteşeli bir kitap sayfası gibi sağdan çevrilerek açılır. */
-@keyframes page-in{0%{opacity:0;transform-origin:0 50%;transform:perspective(900px) rotateY(-70deg)}55%{opacity:1}100%{opacity:1;transform-origin:0 50%;transform:perspective(900px) rotateY(0)}}
-@media (prefers-reduced-motion:reduce){.act-body > *{animation:none}}
+/* Bölüm içinde sayfa değişimi: biten sayfa, sol kenarından ciltli bir kitap sayfası gibi sola çevrilir; yeni sayfa altından görünür (bkz. pageTurn). */
+.page-leaf{position:fixed;z-index:60;pointer-events:none}
 .owl.emo.art{display:block;width:100%;height:auto;aspect-ratio:1;font-size:0}
 .logo .owl.emo.art{width:42px}
 .modal > .owl.emo.art{width:112px;margin:-82px auto -4px}
@@ -3511,6 +3529,61 @@ document.addEventListener('pointerup', e => {
   r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
   document.body.appendChild(r); setTimeout(() => r.remove(), 460);
 }, true);
+// Sayfa çevirme: bir etkinliğin içinde sayfa değişince (oyun #app içindeki etkinlik ekranını baştan kurar) eski sayfanın
+// kendisi kapalı bir gölge köke taşınır ve sol kenarından ciltli kitap sayfası gibi sola çevrilir; yeni sayfa altında hazır durur.
+// Başka ekrana geçişte (go) çevrilmez; orada kendi kayma geçişi vardır. Eski öğeler sayfadan çıktığı için oyun kodu onları görmez.
+let leafSheets = null, lastGo = 0;
+function pageTurn(oldAct, newBody){
+  $$('.page-leaf').forEach(n => n.remove());
+  const oldBody = oldAct.querySelector('.act-body'), r = newBody.getBoundingClientRect();
+  if (!oldBody || r.width < 40 || r.height < 40) return;
+  const host = document.createElement('div'); host.className = 'page-leaf'; host.setAttribute('aria-hidden', 'true');
+  host.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+  const root = host.attachShadow({ mode: 'closed' });
+  const extra = '*,*::before,*::after{animation:none!important;transition:none!important}.gone,.hidden{visibility:hidden}'
+    + '.leaf{position:absolute;inset:0;transform-origin:0 50%;border-radius:4px 18px 18px 4px;overflow:hidden;backface-visibility:hidden;box-shadow:0 0 0 rgba(20,30,60,0)}'
+    + '.leaf::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(20,30,60,.18),rgba(20,30,60,0) 18%,rgba(255,255,255,0) 72%,rgba(255,255,255,.28))}'
+    + '.lf-c{display:contents!important}.lf-body{width:100%!important;height:100%!important;flex:none!important;overflow:hidden!important;box-sizing:border-box}';
+  try {
+    if (!leafSheets && root.adoptedStyleSheets && window.CSSStyleSheet && CSSStyleSheet.prototype.replaceSync){
+      const a = new CSSStyleSheet(); a.replaceSync($$('style').map(st => st.textContent).join('\n'));
+      const b = new CSSStyleSheet(); b.replaceSync(extra); leafSheets = [a, b];
+    }
+  } catch (e){ leafSheets = null; }
+  if (leafSheets) root.adoptedStyleSheets = leafSheets;
+  else { $$('style').forEach(st => root.appendChild(st.cloneNode(true))); const st = document.createElement('style'); st.textContent = extra; root.appendChild(st); }
+  root.innerHTML += NINI_DEFS;                                   // Nini'nin renk geçişleri gölge kökün içinde de bulunsun
+  const bg = [newBody.closest('.act'), document.body].map(e => e && getComputedStyle(e).backgroundColor).find(c => c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) || '#AEE2FF';
+  const leaf = document.createElement('div'); leaf.className = 'leaf'; leaf.style.background = bg;
+  const wrap = document.createElement('div'); wrap.className = document.body.className + ' lf-c';
+  const actC = document.createElement('div'); actC.id = 'act'; actC.className = oldAct.className + ' lf-c';
+  oldBody.classList.add('lf-body');
+  actC.appendChild(oldBody); wrap.appendChild(actC); leaf.appendChild(wrap); root.appendChild(leaf);
+  document.body.appendChild(host);
+  // Tek, sakin hareket: sayfa sol kenarı üstünde döner, yarıda gölgelenir, sonunda kaybolur.
+  const a = leaf.animate([
+    { transform: 'perspective(1600px) rotateY(0deg)', boxShadow: '0 0 0 rgba(20,30,60,0)' },
+    { transform: 'perspective(1600px) rotateY(-55deg)', boxShadow: '10px 0 26px rgba(20,30,60,.25)', offset: .6 },
+    { transform: 'perspective(1600px) rotateY(-90deg)', boxShadow: '10px 0 26px rgba(20,30,60,.25)' }
+  ], { duration: 560, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards' });
+  const end = () => host.remove();
+  a.onfinish = end; a.oncancel = end; setTimeout(end, 900);
+}
+if (!reduced && window.MutationObserver && document.body.attachShadow && document.body.animate){
+  const app0 = document.getElementById('app');
+  new MutationObserver(recs => {
+    if (performance.now() - lastGo < 40 || document.hidden) return;
+    let oldAct = null, newAct = null;
+    recs.forEach(m => {
+      m.removedNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('act') && !n.isConnected) oldAct = oldAct || n; });
+      m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('act') && n.isConnected) newAct = n; });
+    });
+    const nb = newAct && newAct.querySelector('.act-body');
+    if (!oldAct || !nb) return;
+    app0.dataset.nav = 'page';                                  // yeni sayfa ayrıca kaymasın/büyümesin: altında hazır beklesin
+    try { pageTurn(oldAct, nb); } catch (e){ $$('.page-leaf').forEach(n => n.remove()); }
+  }).observe(app0, { childList: true });
+}
 // Uzun süre dokunulmazsa Nini esner (yalnızca görüntü; ses yok).
 if (!reduced) setInterval(() => {
   if (Date.now() - lastTouchAt < 28000 || document.hidden || $('.tell.talking')) return;
@@ -3926,11 +3999,12 @@ function go(name, arg){
   stopSpeech();
   closeModal();
   // Geçiş yönü: ana sayfa (0) → konu (1) → etkinlik (2). Derine inerken sağdan kayar ya da açılır, dönerken soldan kayar.
+  lastGo = performance.now();
   const depth = v => v === 'home' ? 0 : v === 'group' ? 1 : 2, d0 = depth(current.name), d1 = depth(name);
   app.dataset.nav = d1 > d0 ? (d1 === 2 ? 'open' : 'fwd') : d1 < d0 ? 'back' : (current.name === name && current.arg === arg ? 'same' : d1 === 2 ? 'open' : 'fwd');
   current = { name, arg };
   clearTimeout(capT); capEl.classList.remove('show');
-  $$('.hand, .fly-item, .drag-ghost, .party').forEach(n => n.remove());
+  $$('.hand, .fly-item, .drag-ghost, .party, .page-leaf').forEach(n => n.remove());
   const isAct = ACT_VIEWS.indexOf(name) > -1;
   preloadPacks(PACKS_FOR[name] || ['core']);
   document.body.classList.toggle('focus-mode', isAct);
@@ -4131,6 +4205,9 @@ function makePlacer(root, o){
     }
   };
 }
+// Karton kutu: nesne gelirken kapakları açılır, nesne içine düşer, kapaklar kapanır ve kutu hafifçe yaylanır.
+const BOX_SVG = '<svg class="bx" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="108" rx="44" ry="7" fill="#1E2A4A" opacity=".18"/><g class="bx-all" stroke="#8A5A2B" stroke-width="2.6" stroke-linejoin="round"><polygon points="16,40 60,58 60,110 16,90" fill="#D9A066"/><polygon points="60,58 104,40 104,90 60,110" fill="#C0864A"/><polygon points="16,40 60,22 104,40 60,58" fill="#6E4826"/><polygon class="bx-f" points="16,40 60,22 82,31 38,49" fill="#EDBE86"><animate class="bx-o" attributeName="points" to="16,40 60,22 62,0 18,18" dur=".2s" begin="indefinite" fill="freeze"/><animate class="bx-c" attributeName="points" to="16,40 60,22 82,31 38,49" dur=".2s" begin="indefinite" fill="freeze"/></polygon><polygon class="bx-f" points="60,58 104,40 82,31 38,49" fill="#E3B077"><animate class="bx-o" attributeName="points" to="60,58 104,40 112,58 68,76" dur=".2s" begin="indefinite" fill="freeze"/><animate class="bx-c" attributeName="points" to="60,58 104,40 82,31 38,49" dur=".2s" begin="indefinite" fill="freeze"/></polygon><path d="M38 49L82 31" stroke="#F7E6C4" stroke-width="5" stroke-linecap="round" class="bx-tape"/></g></svg>';
+function boxLid(box, open){ box.classList.toggle('open', open); box.querySelectorAll(open ? '.bx-o' : '.bx-c').forEach(a => { try { a.beginElement(); } catch (e) {} }); }
 // Bir nesnenin kopyasını bir noktadan hedefe uçurur (sepete girme animasyonu). Animasyonu döndürür.
 function flyInto(fromRect, toEl, html, done){
   const to = toEl.getBoundingClientRect();
@@ -4142,6 +4219,20 @@ function flyInto(fromRect, toEl, html, done){
   document.body.appendChild(f);
   const x0 = fromRect.left + fromRect.width / 2 - size / 2, y0 = fromRect.top + fromRect.height / 2 - size / 2;
   const x1 = to.left + to.width / 2 - size / 2, y1 = to.top + to.height * .35 - size / 2;
+  const box = toEl.classList && toEl.classList.contains('dropbox') && toEl.querySelector('.bx') ? toEl : null;
+  if (box){
+    // Kutu: önce kapaklar açılır; nesne kutunun üstüne yükselir, sonra ağzından içeri düşüp kaybolur; kapaklar kapanır.
+    boxLid(box, true);
+    const a = f.animate([
+      { transform: `translate(${x0}px,${y0}px) scale(1)`, opacity: 1 },
+      { transform: `translate(${x1}px,${Math.min(y0, to.top - size * .9)}px) scale(.9)`, opacity: 1, offset: .55, easing: 'cubic-bezier(.5,0,.9,.5)' },
+      { transform: `translate(${x1}px,${y1 - size * .1}px) scale(.5)`, opacity: 1, offset: .88 },
+      { transform: `translate(${x1}px,${y1 + size * .12}px) scale(.3)`, opacity: 0 }
+    ], { duration: 720, easing: 'cubic-bezier(.3,.6,.4,1)' });
+    a.onfinish = () => { f.remove(); boxLid(box, false); retrigger(box, 'gulp'); if (done) done(); };
+    a.oncancel = () => { f.remove(); boxLid(box, false); };
+    return a;
+  }
   const a = f.animate([
     { transform: `translate(${x0}px,${y0}px) scale(1)` },
     { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 70}px) scale(1.15)`, offset: .5 },
@@ -4210,12 +4301,29 @@ function partyNini(){
   if (reduced || $('.party')) return;
   const p = document.createElement('div'); p.className = 'party'; p.setAttribute('aria-hidden', 'true');
   p.innerHTML = owlSVG() + [[-150, -20], [-90, -95], [0, -125], [90, -95], [150, -20]].map(([x, y], k) => `<span class="party-star" style="--dx:${x}%;--dy:${y}%;animation-delay:${.3 + k * .09}s">⭐</span>`).join('');
-  // Yer: bölüm sonu ekranında yıldızların üstündeki resmin yeri (konuşma balonuyla yıldızların arası); düğmelerin üstüne gelmez.
+  // Bölüm sonu ekranı: Nini, yıldızların üstündeki resmin hemen üstünde belirir ve orada mutlu durur (gitmez, düğmeleri kapatmaz).
   const box = el => { const r = el && el.getBoundingClientRect(); return r && r.width > 4 && r.height > 4 ? r : null; };
-  const ico = box($('.done-main .stop-done-ico')), stars = box($('.done-main .rating')), tell = box($('.tell'));
+  const sd = $('.done-main .stop-done'), ico = box($('.done-main .stop-done-ico')), tell = box($('.tell')), ab = sd && box(sd.closest('.act-body'));
+  if (sd && ico && ab){
+    // Ekranda boş kalan yükseklik kadar yer açılır (sayfa kaymaz); Nini o yerde, elin hemen üstünde durur.
+    const body = sd.closest('.act-body'), kids = Array.from(body.children).filter(k => k.getBoundingClientRect().height > 0);
+    const used = kids.reduce((h, k) => h + k.getBoundingClientRect().height, 0) + Math.max(0, kids.length - 1) * (parseFloat(getComputedStyle(body).rowGap) || 0);
+    const free = body.clientHeight - used - 10;
+    let size = Math.min(140, innerWidth * .4, free / 0.95);
+    p.classList.add('stay');
+    if (size >= 64){ p.style.width = size + 'px'; sd.insertBefore(p, sd.querySelector('.stop-done-ico')); }
+    else {                                                     // yer çok darsa: elin üstünde, üstteki boşluğa taşarak (dokunmayı engellemez)
+      size = 84; p.classList.add('float'); p.style.width = size + 'px';
+      p.style.left = (ico.left + ico.width / 2 - sd.getBoundingClientRect().left) + 'px';
+      p.style.bottom = (sd.getBoundingClientRect().bottom - ico.top - 4) + 'px';
+      sd.appendChild(p);
+    }
+    return;
+  }
+  // Yer yoksa (ya da başka bir ekranda): kısa bir kutlama, ekranın üst ortasında; kendiliğinden gider.
+  const stars = box($('.done-main .rating'));
   let cx = innerWidth / 2, cy = innerHeight * .24, size = Math.min(150, innerWidth * .36, innerHeight * .26);
-  if (ico){ cx = ico.left + ico.width / 2; size = Math.max(110, Math.min(160, ico.height * 1.7)); cy = ico.top + ico.height / 2; if (stars) cy = Math.min(cy, stars.top - size * .5); }
-  else if (stars){ const top = tell ? tell.bottom : 0; cx = stars.left + stars.width / 2; size = Math.max(70, Math.min(130, stars.top - top)); cy = stars.top - size * .55; }
+  if (stars){ cx = stars.left + stars.width / 2; size = Math.max(70, Math.min(120, stars.top - (tell ? tell.bottom : 0))); cy = stars.top - size * .55; }
   cy = Math.max(size * .62, cy);
   p.style.left = cx + 'px'; p.style.top = cy + 'px'; p.style.width = size + 'px';
   document.body.appendChild(p);
@@ -10203,7 +10311,7 @@ function viewStop(i){
       if (q.kind === 'drag'){
         // İstenen resmi kutuya koy: sürükle ya da önce resme, sonra kutuya dokun.
         b.innerHTML = tellHTML() + `<div class="act-main"><div class="field" id="field" data-kind="drag" data-want="${target.key}">${opts.map(w => itemBtn(w)).join('')}</div></div>
-          <div class="basket-row"><button class="dropbox" data-drop id="dropbox" aria-label="Kutu"><span class="emo">📦</span></button></div>`;
+          <div class="basket-row"><button class="dropbox" data-drop id="dropbox" aria-label="Kutu">${BOX_SVG}</button></div>`;
         T.talk((firstOfKind ? [['en', 'Put it in the box!']] : []).concat(prompt), prompt);
         T.demo = () => demoRow($('#field'), $('#dropbox'));
         T.picDemo();
