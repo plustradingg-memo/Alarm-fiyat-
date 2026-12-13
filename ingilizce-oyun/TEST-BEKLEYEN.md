@@ -9,4 +9,4 @@
 
 ## Bekleyenler
 
-- Ses: 4211 cümle Gemini sesiyle değişti (Nini: Autonoe, uyku masalı: Vindemiatrix, hikâye karakterleri kendi sesleriyle). Bütün `audio/us-*.mp3` paketleri yeniden yazıldı (48 kb/sn), `audio/us.json`, `sw.js`. Kısa denetim: tarayıcıda 602 örnek klip çözüldü, paket boyları dizinle tutuyor, ses düzeyi sabit hedefe eşit. Tam testte: hikâye ve uyku masalı akışlarında seslerin sırası ve süreleri.
+- Ses: 4318 cümle Gemini sesiyle değişti (Nini: Autonoe, uyku masalı: Vindemiatrix, hikâye karakterleri kendi sesleriyle). Bütün `audio/us-*.mp3` paketleri yeniden yazıldı (48 kb/sn), `audio/us.json`, `sw.js`. Kısa denetim: tarayıcıda 602 örnek klip çözüldü, paket boyları dizinle tutuyor, ses düzeyi sabit hedefe eşit. Tam testte: hikâye ve uyku masalı akışlarında seslerin sırası ve süreleri.
