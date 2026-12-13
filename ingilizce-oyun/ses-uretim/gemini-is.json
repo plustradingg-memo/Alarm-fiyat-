@@ -1,663 +1,658 @@
 {
-"ad": "parti-4",
+"ad": "parti-5",
 "model": "gemini-3.8-flash-tts",
 "kip": "toplu",
-"tur": 5,
+"tur": 3,
 "satirlar": [
 {
-"n": 16,
-"k": "Hee hee!",
-"t": "Hee hee!",
-"stil": "nini"
+"n": 9001,
+"k": "/a/",
+"t": "æ",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /æ/, the first sound of the word 'apple'. Say only that sound once: not the letter name, not the word 'apple', nothing else. Accent: American English.",
+"fonem": [
+"æ"
+]
 },
 {
-"n": 314,
-"k": "Two pears!",
-"t": "Two pears!",
-"stil": "nini"
+"n": 9002,
+"k": "/a/",
+"t": "Aa",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /æ/, the first sound of the word 'apple'. Say only that sound once: not the letter name, not the word 'apple', nothing else. Accent: American English.",
+"fonem": [
+"æ"
+]
 },
 {
-"n": 450,
-"k": "The sheep says baa!",
-"t": "The sheep says baa!",
-"stil": "nini"
+"n": 9003,
+"k": "/b/",
+"t": "b",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /b/, the first sound of the word 'ball'. Say only that sound once: not the letter name, not the word 'ball', nothing else. Accent: American English.",
+"fonem": [
+"b",
+"bə",
+"bʌ"
+]
 },
 {
-"n": 567,
-"k": "This is my mouth.",
-"t": "This is my mouth.",
-"stil": "nini"
+"n": 9004,
+"k": "/b/",
+"t": "Buh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /b/, the first sound of the word 'ball'. Say only that sound once: not the letter name, not the word 'ball', nothing else. Accent: American English.",
+"fonem": [
+"b",
+"bə",
+"bʌ"
+]
 },
 {
-"n": 874,
-"k": "It says baa. What is it?",
-"t": "It says baa. What is it?",
-"stil": "nini"
+"n": 9005,
+"k": "/d/",
+"t": "d",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /d/, the first sound of the word 'dog'. Say only that sound once: not the letter name, not the word 'dog', nothing else. Accent: American English.",
+"fonem": [
+"d",
+"də",
+"dʌ"
+]
 },
 {
-"n": 881,
-"k": "Who says baa?",
-"t": "Who says baa?",
-"stil": "nini"
+"n": 9006,
+"k": "/d/",
+"t": "Duh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /d/, the first sound of the word 'dog'. Say only that sound once: not the letter name, not the word 'dog', nothing else. Accent: American English.",
+"fonem": [
+"d",
+"də",
+"dʌ"
+]
 },
 {
-"n": 994,
-"k": "Sun! What letter?",
-"t": "Sun! What letter?",
-"stil": "nini"
+"n": 9007,
+"k": "/e/",
+"t": "ɛ",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɛ/, the first sound of the word 'egg'. Say only that sound once: not the letter name, not the word 'egg', nothing else. Accent: American English.",
+"fonem": [
+"e",
+"ɛ"
+]
 },
 {
-"n": 1137,
-"k": "eye",
-"t": "eye",
-"stil": "nini"
+"n": 9008,
+"k": "/e/",
+"t": "Eh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɛ/, the first sound of the word 'egg'. Say only that sound once: not the letter name, not the word 'egg', nothing else. Accent: American English.",
+"fonem": [
+"e",
+"ɛ"
+]
 },
 {
-"n": 1138,
-"k": "Eye!",
-"t": "Eye!",
-"stil": "nini"
+"n": 9009,
+"k": "/f/",
+"t": "f",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /f/, the first sound of the word 'fish'. Say only that sound once: not the letter name, not the word 'fish', nothing else. Accent: American English.",
+"fonem": [
+"f"
+]
 },
 {
-"n": 1173,
-"k": "ant",
-"t": "ant",
-"stil": "nini"
+"n": 9010,
+"k": "/f/",
+"t": "Fff",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /f/, the first sound of the word 'fish'. Say only that sound once: not the letter name, not the word 'fish', nothing else. Accent: American English.",
+"fonem": [
+"f"
+]
 },
 {
-"n": 1174,
-"k": "Ant!",
-"t": "Ant!",
-"stil": "nini"
+"n": 9011,
+"k": "/g/",
+"t": "ɡ",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɡ/, the first sound of the word 'goat'. Say only that sound once: not the letter name, not the word 'goat', nothing else. Accent: American English.",
+"fonem": [
+"g",
+"gə",
+"gʌ"
+]
 },
 {
-"n": 1340,
-"k": "That's an egg.",
-"t": "That's an egg.",
-"stil": "nini"
+"n": 9012,
+"k": "/g/",
+"t": "Guh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɡ/, the first sound of the word 'goat'. Say only that sound once: not the letter name, not the word 'goat', nothing else. Accent: American English.",
+"fonem": [
+"g",
+"gə",
+"gʌ"
+]
 },
 {
-"n": 1530,
-"k": "scientist",
-"t": "scientist",
-"stil": "nini"
+"n": 9013,
+"k": "/h/",
+"t": "h",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /h/, the first sound of the word 'hat'. Say only that sound once: not the letter name, not the word 'hat', nothing else. Accent: American English.",
+"fonem": [
+"h",
+"hə",
+"hʌ"
+]
 },
 {
-"n": 1554,
-"k": "H",
-"t": "Aitch.",
-"stil": "nini"
+"n": 9014,
+"k": "/h/",
+"t": "Huh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /h/, the first sound of the word 'hat'. Say only that sound once: not the letter name, not the word 'hat', nothing else. Accent: American English.",
+"fonem": [
+"h",
+"hə",
+"hʌ"
+]
 },
 {
-"n": 1555,
-"k": "H!",
-"t": "Aitch!",
-"stil": "nini"
+"n": 9015,
+"k": "/i/",
+"t": "ɪ",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɪ/, the first sound of the word 'igloo'. Say only that sound once: not the letter name, not the word 'igloo', nothing else. Accent: American English.",
+"fonem": [
+"ɪ"
+]
 },
 {
-"n": 1572,
-"k": "N",
-"t": "En.",
-"stil": "nini"
+"n": 9016,
+"k": "/i/",
+"t": "Ih",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɪ/, the first sound of the word 'igloo'. Say only that sound once: not the letter name, not the word 'igloo', nothing else. Accent: American English.",
+"fonem": [
+"ɪ"
+]
 },
 {
-"n": 1587,
-"k": "S",
-"t": "Ess.",
-"stil": "nini"
+"n": 9017,
+"k": "/k/",
+"t": "k",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /k/, the first sound of the word 'kite'. Say only that sound once: not the letter name, not the word 'kite', nothing else. Accent: American English.",
+"fonem": [
+"k",
+"kə",
+"kʌ"
+]
 },
 {
-"n": 1590,
-"k": "T",
-"t": "Tee.",
-"stil": "nini"
+"n": 9018,
+"k": "/k/",
+"t": "Kuh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /k/, the first sound of the word 'kite'. Say only that sound once: not the letter name, not the word 'kite', nothing else. Accent: American English.",
+"fonem": [
+"k",
+"kə",
+"kʌ"
+]
 },
 {
-"n": 1593,
-"k": "U",
-"t": "You.",
-"stil": "nini"
+"n": 9019,
+"k": "/l/",
+"t": "l",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /l/, the first sound of the word 'lion'. Say only that sound once: not the letter name, not the word 'lion', nothing else. Accent: American English.",
+"fonem": [
+"l"
+]
 },
 {
-"n": 1594,
-"k": "U!",
-"t": "You!",
-"stil": "nini"
+"n": 9020,
+"k": "/l/",
+"t": "Lll",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /l/, the first sound of the word 'lion'. Say only that sound once: not the letter name, not the word 'lion', nothing else. Accent: American English.",
+"fonem": [
+"l"
+]
 },
 {
-"n": 1599,
-"k": "W",
-"t": "Double-you.",
-"stil": "nini"
+"n": 9021,
+"k": "/m/",
+"t": "m",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /m/, the first sound of the word 'moon'. Say only that sound once: not the letter name, not the word 'moon', nothing else. Accent: American English.",
+"fonem": [
+"m"
+]
 },
 {
-"n": 1602,
+"n": 9022,
+"k": "/m/",
+"t": "Mmm",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /m/, the first sound of the word 'moon'. Say only that sound once: not the letter name, not the word 'moon', nothing else. Accent: American English.",
+"fonem": [
+"m"
+]
+},
+{
+"n": 9023,
+"k": "/n/",
+"t": "n",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /n/, the first sound of the word 'nest'. Say only that sound once: not the letter name, not the word 'nest', nothing else. Accent: American English.",
+"fonem": [
+"n"
+]
+},
+{
+"n": 9024,
+"k": "/n/",
+"t": "Nnn",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /n/, the first sound of the word 'nest'. Say only that sound once: not the letter name, not the word 'nest', nothing else. Accent: American English.",
+"fonem": [
+"n"
+]
+},
+{
+"n": 9025,
+"k": "/p/",
+"t": "p",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /p/, the first sound of the word 'pig'. Say only that sound once: not the letter name, not the word 'pig', nothing else. Accent: American English.",
+"fonem": [
+"p",
+"pə",
+"pʌ"
+]
+},
+{
+"n": 9026,
+"k": "/p/",
+"t": "Puh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /p/, the first sound of the word 'pig'. Say only that sound once: not the letter name, not the word 'pig', nothing else. Accent: American English.",
+"fonem": [
+"p",
+"pə",
+"pʌ"
+]
+},
+{
+"n": 9027,
+"k": "/r/",
+"t": "ɹ",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɹ/, the first sound of the word 'rabbit'. Say only that sound once: not the letter name, not the word 'rabbit', nothing else. Accent: American English.",
+"fonem": [
+"r",
+"ɚ",
+"ɝ",
+"ɹ"
+]
+},
+{
+"n": 9028,
+"k": "/r/",
+"t": "Rrr",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɹ/, the first sound of the word 'rabbit'. Say only that sound once: not the letter name, not the word 'rabbit', nothing else. Accent: American English.",
+"fonem": [
+"r",
+"ɚ",
+"ɝ",
+"ɹ"
+]
+},
+{
+"n": 9029,
+"k": "/s/",
+"t": "s",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /s/, the first sound of the word 'sun'. Say only that sound once: not the letter name, not the word 'sun', nothing else. Accent: American English.",
+"fonem": [
+"s"
+]
+},
+{
+"n": 9030,
+"k": "/s/",
+"t": "Sss",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /s/, the first sound of the word 'sun'. Say only that sound once: not the letter name, not the word 'sun', nothing else. Accent: American English.",
+"fonem": [
+"s"
+]
+},
+{
+"n": 9031,
+"k": "/t/",
+"t": "t",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /t/, the first sound of the word 'top'. Say only that sound once: not the letter name, not the word 'top', nothing else. Accent: American English.",
+"fonem": [
+"t",
+"tə",
+"tʌ"
+]
+},
+{
+"n": 9032,
+"k": "/t/",
+"t": "Tuh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /t/, the first sound of the word 'top'. Say only that sound once: not the letter name, not the word 'top', nothing else. Accent: American English.",
+"fonem": [
+"t",
+"tə",
+"tʌ"
+]
+},
+{
+"n": 9033,
+"k": "/ə/",
+"t": "ə",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ə/, the first sound of the word 'about'. Say only that sound once: not the letter name, not the word 'about', nothing else. Accent: American English.",
+"fonem": [
+"ə",
+"ʌ"
+]
+},
+{
+"n": 9034,
+"k": "/ə/",
+"t": "Uh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ə/, the first sound of the word 'about'. Say only that sound once: not the letter name, not the word 'about', nothing else. Accent: American English.",
+"fonem": [
+"ə",
+"ʌ"
+]
+},
+{
+"n": 9035,
+"k": "/ch/",
+"t": "tʃ",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /tʃ/, the first sound of the word 'chair'. Say only that sound once: not the letter name, not the word 'chair', nothing else. Accent: American English.",
+"fonem": [
+"tʃ",
+"tʃə",
+"tʃʌ"
+]
+},
+{
+"n": 9036,
+"k": "/ch/",
+"t": "Ch",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /tʃ/, the first sound of the word 'chair'. Say only that sound once: not the letter name, not the word 'chair', nothing else. Accent: American English.",
+"fonem": [
+"tʃ",
+"tʃə",
+"tʃʌ"
+]
+},
+{
+"n": 9037,
+"k": "/sh/",
+"t": "ʃ",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ʃ/, the first sound of the word 'ship'. Say only that sound once: not the letter name, not the word 'ship', nothing else. Accent: American English.",
+"fonem": [
+"ʃ"
+]
+},
+{
+"n": 9038,
+"k": "/sh/",
+"t": "Shh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ʃ/, the first sound of the word 'ship'. Say only that sound once: not the letter name, not the word 'ship', nothing else. Accent: American English.",
+"fonem": [
+"ʃ"
+]
+},
+{
+"n": 9039,
+"k": "/th/",
+"t": "θ",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /θ/, the first sound of the word 'thumb'. Say only that sound once: not the letter name, not the word 'thumb', nothing else. Accent: American English.",
+"fonem": [
+"ð",
+"θ"
+]
+},
+{
+"n": 9040,
+"k": "/th/",
+"t": "Th",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /θ/, the first sound of the word 'thumb'. Say only that sound once: not the letter name, not the word 'thumb', nothing else. Accent: American English.",
+"fonem": [
+"ð",
+"θ"
+]
+},
+{
+"n": 9041,
+"k": "/c/",
+"t": "k",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /k/, the first sound of the word 'cat'. Say only that sound once: not the letter name, not the word 'cat', nothing else. Accent: American English.",
+"fonem": [
+"k",
+"kə",
+"kʌ"
+]
+},
+{
+"n": 9042,
+"k": "/c/",
+"t": "Kuh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /k/, the first sound of the word 'cat'. Say only that sound once: not the letter name, not the word 'cat', nothing else. Accent: American English.",
+"fonem": [
+"k",
+"kə",
+"kʌ"
+]
+},
+{
+"n": 9043,
+"k": "/j/",
+"t": "dʒ",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /dʒ/, the first sound of the word 'jam'. Say only that sound once: not the letter name, not the word 'jam', nothing else. Accent: American English.",
+"fonem": [
+"dʒ",
+"dʒə",
+"dʒʌ"
+]
+},
+{
+"n": 9044,
+"k": "/j/",
+"t": "Juh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /dʒ/, the first sound of the word 'jam'. Say only that sound once: not the letter name, not the word 'jam', nothing else. Accent: American English.",
+"fonem": [
+"dʒ",
+"dʒə",
+"dʒʌ"
+]
+},
+{
+"n": 9045,
+"k": "/o/",
+"t": "ɑ",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɑ/, the first sound of the word 'octopus'. Say only that sound once: not the letter name, not the word 'octopus', nothing else. Accent: American English.",
+"fonem": [
+"a",
+"ɑ",
+"ɒ",
+"ɔ"
+]
+},
+{
+"n": 9046,
+"k": "/o/",
+"t": "Ah",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɑ/, the first sound of the word 'octopus'. Say only that sound once: not the letter name, not the word 'octopus', nothing else. Accent: American English.",
+"fonem": [
+"a",
+"ɑ",
+"ɒ",
+"ɔ"
+]
+},
+{
+"n": 9047,
+"k": "/u/",
+"t": "ʌ",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ʌ/, the first sound of the word 'umbrella'. Say only that sound once: not the letter name, not the word 'umbrella', nothing else. Accent: American English.",
+"fonem": [
+"ə",
+"ʌ"
+]
+},
+{
+"n": 9048,
+"k": "/u/",
+"t": "Uh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ʌ/, the first sound of the word 'umbrella'. Say only that sound once: not the letter name, not the word 'umbrella', nothing else. Accent: American English.",
+"fonem": [
+"ə",
+"ʌ"
+]
+},
+{
+"n": 9049,
+"k": "/w/",
+"t": "w",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /w/, the first sound of the word 'water'. Say only that sound once: not the letter name, not the word 'water', nothing else. Accent: American English.",
+"fonem": [
+"w",
+"wə",
+"wʌ"
+]
+},
+{
+"n": 9050,
+"k": "/w/",
+"t": "Wuh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /w/, the first sound of the word 'water'. Say only that sound once: not the letter name, not the word 'water', nothing else. Accent: American English.",
+"fonem": [
+"w",
+"wə",
+"wʌ"
+]
+},
+{
+"n": 9051,
+"k": "/x/",
+"t": "ks",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ks/, the first sound of the word 'box'. Say only that sound once: not the letter name, not the word 'box', nothing else. Accent: American English.",
+"fonem": [
+"ks"
+]
+},
+{
+"n": 9052,
+"k": "/x/",
+"t": "Ks",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ks/, the first sound of the word 'box'. Say only that sound once: not the letter name, not the word 'box', nothing else. Accent: American English.",
+"fonem": [
+"ks"
+]
+},
+{
+"n": 9053,
+"k": "/y/",
+"t": "j",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /j/, the first sound of the word 'yo-yo'. Say only that sound once: not the letter name, not the word 'yo-yo', nothing else. Accent: American English.",
+"fonem": [
+"j",
+"jə",
+"jʌ"
+]
+},
+{
+"n": 9054,
+"k": "/y/",
+"t": "Yuh",
+"stil": "nini",
+"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /j/, the first sound of the word 'yo-yo'. Say only that sound once: not the letter name, not the word 'yo-yo', nothing else. Accent: American English.",
+"fonem": [
+"j",
+"jə",
+"jʌ"
+]
+},
+{
+"n": 9055,
 "k": "X",
-"t": "Ex.",
-"stil": "nini"
+"t": "X.",
+"stil": "nini",
+"not": "Style: warm, clear preschool teacher. Say only the name of the English letter X (pronounced 'ex') once, nothing else. Accent: American English."
 },
 {
-"n": 1605,
-"k": "Y",
-"t": "Why.",
-"stil": "nini"
+"n": 9056,
+"k": "X",
+"t": "X!",
+"stil": "nini",
+"not": "Style: warm, clear preschool teacher. Say only the name of the English letter X (pronounced 'ex') once, nothing else. Accent: American English."
 },
 {
-"n": 1606,
-"k": "Y!",
-"t": "Why!",
-"stil": "nini"
+"n": 9057,
+"k": "X",
+"t": "Ex!",
+"stil": "nini",
+"not": "Style: warm, clear preschool teacher. Say only the name of the English letter X (pronounced 'ex') once, nothing else. Accent: American English."
 },
 {
-"n": 1627,
-"k": "Put the teddy bear on the table!",
-"t": "Put the teddy bear on the table!",
-"stil": "nini"
+"n": 9058,
+"k": "he",
+"t": "He.",
+"stil": "nini",
+"not": "Style: warm, clear preschool teacher reading one word to a child. Say only the single English word 'he', complete and clear, once. Accent: American English."
 },
 {
-"n": 1751,
-"k": "Nini! Hello, sea!",
-"t": "Nini! Hello, sea!",
-"stil": "nini"
+"n": 9059,
+"k": "he",
+"t": "He!",
+"stil": "nini",
+"not": "Style: warm, clear preschool teacher reading one word to a child. Say only the single English word 'he', complete and clear, once. Accent: American English."
 },
 {
-"n": 1757,
-"k": "Ant, ant, march, march, march!",
-"t": "Ant, ant, march, march, march!",
-"stil": "nini"
-},
-{
-"n": 1876,
-"k": "Sun!",
-"t": "Sun!",
-"stil": "nini"
-},
-{
-"n": 1900,
-"k": "sea",
-"t": "sea",
-"stil": "nini"
-},
-{
-"n": 1901,
-"k": "Sea!",
-"t": "Sea!",
-"stil": "nini"
-},
-{
-"n": 2110,
-"k": "two",
-"t": "two",
-"stil": "nini"
-},
-{
-"n": 2228,
-"k": "short",
-"t": "short",
-"stil": "nini"
-},
-{
-"n": 2315,
-"k": "seal",
-"t": "seal",
-"stil": "nini"
-},
-{
-"n": 2405,
-"k": "Guitar!",
-"t": "Guitar!",
-"stil": "nini"
-},
-{
-"n": 2580,
-"k": "tent",
-"t": "tent",
-"stil": "nini"
-},
-{
-"n": 2586,
-"k": "tin",
-"t": "tin",
-"stil": "nini"
-},
-{
-"n": 2587,
-"k": "Tin!",
-"t": "Tin!",
-"stil": "nini"
-},
-{
-"n": 2694,
-"k": "glad",
-"t": "glad",
-"stil": "nini"
-},
-{
-"n": 2725,
+"n": 9060,
 "k": "he",
 "t": "he",
-"stil": "nini"
-},
-{
-"n": 2748,
-"k": "name",
-"t": "name",
-"stil": "nini"
-},
-{
-"n": 2755,
-"k": "Ela is Nini's new friend.",
-"t": "Ela is Nini's new friend.",
-"stil": "nini"
-},
-{
-"n": 2762,
-"k": "Nini and Ela read books.",
-"t": "Nini and Ela read books.",
-"stil": "nini"
-},
-{
-"n": 2768,
-"k": "Ela",
-"t": "Ela",
-"stil": "nini"
-},
-{
-"n": 2806,
-"k": "are",
-"t": "are",
-"stil": "nini"
-},
-{
-"n": 2942,
-"k": "Nine o'clock!",
-"t": "Nine o'clock!",
-"stil": "nini"
-},
-{
-"n": 3108,
-"k": "sends",
-"t": "sends",
-"stil": "nini"
-},
-{
-"n": 3133,
-"k": "jet",
-"t": "jet",
-"stil": "nini"
-},
-{
-"n": 3143,
-"k": "yam",
-"t": "yam",
-"stil": "nini"
-},
-{
-"n": 3144,
-"k": "Yam!",
-"t": "Yam!",
-"stil": "nini"
-},
-{
-"n": 3158,
-"k": "Nut!",
-"t": "Nut!",
-"stil": "nini"
-},
-{
-"n": 3250,
-"k": "Write eighteen!",
-"t": "Write eighteen!",
-"stil": "nini"
-},
-{
-"n": 3297,
-"k": "Write forty-two!",
-"t": "Write forty-two!",
-"stil": "nini"
-},
-{
-"n": 3417,
-"k": "Write eighty-two!",
-"t": "Write eighty-two!",
-"stil": "nini"
-},
-{
-"n": 3442,
-"k": "Nine tens make ninety!",
-"t": "Nine tens make ninety!",
-"stil": "nini"
-},
-{
-"n": 3606,
-"k": "Brr! Nini is cold.",
-"t": "Brr! Nini is cold.",
-"stil": "hikaye"
-},
-{
-"n": 3629,
-"k": "Nini’s Birthday",
-"t": "Nini’s Birthday",
-"stil": "hikaye"
-},
-{
-"n": 3876,
-"k": "Moo! Oink! Baa! Cheep!",
-"t": "Moo! Oink! Baa! Cheep!",
-"stil": "hikaye"
-},
-{
-"n": 3905,
-"k": "Brr! It is very cold.",
-"t": "Brr! It is very cold.",
-"stil": "hikaye"
-},
-{
-"n": 3984,
-"k": "“And I want to go home.”",
-"t": "“And I want to go home.”",
-"stil": "hikaye",
-"kim": "camel"
-},
-{
-"n": 4157,
-"k": "~It shone for the little rabbit, too.",
-"t": "It shone for the little rabbit, too.",
-"stil": "uyku"
-},
-{
-"n": 4192,
-"k": "~Ten little stars shone in the window.",
-"t": "Ten little stars shone in the window.",
-"stil": "uyku"
-},
-{
-"n": 4220,
-"k": "~It waved good night with all eight arms.",
-"t": "It waved good night with all eight arms.",
-"stil": "uyku"
-},
-{
-"n": 4264,
-"k": "~The moon and many stars shone in the sky.",
-"t": "The moon and many stars shone in the sky.",
-"stil": "uyku"
-},
-{
-"n": 4299,
-"k": "~“Good night, garden,” said the bunny.",
-"t": "“Good night, garden,” said the bunny.",
-"stil": "uyku"
-},
-{
-"n": 4303,
-"k": "A baby dinosaur!",
-"t": "A baby dinosaur!",
-"stil": "nini"
-},
-{
-"n": 4304,
-"k": "A pterodactyl! Flap, flap!",
-"t": "A pterodactyl! Flap, flap!",
-"stil": "nini"
-},
-{
-"n": 4305,
-"k": "Big or small?",
-"t": "Big or small?",
-"stil": "nini"
-},
-{
-"n": 4306,
-"k": "Bye-bye, little dinosaur!",
-"t": "Bye-bye, little dinosaur!",
-"stil": "nini"
-},
-{
-"n": 4307,
-"k": "Crack, crack, crack!",
-"t": "Crack, crack, crack!",
-"stil": "nini"
-},
-{
-"n": 4308,
-"k": "Hello, baby dinosaur!",
-"t": "Hello, baby dinosaur!",
-"stil": "nini"
-},
-{
-"n": 4309,
-"k": "I am very hot. What am I?",
-"t": "I am very hot. What am I?",
-"stil": "nini"
-},
-{
-"n": 4310,
-"k": "I can fly. Who am I?",
-"t": "I can fly. Who am I?",
-"stil": "nini"
-},
-{
-"n": 4311,
-"k": "I have spikes on my back. Who am I?",
-"t": "I have spikes on my back. Who am I?",
-"stil": "nini"
-},
-{
-"n": 4312,
-"k": "I have three horns. Who am I?",
-"t": "I have three horns. Who am I?",
-"stil": "nini"
-},
-{
-"n": 4313,
-"k": "It is Mommy dinosaur!",
-"t": "It is Mommy dinosaur!",
-"stil": "nini"
-},
-{
-"n": 4314,
-"k": "It's a T-rex.",
-"t": "It's a T-rex.",
-"stil": "nini"
-},
-{
-"n": 4315,
-"k": "Long neck, long neck, munch, munch, munch!",
-"t": "Long neck, long neck, munch, munch, munch!",
-"stil": "nini"
-},
-{
-"n": 4316,
-"k": "Look! A big egg.",
-"t": "Look! A big egg.",
-"stil": "nini"
-},
-{
-"n": 4317,
-"k": "Look! A big footprint.",
-"t": "Look! A big footprint.",
-"stil": "nini"
-},
-{
-"n": 4318,
-"k": "Nini waves.",
-"t": "Nini waves.",
-"stil": "nini"
-},
-{
-"n": 4319,
-"k": "Pterodactyl, flap, flap, flap!",
-"t": "Pterodactyl, flap, flap, flap!",
-"stil": "nini"
-},
-{
-"n": 4320,
-"k": "Stomp, stomp, stomp!",
-"t": "Stomp, stomp, stomp!",
-"stil": "nini"
-},
-{
-"n": 4321,
-"k": "T-rex, T-rex, stomp, stomp, stomp!",
-"t": "T-rex, T-rex, stomp, stomp, stomp!",
-"stil": "nini"
-},
-{
-"n": 4322,
-"k": "The Dinosaur Egg",
-"t": "The Dinosaur Egg",
-"stil": "nini"
-},
-{
-"n": 4323,
-"k": "The T-rex has big teeth.",
-"t": "The T-rex has big teeth.",
-"stil": "nini"
-},
-{
-"n": 4324,
-"k": "The T-rex is big.",
-"t": "The T-rex is big.",
-"stil": "nini"
-},
-{
-"n": 4325,
-"k": "The T-rex says roar!",
-"t": "The T-rex says roar!",
-"stil": "nini"
-},
-{
-"n": 4326,
-"k": "The ant is small.",
-"t": "The ant is small.",
-"stil": "nini"
-},
-{
-"n": 4327,
-"k": "The baby dinosaur walks.",
-"t": "The baby dinosaur walks.",
-"stil": "nini"
-},
-{
-"n": 4328,
-"k": "The bone is very big.",
-"t": "The bone is very big.",
-"stil": "nini"
-},
-{
-"n": 4329,
-"k": "The dinosaur is big.",
-"t": "The dinosaur is big.",
-"stil": "nini"
-},
-{
-"n": 4330,
-"k": "The egg is cracking!",
-"t": "The egg is cracking!",
-"stil": "nini"
-},
-{
-"n": 4331,
-"k": "The fossil is very old.",
-"t": "The fossil is very old.",
-"stil": "nini"
-},
-{
-"n": 4332,
-"k": "The ladybug is small.",
-"t": "The ladybug is small.",
-"stil": "nini"
-},
-{
-"n": 4333,
-"k": "The pterodactyl can fly.",
-"t": "The pterodactyl can fly.",
-"stil": "nini"
-},
-{
-"n": 4334,
-"k": "The snail is small.",
-"t": "The snail is small.",
-"stil": "nini"
-},
-{
-"n": 4335,
-"k": "The stegosaurus eats plants.",
-"t": "The stegosaurus eats plants.",
-"stil": "nini"
-},
-{
-"n": 4336,
-"k": "The stegosaurus has spikes.",
-"t": "The stegosaurus has spikes.",
-"stil": "nini"
-},
-{
-"n": 4337,
-"k": "The triceratops has three horns.",
-"t": "The triceratops has three horns.",
-"stil": "nini"
-},
-{
-"n": 4338,
-"k": "The volcano is hot!",
-"t": "The volcano is hot!",
-"stil": "nini"
-},
-{
-"n": 4339,
-"k": "The whale is big.",
-"t": "The whale is big.",
-"stil": "nini"
-},
-{
-"n": 4340,
-"k": "This dinosaur has a long neck.",
-"t": "This dinosaur has a long neck.",
-"stil": "nini"
-},
-{
-"n": 4341,
-"k": "Triceratops, roar, roar, roar!",
-"t": "Triceratops, roar, roar, roar!",
-"stil": "nini"
-},
-{
-"n": 4342,
-"k": "Who is in the sky?",
-"t": "Who is in the sky?",
-"stil": "nini"
-},
-{
-"n": 4343,
-"k": "You are a T-rex!",
-"t": "You are a T-rex!",
-"stil": "nini"
-},
-{
-"n": 4344,
-"k": "You are a pterodactyl!",
-"t": "You are a pterodactyl!",
-"stil": "nini"
-},
-{
-"n": 4345,
-"k": "You are a stegosaurus!",
-"t": "You are a stegosaurus!",
-"stil": "nini"
-},
-{
-"n": 4346,
-"k": "You are a triceratops!",
-"t": "You are a triceratops!",
-"stil": "nini"
-},
-{
-"n": 4347,
-"k": "You are a volcano!",
-"t": "You are a volcano!",
-"stil": "nini"
+"stil": "nini",
+"not": "Style: warm, clear preschool teacher reading one word to a child. Say only the single English word 'he', complete and clear, once. Accent: American English."
 }
 ]
 }

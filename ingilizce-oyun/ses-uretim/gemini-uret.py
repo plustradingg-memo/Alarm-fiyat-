@@ -100,6 +100,8 @@ QUOTE = re.compile(r'[“"]([^”"]+)[”"]')
 def parcala(s):
     """Satırı parçalara böler: [(metin, ses-ayarı)]. Karakter yoksa tek parça."""
     stil, kim = s.get('stil', 'nini'), (s.get('kim') or '').lower() or None
+    if s.get('not'):
+        return [(s['t'], (STIL[stil][0], STIL[stil][1], s['not']))]
     if not kim or kim not in CAST or not QUOTE.search(s['t']):
         return [(s['t'], ayar(stil))]
     out, i = [], 0
@@ -159,6 +161,7 @@ def ayni(a, b):
     # Bitişik/ayrı yazım farkı (good night / goodnight, ice cream / icecream) sayılmaz.
     return ''.join(tok(a)) == ''.join(tok(b))
 def puan(heard, want):
+    if (heard or '').strip().endswith('-'): return 0.9   # konuşma tanıma yarım kalan sözü "He-" diye yazar
     if ayni(heard, want): return 1.0
     r = difflib.SequenceMatcher(None, tok(heard), tok(want)).ratio()
     return round(min(r, 0.95), 3)
@@ -284,9 +287,41 @@ for s in satirlar:
     ps = parcala(s)
     satir_p[s['n']] = [f"{s['n']}.{i}" for i in range(len(ps))]
     for i, (t, ses) in enumerate(ps):
-        parcalar[f"{s['n']}.{i}"] = {'id': f"{s['n']}.{i}", 't': t, 'ses': ses, 'tur': 0, 'en': None}
+        parcalar[f"{s['n']}.{i}"] = {'id': f"{s['n']}.{i}", 't': t, 'ses': ses, 'tur': 0, 'en': None, 'fonem': s.get('fonem')}
+
+# ---- harf sesleri: konuşma tanıma /m/ gibi tek sesi yazamaz; ses birimi (fonem) tanıyıcıyla denetlenir ----
+FON = None
+def fonemler(a):
+    """wav2vec2 (espeak IPA) ile sesteki fonemleri yazar: 'm', 'bə', 'æ'."""
+    global FON
+    if FON is None:
+        import torch
+        from transformers import Wav2Vec2ForCTC, Wav2Vec2FeatureExtractor
+        from huggingface_hub import hf_hub_download
+        ad = 'facebook/wav2vec2-lv-60-espeak-cv-ft'
+        voc = json.load(open(hf_hub_download(ad, 'vocab.json')))
+        FON = (torch, Wav2Vec2FeatureExtractor.from_pretrained(ad), Wav2Vec2ForCTC.from_pretrained(ad).eval(), {v: k for k, v in voc.items()})
+    torch, fe, model, inv = FON
+    x = fe(a16(a), sampling_rate=16000, return_tensors='pt').input_values
+    with torch.no_grad(): ids = model(x).logits[0].argmax(-1).tolist()
+    out, prev = [], None
+    for i in ids:
+        if i != prev:
+            t = inv.get(i, '')
+            if t and not t.startswith('<') and t != '|': out.append(t)
+        prev = i
+    return ' '.join(out)
+def fonem_tamam(heard, hedef):
+    h = re.sub(r'(.)\1+', r'\1', heard.replace(' ', '').replace('ː', '').replace('ɡ', 'g'))
+    return h in hedef
 
 def dinle_isle(p, a):
+    if p.get('fonem'):
+        try: heard = fonemler(a)
+        except Exception as e: heard = f'fonem hatası: {str(e)[:150]}'
+        sc = 1.0 if fonem_tamam(heard, p['fonem']) else 0.5
+        if p['en'] is None or sc > p['en'][0]: p['en'] = (sc, a, heard, False)
+        return sc
     heard = dinle(a); sc = puan(heard, p['t']); kes = False
     if sc < 1.0 and len(tok(p['t'])) > 0 and len(p['t'].strip('!.? ')) > 2:
         # Sesteşler (sea/see, ant/and, Ela/Ella) için ikinci dinleme: beklenen metin ipucu olarak verilir.
@@ -380,3 +415,20 @@ for s in satirlar:
 kaydet()
 print(f"bitti: {sum(1 for x in ozet['satirlar'] if x['tuttu'])} / {len(satirlar)} tuttu, "
       f"{sum(1 for x in ozet['satirlar'] if x['kesildi'] and x['tuttu'])} tanesi kesilerek; {int(time.time() - t0)} sn")
+
+# Ayar denetimi: eski (Kokoro) harf seslerini de aynı tanıyıcıdan geçir; denetimin kendisi doğru mu, buradan görülür.
+if any(s.get('fonem') for s in satirlar):
+    import subprocess
+    try:
+        adir = os.path.join(os.path.dirname(os.path.abspath(JOB)), '..', 'audio')
+        man = json.load(open(os.path.join(adir, 'us.json'), encoding='utf-8'))
+        for k in sorted({s['k'] for s in satirlar if s.get('fonem')}):
+            e = man['clips'][k]
+            b = open(os.path.join(adir, f"us-{man['packs'][e[0]]}.mp3"), 'rb').read()[e[1]:e[1] + e[2]]
+            r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', 'pipe:0', '-f', 'f32le', '-ar', str(SR), '-ac', '1', 'pipe:1'],
+                               input=b, capture_output=True, check=True)
+            h = fonemler(np.frombuffer(r.stdout, np.float32))
+            hedef = next(s['fonem'] for s in satirlar if s['k'] == k)
+            print(f"eski {k}: {h} {'✓' if fonem_tamam(h, hedef) else '✗'}")
+    except Exception as e:
+        print('ayar denetimi yapılamadı:', str(e)[:300])
