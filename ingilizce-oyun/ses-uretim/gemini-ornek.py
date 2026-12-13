@@ -47,33 +47,34 @@ if not model:
     ozet['hata'] = 'TTS modeli bulunamadı'; kaydet(); print(ozet['hata']); sys.exit(0)
 print('model:', model, '| TTS modelleri:', tts)
 
-TEACH = ("You are Nini, a kind owl teacher talking to a 4-year-old who is just starting to learn English. "
-         "Speak warm, smiling, gentle, very clear American English, a little slower than normal, with a short pause between lines. "
-         "Read ONLY the given words; never read these directions aloud.")
+# Gemini 3.x TTS modelleri düz metindeki tarifleri de sesli okuyor. Google'ın önerdiği yapı: profil + yönetmen notu + TRANSCRIPT;
+# model yalnızca TRANSCRIPT altını okur.
+def yap(profil, notlar, text):
+    return (f"# AUDIO PROFILE\n{profil}\n\n### DIRECTOR'S NOTES\n{notlar}\n\n#### TRANSCRIPT\n{text}")
+NINI_P = "Nini, a kind owl teacher in an English app for Turkish children aged 4 to 6."
+NINI_N = ("Style: warm, smiling, gentle, like a loving preschool teacher. Accent: American English. "
+          "Pace: a little slower than normal, very clear, short pause between lines. Never sing-song.")
 LINES = "Hello! I am Nini. Let's learn English!\nGreat job!\nApple!\nPut the apple in the basket!\nLook! The apple is red.\nSeven!"
-GIRL = ("You are Mimi, a cheerful little girl about 6 years old, in a picture book for small children. "
-        "Speak happily and clearly in American English. Read ONLY the given words.")
-NIGHT_S = ("You are reading a bedtime story to a sleepy small child: very soft, calm, almost a whisper, slow and sleepy "
-           "American English. Read ONLY the given words; never read these directions aloud.")
+MIMI_P = "Mimi, a cheerful little girl about 6 years old, in a picture book for small children."
+MIMI_N = "Style: happy, bright, playful. Accent: American English. Pace: clear, not too fast."
+NIGHT_P = "A gentle narrator reading a bedtime story to a sleepy small child."
+NIGHT_N = "Style: very soft, calm, almost a whisper. Accent: American English. Pace: slow and sleepy, long gentle pauses."
 NIGHT = "It's story time. The moon is up. The little bunny is in bed. Good night, little bunny. Sweet dreams."
 
 def tek(voice): return {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice}}}
-JOBS = [(f'nini-{v.lower()}', TEACH, LINES, tek(v), f'Nini (anlatıcı) — {v}') for v in ['Sulafat', 'Achernar', 'Leda', 'Aoede', 'Autonoe']]
-JOBS += [('mimi-laomedeia', GIRL, "What a nice day! Let's go out!", tek('Laomedeia'), 'Mimi (küçük kız) — Laomedeia'),
-         ('uyku-vindemiatrix', NIGHT_S, NIGHT, tek('Vindemiatrix'), 'Uyku masalı — Vindemiatrix')]
+JOBS = [(f'nini-{v.lower()}', yap(NINI_P, NINI_N, LINES), tek(v), f'Nini (anlatıcı) — {v}') for v in ['Sulafat', 'Achernar', 'Leda']]
+JOBS += [('mimi-laomedeia', yap(MIMI_P, MIMI_N, "What a nice day! Let's go out!"), tek('Laomedeia'), 'Mimi (küçük kız) — Laomedeia'),
+         ('uyku-vindemiatrix', yap(NIGHT_P, NIGHT_N, NIGHT), tek('Vindemiatrix'), 'Uyku masalı — Vindemiatrix')]
 
-def govde(style, text, speech, yol):
-    g = {'responseModalities': ['AUDIO'], 'speechConfig': speech}
-    if yol == 'sistem':
-        return {'systemInstruction': {'parts': [{'text': style}]}, 'contents': [{'parts': [{'text': text}]}], 'generationConfig': g}
-    return {'contents': [{'parts': [{'text': f'{style}\n\nSay:\n{text}'}]}], 'generationConfig': g}
+def govde(text, speech):
+    return {'contents': [{'parts': [{'text': text}]}],
+            'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': speech}}
 
-YOL = {'v': 'sistem'}
-for i, (ad, style, text, speech, etiket) in enumerate(JOBS):
+for i, (ad, text, speech, etiket) in enumerate(JOBS):
     kayit = {'ad': ad, 'etiket': etiket, 'dosya': None, 'hata': None, 'metin': text}
     for deneme in range(4):
         try:
-            d = istek(f'{API}/models/{model}:generateContent', govde(style, text, speech, YOL['v']))
+            d = istek(f'{API}/models/{model}:generateContent', govde(text, speech))
             part = d['candidates'][0]['content']['parts'][0]['inlineData']
             pcm = base64.b64decode(part['data'])
             rate = 24000
@@ -87,7 +88,6 @@ for i, (ad, style, text, speech, etiket) in enumerate(JOBS):
         except urllib.error.HTTPError as e:
             msg = e.read().decode(errors='replace')[:600]
             kayit['hata'] = f'HTTP {e.code} {msg}'; print('hata:', ad, e.code, msg[:200])
-            if e.code == 400 and YOL['v'] == 'sistem' and 'nstruction' in msg: YOL['v'] = 'metin'; ozet['yol'] = 'metin'; continue
             if e.code in (429, 500, 503): time.sleep(40 * (deneme + 1)); continue
             break
         except Exception as e:
