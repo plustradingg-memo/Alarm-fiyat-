@@ -20,14 +20,19 @@ def sayi(n):
     if n < 100: return TENS[n // 10] + ('' if n % 10 == 0 else ' ' + ONES[n % 10])
     return 'one hundred' if n == 100 else str(n)
 YAZIM = {'okay': 'ok', 'mum': 'mom', 'mummy': 'mommy', 'colour': 'color', 'colours': 'colors', 'favourite': 'favorite',
-         'grey': 'gray', 'neighbour': 'neighbor', 'centre': 'center', 'theatre': 'theater', 'metre': 'meter', 'hmm': 'hm'}
+         'grey': 'gray', 'neighbour': 'neighbor', 'centre': 'center', 'theatre': 'theater', 'metre': 'meter', 'hmm': 'hm',
+         # sesteşler: konuşma tanıma hangisini yazacağını bilemez, iki taraf da aynı biçime çevrilir
+         'pair': 'pear', 'pairs': 'pears', 'ella': 'ela', 'right': 'write', 'b': 'bee', 'bs': 'bees', 'nay': 'neigh',
+         'russell': 'rustle', 'nos': 'nose', 'oh': 'o', 'tens': 'tens'}
 def words(s):
     # ses-uretim/gemini-uret.py ile aynı karşılaştırma: sayılar yazıya, bitişik/ayrı yazım farkı sayılmaz.
     out = []
     for x in re.findall(r"[a-z0-9']+", (s or '').lower().replace('-', ' ')):
         x = x.replace("'", '')
-        if x.isdigit(): out += sayi(int(x)).split(); continue
-        if re.fullmatch(r'n[iey]+n[iey]*s?', x): x = 'nini'
+        m = re.fullmatch(r'(\d+)(s?)', x)
+        if m: w = sayi(int(m.group(1))).split(); w[-1] += m.group(2); out += w; continue
+        if re.fullmatch(r'n[iey]+n[iey]*s?', x) and x not in ('nine', 'nines'): x = 'nini'
+        x = re.sub(r'(.)\1\1+', r'\1\1', x)   # Mooooo → moo, Shhh → shh
         out.append(YAZIM.get(x, x))
     return ''.join(out)
 
@@ -103,7 +108,7 @@ yeni, atlanan = {}, []
 for k in liste['satirlar']:
     key = k['k']
     if key not in clips: atlanan.append((key, 'uygulamada yok')); continue
-    tuttu = k['tuttu'] if 'tuttu' in k else words(k.get('duyulan')) == words(k['t'])
+    tuttu = words(k.get('duyulan')) == words(k['t'])  # "tuttu" alanına değil, güncel karşılaştırmaya bakılır
     if not k.get('dosya') or not tuttu: atlanan.append((key, f"duyulan: {k.get('duyulan')}")); continue
     a = trim(load_wav(os.path.join(src, k['dosya'])))
     gain = round(min(2.5, max(0.3, TARGET / active_rms(a))), 2)
