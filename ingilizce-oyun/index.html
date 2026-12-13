@@ -3165,8 +3165,10 @@ function pickVoice(){
   for (const p of prefer){ const v = pool.find(x => x.name.indexOf(p) > -1); if (v) return v; }
   return pool.find(v => v.localService) || pool[0] || null;
 }
+// Cihaz sesi "lives" sözünü "life" çoğulu gibi /laɪvz/ okuyabiliyor; uygulamada hep fiil (/lɪv/) olduğundan okunuşa göre yazılır.
+const TTS_SAY = [[/\blives\b/gi, 'livs'], [/\blived\b/gi, 'livd'], [/\blive\b/gi, 'liv']];
 function utter(text){
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(TTS_SAY.reduce((t, [re, to]) => t.replace(re, to), text));
   const v = pickVoice();
   if (v){ u.voice = v; u.lang = v.lang; } else u.lang = uk() ? 'en-GB' : 'en-US';
   u.rate = S.settings.slow ? 0.72 : 0.92;

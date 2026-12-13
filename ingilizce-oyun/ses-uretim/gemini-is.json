@@ -1,5 +1,5 @@
 {
- "ad": "parti-6",
+ "ad": "parti-6b",
  "model": "gemini-3.8-flash-tts",
  "kip": "toplu",
  "tur": 3,
@@ -19,407 +19,6 @@
     "baʊ"
    ],
    "ek": "Pronunciation: 'bow' here is a hair ribbon bow, /boʊ/, rhyming with 'go'. Never /baʊ/ like bending."
-  },
-  {
-   "n": 245,
-   "k": "Put on the bow!",
-   "t": "Put on the bow!",
-   "stil": "nini",
-   "kelime": "\\bbow\\b",
-   "icerir": [
-    "boʊ",
-    "bo",
-    "bəʊ"
-   ],
-   "yasak": [
-    "baʊ"
-   ],
-   "ek": "Pronunciation: 'bow' here is a hair ribbon bow, /boʊ/, rhyming with 'go'. Never /baʊ/ like bending."
-  },
-  {
-   "n": 451,
-   "k": "The cow lives on the farm.",
-   "t": "The cow lives on the farm.",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 452,
-   "k": "The tiger lives in the jungle.",
-   "t": "The tiger lives in the jungle.",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 453,
-   "k": "The horse lives on the farm.",
-   "t": "The horse lives on the farm.",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 454,
-   "k": "The monkey lives in the jungle.",
-   "t": "The monkey lives in the jungle.",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 455,
-   "k": "The sheep lives on the farm.",
-   "t": "The sheep lives on the farm.",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 456,
-   "k": "The elephant lives in the jungle.",
-   "t": "The elephant lives in the jungle.",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 586,
-   "k": "Nini says: close your eyes!",
-   "t": "Nini says: close your eyes!",
-   "stil": "nini",
-   "kelime": "\\bclose\\b",
-   "icerir": [
-    "kloʊz",
-    "kloʊʒ",
-    "kloz",
-    "kloʒ",
-    "kləʊz",
-    "klouz"
-   ],
-   "yasak": [
-    "kloʊs",
-    "klos",
-    "kləʊs"
-   ],
-   "ek": "Pronunciation: the verb 'close' (shut) is /kloʊz/ with a Z sound, rhyming with 'nose'. Not /kloʊs/."
-  },
-  {
-   "n": 825,
-   "k": "Close your eyes!",
-   "t": "Close your eyes!",
-   "stil": "nini",
-   "kelime": "\\bclose\\b",
-   "icerir": [
-    "kloʊz",
-    "kloʊʒ",
-    "kloz",
-    "kloʒ",
-    "kləʊz",
-    "klouz"
-   ],
-   "yasak": [
-    "kloʊs",
-    "klos",
-    "kləʊs"
-   ],
-   "ek": "Pronunciation: the verb 'close' (shut) is /kloʊz/ with a Z sound, rhyming with 'nose'. Not /kloʊs/."
-  },
-  {
-   "n": 1737,
-   "k": "A whale lives in the sea.",
-   "t": "A whale lives in the sea.",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 1738,
-   "k": "A lion lives on land.",
-   "t": "A lion lives on land.",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 1739,
-   "k": "An octopus lives in the sea.",
-   "t": "An octopus lives in the sea.",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 1740,
-   "k": "A cow lives on land.",
-   "t": "A cow lives on land.",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 1741,
-   "k": "A shark lives in the sea.",
-   "t": "A shark lives in the sea.",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 1742,
-   "k": "A rabbit lives on land.",
-   "t": "A rabbit lives on land.",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 1749,
-   "k": "Who lives in the sea?",
-   "t": "Who lives in the sea?",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 1828,
-   "k": "We live on Earth.",
-   "t": "We live on Earth.",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 1847,
-   "k": "People live on me. What am I?",
-   "t": "People live on me. What am I?",
-   "stil": "nini",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 2657,
-   "k": "close your book",
-   "t": "close your book",
-   "stil": "nini",
-   "kelime": "\\bclose\\b",
-   "icerir": [
-    "kloʊz",
-    "kloʊʒ",
-    "kloz",
-    "kloʒ",
-    "kləʊz",
-    "klouz"
-   ],
-   "yasak": [
-    "kloʊs",
-    "klos",
-    "kləʊs"
-   ],
-   "ek": "Pronunciation: the verb 'close' (shut) is /kloʊz/ with a Z sound, rhyming with 'nose'. Not /kloʊs/."
-  },
-  {
-   "n": 2658,
-   "k": "Close your book!",
-   "t": "Close your book!",
-   "stil": "nini",
-   "kelime": "\\bclose\\b",
-   "icerir": [
-    "kloʊz",
-    "kloʊʒ",
-    "kloz",
-    "kloʒ",
-    "kləʊz",
-    "klouz"
-   ],
-   "yasak": [
-    "kloʊs",
-    "klos",
-    "kləʊs"
-   ],
-   "ek": "Pronunciation: the verb 'close' (shut) is /kloʊz/ with a Z sound, rhyming with 'nose'. Not /kloʊs/."
-  },
-  {
-   "n": 2778,
-   "k": "Nini says: close your book!",
-   "t": "Nini says: close your book!",
-   "stil": "nini",
-   "kelime": "\\bclose\\b",
-   "icerir": [
-    "kloʊz",
-    "kloʊʒ",
-    "kloz",
-    "kloʒ",
-    "kləʊz",
-    "klouz"
-   ],
-   "yasak": [
-    "kloʊs",
-    "klos",
-    "kləʊs"
-   ],
-   "ek": "Pronunciation: the verb 'close' (shut) is /kloʊz/ with a Z sound, rhyming with 'nose'. Not /kloʊs/."
-  },
-  {
-   "n": 2868,
-   "k": "Which one is close your book?",
-   "t": "Which one is close your book?",
-   "stil": "nini",
-   "kelime": "\\bclose\\b",
-   "icerir": [
-    "kloʊz",
-    "kloʊʒ",
-    "kloz",
-    "kloʒ",
-    "kləʊz",
-    "klouz"
-   ],
-   "yasak": [
-    "kloʊs",
-    "klos",
-    "kləʊs"
-   ],
-   "ek": "Pronunciation: the verb 'close' (shut) is /kloʊz/ with a Z sound, rhyming with 'nose'. Not /kloʊs/."
-  },
-  {
-   "n": 3792,
-   "k": "A little mouse lives here.",
-   "t": "A little mouse lives here.",
-   "stil": "hikaye",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 3952,
-   "k": "A little bee lives in a big tree.",
-   "t": "A little bee lives in a big tree.",
-   "stil": "hikaye",
-   "kelime": "\\blive[sd]?\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
-  },
-  {
-   "n": 4112,
-   "k": "~“Close your eyes, little owl,” said the moon.",
-   "t": "“Close your eyes, little owl,” said the moon.",
-   "stil": "uyku",
-   "kelime": "\\bclose\\b",
-   "icerir": [
-    "kloʊz",
-    "kloʊʒ",
-    "kloz",
-    "kloʒ",
-    "kləʊz",
-    "klouz"
-   ],
-   "yasak": [
-    "kloʊs",
-    "klos",
-    "kləʊs"
-   ],
-   "ek": "Pronunciation: the verb 'close' (shut) is /kloʊz/ with a Z sound, rhyming with 'nose'. Not /kloʊs/."
   },
   {
    "n": 9101,
@@ -1183,6 +782,48 @@
    "t": "Put the gloves under the table!",
    "stil": "nini",
    "paket": "extra"
+  },
+  {
+   "n": 4117,
+   "k": "~Once upon a time, a little star lived in the sky.",
+   "t": "Once upon a time, a little star lived in the sky.",
+   "stil": "uyku",
+   "kelime": "\\blived\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: 'lived' is /lɪvd/, rhyming with 'given' without the -en: short I as in 'give'. Never say /laɪvd/."
+  },
+  {
+   "n": 4239,
+   "k": "~Once upon a time, a little dragon lived in a cave.",
+   "t": "Once upon a time, a little dragon lived in a cave.",
+   "stil": "uyku",
+   "kelime": "\\blived\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: 'lived' is /lɪvd/, rhyming with 'given' without the -en: short I as in 'give'. Never say /laɪvd/."
+  },
+  {
+   "n": 4278,
+   "k": "~Once upon a time, a little bunny lived in a garden.",
+   "t": "Once upon a time, a little bunny lived in a garden.",
+   "stil": "uyku",
+   "kelime": "\\blived\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: 'lived' is /lɪvd/, rhyming with 'given' without the -en: short I as in 'give'. Never say /laɪvd/."
   }
  ]
 }

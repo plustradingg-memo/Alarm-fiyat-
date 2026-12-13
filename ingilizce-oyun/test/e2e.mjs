@@ -1887,7 +1887,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.deepEqual(mp0.__errors, []);
     }, 'pet');
     await mp0.context().close();
-    const mp1 = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'kitten', day: 5, step: 0, days: 1, v: 2 } } });
+    const mp1 = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'kitten', day: 7, step: 0, days: 1, v: 2 } } });
     await step('bir bölüm (3 adım) bitince bırakılabilir; geri gelince sıradaki bölüm başlar', async () => {
       await tap(mp1, '[data-act="pet"]');
       const played = await playPetDay(mp1, { parts: 1 });
