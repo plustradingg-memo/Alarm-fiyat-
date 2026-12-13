@@ -1,0 +1,35 @@
+name: Nini Gemini ses örnekleri
+
+# Gemini TTS ile birkaç örnek ses üretir; "nini-gemini-ornek" olarak indirilir.
+# Anahtar depo ayarlarındaki GEMINI_API_KEY gizli değişkeninden gelir; günlüğe yazılmaz.
+
+on:
+  push:
+    branches: [claude/nice-gates-0qq937]
+    paths:
+      - 'ingilizce-oyun/ses-uretim/gemini-*'
+      - '.github/workflows/bubu-gemini-ses.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bubu-gemini-ses
+  cancel-in-progress: true
+
+jobs:
+  ornek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Örnek sesleri üret
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 ingilizce-oyun/ses-uretim/gemini-ornek.py ornek
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nini-gemini-ornek
+          path: ornek/
+          retention-days: 14
