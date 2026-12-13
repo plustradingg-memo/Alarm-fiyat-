@@ -1293,6 +1293,29 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 @keyframes floaty{0%,100%{translate:0 0}50%{translate:3px -6px}}
 @media (prefers-reduced-motion:no-preference){ .play-toy.floaty > *{display:inline-block;animation:floaty 2.6s ease-in-out infinite} }
 /* ısınma kartı, evde görev, ebeveyn raporu */
+/* ana sayfa: büyük "Oyna" kartı ve üç kapı (4–6) */
+.play-big{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;margin:-8px 0 20px;padding:14px 16px 14px 12px;border-radius:30px;border:3px solid #FFFFFF;background:linear-gradient(135deg,#5EDB8C,#2FB863);color:#FFFFFF;box-shadow:0 7px 0 #1E8C48,0 12px 24px rgba(30,140,72,.28);text-align:left;transition:transform .08s,box-shadow .08s}
+.play-big:active{transform:translateY(4px);box-shadow:0 3px 0 #1E8C48}
+.pb-art{position:relative;width:86px;height:86px;border-radius:50%;background:var(--cat);border:3px solid #FFFFFF;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.14)}
+.pb-g{font-size:50px;line-height:1}
+.pb-s{position:absolute;right:-8px;bottom:-6px;width:40px;height:40px;border-radius:50%;background:#FFFFFF;display:grid;place-items:center;font-size:24px;line-height:1;box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.pb-text{min-width:0}
+.pb-text b{display:block;font-family:var(--font-display);font-size:clamp(30px,9vw,40px);line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.pb-text small{display:block;margin-top:4px;font-weight:800;font-size:15px;opacity:.95;overflow-wrap:anywhere}
+.pb-go{width:70px;height:70px;border-radius:50%;background:#FFFFFF;color:#2FB863;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.16);animation:breathe 1.6s ease-in-out infinite}
+.pb-go svg{width:36px;height:36px;margin-left:4px}
+.play-big::after{content:'';position:absolute;inset:-3px;border-radius:30px;border:4px solid #FFE27A;opacity:0;animation:pbring 2.4s ease-out infinite;pointer-events:none}
+@keyframes pbring{0%{opacity:.9;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.play-big::after,.pb-go{animation:none}}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:26px}
+.doors .gcard.scard,.doors .door-pet{padding:8px 6px 10px;border-radius:22px;gap:2px;align-content:start}
+.doors .scard b,.doors .door-pet b{font-size:clamp(14px,4vw,17px)}
+.doors .scard small[lang],.doors .g-n,.doors .door-pet small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.doors .g-bar{height:7px;margin-top:4px}
+.door-pet{display:grid;justify-items:center;grid-template-columns:none;min-height:0;text-align:center}
+.door-pet .f-art{width:100%;height:auto;aspect-ratio:4/3;margin-bottom:4px;border-radius:16px;border:3px solid #FFFFFF;background:#FFE3EF;display:grid;place-items:center}
+.door-pet .f-main{position:static;font-size:clamp(40px,12vw,58px);line-height:1}
+#groups.kid .topic .g-n{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .warm-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;margin:0 0 18px;padding:12px 16px;border-radius:24px;border:2px solid var(--edge);background:linear-gradient(135deg,#FFE48A,#FFC52E);color:#1E2A4A;box-shadow:0 5px 0 var(--lip);text-align:left}
 .warm-card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--lip)}
 .warm-card > .emo{font-size:40px;line-height:1}
@@ -4022,9 +4045,9 @@ function greet(){
     if (d >= P.length) return 'Bütün okuma ve tema duraklarını bitirdin! Aşağıdaki “Tekrar” bölümü de seni bekliyor.';
     return `Harika gidiyorsun! ${d} durak bitti. Bugün ne okuyoruz?`;
   }
-  if (d === 0) return `${hi} Ben Nini. Bir konu seç, birlikte İngilizce öğrenelim!`;
+  if (d === 0) return `${hi} Ben Nini. Yeşil düğmeye bas, birlikte oynayalım!`;
   if (d >= P.length) return 'Bütün durakları bitirdin! İstediğin konuyu yeniden oynayabilirsin.';
-  return `Harika gidiyorsun! ${d} durak bitti. Bugün hangi konuyu seçiyorsun?`;
+  return `Harika gidiyorsun! Devam etmek için yeşil düğmeye bas.`;
 }
 function viewHome(){
   const P = petRec();
@@ -4035,17 +4058,43 @@ function viewHome(){
       <div class="bubble"><p class="bubble-text" id="greet">${greet()}</p></div>
       ${profiles().length > 1 ? `<button class="who" data-act="who" aria-label="Oynayan: ${profName(me())}. Değiştirmek için dokun"><span class="emo" aria-hidden="true">${me().icon}</span><b>${profName(me())}</b></button>` : ''}
     </section>
+    ${playHTML()}
     ${warmupReady() ? `<button class="warm-card" data-act="warmup" aria-label="Günün ısınması: kısa tekrar"><span class="emo" aria-hidden="true">☀️</span><span class="w-text"><b>Günün ısınması</b><small lang="en">Warm-up</small></span><span class="w-play" aria-hidden="true">${ICON.play}</span></button>` : ''}
     ${groupsHTML()}
-    <div class="section-head"><h2>Dostum</h2><span class="en" lang="en">My pet</span></div>
+    ${AGE79() ? `<div class="section-head"><h2>Dostum</h2><span class="en" lang="en">My pet</span></div>
     <div class="features">
       <button class="feature" data-act="pet" style="--cat:var(--c-pink)" aria-label="Minik Dostum: evcil hayvanına bak">
         <span class="f-art" aria-hidden="true"><span class="emo f-main">${P.kind ? PET_KINDS[P.kind].icon : '🐶'}</span><span class="emo f-a">🦴</span><span class="emo f-b">🛁</span></span>
-        <span class="f-text"><span class="f-tag">Evcil dostum</span><b>${P.kind ? P.name : 'Minik Dostum'}</b><small>${P.kind ? `${P.days + 1}. gün · ${P.treats} mama · ${P.items.length} eşya` : 'Bir dost seç; duraklardan ona hediye kazan'}</small></span>
+        <span class="f-text"><span class="f-tag">Evcil dostum</span><b>${P.kind ? P.name : 'Minik Dostum'}</b><small>${petLine(P)}</small></span>
         <span class="f-play" aria-hidden="true">${ICON.play}</span>
       </button>
-    </div>`;
+    </div>` : ''}`;
+  armHomeHint();
 }
+const petLine = P => P.kind ? `${P.days + 1}. gün · ${P.treats} mama · ${P.items.length} eşya` : 'Bir dost seç; duraklardan ona hediye kazan';
+// Büyük "Oyna" kartı: ana sayfada çocuğun ilk göreceği ve basacağı tek şey.
+function playHTML(){
+  const i = playTarget(); if (i < 0) return '';
+  const st = PATH[i], G = GROUPS[st.g];
+  return `<button class="play-big" data-act="play" data-i="${i}" style="--cat:var(${G.color})" aria-label="Oyna: ${G.tr}, ${st.gn + 1}. durak">
+    <span class="pb-art" aria-hidden="true"><span class="emo pb-g">${G.icon}</span><span class="emo pb-s">${st.icon}</span></span>
+    <span class="pb-text"><b>Oyna</b><small>${G.tr}</small></span>
+    <span class="pb-go" aria-hidden="true">${ICON.play}</span></button>`;
+}
+// Çocuk ana sayfada bir süre hiçbir şeye dokunmazsa bir el "Oyna"yı gösterir (iki kez; sonra kendi keşfetsin).
+let homeHintT = 0, homeHints = 0;
+function armHomeHint(){
+  clearTimeout(homeHintT); homeHints = 0;
+  const tick = () => {
+    const b = $('.play-big .pb-go');
+    if (current.name !== 'home' || !b || !modalRoot.hidden || document.hidden || homeHints >= 2) return;
+    const r = b.getBoundingClientRect();
+    if (r.top > 0 && r.bottom < innerHeight){ homeHints++; pointHand(b); retrigger($('.play-big'), 'hop'); }
+    homeHintT = setTimeout(tick, 9000);
+  };
+  homeHintT = setTimeout(tick, 7000);
+}
+document.addEventListener('pointerdown', () => { if (current.name === 'home' && homeHintT){ clearTimeout(homeHintT); homeHintT = setTimeout(() => armHomeHint(), 20000); } }, true);
 
 /* ---------- oyun ortak ---------- */
 function phrase(c, w, kind){
@@ -9954,6 +10003,22 @@ const isDone = i => !!pathRec().ok[PATH[i].id];
 const groupNow = g => PATH.findIndex(st => st.g === g && !pathRec().ok[st.id]);      // gruptaki sıradaki durak; -1: grup bitti
 const stopLocked = i => ['adventure', 'bedtime'].indexOf(GROUPS[PATH[i].g].id) < 0 && !openAll() && !isDone(i) && groupNow(PATH[i].g) !== i;      // kitaplar her zaman açıktır
 const nextIdx = i => (PATH[i + 1] && PATH[i + 1].g === PATH[i].g) ? i + 1 : -1;      // aynı gruptaki sonraki durak
+// "Oyna" düğmesi: çocuk tek düğmeyle kaldığı yerden devam eder. Son oynanan konu bitmediyse oradan,
+// bittiyse ana sayfadaki sırayla ilk yarım ya da başlanmamış konudan. Kitaplar ve yazma dersi bu sıraya girmez.
+const PLAY_ORDER79 = ['read1', 'read2', 'read3', 'read4', 'school', 'classroom', 'clock', 'town', 'family'];
+function playTarget(){
+  const ids = AGE79() ? PLAY_ORDER79 : HOME_SECTIONS.reduce((a, sec) => a.concat(sec.ids), []);
+  const order = ids.map(id => GROUPS.findIndex(G => G.id === id)).filter(g => g > -1);
+  const last = GROUPS.findIndex(G => G.id === pathRec().last);
+  if (order.indexOf(last) > -1 && groupNow(last) > -1) return groupNow(last);
+  for (const g of order){ const i = groupNow(g); if (i > -1) return i; }
+  return order.length ? PATH.findIndex(st => st.g === order[0]) : -1;      // hepsi bitti: baştan
+}
+function markLast(i){
+  const st = PATH[i]; if (!st || st.g == null) return;
+  const id = GROUPS[st.g].id;
+  if (id !== 'adventure' && id !== 'bedtime' && !isWrite(st)){ pathRec().last = id; save(); }
+}
 // Durağı tamamlar; ilk kez tamamlandıysa ödülü evcil hayvana ekler ve ödülü döndürür. Ödül sırası biten durak sayısına göredir.
 function pathFinish(id){
   const r = pathRec(), i = PATH.findIndex(st => st.id === id);
@@ -10120,10 +10185,13 @@ function groupsHTML(){
       <div class="groups stories">${gcardHTML(by('adventure'), true)}${gcardHTML(by('bedtime'), true)}</div>
       <div class="groups topic mini">${HOME_SECTIONS.reduce((a, sec) => a.concat(sec.ids), []).map(id => gcardHTML(by(id))).join('')}</div></div>`;
   }
-  return `<div id="groups">
-    <div class="section-head"><h2>Hikâyeler</h2><span class="en" lang="en">Stories</span></div>
-    <div class="groups stories">${gcardHTML(by('adventure'), true)}${gcardHTML(by('bedtime'), true)}</div>
-    <div class="section-head"><h2>Konular</h2><span class="en" lang="en">Topics</span><span class="learned">${agePath().filter(st => !isWrite(st) && pathRec().ok[st.id]).length} / ${agePath().filter(st => !isWrite(st)).length} durak</span></div>
+  const P = petRec();
+  return `<div id="groups" class="kid">
+    <div class="doors">${gcardHTML(by('adventure'), true)}${gcardHTML(by('bedtime'), true)}
+      <button class="feature door-pet" data-act="pet" style="--cat:var(--c-pink)" aria-label="Minik Dostum: evcil hayvanına bak">
+        <span class="f-art" aria-hidden="true"><span class="emo f-main">${P.kind ? PET_KINDS[P.kind].icon : '🐶'}</span></span>
+        <b>${P.kind ? P.name : 'Dostum'}</b><small>${petLine(P)}</small></button></div>
+    <div class="section-head"><h2>Konular</h2><span class="en" lang="en">Topics</span></div>
     ${HOME_SECTIONS.map(sec => `<h3 class="sec-t">${sec.tr}<small lang="en">${sec.en}</small></h3><div class="groups topic">${sec.ids.map(id => gcardHTML(by(id))).join('')}</div>`).join('')}
     ${writeHTML()}</div>`;
 }
@@ -10220,14 +10288,18 @@ function fitLearned(root){
 }
 // Durak bitiş ekranı (öğren, tekerleme, hikâye ve market durakları ortak kullanır).
 function stopDoneHTML(i, words, rw){
-  const stop = typeof i === 'number' ? PATH[i] : i, nextStop = typeof i === 'number' && nextIdx(i) > -1, task = homeTask(stop);
+  const stop = typeof i === 'number' ? PATH[i] : i, task = homeTask(stop);
+  // Aynı konuda sıradaki durak; konu bittiyse (kitap ve yazma dersi dışında) "Oyna"nın göstereceği sıradaki konu.
+  let nx = typeof i === 'number' ? nextIdx(i) : -1;
+  if (typeof i === 'number' && nx < 0 && stop.g != null && ['adventure', 'bedtime'].indexOf(GROUPS[stop.g].id) < 0 && !isWrite(stop)){ const t = playTarget(); if (t > -1 && !isDone(t)) nx = t; }
+  const nextStop = nx > -1;
   return `<div class="act-main done-main"><div class="stop-done"><span class="stop-done-ico emo">${stop.icon}</span><div class="rating">${[0, 1, 2].map(k => `<span class="on" style="animation-delay:${.2 + k * .2}s">${star()}</span>`).join('')}</div>
     ${rw ? `<div class="gift${rw.big ? ' big' : ''}" id="gift">${rw.big ? `<span class="gift-ico gift-big emo">${rw.big}</span>` : ''}<span class="gift-ico emo">${rw.icon}</span>${rw.treat ? `<b>×${rw.treat}</b>` : ''}<span class="gift-to emo">${petRec().kind ? PET_KINDS[petRec().kind].icon : '🐾'}</span></div>` : ''}
     <div class="learned-row ${(words || []).length > 4 ? 'many' : 'few'}${(words || []).length > 6 ? ' lots' : ''}">${(words || []).map(w => `<button class="r-item" data-act="rhear" data-key="${w.key}"><span class="pic" aria-hidden="true">${pic(w, w.num > 10)}</span><b lang="en">${/^[a-z]{8,}$/i.test(say(w)) ? `<span class="lg">${say(w)}</span>` : say(w)}</b></button>`).join('')}</div></div></div>
     ${task ? `<button class="home-task" data-act="hometask" data-g="${GROUPS[stop.g].id}" data-n="${stop.gn}" lang="tr"><span class="emo" aria-hidden="true">🏠</span><span>Evde deneyin</span></button>` : ''}
     <div class="go-row end-row"><div class="end-actions"><button class="big-act" data-act="exit"><span class="big-round">${ICON.home}</span><span>Ana sayfa</span></button>
     ${rw ? `<button class="big-act" data-act="pet"><span class="big-round"><span class="emo">${petRec().kind ? PET_KINDS[petRec().kind].icon : '🐾'}</span></span><span>Dostum</span></button>` : ''}
-    ${nextStop ? `<button class="big-act" data-act="nextstop" data-i="${i + 1}"><span class="big-round go">${ICON.play}</span><span>Sıradaki</span></button>` : `<button class="big-act" data-act="again"><span class="big-round go">${ICON.again}</span><span>Tekrar</span></button>`}</div></div>`;
+    ${nextStop ? `<button class="big-act" data-act="nextstop" data-i="${nx}"><span class="big-round go">${ICON.play}</span><span>Sıradaki</span></button>` : `<button class="big-act" data-act="again"><span class="big-round go">${ICON.again}</span><span>Tekrar</span></button>`}</div></div>`;
 }
 // Günün ısınması: yola bağlı olmayan kısa tekrar durağı.
 const WARMUP = { id: 'warmup', type: 'review', warm: true, tr: 'Isınma', icon: '☀️', lines: [] };
@@ -11665,9 +11737,10 @@ const ACT = {
   stop(t){
     const i = +t.dataset.i;
     if (stopLocked(i)){ sfx.hmm(); retrigger(t, 'soft'); const cur = $('#road .stop.now'); if (cur){ retrigger(cur, 'hop'); pointHand(cur); } return; }
-    go('stop', i);
+    markLast(i); go('stop', i);
   },
-  nextstop(t){ sfx.tap(); go('stop', +t.dataset.i); },
+  nextstop(t){ sfx.tap(); markLast(+t.dataset.i); go('stop', +t.dataset.i); },
+  play(t){ sfx.tap(); clearTimeout(homeHintT); const i = +t.dataset.i; markLast(i); go('stop', i); },
   warmup(){ sfx.tap(); go('stop', 'warmup'); },
   who(){ sfx.tap(); openWho(); },
   prof(t){
