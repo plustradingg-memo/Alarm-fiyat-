@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Gemini ile üretilmiş klipleri (ses-uretim/gemini-uret.py çıktısı) uygulamanın ses paketlerine yerleştirir.
 
-Kullanım: python3 tools/gemini-birlestir.py <çıktı-klasörü> [audio/]
-  <çıktı-klasörü>: liste.json + NNNN.wav (GitHub taslak sürümündeki zip açılmış hâli)
+Kullanım: python3 tools/gemini-birlestir.py <çıktı-klasörü>... [audio/]
+  <çıktı-klasörü>: liste.json + NNNN.wav (GitHub taslak sürümündeki zip açılmış hâli); birden çok verilebilir, sonraki öncekini ezer
 
 Yalnız konuşma tanımada kelimeleri birebir tutan klipler alınır; geçmeyenlerde eski klip kalır.
 Her klibin baştaki/sondaki sessizliği kırpılır, kısa pay ve yumuşak giriş/çıkış eklenir, 64 kb/sn MP3'e çevrilir.
@@ -37,11 +37,13 @@ def words(s):
     return ''.join(out)
 
 SR = 24000
-src, adir = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), '..', 'audio'))
+BITRATE = os.environ.get('BITRATE', '48k')   # 24 kHz tek kanal konuşma için yeterli; ana paket yapıt sınırının (15 MB) altında kalır
+args = sys.argv[1:]
+if args and os.path.exists(os.path.join(args[-1], 'us.json')): adir, srcs = args[-1], args[:-1]
+else: adir, srcs = os.path.join(os.path.dirname(__file__), '..', 'audio'), args
 man_path = os.path.join(adir, 'us.json')
 man = json.load(open(man_path, encoding='utf-8'))
 packs, clips = man['packs'], man['clips']
-liste = json.load(open(os.path.join(src, 'liste.json'), encoding='utf-8'))
 
 def decode_mp3(b):
     p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', 'pipe:0', '-f', 'f32le', '-ar', str(SR), '-ac', '1', 'pipe:1'],
@@ -62,11 +64,15 @@ pack_bytes = {}
 def pack(i):
     if i not in pack_bytes: pack_bytes[i] = open(os.path.join(adir, f'us-{packs[i]}.mp3'), 'rb').read()
     return pack_bytes[i]
-ref = []
-for t, e in list(clips.items())[:400:4]:
-    if t.startswith('~') or t.startswith('/'): continue
-    ref.append(active_rms(decode_mp3(pack(e[0])[e[1]:e[1] + e[2]])) * (e[3] if len(e) > 3 else 1))
-TARGET = float(np.median(ref))
+# Hedef düzey bir kez, yalnız eski (Gemini olmayan) kliplerden ölçülüp us.json'a yazılır; sonraki partiler aynı düzeye eşitlenir.
+if 'hedef' in man:
+    TARGET = man['hedef']
+else:
+    gem, ref = set(man.get('gemini', [])), []
+    for t, e in list(clips.items())[:1600:4]:
+        if t.startswith('~') or t.startswith('/') or t in gem: continue
+        ref.append(active_rms(decode_mp3(pack(e[0])[e[1]:e[1] + e[2]])) * (e[3] if len(e) > 3 else 1))
+    TARGET = man['hedef'] = round(float(np.median(ref)), 4)
 
 def inner(raw, rate):
     # İlk sürüm Gemini'nin gönderdiği tam WAV dosyasını (başlık + C2PA künyesi dahil) ses diye yazmıştı: data parçasını ayıkla.
@@ -101,18 +107,20 @@ def trim(a):
 
 def encode(a):
     p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'pipe:0',
-                        '-codec:a', 'libmp3lame', '-b:a', '64k', '-f', 'mp3', 'pipe:1'], input=a.tobytes(), capture_output=True, check=True)
+                        '-codec:a', 'libmp3lame', '-b:a', BITRATE, '-f', 'mp3', 'pipe:1'], input=a.tobytes(), capture_output=True, check=True)
     return p.stdout
 
 yeni, atlanan = {}, []
-for k in liste['satirlar']:
-    key = k['k']
-    if key not in clips: atlanan.append((key, 'uygulamada yok')); continue
-    tuttu = words(k.get('duyulan')) == words(k['t'])  # "tuttu" alanına değil, güncel karşılaştırmaya bakılır
-    if not k.get('dosya') or not tuttu: atlanan.append((key, f"duyulan: {k.get('duyulan')}")); continue
-    a = trim(load_wav(os.path.join(src, k['dosya'])))
-    gain = round(min(2.5, max(0.3, TARGET / active_rms(a))), 2)
-    yeni[key] = (encode(a), gain)
+for src in srcs:
+  liste = json.load(open(os.path.join(src, 'liste.json'), encoding='utf-8'))
+  for k in liste['satirlar']:
+      key = k['k']
+      if key not in clips: atlanan.append((key, 'uygulamada yok')); continue
+      tuttu = words(k.get('duyulan')) == words(k['t'])  # "tuttu" alanına değil, güncel karşılaştırmaya bakılır
+      if not k.get('dosya') or not tuttu: atlanan.append((key, f"duyulan: {k.get('duyulan')}")); continue
+      a = trim(load_wav(os.path.join(src, k['dosya'])))
+      gain = round(min(2.5, max(0.3, TARGET / active_rms(a))), 2)
+      yeni[key] = (encode(a), gain)
 
 # Paketleri yeniden yaz
 etkilenen = sorted({clips[k][0] for k in yeni})
