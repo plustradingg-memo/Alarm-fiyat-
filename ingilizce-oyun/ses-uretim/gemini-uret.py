@@ -98,7 +98,12 @@ def govde(ses, text):
 
 QUOTE = re.compile(r'[“"]([^”"]+)[”"]')
 def parcala(s):
-    """Satırı parçalara böler: [(metin, ses-ayarı)]. Karakter yoksa tek parça."""
+    """Satırı parçalara böler: [(metin, ses-ayarı)]. Karakter yoksa tek parça. 'ek': yönetmen notuna eklenen söyleyiş notu."""
+    ps = parcala0(s)
+    if s.get('ek'): ps = [(t, (v[0], v[1], v[2] + ' ' + s['ek'])) for t, v in ps]
+    return ps
+
+def parcala0(s):
     stil, kim = s.get('stil', 'nini'), (s.get('kim') or '').lower() or None
     if s.get('not'):
         return [(s['t'], (STIL[stil][0], STIL[stil][1], s['not']))]
@@ -287,7 +292,9 @@ for s in satirlar:
     ps = parcala(s)
     satir_p[s['n']] = [f"{s['n']}.{i}" for i in range(len(ps))]
     for i, (t, ses) in enumerate(ps):
-        parcalar[f"{s['n']}.{i}"] = {'id': f"{s['n']}.{i}", 't': t, 'ses': ses, 'tur': 0, 'en': None, 'fonem': s.get('fonem')}
+        kel = s.get('kelime') and re.search(s['kelime'], t, re.I)
+        parcalar[f"{s['n']}.{i}"] = {'id': f"{s['n']}.{i}", 't': t, 'ses': ses, 'tur': 0, 'en': None, 'fonem': s.get('fonem'),
+                                     'icerir': s.get('icerir') if kel else None, 'yasak': s.get('yasak') if kel else None}
 
 # ---- harf sesleri: konuşma tanıma /m/ gibi tek sesi yazamaz; ses birimi (fonem) tanıyıcıyla denetlenir ----
 FON = None
@@ -334,8 +341,18 @@ def dinle_isle(p, a):
         except Exception as e:
             r = None; print('kurtarma hatası', p['id'], str(e)[:200])
         if r: a, heard, sc, kes = r[0], r[1], 1.0, True
+    # Çok okunuşlu kelime (lives /lɪvz/, close /kloʊz/, bow /boʊ/): doğru söyleyiş fonemlerde olmalı, yanlışı olmamalı.
+    if p.get('icerir') or p.get('yasak'):
+        try: h = fonem_duz(fonemler(a))
+        except Exception as e: h = f'hata {str(e)[:80]}'
+        ok = (not p.get('icerir') or any(x in h for x in p['icerir'])) and not any(y in h for y in (p.get('yasak') or []))
+        if not ok: sc = min(sc, 0.5); heard = f'{heard} [fonem {h}]'
+        print('   fonem', p['id'], '✓' if ok else '✗', h)
     if p['en'] is None or sc > p['en'][0]: p['en'] = (sc, a, heard, kes)
     return sc
+
+def fonem_duz(heard):
+    return re.sub(r'(.)\1+', r'\1', heard.replace(' ', '').replace('ː', '').replace('ɡ', 'g').replace('ɹ', 'r'))
 
 if not KEY:
     ozet['durdu'] = 'GEMINI_API_KEY yok'; kaydet(); sys.exit(0)
@@ -394,7 +411,7 @@ while kuyruk or bekleyen:
 for s in satirlar:
     ids = satir_p[s['n']]
     ps = [parcalar[i] for i in ids]
-    kayit = {'n': s['n'], 'k': s['k'], 't': s['t'], 'stil': s.get('stil', 'nini'), 'kim': s.get('kim'),
+    kayit = {'n': s['n'], 'k': s['k'], 't': s['t'], 'stil': s.get('stil', 'nini'), 'kim': s.get('kim'), 'paket': s.get('paket'),
              'dosya': None, 'duyulan': None, 'puan': 0, 'tuttu': False, 'deneme': max(p['tur'] for p in ps),
              'kesildi': any(p['en'] and p['en'][3] for p in ps)}
     if all(p['en'] for p in ps):
@@ -415,6 +432,24 @@ for s in satirlar:
 kaydet()
 print(f"bitti: {sum(1 for x in ozet['satirlar'] if x['tuttu'])} / {len(satirlar)} tuttu, "
       f"{sum(1 for x in ozet['satirlar'] if x['kesildi'] and x['tuttu'])} tanesi kesilerek; {int(time.time() - t0)} sn")
+
+# Eski kliplerde çok okunuşlu kelime doğru mu söylenmiş? (yalnız rapor)
+if any(s.get('icerir') for s in satirlar):
+    import subprocess
+    try:
+        adir = os.path.join(os.path.dirname(os.path.abspath(JOB)), '..', 'audio')
+        man = json.load(open(os.path.join(adir, 'us.json'), encoding='utf-8'))
+        for s in satirlar:
+            if not s.get('icerir') or s['k'] not in man['clips']: continue
+            e = man['clips'][s['k']]
+            b = open(os.path.join(adir, f"us-{man['packs'][e[0]]}.mp3"), 'rb').read()[e[1]:e[1] + e[2]]
+            r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', 'pipe:0', '-f', 'f32le', '-ar', str(SR), '-ac', '1', 'pipe:1'],
+                               input=b, capture_output=True, check=True)
+            h = fonem_duz(fonemler(np.frombuffer(r.stdout, np.float32)))
+            ok = any(x in h for x in s['icerir']) and not any(y in h for y in (s.get('yasak') or []))
+            print(f"eski söyleyiş {'✓' if ok else '✗'} {s['k']} | {h}")
+    except Exception as e:
+        print('eski söyleyiş denetimi yapılamadı:', str(e)[:300])
 
 # Ayar denetimi: eski (Kokoro) harf seslerini de aynı tanıyıcıdan geçir; denetimin kendisi doğru mu, buradan görülür.
 if any(s.get('fonem') for s in satirlar):

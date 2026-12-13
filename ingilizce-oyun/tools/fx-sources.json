@@ -1,5 +1,5 @@
 {
- "about": "Hayvan sesleri: Freesound topluluğunun kayıtları (FSD50K derlemesi; fil ve gibon için LAION-Freesound derlemesi üzerinden). Yalnızca CC0 ve CC BY kayıtlar; taklit ya da yapay sesler alınmadı.",
+ "about": "Hayvan sesleri ile yeme-içme, çamur ve top sesleri: Freesound topluluğunun kayıtları (FSD50K derlemesi; bir kısmı LAION-Freesound derlemesi üzerinden). Yalnızca CC0 ve CC BY kayıtlar; taklit ya da yapay sesler alınmadı.",
  "sounds": {
   "meow": {"check": ["Meow", "Cat"], "level": -21, "variants": [[["214759", 14.17, 14.78]], [["145046", 9.59, 10.16]], [["173117", 2.48, 3.04]]]},
   "mew": {"check": ["Meow", "Cat"], "level": -21, "variants": [[["159177", 0.18, 0.87]], [["149191", 3.4, 3.75]], [["196251", 0.48, 1.01]]]},
@@ -20,10 +20,19 @@
   "growl": {"check": ["Growling", "Roar", "Roaring cats (lions, tigers)", "Grunt"], "level": -19, "variants": [[["210170", 10.92, 11.7]]]},
   "squeak": {"check": ["Squeak", "Mouse", "Rodents, rats, mice"], "level": -21, "variants": [[["217767", 6.38, 6.53], ["217767", 7.24, 7.37]], [["217767", 10.2, 10.43], ["217767", 12.21, 12.37]], [["217767", 5.52, 5.62], ["217767", 6.38, 6.53]]]},
   "trumpet": {"check": ["Animal", "Wild animals"], "level": -22, "variants": [[["437949", 7.45, 8.98]], [["437949", 9.58, 10.86]], [["437949", 12.69, 14.23]]]},
-  "ooh": {"check": ["Animal", "Wild animals"], "level": -21, "variants": [[["437955", 3.54, 4.8]], [["437955", 1.62, 3.36]]]}
+  "ooh": {"check": ["Animal", "Wild animals"], "level": -21, "variants": [[["437955", 3.54, 4.8]], [["437955", 1.62, 3.36]]]},
+  "crunch": {"check": ["Crunch", "Biting", "Chewing, mastication"], "level": -24, "variants": [[["412068", 0.27, 1.17]], [["411597", 2.47, 3.37]], [["411596", 4.21, 4.91]]]},
+  "chew": {"check": ["Chewing, mastication", "Biting", "Crunch"], "level": -26, "variants": [[["175279", 2.02, 3.22]], [["390800", 5.3, 6.5]]]},
+  "gulp": {"check": ["Plop", "Liquid", "Drip", "Gurgling", "Water", "Gargling"], "level": -24, "variants": [[["418853", 0.93, 2.15]], [["418853", 3.7, 4.4]]]},
+  "slurp": {"check": ["Liquid", "Drip", "Plop", "Slosh", "Splash, splatter", "Water", "Gurgling"], "level": -26, "variants": [[["157121", 6.39, 7.09]], [["167454", 4.15, 5.3]]]},
+  "squelch": {"check": ["Squish", "Splash, splatter", "Slosh"], "level": -24, "variants": [[["543930", 5.92, 6.77]], [["16771", 7.0, 7.6]]]},
+  "bounce": {"check": ["Bouncing", "Basketball bounce", "Thump, thud"], "level": -24, "variants": [[["509552", 1.32, 2.6]], [["396309", 2.09, 3.0]]]},
+  "kick": {"check": ["Thump, thud", "Thunk", "Knock"], "level": -24, "variants": [[["68650", 2.36, 2.83]], [["420163", 0.51, 0.91]]]}
  },
  "sources": {
+  "16771": {"laion": ["data/train-00259-of-01352.parquet", 2, 95], "title": "20060307.swamp", "by": "dobroide", "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/", "url": "https://freesound.org/s/16771/"},
   "31835": {"split": "dev", "title": "20070303.duck.wav", "by": "dobroide", "license": "CC BY 3.0", "license_url": "http://creativecommons.org/licenses/by/3.0/", "url": "https://freesound.org/s/31835/"},
+  "68650": {"laion": ["data/train-00060-of-01352.parquet", 2, 86], "title": "BallKick", "by": "mikaelfernstrom", "license": "CC BY 3.0", "license_url": "http://creativecommons.org/licenses/by/3.0/", "url": "https://freesound.org/s/68650/"},
   "69571": {"split": "dev", "title": "Lions two.mp3", "by": "Bidone", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/69571/"},
   "122618": {"split": "eval", "title": "Chaffinch (ziablik)", "by": "urupin", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/122618/"},
   "145046": {"split": "dev", "title": "049-Oscar-Miauw.aiff", "by": "thanvannispen", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/145046/"},
@@ -31,11 +40,14 @@
   "149092": {"split": "dev", "title": "Frogs", "by": "lepolainyann", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/149092/"},
   "149191": {"split": "eval", "title": "kittens meowing", "by": "videog", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/149191/"},
   "155309": {"split": "dev", "title": "Dog Double Bark", "by": "Jace", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/155309/"},
+  "157121": {"laion": ["data/train-00550-of-01352.parquet", 1, 72], "title": "Soup slurp", "by": "Slave2theLight", "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/", "url": "https://freesound.org/s/157121/"},
   "158570": {"split": "dev", "title": "Budgies Chirping", "by": "primeval_polypod", "license": "CC BY 3.0", "license_url": "http://creativecommons.org/licenses/by/3.0/", "url": "https://freesound.org/s/158570/"},
   "158630": {"split": "dev", "title": "Budgies Chirping 2", "by": "primeval_polypod", "license": "CC BY 3.0", "license_url": "http://creativecommons.org/licenses/by/3.0/", "url": "https://freesound.org/s/158630/"},
   "159177": {"split": "dev", "title": "Kitten 1", "by": "RawGreen", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/159177/"},
   "163459": {"split": "dev", "title": "LBS_FX DOG Small Alert Bark001.wav", "by": "LittleBigSounds", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/163459/"},
+  "167454": {"split": "dev", "title": "gurgle then slurp.wav", "by": "Kneedless", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/167454/"},
   "173117": {"split": "eval", "title": "Cat.wav", "by": "Dimares121287", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/173117/"},
+  "175279": {"split": "dev", "title": "eating bread on breakfest foley.wav", "by": "mdsn", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/175279/"},
   "177253": {"split": "dev", "title": "Cow moos", "by": "josephsardin", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/177253/"},
   "182502": {"split": "eval", "title": "Birds Chirping 02", "by": "swiftoid", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/182502/"},
   "182504": {"split": "eval", "title": "Horse Clip Clopping Downhill (stereo)", "by": "swiftoid", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/182504/"},
@@ -58,11 +70,20 @@
   "351876": {"split": "dev", "title": "Small dog.wav", "by": "apolloaiello", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/351876/"},
   "372571": {"split": "dev", "title": "Dog Shih Tzu Bark Series 01.wav", "by": "Glitchedtones", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/372571/"},
   "380042": {"split": "eval", "title": "Sheeplings.wav", "by": "edsward", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/380042/"},
+  "390800": {"split": "dev", "title": "Chewing03.wav", "by": "nickyg11p", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/390800/"},
   "393828": {"split": "eval", "title": "Dog bark.wav", "by": "fantasma", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/393828/"},
+  "396309": {"laion": ["data/train-00210-of-01352.parquet", 1, 37], "title": "Basketball bounce", "by": "cribbler", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/396309/"},
+  "411596": {"split": "dev", "title": "Eating An Apple 02.wav", "by": "bryanongsounds", "license": "CC BY 3.0", "license_url": "http://creativecommons.org/licenses/by/3.0/", "url": "https://freesound.org/s/411596/"},
+  "411597": {"split": "dev", "title": "Eating An Apple 01.wav", "by": "bryanongsounds", "license": "CC BY 3.0", "license_url": "http://creativecommons.org/licenses/by/3.0/", "url": "https://freesound.org/s/411597/"},
+  "412068": {"split": "dev", "title": "Chewing, Carrot, A.wav", "by": "InspectorJ", "license": "CC BY 3.0", "license_url": "http://creativecommons.org/licenses/by/3.0/", "url": "https://freesound.org/s/412068/"},
   "414541": {"split": "dev", "title": "Sheep Baa", "by": "emilyws", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/414541/"},
+  "418853": {"split": "dev", "title": "clean wet gulps.wav", "by": "Wizage", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/418853/"},
+  "420163": {"laion": ["data/train-00020-of-01352.parquet", 1, 42], "title": "08 Football - Kicks", "by": "14GPanskaValaChristoffer", "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/", "url": "https://freesound.org/s/420163/"},
   "420887": {"split": "eval", "title": "Cat Purring.wav", "by": "Skijaramaz", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/420887/"},
   "428103": {"split": "eval", "title": "sheep bleat sound", "by": "Garuda1982", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/428103/"},
   "437949": {"laion": ["data/train-01129-of-01352.parquet", 2, 61], "title": "G12-17-Elephant Trumpeting.wav", "by": "craigsmith", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/437949/"},
-  "437955": {"laion": ["data/train-00815-of-01352.parquet", 3, 21], "title": "G12-23-Gibbons Hooting.wav", "by": "craigsmith", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/437955/"}
+  "437955": {"laion": ["data/train-00815-of-01352.parquet", 3, 21], "title": "G12-23-Gibbons Hooting.wav", "by": "craigsmith", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/437955/"},
+  "509552": {"laion": ["data/train-00415-of-01352.parquet", 2, 26], "title": "Basketball", "by": "JoaoAranha", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/509552/"},
+  "543930": {"laion": ["data/train-01141-of-01352.parquet", 1, 67], "title": "walking through thick wet mud 2", "by": "walthamstow_walker", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/", "url": "https://freesound.org/s/543930/"}
  }
 }

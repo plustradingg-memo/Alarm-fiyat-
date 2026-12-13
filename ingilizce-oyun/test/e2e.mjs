@@ -371,11 +371,37 @@ async function playPetDay(page, { mode = 'tap', shots = '', parts = 3, wrongFirs
         await page.waitForTimeout(400);
       }
     },
+    async paint(){
+      await waitFor(page, '#easel'); await page.waitForTimeout(650); await fit('boyama'); await shot('paint');
+      for (let r = 0; r < 3; r++){
+        const c = await want('#field');
+        await t(`#field [data-key="colors:${c}"]`);
+        if (r < 2) await wantChanges('#field', c);
+      }
+      await page.waitForSelector('#easel.framed', { timeout: 15000 });
+    },
+    async tidy(){
+      await waitFor(page, '#tidy'); await page.waitForTimeout(650); await fit('toparlanma'); await shot('tidy');
+      for (let r = 0; r < 3; r++){
+        const k = await want('#tidy'), to = await page.$eval('#tidy', e => e.dataset.to);
+        await t(`#tidy .tidy-item[data-key="${k}"]`);
+        await page.waitForSelector('#tidy[data-phase="spot"]', { timeout: 10000 }); await page.waitForTimeout(200);
+        await t(`#tidy [data-spot="${to}"]`);
+        if (r < 2) await wantChanges('#tidy', k);
+      }
+    },
     async sleep(){
       await waitFor(page, '.pet-scene.bedroom'); await page.waitForTimeout(650); await fit('yatak odası');
-      await place('#brush', '#petdrop'); await page.waitForTimeout(2800);
-      await place('#petdrop', '#bed'); await page.waitForSelector('#lamp:not([disabled])', { timeout: 6000 });
-      await shot('bed');
+      // Rutin: pijama → diş fırçası → kitap/süt/ayıcık (sırayla açılır) → yatak → öpücük → ışık → yıldızlar
+      for (const id of ['pj', 'brush', 'treat']){
+        await page.waitForSelector(`#${id}:not([disabled])`, { timeout: 15000 }); await page.waitForTimeout(300);
+        await place(`#${id}`, '#petdrop'); await page.waitForSelector(`#${id}.gone`, { state: "attached", timeout: 5000 });
+      }
+      assert.ok(await page.$('#pet .wear-item[data-key="pj"]'), 'pijama giyilmeli');
+      await page.waitForSelector('#petdrop[data-item]', { timeout: 15000 }); await page.waitForTimeout(300);
+      await place('#petdrop', '#bed'); await page.waitForSelector('#bed[data-act="kiss"]', { timeout: 6000 });
+      await shot('bed'); await page.waitForTimeout(300);
+      await t('#bed'); await page.waitForSelector('#lamp:not([disabled])', { timeout: 10000 });
       await t('#lamp'); await page.waitForTimeout(600);
       for (let k = 0; k < 5; k++){ await t(`.star-btn[data-i="${k}"]`); await page.waitForTimeout(250); }
     }
@@ -1774,7 +1800,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.deepEqual(pp.__errors, []);
     }, 'pet');
     await pp.context().close();
-    for (const [w, h, day, kind] of [[375, 548, 3, 'hamster'], [667, 320, 4, 'budgie'], [667, 320, 2, 'pony'], [320, 568, 1, 'duckling']]){
+    for (const [w, h, day, kind] of [[375, 548, 3, 'hamster'], [667, 320, 4, 'budgie'], [667, 320, 2, 'pony'], [320, 568, 1, 'duckling'], [390, 844, 5, 'puppy'], [667, 320, 6, 'bunny'], [320, 568, 5, 'kitten']]){
       const dp = await openPage(browser, { viewport: { width: w, height: h }, save: { ...OLD_SAVE, pet: { kind, day, step: 0, days: 1, v: 2 } } });
       await step(`${w}×${h}: ${day}. günün bütün ekranları sığar (${kind})`, async () => {
         await tap(dp, '[data-act="pet"]');

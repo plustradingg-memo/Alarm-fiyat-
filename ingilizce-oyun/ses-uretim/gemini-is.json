@@ -1,658 +1,1188 @@
 {
-"ad": "parti-5",
-"model": "gemini-3.8-flash-tts",
-"kip": "toplu",
-"tur": 3,
-"satirlar": [
-{
-"n": 9001,
-"k": "/a/",
-"t": "æ",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /æ/, the first sound of the word 'apple'. Say only that sound once: not the letter name, not the word 'apple', nothing else. Accent: American English.",
-"fonem": [
-"æ"
-]
-},
-{
-"n": 9002,
-"k": "/a/",
-"t": "Aa",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /æ/, the first sound of the word 'apple'. Say only that sound once: not the letter name, not the word 'apple', nothing else. Accent: American English.",
-"fonem": [
-"æ"
-]
-},
-{
-"n": 9003,
-"k": "/b/",
-"t": "b",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /b/, the first sound of the word 'ball'. Say only that sound once: not the letter name, not the word 'ball', nothing else. Accent: American English.",
-"fonem": [
-"b",
-"bə",
-"bʌ"
-]
-},
-{
-"n": 9004,
-"k": "/b/",
-"t": "Buh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /b/, the first sound of the word 'ball'. Say only that sound once: not the letter name, not the word 'ball', nothing else. Accent: American English.",
-"fonem": [
-"b",
-"bə",
-"bʌ"
-]
-},
-{
-"n": 9005,
-"k": "/d/",
-"t": "d",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /d/, the first sound of the word 'dog'. Say only that sound once: not the letter name, not the word 'dog', nothing else. Accent: American English.",
-"fonem": [
-"d",
-"də",
-"dʌ"
-]
-},
-{
-"n": 9006,
-"k": "/d/",
-"t": "Duh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /d/, the first sound of the word 'dog'. Say only that sound once: not the letter name, not the word 'dog', nothing else. Accent: American English.",
-"fonem": [
-"d",
-"də",
-"dʌ"
-]
-},
-{
-"n": 9007,
-"k": "/e/",
-"t": "ɛ",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɛ/, the first sound of the word 'egg'. Say only that sound once: not the letter name, not the word 'egg', nothing else. Accent: American English.",
-"fonem": [
-"e",
-"ɛ"
-]
-},
-{
-"n": 9008,
-"k": "/e/",
-"t": "Eh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɛ/, the first sound of the word 'egg'. Say only that sound once: not the letter name, not the word 'egg', nothing else. Accent: American English.",
-"fonem": [
-"e",
-"ɛ"
-]
-},
-{
-"n": 9009,
-"k": "/f/",
-"t": "f",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /f/, the first sound of the word 'fish'. Say only that sound once: not the letter name, not the word 'fish', nothing else. Accent: American English.",
-"fonem": [
-"f"
-]
-},
-{
-"n": 9010,
-"k": "/f/",
-"t": "Fff",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /f/, the first sound of the word 'fish'. Say only that sound once: not the letter name, not the word 'fish', nothing else. Accent: American English.",
-"fonem": [
-"f"
-]
-},
-{
-"n": 9011,
-"k": "/g/",
-"t": "ɡ",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɡ/, the first sound of the word 'goat'. Say only that sound once: not the letter name, not the word 'goat', nothing else. Accent: American English.",
-"fonem": [
-"g",
-"gə",
-"gʌ"
-]
-},
-{
-"n": 9012,
-"k": "/g/",
-"t": "Guh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɡ/, the first sound of the word 'goat'. Say only that sound once: not the letter name, not the word 'goat', nothing else. Accent: American English.",
-"fonem": [
-"g",
-"gə",
-"gʌ"
-]
-},
-{
-"n": 9013,
-"k": "/h/",
-"t": "h",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /h/, the first sound of the word 'hat'. Say only that sound once: not the letter name, not the word 'hat', nothing else. Accent: American English.",
-"fonem": [
-"h",
-"hə",
-"hʌ"
-]
-},
-{
-"n": 9014,
-"k": "/h/",
-"t": "Huh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /h/, the first sound of the word 'hat'. Say only that sound once: not the letter name, not the word 'hat', nothing else. Accent: American English.",
-"fonem": [
-"h",
-"hə",
-"hʌ"
-]
-},
-{
-"n": 9015,
-"k": "/i/",
-"t": "ɪ",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɪ/, the first sound of the word 'igloo'. Say only that sound once: not the letter name, not the word 'igloo', nothing else. Accent: American English.",
-"fonem": [
-"ɪ"
-]
-},
-{
-"n": 9016,
-"k": "/i/",
-"t": "Ih",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɪ/, the first sound of the word 'igloo'. Say only that sound once: not the letter name, not the word 'igloo', nothing else. Accent: American English.",
-"fonem": [
-"ɪ"
-]
-},
-{
-"n": 9017,
-"k": "/k/",
-"t": "k",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /k/, the first sound of the word 'kite'. Say only that sound once: not the letter name, not the word 'kite', nothing else. Accent: American English.",
-"fonem": [
-"k",
-"kə",
-"kʌ"
-]
-},
-{
-"n": 9018,
-"k": "/k/",
-"t": "Kuh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /k/, the first sound of the word 'kite'. Say only that sound once: not the letter name, not the word 'kite', nothing else. Accent: American English.",
-"fonem": [
-"k",
-"kə",
-"kʌ"
-]
-},
-{
-"n": 9019,
-"k": "/l/",
-"t": "l",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /l/, the first sound of the word 'lion'. Say only that sound once: not the letter name, not the word 'lion', nothing else. Accent: American English.",
-"fonem": [
-"l"
-]
-},
-{
-"n": 9020,
-"k": "/l/",
-"t": "Lll",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /l/, the first sound of the word 'lion'. Say only that sound once: not the letter name, not the word 'lion', nothing else. Accent: American English.",
-"fonem": [
-"l"
-]
-},
-{
-"n": 9021,
-"k": "/m/",
-"t": "m",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /m/, the first sound of the word 'moon'. Say only that sound once: not the letter name, not the word 'moon', nothing else. Accent: American English.",
-"fonem": [
-"m"
-]
-},
-{
-"n": 9022,
-"k": "/m/",
-"t": "Mmm",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /m/, the first sound of the word 'moon'. Say only that sound once: not the letter name, not the word 'moon', nothing else. Accent: American English.",
-"fonem": [
-"m"
-]
-},
-{
-"n": 9023,
-"k": "/n/",
-"t": "n",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /n/, the first sound of the word 'nest'. Say only that sound once: not the letter name, not the word 'nest', nothing else. Accent: American English.",
-"fonem": [
-"n"
-]
-},
-{
-"n": 9024,
-"k": "/n/",
-"t": "Nnn",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /n/, the first sound of the word 'nest'. Say only that sound once: not the letter name, not the word 'nest', nothing else. Accent: American English.",
-"fonem": [
-"n"
-]
-},
-{
-"n": 9025,
-"k": "/p/",
-"t": "p",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /p/, the first sound of the word 'pig'. Say only that sound once: not the letter name, not the word 'pig', nothing else. Accent: American English.",
-"fonem": [
-"p",
-"pə",
-"pʌ"
-]
-},
-{
-"n": 9026,
-"k": "/p/",
-"t": "Puh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /p/, the first sound of the word 'pig'. Say only that sound once: not the letter name, not the word 'pig', nothing else. Accent: American English.",
-"fonem": [
-"p",
-"pə",
-"pʌ"
-]
-},
-{
-"n": 9027,
-"k": "/r/",
-"t": "ɹ",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɹ/, the first sound of the word 'rabbit'. Say only that sound once: not the letter name, not the word 'rabbit', nothing else. Accent: American English.",
-"fonem": [
-"r",
-"ɚ",
-"ɝ",
-"ɹ"
-]
-},
-{
-"n": 9028,
-"k": "/r/",
-"t": "Rrr",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɹ/, the first sound of the word 'rabbit'. Say only that sound once: not the letter name, not the word 'rabbit', nothing else. Accent: American English.",
-"fonem": [
-"r",
-"ɚ",
-"ɝ",
-"ɹ"
-]
-},
-{
-"n": 9029,
-"k": "/s/",
-"t": "s",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /s/, the first sound of the word 'sun'. Say only that sound once: not the letter name, not the word 'sun', nothing else. Accent: American English.",
-"fonem": [
-"s"
-]
-},
-{
-"n": 9030,
-"k": "/s/",
-"t": "Sss",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /s/, the first sound of the word 'sun'. Say only that sound once: not the letter name, not the word 'sun', nothing else. Accent: American English.",
-"fonem": [
-"s"
-]
-},
-{
-"n": 9031,
-"k": "/t/",
-"t": "t",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /t/, the first sound of the word 'top'. Say only that sound once: not the letter name, not the word 'top', nothing else. Accent: American English.",
-"fonem": [
-"t",
-"tə",
-"tʌ"
-]
-},
-{
-"n": 9032,
-"k": "/t/",
-"t": "Tuh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /t/, the first sound of the word 'top'. Say only that sound once: not the letter name, not the word 'top', nothing else. Accent: American English.",
-"fonem": [
-"t",
-"tə",
-"tʌ"
-]
-},
-{
-"n": 9033,
-"k": "/ə/",
-"t": "ə",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ə/, the first sound of the word 'about'. Say only that sound once: not the letter name, not the word 'about', nothing else. Accent: American English.",
-"fonem": [
-"ə",
-"ʌ"
-]
-},
-{
-"n": 9034,
-"k": "/ə/",
-"t": "Uh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ə/, the first sound of the word 'about'. Say only that sound once: not the letter name, not the word 'about', nothing else. Accent: American English.",
-"fonem": [
-"ə",
-"ʌ"
-]
-},
-{
-"n": 9035,
-"k": "/ch/",
-"t": "tʃ",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /tʃ/, the first sound of the word 'chair'. Say only that sound once: not the letter name, not the word 'chair', nothing else. Accent: American English.",
-"fonem": [
-"tʃ",
-"tʃə",
-"tʃʌ"
-]
-},
-{
-"n": 9036,
-"k": "/ch/",
-"t": "Ch",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /tʃ/, the first sound of the word 'chair'. Say only that sound once: not the letter name, not the word 'chair', nothing else. Accent: American English.",
-"fonem": [
-"tʃ",
-"tʃə",
-"tʃʌ"
-]
-},
-{
-"n": 9037,
-"k": "/sh/",
-"t": "ʃ",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ʃ/, the first sound of the word 'ship'. Say only that sound once: not the letter name, not the word 'ship', nothing else. Accent: American English.",
-"fonem": [
-"ʃ"
-]
-},
-{
-"n": 9038,
-"k": "/sh/",
-"t": "Shh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ʃ/, the first sound of the word 'ship'. Say only that sound once: not the letter name, not the word 'ship', nothing else. Accent: American English.",
-"fonem": [
-"ʃ"
-]
-},
-{
-"n": 9039,
-"k": "/th/",
-"t": "θ",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /θ/, the first sound of the word 'thumb'. Say only that sound once: not the letter name, not the word 'thumb', nothing else. Accent: American English.",
-"fonem": [
-"ð",
-"θ"
-]
-},
-{
-"n": 9040,
-"k": "/th/",
-"t": "Th",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /θ/, the first sound of the word 'thumb'. Say only that sound once: not the letter name, not the word 'thumb', nothing else. Accent: American English.",
-"fonem": [
-"ð",
-"θ"
-]
-},
-{
-"n": 9041,
-"k": "/c/",
-"t": "k",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /k/, the first sound of the word 'cat'. Say only that sound once: not the letter name, not the word 'cat', nothing else. Accent: American English.",
-"fonem": [
-"k",
-"kə",
-"kʌ"
-]
-},
-{
-"n": 9042,
-"k": "/c/",
-"t": "Kuh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /k/, the first sound of the word 'cat'. Say only that sound once: not the letter name, not the word 'cat', nothing else. Accent: American English.",
-"fonem": [
-"k",
-"kə",
-"kʌ"
-]
-},
-{
-"n": 9043,
-"k": "/j/",
-"t": "dʒ",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /dʒ/, the first sound of the word 'jam'. Say only that sound once: not the letter name, not the word 'jam', nothing else. Accent: American English.",
-"fonem": [
-"dʒ",
-"dʒə",
-"dʒʌ"
-]
-},
-{
-"n": 9044,
-"k": "/j/",
-"t": "Juh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /dʒ/, the first sound of the word 'jam'. Say only that sound once: not the letter name, not the word 'jam', nothing else. Accent: American English.",
-"fonem": [
-"dʒ",
-"dʒə",
-"dʒʌ"
-]
-},
-{
-"n": 9045,
-"k": "/o/",
-"t": "ɑ",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɑ/, the first sound of the word 'octopus'. Say only that sound once: not the letter name, not the word 'octopus', nothing else. Accent: American English.",
-"fonem": [
-"a",
-"ɑ",
-"ɒ",
-"ɔ"
-]
-},
-{
-"n": 9046,
-"k": "/o/",
-"t": "Ah",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ɑ/, the first sound of the word 'octopus'. Say only that sound once: not the letter name, not the word 'octopus', nothing else. Accent: American English.",
-"fonem": [
-"a",
-"ɑ",
-"ɒ",
-"ɔ"
-]
-},
-{
-"n": 9047,
-"k": "/u/",
-"t": "ʌ",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ʌ/, the first sound of the word 'umbrella'. Say only that sound once: not the letter name, not the word 'umbrella', nothing else. Accent: American English.",
-"fonem": [
-"ə",
-"ʌ"
-]
-},
-{
-"n": 9048,
-"k": "/u/",
-"t": "Uh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ʌ/, the first sound of the word 'umbrella'. Say only that sound once: not the letter name, not the word 'umbrella', nothing else. Accent: American English.",
-"fonem": [
-"ə",
-"ʌ"
-]
-},
-{
-"n": 9049,
-"k": "/w/",
-"t": "w",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /w/, the first sound of the word 'water'. Say only that sound once: not the letter name, not the word 'water', nothing else. Accent: American English.",
-"fonem": [
-"w",
-"wə",
-"wʌ"
-]
-},
-{
-"n": 9050,
-"k": "/w/",
-"t": "Wuh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /w/, the first sound of the word 'water'. Say only that sound once: not the letter name, not the word 'water', nothing else. Accent: American English.",
-"fonem": [
-"w",
-"wə",
-"wʌ"
-]
-},
-{
-"n": 9051,
-"k": "/x/",
-"t": "ks",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ks/, the first sound of the word 'box'. Say only that sound once: not the letter name, not the word 'box', nothing else. Accent: American English.",
-"fonem": [
-"ks"
-]
-},
-{
-"n": 9052,
-"k": "/x/",
-"t": "Ks",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /ks/, the first sound of the word 'box'. Say only that sound once: not the letter name, not the word 'box', nothing else. Accent: American English.",
-"fonem": [
-"ks"
-]
-},
-{
-"n": 9053,
-"k": "/y/",
-"t": "j",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /j/, the first sound of the word 'yo-yo'. Say only that sound once: not the letter name, not the word 'yo-yo', nothing else. Accent: American English.",
-"fonem": [
-"j",
-"jə",
-"jʌ"
-]
-},
-{
-"n": 9054,
-"k": "/y/",
-"t": "Yuh",
-"stil": "nini",
-"not": "Style: a warm phonics teacher saying ONE isolated letter sound for small children, clearly and briefly. The sound is IPA /j/, the first sound of the word 'yo-yo'. Say only that sound once: not the letter name, not the word 'yo-yo', nothing else. Accent: American English.",
-"fonem": [
-"j",
-"jə",
-"jʌ"
-]
-},
-{
-"n": 9055,
-"k": "X",
-"t": "X.",
-"stil": "nini",
-"not": "Style: warm, clear preschool teacher. Say only the name of the English letter X (pronounced 'ex') once, nothing else. Accent: American English."
-},
-{
-"n": 9056,
-"k": "X",
-"t": "X!",
-"stil": "nini",
-"not": "Style: warm, clear preschool teacher. Say only the name of the English letter X (pronounced 'ex') once, nothing else. Accent: American English."
-},
-{
-"n": 9057,
-"k": "X",
-"t": "Ex!",
-"stil": "nini",
-"not": "Style: warm, clear preschool teacher. Say only the name of the English letter X (pronounced 'ex') once, nothing else. Accent: American English."
-},
-{
-"n": 9058,
-"k": "he",
-"t": "He.",
-"stil": "nini",
-"not": "Style: warm, clear preschool teacher reading one word to a child. Say only the single English word 'he', complete and clear, once. Accent: American English."
-},
-{
-"n": 9059,
-"k": "he",
-"t": "He!",
-"stil": "nini",
-"not": "Style: warm, clear preschool teacher reading one word to a child. Say only the single English word 'he', complete and clear, once. Accent: American English."
-},
-{
-"n": 9060,
-"k": "he",
-"t": "he",
-"stil": "nini",
-"not": "Style: warm, clear preschool teacher reading one word to a child. Say only the single English word 'he', complete and clear, once. Accent: American English."
-}
-]
+ "ad": "parti-6",
+ "model": "gemini-3.8-flash-tts",
+ "kip": "toplu",
+ "tur": 3,
+ "satirlar": [
+  {
+   "n": 238,
+   "k": "A bow!",
+   "t": "A bow!",
+   "stil": "nini",
+   "kelime": "\\bbow\\b",
+   "icerir": [
+    "boʊ",
+    "bo",
+    "bəʊ"
+   ],
+   "yasak": [
+    "baʊ"
+   ],
+   "ek": "Pronunciation: 'bow' here is a hair ribbon bow, /boʊ/, rhyming with 'go'. Never /baʊ/ like bending."
+  },
+  {
+   "n": 245,
+   "k": "Put on the bow!",
+   "t": "Put on the bow!",
+   "stil": "nini",
+   "kelime": "\\bbow\\b",
+   "icerir": [
+    "boʊ",
+    "bo",
+    "bəʊ"
+   ],
+   "yasak": [
+    "baʊ"
+   ],
+   "ek": "Pronunciation: 'bow' here is a hair ribbon bow, /boʊ/, rhyming with 'go'. Never /baʊ/ like bending."
+  },
+  {
+   "n": 451,
+   "k": "The cow lives on the farm.",
+   "t": "The cow lives on the farm.",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 452,
+   "k": "The tiger lives in the jungle.",
+   "t": "The tiger lives in the jungle.",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 453,
+   "k": "The horse lives on the farm.",
+   "t": "The horse lives on the farm.",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 454,
+   "k": "The monkey lives in the jungle.",
+   "t": "The monkey lives in the jungle.",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 455,
+   "k": "The sheep lives on the farm.",
+   "t": "The sheep lives on the farm.",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 456,
+   "k": "The elephant lives in the jungle.",
+   "t": "The elephant lives in the jungle.",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 586,
+   "k": "Nini says: close your eyes!",
+   "t": "Nini says: close your eyes!",
+   "stil": "nini",
+   "kelime": "\\bclose\\b",
+   "icerir": [
+    "kloʊz",
+    "kloʊʒ",
+    "kloz",
+    "kloʒ",
+    "kləʊz",
+    "klouz"
+   ],
+   "yasak": [
+    "kloʊs",
+    "klos",
+    "kləʊs"
+   ],
+   "ek": "Pronunciation: the verb 'close' (shut) is /kloʊz/ with a Z sound, rhyming with 'nose'. Not /kloʊs/."
+  },
+  {
+   "n": 825,
+   "k": "Close your eyes!",
+   "t": "Close your eyes!",
+   "stil": "nini",
+   "kelime": "\\bclose\\b",
+   "icerir": [
+    "kloʊz",
+    "kloʊʒ",
+    "kloz",
+    "kloʒ",
+    "kləʊz",
+    "klouz"
+   ],
+   "yasak": [
+    "kloʊs",
+    "klos",
+    "kləʊs"
+   ],
+   "ek": "Pronunciation: the verb 'close' (shut) is /kloʊz/ with a Z sound, rhyming with 'nose'. Not /kloʊs/."
+  },
+  {
+   "n": 1737,
+   "k": "A whale lives in the sea.",
+   "t": "A whale lives in the sea.",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 1738,
+   "k": "A lion lives on land.",
+   "t": "A lion lives on land.",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 1739,
+   "k": "An octopus lives in the sea.",
+   "t": "An octopus lives in the sea.",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 1740,
+   "k": "A cow lives on land.",
+   "t": "A cow lives on land.",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 1741,
+   "k": "A shark lives in the sea.",
+   "t": "A shark lives in the sea.",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 1742,
+   "k": "A rabbit lives on land.",
+   "t": "A rabbit lives on land.",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 1749,
+   "k": "Who lives in the sea?",
+   "t": "Who lives in the sea?",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 1828,
+   "k": "We live on Earth.",
+   "t": "We live on Earth.",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 1847,
+   "k": "People live on me. What am I?",
+   "t": "People live on me. What am I?",
+   "stil": "nini",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 2657,
+   "k": "close your book",
+   "t": "close your book",
+   "stil": "nini",
+   "kelime": "\\bclose\\b",
+   "icerir": [
+    "kloʊz",
+    "kloʊʒ",
+    "kloz",
+    "kloʒ",
+    "kləʊz",
+    "klouz"
+   ],
+   "yasak": [
+    "kloʊs",
+    "klos",
+    "kləʊs"
+   ],
+   "ek": "Pronunciation: the verb 'close' (shut) is /kloʊz/ with a Z sound, rhyming with 'nose'. Not /kloʊs/."
+  },
+  {
+   "n": 2658,
+   "k": "Close your book!",
+   "t": "Close your book!",
+   "stil": "nini",
+   "kelime": "\\bclose\\b",
+   "icerir": [
+    "kloʊz",
+    "kloʊʒ",
+    "kloz",
+    "kloʒ",
+    "kləʊz",
+    "klouz"
+   ],
+   "yasak": [
+    "kloʊs",
+    "klos",
+    "kləʊs"
+   ],
+   "ek": "Pronunciation: the verb 'close' (shut) is /kloʊz/ with a Z sound, rhyming with 'nose'. Not /kloʊs/."
+  },
+  {
+   "n": 2778,
+   "k": "Nini says: close your book!",
+   "t": "Nini says: close your book!",
+   "stil": "nini",
+   "kelime": "\\bclose\\b",
+   "icerir": [
+    "kloʊz",
+    "kloʊʒ",
+    "kloz",
+    "kloʒ",
+    "kləʊz",
+    "klouz"
+   ],
+   "yasak": [
+    "kloʊs",
+    "klos",
+    "kləʊs"
+   ],
+   "ek": "Pronunciation: the verb 'close' (shut) is /kloʊz/ with a Z sound, rhyming with 'nose'. Not /kloʊs/."
+  },
+  {
+   "n": 2868,
+   "k": "Which one is close your book?",
+   "t": "Which one is close your book?",
+   "stil": "nini",
+   "kelime": "\\bclose\\b",
+   "icerir": [
+    "kloʊz",
+    "kloʊʒ",
+    "kloz",
+    "kloʒ",
+    "kləʊz",
+    "klouz"
+   ],
+   "yasak": [
+    "kloʊs",
+    "klos",
+    "kləʊs"
+   ],
+   "ek": "Pronunciation: the verb 'close' (shut) is /kloʊz/ with a Z sound, rhyming with 'nose'. Not /kloʊs/."
+  },
+  {
+   "n": 3792,
+   "k": "A little mouse lives here.",
+   "t": "A little mouse lives here.",
+   "stil": "hikaye",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 3952,
+   "k": "A little bee lives in a big tree.",
+   "t": "A little bee lives in a big tree.",
+   "stil": "hikaye",
+   "kelime": "\\blive[sd]?\\b",
+   "icerir": [
+    "lɪv"
+   ],
+   "yasak": [
+    "laɪv"
+   ],
+   "ek": "Pronunciation: the verb 'live' / 'lives' is /lɪv/, /lɪvz/, rhyming with 'give' and 'gives'. Never say /laɪv/."
+  },
+  {
+   "n": 4112,
+   "k": "~“Close your eyes, little owl,” said the moon.",
+   "t": "“Close your eyes, little owl,” said the moon.",
+   "stil": "uyku",
+   "kelime": "\\bclose\\b",
+   "icerir": [
+    "kloʊz",
+    "kloʊʒ",
+    "kloz",
+    "kloʒ",
+    "kləʊz",
+    "klouz"
+   ],
+   "yasak": [
+    "kloʊs",
+    "klos",
+    "kləʊs"
+   ],
+   "ek": "Pronunciation: the verb 'close' (shut) is /kloʊz/ with a Z sound, rhyming with 'nose'. Not /kloʊs/."
+  },
+  {
+   "n": 9101,
+   "k": "Snowman!",
+   "t": "Snowman!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9102,
+   "k": "Snowflake!",
+   "t": "Snowflake!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9103,
+   "k": "Palm tree!",
+   "t": "Palm tree!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9104,
+   "k": "Tulip!",
+   "t": "Tulip!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9105,
+   "k": "Island!",
+   "t": "Island!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9106,
+   "k": "Mouse!",
+   "t": "Mouse!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9107,
+   "k": "Chick!",
+   "t": "Chick!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9108,
+   "k": "Squirrel!",
+   "t": "Squirrel!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9109,
+   "k": "Sled!",
+   "t": "Sled!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9110,
+   "k": "Hedgehog!",
+   "t": "Hedgehog!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9111,
+   "k": "Parrot!",
+   "t": "Parrot!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9112,
+   "k": "Ladder!",
+   "t": "Ladder!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9113,
+   "k": "Rock!",
+   "t": "Rock!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9114,
+   "k": "Table!",
+   "t": "Table!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9115,
+   "k": "Fence!",
+   "t": "Fence!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9116,
+   "k": "Treasure chest!",
+   "t": "Treasure chest!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9117,
+   "k": "Hay!",
+   "t": "Hay!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9118,
+   "k": "Blanket!",
+   "t": "Blanket!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9119,
+   "k": "Bottle!",
+   "t": "Bottle!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9120,
+   "k": "Nini!",
+   "t": "Nini!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9121,
+   "k": "Max!",
+   "t": "Max!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9122,
+   "k": "Mimi!",
+   "t": "Mimi!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9123,
+   "k": "Let's learn!",
+   "t": "Let's learn!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9124,
+   "k": "Something new!",
+   "t": "Something new!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9125,
+   "k": "Next one!",
+   "t": "Next one!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9126,
+   "k": "Ta-da!",
+   "t": "Ta-da!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9127,
+   "k": "And this one?",
+   "t": "And this one?",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9128,
+   "k": "Look at this!",
+   "t": "Look at this!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9129,
+   "k": "Ooh, look!",
+   "t": "Ooh, look!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9130,
+   "k": "Here is another one!",
+   "t": "Here is another one!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9131,
+   "k": "Can you say it?",
+   "t": "Can you say it?",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9132,
+   "k": "Say it with me!",
+   "t": "Say it with me!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9133,
+   "k": "Here!",
+   "t": "Here!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9134,
+   "k": "Over here!",
+   "t": "Over here!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9135,
+   "k": "Look here!",
+   "t": "Look here!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9136,
+   "k": "Be kind to animals.",
+   "t": "Be kind to animals.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9137,
+   "k": "Animals need food and care.",
+   "t": "Animals need food and care.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9138,
+   "k": "Slow or fast, we are all friends.",
+   "t": "Slow or fast, we are all friends.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9139,
+   "k": "Say thank you after a meal.",
+   "t": "Say thank you after a meal.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9140,
+   "k": "Counting is fun!",
+   "t": "Counting is fun!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9141,
+   "k": "Wear a helmet on your bike.",
+   "t": "Wear a helmet on your bike.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9142,
+   "k": "Dream big!",
+   "t": "Dream big!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9143,
+   "k": "Sleep helps us grow.",
+   "t": "Sleep helps us grow.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9144,
+   "k": "Dress warm when it is cold.",
+   "t": "Dress warm when it is cold.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9145,
+   "k": "After the rain, the sun comes out.",
+   "t": "After the rain, the sun comes out.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9146,
+   "k": "Say thank you for a gift.",
+   "t": "Say thank you for a gift.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9147,
+   "k": "Play outside, then get warm.",
+   "t": "Play outside, then get warm.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9148,
+   "k": "Everyone needs to sleep.",
+   "t": "Everyone needs to sleep.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9149,
+   "k": "Say good night to the ones you love.",
+   "t": "Say good night to the ones you love.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9150,
+   "k": "Together we are stronger.",
+   "t": "Together we are stronger.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9151,
+   "k": "Close your eyes and dream.",
+   "t": "Close your eyes and dream.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9152,
+   "k": "Friends help us be brave.",
+   "t": "Friends help us be brave.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9153,
+   "k": "Every little friend needs rest.",
+   "t": "Every little friend needs rest.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9154,
+   "k": "Helping a friend feels good.",
+   "t": "Helping a friend feels good.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9155,
+   "k": "Help others when they need it.",
+   "t": "Help others when they need it.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9156,
+   "k": "The best treasure is a friend.",
+   "t": "The best treasure is a friend.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9157,
+   "k": "Be kind to new friends.",
+   "t": "Be kind to new friends.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9158,
+   "k": "Stay close to your family.",
+   "t": "Stay close to your family.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9159,
+   "k": "Sharing is caring.",
+   "t": "Sharing is caring.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9160,
+   "k": "If you are lost, ask for help.",
+   "t": "If you are lost, ask for help.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9161,
+   "k": "Take care of your toys.",
+   "t": "Take care of your toys.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9162,
+   "k": "Share with friends who are cold.",
+   "t": "Share with friends who are cold.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9163,
+   "k": "Friends make us happy.",
+   "t": "Friends make us happy.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9164,
+   "k": "Ask a grown-up for help.",
+   "t": "Ask a grown-up for help.",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9165,
+   "k": "Never give up!",
+   "t": "Never give up!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9166,
+   "k": "Put on your pajamas!",
+   "t": "Put on your pajamas!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9167,
+   "k": "Pajamas!",
+   "t": "Pajamas!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9168,
+   "k": "Pajamas on!",
+   "t": "Pajamas on!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9169,
+   "k": "So cozy!",
+   "t": "So cozy!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9170,
+   "k": "Let's read a story!",
+   "t": "Let's read a story!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9171,
+   "k": "Drink your milk!",
+   "t": "Drink your milk!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9172,
+   "k": "Hug your teddy!",
+   "t": "Hug your teddy!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9173,
+   "k": "Story time!",
+   "t": "Story time!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9174,
+   "k": "Warm milk!",
+   "t": "Warm milk!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9175,
+   "k": "A big hug!",
+   "t": "A big hug!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9176,
+   "k": "Give a good night kiss!",
+   "t": "Give a good night kiss!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9177,
+   "k": "Mwah!",
+   "t": "Mwah!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9178,
+   "k": "Sleep tight!",
+   "t": "Sleep tight!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9179,
+   "k": "Let's paint!",
+   "t": "Let's paint!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9180,
+   "k": "What a beautiful picture!",
+   "t": "What a beautiful picture!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9181,
+   "k": "Let's tidy up!",
+   "t": "Let's tidy up!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9182,
+   "k": "What a mess!",
+   "t": "What a mess!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9183,
+   "k": "All clean!",
+   "t": "All clean!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9184,
+   "k": "Paint the sky blue!",
+   "t": "Paint the sky blue!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9185,
+   "k": "Paint the sun yellow!",
+   "t": "Paint the sun yellow!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9186,
+   "k": "Paint the balloon purple!",
+   "t": "Paint the balloon purple!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9187,
+   "k": "Paint the grass green!",
+   "t": "Paint the grass green!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9188,
+   "k": "Paint the house orange!",
+   "t": "Paint the house orange!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9189,
+   "k": "Paint the roof red!",
+   "t": "Paint the roof red!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9190,
+   "k": "Paint the door brown!",
+   "t": "Paint the door brown!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9191,
+   "k": "Paint the flower pink!",
+   "t": "Paint the flower pink!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9192,
+   "k": "Put the ball in the box!",
+   "t": "Put the ball in the box!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9193,
+   "k": "Put the teddy bear in the box!",
+   "t": "Put the teddy bear in the box!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9194,
+   "k": "Put the robot in the box!",
+   "t": "Put the robot in the box!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9195,
+   "k": "Put the drum in the box!",
+   "t": "Put the drum in the box!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9196,
+   "k": "Put the dice in the box!",
+   "t": "Put the dice in the box!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9197,
+   "k": "Put the yo-yo in the box!",
+   "t": "Put the yo-yo in the box!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9198,
+   "k": "Put the book on the table!",
+   "t": "Put the book on the table!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9199,
+   "k": "Put the cup on the table!",
+   "t": "Put the cup on the table!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9200,
+   "k": "Put the clock on the table!",
+   "t": "Put the clock on the table!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9201,
+   "k": "Put the phone on the table!",
+   "t": "Put the phone on the table!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9202,
+   "k": "Put the puzzle on the table!",
+   "t": "Put the puzzle on the table!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9203,
+   "k": "Put the spoon on the table!",
+   "t": "Put the spoon on the table!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9204,
+   "k": "Put the shoes under the table!",
+   "t": "Put the shoes under the table!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9205,
+   "k": "Put the socks under the table!",
+   "t": "Put the socks under the table!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9206,
+   "k": "Put the boots under the table!",
+   "t": "Put the boots under the table!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9207,
+   "k": "Put the backpack under the table!",
+   "t": "Put the backpack under the table!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9208,
+   "k": "Put the hat under the table!",
+   "t": "Put the hat under the table!",
+   "stil": "nini",
+   "paket": "extra"
+  },
+  {
+   "n": 9209,
+   "k": "Put the gloves under the table!",
+   "t": "Put the gloves under the table!",
+   "stil": "nini",
+   "paket": "extra"
+  }
+ ]
 }

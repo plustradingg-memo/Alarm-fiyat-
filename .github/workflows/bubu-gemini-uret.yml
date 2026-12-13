@@ -36,9 +36,10 @@ jobs:
         run: |
           pip install --quiet faster-whisper numpy
           # Harf sesleri (/m/ gibi) için ses birimi tanıyıcı yalnız iş dosyası isterse kurulur
-          if grep -q '"fonem"' ingilizce-oyun/ses-uretim/gemini-is.json; then
+          if grep -q '"fonem"\|"icerir"' ingilizce-oyun/ses-uretim/gemini-is.json; then
             pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
             pip install --quiet transformers
+            sudo apt-get install -y -qq ffmpeg >/dev/null || true
           fi
       - name: Sesleri üret ve dinleyerek denetle
         env:

@@ -180,7 +180,7 @@ def main():
     with open(os.path.join(outdir, 'fx.json'), 'w') as f:
         json.dump({'fmt': 1, 'size': len(pack), 'clips': clips, 'credits': credits}, f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(outdir, 'fx-kaynaklar.md'), 'w') as f:
-        f.write('# Hayvan seslerinin kaynakları\n\nBu dosyayı `tools/make-fx.py` üretir; elle düzenlemeyin.\n\n')
+        f.write('# Ses kayıtlarının kaynakları (hayvan, yeme-içme, çamur, top)\n\nBu dosyayı `tools/make-fx.py` üretir; elle düzenlemeyin.\n\n')
         f.write('Uygulamadaki hayvan sesleri gerçek kayıtlardır. Kayıtlar [Freesound](https://freesound.org) topluluğuna aittir ve '
                 'FSD50K ve LAION-Freesound derlemeleri üzerinden alınmıştır. Kesitler kısaltılmış ve ses düzeyleri eşitlenmiştir.\n\n')
         f.write('**CC BY** lisanslı kayıtlarda sahibinin adını göstermek zorunludur (uygulamada Ebeveyn Köşesi → Ses kayıtları). '

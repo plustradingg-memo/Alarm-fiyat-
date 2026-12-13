@@ -5,6 +5,7 @@ Kullanım: python3 tools/gemini-birlestir.py <çıktı-klasörü>... [audio/]
   <çıktı-klasörü>: liste.json + NNNN.wav (GitHub taslak sürümündeki zip açılmış hâli); birden çok verilebilir, sonraki öncekini ezer
 
 Yalnız konuşma tanımada kelimeleri birebir tutan klipler alınır; geçmeyenlerde eski klip kalır.
+Uygulamada henüz klibi olmayan cümle, iş satırında "paket" yazıyorsa o pakete eklenir (ör. yeni cümleler için 'extra').
 Her klibin baştaki/sondaki sessizliği kırpılır, kısa pay ve yumuşak giriş/çıkış eklenir, 64 kb/sn MP3'e çevrilir.
 Ses düzeyi eşitlemesi klibin kendisine değil us.json'daki kazanç alanına yazılır (eski kliplerle aynı yöntem).
 Paketler yeniden yazılır: değişmeyen kliplerin baytları aynen taşınır, yalnız konumları güncellenir.
@@ -65,7 +66,9 @@ def active_rms(a):
 # Eski kliplerin çalınırken duyulan düzeyi (rms × kazanç): yeni klipler buna eşitlenir.
 pack_bytes = {}
 def pack(i):
-    if i not in pack_bytes: pack_bytes[i] = open(os.path.join(adir, f'us-{packs[i]}.mp3'), 'rb').read()
+    if i not in pack_bytes:
+        fn = os.path.join(adir, f'us-{packs[i]}.mp3')
+        pack_bytes[i] = open(fn, 'rb').read() if os.path.exists(fn) else b''
     return pack_bytes[i]
 # Hedef düzey bir kez, yalnız eski (Gemini olmayan) kliplerden ölçülüp us.json'a yazılır; sonraki partiler aynı düzeye eşitlenir.
 if 'hedef' in man:
@@ -118,9 +121,15 @@ for src in srcs:
   liste = json.load(open(os.path.join(src, 'liste.json'), encoding='utf-8'))
   for k in liste['satirlar']:
       key = k['k']
-      if key not in clips: atlanan.append((key, 'uygulamada yok')); continue
+      if key not in clips and not k.get('paket'): atlanan.append((key, 'uygulamada yok')); continue
       tuttu = words(k.get('duyulan')) == words(k['t'])  # "tuttu" alanına değil, güncel karşılaştırmaya bakılır
       if not k.get('dosya') or not tuttu: atlanan.append((key, f"duyulan: {k.get('duyulan')}")); continue
+      if key not in clips:
+          # Yeni cümle: iş satırındaki pakete eklenir (paket yoksa açılır). Konumu aşağıda paket yeniden yazılırken verilir.
+          pk = k['paket']
+          if pk not in packs:
+              packs.append(pk); pack_bytes[len(packs) - 1] = b''
+          clips[key] = [packs.index(pk), 1 << 40, 0, 1]
       a = trim(load_wav(os.path.join(src, k['dosya'])))
       gain = round(min(2.5, max(0.3, TARGET / active_rms(a))), 2)
       yeni[key] = (encode(a), gain)
