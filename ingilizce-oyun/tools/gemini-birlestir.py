@@ -13,14 +13,23 @@ Uyarı: tools/make-voice.py bu paketleri yeniden üretirse Gemini klipleri gider
 import json, os, re, subprocess, sys, wave
 import numpy as np
 
-NUM = dict(zip('0 1 2 3 4 5 6 7 8 9 10'.split(), 'zero one two three four five six seven eight nine ten'.split()))
+ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
+TENS = 'x x twenty thirty forty fifty sixty seventy eighty ninety'.split()
+def sayi(n):
+    if n < 20: return ONES[n]
+    if n < 100: return TENS[n // 10] + ('' if n % 10 == 0 else ' ' + ONES[n % 10])
+    return 'one hundred' if n == 100 else str(n)
+YAZIM = {'okay': 'ok', 'mum': 'mom', 'mummy': 'mommy', 'colour': 'color', 'colours': 'colors', 'favourite': 'favorite',
+         'grey': 'gray', 'neighbour': 'neighbor', 'centre': 'center', 'theatre': 'theater', 'metre': 'meter', 'hmm': 'hm'}
 def words(s):
+    # ses-uretim/gemini-uret.py ile aynı karşılaştırma: sayılar yazıya, bitişik/ayrı yazım farkı sayılmaz.
     out = []
     for x in re.findall(r"[a-z0-9']+", (s or '').lower().replace('-', ' ')):
-        x = NUM.get(x, x).replace("'", '')
+        x = x.replace("'", '')
+        if x.isdigit(): out += sayi(int(x)).split(); continue
         if re.fullmatch(r'n[iey]+n[iey]*s?', x): x = 'nini'
-        out.append(x)
-    return out
+        out.append(YAZIM.get(x, x))
+    return ''.join(out)
 
 SR = 24000
 src, adir = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), '..', 'audio'))
@@ -94,7 +103,8 @@ yeni, atlanan = {}, []
 for k in liste['satirlar']:
     key = k['k']
     if key not in clips: atlanan.append((key, 'uygulamada yok')); continue
-    if not k.get('dosya') or words(k.get('duyulan')) != words(k['t']): atlanan.append((key, f"duyulan: {k.get('duyulan')}")); continue
+    tuttu = k['tuttu'] if 'tuttu' in k else words(k.get('duyulan')) == words(k['t'])
+    if not k.get('dosya') or not tuttu: atlanan.append((key, f"duyulan: {k.get('duyulan')}")); continue
     a = trim(load_wav(os.path.join(src, k['dosya'])))
     gain = round(min(2.5, max(0.3, TARGET / active_rms(a))), 2)
     yeni[key] = (encode(a), gain)

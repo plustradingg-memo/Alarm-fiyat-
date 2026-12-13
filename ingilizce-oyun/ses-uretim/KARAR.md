@@ -19,3 +19,10 @@
 - Denetim katı: tanınan kelimeler metinle birebir aynı olmalı. Model bazen "Oh,", "Haha!" ekliyor ya da tarifi okuyor.
 - Yerleştirme: `python3 tools/gemini-birlestir.py <zip-açılmış-klasör> audio` ve sonra `node tools/make-sw.mjs`.
   Sonuç zip'leri GitHub'da taslak sürümlerde ("Gemini ses: parti-N").
+
+## Üretici v2 (parti-3)
+- Yalnız toplu iş; `DILIM=i/4` ile 4 paralel koşu (akış matrisi). Her dilim kendi taslak sürüm zip'ini yükler.
+- Yönetmen notuna "transcript'i aynen oku, başa/sona söz ekleme" eklendi.
+- Model başa "Hi!", "Oh," ya da tarifi eklerse: kelime zamanlarına bakılır, arada en az 80 ms sessizlik varsa fazlalık kesilir ve klip yeniden dinlenir (parti-2'nin 28 hatasının 24'ü böyle kurtuldu).
+- Karakterli satırlar (91): tırnak içi karakter sesiyle, tırnak dışı Nini sesiyle ayrı üretilir, 0,3 sn arayla birleştirilir.
+- Karşılaştırmada sayılar yazıya çevrilir, Good night/Goodnight gibi bitişik-ayrı yazım farkı sayılmaz (birleştirme aracıyla aynı kural).

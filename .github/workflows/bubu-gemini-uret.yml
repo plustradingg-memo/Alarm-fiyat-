@@ -23,6 +23,10 @@ jobs:
   uret:
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        dilim: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -33,6 +37,7 @@ jobs:
       - name: Sesleri üret ve dinleyerek denetle
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DILIM: ${{ matrix.dilim }}/4
         run: python3 ingilizce-oyun/ses-uretim/gemini-uret.py ingilizce-oyun/ses-uretim/gemini-is.json cikti
       - name: Taslak sürüme ekle
         if: always()
@@ -40,6 +45,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           AD=$(python3 -c "import json;print(json.load(open('ingilizce-oyun/ses-uretim/gemini-is.json'))['ad'])")
+          AD="$AD-${{ matrix.dilim }}"
           cd cikti && zip -q -r ../ses-$AD.zip . && cd ..
           gh release create "ses-$AD-${{ github.run_id }}" "ses-$AD.zip" --draft --target "${{ github.sha }}" \
             --title "Gemini ses: $AD" --notes "Otomatik ses üretimi (taslak, yayımlanmaz)."
