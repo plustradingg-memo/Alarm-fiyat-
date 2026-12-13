@@ -1,0 +1,45 @@
+name: Nini Gemini resim üretimi
+
+# ingilizce-oyun/resim-uretim/resim-is.json içindeki resimleri Gemini görüntü modeliyle çizer, arka planı siler ve
+# sonucu taslak (yayımlanmamış) bir GitHub sürümüne zip olarak ekler. Anahtar GEMINI_API_KEY gizli değişkeninden.
+
+on:
+  push:
+    branches: [claude/nice-gates-0qq937]
+    paths:
+      - 'ingilizce-oyun/resim-uretim/resim-is.json'
+      - 'ingilizce-oyun/resim-uretim/resim-uret.py'
+      - '.github/workflows/bubu-gemini-resim.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bubu-gemini-resim
+  cancel-in-progress: false
+
+jobs:
+  ciz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Arka plan silici kur
+        run: pip install --quiet "rembg[cpu]" pillow
+      - name: Resimleri çiz
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 ingilizce-oyun/resim-uretim/resim-uret.py ingilizce-oyun/resim-uretim/resim-is.json cikti
+      - name: Taslak sürüme ekle
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          AD=$(python3 -c "import json;print(json.load(open('ingilizce-oyun/resim-uretim/resim-is.json'))['ad'])")
+          cd cikti && zip -q -r ../resim-$AD.zip . && cd ..
+          gh release create "resim-$AD-${{ github.run_id }}" "resim-$AD.zip" --draft --target "${{ github.sha }}" \
+            --title "Gemini resim: $AD" --notes "Otomatik resim üretimi (taslak, yayımlanmaz)."
