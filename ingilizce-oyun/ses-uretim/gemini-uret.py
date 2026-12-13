@@ -38,6 +38,19 @@ def prompt(stil, text):
     _, profil, notlar = STIL[stil]
     return f"# AUDIO PROFILE\n{profil}\n\n### DIRECTOR'S NOTES\n{notlar}\n\n#### TRANSCRIPT\n{text}"
 
+
+def pcm_al(raw, rate=24000):
+    """Yanıt ham PCM ya da tam WAV (RIFF başlığı, data parçası, sonda C2PA künyesi) olabilir: yalnız data parçasını al."""
+    if raw[:4] != b'RIFF': return np.frombuffer(raw[:len(raw) // 2 * 2], dtype=np.int16), rate
+    i, data = 12, None
+    while i + 8 <= len(raw):
+        cid, size = raw[i:i + 4], int.from_bytes(raw[i + 4:i + 8], 'little')
+        if cid == b'fmt ': rate = int.from_bytes(raw[i + 12:i + 16], 'little')
+        if cid == b'data': data = raw[i + 8:i + 8 + size]; break
+        i += 8 + size + (size & 1)
+    data = data or b''
+    return np.frombuffer(data[:len(data) // 2 * 2], dtype=np.int16), rate
+
 class Kota(Exception): pass
 
 def uret(stil, text):
@@ -54,7 +67,7 @@ def uret(stil, text):
             rate = 24000
             for p in part.get('mimeType', '').split(';'):
                 if p.strip().startswith('rate='): rate = int(p.split('=')[1])
-            return np.frombuffer(base64.b64decode(part['data']), dtype=np.int16), rate
+            return pcm_al(base64.b64decode(part['data']), rate)
         except urllib.error.HTTPError as e:
             msg = e.read().decode(errors='replace')
             if e.code == 429:
@@ -130,7 +143,7 @@ def toplu(satirlar, tur):
             rate = 24000
             for p in part.get('mimeType', '').split(';'):
                 if p.strip().startswith('rate='): rate = int(p.split('=')[1])
-            out[n] = (np.frombuffer(base64.b64decode(part['data']), dtype=np.int16), rate)
+            out[n] = pcm_al(base64.b64decode(part['data']), rate)
         except Exception as e:
             print('yanıt yok', n, str(it.get('error', e))[:200])
     if not items: print('toplu iş çıktısı boş:', json.dumps(b)[:1500])

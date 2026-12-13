@@ -4,14 +4,23 @@
 Kullanım: python3 tools/gemini-birlestir.py <çıktı-klasörü> [audio/]
   <çıktı-klasörü>: liste.json + NNNN.wav (GitHub taslak sürümündeki zip açılmış hâli)
 
-Yalnız konuşma tanıma denetimini geçen (puan >= 0.8) klipler alınır; geçmeyenlerde eski klip kalır.
+Yalnız konuşma tanımada kelimeleri birebir tutan klipler alınır; geçmeyenlerde eski klip kalır.
 Her klibin baştaki/sondaki sessizliği kırpılır, kısa pay ve yumuşak giriş/çıkış eklenir, 64 kb/sn MP3'e çevrilir.
 Ses düzeyi eşitlemesi klibin kendisine değil us.json'daki kazanç alanına yazılır (eski kliplerle aynı yöntem).
 Paketler yeniden yazılır: değişmeyen kliplerin baytları aynen taşınır, yalnız konumları güncellenir.
 Uyarı: tools/make-voice.py bu paketleri yeniden üretirse Gemini klipleri gider; us.json'daki "gemini" listesine bakın.
 """
-import json, os, subprocess, sys, wave
+import json, os, re, subprocess, sys, wave
 import numpy as np
+
+NUM = dict(zip('0 1 2 3 4 5 6 7 8 9 10'.split(), 'zero one two three four five six seven eight nine ten'.split()))
+def words(s):
+    out = []
+    for x in re.findall(r"[a-z0-9']+", (s or '').lower().replace('-', ' ')):
+        x = NUM.get(x, x).replace("'", '')
+        if re.fullmatch(r'n[iey]+n[iey]*s?', x): x = 'nini'
+        out.append(x)
+    return out
 
 SR = 24000
 src, adir = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), '..', 'audio'))
@@ -45,9 +54,21 @@ for t, e in list(clips.items())[:400:4]:
     ref.append(active_rms(decode_mp3(pack(e[0])[e[1]:e[1] + e[2]])) * (e[3] if len(e) > 3 else 1))
 TARGET = float(np.median(ref))
 
+def inner(raw, rate):
+    # İlk sürüm Gemini'nin gönderdiği tam WAV dosyasını (başlık + C2PA künyesi dahil) ses diye yazmıştı: data parçasını ayıkla.
+    if raw[:4] != b'RIFF': return raw, rate
+    i = 12
+    while i + 8 <= len(raw):
+        cid, size = raw[i:i + 4], int.from_bytes(raw[i + 4:i + 8], 'little')
+        if cid == b'fmt ': rate = int.from_bytes(raw[i + 12:i + 16], 'little')
+        if cid == b'data': return raw[i + 8:i + 8 + size], rate
+        i += 8 + size + (size & 1)
+    return b'', rate
+
 def load_wav(fn):
     with wave.open(fn) as w:
-        rate = w.getframerate(); a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+        raw, rate = inner(w.readframes(w.getnframes()), w.getframerate())
+        a = np.frombuffer(raw[:len(raw) // 2 * 2], dtype=np.int16).astype(np.float32) / 32768
     if rate != SR:
         a = np.interp(np.arange(int(len(a) * SR / rate)) * rate / SR, np.arange(len(a)), a).astype(np.float32)
     return a
@@ -73,7 +94,7 @@ yeni, atlanan = {}, []
 for k in liste['satirlar']:
     key = k['k']
     if key not in clips: atlanan.append((key, 'uygulamada yok')); continue
-    if not k.get('dosya') or k.get('puan', 0) < 0.8: atlanan.append((key, f"puan {k.get('puan')}: {k.get('duyulan')}")); continue
+    if not k.get('dosya') or words(k.get('duyulan')) != words(k['t']): atlanan.append((key, f"duyulan: {k.get('duyulan')}")); continue
     a = trim(load_wav(os.path.join(src, k['dosya'])))
     gain = round(min(2.5, max(0.3, TARGET / active_rms(a))), 2)
     yeni[key] = (encode(a), gain)
