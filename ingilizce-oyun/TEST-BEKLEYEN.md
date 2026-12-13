@@ -9,4 +9,4 @@
 
 ## Bekleyenler
 
-- Ses: `core` paketinde 46 cümle Gemini (Autonoe) sesiyle değişti (`audio/us-core.mp3`, `audio/us.json`, `sw.js`). Kısa denetim: klipler çözülüyor, süreleri ve ses düzeyi makul.
+- Ses: 174 cümle Gemini (Autonoe) sesiyle değişti (`audio/us-*.mp3`, `audio/us.json`, `sw.js`; liste `us.json` → `gemini`). Kısa denetim: klipler çözülüyor, süreleri ve ses düzeyi makul.
