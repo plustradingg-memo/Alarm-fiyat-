@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Gemini ile üretilmiş klipleri (ses-uretim/gemini-uret.py çıktısı) uygulamanın ses paketlerine yerleştirir.
+
+Kullanım: python3 tools/gemini-birlestir.py <çıktı-klasörü> [audio/]
+  <çıktı-klasörü>: liste.json + NNNN.wav (GitHub taslak sürümündeki zip açılmış hâli)
+
+Yalnız konuşma tanıma denetimini geçen (puan >= 0.8) klipler alınır; geçmeyenlerde eski klip kalır.
+Her klibin baştaki/sondaki sessizliği kırpılır, kısa pay ve yumuşak giriş/çıkış eklenir, 64 kb/sn MP3'e çevrilir.
+Ses düzeyi eşitlemesi klibin kendisine değil us.json'daki kazanç alanına yazılır (eski kliplerle aynı yöntem).
+Paketler yeniden yazılır: değişmeyen kliplerin baytları aynen taşınır, yalnız konumları güncellenir.
+Uyarı: tools/make-voice.py bu paketleri yeniden üretirse Gemini klipleri gider; us.json'daki "gemini" listesine bakın.
+"""
+import json, os, subprocess, sys, wave
+import numpy as np
+
+SR = 24000
+src, adir = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), '..', 'audio'))
+man_path = os.path.join(adir, 'us.json')
+man = json.load(open(man_path, encoding='utf-8'))
+packs, clips = man['packs'], man['clips']
+liste = json.load(open(os.path.join(src, 'liste.json'), encoding='utf-8'))
+
+def decode_mp3(b):
+    p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', 'pipe:0', '-f', 'f32le', '-ar', str(SR), '-ac', '1', 'pipe:1'],
+                       input=b, capture_output=True, check=True)
+    return np.frombuffer(p.stdout, dtype=np.float32)
+
+def active_rms(a):
+    f = 240
+    n = len(a) // f
+    if n == 0: return float(np.sqrt(np.mean(a ** 2)) + 1e-9)
+    fr = a[:n * f].reshape(n, f)
+    e = np.sqrt(np.mean(fr ** 2, axis=1))
+    on = e[e > e.max() * 0.1]
+    return float(np.sqrt(np.mean(on ** 2)) if len(on) else e.mean()) + 1e-9
+
+# Eski kliplerin çalınırken duyulan düzeyi (rms × kazanç): yeni klipler buna eşitlenir.
+pack_bytes = {}
+def pack(i):
+    if i not in pack_bytes: pack_bytes[i] = open(os.path.join(adir, f'us-{packs[i]}.mp3'), 'rb').read()
+    return pack_bytes[i]
+ref = []
+for t, e in list(clips.items())[:400:4]:
+    if t.startswith('~') or t.startswith('/'): continue
+    ref.append(active_rms(decode_mp3(pack(e[0])[e[1]:e[1] + e[2]])) * (e[3] if len(e) > 3 else 1))
+TARGET = float(np.median(ref))
+
+def load_wav(fn):
+    with wave.open(fn) as w:
+        rate = w.getframerate(); a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    if rate != SR:
+        a = np.interp(np.arange(int(len(a) * SR / rate)) * rate / SR, np.arange(len(a)), a).astype(np.float32)
+    return a
+
+def trim(a):
+    f = 240
+    n = len(a) // f
+    e = np.sqrt(np.mean(a[:n * f].reshape(n, f) ** 2, axis=1))
+    on = np.where(e > max(e.max() * 0.03, 1e-4))[0]
+    if not len(on): return a
+    s, t = max(0, on[0] * f - int(SR * 0.03)), min(len(a), (on[-1] + 1) * f + int(SR * 0.08))
+    a = a[s:t].copy()
+    fi, fo = int(SR * 0.01), int(SR * 0.04)
+    a[:fi] *= np.linspace(0, 1, fi); a[-fo:] *= np.linspace(1, 0, fo)
+    return np.concatenate([np.zeros(int(SR * 0.04), np.float32), a, np.zeros(int(SR * 0.12), np.float32)])
+
+def encode(a):
+    p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'pipe:0',
+                        '-codec:a', 'libmp3lame', '-b:a', '64k', '-f', 'mp3', 'pipe:1'], input=a.tobytes(), capture_output=True, check=True)
+    return p.stdout
+
+yeni, atlanan = {}, []
+for k in liste['satirlar']:
+    key = k['k']
+    if key not in clips: atlanan.append((key, 'uygulamada yok')); continue
+    if not k.get('dosya') or k.get('puan', 0) < 0.8: atlanan.append((key, f"puan {k.get('puan')}: {k.get('duyulan')}")); continue
+    a = trim(load_wav(os.path.join(src, k['dosya'])))
+    gain = round(min(2.5, max(0.3, TARGET / active_rms(a))), 2)
+    yeni[key] = (encode(a), gain)
+
+# Paketleri yeniden yaz
+etkilenen = sorted({clips[k][0] for k in yeni})
+for pi in etkilenen:
+    old = pack(pi)
+    keys = sorted([t for t, e in clips.items() if e[0] == pi], key=lambda t: (clips[t][1], t))
+    out, moved = bytearray(), {}
+    for t in keys:
+        e = clips[t]
+        if t in yeni:
+            b, g = yeni[t]
+            clips[t] = [pi, len(out), len(b), g]; out += b
+        else:
+            span = (e[1], e[2])
+            if span not in moved: moved[span] = len(out); out += old[e[1]:e[1] + e[2]]
+            clips[t] = [pi, moved[span], e[2]] + list(e[3:])
+    open(os.path.join(adir, f'us-{packs[pi]}.mp3'), 'wb').write(out)
+
+man['sizes'] = [os.path.getsize(os.path.join(adir, f'us-{p}.mp3')) for p in packs]
+gl = set(man.get('gemini', [])) | set(yeni)
+man['gemini'] = sorted(gl)
+json.dump(man, open(man_path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print(f'yerleşen: {len(yeni)}  atlanan: {len(atlanan)}  hedef düzey: {TARGET:.4f}  paketler: {[packs[i] for i in etkilenen]}')
+for a in atlanan: print('  atlandı:', a[0], '|', a[1])

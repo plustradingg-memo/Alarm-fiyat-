@@ -86,11 +86,87 @@ def dinle(pcm, rate):
     segs, _ = ASR.transcribe(a[idx], beam_size=3, language='en')
     return ' '.join(s.text.strip() for s in segs)
 def puan(heard, want):
+    # 1.0 yalnız kelimeler birebir aynıysa. Model bazen "Oh," "Haha!" ekliyor ya da tarifi okuyor: bunlar tutmaz.
     h, w = words(heard), words(want)
-    if not w: return 1.0
+    if not w or h == w: return 1.0
     r = difflib.SequenceMatcher(None, h, w).ratio()
-    if len(h) > len(w) + 3: r = min(r, 0.5)          # tarifi de okumuş
-    return r
+    if len(h) > len(w) + 3: r = min(r, 0.5)
+    return round(min(r, 0.95), 3)
+
+def govde(stil, text):
+    return {'contents': [{'parts': [{'text': prompt(stil, text)}]}],
+            'generationConfig': {'responseModalities': ['AUDIO'],
+                                 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': STIL[stil][0]}}}}}
+
+def api(method, path, body=None):
+    req = urllib.request.Request(f'{API}/{path}', method=method, data=json.dumps(body).encode() if body is not None else None,
+                                 headers={'x-goog-api-key': KEY, 'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=600) as r: return json.load(r)
+
+def toplu(satirlar, tur):
+    """Bir toplu iş gönderir, bitmesini bekler; {n: (pcm, rate)} döndürür."""
+    reqs = [{'request': govde(s.get('stil', 'nini'), s['t']), 'metadata': {'key': str(s['n'])}} for s in satirlar]
+    op = api('POST', f'models/{MODEL}:batchGenerateContent',
+             {'batch': {'display_name': f"{job['ad']}-{tur}", 'input_config': {'requests': {'requests': reqs}}}})
+    name = op.get('name') or op.get('metadata', {}).get('name')
+    print('toplu iş:', name, len(reqs), 'istek'); ozet.setdefault('toplu', []).append(name)
+    t0 = time.time()
+    while True:
+        b = api('GET', name)
+        st = b.get('metadata', {}).get('state') or b.get('state')
+        if b.get('done') or st in ('JOB_STATE_SUCCEEDED', 'JOB_STATE_FAILED', 'JOB_STATE_CANCELLED', 'JOB_STATE_EXPIRED',
+                                   'BATCH_STATE_SUCCEEDED', 'BATCH_STATE_FAILED', 'BATCH_STATE_CANCELLED', 'BATCH_STATE_EXPIRED'):
+            break
+        if time.time() - t0 > float(os.environ.get('BEKLE', '17000')): raise RuntimeError(f'toplu iş bitmedi: {name}')
+        time.sleep(30)
+    print('toplu iş durumu:', st, int(time.time() - t0), 'sn')
+    resp = b.get('response') or b.get('metadata', {}).get('output') or {}
+    items = (resp.get('inlinedResponses') or {}).get('inlinedResponses') or resp.get('inlinedResponses') or []
+    out = {}
+    for i, it in enumerate(items):
+        n = int((it.get('metadata') or {}).get('key', satirlar[i]['n'] if i < len(satirlar) else -1))
+        try:
+            part = it['response']['candidates'][0]['content']['parts'][0]['inlineData']
+            rate = 24000
+            for p in part.get('mimeType', '').split(';'):
+                if p.strip().startswith('rate='): rate = int(p.split('=')[1])
+            out[n] = (np.frombuffer(base64.b64decode(part['data']), dtype=np.int16), rate)
+        except Exception as e:
+            print('yanıt yok', n, str(it.get('error', e))[:200])
+    if not items: print('toplu iş çıktısı boş:', json.dumps(b)[:1500])
+    return out
+
+def yaz(s, en, deneme):
+    kayit = {'n': s['n'], 'k': s['k'], 't': s['t'], 'stil': s.get('stil', 'nini'), 'dosya': None, 'duyulan': None, 'puan': 0, 'deneme': deneme}
+    if en:
+        p, pcm, rate, heard = en
+        fn = f"{s['n']:04d}.wav"
+        with wave.open(os.path.join(OUT, fn), 'wb') as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(pcm.tobytes())
+        kayit.update(dosya=fn, duyulan=heard, puan=p)
+        print(f"{s['n']:04d} {p:.2f} | {s['t']} | {heard}")
+    return kayit
+
+if KEY and os.environ.get('KIP', job.get('kip', '')) == 'toplu':
+    en, kalan = {}, list(job['satirlar'])
+    for tur in range(int(os.environ.get('TUR', '3'))):
+        if not kalan: break
+        try:
+            res = toplu(kalan, tur + 1)
+        except Exception as e:
+            ozet['durdu'] = f'toplu iş hatası: {str(e)[:500]}'; print(ozet['durdu']); break
+        yeni = []
+        for s in kalan:
+            if s['n'] not in res: yeni.append(s); continue
+            pcm, rate = res[s['n']]; heard = dinle(pcm, rate); p = puan(heard, s['t'])
+            if s['n'] not in en or p > en[s['n']][0]: en[s['n']] = (p, pcm, rate, heard)
+            if p < 1.0: yeni.append(s)
+        print(f'tur {tur + 1}: {len(kalan) - len(yeni)} tuttu, {len(yeni)} yeniden denenecek')
+        kalan = yeni
+    ozet['satirlar'] = [yaz(s, en.get(s['n']), 0) for s in job['satirlar']]
+    kaydet()
+    print(f"bitti: {sum(1 for x in ozet['satirlar'] if x['puan'] >= 1.0)} / {len(job['satirlar'])} tuttu")
+    sys.exit(0)
 
 if not KEY:
     ozet['durdu'] = 'GEMINI_API_KEY yok'; kaydet(); sys.exit(0)
@@ -103,7 +179,7 @@ for s in job['satirlar']:
             heard = dinle(pcm, rate); p = puan(heard, s['t'])
             kayit['deneme'] = deneme + 1
             if en is None or p > en[0]: en = (p, pcm, rate, heard)
-            if p >= 0.8: break
+            if p >= 1.0: break
             time.sleep(2)
     except Kota as e:
         ozet['durdu'] = f'günlük kota doldu: {e}'; print(ozet['durdu']); break
@@ -119,5 +195,5 @@ for s in job['satirlar']:
     ozet['satirlar'].append(kayit); kaydet()
     time.sleep(float(os.environ.get('ARA', '1')))
 kaydet()
-iyi = sum(1 for x in ozet['satirlar'] if x['puan'] >= 0.8)
+iyi = sum(1 for x in ozet['satirlar'] if x['puan'] >= 1.0)
 print(f'bitti: {len(ozet["satirlar"])} satır, {iyi} tanesi tuttu')

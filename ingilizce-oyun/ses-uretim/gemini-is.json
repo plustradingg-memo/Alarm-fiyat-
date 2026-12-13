@@ -1,97 +1,8 @@
 {
-"ad": "parti-1",
+"ad": "parti-2",
+"kip": "toplu",
 "model": "gemini-3.8-flash-tts",
 "satirlar": [
-{
-"n": 1,
-"k": "Great job!",
-"t": "Great job!",
-"stil": "nini"
-},
-{
-"n": 2,
-"k": "Super!",
-"t": "Super!",
-"stil": "nini"
-},
-{
-"n": 3,
-"k": "Well done!",
-"t": "Well done!",
-"stil": "nini"
-},
-{
-"n": 4,
-"k": "Amazing!",
-"t": "Amazing!",
-"stil": "nini"
-},
-{
-"n": 5,
-"k": "Fantastic!",
-"t": "Fantastic!",
-"stil": "nini"
-},
-{
-"n": 6,
-"k": "Excellent!",
-"t": "Excellent!",
-"stil": "nini"
-},
-{
-"n": 7,
-"k": "Brilliant!",
-"t": "Brilliant!",
-"stil": "nini"
-},
-{
-"n": 8,
-"k": "Yes!",
-"t": "Yes!",
-"stil": "nini"
-},
-{
-"n": 9,
-"k": "Hello! I am Nini.",
-"t": "Hello! I am Nini.",
-"stil": "nini"
-},
-{
-"n": 10,
-"k": "Hi, friend!",
-"t": "Hi, friend!",
-"stil": "nini"
-},
-{
-"n": 11,
-"k": "Let's play!",
-"t": "Let's play!",
-"stil": "nini"
-},
-{
-"n": 12,
-"k": "Let's learn English!",
-"t": "Let's learn English!",
-"stil": "nini"
-},
-{
-"n": 13,
-"k": "Hoot hoot! Hello!",
-"t": "Hoot hoot! Hello!",
-"stil": "nini"
-},
-{
-"n": 14,
-"k": "Hi!",
-"t": "Hi!",
-"stil": "nini"
-},
-{
-"n": 15,
-"k": "I love you!",
-"t": "I love you!",
-"stil": "nini"
-},
 {
 "n": 16,
 "k": "Hee hee!",
@@ -105,75 +16,9 @@
 "stil": "nini"
 },
 {
-"n": 18,
-"k": "You did it!",
-"t": "You did it!",
-"stil": "nini"
-},
-{
-"n": 19,
-"k": "Bonus star!",
-"t": "Bonus star!",
-"stil": "nini"
-},
-{
-"n": 20,
-"k": "Wow!",
-"t": "Wow!",
-"stil": "nini"
-},
-{
-"n": 21,
-"k": "Five stars!",
-"t": "Five stars!",
-"stil": "nini"
-},
-{
-"n": 22,
-"k": "Hello! This is British English.",
-"t": "Hello! This is British English.",
-"stil": "nini"
-},
-{
 "n": 23,
 "k": "Hello! This is American English.",
 "t": "Hello! This is American English.",
-"stil": "nini"
-},
-{
-"n": 24,
-"k": "Hello! Let's learn English.",
-"t": "Hello! Let's learn English.",
-"stil": "nini"
-},
-{
-"n": 25,
-"k": "One!",
-"t": "One!",
-"stil": "nini"
-},
-{
-"n": 26,
-"k": "Two!",
-"t": "Two!",
-"stil": "nini"
-},
-{
-"n": 27,
-"k": "Three!",
-"t": "Three!",
-"stil": "nini"
-},
-{
-"n": 28,
-"k": "Four!",
-"t": "Four!",
-"stil": "nini"
-},
-{
-"n": 29,
-"k": "Five!",
-"t": "Five!",
 "stil": "nini"
 },
 {
@@ -183,129 +28,9 @@
 "stil": "nini"
 },
 {
-"n": 31,
-"k": "I like them!",
-"t": "I like them!",
-"stil": "nini"
-},
-{
-"n": 32,
-"k": "Look!",
-"t": "Look!",
-"stil": "nini"
-},
-{
-"n": 33,
-"k": "Look! The apple is red.",
-"t": "Look! The apple is red.",
-"stil": "nini"
-},
-{
-"n": 34,
-"k": "Thank you!",
-"t": "Thank you!",
-"stil": "nini"
-},
-{
 "n": 35,
 "k": "Soap!",
 "t": "Soap!",
-"stil": "nini"
-},
-{
-"n": 36,
-"k": "Towel!",
-"t": "Towel!",
-"stil": "nini"
-},
-{
-"n": 37,
-"k": "Toothbrush!",
-"t": "Toothbrush!",
-"stil": "nini"
-},
-{
-"n": 38,
-"k": "Put the apple in the basket!",
-"t": "Put the apple in the basket!",
-"stil": "nini"
-},
-{
-"n": 39,
-"k": "Find the apple!",
-"t": "Find the apple!",
-"stil": "nini"
-},
-{
-"n": 40,
-"k": "Look! The apple!",
-"t": "Look! The apple!",
-"stil": "nini"
-},
-{
-"n": 41,
-"k": "Find the red blanket!",
-"t": "Find the red blanket!",
-"stil": "nini"
-},
-{
-"n": 42,
-"k": "Find red! Like the apple!",
-"t": "Find red! Like the apple!",
-"stil": "nini"
-},
-{
-"n": 43,
-"k": "Here it is! Red!",
-"t": "Here it is! Red!",
-"stil": "nini"
-},
-{
-"n": 44,
-"k": "Find the rabbit!",
-"t": "Find the rabbit!",
-"stil": "nini"
-},
-{
-"n": 45,
-"k": "The rabbit is hiding!",
-"t": "The rabbit is hiding!",
-"stil": "nini"
-},
-{
-"n": 46,
-"k": "The rabbit is here!",
-"t": "The rabbit is here!",
-"stil": "nini"
-},
-{
-"n": 47,
-"k": "A red apple!",
-"t": "A red apple!",
-"stil": "nini"
-},
-{
-"n": 48,
-"k": "Good puppy!",
-"t": "Good puppy!",
-"stil": "nini"
-},
-{
-"n": 49,
-"k": "A puppy!",
-"t": "A puppy!",
-"stil": "nini"
-},
-{
-"n": 50,
-"k": "Hi! I'm Max!",
-"t": "Hi! I'm Max!",
-"stil": "nini"
-},
-{
-"n": 51,
-"k": "Now tap Max!",
-"t": "Now tap Max!",
 "stil": "nini"
 },
 {
@@ -600,6 +325,618 @@
 "n": 100,
 "k": "Put on the pants!",
 "t": "Put on the pants!",
+"stil": "nini"
+},
+{
+"n": 101,
+"k": "It's snowy!",
+"t": "It's snowy!",
+"stil": "nini"
+},
+{
+"n": 102,
+"k": "Put on the scarf!",
+"t": "Put on the scarf!",
+"stil": "nini"
+},
+{
+"n": 103,
+"k": "Put on the gloves!",
+"t": "Put on the gloves!",
+"stil": "nini"
+},
+{
+"n": 104,
+"k": "Put on the socks!",
+"t": "Put on the socks!",
+"stil": "nini"
+},
+{
+"n": 105,
+"k": "I'm hungry!",
+"t": "I'm hungry!",
+"stil": "nini"
+},
+{
+"n": 106,
+"k": "Breakfast time!",
+"t": "Breakfast time!",
+"stil": "nini"
+},
+{
+"n": 107,
+"k": "Snack time!",
+"t": "Snack time!",
+"stil": "nini"
+},
+{
+"n": 108,
+"k": "Dinner time!",
+"t": "Dinner time!",
+"stil": "nini"
+},
+{
+"n": 109,
+"k": "Let's get dressed!",
+"t": "Let's get dressed!",
+"stil": "nini"
+},
+{
+"n": 110,
+"k": "Let's go out!",
+"t": "Let's go out!",
+"stil": "nini"
+},
+{
+"n": 111,
+"k": "I'm dirty!",
+"t": "I'm dirty!",
+"stil": "nini"
+},
+{
+"n": 112,
+"k": "Bath time!",
+"t": "Bath time!",
+"stil": "nini"
+},
+{
+"n": 113,
+"k": "I feel sick!",
+"t": "I feel sick!",
+"stil": "nini"
+},
+{
+"n": 114,
+"k": "Let's go to the vet!",
+"t": "Let's go to the vet!",
+"stil": "nini"
+},
+{
+"n": 115,
+"k": "I'm messy!",
+"t": "I'm messy!",
+"stil": "nini"
+},
+{
+"n": 116,
+"k": "Brush me, please!",
+"t": "Brush me, please!",
+"stil": "nini"
+},
+{
+"n": 117,
+"k": "Let's go to the garden!",
+"t": "Let's go to the garden!",
+"stil": "nini"
+},
+{
+"n": 118,
+"k": "We need food!",
+"t": "We need food!",
+"stil": "nini"
+},
+{
+"n": 119,
+"k": "Let's go to the pet shop!",
+"t": "Let's go to the pet shop!",
+"stil": "nini"
+},
+{
+"n": 120,
+"k": "I need you!",
+"t": "I need you!",
+"stil": "nini"
+},
+{
+"n": 121,
+"k": "Let's dance!",
+"t": "Let's dance!",
+"stil": "nini"
+},
+{
+"n": 122,
+"k": "I'm sleepy!",
+"t": "I'm sleepy!",
+"stil": "nini"
+},
+{
+"n": 123,
+"k": "Bedtime!",
+"t": "Bedtime!",
+"stil": "nini"
+},
+{
+"n": 124,
+"k": "I like milk!",
+"t": "I like milk!",
+"stil": "nini"
+},
+{
+"n": 125,
+"k": "I like bread!",
+"t": "I like bread!",
+"stil": "nini"
+},
+{
+"n": 126,
+"k": "I like rice!",
+"t": "I like rice!",
+"stil": "nini"
+},
+{
+"n": 127,
+"k": "I like eggs!",
+"t": "I like eggs!",
+"stil": "nini"
+},
+{
+"n": 128,
+"k": "I like cheese!",
+"t": "I like cheese!",
+"stil": "nini"
+},
+{
+"n": 129,
+"k": "I like soup!",
+"t": "I like soup!",
+"stil": "nini"
+},
+{
+"n": 130,
+"k": "I like cookies!",
+"t": "I like cookies!",
+"stil": "nini"
+},
+{
+"n": 131,
+"k": "I like fish!",
+"t": "I like fish!",
+"stil": "nini"
+},
+{
+"n": 132,
+"k": "I like apples!",
+"t": "I like apples!",
+"stil": "nini"
+},
+{
+"n": 133,
+"k": "I like bananas!",
+"t": "I like bananas!",
+"stil": "nini"
+},
+{
+"n": 134,
+"k": "I like strawberries!",
+"t": "I like strawberries!",
+"stil": "nini"
+},
+{
+"n": 135,
+"k": "I like pears!",
+"t": "I like pears!",
+"stil": "nini"
+},
+{
+"n": 136,
+"k": "I like grapes!",
+"t": "I like grapes!",
+"stil": "nini"
+},
+{
+"n": 137,
+"k": "I like watermelon!",
+"t": "I like watermelon!",
+"stil": "nini"
+},
+{
+"n": 138,
+"k": "I like carrots!",
+"t": "I like carrots!",
+"stil": "nini"
+},
+{
+"n": 139,
+"k": "I like lettuce!",
+"t": "I like lettuce!",
+"stil": "nini"
+},
+{
+"n": 140,
+"k": "I like corn!",
+"t": "I like corn!",
+"stil": "nini"
+},
+{
+"n": 141,
+"k": "I like tomatoes!",
+"t": "I like tomatoes!",
+"stil": "nini"
+},
+{
+"n": 142,
+"k": "Let's go to the park!",
+"t": "Let's go to the park!",
+"stil": "nini"
+},
+{
+"n": 143,
+"k": "Throw the ball!",
+"t": "Throw the ball!",
+"stil": "nini"
+},
+{
+"n": 144,
+"k": "Fetch!",
+"t": "Fetch!",
+"stil": "nini"
+},
+{
+"n": 145,
+"k": "Splash!",
+"t": "Splash!",
+"stil": "nini"
+},
+{
+"n": 146,
+"k": "A tree!",
+"t": "A tree!",
+"stil": "nini"
+},
+{
+"n": 147,
+"k": "A bird!",
+"t": "A bird!",
+"stil": "nini"
+},
+{
+"n": 148,
+"k": "A flower!",
+"t": "A flower!",
+"stil": "nini"
+},
+{
+"n": 149,
+"k": "A butterfly!",
+"t": "A butterfly!",
+"stil": "nini"
+},
+{
+"n": 150,
+"k": "Let's go to the beach!",
+"t": "Let's go to the beach!",
+"stil": "nini"
+},
+{
+"n": 151,
+"k": "Let's play in the sand!",
+"t": "Let's play in the sand!",
+"stil": "nini"
+},
+{
+"n": 152,
+"k": "Dig, dig, dig!",
+"t": "Dig, dig, dig!",
+"stil": "nini"
+},
+{
+"n": 153,
+"k": "A boat!",
+"t": "A boat!",
+"stil": "nini"
+},
+{
+"n": 154,
+"k": "The sun!",
+"t": "The sun!",
+"stil": "nini"
+},
+{
+"n": 155,
+"k": "A fish!",
+"t": "A fish!",
+"stil": "nini"
+},
+{
+"n": 156,
+"k": "The sea!",
+"t": "The sea!",
+"stil": "nini"
+},
+{
+"n": 157,
+"k": "Let's go to the farm!",
+"t": "Let's go to the farm!",
+"stil": "nini"
+},
+{
+"n": 158,
+"k": "Ride the tractor!",
+"t": "Ride the tractor!",
+"stil": "nini"
+},
+{
+"n": 159,
+"k": "Vroom, vroom!",
+"t": "Vroom, vroom!",
+"stil": "nini"
+},
+{
+"n": 160,
+"k": "Mud!",
+"t": "Mud!",
+"stil": "nini"
+},
+{
+"n": 161,
+"k": "A horse!",
+"t": "A horse!",
+"stil": "nini"
+},
+{
+"n": 162,
+"k": "A duck!",
+"t": "A duck!",
+"stil": "nini"
+},
+{
+"n": 163,
+"k": "A sheep!",
+"t": "A sheep!",
+"stil": "nini"
+},
+{
+"n": 164,
+"k": "A cow!",
+"t": "A cow!",
+"stil": "nini"
+},
+{
+"n": 165,
+"k": "Let's go to the forest!",
+"t": "Let's go to the forest!",
+"stil": "nini"
+},
+{
+"n": 166,
+"k": "Jump in the leaves!",
+"t": "Jump in the leaves!",
+"stil": "nini"
+},
+{
+"n": 167,
+"k": "Jump, jump, jump!",
+"t": "Jump, jump, jump!",
+"stil": "nini"
+},
+{
+"n": 168,
+"k": "Oops!",
+"t": "Oops!",
+"stil": "nini"
+},
+{
+"n": 169,
+"k": "A frog!",
+"t": "A frog!",
+"stil": "nini"
+},
+{
+"n": 170,
+"k": "A mushroom!",
+"t": "A mushroom!",
+"stil": "nini"
+},
+{
+"n": 171,
+"k": "A rabbit!",
+"t": "A rabbit!",
+"stil": "nini"
+},
+{
+"n": 172,
+"k": "It's snowing!",
+"t": "It's snowing!",
+"stil": "nini"
+},
+{
+"n": 173,
+"k": "Let's play in the snow!",
+"t": "Let's play in the snow!",
+"stil": "nini"
+},
+{
+"n": 174,
+"k": "Snow, snow, cold, cold, cold!",
+"t": "Snow, snow, cold, cold, cold!",
+"stil": "nini"
+},
+{
+"n": 175,
+"k": "Snow!",
+"t": "Snow!",
+"stil": "nini"
+},
+{
+"n": 176,
+"k": "Fly the kite!",
+"t": "Fly the kite!",
+"stil": "nini"
+},
+{
+"n": 177,
+"k": "Up, up, up!",
+"t": "Up, up, up!",
+"stil": "nini"
+},
+{
+"n": 178,
+"k": "Catch the balloon!",
+"t": "Catch the balloon!",
+"stil": "nini"
+},
+{
+"n": 179,
+"k": "Jump!",
+"t": "Jump!",
+"stil": "nini"
+},
+{
+"n": 180,
+"k": "Play the drum!",
+"t": "Play the drum!",
+"stil": "nini"
+},
+{
+"n": 181,
+"k": "Boom, boom, boom!",
+"t": "Boom, boom, boom!",
+"stil": "nini"
+},
+{
+"n": 182,
+"k": "Hug the teddy bear!",
+"t": "Hug the teddy bear!",
+"stil": "nini"
+},
+{
+"n": 183,
+"k": "Aww!",
+"t": "Aww!",
+"stil": "nini"
+},
+{
+"n": 184,
+"k": "Under the bed!",
+"t": "Under the bed!",
+"stil": "nini"
+},
+{
+"n": 185,
+"k": "I'm under the bed!",
+"t": "I'm under the bed!",
+"stil": "nini"
+},
+{
+"n": 186,
+"k": "In the box!",
+"t": "In the box!",
+"stil": "nini"
+},
+{
+"n": 187,
+"k": "I'm in the box!",
+"t": "I'm in the box!",
+"stil": "nini"
+},
+{
+"n": 188,
+"k": "On the chair!",
+"t": "On the chair!",
+"stil": "nini"
+},
+{
+"n": 189,
+"k": "I'm on the chair!",
+"t": "I'm on the chair!",
+"stil": "nini"
+},
+{
+"n": 190,
+"k": "On the bed!",
+"t": "On the bed!",
+"stil": "nini"
+},
+{
+"n": 191,
+"k": "I'm on the bed!",
+"t": "I'm on the bed!",
+"stil": "nini"
+},
+{
+"n": 192,
+"k": "Under the chair!",
+"t": "Under the chair!",
+"stil": "nini"
+},
+{
+"n": 193,
+"k": "I'm under the chair!",
+"t": "I'm under the chair!",
+"stil": "nini"
+},
+{
+"n": 194,
+"k": "Next to the box!",
+"t": "Next to the box!",
+"stil": "nini"
+},
+{
+"n": 195,
+"k": "I'm next to the box!",
+"t": "I'm next to the box!",
+"stil": "nini"
+},
+{
+"n": 196,
+"k": "Where is Max?",
+"t": "Where is Max?",
+"stil": "nini"
+},
+{
+"n": 197,
+"k": "Where is Luna?",
+"t": "Where is Luna?",
+"stil": "nini"
+},
+{
+"n": 198,
+"k": "Where is Coco?",
+"t": "Where is Coco?",
+"stil": "nini"
+},
+{
+"n": 199,
+"k": "Where is Kiwi?",
+"t": "Where is Kiwi?",
+"stil": "nini"
+},
+{
+"n": 200,
+"k": "Where is Sunny?",
+"t": "Where is Sunny?",
+"stil": "nini"
+},
+{
+"n": 201,
+"k": "Where is Star?",
+"t": "Where is Star?",
+"stil": "nini"
+},
+{
+"n": 202,
+"k": "Where is Nibbles?",
+"t": "Where is Nibbles?",
 "stil": "nini"
 }
 ]
