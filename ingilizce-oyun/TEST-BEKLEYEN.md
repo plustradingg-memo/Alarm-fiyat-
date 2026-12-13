@@ -9,4 +9,4 @@
 
 ## Bekleyenler
 
-(yok — son tam test: 143 testin 140'ı geçti, kalan 3 test düzeltmesiyle geçti)
+- Ses: `core` paketinde 46 cümle Gemini (Autonoe) sesiyle değişti (`audio/us-core.mp3`, `audio/us.json`, `sw.js`). Kısa denetim: klipler çözülüyor, süreleri ve ses düzeyi makul.
