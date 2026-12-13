@@ -21,7 +21,7 @@ API = 'https://generativelanguage.googleapis.com/v1beta'
 os.makedirs(OUT, exist_ok=True)
 job = json.load(open(JOB, encoding='utf-8'))
 MODEL = job.get('model', 'gemini-3.8-flash-tts')
-TUR = int(os.environ.get('TUR', '3'))
+TUR = int(os.environ.get('TUR', job.get('tur', 3)))
 PARCA = int(os.environ.get('PARCA', '120'))       # bir toplu işteki en fazla istek
 PARCA_HARF = int(os.environ.get('PARCA_HARF', '4000'))  # bir toplu işteki en fazla metin uzunluğu
 ESZAMAN = int(os.environ.get('ESZAMAN', '4'))     # aynı anda bekleyen toplu iş
@@ -141,7 +141,10 @@ YAZIM = {'okay': 'ok', 'mum': 'mom', 'mummy': 'mommy', 'colour': 'color', 'colou
          'grey': 'gray', 'neighbour': 'neighbor', 'centre': 'center', 'theatre': 'theater', 'metre': 'meter', 'hmm': 'hm',
          # sesteşler: konuşma tanıma hangisini yazacağını bilemez, iki taraf da aynı biçime çevrilir
          'pair': 'pear', 'pairs': 'pears', 'ella': 'ela', 'right': 'write', 'b': 'bee', 'bs': 'bees', 'nay': 'neigh',
-         'russell': 'rustle', 'nos': 'nose', 'oh': 'o', 'tens': 'tens'}
+         'russell': 'rustle', 'nos': 'nose', 'oh': 'o', 'tens': 'tens', 'shown': 'shone', 'see': 'sea', 'c': 'sea',
+         'i': 'eye', 'to': 'two', 'too': 'two', 'bah': 'baa', 'son': 'sun', 'r': 'are',
+         # harf adları (iş dosyasında okunuşlarıyla yazılır: H → Aitch)
+         'h': 'aitch', 'u': 'you', 'y': 'why', 'x': 'ex', 's': 'ess', 't': 'tee', 'n': 'en', 'w': 'doubleyou'}
 def tok(s):
     out = []
     for x in re.findall(r"[a-z0-9']+", (s or '').lower().replace('-', ' ')):
@@ -166,8 +169,8 @@ ASR = WhisperModel('Systran/faster-whisper-small.en', device='cpu', compute_type
                    cpu_threads=int(os.environ.get('CPU', '0')))
 def a16(a):
     return a[(np.arange(int(len(a) * 16000 / SR)) * SR / 16000).astype(int)]
-def dinle(a):
-    segs, _ = ASR.transcribe(a16(a), beam_size=3, language='en')
+def dinle(a, ipucu=None):
+    segs, _ = ASR.transcribe(a16(a), beam_size=3, language='en', initial_prompt=ipucu)
     return ' '.join(s.text.strip() for s in segs)
 def kelimeler(a):
     segs, _ = ASR.transcribe(a16(a), beam_size=3, language='en', word_timestamps=True)
@@ -285,6 +288,11 @@ for s in satirlar:
 
 def dinle_isle(p, a):
     heard = dinle(a); sc = puan(heard, p['t']); kes = False
+    if sc < 1.0 and len(tok(p['t'])) > 0 and len(p['t'].strip('!.? ')) > 2:
+        # Sesteşler (sea/see, ant/and, Ela/Ella) için ikinci dinleme: beklenen metin ipucu olarak verilir.
+        # Tek harflerde yapılmaz; orada ipucu yanlış sesi de "doğru" yazdırabilir.
+        h2 = dinle(a, p['t'])
+        if ayni(h2, p['t']): heard, sc = h2, 1.0
     if sc < 1.0:
         try:
             r = kurtar(a, p['t'])

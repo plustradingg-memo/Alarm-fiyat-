@@ -23,7 +23,10 @@ YAZIM = {'okay': 'ok', 'mum': 'mom', 'mummy': 'mommy', 'colour': 'color', 'colou
          'grey': 'gray', 'neighbour': 'neighbor', 'centre': 'center', 'theatre': 'theater', 'metre': 'meter', 'hmm': 'hm',
          # sesteşler: konuşma tanıma hangisini yazacağını bilemez, iki taraf da aynı biçime çevrilir
          'pair': 'pear', 'pairs': 'pears', 'ella': 'ela', 'right': 'write', 'b': 'bee', 'bs': 'bees', 'nay': 'neigh',
-         'russell': 'rustle', 'nos': 'nose', 'oh': 'o', 'tens': 'tens'}
+         'russell': 'rustle', 'nos': 'nose', 'oh': 'o', 'tens': 'tens', 'shown': 'shone', 'see': 'sea', 'c': 'sea',
+         'i': 'eye', 'to': 'two', 'too': 'two', 'bah': 'baa', 'son': 'sun', 'r': 'are',
+         # harf adları (iş dosyasında okunuşlarıyla yazılır: H → Aitch)
+         'h': 'aitch', 'u': 'you', 'y': 'why', 'x': 'ex', 's': 'ess', 't': 'tee', 'n': 'en', 'w': 'doubleyou'}
 def words(s):
     # ses-uretim/gemini-uret.py ile aynı karşılaştırma: sayılar yazıya, bitişik/ayrı yazım farkı sayılmaz.
     out = []
