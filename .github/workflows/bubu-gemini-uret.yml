@@ -1,0 +1,45 @@
+name: Nini Gemini ses üretimi
+
+# ingilizce-oyun/ses-uretim/gemini-is.json içindeki cümleleri Gemini TTS ile seslendirir, her klibi konuşma tanımayla
+# denetler ve sonucu taslak (yayımlanmamış) bir GitHub sürümüne zip olarak ekler. Anahtar GEMINI_API_KEY gizli değişkeninden.
+
+on:
+  push:
+    branches: [claude/nice-gates-0qq937]
+    paths:
+      - 'ingilizce-oyun/ses-uretim/gemini-is.json'
+      - 'ingilizce-oyun/ses-uretim/gemini-uret.py'
+      - '.github/workflows/bubu-gemini-uret.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bubu-gemini-uret
+  cancel-in-progress: false
+
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Konuşma tanıma kur
+        run: pip install --quiet faster-whisper numpy
+      - name: Sesleri üret ve dinleyerek denetle
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 ingilizce-oyun/ses-uretim/gemini-uret.py ingilizce-oyun/ses-uretim/gemini-is.json cikti
+      - name: Taslak sürüme ekle
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          AD=$(python3 -c "import json;print(json.load(open('ingilizce-oyun/ses-uretim/gemini-is.json'))['ad'])")
+          cd cikti && zip -q -r ../ses-$AD.zip . && cd ..
+          gh release create "ses-$AD-${{ github.run_id }}" "ses-$AD.zip" --draft --target "${{ github.sha }}" \
+            --title "Gemini ses: $AD" --notes "Otomatik ses üretimi (taslak, yayımlanmaz)."

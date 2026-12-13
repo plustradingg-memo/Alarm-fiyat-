@@ -1,0 +1,606 @@
+{
+"ad": "parti-1",
+"model": "gemini-3.8-flash-tts",
+"satirlar": [
+{
+"n": 1,
+"k": "Great job!",
+"t": "Great job!",
+"stil": "nini"
+},
+{
+"n": 2,
+"k": "Super!",
+"t": "Super!",
+"stil": "nini"
+},
+{
+"n": 3,
+"k": "Well done!",
+"t": "Well done!",
+"stil": "nini"
+},
+{
+"n": 4,
+"k": "Amazing!",
+"t": "Amazing!",
+"stil": "nini"
+},
+{
+"n": 5,
+"k": "Fantastic!",
+"t": "Fantastic!",
+"stil": "nini"
+},
+{
+"n": 6,
+"k": "Excellent!",
+"t": "Excellent!",
+"stil": "nini"
+},
+{
+"n": 7,
+"k": "Brilliant!",
+"t": "Brilliant!",
+"stil": "nini"
+},
+{
+"n": 8,
+"k": "Yes!",
+"t": "Yes!",
+"stil": "nini"
+},
+{
+"n": 9,
+"k": "Hello! I am Nini.",
+"t": "Hello! I am Nini.",
+"stil": "nini"
+},
+{
+"n": 10,
+"k": "Hi, friend!",
+"t": "Hi, friend!",
+"stil": "nini"
+},
+{
+"n": 11,
+"k": "Let's play!",
+"t": "Let's play!",
+"stil": "nini"
+},
+{
+"n": 12,
+"k": "Let's learn English!",
+"t": "Let's learn English!",
+"stil": "nini"
+},
+{
+"n": 13,
+"k": "Hoot hoot! Hello!",
+"t": "Hoot hoot! Hello!",
+"stil": "nini"
+},
+{
+"n": 14,
+"k": "Hi!",
+"t": "Hi!",
+"stil": "nini"
+},
+{
+"n": 15,
+"k": "I love you!",
+"t": "I love you!",
+"stil": "nini"
+},
+{
+"n": 16,
+"k": "Hee hee!",
+"t": "Hee hee!",
+"stil": "nini"
+},
+{
+"n": 17,
+"k": "That tickles!",
+"t": "That tickles!",
+"stil": "nini"
+},
+{
+"n": 18,
+"k": "You did it!",
+"t": "You did it!",
+"stil": "nini"
+},
+{
+"n": 19,
+"k": "Bonus star!",
+"t": "Bonus star!",
+"stil": "nini"
+},
+{
+"n": 20,
+"k": "Wow!",
+"t": "Wow!",
+"stil": "nini"
+},
+{
+"n": 21,
+"k": "Five stars!",
+"t": "Five stars!",
+"stil": "nini"
+},
+{
+"n": 22,
+"k": "Hello! This is British English.",
+"t": "Hello! This is British English.",
+"stil": "nini"
+},
+{
+"n": 23,
+"k": "Hello! This is American English.",
+"t": "Hello! This is American English.",
+"stil": "nini"
+},
+{
+"n": 24,
+"k": "Hello! Let's learn English.",
+"t": "Hello! Let's learn English.",
+"stil": "nini"
+},
+{
+"n": 25,
+"k": "One!",
+"t": "One!",
+"stil": "nini"
+},
+{
+"n": 26,
+"k": "Two!",
+"t": "Two!",
+"stil": "nini"
+},
+{
+"n": 27,
+"k": "Three!",
+"t": "Three!",
+"stil": "nini"
+},
+{
+"n": 28,
+"k": "Four!",
+"t": "Four!",
+"stil": "nini"
+},
+{
+"n": 29,
+"k": "Five!",
+"t": "Five!",
+"stil": "nini"
+},
+{
+"n": 30,
+"k": "I like it!",
+"t": "I like it!",
+"stil": "nini"
+},
+{
+"n": 31,
+"k": "I like them!",
+"t": "I like them!",
+"stil": "nini"
+},
+{
+"n": 32,
+"k": "Look!",
+"t": "Look!",
+"stil": "nini"
+},
+{
+"n": 33,
+"k": "Look! The apple is red.",
+"t": "Look! The apple is red.",
+"stil": "nini"
+},
+{
+"n": 34,
+"k": "Thank you!",
+"t": "Thank you!",
+"stil": "nini"
+},
+{
+"n": 35,
+"k": "Soap!",
+"t": "Soap!",
+"stil": "nini"
+},
+{
+"n": 36,
+"k": "Towel!",
+"t": "Towel!",
+"stil": "nini"
+},
+{
+"n": 37,
+"k": "Toothbrush!",
+"t": "Toothbrush!",
+"stil": "nini"
+},
+{
+"n": 38,
+"k": "Put the apple in the basket!",
+"t": "Put the apple in the basket!",
+"stil": "nini"
+},
+{
+"n": 39,
+"k": "Find the apple!",
+"t": "Find the apple!",
+"stil": "nini"
+},
+{
+"n": 40,
+"k": "Look! The apple!",
+"t": "Look! The apple!",
+"stil": "nini"
+},
+{
+"n": 41,
+"k": "Find the red blanket!",
+"t": "Find the red blanket!",
+"stil": "nini"
+},
+{
+"n": 42,
+"k": "Find red! Like the apple!",
+"t": "Find red! Like the apple!",
+"stil": "nini"
+},
+{
+"n": 43,
+"k": "Here it is! Red!",
+"t": "Here it is! Red!",
+"stil": "nini"
+},
+{
+"n": 44,
+"k": "Find the rabbit!",
+"t": "Find the rabbit!",
+"stil": "nini"
+},
+{
+"n": 45,
+"k": "The rabbit is hiding!",
+"t": "The rabbit is hiding!",
+"stil": "nini"
+},
+{
+"n": 46,
+"k": "The rabbit is here!",
+"t": "The rabbit is here!",
+"stil": "nini"
+},
+{
+"n": 47,
+"k": "A red apple!",
+"t": "A red apple!",
+"stil": "nini"
+},
+{
+"n": 48,
+"k": "Good puppy!",
+"t": "Good puppy!",
+"stil": "nini"
+},
+{
+"n": 49,
+"k": "A puppy!",
+"t": "A puppy!",
+"stil": "nini"
+},
+{
+"n": 50,
+"k": "Hi! I'm Max!",
+"t": "Hi! I'm Max!",
+"stil": "nini"
+},
+{
+"n": 51,
+"k": "Now tap Max!",
+"t": "Now tap Max!",
+"stil": "nini"
+},
+{
+"n": 52,
+"k": "Tap Max first!",
+"t": "Tap Max first!",
+"stil": "nini"
+},
+{
+"n": 53,
+"k": "Good night, Max!",
+"t": "Good night, Max!",
+"stil": "nini"
+},
+{
+"n": 54,
+"k": "Good kitty!",
+"t": "Good kitty!",
+"stil": "nini"
+},
+{
+"n": 55,
+"k": "A kitten!",
+"t": "A kitten!",
+"stil": "nini"
+},
+{
+"n": 56,
+"k": "Hi! I'm Luna!",
+"t": "Hi! I'm Luna!",
+"stil": "nini"
+},
+{
+"n": 57,
+"k": "Now tap Luna!",
+"t": "Now tap Luna!",
+"stil": "nini"
+},
+{
+"n": 58,
+"k": "Tap Luna first!",
+"t": "Tap Luna first!",
+"stil": "nini"
+},
+{
+"n": 59,
+"k": "Good night, Luna!",
+"t": "Good night, Luna!",
+"stil": "nini"
+},
+{
+"n": 60,
+"k": "Good bunny!",
+"t": "Good bunny!",
+"stil": "nini"
+},
+{
+"n": 61,
+"k": "A bunny!",
+"t": "A bunny!",
+"stil": "nini"
+},
+{
+"n": 62,
+"k": "Hi! I'm Coco!",
+"t": "Hi! I'm Coco!",
+"stil": "nini"
+},
+{
+"n": 63,
+"k": "Now tap Coco!",
+"t": "Now tap Coco!",
+"stil": "nini"
+},
+{
+"n": 64,
+"k": "Tap Coco first!",
+"t": "Tap Coco first!",
+"stil": "nini"
+},
+{
+"n": 65,
+"k": "Good night, Coco!",
+"t": "Good night, Coco!",
+"stil": "nini"
+},
+{
+"n": 66,
+"k": "Good birdie!",
+"t": "Good birdie!",
+"stil": "nini"
+},
+{
+"n": 67,
+"k": "A budgie!",
+"t": "A budgie!",
+"stil": "nini"
+},
+{
+"n": 68,
+"k": "Hi! I'm Kiwi!",
+"t": "Hi! I'm Kiwi!",
+"stil": "nini"
+},
+{
+"n": 69,
+"k": "Now tap Kiwi!",
+"t": "Now tap Kiwi!",
+"stil": "nini"
+},
+{
+"n": 70,
+"k": "Tap Kiwi first!",
+"t": "Tap Kiwi first!",
+"stil": "nini"
+},
+{
+"n": 71,
+"k": "Good night, Kiwi!",
+"t": "Good night, Kiwi!",
+"stil": "nini"
+},
+{
+"n": 72,
+"k": "Good duckling!",
+"t": "Good duckling!",
+"stil": "nini"
+},
+{
+"n": 73,
+"k": "A duckling!",
+"t": "A duckling!",
+"stil": "nini"
+},
+{
+"n": 74,
+"k": "Hi! I'm Sunny!",
+"t": "Hi! I'm Sunny!",
+"stil": "nini"
+},
+{
+"n": 75,
+"k": "Now tap Sunny!",
+"t": "Now tap Sunny!",
+"stil": "nini"
+},
+{
+"n": 76,
+"k": "Tap Sunny first!",
+"t": "Tap Sunny first!",
+"stil": "nini"
+},
+{
+"n": 77,
+"k": "Good night, Sunny!",
+"t": "Good night, Sunny!",
+"stil": "nini"
+},
+{
+"n": 78,
+"k": "Good pony!",
+"t": "Good pony!",
+"stil": "nini"
+},
+{
+"n": 79,
+"k": "A pony!",
+"t": "A pony!",
+"stil": "nini"
+},
+{
+"n": 80,
+"k": "Hi! I'm Star!",
+"t": "Hi! I'm Star!",
+"stil": "nini"
+},
+{
+"n": 81,
+"k": "Now tap Star!",
+"t": "Now tap Star!",
+"stil": "nini"
+},
+{
+"n": 82,
+"k": "Tap Star first!",
+"t": "Tap Star first!",
+"stil": "nini"
+},
+{
+"n": 83,
+"k": "Good night, Star!",
+"t": "Good night, Star!",
+"stil": "nini"
+},
+{
+"n": 84,
+"k": "Good hamster!",
+"t": "Good hamster!",
+"stil": "nini"
+},
+{
+"n": 85,
+"k": "A hamster!",
+"t": "A hamster!",
+"stil": "nini"
+},
+{
+"n": 86,
+"k": "Hi! I'm Nibbles!",
+"t": "Hi! I'm Nibbles!",
+"stil": "nini"
+},
+{
+"n": 87,
+"k": "Now tap Nibbles!",
+"t": "Now tap Nibbles!",
+"stil": "nini"
+},
+{
+"n": 88,
+"k": "Tap Nibbles first!",
+"t": "Tap Nibbles first!",
+"stil": "nini"
+},
+{
+"n": 89,
+"k": "Good night, Nibbles!",
+"t": "Good night, Nibbles!",
+"stil": "nini"
+},
+{
+"n": 90,
+"k": "It's sunny!",
+"t": "It's sunny!",
+"stil": "nini"
+},
+{
+"n": 91,
+"k": "Put on the hat!",
+"t": "Put on the hat!",
+"stil": "nini"
+},
+{
+"n": 92,
+"k": "Put on the glasses!",
+"t": "Put on the glasses!",
+"stil": "nini"
+},
+{
+"n": 93,
+"k": "Put on the cap!",
+"t": "Put on the cap!",
+"stil": "nini"
+},
+{
+"n": 94,
+"k": "Put on the T-shirt!",
+"t": "Put on the T-shirt!",
+"stil": "nini"
+},
+{
+"n": 95,
+"k": "Put on the dress!",
+"t": "Put on the dress!",
+"stil": "nini"
+},
+{
+"n": 96,
+"k": "Put on the shoes!",
+"t": "Put on the shoes!",
+"stil": "nini"
+},
+{
+"n": 97,
+"k": "It's rainy!",
+"t": "It's rainy!",
+"stil": "nini"
+},
+{
+"n": 98,
+"k": "Put on the boots!",
+"t": "Put on the boots!",
+"stil": "nini"
+},
+{
+"n": 99,
+"k": "Put on the coat!",
+"t": "Put on the coat!",
+"stil": "nini"
+},
+{
+"n": 100,
+"k": "Put on the pants!",
+"t": "Put on the pants!",
+"stil": "nini"
+}
+]
+}
