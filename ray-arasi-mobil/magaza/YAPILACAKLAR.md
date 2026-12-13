@@ -38,9 +38,18 @@ gönderme bende.
 
 </details>
 
-## Google Play — kalan: kurulum formları, ülkeler, test kullanıcıları (~15 dk)
+## Google Play — kalan: üretim ülkeleri (onaydan sonra, ~2 dk)
 
-Uygulama oluşturuldu; sürüm dahili testte (son: sürüm kodu 3) ve kapalı test kanalında taslak olarak bekliyor.
+**Durum (13 Aralık 2026):** 1.0.2 (sürüm kodu 6) dahili ve kapalı testte. Üretime erişim başvurusu yapıldı, Google
+inceliyor (genelde birkaç gün, en çok ~7 gün). `npm run durum` çıktısındaki "üretim erişimi" satırı onayı gösterir.
+
+**Onay gelince sana kalan tek adım:** Play Console → **Üretim → Ülkeler/bölgeler → Ülke/bölge ekle → hepsini seç**
+(Google bunu API'ye açmıyor). Sürümü üretime ben koyarım:
+`NODE_USE_ENV_PROXY=1 node scripts/play-yayinla.js --surum-kodu 6 --kanal production --gorselsiz`.
+
+<details><summary>İlk kurulum adımları (yapıldı)</summary>
+
+Uygulama oluşturuldu; sürüm dahili testte ve kapalı test kanalında.
 **Veri güvenliği** formunu API ile ben doldurdum (veri toplanmıyor / paylaşılmıyor). Aşağıdakiler Google'ın
 API'sinde yok; Play Console → **Kontrol paneli → Oyununuzun kurulumunu tamamlayın** listesinden sırayla:
 
@@ -63,6 +72,8 @@ geçerken **Üretim → Ülkeler/bölgeler** için de aynısı). Google bunu da 
 **Kapalı test kullanıcıları:** hesap kişisel olduğu için Google üretime geçmeden önce en az 12 kişiyle 14 gün kapalı
 test istiyor (Planet Merge'deki gibi). **Test → Kapalı test → Test kullanıcıları**: Planet Merge için kullandığın
 e-posta listesini seç. Kapalı teste sürümü ben gönderirim (zamanlanmış kontrol formlar bitince kendiliğinden yapar).
+
+</details>
 
 <details><summary>Yapılmış adımlar</summary>
 

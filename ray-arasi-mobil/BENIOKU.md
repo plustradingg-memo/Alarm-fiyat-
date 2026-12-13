@@ -132,7 +132,14 @@ NODE_USE_ENV_PROXY=1 node scripts/ios-yayinla.js --build <derleme-numarası>
 NODE_USE_ENV_PROXY=1 node scripts/play-yayinla.js --aab <dosya.aab> --kanal alpha
 ```
 
-5. Durum (yalnızca okur): `npm run durum`.
+5. Durum (yalnızca okur): `npm run durum`. Google Play üretim kanalı boşken "üretim erişimi var/yok" satırı da
+   yazılır (deneme düzenlemesi doğrulanıp atılır, hiçbir şey kaydedilmez).
+6. **Google Play üretim:** kişisel hesapta üretime ancak Google'ın onayladığı erişim başvurusundan sonra çıkılır
+   (13 Aralık 2026'da başvuruldu). Onaydan sonra Play Console'da **Üretim → Ülkeler/bölgeler** seçilir, sonra:
+
+```bash
+NODE_USE_ENV_PROXY=1 node scripts/play-yayinla.js --surum-kodu <N> --kanal production --gorselsiz
+```
 
 Node'un `fetch`i bu ortamda vekil sunucuyu ancak `NODE_USE_ENV_PROXY=1` ile kullanır. Gereken ağ izinleri:
 `api.expo.dev`, `expo.dev`, `wf-artifacts.eascdn.net`, `api.appstoreconnect.apple.com`,

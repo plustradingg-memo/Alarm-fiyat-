@@ -23,6 +23,20 @@ const BUNDLE = require('../app.json').expo.ios.bundleIdentifier;
     const tracks = (await e.get('tracks')).tracks || [];
     for (const t of tracks) for (const r of t.releases || []) console.log('Google Play:', t.track, r.status, (r.versionCodes || []).join(','), r.name || '');
     if (!tracks.some((t) => (t.releases || []).length)) console.log('Google Play: uygulama var, henüz sürüm yok');
+    // Üretim kanalı boşsa erişim açıldı mı diye bakılır: en yüksek sürüm kodu üretime konup yalnızca doğrulanır.
+    // Düzenleme aşağıda atıldığı için hiçbir şey kaydedilmez.
+    const uretim = tracks.find((t) => t.track === 'production');
+    const kodlar = tracks.flatMap((t) => (t.releases || []).flatMap((r) => r.versionCodes || [])).map(Number);
+    if (kodlar.length && !(uretim && (uretim.releases || []).length)) {
+      const vc = String(Math.max(...kodlar));
+      try {
+        await play.call('PUT', `${BUNDLE}/edits/${e.id}/tracks/production`, { track: 'production', releases: [{ versionCodes: [vc], status: 'completed' }] });
+        await play.call('POST', `${BUNDLE}/edits/${e.id}:validate`, {});
+        console.log('Google Play: üretim erişimi VAR (sürüm kodu', vc, 'üretime konabilir)');
+      } catch (err) {
+        console.log('Google Play: üretim erişimi yok' + (/Precondition/i.test(err.message) ? ' (başvuru inceleniyor ya da yapılmadı)' : ' (' + err.message.slice(0, 160) + ')'));
+      }
+    }
     await e.discard();
   } catch (e) { console.log('Google Play:', /404|not found|Package not found/i.test(e.message) ? 'uygulama kaydı yok ya da hizmet hesabı göremiyor (' + e.message.slice(0, 160) + ')' : 'HATA ' + e.message); }
 })();
