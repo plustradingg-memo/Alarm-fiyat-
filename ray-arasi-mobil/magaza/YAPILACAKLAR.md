@@ -6,8 +6,26 @@ zamanlanmış kontrol fark eder ve kalanını ben yaparım.
 
 Hazır adresler (giriş istemeden açılır):
 
-- Gizlilik politikası: https://github.com/plustradingg-memo/Alarm-fiyat-/blob/033080797c338ccd850ced94bedb28251297b95c/ray-arasi-mobil/magaza/gizlilik-politikasi.md
+- Gizlilik politikası: https://github.com/plustradingg-memo/Alarm-fiyat-/blob/3c8494cee48609ad5a5017ab658e8fdac03d769d/ray-arasi-mobil/magaza/gizlilik-politikasi.md
 - Destek: https://github.com/plustradingg-memo/Alarm-fiyat-/blob/033080797c338ccd850ced94bedb28251297b95c/ray-arasi-mobil/magaza/destek.md
+
+## İstatistik paneli (isimsiz sayaçlar, 1.0.3) — sana kalan 3 kısa adım
+
+Sayaçlar uygulamaya eklendi (`../ray-arasi/js/sayac.js`); 1.0.3 derlemesiyle gelir. Panel:
+https://planet-merge.expo.app/istatistik.html → üstten **Trafik Ustası**. Bu adımlar API'de yok:
+
+1. **Uygulamayı panele kaydet** (iziyo'nun Supabase projesi `ifuycikbntjmbdjejnlb`): Supabase → **SQL Editor** →
+   aşağıdakini yapıştır → **Run**. Kayıt olmadan gelen sayılar sessizce atılır.
+
+   ```sql
+   insert into public.uyg_uygulama (ad, baslik) values ('trafik-ustasi', 'Trafik Ustası');
+   ```
+
+2. **App Store Connect → Trafik Ustası → Uygulama Gizliliği (App Privacy) → Düzenle** (1.0.3 incelemeye gitmeden önce):
+   Veri topluyor musunuz **Evet** → **Kullanım Verileri → Ürün Etkileşimi** → amaç **Analiz** → kimliğe bağlı **Hayır**
+   → izleme **Hayır** → **Yayınla**.
+3. **Play Console → Uygulama içeriği → Gizlilik politikası**: adresi yukarıdaki yeni gizlilik politikası adresiyle
+   değiştir. (Veri güvenliği formunu 1.0.3'ü gönderirken API ile ben güncellerim.)
 
 ## App Store (Apple) — tamamlandı, incelemede
 
@@ -55,7 +73,7 @@ API'sinde yok; Play Console → **Kontrol paneli → Oyununuzun kurulumunu tamam
 
 | Adım | Yanıt |
 |---|---|
-| Gizlilik politikasını ayarlayın | https://github.com/plustradingg-memo/Alarm-fiyat-/blob/033080797c338ccd850ced94bedb28251297b95c/ray-arasi-mobil/magaza/gizlilik-politikasi.md |
+| Gizlilik politikasını ayarlayın | https://github.com/plustradingg-memo/Alarm-fiyat-/blob/3c8494cee48609ad5a5017ab658e8fdac03d769d/ray-arasi-mobil/magaza/gizlilik-politikasi.md |
 | Oturum açma bilgileri | **Tüm işlevler özel erişim gerektirmeden kullanılabilir** |
 | Reklam | **Hayır**, uygulamam reklam içermiyor |
 | İçerik derecelendirme | E-posta adresin · Kategori **Oyun** · bütün sorulara **Hayır** (şiddet, korku, cinsellik, küfür, uyuşturucu, kumar, kullanıcı etkileşimi/paylaşım, konum paylaşımı, dijital satın alma) → Kaydet → **Derecelendirmeyi gönder** |

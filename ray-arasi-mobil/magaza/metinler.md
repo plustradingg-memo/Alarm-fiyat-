@@ -15,7 +15,7 @@ derecelendirmesi yanıtları) **`metinler.json`** dosyasındadır; mağazalara `
 - **Kategori:** Oyunlar › Bulmaca (alt: Strateji; App Store ikincil: Eğlence)
 - **Fiyat:** ücretsiz; reklam yok, uygulama içi satın alma yok, internet gerekmez
 - **Yaş:** App Store 4+, Google Play PEGI 3 / Herkes
-- **Gizlilik politikası:** https://github.com/plustradingg-memo/Alarm-fiyat-/blob/033080797c338ccd850ced94bedb28251297b95c/ray-arasi-mobil/magaza/gizlilik-politikasi.md
+- **Gizlilik politikası:** https://github.com/plustradingg-memo/Alarm-fiyat-/blob/3c8494cee48609ad5a5017ab658e8fdac03d769d/ray-arasi-mobil/magaza/gizlilik-politikasi.md
 - **Destek:** https://github.com/plustradingg-memo/Alarm-fiyat-/blob/033080797c338ccd850ced94bedb28251297b95c/ray-arasi-mobil/magaza/destek.md
 - **Telif:** 2026 Trafik Ustası
 
