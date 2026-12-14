@@ -1584,6 +1584,47 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.deepEqual(wp.__errors, []);
     }, 'path');
     await wp.context().close();
+    const kp = await openPage(browser, { save: { ...OLD_SAVE, path: { ok: {} }, know: {} } });
+    await step('"Neler biliyor?": konu başına 2–3 soru; bilinen konu "Oyna"da atlanır, rozet çıkar; yanlışta ceza yok, bilinmeyen kelime tekrara yazılmaz', async () => {
+      assert.equal(await kp.locator('.place-card').count(), 1, 'yeni çocukta kart görünür');
+      await tap(kp, '.place-card');
+      // Hayvanlar: 2 doğru (biliyor). Renkler: yanlış + yanlış (bilmiyor). Yiyecekler: yanlış + yanlış → arka arkaya 2 konu: biter.
+      const plan = [true, true, false, false, false, false], asked = [];
+      for (const good of plan){
+        await kp.waitForSelector('#field[data-want]', { timeout: 20000 }); await kp.waitForTimeout(550);
+        const want = await kp.$eval('#field', e => e.dataset.want); asked.push(want);
+        if (!good){
+          await kp.evaluate(w => [...document.querySelectorAll('#field [data-key]')].find(b => b.dataset.key !== w).click(), want);
+          await kp.waitForSelector('#field .hint-glow', { timeout: 5000 });
+        }
+        await tap(kp, `#field [data-key="${want}"]`);
+        await kp.waitForFunction(w => { const f = document.querySelector('#field'); return !f || f.dataset.want !== w; }, want, { timeout: 20000 });
+      }
+      await waitFor(kp, '.kn-sum', 20000);
+      assert.ok(/^animals:/.test(asked[0]) && /^animals:/.test(asked[1]) && /^(colors|shapes):/.test(asked[2]) && /^(fruits|food|vegetables):/.test(asked[4]), 'konu sırası: ' + asked.join(','));
+      const sum = await kp.locator('.kn-sum').innerText();
+      assert.match(sum, /1 konuyu zaten biliyor/); assert.match(sum, /Hayvanlar[\s\S]*Biliyor/); assert.match(sum, /Öğrenecek/);
+      await kp.screenshot({ path: path.join(SHOTS, 'knows-sum.png') });
+      const sp = (await spoken(kp)).map(x => x.text).join(' | ');
+      assert.match(sp, /Let's see what you know!/); assert.match(sp, /Good try!/);
+      const st = await store(kp);
+      assert.deepEqual(st.path.known, { animals: 1 }); assert.ok(st.path.placed);
+      assert.deepEqual(Object.keys(st.know).sort(), asked.slice(0, 2).sort(), 'yalnız ilk denemede bilinen kelimeler tekrara yazılır');
+      assert.equal(Object.keys(st.path.ok).length, 0, 'durak bitmiş sayılmaz, ödül yok');
+      await tap(kp, '.end-actions [data-act="exit"]'); await kp.waitForSelector('#groups');
+      assert.equal(await kp.locator('.place-card').count(), 0, 'oynandıktan sonra kart çıkmaz');
+      assert.equal(await kp.locator('.gcard[data-g="animals"] .g-know').count(), 1, 'bilinen konuda rozet');
+      assert.deepEqual(kp.__errors, []);
+    }, 'path');
+    await kp.context().close();
+    const kp2 = await openPage(browser, { save: { ...OLD_SAVE, path: { ok: {}, placed: '2026-1-1', known: { greetings: 1, body: 1, play: 1 } } } });
+    await step('"Neler biliyor?": bilinen konular atlanır, "Oyna" sıradaki bilinmeyen konuyu açar', async () => {
+      const lbl = await kp2.locator('.play-big').getAttribute('aria-label');
+      assert.match(lbl, /^Oyna: Evim/, lbl);
+      assert.equal(await kp2.locator('.place-card').count(), 0);
+      assert.deepEqual(kp2.__errors, []);
+    }, 'path');
+    await kp2.context().close();
     const fp = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'puppy', day: 2, step: 0, days: 1, v: 2 }, path: { ok: { animals1: 1, chant1: 1 } }, know: { 'animals:cat': { s: 3, n: 3 } } } });
     await step('çocuk profilleri: yeni çocuk sıfırdan başlar, geri dönünce ilk çocuğun ilerlemesi ve hayvanı durur', async () => {
       assert.equal(await fp.locator('.who').count(), 0, 'tek çocukta "kim oynuyor" düğmesi yok');

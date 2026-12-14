@@ -1377,6 +1377,30 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .unit-themes button{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 10px;border-radius:14px;border:2px solid var(--edge);background:var(--paper);color:var(--text);font-weight:800;font-size:13px;text-align:left}
 .unit-themes button[aria-pressed="true"]{background:var(--go);color:#fff}
 .unit-themes .emo{font-size:20px}
+/* "Neler biliyor?" */
+.warm-card.place-card{background:linear-gradient(135deg,#D9F7C8,#8FDB72)}
+.g-know{position:absolute;top:-10px;right:-6px;padding:3px 8px;border-radius:12px;background:#FFFFFF;color:#2E7D32;border:2px solid var(--edge);font-size:12px;font-weight:800;line-height:1.2;box-shadow:0 2px 0 var(--lip)}
+.kn-top{display:flex;align-items:center;gap:10px}
+.kn-top .emo{font-size:30px;line-height:1}
+.kn-dots{display:flex;gap:6px}
+.kn-dots i{width:14px;height:14px;border-radius:50%;border:3px solid var(--line);background:var(--paper-2)}
+.kn-dots i.full{background:var(--line)}
+.kn-dots i.now{box-shadow:0 0 0 3px var(--sun)}
+.kn-more{display:grid;place-items:center;min-height:120px}
+.kn-more .emo{font-size:84px;animation:pop-in .5s}
+.kn-sum{display:grid;gap:12px;justify-items:center;width:100%;max-width:520px}
+.kn-h{margin:0;font-family:var(--font-display);font-size:22px;font-weight:800;text-align:center}
+.kn-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.kn-chip{display:grid;justify-items:center;gap:1px;min-width:92px;padding:8px 10px;border-radius:18px;border:2px solid var(--edge);background:var(--paper-2);color:var(--text);box-shadow:0 3px 0 var(--lip)}
+.kn-chip .emo{font-size:30px;line-height:1.1}
+.kn-chip b{font-size:14px;line-height:1.15}
+.kn-chip small{font-size:12px;font-weight:800;opacity:.75}
+.kn-chip.yes{background:#DDF5D0;color:#1E2A4A}
+.kn-chip.yes small{color:#2E7D32;opacity:1}
+.kn-note{margin:0;font-size:14px;font-weight:700;color:var(--text-soft);text-align:center}
+.kn-have{display:flex;flex-wrap:wrap;gap:6px}
+.kn-have > span{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:12px;background:#DDF5D0;color:#1E2A4A;font-weight:800;font-size:13px}
+.kn-btns{display:flex;flex-wrap:wrap;gap:8px}
 /* çalışma kâğıdı: ekranda önizleme, yazdırınca yalnızca kâğıt */
 #sheet-view{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#5B6478}
 .ws-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-top,0px));padding-top:max(8px,env(safe-area-inset-top,0px));background:var(--paper)}
@@ -4167,7 +4191,7 @@ function renderSettings(){
         <button class="btn small" data-act="profname">Adı kaydet</button>${profiles().length < AVATARS.length ? '<button class="btn small" data-act="profadd">+ Çocuk ekle</button>' : ''}</div>
       ${profiles().length > 1 ? `<button class="btn small danger ${profDelArmed ? 'armed' : ''}" data-act="profdel">${profDelArmed ? `Emin misiniz? “${profName(me())}” silinsin` : `“${profName(me())}” profilini sil`}</button>` : ''}
     </div>
-    ${unitBoxHTML()}
+    ${unitBoxHTML()}${knowsBoxHTML()}
     ${fxCredits()}
     ${artCredits()}
     <button class="btn report-btn" data-act="report">📊 İlerleme raporu</button>
@@ -4251,6 +4275,7 @@ function viewHome(){
     </section>
     ${playHTML()}
     ${warmupReady() ? `<button class="warm-card" data-act="warmup" aria-label="Günün ısınması: kısa tekrar"><span class="emo" aria-hidden="true">☀️</span><span class="w-text"><b>Günün ısınması</b><small lang="en">Warm-up</small></span><span class="w-play" aria-hidden="true">${ICON.play}</span></button>` : ''}
+    ${placeCardHTML()}
     ${unitCardHTML()}
     ${groupsHTML()}
     ${AGE79() ? `<div class="section-head"><h2>Dostum</h2><span class="en" lang="en">My pet</span></div>
@@ -10689,12 +10714,13 @@ function pathRec(){
     if (n >= LEGACY_PATH.length) PATH.forEach(st => { if (!is79(st) && !NEW46(st) && !isWrite(st)) r.ok[st.id] = 1; });     // 7–9 durakları ve sonradan eklenen konular o zaman yoktu
     else LEGACY_PATH.slice(0, Math.max(0, n)).forEach(id => { r.ok[id] = 1; });
   }
+  if (!r.known || typeof r.known !== 'object' || Array.isArray(r.known)) r.known = {};      // "Neler biliyor?" oyununda bildiği konular
   r.done = PATH.reduce((a, st) => a + (r.ok[st.id] ? 1 : 0), 0);
   return r;
 }
 const isDone = i => !!pathRec().ok[PATH[i].id];
 const groupNow = g => PATH.findIndex(st => st.g === g && !pathRec().ok[st.id]);      // gruptaki sıradaki durak; -1: grup bitti
-const stopLocked = i => ['adventure', 'bedtime'].indexOf(GROUPS[PATH[i].g].id) < 0 && !openAll() && !isDone(i) && groupNow(PATH[i].g) !== i;      // kitaplar her zaman açıktır
+const stopLocked = i => ['adventure', 'bedtime'].indexOf(GROUPS[PATH[i].g].id) < 0 && !openAll() && !isDone(i) && !knownG(PATH[i].g) && groupNow(PATH[i].g) !== i;      // kitaplar ve bildiği konular her zaman açıktır
 const nextIdx = i => (PATH[i + 1] && PATH[i + 1].g === PATH[i].g) ? i + 1 : -1;      // aynı gruptaki sonraki durak
 // "Oyna" düğmesi: çocuk tek düğmeyle kaldığı yerden devam eder. Son oynanan konu bitmediyse oradan,
 // bittiyse ana sayfadaki sırayla ilk yarım ya da başlanmamış konudan. Kitaplar ve yazma dersi bu sıraya girmez.
@@ -10704,6 +10730,7 @@ function playTarget(){
   const order = ids.map(id => GROUPS.findIndex(G => G.id === id)).filter(g => g > -1);
   const last = GROUPS.findIndex(G => G.id === pathRec().last);
   if (order.indexOf(last) > -1 && groupNow(last) > -1) return groupNow(last);
+  for (const g of order){ if (knownG(g)) continue; const i = groupNow(g); if (i > -1) return i; }      // "Neler biliyor?"da bildiği konular atlanır
   for (const g of order){ const i = groupNow(g); if (i > -1) return i; }
   return order.length ? PATH.findIndex(st => st.g === order[0]) : -1;      // hepsi bitti: baştan
 }
@@ -10861,7 +10888,7 @@ function gcardHTML(G, story){
   const n = G.stops.length, d = G.stops.filter(id => pathRec().ok[id]).length;
   return `<button class="gcard${story ? ' scard' : ''}${d >= n ? ' complete' : ''}" data-act="group" data-g="${G.id}" style="--cat:var(${G.color})" aria-label="${G.tr}: ${d} / ${n} ${story ? 'kitap' : 'durak'}">
     ${story ? sbPlate(PATH.find(st => st.id === G.stops[0]).story.cover, true) : `<span class="g-ico emo" aria-hidden="true">${G.icon}</span>`}<b>${G.tr}</b><small lang="en">${G.en}</small>
-    ${d >= n ? `<span class="g-gift emo" aria-hidden="true">${G.gift}</span>` : ''}<span class="g-bar" aria-hidden="true"><i style="width:${Math.round(d / n * 100)}%"></i></span><span class="g-n">${d} / ${n}</span></button>`;
+    ${d >= n ? `<span class="g-gift emo" aria-hidden="true">${G.gift}</span>` : pathRec().known[G.id] ? '<span class="g-know">✓ Biliyor</span>' : ''}<span class="g-bar" aria-hidden="true"><i style="width:${Math.round(d / n * 100)}%"></i></span><span class="g-n">${d} / ${n}</span></button>`;
 }
 function groupsHTML(){
   const by = id => GROUPS.find(G => G.id === id);
@@ -11151,6 +11178,140 @@ function closeSheet(){ const d = $('#sheet-view'); if (d) d.remove(); document.b
 function printSheet(){
   if (window.NiniPrint && window.NiniPrint.print){ try { window.NiniPrint.print('Nini çalışma kâğıdı'); } catch (e) {} return; }
   try { window.print(); } catch (e) {}
+}
+
+/* ---------- "Neler biliyor?": yerleştirme oyunu ----------
+   Çocuk zaten bildiği konuları kısa bir resim oyunuyla gösterir. Her konudan 2 soru (biri doğru, biri yanlışsa 3. soru);
+   en az 2 doğru: konu "biliyor" sayılır ve "Oyna" sırasında atlanır (konu yine açıktır, istenirse oynanır). Puan, yıldız, ödül yok.
+   Bir bölümde arka arkaya 2 konu bilinmezse o bölüm biter (çocuk bilmediği sorularla yorulmasın). Her 5 konuda "devam mı?" sorulur.
+   4–6: konular kolaydan zora; 7–9: önce okuma (yazılı kelimeyi oku, resmi bul; kelime söylenmez), sonra temalar.
+   Yanlışta ceza yok: doğru resim parlar ve adı söylenir; çocuk ona dokunup devam eder. Yalnız ilk denemede doğru bilinen kelimeler
+   akıllı tekrara yazılır (bilinmeyen kelime tekrar listesine girmesin). */
+const PLACE46 = [['animals', 'colors', 'food', 'numbers', 'body', 'vehicles', 'home', 'nature', 'play', 'sea', 'bugs', 'jobs', 'space', 'letters', 'numbers20']];
+const PLACE79 = [['read1', 'read2', 'read3', 'read4'], ['school', 'classroom', 'family', 'town', 'clock']];
+PLACE46.concat(PLACE79).forEach(t => t.forEach(id => { if (!GROUPS.some(G => G.id === id)) throw new Error('Neler biliyor: bilinmeyen konu ' + id); }));
+const knownG = g => !!pathRec().known[GROUPS[g].id];
+const placeReady = () => { const r = pathRec(); return !r.placed && r.done < 3; };
+// Konunun soru takımları: öğrenme duraklarının kelimeleri (her durak ayrı takım; yanlış seçenekler aynı takımdan).
+// Okuma konuları (read1–4): harflerle çözülebilen kelimeler (birleştir + oku durakları) tek takım. 7–9 temaları dinle-dokun.
+function placeSets(gid){
+  const g = GROUPS.findIndex(G => G.id === gid), st = PATH.filter(s => s.g === g), uniq = a => a.filter((x, i) => a.indexOf(x) === i);
+  if (/^read\d$/.test(gid)) return { read: true, sets: [uniq(st.filter(s => s.type === 'readpic' || s.type === 'blend').reduce((a, s) => a.concat(s.words), [])).map(rw).filter(Boolean)] };
+  return { read: false, sets: st.filter(s => s.type === 'learn').map(s => uniq(s.lines.map(l => WORD[l[0]]).filter(Boolean))).filter(a => a.length >= 3) };
+}
+function placeCardHTML(){
+  if (!placeReady()) return '';
+  return `<button class="warm-card place-card" data-act="knows" aria-label="Neler biliyorsun? Nini'ye göster"><span class="emo" aria-hidden="true">🔍</span><span class="w-text"><b>Neler biliyorsun?</b><small>Nini'ye göster · <span lang="en">What do you know?</span></small></span><span class="w-play" aria-hidden="true">${ICON.play}</span></button>`;
+}
+function knowsBoxHTML(){
+  const ids = Object.keys(pathRec().known).filter(id => GROUPS.some(G => G.id === id)), G = id => GROUPS.find(x => x.id === id);
+  return `<div class="prof-box knows-box"><p class="prof-title">Neler biliyor? <small>${profName(me())} · yerleştirme oyunu</small></p>
+    <p class="note">Çocuğunuz bildiği konuları kısa bir resim oyunuyla gösterir (konu başına 2–3 soru). Bildiği konular “Oyna” sırasında atlanır; hepsi yine açıktır. Puan ya da ödül yoktur.</p>
+    ${ids.length ? `<div class="kn-have">${ids.map(id => `<span><span class="emo" aria-hidden="true">${G(id).icon}</span>${G(id).tr}</span>`).join('')}</div>` : ''}
+    <div class="kn-btns"><button class="btn small primary" data-act="knows">${pathRec().placed ? 'Yeniden oyna' : 'Oyunu başlat'}</button>${ids.length ? `<button class="btn small" data-act="knowsreset">Bilinenleri sıfırla</button>` : ''}</div></div>`;
+}
+function viewKnows(){
+  const T = makeTask();
+  cleanup = T.end;
+  const plan = (AGE79() ? PLACE79 : PLACE46).map(t => t.slice());
+  const res = [];                                  // [{ id, ok }] sırayla
+  let ti = 0, gi = 0, miss2 = 0, first = true;
+  const frame = mid => {
+    T.clearStep();
+    app.innerHTML = `<div class="act" id="act">${actBar(mid)}<div class="act-body" id="sb" tabindex="-1"></div></div>`;
+    T.guard(500); T.checkPic();
+    try { $('#sb').focus({ preventScroll: true }); } catch (e) {}
+    return $('#sb');
+  };
+  const after = (p, fn, ms) => p.then(ok => ok ? null : T.quiet()).then(() => T.whenActive()).then(() => { if (T.alive) T.later(fn, ms || 350); });
+  const packsOf = id => { const P = placeSets(id); preloadPacks(P.sets.reduce((a, s) => a.concat(s), []).map(w => w.cat && w.cat.id).filter(Boolean)); };
+  function topic(){
+    const id = plan[ti][gi], G = GROUPS.find(x => x.id === id), P = placeSets(id);
+    packsOf(id); if (plan[ti][gi + 1]) packsOf(plan[ti][gi + 1]);
+    if (!P.sets.length){ topicDone(id, false, true); return; }
+    const used = [], answers = [];
+    const ask = k => {
+      const set = P.sets[k % P.sets.length], fresh = set.filter(w => used.indexOf(w) < 0), target = pickOne(fresh.length ? fresh : set);
+      used.push(target);
+      const opts = shuffle([target].concat(shuffle(set.filter(w => w !== target && pic(w) !== pic(target))).slice(0, 2)));
+      const b = frame(`<span class="kn-top"><span class="emo" aria-hidden="true">${G.icon}</span><span class="kn-dots">${Array.from({ length: Math.max(2, k + 1) }, (_, j) => `<i class="${j < k ? 'full' : j === k ? 'now' : ''}"></i>`).join('')}</span></span>`);
+      const text = say(target);
+      const prompt = P.read ? [['en', 'Find the picture!']] : [['en', askText(target.cat, target)]];
+      const field = `<div class="field quiz${P.read ? ' r-pics' : ''}" id="field" data-kind="tap" data-want="${target.key}">${opts.map(w => `<button class="item big" data-act="pickw" data-key="${w.key}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`).join('')}</div>`;
+      b.innerHTML = tellHTML() + `<div class="act-main">${P.read ? `<div class="r-read"><div class="r-word read whole" lang="en"><span class="r-whole">${text}</span></div>${field}</div>${trHint('Kelimeyi oku, resmini bul')}` : field}</div>` + emptyRow;
+      T.bubble(P.read ? '<span class="emo" aria-hidden="true">👓</span>' : '<span class="emo" aria-hidden="true">👂</span>');
+      const intro = first ? [['en', "Let's see what you know!"], ['en', P.read ? 'Read the word!' : 'Listen and tap!']] : [];
+      first = false;
+      T.talk(intro.concat(prompt), prompt);
+      T.demo = () => hopSeq($('#field'));
+      let missed = false, over = false;
+      const tEl = () => $(`#field [data-key="${CSS.escape(target.key)}"]`);
+      viewActs.pickw = el => {
+        if (over || !T.ready()) return;
+        const w = WORD[el.dataset.key];
+        if (w === target){
+          over = true; el.classList.add('chosen');
+          if (!missed){ sfx.good(); confettiAt(el, 20); cheerNini(); know(target.key, true); }
+          else sfx.pop();
+          answers.push(!missed);
+          after(T.talk(missed ? [['en', A(text)]] : [['en', A(text)], ['en', praise()]]), next);
+          return;
+        }
+        sfx.hmm(); retrigger(el, 'soft');
+        if (missed){ if (!T.speaking) T.say([['en', A(say(w))]]); return; }
+        missed = true; glow(tEl());
+        T.talkSoon([['en', 'Good try!'], ['en', vary('hint', V_HINT)], ['en', A(text)]], [['en', A(text)]]);
+      };
+      T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }, () => T.talk(prompt)]);
+    };
+    const next = () => {
+      const ok = answers.filter(Boolean).length;
+      if (answers.length < 2 || (answers.length === 2 && ok === 1)){ ask(answers.length); return; }
+      topicDone(id, ok >= 2);
+    };
+    ask(0);
+  }
+  function topicDone(id, ok, skip){
+    const r = pathRec();
+    if (!skip){ res.push({ id, ok }); if (ok) r.known[id] = 1; else delete r.known[id]; r.placed = today(); save(); }
+    miss2 = ok ? 0 : miss2 + (skip ? 0 : 1);
+    gi++;
+    if (miss2 >= 2 || gi >= plan[ti].length){ ti++; gi = 0; miss2 = 0; }
+    if (ti >= plan.length){ summary(); return; }
+    if (!skip && res.length % 5 === 0){ more(); return; }
+    topic();
+  }
+  // Ara: "Devam mı?" Çocuk (ya da ebeveyn) bitirmek isterse özet açılır.
+  function more(){
+    const b = frame('');
+    b.innerHTML = tellHTML() + `<div class="act-main done-main"><div class="kn-more"><span class="emo" aria-hidden="true">🌟</span></div></div>
+      <div class="go-row end-row"><div class="end-actions">
+        <button class="big-act" data-act="knend"><span class="big-round"><span class="emo">🏁</span></span><span>Bitir</span></button>
+        <button class="big-act" data-act="knmore"><span class="big-round go">${ICON.play}</span><span>Devam</span></button></div></div>`;
+    T.bubble('<b lang="en">More?</b>');
+    const line = [['en', 'Great job!'], ['en', 'Do you want to play more?']];
+    T.talk(line, line);
+    cheerNini();
+    viewActs.knend = () => { sfx.tap(); summary(); };
+    viewActs.knmore = () => { sfx.tap(); topic(); };
+    T.setIdle([() => { const n = $('[data-act="knmore"] .big-round'); if (n) retrigger(n, 'hop'); }]);
+  }
+  function summary(){
+    const r = pathRec(); r.placed = r.placed || today(); save();
+    const b = frame('');
+    const yes = res.filter(x => x.ok).length, pt = playTarget();
+    b.innerHTML = tellHTML() + `<div class="act-main done-main"><div class="kn-sum">
+      <p class="kn-h">${yes ? `${yes} konuyu zaten biliyor` : 'Birlikte öğreneceğiz'}</p>
+      <div class="kn-list">${res.map(x => { const G = GROUPS.find(g => g.id === x.id); return `<span class="kn-chip${x.ok ? ' yes' : ''}"><span class="emo" aria-hidden="true">${G.icon}</span><b>${G.tr}</b><small>${x.ok ? '✓ Biliyor' : 'Öğrenecek'}</small></span>`; }).join('')}</div>
+      <p class="kn-note">${yes ? 'Bildiği konular “Oyna” sırasında atlanır; ana sayfadan istediği zaman açılır.' : '“Oyna” ilk konudan başlar.'}</p></div></div>
+      <div class="go-row end-row"><div class="end-actions"><button class="big-act" data-act="exit"><span class="big-round">${ICON.home}</span><span>Ana sayfa</span></button>
+      ${pt > -1 ? `<button class="big-act" data-act="play" data-i="${pt}"><span class="big-round go">${ICON.play}</span><span>Oyna</span></button>` : ''}</div></div>`;
+    T.bubble(`<b lang="en">${yes >= 3 ? 'Wow!' : 'Well done!'}</b>`);
+    const line = yes >= 3 ? [['en', 'Wow!'], ['en', 'You know so much!']] : [['en', 'Well done!'], ['en', "Let's play!"]];
+    T.talk(line, line);
+    cheerNini();
+  }
+  topic();
 }
 
 // Günün ısınması: yola bağlı olmayan kısa tekrar durağı.
@@ -12516,7 +12677,8 @@ function linesExtra(){
   Object.keys(SB_MORAL).forEach(k => out.push((/^night\d$/.test(k) ? '~' : '') + SB_MORAL[k][0]));   // uyku masallarının öğüdü yumuşak sesle
   ['Put on your pajamas!', 'Pajamas!', 'Pajamas on!', 'So cozy!', "Let's read a story!", 'Drink your milk!', 'Hug your teddy!', 'Story time!', 'The end!', 'Warm milk!', 'A big hug!',
     'Book!', 'Milk!', 'Teddy bear!', 'Give a good night kiss!', 'Mwah!', 'Sleep tight!',
-    "Let's paint!", 'What a beautiful picture!', "Let's tidy up!", 'What a mess!', 'All clean!'].forEach(t => out.push(t));
+    "Let's paint!", 'What a beautiful picture!', "Let's tidy up!", 'What a mess!', 'All clean!',
+    "Let's see what you know!", 'Good try!', 'Do you want to play more?', 'You know so much!'].forEach(t => out.push(t));
   Object.keys(PAINT_PARTS).forEach(k => out.push(PAINT_PARTS[k].say));
   PAINT_COLS.forEach(c => out.push(A(say(WORD['colors:' + c]))));
   Object.keys(PET_TIDY).forEach(to => PET_TIDY[to].forEach(k => { out.push(`Put the ${say(WORD[k])} ${TIDY_WHERE[to]}!`); out.push(A(say(WORD[k]))); }));
@@ -12593,7 +12755,7 @@ function allLines(){
 window.__bubu = { native: NATIVE, party: partyNini, nini: owlSVG, niniDo, go, doneHTML: i => stopDoneHTML(i, [], null), lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, lines79b, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
-const ACT_VIEWS = ['story', 'market', 'pet', 'stop'];
+const ACT_VIEWS = ['story', 'market', 'pet', 'stop', 'knows'];
 const inAct = () => ACT_VIEWS.indexOf(current.name) > -1;
 let pendingRoute = null;
 function actHistoryState(){ try { return !!(history.state && history.state.bubuAct); } catch (e) { return false; } }
@@ -12622,7 +12784,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-const VIEWS = { home: viewHome, group: viewGroup, unit: viewUnit, story: viewStory, market: viewMarket, pet: viewPet, stop: viewStop };
+const VIEWS = { home: viewHome, group: viewGroup, unit: viewUnit, story: viewStory, market: viewMarket, pet: viewPet, stop: viewStop, knows: viewKnows };
 
 /* ================= tıklama eylemleri ================= */
 const ACT = {
@@ -12641,6 +12803,8 @@ const ACT = {
   warmup(){ sfx.tap(); go('stop', 'warmup'); },
   unit(){ sfx.tap(); go('unit'); },
   unitplay(){ sfx.tap(); go('stop', 'unit'); },
+  knows(){ sfx.tap(); go('knows'); },
+  knowsreset(){ pathRec().known = {}; save(); sfx.tap(); renderSettings(); if (current.name === 'home'){ go('home'); renderSettings(); } },
   unitclass(t){ const c = +t.dataset.v; if (MEB_UNITS[c]){ const u = unitRec(); S.unit = { c, t: u ? u.t : unitByMonth() }; } else delete S.unit; save(); sfx.tap(); renderSettings(); if (current.name === 'home' || current.name === 'unit'){ go(unitRec() ? current.name : 'home'); renderSettings(); } },
   unittheme(t){ const u = unitRec(), k = +t.dataset.t; if (!u || !MEB_THEMES[k]) return; u.t = k; save(); sfx.tap(); renderSettings(); if (current.name === 'home' || current.name === 'unit'){ go(current.name); renderSettings(); } },
   sheet(t){ sfx.tap(); openSheet(t.dataset.from || 'group', t.dataset.g); },
