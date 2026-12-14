@@ -2706,6 +2706,63 @@ span.sb-a{cursor:inherit}
 .prof-age{margin-top:10px}
 .prof-age-note{margin:4px 0 8px}
 @media (prefers-reduced-motion:reduce){ .r-word{transition:none} }
+/* ---------- ana sayfa: sade düzen ----------
+   Tek baskın düğme ("Oyna"), altında kapılar (hikâyeler, uyku masalları, dostum, varsa özel gün kitabı), ince ek kartlar
+   (günün ısınması, okul ünitesi), sonra konular. Kartlar beyaz; resim konunun rengindeki yumuşak bir yuvada, yazı koyu. */
+:root{--shade-1:0 1px 1px rgba(30,42,74,.05),0 4px 14px rgba(30,42,74,.10);--shade-2:0 1px 2px rgba(30,42,74,.10);--well-tint:linear-gradient(160deg,rgba(255,255,255,.66),rgba(255,255,255,.30))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--shade-1:0 1px 1px rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.30);--shade-2:0 1px 2px rgba(0,0,0,.3);--well-tint:linear-gradient(160deg,rgba(255,255,255,.18),rgba(20,28,64,.22))}}
+:root[data-theme="dark"]{--shade-1:0 1px 1px rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.30);--shade-2:0 1px 2px rgba(0,0,0,.3);--well-tint:linear-gradient(160deg,rgba(255,255,255,.18),rgba(20,28,64,.22))}
+body.on-home .hill,body.on-home .cloud{display:none}
+#groups .section-head{margin-block:8px 12px}
+#groups .section-head h2{font-size:26px}
+#groups .sec-t{margin:0 2px 10px;font-family:var(--font-body);font-size:14px;font-weight:800;letter-spacing:.01em;color:var(--text-soft)}
+.g-well{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1/1;border-radius:16px;background:var(--cat);overflow:hidden}
+.g-well::before{content:"";position:absolute;inset:0;background:var(--well-tint)}
+.g-well .g-ico{position:relative;font-size:clamp(34px,10.5vw,52px);filter:drop-shadow(0 3px 3px rgba(30,42,74,.16))}
+#groups .groups.topic .gcard{background:var(--paper);color:var(--text);border:1px solid var(--edge);border-radius:20px;box-shadow:var(--shade-1);padding:6px 6px 9px;gap:6px;align-content:start;transition:transform .12s ease,box-shadow .12s ease}
+#groups .groups.topic .gcard:active{transform:scale(.96);box-shadow:var(--shade-2)}
+#groups .groups.topic .gcard b{font-family:var(--font-display);font-weight:700;font-size:clamp(12.5px,3.5vw,15px);line-height:1.12;min-height:2.24em;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:normal}
+#groups .groups.topic .gcard small{color:var(--text-soft);opacity:1}
+#groups .groups.topic .g-bar{width:64%;height:4px;margin:0 auto;background:var(--empty)}
+#groups .groups.topic .g-bar i,.doors .g-bar i{background:var(--go)}
+#groups .groups.topic .g-know{top:-7px;right:-5px;padding:2px 7px;font-size:10.5px;border-width:1px;box-shadow:var(--shade-2)}
+#groups .groups.topic .g-gift{top:-10px;right:-6px;font-size:26px;filter:drop-shadow(0 2px 2px rgba(30,42,74,.2))}
+#groups.kid .groups.topic{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 9px;margin-bottom:22px}
+#groups.kid .groups.topic .gcard small[lang]{display:none}
+#groups.age79 .groups.topic.mini{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 9px}
+#groups.age79 .groups.topic:not(.mini) .gcard{padding:8px 8px 11px}
+#groups.age79 .groups.topic:not(.mini) .gcard b{min-height:0}
+#groups.age79 .groups.topic:not(.mini) .g-well{aspect-ratio:16/10}
+#groups.age79 .groups.topic:not(.mini) .g-well .g-ico{font-size:clamp(46px,13vw,66px)}
+#groups.age79 .groups.topic:not(.mini) .g-n{font-size:12px;color:var(--text-soft)}
+#groups.age79 .groups.topic.mini .gcard small,#groups.age79 .groups.topic.mini .g-n{display:none}
+#groups .groups.stories .gcard.scard{background:var(--paper);color:var(--text);border:1px solid var(--edge);border-radius:22px;box-shadow:var(--shade-1)}
+#groups .groups.stories .gcard.scard .sb-plate{border:0;border-radius:16px}
+#groups .groups.stories .gcard.scard small{color:var(--text-soft);opacity:1}
+#groups .groups.stories .g-bar{width:64%;height:4px;margin:4px auto 0;background:var(--empty)}
+#groups .groups.stories .g-bar i{background:var(--go)}
+.doors{gap:10px;margin-bottom:22px}
+.doors:has(.door-sp){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.doors .gcard.scard,.doors .door-pet{background:var(--paper);color:var(--text);border:1px solid var(--edge);border-radius:22px;box-shadow:var(--shade-1);padding:6px 6px 10px;transition:transform .12s ease,box-shadow .12s ease}
+.doors .gcard.scard:active,.doors .door-pet:active{transform:scale(.96);box-shadow:var(--shade-2)}
+.doors .gcard.scard .sb-plate{border:0;border-radius:16px}
+.doors .door-pet .f-art{position:relative;border:0;border-radius:16px;background:var(--cat);overflow:hidden}
+.doors .door-pet .f-art::before{content:"";position:absolute;inset:0;background:var(--well-tint)}
+.doors .door-pet .f-art .f-main{position:relative;filter:drop-shadow(0 3px 3px rgba(30,42,74,.16))}
+.doors .scard b,.doors .door-pet b{font-family:var(--font-display);font-weight:700;color:var(--text);line-height:1.12}
+.doors:has(.door-sp) .scard b,.doors:has(.door-sp) .door-pet b{font-size:clamp(12.5px,3.5vw,15px)}
+.doors .g-bar{width:64%;height:4px;margin:4px auto 0;background:var(--empty)}
+.extras{display:grid;gap:10px;margin:-6px 0 22px}
+.extras .warm-card{margin:0;padding:9px 12px 9px 9px;gap:12px;border-radius:20px;background:var(--paper);color:var(--text);border:1px solid var(--edge);box-shadow:var(--shade-1)}
+.extras .warm-card:active{transform:scale(.98);box-shadow:var(--shade-2)}
+.extras .w-ico{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--c-yellow);overflow:hidden}
+.extras .unit-card .w-ico{background:var(--c-blue)}
+.extras .w-ico::before{content:"";position:absolute;inset:0;background:var(--well-tint)}
+.extras .w-ico .emo{position:relative;font-size:28px}
+.extras .warm-card b{font-size:17px}
+.extras .warm-card small{font-size:12.5px;color:var(--text-soft);opacity:1}
+.extras .w-go{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--go);color:#FFFFFF}
+.extras .w-go svg{width:15px;height:15px}
 </style>
 
 <div class="scene" aria-hidden="true"><span class="cloud k1"></span><span class="cloud k2"></span><span class="cloud k3"></span><span class="hill h1"></span><span class="hill h2"></span></div>
@@ -4341,6 +4398,7 @@ function go(name, arg){
   const isAct = ACT_VIEWS.indexOf(name) > -1;
   preloadPacks(PACKS_FOR[name] || ['core']);
   document.body.classList.toggle('focus-mode', isAct);
+  document.body.classList.toggle('on-home', name === 'home');
   if (isAct && !actHistoryState()){ try { history.pushState({ bubuAct: 1 }, ''); } catch (e) {} }
   VIEWS[name](arg);
   window.scrollTo(0, 0);
@@ -4369,11 +4427,7 @@ function viewHome(){
       ${profiles().length > 1 ? `<button class="who" data-act="who" aria-label="Oynayan: ${profName(me())}. Değiştirmek için dokun"><span class="emo" aria-hidden="true">${me().icon}</span><b>${profName(me())}</b></button>` : ''}
     </section>
     ${playHTML()}
-    ${warmupReady() ? `<button class="warm-card" data-act="warmup" aria-label="Günün ısınması: kısa tekrar"><span class="emo" aria-hidden="true">☀️</span><span class="w-text"><b>Günün ısınması</b><small lang="en">Warm-up</small></span><span class="w-play" aria-hidden="true">${ICON.play}</span></button>` : ''}
-    ${placeCardHTML()}
-    ${specialCardHTML()}
-    ${unitCardHTML()}
-    ${groupsHTML()}
+    ${groupsHTML((warmupReady() ? `<button class="warm-card" data-act="warmup" aria-label="Günün ısınması: kısa tekrar"><span class="w-ico" aria-hidden="true"><span class="emo">☀️</span></span><span class="w-text"><b>Günün ısınması</b><small>Kısa tekrar</small></span><span class="w-go" aria-hidden="true">${ICON.play}</span></button>` : '') + unitCardHTML())}
     ${AGE79() ? `<div class="section-head"><h2>Dostum</h2><span class="en" lang="en">My pet</span></div>
     <div class="features">
       <button class="feature" data-act="pet" style="--cat:var(--c-pink)" aria-label="Minik Dostum: evcil hayvanına bak">
@@ -10855,7 +10909,7 @@ const GROUPS = [
     stops: ['opp1', 'opp2', 'chant19', 'q_opp', 'prep1', 'q_where', 'book_teddy', 'rv_opp', 'hide_room'] },
   { id: 'routine', tr: 'Günüm', en: 'My day', icon: '⏰', color: '--c-blue', gift: '🛎️',
     stops: ['rout1', 'chant20', 'rout2', 'q_rout', 'book_day', 'rv_rout'] },
-  { id: 'seasons', tr: 'Mevsimler ve özel günler', en: 'Seasons and special days', icon: '🍂', color: '--c-green', gift: '🎡',
+  { id: 'seasons', tr: 'Mevsimler', en: 'Seasons and special days', icon: '🍂', color: '--c-green', gift: '🎡',
     stops: ['seas1', 'chant21', 'q_season', 'seas2', 'snowday', 'rv_seasons'] },
   { id: 'letters', tr: 'Harfler', en: 'Letters', icon: '🔤', color: '--c-pink', gift: '✏️',
     stops: ['abc1', 'abc2', 'chant22', 'q_letter1', 'abc3', 'abc4', 'q_letter2', 'abc5', 'abc6', 'abc7', 'rv_letters', 'write1', 'write2', 'write3', 'write4', 'write5', 'write6', 'write7', 'write8', 'write9', 'write10', 'write_name'] },
@@ -10900,7 +10954,7 @@ const GROUPS = [
   // ---- Yazma dersi: 4–6 ve 7–9 (okul öncesi, 1. ve 2. sınıf) iki yaş grubunda da görünür; cümleleri 'write' ses paketinde ----
   { id: 'write100', tr: 'Sayı yazma 0–100', en: 'Writing numbers', icon: '✍️', color: '--c-orange', gift: '📐',
     stops: WRITE_STOPS.map(st => st.id) },
-  { id: 'special', tr: 'Bayramlar ve özel günler', en: 'Holidays and special days', icon: '🎉', color: '--c-red', gift: '🎊',
+  { id: 'special', tr: 'Bayramlar', en: 'Holidays and special days', icon: '🎉', color: '--c-red', gift: '🎊',
     stops: SPECIAL_STOPS.map(st => st.id) }
 ];
 GROUPS.forEach((G, k) => { G.k = k; G.stops.forEach((id, n) => { const st = PATH.find(x => x.id === id); if (!st) throw new Error('Grup: bilinmeyen durak ' + id); if (st.g != null) throw new Error('Grup: durak iki grupta ' + id); st.g = k; st.gn = n; }); });
@@ -11124,24 +11178,24 @@ function initTrail(){
 }
 // Ana sayfa: hikâyeler (maceralar ve uyku masalları) ayrı ve öndedir; konular benzerleriyle başlıklar altında toplanır.
 const HOME_SECTIONS = [
-  { tr: 'Ben ve duygularım', en: 'Me and my feelings', ids: ['greetings', 'body', 'play'] },
-  { tr: 'Evim ve günüm', en: 'My home and my day', ids: ['home', 'routine', 'food', 'vehicles', 'jobs'] },
-  { tr: 'Doğa ve canlılar', en: 'Nature and animals', ids: ['animals', 'sea', 'bugs', 'nature', 'seasons', 'special', 'space'] },
+  { tr: 'Ben ve evim', en: 'Me and my home', ids: ['greetings', 'body', 'play', 'home', 'routine', 'food', 'vehicles', 'jobs'] },
+  { tr: 'Doğa ve canlılar', en: 'Nature and animals', ids: ['animals', 'sea', 'bugs', 'nature', 'seasons', 'space', 'special'] },
   { tr: 'Renkler, sayılar, harfler', en: 'Colours, numbers, letters', ids: ['colors', 'numbers', 'numbers20', 'numbers30', 'opposites', 'letters'] }
 ];
 function gcardHTML(G, story){
   const n = G.stops.length, d = G.stops.filter(id => pathRec().ok[id]).length;
   return `<button class="gcard${story ? ' scard' : ''}${d >= n ? ' complete' : ''}" data-act="group" data-g="${G.id}" style="--cat:var(${G.color})" aria-label="${G.tr}: ${d} / ${n} ${story ? 'kitap' : 'durak'}">
-    ${story ? sbPlate(PATH.find(st => st.id === G.stops[0]).story.cover, true) : `<span class="g-ico emo" aria-hidden="true">${G.icon}</span>`}<b>${G.tr}</b><small lang="en">${G.en}</small>
+    ${story ? sbPlate(PATH.find(st => st.id === G.stops[0]).story.cover, true) : `<span class="g-well" aria-hidden="true"><span class="g-ico emo">${G.icon}</span></span>`}<b>${G.tr}</b><small lang="en">${G.en}</small>
     ${d >= n ? `<span class="g-gift emo" aria-hidden="true">${G.gift}</span>` : pathRec().known[G.id] ? '<span class="g-know">✓ Biliyor</span>' : ''}<span class="g-bar" aria-hidden="true"><i style="width:${Math.round(d / n * 100)}%"></i></span><span class="g-n">${d} / ${n}</span></button>`;
 }
-function groupsHTML(){
+function groupsHTML(extra){
   const by = id => GROUPS.find(G => G.id === id);
+  extra = extra || '';
   if (AGE79()){
     // 7–9: okuma ve temalar öndedir; 4–6 içeriği (hikâyeler, uyku masalları, konular) altta "Tekrar" bölümündedir.
     const ok = pathRec().ok, P = agePath(), d = P.filter(st => ok[st.id]).length;
-    return `<div id="groups" class="age79">
-      <div class="section-head"><h2>Okuma</h2><span class="en" lang="en">Reading</span><span class="learned">${d} / ${P.length} durak</span></div>
+    return `<div id="groups" class="age79">${extra ? `<div class="extras">${extra}</div>` : ''}
+      <div class="section-head"><h2>Okuma</h2><span class="en" lang="en">Reading</span></div>
       <div class="groups topic">${gcardHTML(by('read1'))}${gcardHTML(by('read2'))}${gcardHTML(by('read3'))}${gcardHTML(by('read4'))}</div>
       <div class="section-head"><h2>Temalar</h2><span class="en" lang="en">Themes</span></div>
       <div class="groups topic">${gcardHTML(by('school'))}${gcardHTML(by('classroom'))}${gcardHTML(by('clock'))}${gcardHTML(by('town'))}${gcardHTML(by('family'))}</div>
@@ -11155,15 +11209,14 @@ function groupsHTML(){
     <div class="doors">${gcardHTML(by('adventure'), true)}${gcardHTML(by('bedtime'), true)}
       <button class="feature door-pet" data-act="pet" style="--cat:var(--c-pink)" aria-label="Minik Dostum: evcil hayvanına bak">
         <span class="f-art" aria-hidden="true"><span class="emo f-main">${P.kind ? PET_KINDS[P.kind].icon : '🐶'}</span></span>
-        <b>${P.kind ? P.name : 'Dostum'}</b><small>${petLine(P)}</small></button></div>
-    <div class="section-head"><h2>Konular</h2><span class="en" lang="en">Topics</span></div>
-    ${HOME_SECTIONS.map(sec => `<h3 class="sec-t">${sec.tr}<small lang="en">${sec.en}</small></h3><div class="groups topic">${sec.ids.map(id => gcardHTML(by(id))).join('')}</div>`).join('')}
-    ${writeHTML()}</div>`;
+        <b>${P.kind ? P.name : 'Dostum'}</b><small>${petLine(P)}</small></button>${specialDoorHTML()}</div>
+    ${extra ? `<div class="extras">${extra}</div>` : ''}
+    <div class="section-head"><h2>Konular</h2></div>
+    ${HOME_SECTIONS.map((sec, k) => `<h3 class="sec-t">${sec.tr}</h3><div class="groups topic">${sec.ids.concat(k === HOME_SECTIONS.length - 1 ? WRITE_GROUPS : []).map(id => gcardHTML(by(id))).join('')}</div>`).join('')}</div>`;
 }
 // Yazma dersi: ayrı bölüm (sayılar 0–100; harfler sonra eklenecek).
 function writeHTML(){
-  const P = PATH.filter(isWrite), d = P.filter(st => pathRec().ok[st.id]).length;
-  return `<div class="section-head write-head"><h2>Yazma dersi</h2><span class="en" lang="en">Writing</span><span class="learned">${d} / ${P.length} durak</span></div>
+  return `<div class="section-head write-head"><h2>Yazma dersi</h2></div>
     <div class="groups topic">${WRITE_GROUPS.map(id => gcardHTML(GROUPS.find(G => G.id === id))).join('')}</div>`;
 }
 // Grup sayfası: o konunun durakları sırayla.
@@ -11343,7 +11396,7 @@ function unitWords(n){
 const knownWord = k => { const e = knowRec()[k]; return !!(e && Number(e.s) >= 3); };
 function unitCardHTML(){
   const U = unitOf(); if (!U) return '';
-  return `<button class="warm-card unit-card" data-act="unit" aria-label="Okulda: ${U.tr}, ${U.c}. sınıf"><span class="emo" aria-hidden="true">${U.icon}</span><span class="w-text"><b>Okulda: ${U.tr}</b><small>${U.c}. sınıf · <span lang="en">${U.en}</span></small></span><span class="w-play" aria-hidden="true">${ICON.play}</span></button>`;
+  return `<button class="warm-card unit-card" data-act="unit" aria-label="Okulda: ${U.tr}, ${U.c}. sınıf"><span class="w-ico" aria-hidden="true"><span class="emo">${U.icon}</span></span><span class="w-text"><b>Okulda: ${U.tr}</b><small>${U.c}. sınıf · <span lang="en">${U.en}</span></small></span><span class="w-go" aria-hidden="true">${ICON.play}</span></button>`;
 }
 function viewUnit(){
   const U = unitOf(); if (!U){ go('home'); return; }
@@ -11448,15 +11501,15 @@ function placeSets(gid){
 // Tarihe göre ana sayfada önerilen özel gün kitabı. Ay/gün aralıkları her yıl aynıdır; dini bayramlar SPECIAL_BAYRAM'dan
 // (Diyanet takvimine göre bayramın ilk günü, yaklaşık; kart 5 gün önce çıkar). Bayram, aynı günlere düşen mevsim kartından önce gelir.
 const SPECIAL_DATES = [
-  { id: 'sp_newyear', tr: 'Yeni yıl geliyor!', from: [12, 1], to: [1, 7] },
-  { id: 'sp_winter', tr: 'Kış geldi!', from: [1, 8], to: [2, 28] },
-  { id: 'sp_kids', tr: '23 Nisan Çocuk Bayramı', from: [4, 16], to: [4, 30] },
-  { id: 'sp_summer', tr: 'Yaz tatili!', from: [6, 15], to: [8, 31] },
-  { id: 'sp_republic', tr: '29 Ekim Cumhuriyet Bayramı', from: [10, 22], to: [10, 31] }
+  { id: 'sp_newyear', tr: 'Yeni yıl geliyor!', kisa: 'Yeni yıl', from: [12, 1], to: [1, 7] },
+  { id: 'sp_winter', tr: 'Kış geldi!', kisa: 'Kış', from: [1, 8], to: [2, 28] },
+  { id: 'sp_kids', tr: '23 Nisan Çocuk Bayramı', kisa: '23 Nisan', from: [4, 16], to: [4, 30] },
+  { id: 'sp_summer', tr: 'Yaz tatili!', kisa: 'Yaz tatili', from: [6, 15], to: [8, 31] },
+  { id: 'sp_republic', tr: '29 Ekim Cumhuriyet Bayramı', kisa: '29 Ekim', from: [10, 22], to: [10, 31] }
 ];
 const SPECIAL_BAYRAM = [
-  { id: 'sp_eid1', tr: 'Ramazan Bayramı', days: 3, first: ['2026-03-20', '2027-03-09', '2028-02-26', '2029-02-14', '2030-02-04', '2031-01-24'] },
-  { id: 'sp_eid2', tr: 'Kurban Bayramı', days: 4, first: ['2026-05-27', '2027-05-16', '2028-05-05', '2029-04-24', '2030-04-13', '2031-04-02'] }
+  { id: 'sp_eid1', tr: 'Ramazan Bayramı', kisa: 'Bayram', days: 3, first: ['2026-03-20', '2027-03-09', '2028-02-26', '2029-02-14', '2030-02-04', '2031-01-24'] },
+  { id: 'sp_eid2', tr: 'Kurban Bayramı', kisa: 'Bayram', days: 4, first: ['2026-05-27', '2027-05-16', '2028-05-05', '2029-04-24', '2030-04-13', '2031-04-02'] }
 ];
 function specialNow(d){
   d = d || new Date();
@@ -11465,15 +11518,12 @@ function specialNow(d){
   const md = (d.getMonth() + 1) * 100 + d.getDate();
   return SPECIAL_DATES.find(X => { const a = X.from[0] * 100 + X.from[1], b = X.to[0] * 100 + X.to[1]; return a <= b ? md >= a && md <= b : md >= a || md <= b; }) || null;
 }
-function specialCardHTML(){
+function specialDoorHTML(){
   const X = specialNow(); if (!X) return '';
   const i = PATH.findIndex(st => st.id === X.id); if (i < 0) return '';
   const st = PATH[i];
-  return `<button class="warm-card special-card" data-act="stop" data-i="${i}" aria-label="${X.tr}: özel gün kitabı"><span class="emo" aria-hidden="true">${st.icon}</span><span class="w-text"><b>${X.tr}</b><small>Özel gün kitabı · <span lang="en">${st.title}</span></small></span><span class="w-play" aria-hidden="true">${ICON.play}</span></button>`;
-}
-function placeCardHTML(){
-  if (!placeReady()) return '';
-  return `<button class="warm-card place-card" data-act="knows" aria-label="Neler biliyorsun? Nini'ye göster"><span class="emo" aria-hidden="true">🔍</span><span class="w-text"><b>Neler biliyorsun?</b><small>Nini'ye göster · <span lang="en">What do you know?</span></small></span><span class="w-play" aria-hidden="true">${ICON.play}</span></button>`;
+  return `<button class="feature door-pet door-sp" data-act="stop" data-i="${i}" style="--cat:var(--c-red)" aria-label="${X.tr}: özel gün kitabı">
+    <span class="f-art" aria-hidden="true"><span class="emo f-main">${st.icon}</span></span><b>${X.kisa || X.tr}</b></button>`;
 }
 function knowsBoxHTML(){
   const ids = Object.keys(pathRec().known).filter(id => GROUPS.some(G => G.id === id)), G = id => GROUPS.find(x => x.id === id);

@@ -678,16 +678,16 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
   await step('eski kayıt bozulmaz; ana sayfada yalnızca yol ve evcil dost var', async () => {
     const st = await store(page);
     assert.equal(st.stars, 12); assert.deepEqual(st.specials, ['special:dragon']); assert.equal(st.seen['animals:cat'], 1);
-    assert.equal(await page.locator('#groups .gcard').count(), 23);      // 22 konu + yazma dersi
+    assert.equal(await page.locator('#groups .gcard').count(), 24);      // 2 hikâye kapısı + 21 konu (Bayramlar dahil) + yazma dersi
     assert.equal(await page.locator('#groups .gcard.scard').count(), 2, 'maceralar ve uyku masalları ayrı ve önde');
-    assert.equal(await page.locator('#groups .sec-t').count(), 4, 'konular dört başlık altında');
+    assert.equal(await page.locator('#groups .sec-t').count(), 3, 'konular üç başlık altında');
     assert.equal(await page.evaluate(() => document.querySelector('#groups .gcard').dataset.g), 'adventure');
     // Eski kayıtta o zamanki bütün duraklar bitmişti; sonradan eklenen beş konu, zıtlıklar/doğa sonundaki birer yeni durak, harflerin sonundaki
     // küçük harf ve ad yazma durakları, iki yeni kitap ve yeni uyku masalı bitmemiş görünür.
     assert.equal(await page.locator('#groups .gcard.complete').count(), 13, 'eski kayıtta o zamanki bütün duraklar bitmişti');
     assert.equal(await page.locator('#groups .gcard.scard:not(.complete)').count(), 2, 'yeni kitaplar okunmamış görünür');
-    assert.deepEqual(await page.$$eval('#groups .gcard:not(.complete):not(.scard)', els => els.map(e => e.dataset.g).sort()), ['bugs', 'jobs', 'letters', 'nature', 'opposites', 'sea', 'space', 'write100']);      // yazma dersi eski kayıtta yoktu
-    assert.equal(await page.locator('.feature').count(), 1);
+    assert.deepEqual(await page.$$eval('#groups .gcard:not(.complete):not(.scard)', els => els.map(e => e.dataset.g).sort()), ['bugs', 'jobs', 'letters', 'nature', 'opposites', 'sea', 'space', 'special', 'write100']);      // yazma dersi ve bayramlar eski kayıtta yoktu
+    assert.equal(await page.locator('.feature:not(.door-sp)').count(), 1, 'evcil dost kapısı (özel gün kapısı tarihe göre)');
     assert.equal(await page.locator('.cat-tile, #stat-stars, #stat-stickers, #chest-pill, .wod, .album-banner').count(), 0, 'eski bölümler kaldırılmış olmalı');
     assert.equal(await page.isVisible('.topbar'), true);
     await page.screenshot({ path: path.join(SHOTS, 'home-light.png') });
@@ -858,7 +858,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
   if (want('path')){
     const rp = await openPage(browser, { save: { ...OLD_SAVE, path: { done: 0 }, settings: { ...(OLD_SAVE.settings || {}), openAll: false } } });
     await step('yol: ilk durak açık, kilitli durak açılmaz, öğren durağı tamamlanır', async () => {
-      assert.equal(await rp.locator('#groups .gcard').count(), 23);
+      assert.equal(await rp.locator('#groups .gcard').count(), 24);
       assert.equal(await rp.locator('#road').count(), 0, 'ana sayfada yalnızca konu kartları');
       await rp.screenshot({ path: path.join(SHOTS, 'path-home.png') });
       await tap(rp, '.gcard[data-g="animals"]'); await rp.waitForSelector('#road');
@@ -1610,8 +1610,9 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     await wp.context().close();
     const kp = await openPage(browser, { save: { ...OLD_SAVE, path: { ok: {} }, know: {} } });
     await step('"Neler biliyor?": konu başına 2–3 soru; bilinen konu "Oyna"da atlanır, rozet çıkar; yanlışta ceza yok, bilinmeyen kelime tekrara yazılmaz', async () => {
-      assert.equal(await kp.locator('.place-card').count(), 1, 'yeni çocukta kart görünür');
-      await tap(kp, '.place-card');
+      assert.equal(await kp.locator('.place-card').count(), 0, 'ana sayfada ayrı kart yok (Ebeveyn köşesinden açılır)');
+      await kp.evaluate(() => window.__bubu.report()); await kp.waitForTimeout(400);
+      await kp.evaluate(() => { const b = document.querySelector('[data-act="knows"]'); if (b) b.click(); else window.__bubu.go('knows'); });
       // Hayvanlar: 2 doğru (biliyor). Renkler: yanlış + yanlış (bilmiyor). Yiyecekler: yanlış + yanlış → arka arkaya 2 konu: biter.
       const plan = [true, true, false, false, false, false], asked = [];
       for (const good of plan){
@@ -1789,7 +1790,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       const wp = await openPage(browser, { viewport: { width: vw, height: vh }, save });
       await step(`${vw}×${vh} (${age === '79' ? '7–9' : '4–6'} yaş): sayı yazma dersi (${ids.join(', ')}) oynanır ve sığar`, async () => {
         await wp.waitForSelector('#groups');
-        assert.equal(await wp.locator('#groups .write-head').count(), 1, 'ayrı "Yazma dersi" bölümü');
+        assert.equal(await wp.locator('#groups .write-head').count(), age === '79' ? 1 : 0, '7–9: ayrı "Yazma dersi" bölümü; 4–6: son konu bölümünde');
         assert.equal(await wp.locator('#groups .gcard[data-g="write100"]').count(), 1, 'yazma dersi kartı bir kez görünür');
         for (const id of ids){
           await tapStop(wp, id);
