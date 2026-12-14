@@ -1,0 +1,31 @@
+name: Nini ücretsiz resim hakkı denemesi
+
+# Ücretsiz anahtarla (GEMINI_FREE_KEY) her resim modeline tek istek gönderir; hangisinin ücretsiz hakkı olduğunu yazar.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/nice-gates-0qq937]
+    paths:
+      - '.github/workflows/bubu-gemini-kota.yml'
+      - 'ingilizce-oyun/resim-uretim/kota-dene.py'
+
+permissions:
+  contents: read
+
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Resim modellerini dene
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_FREE_KEY }}
+        run: python3 ingilizce-oyun/resim-uretim/kota-dene.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kota-dene
+          path: cikti
+          if-no-files-found: ignore
+          retention-days: 7
