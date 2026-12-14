@@ -9,19 +9,13 @@ Hazır adresler (giriş istemeden açılır):
 - Gizlilik politikası: https://github.com/plustradingg-memo/Alarm-fiyat-/blob/3c8494cee48609ad5a5017ab658e8fdac03d769d/ray-arasi-mobil/magaza/gizlilik-politikasi.md
 - Destek: https://github.com/plustradingg-memo/Alarm-fiyat-/blob/033080797c338ccd850ced94bedb28251297b95c/ray-arasi-mobil/magaza/destek.md
 
-## İstatistik paneli (isimsiz sayaçlar, 1.0.3) — sana kalan kısa adımlar
+## İstatistik paneli (isimsiz sayaçlar, 1.0.3) — tamamlandı
 
 Sayaçlar uygulamaya eklendi (`../ray-arasi/js/sayac.js`); 1.0.3 derlendi. Android 1.0.3 üretimde (Google incelemesi); iPhone 1.0.3
 incelemede (14 Aralık). Google Play veri güvenliği formunu API ile güncelledim. Panel:
-https://planet-merge.expo.app/istatistik.html → üstten **Trafik Ustası**. Bu adımlar API'de yok:
+https://planet-merge.expo.app/istatistik.html → üstten **Trafik Ustası**. Yapılan adımlar (API'de yoklardı):
 
-1. **Uygulamayı panele kaydet** (iziyo'nun Supabase projesi `ifuycikbntjmbdjejnlb`): Supabase → **SQL Editor** →
-   aşağıdakini yapıştır → **Run**. Kayıt olmadan gelen sayılar sessizce atılır.
-
-   ```sql
-   insert into public.uyg_uygulama (ad, baslik) values ('trafik-ustasi', 'Trafik Ustası');
-   ```
-
+1. ~~Uygulamayı panele kaydet~~ ✓ yapıldı (14 Aralık): Supabase `uyg_uygulama` tablosuna `trafik-ustasi`.
 2. ~~App Store Connect → Uygulama Gizliliği~~ ✓ yapıldı (14 Aralık): Kullanım Verileri → Ürün Etkileşimi → Analiz,
    kimliğe bağlı değil, izleme yok.
 3. ~~Play Console → Uygulama içeriği → Gizlilik politikası~~ ✓ yapıldı (14 Aralık).
