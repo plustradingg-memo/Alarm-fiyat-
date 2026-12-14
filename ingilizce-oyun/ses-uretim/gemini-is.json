@@ -5,99 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 238,
-   "k": "A bow!",
-   "t": "A bow!",
-   "stil": "nini",
-   "kelime": "\\bbow\\b",
-   "icerir": [
-    "boʊ",
-    "bo",
-    "bəʊ"
-   ],
-   "yasak": [
-    "baʊ"
-   ],
-   "ek": "Pronunciation: 'bow' here is a hair ribbon bow, /boʊ/, rhyming with 'go'. Never /baʊ/ like bending."
-  },
-  {
-   "n": 9101,
-   "k": "Snowman!",
-   "t": "Snowman!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9102,
-   "k": "Snowflake!",
-   "t": "Snowflake!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9103,
-   "k": "Palm tree!",
-   "t": "Palm tree!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9104,
-   "k": "Tulip!",
-   "t": "Tulip!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9105,
-   "k": "Island!",
-   "t": "Island!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9106,
-   "k": "Mouse!",
-   "t": "Mouse!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9107,
-   "k": "Chick!",
-   "t": "Chick!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9108,
-   "k": "Squirrel!",
-   "t": "Squirrel!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9109,
-   "k": "Sled!",
-   "t": "Sled!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9110,
-   "k": "Hedgehog!",
-   "t": "Hedgehog!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9111,
-   "k": "Parrot!",
-   "t": "Parrot!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
    "n": 9112,
    "k": "Ladder!",
    "t": "Ladder!",
@@ -856,6 +763,22 @@
    "t": "Happy Republic Day!",
    "stil": "nini",
    "paket": "more3"
+  },
+  {
+   "n": 238,
+   "k": "A bow!",
+   "t": "A bow!",
+   "stil": "nini",
+   "kelime": "\\bbow\\b",
+   "icerir": [
+    "boʊ",
+    "bo",
+    "bəʊ"
+   ],
+   "yasak": [
+    "baʊ"
+   ],
+   "ek": "Pronunciation: 'bow' here is a hair ribbon bow, /boʊ/, rhyming with 'go'. Never /baʊ/ like bending."
   }
  ]
 }
