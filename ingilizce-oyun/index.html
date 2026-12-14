@@ -2763,6 +2763,19 @@ body.on-home .hill,body.on-home .cloud{display:none}
 .extras .warm-card small{font-size:12.5px;color:var(--text-soft);opacity:1}
 .extras .w-go{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--go);color:#FFFFFF}
 .extras .w-go svg{width:15px;height:15px}
+/* Konu çizimleri (TOPIC_ART) */
+.t-art{position:relative;display:block;width:78%;height:78%;filter:drop-shadow(0 3px 3px rgba(30,42,74,.14))}
+.t-art svg{display:block;width:100%;height:100%;overflow:visible}
+.g-well .t-art{width:76%;height:76%}
+#groups.age79 .groups.topic:not(.mini) .g-well .t-art{position:absolute;left:23.75%;top:8%;width:52.5%;height:84%}
+.pb-art .t-art{width:74%;height:74%}
+.w-ico .t-art{width:82%;height:82%}
+.group-head .g-art{display:block;width:54px;height:54px;flex:none}
+.group-head .g-art .t-art{width:100%;height:100%}
+.doors .door-pet .f-art .t-art{width:64.5%;height:86%}
+.doors .door-pet .f-art .t-art.t-pet{width:62.9%;height:88%}
+.t-pet svg.pet{animation:none}
+.feature:not(.door-pet) .f-art .t-pet{position:absolute;inset:6% 10%;height:auto;width:auto}
 </style>
 
 <div class="scene" aria-hidden="true"><span class="cloud k1"></span><span class="cloud k2"></span><span class="cloud k3"></span><span class="hill h1"></span><span class="hill h2"></span></div>
@@ -4427,11 +4440,11 @@ function viewHome(){
       ${profiles().length > 1 ? `<button class="who" data-act="who" aria-label="Oynayan: ${profName(me())}. Değiştirmek için dokun"><span class="emo" aria-hidden="true">${me().icon}</span><b>${profName(me())}</b></button>` : ''}
     </section>
     ${playHTML()}
-    ${groupsHTML((warmupReady() ? `<button class="warm-card" data-act="warmup" aria-label="Günün ısınması: kısa tekrar"><span class="w-ico" aria-hidden="true"><span class="emo">☀️</span></span><span class="w-text"><b>Günün ısınması</b><small>Kısa tekrar</small></span><span class="w-go" aria-hidden="true">${ICON.play}</span></button>` : '') + unitCardHTML())}
+    ${groupsHTML((warmupReady() ? `<button class="warm-card" data-act="warmup" aria-label="Günün ısınması: kısa tekrar"><span class="w-ico" aria-hidden="true">${artOr('sun', '☀️', '')}</span><span class="w-text"><b>Günün ısınması</b><small>Kısa tekrar</small></span><span class="w-go" aria-hidden="true">${ICON.play}</span></button>` : '') + unitCardHTML())}
     ${AGE79() ? `<div class="section-head"><h2>Dostum</h2><span class="en" lang="en">My pet</span></div>
     <div class="features">
       <button class="feature" data-act="pet" style="--cat:var(--c-pink)" aria-label="Minik Dostum: evcil hayvanına bak">
-        <span class="f-art" aria-hidden="true"><span class="emo f-main">${P.kind ? PET_KINDS[P.kind].icon : '🐶'}</span><span class="emo f-a">🦴</span><span class="emo f-b">🛁</span></span>
+        <span class="f-art" aria-hidden="true"><span class="t-art t-pet">${petSVG(P.kind || 'puppy')}</span></span>
         <span class="f-text"><span class="f-tag">Evcil dostum</span><b>${P.kind ? P.name : 'Minik Dostum'}</b><small>${petLine(P)}</small></span>
         <span class="f-play" aria-hidden="true">${ICON.play}</span>
       </button>
@@ -4444,7 +4457,7 @@ function playHTML(){
   const i = playTarget(); if (i < 0) return '';
   const st = PATH[i], G = GROUPS[st.g];
   return `<button class="play-big" data-act="play" data-i="${i}" style="--cat:var(${G.color})" aria-label="Oyna: ${G.tr}, ${st.gn + 1}. durak">
-    <span class="pb-art" aria-hidden="true"><span class="emo pb-g">${G.icon}</span><span class="emo pb-s">${st.icon}</span></span>
+    <span class="pb-art" aria-hidden="true">${TOPIC_ART[G.id] ? topicArt(G.id) : `<span class="emo pb-g">${G.icon}</span><span class="emo pb-s">${st.icon}</span>`}</span>
     <span class="pb-text"><b>Oyna</b><small>${G.tr}</small></span>
     <span class="pb-go" aria-hidden="true">${ICON.play}</span></button>`;
 }
@@ -11176,6 +11189,144 @@ function initTrail(){
   }
   if (window.ResizeObserver){ let w0 = road.clientWidth; const ro = new ResizeObserver(() => { if (!road.isConnected){ ro.disconnect(); return; } if (road.clientWidth === w0) return; w0 = road.clientWidth; draw(); if (!bub.classList.contains('walk')) place(restAt(kNow)); }); ro.observe(road); }
 }
+/* ---------- konu resimleri: uygulamaya özel düz (flat) vektör çizimler ----------
+   Tek elden, aynı çizgide: yumuşak yuvarlak biçimler, her nesnede bir ana renk + gölge tonu + küçük parlama, koyu lacivert ayrıntı.
+   64×64 alan; ana sayfa konu kartlarında, kapılarda, "Oyna" düğmesinde ve konu sayfası başlığında kullanılır. */
+const TOPIC_ART = (() => {
+  const R = '#F25F5C', Rd = '#CF4148', O = '#FF9F43', Od = '#E27D1E', Y = '#FFD23F', Yd = '#EDB01A', Yl = '#FFE78A',
+    G = '#5BC46A', Gd = '#3E9E50', T = '#36C2B4', Td = '#23988C', B = '#4D9CF5', Bd = '#2F78CF', Bl = '#B5DAFF',
+    P = '#9A7BF0', Pd = '#7457D6', K = '#FF8FC0', Kd = '#E56CA2', N = '#2B3760', S = '#FFCFA8', Sd = '#F2AB80',
+    W = '#FFFFFF', Wg = '#DFE8F4', Br = '#C08050', Brd = '#8C5532', Brl = '#EBC08E';
+  const svg = b => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" focusable="false">${b}</svg>`;
+  const sh = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${(rx / 7).toFixed(1)}" fill="#1E2A4A" opacity=".13"/>`;
+  const gl = (cx, cy, rx, ry, rot) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".5"${rot ? ` transform="rotate(${rot} ${cx} ${cy})"` : ''}/>`;
+  const txt = (x, y, s, t, c) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="${s}" fill="${c || W}">${t}</text>`;
+  const tile = (x, y, s, c, cd, t, fs) => `<rect x="${x}" y="${y + 3}" width="${s}" height="${s}" rx="${s / 4}" fill="${cd}"/><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s / 4}" fill="${c}"/>${txt(x + s / 2, y + s * .74, fs, t)}`;
+  const star = (cx, cy, r, c, rot) => { let d = ''; for (let i = 0; i < 10; i++){ const a = (rot || -90) * Math.PI / 180 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(2) + ' ' + (cy + q * Math.sin(a)).toFixed(2); } return `<path d="${d}Z" fill="${c}" stroke="${c}" stroke-width="1" stroke-linejoin="round"/>`; };
+  const spark = (cx, cy, r, c) => `<path d="M${cx} ${cy - r}Q${cx + r * .18} ${cy - r * .18} ${cx + r} ${cy}Q${cx + r * .18} ${cy + r * .18} ${cx} ${cy + r}Q${cx - r * .18} ${cy + r * .18} ${cx - r} ${cy}Q${cx - r * .18} ${cy - r * .18} ${cx} ${cy - r}Z" fill="${c}"/>`;
+  const book = (c, cd, a, b) => svg(`${sh(32, 56, 24)}<rect x="6" y="16" width="52" height="37" rx="5" fill="${cd}"/><rect x="6" y="14" width="52" height="37" rx="5" fill="${c}"/>
+    <path d="M10 15C17 13 25 13 31 16.5V49C25 46 17 46 10 47.5Z" fill="${W}"/><path d="M54 15C47 13 39 13 33 16.5V49C39 46 47 46 54 47.5Z" fill="${Wg}"/>
+    <rect x="31" y="16" width="2" height="33" fill="${cd}" opacity=".35"/>${txt(20.5, 37, a.length > 1 ? 13 : 16, a, N)}${txt(43.5, 37, b.length > 1 ? 13 : 16, b, N)}`);
+  const A = {
+    greetings: svg(`<path d="M11 18q-4 6 0 12M7 15q-6 9 0 18" stroke="${Bl}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M53 14q4 6 0 12" stroke="${Bl}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g transform="rotate(-14 33 36)"><rect x="12" y="29" width="7.5" height="18" rx="3.75" fill="${S}" transform="rotate(-38 15.75 38)"/>
+      <rect x="21" y="13" width="7" height="23" rx="3.5" fill="${S}"/><rect x="28.5" y="8.5" width="7" height="27" rx="3.5" fill="${S}"/><rect x="36" y="11" width="7" height="25" rx="3.5" fill="${S}"/><rect x="43" y="17" width="6.5" height="19" rx="3.25" fill="${Sd}"/>
+      <rect x="21" y="26" width="28.5" height="25" rx="11" fill="${S}"/><path d="M44 27.5a11 11 0 0 1 5.5 9.5v3a11 11 0 0 1-11 11h-4c6-2 9.5-8 9.5-15z" fill="${Sd}"/>
+      <rect x="20" y="49" width="30.5" height="9" rx="3.5" fill="${B}"/><rect x="20" y="54" width="30.5" height="4" rx="2" fill="${Bd}"/></g>`),
+    body: svg(`<circle cx="14" cy="37" r="4.5" fill="${Sd}"/><circle cx="50" cy="37" r="4.5" fill="${Sd}"/><circle cx="32" cy="36" r="19" fill="${S}"/>
+      <path d="M13.5 34C12.5 20 21 12 32 12S51.5 20 50.5 34C47 27.5 40 24.5 33 25.5 27 26.3 21 29 18 34.5Z" fill="${Br}"/><path d="M27 14c2-4.5 9-5.5 12-1" stroke="${Br}" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <ellipse cx="25" cy="37.5" rx="2.4" ry="3" fill="${N}"/><ellipse cx="39" cy="37.5" rx="2.4" ry="3" fill="${N}"/><circle cx="25.9" cy="36.4" r=".9" fill="${W}"/><circle cx="39.9" cy="36.4" r=".9" fill="${W}"/>
+      <circle cx="20.5" cy="44" r="3.2" fill="${K}" opacity=".55"/><circle cx="43.5" cy="44" r="3.2" fill="${K}" opacity=".55"/><path d="M27 45.5q5 5 10 0" stroke="${N}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`),
+    play: svg(`<circle cx="18" cy="20" r="7.5" fill="${Br}"/><circle cx="46" cy="20" r="7.5" fill="${Br}"/><circle cx="18" cy="20" r="3.8" fill="${Brl}"/><circle cx="46" cy="20" r="3.8" fill="${Brl}"/>
+      <circle cx="32" cy="35" r="19.5" fill="${Br}"/><path d="M44 21a19.5 19.5 0 0 1-9 33.3c8-5 11-14 9-33.3z" fill="${Brd}" opacity=".35"/><ellipse cx="32" cy="42.5" rx="9.5" ry="7.5" fill="${Brl}"/>
+      <ellipse cx="32" cy="39" rx="3.6" ry="2.6" fill="${N}"/><path d="M32 41.5v2.6M28.8 44.6q3.2 2.6 6.4 0" stroke="${N}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <circle cx="24.5" cy="31" r="2.5" fill="${N}"/><circle cx="39.5" cy="31" r="2.5" fill="${N}"/>${gl(23, 22.5, 5, 2.6, -20)}`),
+    home: svg(`${sh(32, 56, 23)}<rect x="40" y="13" width="7" height="14" rx="1.5" fill="${Rd}"/><rect x="15" y="28" width="34" height="27" rx="2" fill="#FFE2B8"/><rect x="40" y="28" width="9" height="27" fill="#F5CC93"/>
+      <path d="M10 31 32 12.5 54 31Z" fill="${R}" stroke="${R}" stroke-width="4" stroke-linejoin="round"/><path d="M15 31h34v3H15z" fill="${Rd}" opacity=".45"/>
+      <path d="M26.5 55V44a5.5 5.5 0 0 1 11 0v11z" fill="${B}"/><circle cx="34.5" cy="49.5" r="1.3" fill="${Y}"/><rect x="17.5" y="37" width="7" height="7" rx="1.5" fill="${Bl}"/><rect x="40.5" y="37" width="6.5" height="7" rx="1.5" fill="${Bl}"/>`),
+    routine: svg(`${sh(32, 57, 15)}<circle cx="17" cy="17" r="7.5" fill="${Y}"/><circle cx="47" cy="17" r="7.5" fill="${Y}"/><rect x="29.5" y="9" width="5" height="7" rx="2.5" fill="${Yd}"/>
+      <path d="M21 50l-4 6M43 50l4 6" stroke="${Rd}" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="35" r="19" fill="${R}"/><path d="M45 21a19 19 0 0 1-9 32.6c7-5 10-14 9-32.6z" fill="${Rd}" opacity=".5"/>
+      <circle cx="32" cy="35" r="14.5" fill="${W}"/><g fill="${N}"><circle cx="32" cy="23.6" r="1.4"/><circle cx="43.4" cy="35" r="1.4"/><circle cx="32" cy="46.4" r="1.4"/><circle cx="20.6" cy="35" r="1.4"/></g>
+      <path d="M32 35v-9M32 35l6.5 3.5" stroke="${N}" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="35" r="2.2" fill="${R}"/>`),
+    food: svg(`${sh(32, 57, 15)}<path d="M32 22C27 17 13 18 13.5 34c.5 14 9.5 23 18.5 19.5 9 3.5 18-5.5 18.5-19.5.5-16-13.5-17-18.5-12z" fill="${R}"/>
+      <path d="M40 20.5c7 .5 11 5.5 10.5 13.5-.5 12-7.5 21-14.5 20.6 7-5 11-14 9-23-1-5-3-8.6-5-11.1z" fill="${Rd}" opacity=".55"/>${gl(21, 30, 3.2, 5.8, 25)}
+      <path d="M32 22c0-5 1-9 3-11" stroke="${Brd}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M34 16c4-7 12-7 14-4-3 5-9 6-14 4z" fill="${G}"/><path d="M35 15.5c4-2 8-3 12-3.5" stroke="${Gd}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`),
+    vehicles: svg(`${sh(32, 54, 25)}<path d="M17 33l6.5-11.5c.8-1.3 2.1-2 3.5-2h13c1.6 0 3 .9 3.7 2.3L49 33z" fill="${R}"/><path d="M21.5 32 26 23.5h5V32zM33.5 23.5h6l4.5 8.5H33.5z" fill="${Bl}"/>
+      <rect x="7" y="31" width="50" height="15" rx="6" fill="${R}"/><rect x="7" y="40" width="50" height="6" rx="3" fill="${Rd}" opacity=".6"/><path d="M32 32v11" stroke="${Rd}" stroke-width="1.6"/>
+      <rect x="51" y="34" width="5" height="4" rx="2" fill="${Y}"/><rect x="8" y="34" width="3" height="4" rx="1.5" fill="${O}"/>
+      <circle cx="19" cy="46" r="6.8" fill="${N}"/><circle cx="45" cy="46" r="6.8" fill="${N}"/><circle cx="19" cy="46" r="2.7" fill="${Wg}"/><circle cx="45" cy="46" r="2.7" fill="${Wg}"/>`),
+    jobs: svg(`${sh(32, 53, 23)}<path d="M13 42c0-15 8-25 19-25s19 10 19 25z" fill="${Y}"/><path d="M41.5 20.5c6 4 9.5 12 9.5 21.5h-6c0-9-1.2-16-3.5-21.5z" fill="${Yd}" opacity=".8"/>
+      <path d="M28 17.7c2.6-.9 5.4-.9 8 0V42h-8z" fill="${Yl}"/>${gl(20.5, 30, 2.4, 5, 25)}<rect x="7" y="40" width="50" height="8.5" rx="4.25" fill="${Yd}"/><rect x="7" y="40" width="50" height="3.5" rx="1.75" fill="${Y}"/>`),
+    animals: svg(`<path d="M14.5 28 17 9.5 30 20.5zM49.5 28 47 9.5 34 20.5z" fill="${O}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M18.5 22l1-8 6 5.5zM45.5 22l-1-8-6 5.5z" fill="${K}"/>
+      <ellipse cx="32" cy="36.5" rx="20.5" ry="17.5" fill="${O}"/><path d="M28.5 19.6v6M32 19v7M35.5 19.6v6" stroke="${Od}" stroke-width="2.3" stroke-linecap="round"/><ellipse cx="32" cy="44" rx="8.5" ry="6" fill="#FFE6C9"/>
+      <ellipse cx="24" cy="35.5" rx="2.6" ry="3.4" fill="${N}"/><ellipse cx="40" cy="35.5" rx="2.6" ry="3.4" fill="${N}"/><circle cx="24.9" cy="34.4" r=".9" fill="${W}"/><circle cx="40.9" cy="34.4" r=".9" fill="${W}"/>
+      <path d="M30 40.5h4l-2 2.4z" fill="${Kd}" stroke="${Kd}" stroke-width="1" stroke-linejoin="round"/><path d="M32 43v1.4M29.4 45.6q2.6 1.8 2.6-1.2 0 3 2.6 1.2" stroke="${N}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M11 40.5l8.5 1.2M11 45.5l8.5-1.3M53 40.5l-8.5 1.2M53 45.5l-8.5-1.3" stroke="${N}" stroke-width="1.4" opacity=".35" stroke-linecap="round"/>`),
+    sea: svg(`<circle cx="52" cy="13" r="3.2" stroke="${Bl}" stroke-width="2" fill="none"/><circle cx="57" cy="22" r="2" stroke="${Bl}" stroke-width="1.8" fill="none"/><circle cx="46" cy="7" r="1.7" stroke="${Bl}" stroke-width="1.6" fill="none"/>
+      <path d="M43 32 57 21c1.8 7 1.8 15 0 22z" fill="${Od}"/><path d="M22 21c3-7.5 13-7.5 16 0zM24 43c3 5.5 9 5.5 12 0z" fill="${Od}"/><ellipse cx="29" cy="32" rx="18.5" ry="13" fill="${O}"/>
+      <path d="M21.5 20.3c3 7 3 16.4 0 23.4l4.6.9c3-7.2 3-17.6 0-24.8zM35.5 19.6c3 7.4 3 17.4 0 24.8l4.3-1.2c2.4-6.6 2.4-15.8 0-22.4z" fill="${W}"/>
+      <circle cx="16.5" cy="29" r="3.8" fill="${W}"/><circle cx="16.9" cy="29.3" r="2.1" fill="${N}"/><path d="M11 35.5q2 1.3 4 0" stroke="${Od}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`),
+    bugs: svg(`${sh(32, 56, 17)}<path d="M27 17c-2-5-5-7.5-8-7.5M37 17c2-5 5-7.5 8-7.5" stroke="${N}" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="19" cy="9.5" r="2.4" fill="${N}"/><circle cx="45" cy="9.5" r="2.4" fill="${N}"/>
+      <circle cx="32" cy="23" r="9.5" fill="${N}"/><circle cx="28" cy="20.5" r="1.9" fill="${W}"/><circle cx="36" cy="20.5" r="1.9" fill="${W}"/><circle cx="32" cy="38" r="17.5" fill="${R}"/>
+      <path d="M45 26a17.5 17.5 0 0 1-9 29.4c6-5 9.5-13 9-29.4z" fill="${Rd}" opacity=".5"/><path d="M32 21.5V55.4" stroke="${N}" stroke-width="2.4"/>
+      <g fill="${N}"><circle cx="24" cy="31" r="3.5"/><circle cx="40" cy="31" r="3.5"/><circle cx="22.5" cy="42.5" r="3"/><circle cx="41.5" cy="42.5" r="3"/><circle cx="27" cy="50.5" r="2.4"/><circle cx="37" cy="50.5" r="2.4"/></g>${gl(23.5, 25.5, 3.2, 1.7, -35)}`),
+    nature: svg(`<g stroke="${Y}" stroke-width="3.5" stroke-linecap="round"><path d="M23 5v4M23 39v-4M6 22h4M40 22h-4M11 10l2.8 2.8M35 10l-2.8 2.8M11 34l2.8-2.8M35 34l-2.8-2.8"/></g><circle cx="23" cy="22" r="10.5" fill="${Y}"/><path d="M30 14a10.5 10.5 0 0 1-9 18.4c5.5-3 8.6-9 9-18.4z" fill="${Yd}" opacity=".6"/>
+      <circle cx="30" cy="40" r="9" fill="${Wg}"/><circle cx="41.5" cy="35.5" r="11.5" fill="${W}"/><circle cx="30" cy="39" r="8.6" fill="${W}"/><circle cx="51" cy="43" r="7" fill="${W}"/><circle cx="22" cy="45" r="6.2" fill="${W}"/>
+      <rect x="22" y="43" width="29" height="8.2" rx="4.1" fill="${W}"/><rect x="22" y="47.6" width="30" height="3.6" rx="1.8" fill="${Wg}"/>`),
+    seasons: svg(`${sh(32, 57, 17)}<g transform="translate(25 31) rotate(-32)"><path d="M0-21C11-12 11 9 0 21-11 9-11-12 0-21z" fill="${O}"/><path d="M0-21C11-12 11 9 0 21 5 8 6-9 0-21z" fill="${Od}" opacity=".55"/><path d="M0-16V25M0-6l-5-4M0 2l-6-4M0 9l5-4M0 1l5-4" stroke="${Od}" stroke-width="1.6" stroke-linecap="round" fill="none"/></g>
+      <g transform="translate(40 34) rotate(28)"><path d="M0-19C10-11 10 8 0 19-10 8-10-11 0-19z" fill="${R}"/><path d="M0-19C10-11 10 8 0 19 4.5 7 5.5-8 0-19z" fill="${Rd}" opacity=".5"/><path d="M0-14V23M0-5l-4.5-3.5M0 3l-5-3.5M0 9l4.5-3.5" stroke="${Rd}" stroke-width="1.6" stroke-linecap="round" fill="none"/></g>`),
+    space: svg(`${spark(13, 15, 5, Y)}${spark(52, 11, 3.6, Y)}${spark(53, 50, 4.2, Yl)}${spark(10, 47, 2.6, Yl)}
+      <ellipse cx="32" cy="34" rx="25" ry="7.5" transform="rotate(-18 32 34)" fill="none" stroke="${Yd}" stroke-width="4"/><circle cx="32" cy="34" r="14.5" fill="${P}"/>
+      <path d="M41 23a14.5 14.5 0 0 1-8 25.5c5.5-4.5 8.5-12 8-25.5z" fill="${Pd}" opacity=".6"/><path d="M18.5 30c7.5 3.2 19.5 3.2 27-2" stroke="${Pd}" stroke-width="3" fill="none" opacity=".7"/>${gl(26, 27, 4, 2.4, -25)}
+      <path d="M7 34A25 7.5 0 0 0 57 34" transform="rotate(-18 32 34)" fill="none" stroke="${Y}" stroke-width="4" stroke-linecap="round"/>`),
+    special: svg(`<path d="M20 40c2 8 8 12 12 18M44 40c-2 8-8 12-12 18M32 36v22" stroke="#9AA6C4" stroke-width="1.6" fill="none"/>
+      <ellipse cx="19.5" cy="27" rx="9.5" ry="11.5" fill="${B}"/><path d="M18 38h3l-1.5 3z" fill="${Bd}"/><ellipse cx="44.5" cy="27" rx="9.5" ry="11.5" fill="${Y}"/><path d="M43 38h3l-1.5 3z" fill="${Yd}"/>
+      <ellipse cx="32" cy="22" rx="10.5" ry="12.5" fill="${R}"/><path d="M30.5 34.4h3L32 37.4z" fill="${Rd}"/>${gl(15.5, 21, 2, 3.5, 20)}${gl(40.5, 21, 2, 3.5, 20)}${gl(27.5, 15.5, 2.2, 3.8, 20)}`),
+    colors: svg(`${sh(32, 57, 23)}<path d="M33 9 52 42H14z" fill="${Y}" stroke="${Y}" stroke-width="5" stroke-linejoin="round"/><path d="M33 9l19 33h-9z" fill="${Yd}" opacity=".6" stroke="${Yd}" stroke-width="0"/>
+      <rect x="30" y="30" width="23" height="23" rx="5.5" fill="${B}"/><rect x="30" y="47" width="23" height="6" rx="3" fill="${Bd}" opacity=".7"/><circle cx="22" cy="42" r="12.5" fill="${R}"/><path d="M30 33a12.5 12.5 0 0 1-9 21.4c5-3 8.5-9 9-21.4z" fill="${Rd}" opacity=".55"/>${gl(17.5, 37, 2.6, 4, 30)}`),
+    numbers: svg(`${sh(32, 58, 24)}${tile(22, 12, 20, B, Bd, '2', 16)}${tile(9, 34, 20, R, Rd, '1', 16)}${tile(35, 34, 20, G, Gd, '3', 16)}`),
+    numbers20: svg(`${sh(36, 58, 20)}<g transform="rotate(-12 21 25)">${tile(8, 11, 25, Y, Yd, '11', 15)}</g>${tile(24, 23, 31, T, Td, '20', 21)}`),
+    numbers30: svg(`${sh(32, 58, 22)}<path d="M15 52l-3 5M49 52l3 5" stroke="${Brd}" stroke-width="3.5" stroke-linecap="round"/><rect x="9" y="10" width="46" height="43" rx="5" fill="${Br}"/><rect x="13.5" y="14.5" width="37" height="34" rx="2" fill="#FFF3E2"/>
+      <path d="M13.5 23H50.5M13.5 32H50.5M13.5 41H50.5" stroke="#C9B39A" stroke-width="2"/>
+      <g fill="${R}"><ellipse cx="18.5" cy="23" rx="3.6" ry="4.2"/><ellipse cx="25.5" cy="23" rx="3.6" ry="4.2"/><ellipse cx="32.5" cy="23" rx="3.6" ry="4.2"/></g>
+      <g fill="${B}"><ellipse cx="18.5" cy="32" rx="3.6" ry="4.2"/><ellipse cx="25.5" cy="32" rx="3.6" ry="4.2"/><ellipse cx="45.5" cy="32" rx="3.6" ry="4.2"/></g>
+      <g fill="${Y}"><ellipse cx="18.5" cy="41" rx="3.6" ry="4.2"/><ellipse cx="38.5" cy="41" rx="3.6" ry="4.2"/><ellipse cx="45.5" cy="41" rx="3.6" ry="4.2"/></g>`),
+    opposites: svg(`${sh(32, 57, 22)}<circle cx="32" cy="22" r="10" fill="${R}"/><path d="M22.5 19.5c5 4 14 4 19-1.5" stroke="${W}" stroke-width="2.6" fill="none" stroke-linecap="round"/>${gl(27, 16, 2.8, 1.6, -25)}
+      <path d="M14 31l5.5-6h25l5.5 6z" fill="${Brd}"/><path d="M14 31 6 26l6.5-4.5L19.5 25zM50 31l8-5-6.5-4.5L44.5 25z" fill="#F2CC9C"/>
+      <rect x="14" y="30" width="36" height="25" rx="2" fill="${Brl}"/><rect x="38" y="30" width="12" height="25" fill="#D9A26C"/><rect x="29" y="30" width="6" height="10" fill="#FBE6C8"/>`),
+    letters: (() => { const blk = (x, y, s, c, cd, l) => `<path d="M${x} ${y}l5-5h${s}l-5 5z" fill="${c}" opacity=".7"/><path d="M${x + s} ${y}l5-5v${s}l-5 5z" fill="${cd}"/><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="2" fill="${c}"/><rect x="${x + 3.5}" y="${y + 3.5}" width="${s - 7}" height="${s - 7}" rx="2" fill="none" stroke="#fff" stroke-width="1.6" opacity=".5"/>${txt(x + s / 2, y + s * .76, 16, l)}`;
+      return svg(`${sh(33, 58, 25)}${blk(8, 36, 21, R, Rd, 'A')}${blk(31, 36, 21, B, Bd, 'B')}${blk(19.5, 13, 21, G, Gd, 'C')}`); })(),
+    write100: svg(`<path d="M9 53c5-8 9 4 14-4 4-6 7 3 11-2" stroke="${B}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <g transform="rotate(-40 32 32) translate(2 -3)"><path d="M14 27 4.5 32 14 37z" fill="${Brl}"/><path d="M7.8 30.3 4.5 32l3.3 1.7z" fill="${N}"/><rect x="14" y="27" width="30" height="10" fill="${Y}"/><rect x="14" y="33.4" width="30" height="3.6" fill="${Yd}"/>
+      <rect x="44" y="27" width="5" height="10" fill="#C9D3E6"/><rect x="49" y="27" width="8" height="10" rx="3.5" fill="${K}"/></g>`),
+    read1: book(T, Td, 'a', 'b'), read2: book(K, Kd, 'e', 'i'), read3: book(B, Bd, 'sh', 'ch'), read4: book(O, Od, 'w', 'y'),
+    school: svg(`${sh(32, 57, 24)}<path d="M32 4v11" stroke="${N}" stroke-width="1.8" stroke-linecap="round"/><path d="M32 5h10l-2.6 2.8L42 10.6H32z" fill="${R}"/>
+      <rect x="11" y="26" width="42" height="29" rx="1.5" fill="${O}"/><rect x="42" y="26" width="11" height="29" fill="${Od}" opacity=".55"/><path d="M8 28 32 14l24 14z" fill="${R}" stroke="${R}" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="32" cy="23.5" r="4.2" fill="${W}"/><path d="M32 23.5v-2.6M32 23.5l1.8 1.1" stroke="${N}" stroke-width="1.3" stroke-linecap="round"/>
+      <rect x="15" y="31" width="7.5" height="7" rx="1.4" fill="${Bl}"/><rect x="41.5" y="31" width="7.5" height="7" rx="1.4" fill="${Bl}"/><rect x="15" y="43" width="7.5" height="7" rx="1.4" fill="${Bl}"/><rect x="41.5" y="43" width="7.5" height="7" rx="1.4" fill="${Bl}"/>
+      <path d="M26 55V43.5a6 6 0 0 1 12 0V55z" fill="${B}"/><path d="M32 39v16" stroke="${Bd}" stroke-width="1.5"/>`),
+    classroom: svg(`<path d="M18 50l-4 8M46 50l4 8" stroke="${Brd}" stroke-width="3.5" stroke-linecap="round"/><rect x="7" y="11" width="50" height="38" rx="4.5" fill="${Br}"/><rect x="11.5" y="15.5" width="41" height="29" rx="2" fill="#2F7D5B"/>
+      ${txt(32, 36, 14, '1+2=3', '#F1FFF6')}<rect x="9" y="46.5" width="46" height="4" rx="2" fill="${Brd}"/><rect x="40" y="44" width="8" height="2.8" rx="1.4" fill="${W}"/>`),
+    clock: svg(`${sh(32, 59, 15)}<circle cx="32" cy="32" r="23" fill="${P}"/><path d="M48 16a23 23 0 0 1-12 38.7c9-6.5 13.5-17 12-38.7z" fill="${Pd}" opacity=".55"/><circle cx="32" cy="32" r="18" fill="${W}"/>
+      <g stroke="${N}" stroke-linecap="round"><path d="M32 16.5v3.5M47.5 32H44M32 47.5V44M16.5 32H20" stroke-width="2.4"/><path d="M39.8 18.6l-1 1.7M45.4 24.2l-1.7 1M45.4 39.8l-1.7-1M39.8 45.4l-1-1.7M24.2 45.4l1-1.7M18.6 39.8l1.7-1M18.6 24.2l1.7 1M24.2 18.6l1 1.7" stroke-width="1.4" opacity=".55"/>
+      <path d="M32 32h9M32 32V20.5" stroke-width="3"/></g><circle cx="32" cy="32" r="2.3" fill="${R}"/>`),
+    town: svg(`${sh(31, 57, 25)}<path d="M52 40v15" stroke="${Brd}" stroke-width="2.8" stroke-linecap="round"/><circle cx="52" cy="34.5" r="7.5" fill="${G}"/><path d="M57.5 30a7.5 7.5 0 0 1-6 12c3.5-2.5 5.5-6.5 6-12z" fill="${Gd}" opacity=".6"/>
+      <rect x="7" y="21" width="38" height="34" rx="1.5" fill="#FFE2B8"/><rect x="5" y="16" width="42" height="7" rx="2" fill="${P}"/>
+      ${[0, 1, 2, 3, 4, 5].map(k => `<rect x="${7 + k * 6.33}" y="23" width="6.33" height="8" fill="${k % 2 ? W : R}"/><circle cx="${10.17 + k * 6.33}" cy="31" r="3.17" fill="${k % 2 ? W : R}"/>`).join('')}
+      <rect x="11" y="39" width="15" height="10" rx="1.5" fill="${Bl}"/><path d="M18.5 39v10" stroke="${W}" stroke-width="1.4"/><rect x="31" y="38" width="10" height="17" rx="1.5" fill="${B}"/><circle cx="38.5" cy="47" r="1.2" fill="${Y}"/>`),
+    family: svg(`${sh(32, 58, 26)}<path d="M10 56V43a9 9 0 0 1 18 0v13z" fill="${B}"/><circle cx="19" cy="25" r="7" fill="${S}"/><path d="M12.2 23.5c.5-5.5 4-8.2 7.6-8.2 3.4 0 6.6 2.3 6.9 7.4-3-2.2-8-2.6-14.5.8z" fill="${N}"/>
+      <path d="M36 56V43a9 9 0 0 1 18 0v13z" fill="${K}"/><path d="M37.2 31c-1.2-10 2.3-15.6 7.8-15.6s9 5.6 7.8 15.6z" fill="${Br}"/><circle cx="45" cy="25" r="7" fill="${S}"/><path d="M38.2 23.5c1-4.6 3.8-6.8 6.8-6.8s5.8 2.2 6.8 6.8c-3.5-1.4-9-1.6-13.6 0z" fill="${Br}"/>
+      <path d="M25 57v-7a7 7 0 0 1 14 0v7z" fill="${Y}"/><circle cx="32" cy="38" r="5.8" fill="${S}"/><path d="M26.4 37c.3-4.2 2.8-6.4 5.6-6.4s5.3 2.2 5.6 6.4c-2.4-1.5-7-1.7-11.2 0z" fill="${Brd}"/>
+      <g fill="${N}"><circle cx="16.6" cy="26" r="1.1"/><circle cx="21.4" cy="26" r="1.1"/><circle cx="42.6" cy="26" r="1.1"/><circle cx="47.4" cy="26" r="1.1"/><circle cx="30" cy="38.8" r=".95"/><circle cx="34" cy="38.8" r=".95"/></g>`),
+    sun: svg(`<g stroke="${Y}" stroke-width="4" stroke-linecap="round"><path d="M32 4v6M32 60v-6M4 32h6M60 32h-6M12.2 12.2l4.2 4.2M51.8 12.2l-4.2 4.2M12.2 51.8l4.2-4.2M51.8 51.8l-4.2-4.2"/></g><circle cx="32" cy="32" r="15" fill="${Y}"/>
+      <path d="M42.5 21.3a15 15 0 0 1-12.5 25.6c8-4 12.4-12.6 12.5-25.6z" fill="${Yd}" opacity=".6"/><circle cx="26.5" cy="30" r="1.8" fill="${N}"/><circle cx="37.5" cy="30" r="1.8" fill="${N}"/><path d="M27 36q5 4.5 10 0" stroke="${N}" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="23" cy="35" r="2.4" fill="${O}" opacity=".5"/><circle cx="41" cy="35" r="2.4" fill="${O}" opacity=".5"/>`),
+    sp_newyear: svg(`${sh(32, 58, 17)}<rect x="28.5" y="49" width="7" height="8" rx="1.5" fill="${Brd}"/><path d="M32 26 54 50H10z" fill="${G}" stroke="${G}" stroke-width="3" stroke-linejoin="round"/><path d="M32 17 49 37H15z" fill="${G}" stroke="${G}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M32 10 44 25H20z" fill="${G}" stroke="${G}" stroke-width="3" stroke-linejoin="round"/><path d="M32 10l12 15h-6zM32 17l17 20h-7zM32 26l22 24h-8z" fill="${Gd}" opacity=".45"/>
+      <circle cx="26" cy="24" r="2.2" fill="${R}"/><circle cx="38" cy="33" r="2.4" fill="${Y}"/><circle cx="23" cy="44" r="2.6" fill="${B}"/><circle cx="41" cy="46" r="2.4" fill="${R}"/><circle cx="31" cy="39" r="2.2" fill="${K}"/>${star(32, 8.5, 6, Y)}`),
+    sp_winter: svg(`${sh(32, 59, 15)}<circle cx="32" cy="45" r="13.5" fill="${W}"/><path d="M42 36a13.5 13.5 0 0 1-8 22.4c5.5-4 8.5-11 8-22.4z" fill="${Wg}"/><circle cx="32" cy="23" r="9.5" fill="${W}"/><path d="M38.5 16.5a9.5 9.5 0 0 1-5 16c3.6-3 5.4-8 5-16z" fill="${Wg}"/>
+      <rect x="25" y="5" width="14" height="10" rx="1.5" fill="${N}"/><rect x="21.5" y="13.5" width="21" height="3.4" rx="1.7" fill="${N}"/><rect x="25" y="10.5" width="14" height="2.6" fill="${R}"/>
+      <circle cx="28.5" cy="21.5" r="1.4" fill="${N}"/><circle cx="35.5" cy="21.5" r="1.4" fill="${N}"/><path d="M32 24.2l7 1.6-7 1.6z" fill="${O}" stroke="${O}" stroke-width="1" stroke-linejoin="round"/>
+      <rect x="22.5" y="30.5" width="19" height="5" rx="2.5" fill="${R}"/><rect x="34" y="32" width="5" height="11" rx="2.2" fill="${Rd}"/><circle cx="32" cy="42" r="1.5" fill="${N}"/><circle cx="32" cy="48.5" r="1.5" fill="${N}"/>`),
+    sp_eid1: svg(`${sh(32, 52, 20)}<path d="M19 32 7 23.5l2.5 8.5L7 40.5zM45 32l12-8.5-2.5 8.5 2.5 8.5z" fill="${K}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M19 32l-8 6.4 1.5-6.4zM45 32l8 6.4-1.5-6.4z" fill="${Kd}" opacity=".6"/>
+      <circle cx="32" cy="32" r="14" fill="${R}"/><path d="M25 20c8 3 10 17 3 25M35 18.5c7 4.5 8 17 1.5 26" stroke="${W}" stroke-width="3" fill="none" opacity=".85" stroke-linecap="round"/>${gl(25, 24, 3, 1.8, -35)}`),
+    sp_kids: svg(`<path d="M32 46c-4 4 4 7 0 12" stroke="${N}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M29 50l3 .5-.5 3zM32.5 55l3 .3-.6 2.8z" fill="${Y}"/>
+      <path d="M32 5 14 25h18z" fill="${R}"/><path d="M32 5l18 20H32z" fill="${Y}"/><path d="M14 25l18 22V25z" fill="${B}"/><path d="M50 25 32 47V25z" fill="${G}"/>
+      <path d="M32 5v42M14 25h36" stroke="${N}" stroke-width="1.4" opacity=".35"/>`),
+    sp_eid2: svg(`${sh(32, 57, 20)}<g fill="${N}"><rect x="22" y="43" width="3.6" height="13" rx="1.8"/><rect x="28" y="44" width="3.6" height="12" rx="1.8"/><rect x="38" y="44" width="3.6" height="12" rx="1.8"/><rect x="44" y="43" width="3.6" height="13" rx="1.8"/></g>
+      <g fill="${Wg}"><circle cx="24" cy="38" r="9"/><circle cx="35" cy="42" r="10"/><circle cx="46" cy="40" r="7.5"/></g><g fill="${W}"><circle cx="24" cy="34" r="9"/><circle cx="33" cy="29" r="10"/><circle cx="43" cy="31" r="9"/><circle cx="48" cy="38" r="7"/><circle cx="35" cy="39" r="10"/><circle cx="25" cy="40" r="7.5"/></g>
+      <ellipse cx="14.5" cy="34" rx="7" ry="8.5" fill="${N}"/><ellipse cx="20" cy="28" rx="4.5" ry="2.2" fill="${N}" transform="rotate(25 20 28)"/><circle cx="17.5" cy="25.5" r="4.2" fill="${W}"/><circle cx="12.5" cy="32.5" r="1.4" fill="${W}"/>`),
+    sp_summer: svg(`<ellipse cx="32" cy="55" rx="26" ry="5.5" fill="#F5CF94"/><path d="M32 20v35" stroke="${Brd}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M7 27Q13.25 22.5 19.5 27 25.75 22.5 32 27 38.25 22.5 44.5 27 50.75 22.5 57 27 54.5 12 32 7 9.5 12 7 27z" fill="${R}"/><path d="M32 7c-5 4-9.5 11-12.5 20Q25.75 22.5 32 27zM32 7c5 4 9.5 11 12.5 20Q50.75 22.5 57 27 56 18 49 13 41 8 32 7z" fill="${W}"/>
+      ${spark(53, 44, 3, Y)}`),
+    sp_republic: svg(`<path d="M13 8v51" stroke="#9AA6C4" stroke-width="3" stroke-linecap="round"/><circle cx="13" cy="7" r="2.8" fill="${Yd}"/>
+      <path d="M14.5 11C25 8 33 14 43 11c4.5-1.3 8-1.3 12 0v29c-4-1.3-7.5-1.3-12 0-10 3-18-3-28.5 0z" fill="#E30A17"/><path d="M14.5 33c10.5-3 18.5 3 28.5 0 4.5-1.3 8-1.3 12 0v7c-4-1.3-7.5-1.3-12 0-10 3-18-3-28.5 0z" fill="#B8000E" opacity=".35"/>
+      <circle cx="29" cy="25.5" r="8" fill="${W}"/><circle cx="31" cy="25.5" r="6.4" fill="#E30A17"/>${star(39.5, 25.5, 3.6, W, 180)}`)
+  };
+  return A;
+})();
+const topicArt = id => TOPIC_ART[id] ? `<span class="t-art" aria-hidden="true">${TOPIC_ART[id]}</span>` : '';
+// Resim varsa çizim, yoksa eski simge.
+const artOr = (id, emo, cls) => TOPIC_ART[id] ? topicArt(id) : `<span class="${cls} emo">${emo}</span>`;
 // Ana sayfa: hikâyeler (maceralar ve uyku masalları) ayrı ve öndedir; konular benzerleriyle başlıklar altında toplanır.
 const HOME_SECTIONS = [
   { tr: 'Ben ve evim', en: 'Me and my home', ids: ['greetings', 'body', 'play', 'home', 'routine', 'food', 'vehicles', 'jobs'] },
@@ -11185,7 +11336,7 @@ const HOME_SECTIONS = [
 function gcardHTML(G, story){
   const n = G.stops.length, d = G.stops.filter(id => pathRec().ok[id]).length;
   return `<button class="gcard${story ? ' scard' : ''}${d >= n ? ' complete' : ''}" data-act="group" data-g="${G.id}" style="--cat:var(${G.color})" aria-label="${G.tr}: ${d} / ${n} ${story ? 'kitap' : 'durak'}">
-    ${story ? sbPlate(PATH.find(st => st.id === G.stops[0]).story.cover, true) : `<span class="g-well" aria-hidden="true"><span class="g-ico emo">${G.icon}</span></span>`}<b>${G.tr}</b><small lang="en">${G.en}</small>
+    ${story ? sbPlate(PATH.find(st => st.id === G.stops[0]).story.cover, true) : `<span class="g-well" aria-hidden="true">${artOr(G.id, G.icon, 'g-ico')}</span>`}<b>${G.tr}</b><small lang="en">${G.en}</small>
     ${d >= n ? `<span class="g-gift emo" aria-hidden="true">${G.gift}</span>` : pathRec().known[G.id] ? '<span class="g-know">✓ Biliyor</span>' : ''}<span class="g-bar" aria-hidden="true"><i style="width:${Math.round(d / n * 100)}%"></i></span><span class="g-n">${d} / ${n}</span></button>`;
 }
 function groupsHTML(extra){
@@ -11208,7 +11359,7 @@ function groupsHTML(extra){
   return `<div id="groups" class="kid">
     <div class="doors">${gcardHTML(by('adventure'), true)}${gcardHTML(by('bedtime'), true)}
       <button class="feature door-pet" data-act="pet" style="--cat:var(--c-pink)" aria-label="Minik Dostum: evcil hayvanına bak">
-        <span class="f-art" aria-hidden="true"><span class="emo f-main">${P.kind ? PET_KINDS[P.kind].icon : '🐶'}</span></span>
+        <span class="f-art" aria-hidden="true"><span class="t-art t-pet">${petSVG(P.kind || 'puppy')}</span></span>
         <b>${P.kind ? P.name : 'Dostum'}</b><small>${petLine(P)}</small></button>${specialDoorHTML()}</div>
     ${extra ? `<div class="extras">${extra}</div>` : ''}
     <div class="section-head"><h2>Konular</h2></div>
@@ -11227,7 +11378,7 @@ function viewGroup(gid){
   lastGroup = gid;
   const d = G.stops.filter(id => pathRec().ok[id]).length;
   app.innerHTML = `<div class="group-head" style="--cat:var(${G.color})"><button class="back-btn" data-act="home" aria-label="Konulara dön">${ICON.back}</button>
-    <span class="g-ico emo" aria-hidden="true">${G.icon}</span><div class="g-title"><h2>${G.tr}</h2><span class="en" lang="en">${G.en}</span></div><span class="learned">${d} / ${G.stops.length}</span></div>
+    ${TOPIC_ART[G.id] ? `<span class="g-ico g-art">${topicArt(G.id)}</span>` : `<span class="g-ico emo" aria-hidden="true">${G.icon}</span>`}<div class="g-title"><h2>${G.tr}</h2><span class="en" lang="en">${G.en}</span></div><span class="learned">${d} / ${G.stops.length}</span></div>
     ${gid === 'adventure' || gid === 'bedtime' ? libraryHTML(gid) : roadHTML(G.k)}
     ${gid !== 'adventure' && gid !== 'bedtime' && sheetWords('group', gid) ? `<div class="group-tools"><button class="btn small" data-act="sheet" data-from="group" data-g="${gid}">🖨️ Çalışma kâğıdı</button></div>` : ''}`;
   initTrail();
@@ -11396,7 +11547,7 @@ function unitWords(n){
 const knownWord = k => { const e = knowRec()[k]; return !!(e && Number(e.s) >= 3); };
 function unitCardHTML(){
   const U = unitOf(); if (!U) return '';
-  return `<button class="warm-card unit-card" data-act="unit" aria-label="Okulda: ${U.tr}, ${U.c}. sınıf"><span class="w-ico" aria-hidden="true"><span class="emo">${U.icon}</span></span><span class="w-text"><b>Okulda: ${U.tr}</b><small>${U.c}. sınıf · <span lang="en">${U.en}</span></small></span><span class="w-go" aria-hidden="true">${ICON.play}</span></button>`;
+  return `<button class="warm-card unit-card" data-act="unit" aria-label="Okulda: ${U.tr}, ${U.c}. sınıf"><span class="w-ico" aria-hidden="true">${artOr('school', U.icon, '')}</span><span class="w-text"><b>Okulda: ${U.tr}</b><small>${U.c}. sınıf · <span lang="en">${U.en}</span></small></span><span class="w-go" aria-hidden="true">${ICON.play}</span></button>`;
 }
 function viewUnit(){
   const U = unitOf(); if (!U){ go('home'); return; }
@@ -11404,11 +11555,11 @@ function viewUnit(){
   const words = U.w.map(k => WORD[k]), by = id => GROUPS.find(G => G.id === id), n = U.w.filter(knownWord).length;
   preloadPacks(words.map(w => w.cat && w.cat.id).filter(Boolean));
   app.innerHTML = `<div class="group-head unit-head" style="--cat:var(--c-blue)"><button class="back-btn" data-act="home" aria-label="Ana sayfaya dön">${ICON.back}</button>
-    <span class="g-ico emo" aria-hidden="true">${U.icon}</span><div class="g-title"><h2>${U.tr}</h2><span class="en" lang="en">${U.en}</span></div><span class="learned">${U.c}. sınıf</span></div>
+    <span class="g-ico g-art">${topicArt('school')}</span><div class="g-title"><h2>${U.tr}</h2><span class="en" lang="en">${U.en}</span></div><span class="learned">${U.c}. sınıf</span></div>
     <div class="unit-page">
       <p class="unit-sub">Okulda bu temada: ${U.sub}.</p>
       <button class="play-big unit-play" data-act="unitplay" style="--cat:var(--c-blue)" aria-label="Oyna: ${U.tr} kelimeleri">
-        <span class="pb-art" aria-hidden="true"><span class="emo pb-g">${U.icon}</span><span class="emo pb-s">⭐</span></span>
+        <span class="pb-art" aria-hidden="true">${artOr('school', U.icon, 'pb-g')}</span>
         <span class="pb-text"><b>Oyna</b><small>Temanın kelimeleri</small></span><span class="pb-go" aria-hidden="true">${ICON.play}</span></button>
       <div class="section-head"><h2>Kelimeler</h2><span class="en" lang="en">Words</span><span class="learned">${n} / ${words.length} biliyor</span></div>
       <div class="unit-words">${words.map(w => `<button class="r-item${knownWord(w.key) ? ' known' : ''}" data-act="uhear" data-key="${w.key}"><span class="pic" aria-hidden="true">${pic(w)}</span><b lang="en">${/^[a-z]{8,}$/i.test(say(w)) ? `<span class="lg">${say(w)}</span>` : say(w)}</b>${S.settings.showTr ? `<small>${w.tr}</small>` : ''}</button>`).join('')}</div>
@@ -11523,7 +11674,7 @@ function specialDoorHTML(){
   const i = PATH.findIndex(st => st.id === X.id); if (i < 0) return '';
   const st = PATH[i];
   return `<button class="feature door-pet door-sp" data-act="stop" data-i="${i}" style="--cat:var(--c-red)" aria-label="${X.tr}: özel gün kitabı">
-    <span class="f-art" aria-hidden="true"><span class="emo f-main">${st.icon}</span></span><b>${X.kisa || X.tr}</b></button>`;
+    <span class="f-art" aria-hidden="true">${artOr(st.id, st.icon, 'f-main')}</span><b>${X.kisa || X.tr}</b></button>`;
 }
 function knowsBoxHTML(){
   const ids = Object.keys(pathRec().known).filter(id => GROUPS.some(G => G.id === id)), G = id => GROUPS.find(x => x.id === id);
