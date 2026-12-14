@@ -29,8 +29,10 @@ const list = dir => fs.readdirSync(rel(dir)).sort();
 const CORE = ['index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
   ...list('art').filter(f => f.endsWith('.webp')).map(f => 'art/' + f),
-  'audio/us.json', 'audio/fx.json', 'audio/fx.mp3', 'audio/us-core.mp3'];
-const MORE = list('audio').filter(f => /^us-.+\.mp3$/.test(f) && f !== 'us-core.mp3').map(f => 'audio/' + f);
+  'audio/us.json', 'audio/fx.json', 'audio/fx.mp3', 'audio/us-core.mp3',
+  // Sonradan eklenen cümlelerin küçük paketi de açılışta yüklenir: ilk açılış internetsiz olsa da sessiz kalmasın.
+  ...(fs.existsSync(rel('audio/us-extra.mp3')) ? ['audio/us-extra.mp3'] : [])];
+const MORE = list('audio').filter(f => /^us-.+\.mp3$/.test(f) && !CORE.includes('audio/' + f)).map(f => 'audio/' + f);
 const FILES = {};
 for (const f of [...CORE, ...MORE]){
   const buf = fs.readFileSync(rel(f));

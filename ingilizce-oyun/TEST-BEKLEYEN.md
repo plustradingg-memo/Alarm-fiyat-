@@ -32,3 +32,9 @@
   - Hafif hareket: bulutlar `left` yerine transform; yağmur (pencere, gezi, hikâye) arka plan kaydırma yerine transform; güneşli pencere parıltısı gölge yerine saydamlık; sahil köpüğü/gök bulutları da transform (bu ikisi zaten gizli). Tekrarlı `petbob`/`petjump`, kullanılmayan `nopehead`/`showerdrip` silindi; `--ease-spring/--ease-snappy/--ease-out` eğri değişkenleri.
   - Tek kart dili: "Oyna", konu başlığı, ders kartları (öğe, seçim, kelime kartı, konuşma balonu, üst çubuk düğmeleri, ileri düğmesi) ve ipucu parıltısı ana sayfadaki gibi ince kenarlı, yumuşak gölgeli. Ana sayfa göğü yukarıdan aşağı açılan renk geçişi (koyu temada koyu).
   - Kısa denetim: 9 ders testi + 11 ekran/ana sayfa testi geçti; "ikinci gün sürükleyerek" ve "klavye: Tab" tek başına eski kodda da düşüyor (önceki teste bağlı), tam testte bakılacak. Önceki tam testte (b9bb693) tek hata: "Counting is fun!" klibi yok (ses kuyruğunda, eski cümle).
+
+## İnternetsiz ilk açılış: yeni cümle paketi (15 Aralık)
+- `us-extra.mp3` (sonradan eklenen cümleler, ~100 KB) açılışta yükleniyordu ama sw.js'in hemen inen listesinde (CORE) yoktu; web sürümü ilk kez internetsiz açılınca bu cümleler sessiz kalıyor, konsola hata düşüyordu.
+- `tools/make-sw.mjs`: paket varsa CORE'a eklenir, MORE'dan çıkar. sw.js yeniden üretildi.
+- Test: "Telefona kurma ve internetsiz kullanım" grubu 8/8 (önceden "yeni sürüm" adımı bu hata yüzünden düşüyordu; c20f1f9 öncesinde de düşüyordu).
+- Tam test (c20f1f9): 143/151. Kalan 7 hata kaydı henüz yapılmamış cümleler (hepsi `ses-uretim/gemini-is.json` kuyruğunda).
