@@ -28,6 +28,11 @@ hiçbir istek göndermez; ilerleme cihazda saklanır.
   için 1.0.2 ve sonrası derlemelerde çalışır; eski derlemede oyun mesajı gönderir ama kabuk yok sayar. Oyuncu
   atölyenin ⋯ menüsünden kapatabilir
 - Çentik ve alt çubuk alanı o anki ekranın rengini alır
+- İsimsiz kullanım sayaçları (1.0.3 ve sonrası): kabuk oyuna `window.__uygulamaPlatformu` (`ios`/`android`) ve
+  `window.__sayacKapali` (`__DEV__`) verir; oyundaki `js/sayac.js` olayları iziyo'nun Supabase projesine (`uyg_say`)
+  gönderir, panel https://planet-merge.expo.app/istatistik.html. Uygulamanın dışarıya yaptığı tek istek budur;
+  oyun internetsiz de oynanır. Beyanlar: gizlilik politikası, App Store "Ürün Etkileşimi → Analiz", Play "Uygulama
+  işlemleri → Analiz" (`scripts/play-veri-guvenligi.js`)
 - Oyun cihazın diliyle açılır (Türkçe ya da İngilizce); uygulama cihaz dilini oyuna iletir
 - Mağazada puan isteği: uygulama sürümünü (`app.json` → `expo.version`) oyuna `window.__uygulamaSurumu` olarak iletir.
   Oyun, en az 6 bölüm kazanılmışken üç yıldızlı bir galibiyette (sürüm başına bir kez) `puan` mesajı gönderir; uygulama
@@ -57,7 +62,7 @@ ray-arasi-mobil/
     ├── ios-yayinla.js      iPhone sürümünü hazırlar ve incelemeye gönderir
     ├── ios-inceleme-eki.js İncelemeye dosya ekler (ör. Apple'ın istediği ekran kaydı)
     ├── play-yayinla.js     Android sürümünü, mağaza metnini ve görselleri Google Play'e yükler
-    ├── play-veri-guvenligi.js  Google Play "Veri güvenliği" formunu doldurur (veri toplanmıyor)
+    ├── play-veri-guvenligi.js  Google Play "Veri güvenliği" formunu doldurur (isimsiz sayaçlar: uygulama işlemleri, analiz)
     └── durum.js            İki mağazanın durumunu okur (yalnızca okur)
 ```
 

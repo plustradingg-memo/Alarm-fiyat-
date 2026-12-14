@@ -928,6 +928,7 @@
       const paths = this.level.solution.filter((q) => q[0] !== 'set').map(([, raw]) => { const b0 = this.level.blds.find((b) => Math.hypot(b.ex - raw[0][0], b.ez - raw[0][1]) < 0.4), b1 = this.level.blds.find((b) => Math.hypot(b.ex - raw[raw.length - 1][0], b.ez - raw[raw.length - 1][1]) < 0.4); return LV.smoothStroke(raw.map(([x, z]) => ({ x, z })), b0 && { x: b0.ux, z: b0.uz }, b1 && { x: b1.ux, z: b1.uz }); });
       this.view.hint(paths);
       this.toast(RA.t('İpucu: {tip}', { tip: RA.lvYazi(this.level, 'tip') }));
+      if (RA.sayac) RA.sayac.ipucu(this.level);
       clearTimeout(this.hintT); this.hintT = setTimeout(() => this.view.hint(null), 6000);
     }
     // çözüm yollarını sırayla çiz (testler ve ipucu için)
@@ -1113,9 +1114,11 @@
         RA.audio.play('record'); this.view.confetti();
         this.endT = setTimeout(() => this.showCard('win', { stars, c2, c3, len, harca, peak, amb }), 700);
         if (RA.puan) RA.puan.kazandi(stars);
+        if (RA.sayac) RA.sayac.kazandi(this.level, stars);
       } else {
         RA.audio.play('end');
         this.endT = setTimeout(() => this.showCard('lose', h), 700);
+        if (RA.sayac) RA.sayac.kaybetti(this.level);
       }
     }
     // trafik haritası düğmesini hiç kullanmamış oyuncuya, ilk sıkışmada düğmeyi gösteren konuşma balonu

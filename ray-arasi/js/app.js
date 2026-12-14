@@ -110,6 +110,7 @@
       this.lv.resize(this.w, this.h);
       this.lv.open(id);
       this.lv.resize(this.w, this.h);
+      if (RA.sayac) RA.sayac.bolum(this.lv.level);
       this.acc = 0; this.last = performance.now();
     }
     openWorkshop(domain) {
@@ -122,6 +123,7 @@
       this.ws.resize(this.w, this.h);
       this.ws.open(domain);
       this.ws.resize(this.w, this.h);
+      if (RA.sayac) RA.sayac.atolye();
       this.acc = 0; this.last = performance.now();
     }
 

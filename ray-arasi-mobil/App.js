@@ -1,4 +1,5 @@
 // Trafik Ustası / Traffic Maestro — mobil uygulama kabuğu: oyun (tek HTML, çevrimdışı) tam ekran WebView içinde çalışır.
+// Dışarıya giden tek istek oyunun isimsiz kullanım sayaçlarıdır (../ray-arasi/js/sayac.js); internet olmadan da oynanır.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, BackHandler, Dimensions, Platform, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -23,6 +24,9 @@ const ADRES = 'https://oyun.rayarasi.local/'; // ilk çalışma adından kaldı;
 const CIHAZ_DILI = (() => { try { return Intl.DateTimeFormat().resolvedOptions().locale || ''; } catch (e) { return ''; } })();
 // uygulama sürümü oyuna iletilir: mağaza puan isteği her sürümde en çok bir kez sorulur
 const SURUM = (UYGULAMA.expo && UYGULAMA.expo.version) || '';
+// isimsiz kullanım sayaçları (oyundaki js/sayac.js) yalnızca platform verilince çalışır; geliştirmede kapalı
+const KABUK_JS = 'window.__cihazDili = ' + JSON.stringify(CIHAZ_DILI) + '; window.__uygulamaSurumu = ' + JSON.stringify(SURUM) +
+  '; window.__uygulamaPlatformu = ' + JSON.stringify(Platform.OS) + '; window.__sayacKapali = ' + (__DEV__ ? 'true' : 'false') + '; true;';
 // mağazanın kendi puan penceresi (Apple/Google kuralı: önce soru sorup süzmeyiz; görünüp görünmeyeceğine mağaza karar verir)
 const puanIste = () => { StoreReview.isAvailableAsync().then((olur) => (olur ? StoreReview.requestReview() : null)).catch(() => {}); };
 // dokunsal geri bildirim: oyun 'titresim:<tür>' mesajı gönderir. iPhone'da Taptic Engine, Android'de sistemin dokunma
@@ -90,7 +94,7 @@ function Oyun() {
         ref={web}
         style={[styles.web, { marginLeft: kenar.left, marginRight: kenar.right, marginBottom: kenar.bottom }]}
         source={{ html: OYUN, baseUrl: ADRES }}
-        injectedJavaScriptBeforeContentLoaded={'window.__cihazDili = ' + JSON.stringify(CIHAZ_DILI) + '; window.__uygulamaSurumu = ' + JSON.stringify(SURUM) + '; true;'}
+        injectedJavaScriptBeforeContentLoaded={KABUK_JS}
         originWhitelist={['*']}
         onShouldStartLoadWithRequest={(q) => q.url === ADRES || q.url.startsWith('about:') || q.url.startsWith('data:')}
         onMessage={mesaj}

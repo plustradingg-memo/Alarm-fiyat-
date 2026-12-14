@@ -306,6 +306,28 @@ değerlendirme; `expo-store-review`). Her uygulama sürümünde en çok bir kez 
 görünmeyeceğine mağaza karar verir (Apple yılda en çok üç kez gösterir). Önceden "beğendiniz mi?" diye soru sorulmaz
 (mağaza kuralları puan isteğini süzmeyi yasaklar). Tarayıcıda hiç çıkmaz.
 
+## İsimsiz kullanım sayaçları
+
+`js/sayac.js`, sahibinin bütün uygulamalarındaki ortak sayaç sistemini kullanır (iziyo'nun Supabase projesi, `uyg_say`;
+panel: https://planet-merge.expo.app/istatistik.html, üstten "Trafik Ustası" seçilir; uygulama adı `trafik-ustasi`).
+Yalnızca mağaza uygulamasında çalışır: kabuk `window.__uygulamaPlatformu` (`ios`/`android`) verir, geliştirme
+derlemesinde `window.__sayacKapali` açıktır. Web sürümü ve testler hiçbir şey göndermez.
+
+| Olay | Değer | Ne zaman |
+|---|---|---|
+| `gun`, `dil`, `surum` | platform, `tr`/`en`, `1-0-3` | Günde bir kez |
+| `yeni` | platform | Cihazdaki ilk açılış (sayaçlardan önce oynanmışsa gönderilmez) |
+| `donus` | `g1`…`g7`, `g8-30`, `g31-ust`, `eski` | Günde bir kez: ilk açılıştan bu yana geçen gün |
+| `oyun` | `karayolu`, `demiryolu`, `havalimani`, `atolye` | Bölüm ya da atölye açılınca |
+| `bitti`, `kaybetti` | bölümün türü | Bölüm kazanılınca / kaybedilince |
+| `bolum` | bölüm numarası | Kazanılan bölüm (hangi bölümlere kadar gelindiği) |
+| `yildiz` | `y1`, `y2`, `y3` | Kazanılan bölümün yıldızı |
+| `ipucu` | bölümün türü | İpucu düğmesi |
+| `sure` | `dk0-1` … `dk40-ust` | Uygulama arka plana geçerken oturum süresi |
+
+Kimlik, cihaz numarası, puanın kendisi ya da serbest metin gönderilmez; sunucu yalnızca uygulama + gün + olay + değer
+toplamını tutar. İnternet yoksa olaylar telefonda bekler (en çok 60) ve sonraki açılışta gider.
+
 ## Görüntü kalitesi
 
 Çözünürlük ekranın kendi piksel yoğunluğundadır (en çok 3×). Gölge haritası telefonda 2048, bilgisayarda 4096;
@@ -914,6 +936,7 @@ ray-arasi/
 ├── css/style.css           Arayüz (emaye levha tarzı düğmeler ve araç çubuğu)
 ├── js/core.js              Matematik, kayıt, ses (WebAudio), yollar, geometri yardımcıları
 ├── js/dil.js               Dil desteği: RA.t sözlüğü, cihaz diline göre seçim, TR/EN düğmesi, oyun adı
+├── js/sayac.js             İsimsiz kullanım sayaçları (yalnızca mağaza uygulamasında; web'de ve testlerde kapalı)
 ├── js/en-*.js              İngilizce karşılıklar (arayüz, bölüm ekranı, atölye, 120 bölüm metni)
 ├── js/models.js            Oyuncak maket modelleri (tren, vagon, araçlar, uçak, ağaç, bina, ışık, sinyal)
 ├── js/ws-grid.js           Izgara, çizim/silme kuralları, başlangıç (4 düz hat) ve örnek düzenler

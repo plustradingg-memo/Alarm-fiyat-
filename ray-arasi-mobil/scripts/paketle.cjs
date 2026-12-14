@@ -1,5 +1,6 @@
 // Oyunu (../ray-arasi) uygulamanın içine gömülecek tek bir HTML'e paketler → oyun/oyun.js
-// Bütün CSS, JS ve yazı tipleri içeri gömülür: uygulama çevrimdışı çalışır, dışarıya hiçbir istek göndermez.
+// Bütün CSS, JS ve yazı tipleri içeri gömülür: uygulama çevrimdışı çalışır. Dışarıya giden tek istek isimsiz kullanım
+// sayaçlarıdır (js/sayac.js: günlük toplamlar, kimlik yok; internet yoksa sonraki açılışa kalır).
 // `npm install` sonrası (postinstall) ve EAS derlemesinde kendiliğinden çalışır; elle: npm run paketle
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -33,6 +34,7 @@ const KOPRU = `<script>
     try { var a = window.RA && RA.audio; if (a && a.ctx) { if (aktif) a.ctx.resume(); else a.ctx.suspend(); } } catch (e) {}
     try { var app = window.RA && RA.app; if (!aktif && app && app.state === 'level' && app.lv && app.lv.running) app.lv.togglePlay(); } catch (e) {}
     try { if (!aktif && RA.app && RA.app.kaydet) RA.app.kaydet(); } catch (e) {} // arka planda atölye şehri kaydedilir
+    try { if (window.RA && RA.sayac) RA.sayac.durum(aktif); } catch (e) {} // oturum süresi (kaba aralık) ve bekleyen sayaçlar
   };
   // ekran değişince uygulamaya bildir: çentik ve alt çubuk alanı ekranın rengini alır
   function bildir() { if (window.ReactNativeWebView && window.RA && RA.app) window.ReactNativeWebView.postMessage('ekran:' + RA.app.state); }
