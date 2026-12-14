@@ -1,0 +1,25 @@
+name: Nini günlük ses zamanlayıcı
+
+# GitHub zamanlanmış iş akışlarını yalnız ana daldan çalıştırır. Bu dosya tek iş yapar: her gün
+# "Nini ile İngilizce" dalındaki ücretsiz ses üretimini (bubu-gemini-ucretsiz.yml) başlatır.
+# Fiyat sitesine dokunmaz. Google'ın ücretsiz kotası Pasifik saatiyle gece yarısı yenilenir;
+# ilk koşu ondan sonra kotayı kullanır, ikincisi gün içinde yarım kalan olursa tamamlar.
+
+on:
+  schedule:
+    - cron: '23 8 * * *'
+    - cron: '47 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  baslat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ücretsiz ses üretimini başlat
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run bubu-gemini-ucretsiz.yml --repo "${{ github.repository }}" --ref claude/nice-gates-0qq937
