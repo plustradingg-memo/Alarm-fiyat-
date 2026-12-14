@@ -1057,6 +1057,28 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       }, 'path');
       await bk.context().close();
     }
+    for (const [vw, vh] of [[375, 548], [667, 320]]){
+      const sb = await openPage(browser, { viewport: { width: vw, height: vh }, save: { ...OLD_SAVE, path: { ok: {} } } });
+      await step(`${vw}×${vh}: bayram kitabı (sp_eid1) sayfa sayfa okunur ve sığar; tarihe göre özel gün kartı`, async () => {
+        const days = await sb.evaluate(() => ['2026-12-14', '2027-01-20', '2027-03-06', '2027-03-12', '2027-04-23', '2027-05-17', '2027-07-01', '2027-09-15', '2027-10-29', '2028-02-25'].map(d => window.__bubu.special(d + 'T12:00:00')));
+        assert.deepEqual(days, ['sp_newyear', 'sp_winter', 'sp_eid1', null, 'sp_kids', 'sp_eid2', 'sp_summer', null, 'sp_republic', 'sp_eid1']);
+        await tapStop(sb, 'sp_eid1');
+        await sb.waitForSelector('.book-cover'); await sb.waitForSelector('.next-btn:not([hidden])'); await sb.waitForTimeout(550); await tap(sb, '.next-btn');
+        for (let n = 0; n < 6; n++){
+          await sb.waitForSelector(`.book-page[data-p="${n}"]`, { timeout: 20000 });
+          await sb.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 }); await sb.waitForTimeout(550);
+          const f = await fits(sb); assert.ok(f.bodyOverflow <= 4 && f.wide <= 0, `sayfa ${n}: ` + JSON.stringify(f));
+          if (n === 4) await sb.screenshot({ path: path.join(SHOTS, `bayram-${vw}x${vh}.png`) });
+          await tap(sb, '.next-btn');
+        }
+        await waitFor(sb, '.stop-done', 20000);
+        assert.ok((await store(sb)).path.ok.sp_eid1);
+        const sp = (await spoken(sb)).map(x => x.text).join(' | ');
+        assert.match(sp, /Happy Bayram!/); assert.match(sp, /We visit grandma and grandpa\./);
+        assert.deepEqual(sb.__errors, []);
+      }, 'path');
+      await sb.context().close();
+    }
     const gp = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'puppy', day: 1, step: 0, days: 0 }, path: { ok: { greet1: 1, chant18: 1, greet2: 1, q_greet: 1, book_hello: 1 } } } });
     await step('konu bitince evcil hayvana konuya özel büyük hediye gider', async () => {
       assert.equal(await gp.locator('.gcard[data-g="greetings"] .g-gift').count(), 0);

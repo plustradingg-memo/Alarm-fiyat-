@@ -1377,7 +1377,26 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .unit-themes button{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 10px;border-radius:14px;border:2px solid var(--edge);background:var(--paper);color:var(--text);font-weight:800;font-size:13px;text-align:left}
 .unit-themes button[aria-pressed="true"]{background:var(--go);color:#fff}
 .unit-themes .emo{font-size:20px}
+/* karanlıkta dinle */
+.dark-card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;width:100%;margin:4px 0 14px;padding:12px 16px;border-radius:22px;border:2px solid #3B4783;background:linear-gradient(135deg,#1B2452,#33438C);color:#F3F6FF;box-shadow:0 5px 0 #0E1430;text-align:left}
+.dark-card:active{transform:translateY(3px);box-shadow:0 2px 0 #0E1430}
+.dark-card > .emo{font-size:36px;line-height:1}
+.dark-card b{display:block;font-family:var(--font-display);font-size:19px;line-height:1.15}
+.dark-card small{font-weight:700;font-size:13px;opacity:.8}
+.act-btn.dark-btn .emo{font-size:24px;line-height:1}
+.dark-veil{position:fixed;inset:0;z-index:9000;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
+.dv-moon{position:absolute;left:0;top:0;font-size:56px;line-height:1;opacity:.13;filter:grayscale(.3);animation:dv-drift 180s linear infinite alternate}
+.dark-veil.asleep .dv-moon{opacity:.05;animation-play-state:paused}
+@keyframes dv-drift{0%{transform:translate(12vw,18vh)}25%{transform:translate(62vw,30vh)}50%{transform:translate(30vw,62vh)}75%{transform:translate(70vw,74vh)}100%{transform:translate(16vw,46vh)}}
+.dv-menu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:14px;justify-items:center;width:min(86vw,360px)}
+.dv-menu[hidden]{display:none}
+.dv-info{margin:0;color:#8A93B8;font-weight:700;font-size:15px;text-align:center}
+.dv-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.dv-btn{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:8px 20px;border-radius:18px;border:2px solid #2A3157;background:#11152B;color:#B9C1E4;font-family:var(--font-display);font-weight:800;font-size:18px}
+.dv-btn svg{width:22px;height:22px}
+@media (prefers-reduced-motion:reduce){.dv-moon{animation:none;transform:translate(40vw,40vh)}}
 /* "Neler biliyor?" */
+.warm-card.special-card{background:linear-gradient(135deg,#FFD6E0,#FF9DB5)}
 .warm-card.place-card{background:linear-gradient(135deg,#D9F7C8,#8FDB72)}
 .g-know{position:absolute;top:-10px;right:-6px;padding:3px 8px;border-radius:12px;background:#FFFFFF;color:#2E7D32;border:2px solid var(--edge);font-size:12px;font-weight:800;line-height:1.2;box-shadow:0 2px 0 var(--lip)}
 .kn-top{display:flex;align-items:center;gap:10px}
@@ -4228,6 +4247,8 @@ let cleanup = null;
 let viewActs = {};
 let lastUnit = false;      // okul ünitesi oyunundan çıkınca ünite sayfasına dönülür
 function go(name, arg){
+  // Karanlıkta dinleme yalnızca uyku masallarında sürer; başka bir yere gidilince ekran aydınlanır.
+  if ((DARK.on || $('#dark-veil')) && !(name === 'stop' && PATH[arg] && PATH[arg].story && PATH[arg].story.calm)) darkOff();
   // Bir duraktan çıkınca ana sayfa yerine o durağın konu sayfasına dönülür.
   if (name === 'home' && lastGroup && ['stop', 'story', 'market'].indexOf(current.name) > -1){ name = 'group'; arg = lastGroup; }
   else if (name === 'home' && lastUnit && current.name === 'stop'){ name = 'unit'; }
@@ -4276,6 +4297,7 @@ function viewHome(){
     ${playHTML()}
     ${warmupReady() ? `<button class="warm-card" data-act="warmup" aria-label="Günün ısınması: kısa tekrar"><span class="emo" aria-hidden="true">☀️</span><span class="w-text"><b>Günün ısınması</b><small lang="en">Warm-up</small></span><span class="w-play" aria-hidden="true">${ICON.play}</span></button>` : ''}
     ${placeCardHTML()}
+    ${specialCardHTML()}
     ${unitCardHTML()}
     ${groupsHTML()}
     ${AGE79() ? `<div class="section-head"><h2>Dostum</h2><span class="en" lang="en">My pet</span></div>
@@ -8704,10 +8726,94 @@ addEventListener('resize', () => { const sb = $('.sb[data-page]'); if (sb && sb.
 // Kitaplık: kitaplar raflarda, kapak resimleriyle durur. Hepsi her zaman açıktır (çocuk istediği kitabı seçer).
 function libraryHTML(gid){
   const night = gid === 'bedtime', shelves = night ? [{ tr: 'Uyku masalları', en: 'Bedtime stories', books: SB_NIGHT.map(B => B.id) }] : SB_SHELVES;
-  return `<div class="lib${night ? ' night' : ''}" id="road">${shelves.map(sh => `<h3 class="shelf-t">${sh.tr}<small lang="en">${sh.en}</small></h3>
+  return `<div class="lib${night ? ' night' : ''}" id="road">${night ? `<button class="dark-card" data-act="darkmenu"><span class="emo" aria-hidden="true">🌙</span><span class="w-text"><b>Karanlıkta dinle</b><small>Ekran kararır; masal ve ninni sürer, sonra kendiliğinden söner</small></span></button>` : ''}${shelves.map(sh => `<h3 class="shelf-t">${sh.tr}<small lang="en">${sh.en}</small></h3>
     <div class="lib-shelf">${sh.books.map(id => { const i = PATH.findIndex(st => st.id === id), st = PATH[i], done = isDone(i);
       return `<button class="book${done ? ' done' : ''}" data-act="stop" data-i="${i}" data-id="${id}" aria-label="${st.tr}${done ? ' (okundu)' : ''}">${sbPlate(st.story.cover, true)}<b lang="en">${st.story.title}</b><small>${st.tr}</small>${done ? `<span class="stop-ok">${ICON.check}</span>` : ''}</button>`; }).join('')}</div>`).join('')}</div>`;
 }
+/* ---------- karanlıkta dinle: ekran kararır, uyku masalı ve ninni sürer ----------
+   Ebeveyn uyku masalları rafından "Karanlıkta dinle"yi açar: kaç masal (1–3) ve masaldan sonra ne kadar ninni (yok, 5, 15 dk).
+   Masalın içindeyken üst çubuktaki ay düğmesi de yalnız o masal için karartır. Ekran siyah bir örtüyle kaplanır (ışık neredeyse hiç yok),
+   üstünde soluk bir ay çok yavaş gezinir; masal arkada kendiliğinden okunur. Ekran kendiliğinden kapanırsa ses de durduğu için
+   masal sürerken ekran açık tutulur (Wake Lock; Android uygulamasında parlaklık da en aza iner). Masallar bitince ninni seçilen süre
+   çalar ve yavaşça söner; sonra ekranı açık tutma bırakılır, telefon kendi kendine uyur. Örtüye dokununca 6 sn "Aydınlat" ve "Bitir" çıkar. */
+const DARK = { on: false, left: 0, lull: 0, t: 0, menuT: 0, lock: null, sleeping: false };
+const darkN = () => [1, 2, 3].indexOf(+S.settings.darkN) > -1 ? +S.settings.darkN : 2;
+const darkLull = () => [0, 5, 15].indexOf(+S.settings.darkLull) > -1 ? +S.settings.darkLull : 5;
+const nightIds = () => SB_NIGHT.map(B => B.id);
+const nightIdx = id => PATH.findIndex(st => st.id === id);
+function nightAfter(id){ const L = nightIds(); return L[(L.indexOf(id) + 1) % L.length]; }
+function darkFirst(){
+  const L = nightIds(), todo = L.find(id => !pathRec().ok[id]);
+  return todo || nightAfter(L.indexOf(S.settings.darkLast) > -1 ? S.settings.darkLast : L[L.length - 1]);
+}
+async function keepAwake(on){
+  try { if (window.NiniAwake && window.NiniAwake.keep) window.NiniAwake.keep(!!on); } catch (e) {}
+  try {
+    if (on && !DARK.lock && navigator.wakeLock && !document.hidden){ const l = await navigator.wakeLock.request('screen'); if (!DARK.on || DARK.sleeping){ l.release(); return; } DARK.lock = l; l.addEventListener('release', () => { if (DARK.lock === l) DARK.lock = null; }); }
+    if (!on && DARK.lock){ const l = DARK.lock; DARK.lock = null; await l.release(); }
+  } catch (e) {}
+}
+const dimScreen = on => { try { if (window.NiniAwake && window.NiniAwake.dim) window.NiniAwake.dim(!!on); } catch (e) {} };
+function darkInfo(){
+  if (DARK.sleeping) return 'Masal bitti. İyi geceler!';
+  const n = DARK.left > 1 ? `${DARK.left} masal kaldı` : 'Son masal';
+  return n + (DARK.lull ? ` · sonra ${DARK.lull} dk ninni` : '');
+}
+function darkVeil(){
+  let v = $('#dark-veil');
+  if (!v){
+    document.body.insertAdjacentHTML('beforeend', `<div id="dark-veil" class="dark-veil" role="dialog" aria-label="Karanlıkta dinleme: dokununca düğmeler çıkar">
+      <span class="dv-moon" aria-hidden="true">🌙</span>
+      <div class="dv-menu" hidden><p class="dv-info"></p><div class="dv-btns"><button class="dv-btn" data-act="darklight">☀️ Aydınlat</button><button class="dv-btn" data-act="darkend">${ICON.home} Bitir</button></div></div></div>`);
+    v = $('#dark-veil');
+    v.addEventListener('pointerdown', e => {
+      if (curTask && curTask.poke) curTask.poke();                 // arka plandan dönünce masal ilk dokunuşla sürer
+      if (e.target.closest('.dv-btn')) return;
+      const m = $('.dv-menu', v); $('.dv-info', v).textContent = darkInfo(); m.hidden = false;
+      clearTimeout(DARK.menuT); DARK.menuT = setTimeout(() => { m.hidden = true; }, 6000);
+    });
+  }
+  v.classList.toggle('asleep', DARK.sleeping);
+  return v;
+}
+function darkStart(left, first){
+  clearTimeout(DARK.t);
+  Object.assign(DARK, { on: true, left, lull: darkLull(), sleeping: false });
+  darkVeil(); keepAwake(true); dimScreen(true);
+  document.body.classList.add('dark-on');
+  if (first) go('stop', nightIdx(first));
+}
+function darkOff(){
+  if (!DARK.on && !$('#dark-veil')) return;
+  clearTimeout(DARK.t); clearTimeout(DARK.menuT);
+  DARK.on = false; DARK.sleeping = false;
+  const v = $('#dark-veil'); if (v) v.remove();
+  document.body.classList.remove('dark-on');
+  keepAwake(false); dimScreen(false);
+}
+function darkSleep(){ DARK.sleeping = true; keepAwake(false); darkVeil(); lullStop(4); }
+// Uyku masalı karanlıkta bitti: sıradaki masala geç ya da ninniyi süre sonunda söndür.
+function darkStoryEnd(id, said){
+  S.settings.darkLast = id; save();
+  DARK.left--;
+  clearTimeout(LULL.endT); clearTimeout(DARK.t);
+  Promise.resolve(said).then(() => {
+    if (!DARK.on) return;
+    if (DARK.left > 0){ DARK.t = setTimeout(() => { if (DARK.on && current.name === 'stop') go('stop', nightIdx(nightAfter(id))); }, 2500); return; }
+    if (DARK.lull > 0){ lullStart(); clearTimeout(LULL.endT); DARK.t = setTimeout(() => { lullStop(20); DARK.t = setTimeout(darkSleep, 21000); }, DARK.lull * 60000); }
+    else { lullStop(8); DARK.t = setTimeout(darkSleep, 9000); }
+  });
+}
+function darkMenu(){
+  const seg = (k, list, v) => `<div class="seg" role="group">${list.map(([x, l]) => `<button data-act="darkset" data-k="${k}" data-v="${x}" aria-pressed="${v === x}">${l}</button>`).join('')}</div>`;
+  openModal(`<h2>Karanlıkta dinle<span>Uyku masalı</span></h2>
+    <p class="note" lang="tr">Ekran kararır; masal ve ninni sürer. Telefonu kilitlemeyin: ekran kendisi karanlık kalır, masallar bitince kendiliğinden uyur. Ekrana dokununca “Aydınlat” ve “Bitir” çıkar.</p>
+    <div class="set-row"><span>Masal</span>${seg('darkN', [[1, '1'], [2, '2'], [3, '3']], darkN())}</div>
+    <div class="set-row"><span>Sonra ninni</span>${seg('darkLull', [[0, 'Yok'], [5, '5 dk'], [15, '15 dk']], darkLull())}</div>
+    ${lullWanted() ? '' : '<p class="note" lang="tr">Ninni Ayarlar’da kapalı; yalnızca masal okunur.</p>'}
+    <div class="modal-actions"><button class="btn" data-act="close">Vazgeç</button><button class="btn primary" data-act="darkgo"><span class="emo" aria-hidden="true">🌙</span> Başlat</button></div>`, 'dark-modal');
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && DARK.on && !DARK.sleeping) keepAwake(true); });
 // Uyku masalı: dokunma gerektirmez; sayfalar kendiliğinden ilerler, ekran loş ve sakin.  sayfa: { w?: [kelime], n?, e?: [emoji], lines }
 // Sınıflandırma: resim iki kutudan doğru olana konur ("The cow lives on the farm.").  items: [kelime, kutuNo, cümle]
 // Kutu resmi emoji ya da çizim olabilir. Çiftlik kutusu: kırmızı ahır (traktör değil — hayvanlar traktöre girmez).
@@ -10588,6 +10694,67 @@ const PATH = [
 ];
 PATH.push(...R79_STOPS);
 PATH.push(...WRITE_STOPS);
+// Bayramlar ve özel günler: her biri kısa bir resimli kitap. Ana sayfada tarihe göre o günün kitabı kartla önerilir (specialNow).
+// Dini bayramlar her yıl yaklaşık 11 gün öne gelir; tarihleri SPECIAL_BAYRAM'da. Konu "Oyna" sırasına girmez, kitapları hep açıktır.
+const SPECIAL_STOPS = [
+  BOOK('sp_newyear', '🎄', 'Happy New Year!', [
+    { e: ['🎄'], lines: ["It's New Year's Eve!"], bg: 'party' },
+    { w: ['people:family'], lines: ['My family is at home.'], bg: 'room' },
+    { w: ['toys:balloon', 'toys:gift'], lines: ['Balloons and gifts!'], bg: 'party' },
+    { w: ['food:cake'], lines: ['We eat a big cake.'], bg: 'party' },
+    { e: ['3️⃣', '2️⃣', '1️⃣'], lines: ['Three, two, one!'], bg: 'night' },
+    { e: ['🎆'], lines: ['Happy New Year!'], bg: 'night' }
+  ]),
+  BOOK('sp_winter', '⛄', 'Winter fun', [
+    { w: ['nature:snow'], lines: ["It's winter. Look! Snow!"], bg: 'snow' },
+    { w: ['clothes:coat', 'clothes:scarf'], lines: ['I put on my coat and scarf.'], bg: 'snow' },
+    { w: ['clothes:gloves', 'clothes:boots'], lines: ['Gloves and boots, too!'], bg: 'snow' },
+    { e: ['⛄'], lines: ["Let's make a snowman!"], bg: 'snow' },
+    { w: ['food:milk'], lines: ["Brr! It's cold.", 'Warm milk, please!'], bg: 'kitchen' }
+  ]),
+  BOOK('sp_eid1', '🍬', 'Happy Bayram!', [
+    { e: ['🌙', '⭐'], lines: ["It's Bayram! A happy holiday."], bg: 'night' },
+    { w: ['clothes:dress', 'clothes:shoes'], lines: ['I wear my new clothes.'], bg: 'room' },
+    { w: ['family:grandma', 'family:grandpa'], lines: ['We visit grandma and grandpa.'], bg: 'yard' },
+    { w: ['reading3:hug'], lines: ['We hug them.', 'Happy Bayram!'], bg: 'room' },
+    { e: ['🍬', '🍬', '🍬'], lines: ['Grandma gives us candy.'], bg: 'room' },
+    { w: ['greetings:thank you'], lines: ['Thank you, grandma!'], bg: 'room' }
+  ]),
+  BOOK('sp_kids', '🎈', "Children's Day", [
+    { e: ['🇹🇷', '🧒', '👧'], lines: ["April twenty-third is Children's Day!"], bg: 'school' },
+    { w: ['people:friends'], lines: ['Children come from many countries.'], bg: 'school' },
+    { w: ['actions:dance', 'actions:sing'], lines: ['We dance and sing.'], bg: 'school' },
+    { w: ['toys:balloon'], n: 2, lines: ['Red and white balloons!'], bg: 'park' },
+    { w: ['toys:kite'], lines: ['We fly kites in the park.'], bg: 'park' },
+    { e: ['🎉'], lines: ["Happy Children's Day!"], bg: 'park' }
+  ]),
+  BOOK('sp_eid2', '🤝', 'Bayram again', [
+    { w: ['people:family'], lines: ["It's Bayram again!", 'The family is together.'], bg: 'yard' },
+    { w: ['family:grandma'], lines: ['Grandma cooks a big lunch.'], bg: 'kitchen' },
+    { w: ['food:bread', 'food:soup'], lines: ['We share food with our neighbors.'], bg: 'kitchen' },
+    { e: ['🤝'], lines: ['We help each other.'], bg: 'yard' },
+    { w: ['people:friends'], lines: ['We play with our friends.'], bg: 'park' },
+    { e: ['🎉'], lines: ['Happy Bayram!'], bg: 'yard' }
+  ]),
+  BOOK('sp_summer', '🏖️', 'Summer holiday', [
+    { w: ['nature:sun'], lines: ["It's summer! School is over."], bg: 'beach' },
+    { w: ['weather:sunglasses', 'clothes:hat'], lines: ['Sunglasses and a hat.'], bg: 'beach' },
+    { w: ['actions:swim'], lines: ['We swim in the sea.'], bg: 'sea' },
+    { w: ['sea:shell'], lines: ['I find a shell!'], bg: 'beach' },
+    { w: ['food:ice cream'], lines: ['Ice cream, please!'], bg: 'beach' },
+    { e: ['😎'], lines: ['Have a happy summer!'], bg: 'beach' }
+  ]),
+  BOOK('sp_republic', '🇹🇷', 'Republic Day', [
+    { e: ['🇹🇷'], lines: ['October twenty-ninth is Republic Day!'], bg: 'school' },
+    { e: ['🇹🇷', '🇹🇷', '🇹🇷'], lines: ['We see flags everywhere.'], bg: 'road' },
+    { e: ['🔴', '⚪'], lines: ['Red and white!'], bg: 'road' },
+    { w: ['actions:sing'], lines: ['We sing songs at school.'], bg: 'school' },
+    { e: ['🎆'], lines: ['Fireworks in the sky!'], bg: 'night' },
+    { e: ['🎉'], lines: ['Happy Republic Day!'], bg: 'night' }
+  ])
+];
+SPECIAL_STOPS.forEach(st => { st.tr = 'Özel gün kitabı'; st.pages.forEach(pg => { (pg.w || []).forEach(k => { if (!WORD[k]) throw new Error('Özel gün: bilinmeyen kelime ' + k); }); if (pg.bg && !SCENES[pg.bg]) throw new Error('Özel gün: bilinmeyen sahne ' + pg.bg); }); });
+PATH.push(...SPECIAL_STOPS);
 // Konu grupları: çocuk istediği gruba girer; grup içinde duraklar sıralıdır.
 const GROUPS = [
   { id: 'greetings', tr: 'Selamlaşma', en: 'Hello!', icon: '👋', color: '--c-sand', gift: '💌',
@@ -10658,7 +10825,9 @@ const GROUPS = [
     stops: ['fam_words', 'fam_words2', 'fam_read', 'fam_sort', 'fam_talk', 'fam_build', 'fam_book', 'rv_family'] },
   // ---- Yazma dersi: 4–6 ve 7–9 (okul öncesi, 1. ve 2. sınıf) iki yaş grubunda da görünür; cümleleri 'write' ses paketinde ----
   { id: 'write100', tr: 'Sayı yazma 0–100', en: 'Writing numbers', icon: '✍️', color: '--c-orange', gift: '📐',
-    stops: WRITE_STOPS.map(st => st.id) }
+    stops: WRITE_STOPS.map(st => st.id) },
+  { id: 'special', tr: 'Bayramlar ve özel günler', en: 'Holidays and special days', icon: '🎉', color: '--c-red', gift: '🎊',
+    stops: SPECIAL_STOPS.map(st => st.id) }
 ];
 GROUPS.forEach((G, k) => { G.k = k; G.stops.forEach((id, n) => { const st = PATH.find(x => x.id === id); if (!st) throw new Error('Grup: bilinmeyen durak ' + id); if (st.g != null) throw new Error('Grup: durak iki grupta ' + id); st.g = k; st.gn = n; }); });
 PATH.forEach(st => { if (st.type !== 'adventure') return; sbPagesOf(st.story).concat(sbCardsOf(st.story)).forEach(pg => { if (!SCENES[pg.bg]) throw new Error('Kitap: bilinmeyen sahne ' + pg.bg); pg.a.forEach(a => { const k = (a[4] || {}).k; if (k && !WORD[k]) throw new Error('Kitap: bilinmeyen kelime ' + k); }); }); });
@@ -10669,7 +10838,7 @@ const NEWNUM = st => st.g != null && /^numbers\d\d$/.test(GROUPS[st.g].id);
 // Sonradan eklenen 4–6 konuları ve eski konuların sonuna eklenen yeni oyunlar: cümleleri 'more' paketinde (kitaplar 'story2', uyku masalı kendi paketinde).
 const NEW_GROUPS = ['jobs', 'sea', 'bugs'], NEW_STOPS = ['hide_room', 'dress_weather', 'bk_fire', 'bk_bee', 'night6', 'write1', 'write2', 'write3', 'write4', 'write5'];
 // 3. parti (küçük harf, adını yaz, ...): cümleleri 'more3' paketinde (kitaplar 'story3'). 'more' ve 'story2' yayımlandı, değişmez.
-const NEW3_GROUPS = ['space'], NEW3_STOPS = ['write6', 'write7', 'write8', 'write9', 'write10', 'write_name'];
+const NEW3_GROUPS = ['space', 'special'], NEW3_STOPS = ['write6', 'write7', 'write8', 'write9', 'write10', 'write_name'];
 const NEW3 = st => !!st && st.g != null && !is79(st) && (NEW3_GROUPS.indexOf(GROUPS[st.g].id) > -1 || NEW3_STOPS.indexOf(st.id) > -1);
 const NEW46 = st => !!st && st.g != null && !is79(st) && (NEW_GROUPS.indexOf(GROUPS[st.g].id) > -1 || NEW_STOPS.indexOf(st.id) > -1 || NEW3(st));
 // Sonradan eklenen 7–9 konuları: cümleleri 'r79b' paketinde (eski 'r79' paketi değişmez).
@@ -10720,13 +10889,13 @@ function pathRec(){
 }
 const isDone = i => !!pathRec().ok[PATH[i].id];
 const groupNow = g => PATH.findIndex(st => st.g === g && !pathRec().ok[st.id]);      // gruptaki sıradaki durak; -1: grup bitti
-const stopLocked = i => ['adventure', 'bedtime'].indexOf(GROUPS[PATH[i].g].id) < 0 && !openAll() && !isDone(i) && !knownG(PATH[i].g) && groupNow(PATH[i].g) !== i;      // kitaplar ve bildiği konular her zaman açıktır
+const stopLocked = i => ['adventure', 'bedtime', 'special'].indexOf(GROUPS[PATH[i].g].id) < 0 && !openAll() && !isDone(i) && !knownG(PATH[i].g) && groupNow(PATH[i].g) !== i;      // kitaplar ve bildiği konular her zaman açıktır
 const nextIdx = i => (PATH[i + 1] && PATH[i + 1].g === PATH[i].g) ? i + 1 : -1;      // aynı gruptaki sonraki durak
 // "Oyna" düğmesi: çocuk tek düğmeyle kaldığı yerden devam eder. Son oynanan konu bitmediyse oradan,
 // bittiyse ana sayfadaki sırayla ilk yarım ya da başlanmamış konudan. Kitaplar ve yazma dersi bu sıraya girmez.
 const PLAY_ORDER79 = ['read1', 'read2', 'read3', 'read4', 'school', 'classroom', 'clock', 'town', 'family'];
 function playTarget(){
-  const ids = AGE79() ? PLAY_ORDER79 : HOME_SECTIONS.reduce((a, sec) => a.concat(sec.ids), []);
+  const ids = AGE79() ? PLAY_ORDER79 : HOME_SECTIONS.reduce((a, sec) => a.concat(sec.ids), []).filter(id => id !== 'special');      // özel gün kitapları tarihe göre kartla önerilir
   const order = ids.map(id => GROUPS.findIndex(G => G.id === id)).filter(g => g > -1);
   const last = GROUPS.findIndex(G => G.id === pathRec().last);
   if (order.indexOf(last) > -1 && groupNow(last) > -1) return groupNow(last);
@@ -10737,7 +10906,7 @@ function playTarget(){
 function markLast(i){
   const st = PATH[i]; if (!st || st.g == null) return;
   const id = GROUPS[st.g].id;
-  if (id !== 'adventure' && id !== 'bedtime' && !isWrite(st)){ pathRec().last = id; save(); }
+  if (id !== 'adventure' && id !== 'bedtime' && id !== 'special' && !isWrite(st)){ pathRec().last = id; save(); }
 }
 // Durağı tamamlar; ilk kez tamamlandıysa ödülü evcil hayvana ekler ve ödülü döndürür. Ödül sırası biten durak sayısına göredir.
 function pathFinish(id){
@@ -10799,7 +10968,8 @@ const TRAIL = {
   bugs: { sc: 'garden', big: ['🌻', '🌳', '🌻', '🌳'], small: ['🐞', '🌷', '🐌', '🌼'] },
   space: { sc: 'moon', g: ['#E4E1F2', '#C9C3E4'], big: ['🚀', '🪐', '🛸', '🌍'], small: ['⭐', '🌙', '☄️', '✨'] },
   read4: { sc: 'forest', big: ['🦊', '🌲', '📦', '🌲'], small: ['🍄', '🥜', '🌼', '🪵'] },
-  family: { sc: 'yard', big: ['🏡', '🌳', '🛝', '🌳'], small: ['🌷', '🐈', '🌼', '🧸'] }
+  family: { sc: 'yard', big: ['🏡', '🌳', '🛝', '🌳'], small: ['🌷', '🐈', '🌼', '🧸'] },
+  special: { sc: 'park', big: ['🎈', '🌳', '🎁', '🌳'], small: ['🎉', '🌷', '⭐', '🌼'] }
 };
 const TRAIL_SKY = 150, TRAIL_TOP = TRAIL_SKY + 56, TRAIL_DY = 100, TRAIL_BACK = 62;      // durak aralığı; Nini durağın 62 px önünde durur
 const trailO = k => [0, 1, 0, -1][k % 4];                     // patika: orta → sağ → orta → sol
@@ -10881,7 +11051,7 @@ function initTrail(){
 const HOME_SECTIONS = [
   { tr: 'Ben ve duygularım', en: 'Me and my feelings', ids: ['greetings', 'body', 'play'] },
   { tr: 'Evim ve günüm', en: 'My home and my day', ids: ['home', 'routine', 'food', 'vehicles', 'jobs'] },
-  { tr: 'Doğa ve canlılar', en: 'Nature and animals', ids: ['animals', 'sea', 'bugs', 'nature', 'seasons', 'space'] },
+  { tr: 'Doğa ve canlılar', en: 'Nature and animals', ids: ['animals', 'sea', 'bugs', 'nature', 'seasons', 'special', 'space'] },
   { tr: 'Renkler, sayılar, harfler', en: 'Colours, numbers, letters', ids: ['colors', 'numbers', 'numbers20', 'numbers30', 'opposites', 'letters'] }
 ];
 function gcardHTML(G, story){
@@ -11198,6 +11368,32 @@ function placeSets(gid){
   const g = GROUPS.findIndex(G => G.id === gid), st = PATH.filter(s => s.g === g), uniq = a => a.filter((x, i) => a.indexOf(x) === i);
   if (/^read\d$/.test(gid)) return { read: true, sets: [uniq(st.filter(s => s.type === 'readpic' || s.type === 'blend').reduce((a, s) => a.concat(s.words), [])).map(rw).filter(Boolean)] };
   return { read: false, sets: st.filter(s => s.type === 'learn').map(s => uniq(s.lines.map(l => WORD[l[0]]).filter(Boolean))).filter(a => a.length >= 3) };
+}
+// Tarihe göre ana sayfada önerilen özel gün kitabı. Ay/gün aralıkları her yıl aynıdır; dini bayramlar SPECIAL_BAYRAM'dan
+// (Diyanet takvimine göre bayramın ilk günü, yaklaşık; kart 5 gün önce çıkar). Bayram, aynı günlere düşen mevsim kartından önce gelir.
+const SPECIAL_DATES = [
+  { id: 'sp_newyear', tr: 'Yeni yıl geliyor!', from: [12, 1], to: [1, 7] },
+  { id: 'sp_winter', tr: 'Kış geldi!', from: [1, 8], to: [2, 28] },
+  { id: 'sp_kids', tr: '23 Nisan Çocuk Bayramı', from: [4, 16], to: [4, 30] },
+  { id: 'sp_summer', tr: 'Yaz tatili!', from: [6, 15], to: [8, 31] },
+  { id: 'sp_republic', tr: '29 Ekim Cumhuriyet Bayramı', from: [10, 22], to: [10, 31] }
+];
+const SPECIAL_BAYRAM = [
+  { id: 'sp_eid1', tr: 'Ramazan Bayramı', days: 3, first: ['2026-03-20', '2027-03-09', '2028-02-26', '2029-02-14', '2030-02-04', '2031-01-24'] },
+  { id: 'sp_eid2', tr: 'Kurban Bayramı', days: 4, first: ['2026-05-27', '2027-05-16', '2028-05-05', '2029-04-24', '2030-04-13', '2031-04-02'] }
+];
+function specialNow(d){
+  d = d || new Date();
+  const day = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5;
+  for (const B of SPECIAL_BAYRAM) for (const f of B.first){ const s = Date.parse(f + 'T00:00:00Z') / 864e5; if (day >= s - 5 && day < s + B.days) return B; }
+  const md = (d.getMonth() + 1) * 100 + d.getDate();
+  return SPECIAL_DATES.find(X => { const a = X.from[0] * 100 + X.from[1], b = X.to[0] * 100 + X.to[1]; return a <= b ? md >= a && md <= b : md >= a || md <= b; }) || null;
+}
+function specialCardHTML(){
+  const X = specialNow(); if (!X) return '';
+  const i = PATH.findIndex(st => st.id === X.id); if (i < 0) return '';
+  const st = PATH[i];
+  return `<button class="warm-card special-card" data-act="stop" data-i="${i}" aria-label="${X.tr}: özel gün kitabı"><span class="emo" aria-hidden="true">${st.icon}</span><span class="w-text"><b>${X.tr}</b><small>Özel gün kitabı · <span lang="en">${st.title}</span></small></span><span class="w-play" aria-hidden="true">${ICON.play}</span></button>`;
 }
 function placeCardHTML(){
   if (!placeReady()) return '';
@@ -12399,7 +12595,8 @@ function viewStop(i){
     const ST = stop.story, branch = !!ST.places, calm = !!ST.calm;
     // Uyku masalı: yumuşak ses, loş ekran; çocuk yalnızca dinler (dokunma görevi ve düğme yok, sayfalar kendiliğinden çevrilir).
     if (calm){ calmVoice = true; lullStart(); cleanup = () => { calmVoice = false; lullStop(); T.end(); }; }
-    const nightly = () => { if (calm){ const a = $('#act'); if (a) a.classList.add('nightly'); } };
+    const nightly = () => { if (!calm) return; const a = $('#act'); if (!a) return; a.classList.add('nightly');
+      const r = $('.act-btn.replay', a); if (r && !DARK.on && !$('.dark-btn', a)) r.insertAdjacentHTML('beforebegin', '<button class="act-btn dark-btn" data-act="darkhere" aria-label="Ekranı karart: masal sürer"><span class="emo" aria-hidden="true">🌙</span></button>'); };
     const TOTAL = branch ? ST.open.length + ST.places[0].pages.length + ST.places[0].fork.a.pages.length + ST.close.length : ST.pages.length;
     let H = SB_HEROES[0], pageNo = 0;
     const got = [];
@@ -12653,7 +12850,8 @@ function viewStop(i){
     const line = calm ? [['en', SB_END]].concat(moral ? [['pause', 500], ['en', moral[0]], ['pause', 400]] : [], [['en', 'Good night!'], ['en', 'Sweet dreams!']])
       : (rw && rw.big ? [['en', 'You finished it all!'], ['en', 'A big gift for your pet!']] : [['en', 'You did it!']].concat(rw ? [['en', rw.treat ? 'A treat for your pet!' : 'A gift for your pet!']] : [])).concat(moral ? [['pause', 400], ['en', moral[0]]] : []);
     if (rw && rw.big && !calm) T.later(confettiBig, 900);
-    T.talk(line, line);
+    const said = T.talk(line, line);
+    if (calm && DARK.on) darkStoryEnd(stop.id, said);
     T.demo = () => pointHand($('.big-round.go'));
   }
   if (stop.type === 'chant') chant(); else if (stop.type === 'review') quiz(); else if (stop.type === 'qa') qa(); else if (stop.type === 'says') says(); else if (stop.type === 'book') book(); else if (stop.type === 'sort') sortGame(); else if (stop.type === 'count') countGame(); else if (stop.type === 'paint') paintGame(); else if (stop.type === 'adventure') adventure();
@@ -12752,7 +12950,7 @@ function allLines(){
   linesExtra().forEach(t => add(t, 'extra'));
   return L;
 }
-window.__bubu = { native: NATIVE, party: partyNini, nini: owlSVG, niniDo, go, doneHTML: i => stopDoneHTML(i, [], null), lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, lines79b, clip: CLIP };
+window.__bubu = { special: d => { const X = specialNow(d ? new Date(d) : undefined); return X ? X.id : null; }, native: NATIVE, party: partyNini, nini: owlSVG, niniDo, go, doneHTML: i => stopDoneHTML(i, [], null), lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, lines79b, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop', 'knows'];
@@ -12804,6 +13002,12 @@ const ACT = {
   unit(){ sfx.tap(); go('unit'); },
   unitplay(){ sfx.tap(); go('stop', 'unit'); },
   knows(){ sfx.tap(); go('knows'); },
+  darkmenu(){ sfx.tap(); darkMenu(); },
+  darkset(t){ S.settings[t.dataset.k] = +t.dataset.v; save(); sfx.tap(); darkMenu(); },
+  darkgo(){ closeModal(); darkStart(darkN(), darkFirst()); },
+  darkhere(){ sfx.tap(); darkStart(1); },
+  darklight(){ darkOff(); },
+  darkend(){ darkOff(); leaveTo('home'); },
   knowsreset(){ pathRec().known = {}; save(); sfx.tap(); renderSettings(); if (current.name === 'home'){ go('home'); renderSettings(); } },
   unitclass(t){ const c = +t.dataset.v; if (MEB_UNITS[c]){ const u = unitRec(); S.unit = { c, t: u ? u.t : unitByMonth() }; } else delete S.unit; save(); sfx.tap(); renderSettings(); if (current.name === 'home' || current.name === 'unit'){ go(unitRec() ? current.name : 'home'); renderSettings(); } },
   unittheme(t){ const u = unitRec(), k = +t.dataset.t; if (!u || !MEB_THEMES[k]) return; u.t = k; save(); sfx.tap(); renderSettings(); if (current.name === 'home' || current.name === 'unit'){ go(current.name); renderSettings(); } },

@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -22,6 +23,27 @@ public class MainActivity extends BridgeActivity {
         // Çalışma kâğıdı: WebView'de window.print() çalışmaz; sayfa NiniPrint.print() ile sistemin yazdırma
         // penceresini açar (yazıcı ya da "PDF olarak kaydet"). WebView yalnızca uygulamanın kendi dosyalarını yükler.
         web.addJavascriptInterface(new PrintBridge(web), "NiniPrint");
+        // Karanlıkta dinle (uyku masalı): masal sürerken ekran kapanmasın (kapanırsa ses de durur) ve parlaklık en aza insin.
+        web.addJavascriptInterface(new AwakeBridge(), "NiniAwake");
+    }
+
+    private class AwakeBridge {
+        @JavascriptInterface
+        public void keep(final boolean on) {
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        @JavascriptInterface
+        public void dim(final boolean on) {
+            runOnUiThread(() -> {
+                WindowManager.LayoutParams lp = getWindow().getAttributes();
+                lp.screenBrightness = on ? 0.01f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+                getWindow().setAttributes(lp);
+            });
+        }
     }
 
     private class PrintBridge {
