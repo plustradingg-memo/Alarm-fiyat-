@@ -5,34 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9112,
-   "k": "Ladder!",
-   "t": "Ladder!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9113,
-   "k": "Rock!",
-   "t": "Rock!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9114,
-   "k": "Table!",
-   "t": "Table!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9115,
-   "k": "Fence!",
-   "t": "Fence!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
    "n": 9116,
    "k": "Treasure chest!",
    "t": "Treasure chest!",
@@ -780,5 +752,6 @@
    ],
    "ek": "Pronunciation: 'bow' here is a hair ribbon bow, /boʊ/, rhyming with 'go'. Never /baʊ/ like bending."
   }
- ]
+ ],
+ "birakilan": []
 }
