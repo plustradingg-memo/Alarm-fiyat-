@@ -1383,6 +1383,11 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
   .done-main .learned-row.many .r-item .pic{font-size:calc(var(--item) * .36)}
   .done-main .learned-row.many .r-item b{font-size:12px}
 }
+/* hikâye sonu öğüdü varken kısa dik ekranda büyük resim yerine öğüt kartı görünür */
+@media (orientation:portrait) and (max-height:600px){
+  #act:not(.nightly) .done-main .has-moral .stop-done-ico{display:none}
+  .done-main .moral{padding:5px 10px}
+}
 /* çok kısa dik ekran (küçük telefon + tarayıcı çubukları): büyük resim gizlenir ki düğmeler ekranda kalsın */
 @media (orientation:portrait) and (max-height:520px){
   #act:not(.nightly) .done-main .stop-done-ico{display:none}
@@ -3169,6 +3174,7 @@ function pickVoice(){
 const TTS_SAY = [[/\blives\b/gi, 'livs'], [/\blived\b/gi, 'livd'], [/\blive\b/gi, 'liv']];
 function utter(text){
   const u = new SpeechSynthesisUtterance(TTS_SAY.reduce((t, [re, to]) => t.replace(re, to), text));
+  u.said = text;   // asıl cümle (altyazı ve denetim için)
   const v = pickVoice();
   if (v){ u.voice = v; u.lang = v.lang; } else u.lang = uk() ? 'en-GB' : 'en-US';
   u.rate = S.settings.slow ? 0.72 : 0.92;
@@ -12252,7 +12258,7 @@ function viewStop(i){
     const calm = !!(stop.story && stop.story.calm);
     if (calm){ const a = $('#act'); if (a) a.classList.add('nightly'); const ic = $('.stop-done-ico', b); if (ic) ic.insertAdjacentHTML('afterend', '<p class="tale-end" lang="en">The end</p>'); }
     const moral = stop.type === 'adventure' && SB_MORAL[stop.id];
-    if (moral){ const at = $('.tale-end', b) || $('.stop-done-ico', b); if (at) at.insertAdjacentHTML('afterend', `<button class="moral" data-act="moral"><span class="moral-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21C5 16 2 12.5 2 8.6 2 5.5 4.4 3.2 7.3 3.2c2 0 3.7 1.1 4.7 2.9 1-1.8 2.7-2.9 4.7-2.9 2.9 0 5.3 2.3 5.3 5.4 0 3.9-3 7.4-10 12.4z" fill="currentColor"/></svg></span><span><b lang="en">${moral[0]}</b>${S.settings.showTr ? `<i lang="tr">${moral[1]}</i>` : ''}</span></button>`);
+    if (moral){ const at = $('.tale-end', b) || $('.stop-done-ico', b); if (at) at.parentElement.classList.add('has-moral'); if (at) at.insertAdjacentHTML('afterend', `<button class="moral" data-act="moral"><span class="moral-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21C5 16 2 12.5 2 8.6 2 5.5 4.4 3.2 7.3 3.2c2 0 3.7 1.1 4.7 2.9 1-1.8 2.7-2.9 4.7-2.9 2.9 0 5.3 2.3 5.3 5.4 0 3.9-3 7.4-10 12.4z" fill="currentColor"/></svg></span><span><b lang="en">${moral[0]}</b>${S.settings.showTr ? `<i lang="tr">${moral[1]}</i>` : ''}</span></button>`);
       viewActs.moral = el => { retrigger(el, 'bounce'); if (!T.speaking) T.say([['en', moral[0]]]); }; }
     T.bubble(calm ? '<b lang="en">Good night!</b>' : '<b lang="en">You did it!</b>');
     if (calm){ if (LULL.on) lullLinger(); else sfx.lull(); } else { sfx.win(); confettiBig(); cheerNini(); }
@@ -12281,7 +12287,7 @@ function linesExtra(){
   const out = [], names = new Set(Object.values(SB_NAME).concat(Object.values(SB_WHO), SB_HEROES.map(H => H.n), ['Nini']));
   names.forEach(n => out.push(A(n)));
   [V_FIRST, V_NEXT, V_SAYIT, V_HINT].forEach(l => l.forEach(t => out.push(t)));
-  Object.keys(SB_MORAL).forEach(k => out.push(SB_MORAL[k][0]));
+  Object.keys(SB_MORAL).forEach(k => out.push((/^night\d$/.test(k) ? '~' : '') + SB_MORAL[k][0]));   // uyku masallarının öğüdü yumuşak sesle
   ['Put on your pajamas!', 'Pajamas!', 'Pajamas on!', 'So cozy!', "Let's read a story!", 'Drink your milk!', 'Hug your teddy!', 'Story time!', 'The end!', 'Warm milk!', 'A big hug!',
     'Book!', 'Milk!', 'Teddy bear!', 'Give a good night kiss!', 'Mwah!', 'Sleep tight!',
     "Let's paint!", 'What a beautiful picture!', "Let's tidy up!", 'What a mess!', 'All clean!'].forEach(t => out.push(t));
