@@ -1628,7 +1628,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.match(sum, /1 konuyu zaten biliyor/); assert.match(sum, /Hayvanlar[\s\S]*Biliyor/); assert.match(sum, /Öğrenecek/);
       await kp.screenshot({ path: path.join(SHOTS, 'knows-sum.png') });
       const sp = (await spoken(kp)).map(x => x.text).join(' | ');
-      assert.match(sp, /Let's see what you know!/); assert.match(sp, /Good try!/);
+      assert.match(sp, /Let's play!/); assert.match(sp, /Look!|Find it!/);
       const st = await store(kp);
       assert.deepEqual(st.path.known, { animals: 1 }); assert.ok(st.path.placed);
       assert.deepEqual(Object.keys(st.know).sort(), asked.slice(0, 2).sort(), 'yalnız ilk denemede bilinen kelimeler tekrara yazılır');

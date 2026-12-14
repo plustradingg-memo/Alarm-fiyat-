@@ -3300,10 +3300,10 @@ function vary(name, list){
   const k = VARY.n[name] = ((VARY.n[name] == null ? -1 : VARY.n[name]) + 1) % L.length;
   return L[k];
 }
-const V_FIRST = ['New words!', "Let's learn!", 'Something new!'];
-const V_NEXT = ['Look!', 'Wow!', "What's this?", 'Next one!', 'Ta-da!', 'And this one?', 'Look at this!', 'Ooh, look!', 'Here is another one!'];
-const V_SAYIT = ['Say it!', 'Your turn!', 'Now you!', 'Can you say it?', 'Say it with me!'];
-const V_HINT = ['Look!', 'Here!', 'Over here!', 'Look here!'];
+const V_FIRST = ['New words!', "Let's play!"];
+const V_NEXT = ['Look!', 'Wow!', "What's this?", 'What is it?', 'What do you see?'];
+const V_SAYIT = ['Say it!', 'Your turn!', 'Now you!'];
+const V_HINT = ['Look!', 'Find it!'];
 function audioCtx(){
   try {
     if (!AC){ try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {} }
@@ -5217,7 +5217,7 @@ const PET_STEPS = {
   shop:      { act: 'shop', icon: '🛒', need: ['We need food!', "Let's go to the pet shop!"] },
   feel:      { act: 'care', icon: '💗', need: ['I need you!'] },
   dance:     { act: 'music', icon: '🎵', need: ["Let's dance!"] },
-  paint:     { act: 'art', icon: '🎨', need: ["Let's paint!"] },
+  paint:     { act: 'art', icon: '🎨', need: ["Let's colour!"] },
   tidy:      { act: 'tidy', icon: '🧺', need: ['What a mess!', "Let's tidy up!"] },
   sleep:     { act: 'sleep', icon: '🌙', need: ["I'm sleepy!", 'Bedtime!'] }
 };
@@ -5386,16 +5386,16 @@ function vetSpots(kind, n){
 // Boyama resmi (200×150): parçalar çizim sırasıyla; her ziyarette üçü boyanır, diğerleri hazır boyalı gelir. Her parçanın rengi farklıdır.
 const ppCirc = (cx, cy, r) => `M${cx + r} ${cy}a${r} ${r} 0 1 0 ${-2 * r} 0a${r} ${r} 0 1 0 ${2 * r} 0Z`;
 const PAINT_PARTS = {
-  sky:     { c: 'blue',   say: 'Paint the sky blue!',        d: 'M4 4H196V104H4Z', box: [4, 4, 192, 100] },
-  sun:     { c: 'yellow', say: 'Paint the sun yellow!',      d: ppCirc(165, 30, 16), box: [149, 14, 32, 32] },
-  balloon: { c: 'purple', say: 'Paint the balloon purple!',  d: 'M118 22c9 0 14 8 14 16c0 10-8 17-14 19c-6-2-14-9-14-19c0-8 5-16 14-16Z', box: [104, 22, 28, 35],
+  sky:     { c: 'blue',   say: 'Colour the sky blue!',        d: 'M4 4H196V104H4Z', box: [4, 4, 192, 100] },
+  sun:     { c: 'yellow', say: 'Colour the sun yellow!',      d: ppCirc(165, 30, 16), box: [149, 14, 32, 32] },
+  balloon: { c: 'purple', say: 'Colour the balloon purple!',  d: 'M118 22c9 0 14 8 14 16c0 10-8 17-14 19c-6-2-14-9-14-19c0-8 5-16 14-16Z', box: [104, 22, 28, 35],
              top: '<path d="M118 57q-4 10 2 20q5 10-1 20" fill="none" stroke="#3A3F55" stroke-width="1.6"/><path d="M115 57h6l-3 4z" fill="#3A3F55"/>' },
-  grass:   { c: 'green',  say: 'Paint the grass green!',     d: 'M4 100Q52 90 100 100T196 98V146H4Z', box: [4, 90, 192, 56] },
-  house:   { c: 'orange', say: 'Paint the house orange!',    d: 'M30 66H90V118H30Z', box: [30, 66, 60, 52],
+  grass:   { c: 'green',  say: 'Colour the grass green!',     d: 'M4 100Q52 90 100 100T196 98V146H4Z', box: [4, 90, 192, 56] },
+  house:   { c: 'orange', say: 'Colour the house orange!',    d: 'M30 66H90V118H30Z', box: [30, 66, 60, 52],
              top: '<rect x="36" y="74" width="12" height="12" fill="#CFEAFF" stroke="#3A3F55" stroke-width="2"/><path d="M42 74V86M36 80H48" stroke="#3A3F55" stroke-width="1.6"/>' },
-  roof:    { c: 'red',    say: 'Paint the roof red!',        d: 'M22 68L60 34L98 68Z', box: [22, 34, 76, 34] },
-  door:    { c: 'brown',  say: 'Paint the door brown!',      d: 'M58 90H76V118H58Z', box: [58, 90, 18, 28], top: '<circle cx="72" cy="105" r="1.8" fill="#3A3F55"/>' },
-  flower:  { c: 'pink',   say: 'Paint the flower pink!',     d: [0, 72, 144, 216, 288].map(a => ppCirc(+(150 + 8 * Math.cos(a * Math.PI / 180)).toFixed(1), +(114 + 8 * Math.sin(a * Math.PI / 180)).toFixed(1), 6)).join(''), box: [136, 100, 28, 28],
+  roof:    { c: 'red',    say: 'Colour the roof red!',        d: 'M22 68L60 34L98 68Z', box: [22, 34, 76, 34] },
+  door:    { c: 'brown',  say: 'Colour the door brown!',      d: 'M58 90H76V118H58Z', box: [58, 90, 18, 28], top: '<circle cx="72" cy="105" r="1.8" fill="#3A3F55"/>' },
+  flower:  { c: 'pink',   say: 'Colour the flower pink!',     d: [0, 72, 144, 216, 288].map(a => ppCirc(+(150 + 8 * Math.cos(a * Math.PI / 180)).toFixed(1), +(114 + 8 * Math.sin(a * Math.PI / 180)).toFixed(1), 6)).join(''), box: [136, 100, 28, 28],
              under: '<path d="M150 120V142" stroke="#2E8B47" stroke-width="3"/><path d="M150 134q8-8 14-4q-6 8-14 4z" fill="#34B75A" stroke="#2E8B47" stroke-width="1.5"/>', top: '<circle cx="150" cy="114" r="4.5" fill="#FFD23F" stroke="#3A3F55" stroke-width="1.6"/>' }
 };
 const PAINT_COLS = ['blue', 'yellow', 'purple', 'green', 'orange', 'red', 'brown', 'pink'];
@@ -6430,9 +6430,9 @@ function viewPet(){
     sleep(b){
       R.outfit = []; R.pj = false; save();
       const X = [
-        { key: 'home:book', name: 'book', ask: "Let's read a story!" },
+        { key: 'home:book', name: 'book', ask: 'Read a story!' },
         { key: 'food:milk', name: 'milk', ask: 'Drink your milk!' },
-        { key: 'toys:teddy bear', name: 'teddy bear', ask: 'Hug your teddy!' }
+        { key: 'toys:teddy bear', name: 'teddy bear', ask: 'Hug the teddy bear!' }
       ][R.days % 3];
       const tool = (id, key, name, inner, off) => `<button class="item" data-item data-key="${key}" data-name="${name}" aria-pressed="false" id="${id}"${off ? ' disabled' : ''}><span class="ipic" aria-hidden="true">${inner}</span><span class="sr-only" lang="en">${name}</span></button>`;
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene bedroom" id="bedroom" data-time="night">${petBg('petroom', { night: true, rug: false })}<span class="window"><span class="emo">🌙</span></span>
@@ -6460,7 +6460,7 @@ function viewPet(){
         pj(){
           sfx.swish(); R.pj = true; save(); setWear(R);
           T.later(() => { petClass('happy', 700); fx.sparkles(pet(), 6); }, 380);
-          return talkFor([['en', 'Pajamas on!'], ['en', 'So cozy!']], 1300);
+          return talkFor([['en', 'Pajamas on!'], ['en', 'Cozy!']], 1300);
         },
         // Diş fırçalama: fırça ağızda ileri geri gider, köpük kabarır, kabarcıklar uçar; sonunda dişler parlar.
         brush(){
@@ -6485,13 +6485,13 @@ function viewPet(){
           T.later(() => { petClass('yawn', 1300); sfx.yawn(); }, 2900);
           T.later(() => bk.classList.add('shut'), 3600);
           T.later(() => bk.remove(), 4100);
-          return talkFor([['en', 'Story time!'], ['en', 'The end!']], 4200);
+          return talkFor([['en', "It's story time."], ['en', 'The end!']], 4200);
         },
         // Ilık süt: bardak ağzına gelir, yudum yudum içer, süt bıyığı kalır; sonra esner.
         milk(){
           T.later(() => eatFx(pet(), WORD['food:milk']), 150);
           T.later(() => { petClass('yawn', 1300); sfx.yawn(); }, 2300);
-          return talkFor([['en', 'Warm milk!'], ['en', 'Yum!']], 3400);
+          return talkFor([['en', 'Milk!'], ['en', 'Yum!']], 3400);
         },
         // Ayıcık: hayvanın kollarına gelir, sarılır (kalpler); ayıcık onunla birlikte yatağa girer.
         'teddy bear'(){
@@ -6499,7 +6499,7 @@ function viewPet(){
           anim(td, [{ transform: 'translate(-50%,-50%) translate(80%,60%) scale(.5)', opacity: 0 }, { transform: 'translate(-50%,-50%)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' });
           T.later(() => { const q = pet(); if (q){ q.classList.add('hugging'); fx.hearts(q, 6); } sfx.star(); }, 450);
           T.later(() => { const q = pet(); if (q) q.classList.remove('hugging'); }, 2100);
-          return talkFor([['en', 'A big hug!']], 2300);
+          return talkFor([['en', 'Hug!']], 2300);
         }
       };
       T.bubble(`<b lang="en">Bedtime</b>`);
@@ -6557,7 +6557,7 @@ function viewPet(){
         sfx.kiss(); const p = pet();
         if (p){ p.classList.add('kissed'); fx.hearts(p, 7); }
         T.later(() => { const q = pet(); if (q) q.classList.remove('kissed'); }, 2200);
-        doneThen(talkFor([['en', 'Mwah!'], ['en', 'Sleep tight!']], 1600), () => {
+        doneThen(talkFor([['en', 'Mwah!'], ['en', 'Good night!']], 1600), () => {
           phase = 'light'; $('#lamp').disabled = false;
           T.talk(lines.light, lines.light); T.picDemo();
         });
@@ -6649,7 +6649,7 @@ function viewPet(){
       T.setIdle([() => { T.talk(phase === 'spots' ? hurts() : heart); T.demo(); }, () => { const t = tEl(); if (t) glow(t); }]);
     },
     // ---- Numara öğret: "Roll over!" → o hareketi yapan karta dokun; hayvan numarayı yapar ve ödül mamasını yer. ----
-    // ---- Boyama: "Paint the sun yellow!" → doğru boya kabına dokun; fırça kaba batar, resmin o parçasını fırça darbeleriyle boyar. ----
+    // ---- Boyama: "Colour the sun yellow!" → doğru boya kabına dokun; fırça kaba batar, resmin o parçasını fırça darbeleriyle boyar. ----
     paint(b){
       const v = petVisit(R, 'paint'), keys = Object.keys(PAINT_PARTS);
       const set = [0, 1, 2].map(k => keys[(v * 3 + k) % keys.length]), rounds = shuffle(set.slice());
@@ -6662,7 +6662,7 @@ function viewPet(){
       const cmd = () => [['en', PAINT_PARTS[rounds[r]].say]];
       const tEl = () => $(`#field [data-key="colors:${PAINT_PARTS[rounds[r]].c}"]`);
       T.bubble(`<b lang="en">${PAINT_PARTS[rounds[0]].say}</b>`);
-      T.talk([['en', "Let's paint!"]].concat(cmd()), cmd());
+      T.talk([['en', "Let's colour!"]].concat(cmd()), cmd());
       T.demo = () => hopSeq($('#field'));
       // Resmin (200×150 çizim) bir noktasını ekran koordinatına çevirir.
       const toScreen = (x, y) => { const q = $('#easel .pic').getBoundingClientRect(), s = Math.min(q.width / 200, q.height / 150); return [q.left + (q.width - 200 * s) / 2 + x * s, q.top + (q.height - 150 * s) / 2 + y * s]; };
@@ -6713,7 +6713,7 @@ function viewPet(){
         doneThen(Promise.all([T.talk([['en', A(say(w))], ['en', praise()]]), wait(ms + 150)]).then(x => x[0]), () => {
           if (r >= rounds.length){
             $('#easel').classList.add('framed'); confettiAt($('#easel'), 30); fx.hearts(pet(), 5); petClass('happy', 800);
-            doneThen(Promise.all([T.talk([['en', 'What a beautiful picture!']]), wait(1200)]).then(x => x[0]), nextStep);
+            doneThen(Promise.all([T.talk([['en', 'So pretty!']]), wait(1200)]).then(x => x[0]), nextStep);
             return;
           }
           busy = false; miss = 0; $('#field').dataset.want = PAINT_PARTS[rounds[r]].c;
@@ -10699,18 +10699,18 @@ PATH.push(...WRITE_STOPS);
 const SPECIAL_STOPS = [
   BOOK('sp_newyear', '🎄', 'Happy New Year!', [
     { e: ['🎄'], lines: ["It's New Year's Eve!"], bg: 'party' },
-    { w: ['people:family'], lines: ['My family is at home.'], bg: 'room' },
+    { w: ['people:family'], lines: ['I love my family!'], bg: 'room' },
     { w: ['toys:balloon', 'toys:gift'], lines: ['Balloons and gifts!'], bg: 'party' },
-    { w: ['food:cake'], lines: ['We eat a big cake.'], bg: 'party' },
+    { w: ['food:cake'], lines: ['Yummy cake!'], bg: 'party' },
     { e: ['3️⃣', '2️⃣', '1️⃣'], lines: ['Three, two, one!'], bg: 'night' },
     { e: ['🎆'], lines: ['Happy New Year!'], bg: 'night' }
   ]),
-  BOOK('sp_winter', '⛄', 'Winter fun', [
-    { w: ['nature:snow'], lines: ["It's winter. Look! Snow!"], bg: 'snow' },
-    { w: ['clothes:coat', 'clothes:scarf'], lines: ['I put on my coat and scarf.'], bg: 'snow' },
-    { w: ['clothes:gloves', 'clothes:boots'], lines: ['Gloves and boots, too!'], bg: 'snow' },
-    { e: ['⛄'], lines: ["Let's make a snowman!"], bg: 'snow' },
-    { w: ['food:milk'], lines: ["Brr! It's cold.", 'Warm milk, please!'], bg: 'kitchen' }
+  BOOK('sp_winter', '⛄', 'Winter!', [
+    { w: ['nature:snow'], lines: ["It's winter!", 'Snow!'], bg: 'snow' },
+    { w: ['clothes:coat', 'clothes:scarf'], lines: ['Put on your coat.', 'Put on the scarf!'], bg: 'snow' },
+    { w: ['clothes:gloves', 'clothes:boots'], lines: ['Put on the gloves!', 'Put on the boots!'], bg: 'snow' },
+    { e: ['⛄'], lines: ['Nini makes a snowman.'], bg: 'snow' },
+    { w: ['food:milk'], lines: ['Brr! It is very cold.', 'Milk, please!'], bg: 'kitchen' }
   ]),
   BOOK('sp_eid1', '🍬', 'Happy Bayram!', [
     { e: ['🌙', '⭐'], lines: ["It's Bayram! A happy holiday."], bg: 'night' },
@@ -10718,14 +10718,14 @@ const SPECIAL_STOPS = [
     { w: ['family:grandma', 'family:grandpa'], lines: ['We visit grandma and grandpa.'], bg: 'yard' },
     { w: ['reading3:hug'], lines: ['We hug them.', 'Happy Bayram!'], bg: 'room' },
     { e: ['🍬', '🍬', '🍬'], lines: ['Grandma gives us candy.'], bg: 'room' },
-    { w: ['greetings:thank you'], lines: ['Thank you, grandma!'], bg: 'room' }
+    { w: ['greetings:thank you'], lines: ['Thank you!'], bg: 'room' }
   ]),
   BOOK('sp_kids', '🎈', "Children's Day", [
     { e: ['🇹🇷', '🧒', '👧'], lines: ["April twenty-third is Children's Day!"], bg: 'school' },
     { w: ['people:friends'], lines: ['Children come from many countries.'], bg: 'school' },
-    { w: ['actions:dance', 'actions:sing'], lines: ['We dance and sing.'], bg: 'school' },
+    { w: ['actions:dance', 'actions:sing'], lines: ['They dance and sing.'], bg: 'school' },
     { w: ['toys:balloon'], n: 2, lines: ['Red and white balloons!'], bg: 'park' },
-    { w: ['toys:kite'], lines: ['We fly kites in the park.'], bg: 'park' },
+    { w: ['toys:kite'], lines: ['The kite flies up, up, up!'], bg: 'park' },
     { e: ['🎉'], lines: ["Happy Children's Day!"], bg: 'park' }
   ]),
   BOOK('sp_eid2', '🤝', 'Bayram again', [
@@ -10736,11 +10736,11 @@ const SPECIAL_STOPS = [
     { w: ['people:friends'], lines: ['We play with our friends.'], bg: 'park' },
     { e: ['🎉'], lines: ['Happy Bayram!'], bg: 'yard' }
   ]),
-  BOOK('sp_summer', '🏖️', 'Summer holiday', [
-    { w: ['nature:sun'], lines: ["It's summer! School is over."], bg: 'beach' },
-    { w: ['weather:sunglasses', 'clothes:hat'], lines: ['Sunglasses and a hat.'], bg: 'beach' },
-    { w: ['actions:swim'], lines: ['We swim in the sea.'], bg: 'sea' },
-    { w: ['sea:shell'], lines: ['I find a shell!'], bg: 'beach' },
+  BOOK('sp_summer', '🏖️', 'Summer!', [
+    { w: ['nature:sun'], lines: ["It's summer."], bg: 'beach' },
+    { w: ['weather:sunglasses', 'clothes:hat'], lines: ['Sunglasses!'], bg: 'beach' },
+    { w: ['actions:swim'], lines: ['Swim!', 'The sea!'], bg: 'sea' },
+    { w: ['sea:shell'], lines: ['I find a shell.'], bg: 'beach' },
     { w: ['food:ice cream'], lines: ['Ice cream, please!'], bg: 'beach' },
     { e: ['😎'], lines: ['Have a happy summer!'], bg: 'beach' }
   ]),
@@ -11436,7 +11436,7 @@ function viewKnows(){
       const field = `<div class="field quiz${P.read ? ' r-pics' : ''}" id="field" data-kind="tap" data-want="${target.key}">${opts.map(w => `<button class="item big" data-act="pickw" data-key="${w.key}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`).join('')}</div>`;
       b.innerHTML = tellHTML() + `<div class="act-main">${P.read ? `<div class="r-read"><div class="r-word read whole" lang="en"><span class="r-whole">${text}</span></div>${field}</div>${trHint('Kelimeyi oku, resmini bul')}` : field}</div>` + emptyRow;
       T.bubble(P.read ? '<span class="emo" aria-hidden="true">👓</span>' : '<span class="emo" aria-hidden="true">👂</span>');
-      const intro = first ? [['en', "Let's see what you know!"], ['en', P.read ? 'Read the word!' : 'Listen and tap!']] : [];
+      const intro = first ? [['en', "Let's play!"], ['en', P.read ? 'Read the word!' : 'Listen and tap!']] : [];
       first = false;
       T.talk(intro.concat(prompt), prompt);
       T.demo = () => hopSeq($('#field'));
@@ -11456,7 +11456,7 @@ function viewKnows(){
         sfx.hmm(); retrigger(el, 'soft');
         if (missed){ if (!T.speaking) T.say([['en', A(say(w))]]); return; }
         missed = true; glow(tEl());
-        T.talkSoon([['en', 'Good try!'], ['en', vary('hint', V_HINT)], ['en', A(text)]], [['en', A(text)]]);
+        T.talkSoon([['en', vary('hint', V_HINT)], ['en', A(text)]], [['en', A(text)]]);
       };
       T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }, () => T.talk(prompt)]);
     };
@@ -11485,7 +11485,7 @@ function viewKnows(){
         <button class="big-act" data-act="knend"><span class="big-round"><span class="emo">🏁</span></span><span>Bitir</span></button>
         <button class="big-act" data-act="knmore"><span class="big-round go">${ICON.play}</span><span>Devam</span></button></div></div>`;
     T.bubble('<b lang="en">More?</b>');
-    const line = [['en', 'Great job!'], ['en', 'Do you want to play more?']];
+    const line = [['en', 'Great job!']];
     T.talk(line, line);
     cheerNini();
     viewActs.knend = () => { sfx.tap(); summary(); };
@@ -11503,7 +11503,7 @@ function viewKnows(){
       <div class="go-row end-row"><div class="end-actions"><button class="big-act" data-act="exit"><span class="big-round">${ICON.home}</span><span>Ana sayfa</span></button>
       ${pt > -1 ? `<button class="big-act" data-act="play" data-i="${pt}"><span class="big-round go">${ICON.play}</span><span>Oyna</span></button>` : ''}</div></div>`;
     T.bubble(`<b lang="en">${yes >= 3 ? 'Wow!' : 'Well done!'}</b>`);
-    const line = yes >= 3 ? [['en', 'Wow!'], ['en', 'You know so much!']] : [['en', 'Well done!'], ['en', "Let's play!"]];
+    const line = yes >= 3 ? [['en', 'Wow!'], ['en', 'Great job!']] : [['en', 'Well done!'], ['en', "Let's play!"]];
     T.talk(line, line);
     cheerNini();
   }
@@ -12873,10 +12873,10 @@ function linesExtra(){
   names.forEach(n => out.push(A(n)));
   [V_FIRST, V_NEXT, V_SAYIT, V_HINT].forEach(l => l.forEach(t => out.push(t)));
   Object.keys(SB_MORAL).forEach(k => out.push((/^night\d$/.test(k) ? '~' : '') + SB_MORAL[k][0]));   // uyku masallarının öğüdü yumuşak sesle
-  ['Put on your pajamas!', 'Pajamas!', 'Pajamas on!', 'So cozy!', "Let's read a story!", 'Drink your milk!', 'Hug your teddy!', 'Story time!', 'The end!', 'Warm milk!', 'A big hug!',
-    'Book!', 'Milk!', 'Teddy bear!', 'Give a good night kiss!', 'Mwah!', 'Sleep tight!',
-    "Let's paint!", 'What a beautiful picture!', "Let's tidy up!", 'What a mess!', 'All clean!',
-    "Let's see what you know!", 'Good try!', 'Do you want to play more?', 'You know so much!'].forEach(t => out.push(t));
+  ['Put on your pajamas!', 'Pajamas!', 'Pajamas on!', 'Cozy!', 'Read a story!', 'Drink your milk!', 'Hug the teddy bear!', "It's story time.", 'The end!', 'Milk!', 'Hug!',
+    'Book!', 'Milk!', 'Teddy bear!', 'Give a good night kiss!', 'Mwah!', 'Good night!',
+    "Let's colour!", 'So pretty!', "Let's tidy up!", 'What a mess!', 'All clean!',
+    "Let's play!", 'Great job!'].forEach(t => out.push(t));
   Object.keys(PAINT_PARTS).forEach(k => out.push(PAINT_PARTS[k].say));
   PAINT_COLS.forEach(c => out.push(A(say(WORD['colors:' + c]))));
   Object.keys(PET_TIDY).forEach(to => PET_TIDY[to].forEach(k => { out.push(`Put the ${say(WORD[k])} ${TIDY_WHERE[to]}!`); out.push(A(say(WORD[k]))); }));

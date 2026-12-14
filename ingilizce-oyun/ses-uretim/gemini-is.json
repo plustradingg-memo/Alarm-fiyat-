@@ -175,97 +175,6 @@
    "paket": "extra"
   },
   {
-   "n": 9123,
-   "k": "Let's learn!",
-   "t": "Let's learn!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9124,
-   "k": "Something new!",
-   "t": "Something new!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9125,
-   "k": "Next one!",
-   "t": "Next one!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9126,
-   "k": "Ta-da!",
-   "t": "Ta-da!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9127,
-   "k": "And this one?",
-   "t": "And this one?",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9128,
-   "k": "Look at this!",
-   "t": "Look at this!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9129,
-   "k": "Ooh, look!",
-   "t": "Ooh, look!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9130,
-   "k": "Here is another one!",
-   "t": "Here is another one!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9131,
-   "k": "Can you say it?",
-   "t": "Can you say it?",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9132,
-   "k": "Say it with me!",
-   "t": "Say it with me!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9133,
-   "k": "Here!",
-   "t": "Here!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9134,
-   "k": "Over here!",
-   "t": "Over here!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9135,
-   "k": "Look here!",
-   "t": "Look here!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
    "n": 9136,
    "k": "Be kind to animals.",
    "t": "Be kind to animals.",
@@ -497,51 +406,9 @@
    "paket": "extra"
   },
   {
-   "n": 9169,
-   "k": "So cozy!",
-   "t": "So cozy!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9170,
-   "k": "Let's read a story!",
-   "t": "Let's read a story!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
    "n": 9171,
    "k": "Drink your milk!",
    "t": "Drink your milk!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9172,
-   "k": "Hug your teddy!",
-   "t": "Hug your teddy!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9173,
-   "k": "Story time!",
-   "t": "Story time!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9174,
-   "k": "Warm milk!",
-   "t": "Warm milk!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9175,
-   "k": "A big hug!",
-   "t": "A big hug!",
    "stil": "nini",
    "paket": "extra"
   },
@@ -556,27 +423,6 @@
    "n": 9177,
    "k": "Mwah!",
    "t": "Mwah!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9178,
-   "k": "Sleep tight!",
-   "t": "Sleep tight!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9179,
-   "k": "Let's paint!",
-   "t": "Let's paint!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9180,
-   "k": "What a beautiful picture!",
-   "t": "What a beautiful picture!",
    "stil": "nini",
    "paket": "extra"
   },
@@ -603,57 +449,36 @@
   },
   {
    "n": 9184,
-   "k": "Paint the sky blue!",
-   "t": "Paint the sky blue!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9185,
-   "k": "Paint the sun yellow!",
-   "t": "Paint the sun yellow!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9186,
-   "k": "Paint the balloon purple!",
-   "t": "Paint the balloon purple!",
+   "k": "Colour the sky blue!",
+   "t": "Colour the sky blue!",
    "stil": "nini",
    "paket": "extra"
   },
   {
    "n": 9187,
-   "k": "Paint the grass green!",
-   "t": "Paint the grass green!",
+   "k": "Colour the grass green!",
+   "t": "Colour the grass green!",
    "stil": "nini",
    "paket": "extra"
   },
   {
    "n": 9188,
-   "k": "Paint the house orange!",
-   "t": "Paint the house orange!",
+   "k": "Colour the house orange!",
+   "t": "Colour the house orange!",
    "stil": "nini",
    "paket": "extra"
   },
   {
    "n": 9189,
-   "k": "Paint the roof red!",
-   "t": "Paint the roof red!",
+   "k": "Colour the roof red!",
+   "t": "Colour the roof red!",
    "stil": "nini",
    "paket": "extra"
   },
   {
    "n": 9190,
-   "k": "Paint the door brown!",
-   "t": "Paint the door brown!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9191,
-   "k": "Paint the flower pink!",
-   "t": "Paint the flower pink!",
+   "k": "Colour the door brown!",
+   "t": "Colour the door brown!",
    "stil": "nini",
    "paket": "extra"
   },
@@ -826,23 +651,9 @@
    "ek": "Pronunciation: 'lived' is /lɪvd/, rhyming with 'given' without the -en: short I as in 'give'. Never say /laɪvd/."
   },
   {
-   "n": 9210,
-   "k": "My family is at home.",
-   "t": "My family is at home.",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
    "n": 9211,
    "k": "Balloons and gifts!",
    "t": "Balloons and gifts!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9212,
-   "k": "We eat a big cake.",
-   "t": "We eat a big cake.",
    "stil": "nini",
    "paket": "more3"
   },
@@ -857,55 +668,6 @@
    "n": 9214,
    "k": "It's New Year's Eve!",
    "t": "It's New Year's Eve!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9215,
-   "k": "It's winter. Look! Snow!",
-   "t": "It's winter. Look! Snow!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9216,
-   "k": "I put on my coat and scarf.",
-   "t": "I put on my coat and scarf.",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9217,
-   "k": "Gloves and boots, too!",
-   "t": "Gloves and boots, too!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9218,
-   "k": "Warm milk, please!",
-   "t": "Warm milk, please!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9219,
-   "k": "Winter fun",
-   "t": "Winter fun",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9220,
-   "k": "Let's make a snowman!",
-   "t": "Let's make a snowman!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9221,
-   "k": "Brr! It's cold.",
-   "t": "Brr! It's cold.",
    "stil": "nini",
    "paket": "more3"
   },
@@ -930,13 +692,6 @@
    "stil": "nini",
    "paket": "more3",
    "ek": "Pronunciation: 'Bayram' is a Turkish word for a holiday, said BYE-rahm (first syllable like 'bye', second like 'rahm'), stress on the first syllable."
-  },
-  {
-   "n": 9225,
-   "k": "Thank you, grandma!",
-   "t": "Thank you, grandma!",
-   "stil": "nini",
-   "paket": "more3"
   },
   {
    "n": 9226,
@@ -968,23 +723,9 @@
    "paket": "more3"
   },
   {
-   "n": 9230,
-   "k": "We dance and sing.",
-   "t": "We dance and sing.",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
    "n": 9231,
    "k": "Red and white balloons!",
    "t": "Red and white balloons!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9232,
-   "k": "We fly kites in the park.",
-   "t": "We fly kites in the park.",
    "stil": "nini",
    "paket": "more3"
   },
@@ -1061,41 +802,6 @@
    "paket": "more3"
   },
   {
-   "n": 9243,
-   "k": "It's summer! School is over.",
-   "t": "It's summer! School is over.",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9244,
-   "k": "Sunglasses and a hat.",
-   "t": "Sunglasses and a hat.",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9245,
-   "k": "We swim in the sea.",
-   "t": "We swim in the sea.",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9246,
-   "k": "I find a shell!",
-   "t": "I find a shell!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9247,
-   "k": "Summer holiday",
-   "t": "Summer holiday",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
    "n": 9248,
    "k": "Have a happy summer!",
    "t": "Have a happy summer!",
@@ -1150,34 +856,6 @@
    "t": "Happy Republic Day!",
    "stil": "nini",
    "paket": "more3"
-  },
-  {
-   "n": 9256,
-   "k": "Let's see what you know!",
-   "t": "Let's see what you know!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9257,
-   "k": "Good try!",
-   "t": "Good try!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9258,
-   "k": "Do you want to play more?",
-   "t": "Do you want to play more?",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9259,
-   "k": "You know so much!",
-   "t": "You know so much!",
-   "stil": "nini",
-   "paket": "extra"
   }
  ]
 }
