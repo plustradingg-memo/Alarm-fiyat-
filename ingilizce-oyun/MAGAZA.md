@@ -187,6 +187,7 @@ Google Play:
     - Cihaz veya diğer kimlikler → **Cihaz veya diğer kimlikler** (reklam kimliği gönderilmez ama “app set ID” gönderilir)
   - Kapalı testteki ilk paket henüz reklamsız; form şimdiden reklamlı sürüme göre doldurulur, fazla beyan sorun değildir.
   - Ebeveynin yazdığı çocuk adı yalnızca cihazda saklanır, cihazdan çıkmaz. Google'ın tanımında bu “toplama” sayılmaz.
+  - İsimsiz kullanım sayıları (14 Aralık 2026) da **Uygulama etkinliği → Uygulama etkileşimleri** türüne, **Analiz** amacına girer; bu tür ve amaç yukarıda zaten işaretli, ek bir şey gerekmez. Sayaçlar kimseyle paylaşılmaz (paylaşma işareti AdMob yüzünden).
 - **İçerik derecelendirmesi (IARC anketi):** Kategori “Referans, haber veya eğitim”. Şiddet, korku, cinsellik, küfür, kumar, uyuşturucu, kullanıcılar arası iletişim, konum paylaşımı, dijital satın alma: hepsine **Hayır**. Beklenen sonuç: PEGI 3 / Everyone.
 - **Haber, sağlık, finans, devlet uygulaması:** Hayır.
 - **Teacher Approved (öğretmen onaylı):** Aileler politikasına uyan uygulamalar değerlendirmeye alınabilir; seçilme garantisi yoktur.
@@ -197,7 +198,10 @@ Google Play:
 - **İçerik hakları:** üçüncü taraf içerik var (lisanslı birkaç gerçek hayvan sesi), gerekli haklar var.
 - **Destek adresi:** `https://plustradingg-memo.github.io/Alarm-fiyat-/destek.html`
   - Kids kategorisinde dış bağlantı, satın alma ve izin isteği için ebeveyn kapısı gerekir. Uygulamada bunların hiçbiri yok. Ebeveyn köşesi zaten basılı tutarak açılıyor.
-- **Uygulama gizliliği:** “Veri toplanmıyor” (Data Not Collected).
+- **Uygulama gizliliği (14 Aralık 2026'dan beri, isimsiz kullanım sayıları yüzünden):** Veri topluyor musunuz → **Evet** →
+  **Kullanım Verileri → Ürün Etkileşimi** → amaç **Analiz** → kimliğe bağlı **Hayır** → izleme için **Hayır** → Yayınla.
+  Başka hiçbir tür işaretlenmez. (Önceki beyan “Veri toplanmıyor” idi; sayaçlı sürüm yüklenmeden önce değiştirilmeli.)
+  Kids kategorisine uygundur: başka şirketin analiz yazılımı yok, kimlik ya da cihaz bilgisi gönderilmiyor.
 - **Yaş derecelendirmesi:** Bütün sorulara “Yok”. Beklenen sonuç: 4+.
 - **Şifreleme beyanı:** Standart dışı şifreleme yok. Bu beyan `Info.plist` içinde hazır, her yüklemede ayrıca sorulmaz.
 - **Gizlilik politikası adresi:** `https://plustradingg-memo.github.io/Alarm-fiyat-/gizlilik.html`
@@ -220,3 +224,15 @@ Google Play:
 - **Oyun değişince paketi güncellemek:** `cd mobil && npm run sync`. Bu komut oyun dosyalarını `www/`'ye toplar, Android ve iOS projesine kopyalar. Otomatik derleme bunu kendisi yapar.
 - **Simgeleri yeniden üretmek:** `cd mobil && npm run icons`
 - **Mağaza sürümünde kapalı olanlar:** Service worker, “Ana ekrana ekle”, ses paketi indirme. Hepsi zaten uygulamanın içinde.
+
+## İsimsiz kullanım sayıları (14 Aralık 2026)
+
+- Sahibin bütün uygulamalarındaki ortak sistem: panel `https://planet-merge.expo.app/istatistik.html` (üstten “Nini ile İngilizce” seçilir).
+  Sunucu: iziyo'nun Supabase projesi, işlev `uyg_say(uygulama, olaylar)`; uygulama adı **`nini-ingilizce`**.
+- Gönderilen olaylar: `gun`, `yeni` (platform), `dil`, `surum`, `donus` (ilk açılıştan bu yana gün aralığı), `bolum` (ana sayfadan açılan konu),
+  `bitti` (ilk kez biten durağın konusu), `ozellik` (`karanlik`, `yazdir`, `biliyor`, `unite`). Kimlik yok; sunucu gün başına toplar.
+- Yalnızca mağaza uygulamasında ve yayındaki sitede (github.io) gönderilir; testte, önizlemede ve yerelde gönderilmez. Ebeveyn köşesinden kapatılır.
+- **Panele kayıt (bir kez, sahibi yapar):** Supabase SQL Editor'da
+  `insert into public.uyg_uygulama (ad, baslik) values ('nini-ingilizce', 'Nini ile İngilizce') on conflict do nothing;`
+  Kayıt yapılmadan gelen sayılar sunucuda sessizce atlanır (hata vermez).
+

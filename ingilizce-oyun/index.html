@@ -2930,7 +2930,7 @@ const NATIVE = (() => { try { return !!(window.Capacitor && window.Capacitor.isN
 let nativeBackup = null;
 const fresh = () => ({ stars:0, chest:0, seen:{}, best:{}, specials:[],
   story:{}, market:{ visits:0, bought:{} }, pet:{}, path:{ done:0 }, know:{},
-  settings:{ slow:false, accent:'us', showTr:true, sfx:true, music:true, trVoice:true, onlineVoice:false, openAll:true } });
+  settings:{ slow:false, accent:'us', showTr:true, sfx:true, music:true, trVoice:true, onlineVoice:false, openAll:true, stat:true } });
 // Deneme için: bütün duraklar açık (ebeveyn ayarından kapatılır).
 const openAll = () => S.settings.openAll !== false;
 let S = load();
@@ -2964,6 +2964,74 @@ function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } cat
    anahtarlarda bekler; çocuk değişince veriler yer değiştirir. Ayarlar ortaktır. */
 const PROFILE_FIELDS = ['stars', 'chest', 'seen', 'best', 'specials', 'story', 'market', 'pet', 'path', 'know', 'warm', 'unit'];
 const AVATARS = ['🦊', '🐼', '🐯', '🐨', '🐸', '🦁', '🐵', '🐧'];
+// İsimsiz kullanım sayıları: sahibin bütün uygulamalarındaki ortak sistem (Supabase "uyg_say", panel: planet-merge.expo.app/istatistik.html).
+// Kimlik, cihaz numarası, ad, konum, reklam kimliği gönderilmez; yalnızca olay adı ve kısa bir değer gider ("gun: android",
+// "bolum: animals"). Sunucu tek tek saklamaz, gün başına toplar. Ebeveyn köşesinden kapatılır. Yalnızca mağaza uygulamasında
+// ve yayındaki sitede (github.io) gönderilir; testte, önizlemede ve yerel açılışta hiç gönderilmez.
+const SAYAC = (() => {
+  const URL_ = 'https://ifuycikbntjmbdjejnlb.supabase.co/rest/v1/rpc/uyg_say';
+  // Projenin herkese açık (anon) anahtarı: gizli değildir; bu anahtarla yalnızca sayaç işlevi çağrılabilir.
+  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlmdXljaWtibnRqbWJkamVqbmxiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyMzMxNjcsImV4cCI6MjEwOTgwOTE2N30.1OB0DOrUC4vmy4yxCOYtkFxqFMCCnh0GuXv6MvLChS0';
+  const UYG = 'nini-ingilizce', KEY = STORE_KEY + '-sayac';
+  let plat = 'web'; try { if (NATIVE) plat = String(window.Capacitor.getPlatform()); } catch (e) {}
+  let deneme = false; try { deneme = localStorage.getItem('bubu-sayac-deneme') === '1'; } catch (e) {}
+  const yer = NATIVE || /(^|\.)github\.io$/.test(location.hostname);
+  const kapali = () => S.settings.stat === false || (!deneme && (!yer || !!navigator.webdriver));   // deneme: testte ağa çıkmadan sıraya yazar
+  const q = [], sent = []; let timer = 0;
+  const durum = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
+  const yaz = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
+  const temiz = v => String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32);
+  // İnternet yoksa olaylar cihazda bekler (en çok 60) ve sonraki açılışta gider.
+  const sakla = batch => { const o = durum(); o.q = (Array.isArray(o.q) ? o.q : []).concat(batch).slice(-60); yaz(o); };
+  function gonder(){
+    clearTimeout(timer); timer = 0;
+    if (kapali()){ q.length = 0; return; }
+    if (!q.length) return;
+    const batch = q.splice(0, 30);
+    if (deneme) sent.push(batch);
+    else try {
+      fetch(URL_, { method: 'POST', keepalive: true, headers: { apikey: ANON, authorization: 'Bearer ' + ANON, 'content-type': 'application/json' }, body: JSON.stringify({ uygulama: UYG, olaylar: batch }) })
+        .then(r => { if (!r.ok) throw new Error('durum ' + r.status); }).catch(() => sakla(batch));
+    } catch (e) { sakla(batch); }
+    if (q.length) timer = setTimeout(gonder, 1000);
+  }
+  function say(o, d){
+    if (kapali() || !/^[a-z][a-z0-9_]{0,23}$/.test(o)) return;
+    q.push({ o, d: temiz(d) });
+    if (!timer) timer = setTimeout(gonder, 4000);
+  }
+  // Uygulama açılınca bir kez: günlük ortak olaylar (gun, yeni, dil, surum, donus). İlk açılış günü yalnızca cihazda tutulur;
+  // gönderilen tek şey "kaç gün geçti" aralığıdır.
+  function basla(){
+    if (kapali()) return;
+    const o = durum();
+    if (Array.isArray(o.q) && o.q.length) q.push(...o.q.slice(-60).filter(x => x && typeof x.o === 'string'));
+    o.q = [];
+    const now = new Date(), gun = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+    if (!o.ilk){
+      const eski = !!(S.path && S.path.done) || !!S.stars;      // sayaçlardan önce de kullanılmış cihaz: yeni sayılmaz
+      o.ilk = eski ? 'eski' : gun;
+      if (!eski) say('yeni', plat);
+    }
+    if (o.gun !== gun){
+      o.gun = gun;
+      say('gun', plat); say('dil', 'tr');
+      const surum = v => say('surum', v ? String(v).replace(/[^0-9]+/g, '-') : 'bilinmiyor');
+      if (!NATIVE) say('surum', 'web');
+      else { try { window.Capacitor.Plugins.App.getInfo().then(i => surum(i && i.version)).catch(() => surum('')); } catch (e) { surum(''); } }
+      if (o.ilk === 'eski') say('donus', 'eski');
+      else if (o.ilk !== gun){
+        const p = x => { const a = String(x).split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]).getTime(); };
+        const n = Math.round((p(gun) - p(o.ilk)) / 86400000);
+        if (n >= 1) say('donus', n <= 7 ? 'g' + n : n <= 30 ? 'g8-30' : 'g31-ust');
+      }
+    }
+    yaz(o);
+    if (q.length && !timer) timer = setTimeout(gonder, 4000);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) gonder(); });
+  return { basla, say, gonder, sent, kapat(){ q.length = 0; const o = durum(); o.q = []; yaz(o); } };
+})();
 const pkey = id => STORE_KEY + ':' + id;
 function profiles(){
   if (!Array.isArray(S.profiles) || !S.profiles.length || !S.profiles.every(q => q && typeof q.id === 'string')){ S.profiles = [{ id: 'p1', name: '', icon: AVATARS[0] }]; S.me = 'p1'; }
@@ -4196,6 +4264,7 @@ function renderSettings(){
       <div class="set-row"><span>Oyun sesleri</span>${seg('sfx', [['true','Açık'], ['false','Kapalı']])}</div>
       <div class="set-row"><span>Uyku masalında ninni</span>${seg('music', [['true','Açık'], ['false','Kapalı']])}</div>
       <div class="set-row"><span>Çevrim içi ses</span>${seg('onlineVoice', [['false','Kapalı'], ['true','Açık']])}</div>
+      <div class="set-row"><span>İsimsiz kullanım sayıları</span>${seg('stat', [['true','Açık'], ['false','Kapalı']])}</div>
       <div class="set-row"><span>Bütün duraklar açık</span>${seg('openAll', [['false','Sırayla'], ['true','Hepsi açık']])}</div>
     </div>
     <div class="voice-box"><p>İngilizce ses: <b>${v ? v.name + ' (' + v.lang + (v.localService === false ? ', çevrim içi' : '') + ')' + (uk() && vlang(v) !== 'en-gb' ? ' — bu cihazda İngiliz aksanlı ses yok' : '') : (!synth ? 'bu tarayıcı sesli okumayı desteklemiyor' : voices.length ? 'cihazda yerel İngilizce ses yok' : 'cihazın varsayılan sesi')}</b></p><button class="btn small" data-act="testvoice">${ICON.speaker} İngilizce dene</button></div>
@@ -4253,6 +4322,7 @@ function go(name, arg){
   if (name === 'home' && lastGroup && ['stop', 'story', 'market'].indexOf(current.name) > -1){ name = 'group'; arg = lastGroup; }
   else if (name === 'home' && lastUnit && current.name === 'stop'){ name = 'unit'; }
   if (name !== 'stop') lastUnit = false;
+  if (name === 'group' && arg && current.name === 'home') SAYAC.say('bolum', arg);     // ana sayfadan açılan konu
   if (cleanup){ try { cleanup(); } catch (e) {} cleanup = null; }
   viewActs = {};
   stopSpeech();
@@ -10914,6 +10984,7 @@ function pathFinish(id){
   if (i < 0 || r.ok[id]) return null;
   const rw = rewardOf(r.done), P = petRec();
   r.ok[id] = 1; r.done++;
+  SAYAC.say('bitti', GROUPS[PATH[i].g].id);
   if (rw.treat) P.treats += rw.treat;
   else if (rw.item){ if (P.items.indexOf(rw.item) < 0) P.items.push(rw.item); }
   else if (P.closet.indexOf(rw.wear) < 0) P.closet.push(rw.wear);
@@ -11346,6 +11417,7 @@ function openSheet(from, gid){
 }
 function closeSheet(){ const d = $('#sheet-view'); if (d) d.remove(); document.body.classList.remove('sheet-open'); }
 function printSheet(){
+  SAYAC.say('ozellik', 'yazdir');
   if (window.NiniPrint && window.NiniPrint.print){ try { window.NiniPrint.print('Nini çalışma kâğıdı'); } catch (e) {} return; }
   try { window.print(); } catch (e) {}
 }
@@ -12950,7 +13022,7 @@ function allLines(){
   linesExtra().forEach(t => add(t, 'extra'));
   return L;
 }
-window.__bubu = { special: d => { const X = specialNow(d ? new Date(d) : undefined); return X ? X.id : null; }, native: NATIVE, party: partyNini, nini: owlSVG, niniDo, go, doneHTML: i => stopDoneHTML(i, [], null), lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, lines79b, clip: CLIP };
+window.__bubu = { sayac: SAYAC, special: d => { const X = specialNow(d ? new Date(d) : undefined); return X ? X.id : null; }, native: NATIVE, party: partyNini, nini: owlSVG, niniDo, go, doneHTML: i => stopDoneHTML(i, [], null), lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, lines79b, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop', 'knows'];
@@ -12999,13 +13071,13 @@ const ACT = {
   nextstop(t){ sfx.tap(); markLast(+t.dataset.i); go('stop', +t.dataset.i); },
   play(t){ sfx.tap(); clearTimeout(homeHintT); const i = +t.dataset.i; markLast(i); go('stop', i); },
   warmup(){ sfx.tap(); go('stop', 'warmup'); },
-  unit(){ sfx.tap(); go('unit'); },
+  unit(){ sfx.tap(); SAYAC.say('ozellik', 'unite'); go('unit'); },
   unitplay(){ sfx.tap(); go('stop', 'unit'); },
-  knows(){ sfx.tap(); go('knows'); },
+  knows(){ sfx.tap(); SAYAC.say('ozellik', 'biliyor'); go('knows'); },
   darkmenu(){ sfx.tap(); darkMenu(); },
   darkset(t){ S.settings[t.dataset.k] = +t.dataset.v; save(); sfx.tap(); darkMenu(); },
-  darkgo(){ closeModal(); darkStart(darkN(), darkFirst()); },
-  darkhere(){ sfx.tap(); darkStart(1); },
+  darkgo(){ closeModal(); SAYAC.say('ozellik', 'karanlik'); darkStart(darkN(), darkFirst()); },
+  darkhere(){ sfx.tap(); SAYAC.say('ozellik', 'karanlik'); darkStart(1); },
   darklight(){ darkOff(); },
   darkend(){ darkOff(); leaveTo('home'); },
   knowsreset(){ pathRec().known = {}; save(); sfx.tap(); renderSettings(); if (current.name === 'home'){ go('home'); renderSettings(); } },
@@ -13050,6 +13122,7 @@ const ACT = {
     if (k === 'openAll' && current.name === 'group' && $('#road.road')){ const r = $('#road'); if (r){ r.outerHTML = roadHTML(GROUPS.find(x => x.id === current.arg).k); initTrail(); } }
     if (k === 'sfx' && v) sfx.tap();
     if (k === 'music' && !v) lullStop(.6);
+    if (k === 'stat'){ if (v) SAYAC.basla(); else SAYAC.kapat(); }
     if (k === 'accent') loadManifest();
     if (k === 'accent') speak(v === 'uk' ? 'Hello! This is British English.' : 'Hello! This is American English.');
     if (k === 'slow') speak("Hello! Let's learn English.");
@@ -13082,6 +13155,7 @@ loadFx();
 startArt();
 startOffline();
 go('home');
+SAYAC.basla();
 })();
 </script>
 

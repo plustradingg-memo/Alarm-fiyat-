@@ -89,6 +89,8 @@ const spoken = page => page.evaluate(() => window.__spoken.slice());
 const clearSpoken = page => page.evaluate(() => { window.__spoken.length = 0; });
 const store = page => page.evaluate(() => JSON.parse(localStorage.getItem('bubu-english-v1')));
 const tap = (page, sel) => page.click(sel, { force: true });
+// Günün ısınması kartı (aynı biçimdeki okul ünitesi, özel gün ve "Neler biliyor?" kartları sayılmaz)
+const WARM = '.warm-card[data-act="warmup"]';
 // Ekrana sığma ölçümü. Zıplama gibi kısa hareketler ölçüyü birkaç piksel şişirebilir; taşma görülürse hareket bitince yeniden ölçülür
 // (kalıcı taşma her ölçümde aynı çıkar, geçici olan kaybolur).
 async function fits(page){
@@ -1568,9 +1570,9 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     const wp = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'puppy', day: 1, step: 0, days: 0, v: 2 }, path: { ok: { animals1: 1, chant1: 1, colors1: 1 } },
       know: { 'animals:cat': { s: 0, n: 3 }, 'animals:dog': { s: 5, n: 6 }, 'animals:bird': { s: 1, n: 2 }, 'animals:fish': { s: 4, n: 4 }, 'colors:red': { s: 0, n: 2 }, 'colors:blue': { s: 2, n: 2 }, 'fruits:apple': { s: 1, n: 2 }, 'food:milk': { s: 5, n: 5 } } } });
     await step('günün ısınması: en zayıf 5 kelime sorulur, günde bir kez; ebeveyn raporu ve evde görev', async () => {
-      assert.equal(await wp.locator('.warm-card').count(), 1);
+      assert.equal(await wp.locator(WARM).count(), 1);
       await wp.screenshot({ path: path.join(SHOTS, 'warm-home.png') });
-      await tap(wp, '.warm-card');
+      await tap(wp, WARM);
       const asked = [];
       for (let n = 0; n < 8; n++){
         await wp.waitForSelector('#field[data-kind], .stop-done', { timeout: 20000 });
@@ -1587,7 +1589,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       let st = await store(wp);
       assert.ok(st.warm, 'ısınma tarihi kaydedilmeli'); assert.equal(st.pet.treats, 1); assert.equal(st.path.done, 3, 'ısınma yol ilerlemesini değiştirmez');
       await tap(wp, '.end-actions [data-act="exit"]'); await wp.waitForSelector('#groups');
-      assert.equal(await wp.locator('.warm-card').count(), 0, 'aynı gün ikinci kez önerilmez');
+      assert.equal(await wp.locator(WARM).count(), 0, 'aynı gün ikinci kez önerilmez');
       await wp.evaluate(() => window.__bubu.report()); await wp.waitForSelector('.report-modal');
       const rep = await wp.locator('.report-modal').innerText();
       assert.match(rep, /İlerleme raporu/); assert.match(rep, /Hayvanlar/); assert.match(rep, /zorlanıyor/); assert.match(rep, /red|cat/);
@@ -1647,6 +1649,36 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.deepEqual(kp2.__errors, []);
     }, 'path');
     await kp2.context().close();
+    const sc = await openPage(browser, { save: { ...OLD_SAVE, stars: 0, path: { ok: {} }, know: {} } });
+    await step('isimsiz sayaçlar: testte ağa hiç çıkmaz; deneme kipinde günlük olaylar ve konu açılışı sıraya yazılır, ebeveyn kapatınca durur', async () => {
+      await sc.waitForTimeout(4600);
+      assert.equal(sc.__requests.filter(u => /supabase\.co/.test(u)).length, 0, 'testte sayaç gönderilmez');
+      assert.equal(await sc.evaluate(() => window.__bubu.sayac.sent.length), 0);
+      await sc.evaluate(() => { localStorage.setItem('bubu-sayac-deneme', '1'); localStorage.removeItem('bubu-english-v1-sayac'); });
+      await sc.reload(); await sc.waitForTimeout(4600);
+      const flat = () => sc.evaluate(() => [].concat(...window.__bubu.sayac.sent).map(x => x.o + ':' + x.d));
+      let ev = await flat();
+      for (const want of ['yeni:web', 'gun:web', 'dil:tr', 'surum:web']) assert.ok(ev.includes(want), want + ' yok: ' + ev.join(','));
+      assert.ok(!ev.some(x => /^donus:/.test(x)), 'ilk gün dönüş sayılmaz');
+      await sc.evaluate(() => { window.__bubu.go('home'); window.__bubu.go('group', 'animals'); window.__bubu.sayac.gonder(); });
+      ev = await flat();
+      assert.ok(ev.includes('bolum:animals'), ev.join(','));
+      const st = await sc.evaluate(() => JSON.parse(localStorage.getItem('bubu-english-v1-sayac')));
+      assert.ok(st.ilk && st.gun && !('id' in st), 'cihazda yalnızca ilk gün ve son gün tutulur');
+      await sc.reload(); await sc.waitForTimeout(4600);
+      ev = await flat();
+      assert.ok(!ev.some(x => /^(gun|yeni):/.test(x)), 'aynı gün ikinci açılış sayılmaz: ' + ev.join(','));
+      await sc.evaluate(() => window.__bubu.settings()); await sc.waitForSelector('.settings-modal'); await sc.waitForTimeout(450);
+      assert.match(await sc.locator('.settings-modal').innerText(), /İsimsiz kullanım sayıları/);
+      await tap(sc, '[data-act="set"][data-k="stat"][data-v="false"]'); await sc.waitForTimeout(200);
+      await tap(sc, '.settings-modal [data-act="close"]'); await sc.waitForTimeout(300);
+      const n0 = await sc.evaluate(() => window.__bubu.sayac.sent.length);
+      await sc.evaluate(() => { window.__bubu.go('home'); window.__bubu.go('group', 'colors'); window.__bubu.sayac.gonder(); });
+      assert.equal(await sc.evaluate(() => window.__bubu.sayac.sent.length), n0, 'kapalıyken hiçbir şey sıraya yazılmaz');
+      assert.equal(sc.__requests.filter(u => /supabase\.co/.test(u)).length, 0);
+      assert.deepEqual(sc.__errors, []);
+    }, 'path');
+    await sc.context().close();
     const fp = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'puppy', day: 2, step: 0, days: 1, v: 2 }, path: { ok: { animals1: 1, chant1: 1 } }, know: { 'animals:cat': { s: 3, n: 3 } } } });
     await step('çocuk profilleri: yeni çocuk sıfırdan başlar, geri dönünce ilk çocuğun ilerlemesi ve hayvanı durur', async () => {
       assert.equal(await fp.locator('.who').count(), 0, 'tek çocukta "kim oynuyor" düğmesi yok');
