@@ -2764,6 +2764,8 @@ body.on-home .hill,body.on-home .cloud{display:none}
 .extras .w-go{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--go);color:#FFFFFF}
 .extras .w-go svg{width:15px;height:15px}
 /* Konu çizimleri (TOPIC_ART) */
+.stop .s-art{display:block;width:62%;height:62%;filter:drop-shadow(0 2px 1.5px rgba(30,42,74,.16))}
+.s-art svg{display:block;width:100%;height:100%;overflow:visible}
 .t-art{position:relative;display:block;width:78%;height:78%;filter:drop-shadow(0 3px 3px rgba(30,42,74,.14))}
 .t-art svg{display:block;width:100%;height:100%;overflow:visible}
 .g-well .t-art{width:76%;height:76%}
@@ -11123,7 +11125,7 @@ function roadHTML(g){
   const stops = ids.map((i, k) => {
     const st = PATH[i], c = isDone(i) ? 'done' : i === now ? 'now' : openAll() ? 'open' : 'locked';
     return `<button class="stop ${c} t-${st.type}" style="--o:${trailO(k)};--y:${y(k)}px" data-act="stop" data-i="${i}" data-id="${st.id}" aria-label="${st.gn + 1}. durak: ${st.tr}${c === 'locked' ? ' (kilitli)' : ''}">
-      <span class="stop-ico emo" aria-hidden="true">${st.icon}</span>${c === 'done' ? `<span class="stop-ok">${ICON.check}</span>` : ''}<span class="stop-n">${st.gn + 1}</span></button>`;
+      ${stopArt(st) || `<span class="stop-ico emo" aria-hidden="true">${st.icon}</span>`}${c === 'done' ? `<span class="stop-ok">${ICON.check}</span>` : ''}<span class="stop-n">${st.gn + 1}</span></button>`;
   }).join('');
   // süsler: her iki durak arasında patikanın boş tarafına bir tane (biri büyük, biri küçük); geniş ekranda uzak kenarlara da
   const decor = ids.slice(0, -1).map((_, k) => {
@@ -11322,8 +11324,92 @@ const TOPIC_ART = (() => {
       <path d="M14.5 11C25 8 33 14 43 11c4.5-1.3 8-1.3 12 0v29c-4-1.3-7.5-1.3-12 0-10 3-18-3-28.5 0z" fill="#E30A17"/><path d="M14.5 33c10.5-3 18.5 3 28.5 0 4.5-1.3 8-1.3 12 0v7c-4-1.3-7.5-1.3-12 0-10 3-18-3-28.5 0z" fill="#B8000E" opacity=".35"/>
       <circle cx="29" cy="25.5" r="8" fill="${W}"/><circle cx="31" cy="25.5" r="6.4" fill="#E30A17"/>${star(39.5, 25.5, 3.6, W, 180)}`)
   };
+  // ---- yol durakları: etkinlik türüne göre resim (st_<tür>) ----
+  const piece = (x, y, s, c, cd, rot) => { const d = 'M0 0H8a4 4 0 1 1 8 0H24V8a4 4 0 1 1 0 8V24H16a4 4 0 1 0-8 0H0V16a4 4 0 1 0 0-8Z'; const t = `translate(${x} ${y}) rotate(${rot || 0} 12 12) scale(${s})`;
+    return `<path d="${d}" fill="${cd}" transform="translate(0 3) ${t}"/><path d="${d}" fill="${c}" transform="${t}"/>`; };
+  const openBook = (c, cd, left, right) => `${sh(32, 56, 24)}<rect x="6" y="16" width="52" height="37" rx="5" fill="${cd}"/><rect x="6" y="14" width="52" height="37" rx="5" fill="${c}"/>
+    <path d="M10 15C17 13 25 13 31 16.5V49C25 46 17 46 10 47.5Z" fill="${W}"/><path d="M54 15C47 13 39 13 33 16.5V49C39 46 47 46 54 47.5Z" fill="${Wg}"/><rect x="31" y="16" width="2" height="33" fill="${cd}" opacity=".35"/>${left}${right}`;
+  const lines = x => `<path d="M${x} 24h13M${x} 30h13M${x} 36h10" stroke="${N}" stroke-width="2.2" stroke-linecap="round" opacity=".5"/>`;
+  const apple = (t, c, leaf) => `<g transform="${t}"><path d="M32 22C27 17 13 18 13.5 34c.5 14 9.5 23 18.5 19.5 9 3.5 18-5.5 18.5-19.5.5-16-13.5-17-18.5-12z" fill="${c}"/><path d="M32 22c0-5 2-9 5-11" stroke="${leaf ? Brd : c}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M35 14c4-5 11-5 13-1-4 4-9 4-13 1z" fill="${leaf ? G : c}"/></g>`;
+  A.st_learn = svg(`${sh(32, 58, 21)}<g transform="rotate(-12 22 33)"><rect x="7" y="13" width="30" height="40" rx="5" fill="${Bd}"/><rect x="7" y="11" width="30" height="40" rx="5" fill="${B}"/><circle cx="22" cy="27" r="7.5" fill="${Bl}"/><rect x="13" y="40" width="18" height="4" rx="2" fill="${Bl}"/></g>
+    <g transform="rotate(9 41 35)"><rect x="26" y="17" width="30" height="40" rx="5" fill="${Wg}"/><rect x="26" y="15" width="30" height="40" rx="5" fill="${W}"/>${apple('translate(26.6 14.5) scale(.46)', R, 1)}<rect x="32" y="45" width="18" height="4" rx="2" fill="${N}" opacity=".75"/></g>`);
+  A.st_chant = svg(`${sh(32, 59, 21)}<path d="M12 28v18c0 5 9 9 20 9s20-4 20-9V28z" fill="${R}"/><path d="M44 31.5v22.6c5-1.5 8-4.4 8-8.1V28z" fill="${Rd}" opacity=".55"/>
+    <path d="M14 33l6 11 6-11 6 11 6-11 6 11 6-11" stroke="${Yl}" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M12 45c0 5 9 9 20 9s20-4 20-9" stroke="${Y}" stroke-width="3.5" fill="none"/>
+    <ellipse cx="32" cy="28" rx="20" ry="8" fill="${Yd}"/><ellipse cx="32" cy="27" rx="18" ry="6.4" fill="${W}"/>${gl(25, 25.5, 6, 1.8)}
+    <path d="M17 7l13 18M47 7L35 25" stroke="${Brl}" stroke-width="3.4" stroke-linecap="round"/><circle cx="16.5" cy="6.5" r="3.6" fill="${Br}"/><circle cx="47.5" cy="6.5" r="3.6" fill="${Br}"/>`);
+  A.st_qa = svg(`${sh(32, 59, 17)}<path d="M12 13h40a7 7 0 0 1 7 7v19a7 7 0 0 1-7 7H31l-11 10v-10h-8a7 7 0 0 1-7-7V20a7 7 0 0 1 7-7z" fill="${Td}" transform="translate(0 3)"/>
+    <path d="M12 13h40a7 7 0 0 1 7 7v19a7 7 0 0 1-7 7H31l-11 10v-10h-8a7 7 0 0 1-7-7V20a7 7 0 0 1 7-7z" fill="${T}"/>${gl(17, 18.5, 6, 2.2, -8)}${txt(32, 40, 27, '?')}`);
+  A.st_book = svg(`${sh(33, 59, 19)}<rect x="17" y="11" width="34" height="47" rx="4" fill="${Gd}"/><rect x="18" y="12" width="31" height="43" rx="2" fill="${W}"/><path d="M47 16v36M20 53h26" stroke="${Wg}" stroke-width="1.6"/>
+    <rect x="13" y="7" width="33" height="46" rx="4" fill="${G}"/><rect x="13" y="7" width="7" height="46" rx="3.5" fill="${Gd}"/>${star(33, 26, 9.5, Y)}<rect x="25" y="41" width="16" height="3.6" rx="1.8" fill="${W}" opacity=".75"/>${gl(27, 13, 5, 1.6)}`);
+  A.st_review = svg(`${sh(32, 59, 17)}${star(32, 37, 22, Yd)}${star(32, 34, 22, Y)}${gl(25, 27, 5, 2.4, -35)}${spark(53, 13, 5.5, Y)}${spark(11, 16, 4, Yl)}`);
+  A.st_adventure = svg(`${sh(32, 59, 24)}<path d="M8 17l16-6 16 6 16-6v38l-16 6-16-6-16 6z" fill="${Yd}" transform="translate(0 2.5)"/><path d="M8 17l16-6v38L8 55z" fill="#FFF1B5"/><path d="M24 11l16 6v38l-16-6z" fill="${Yl}"/><path d="M40 17l16-6v38l-16 6z" fill="#FFF1B5"/>
+    <path d="M11 24c3-4 8-3.5 8.5 0S14 30 11 28z" fill="${G}"/><path d="M14 47c5-3 5-11 13-12s9 8 15 5 4-13 6-15" stroke="${R}" stroke-width="2.6" stroke-dasharray=".1 5.2" stroke-linecap="round" fill="none"/>
+    <path d="M44 18l7 7M51 18l-7 7" stroke="${Rd}" stroke-width="3.4" stroke-linecap="round"/>`);
+  A.st_sort = svg(`${sh(32, 59, 25)}<circle cx="19" cy="28" r="7.5" fill="${Y}"/>${gl(16.5, 25.5, 2.6, 1.6, -30)}<rect x="35" y="16" width="13" height="13" rx="3" fill="${G}" transform="rotate(14 41.5 22.5)"/>
+    <path d="M7 32h24l-3.2 23H10.2z" fill="${R}"/><path d="M27 32h4l-3.2 23h-4z" fill="${Rd}" opacity=".5"/><rect x="5" y="29" width="28" height="6.5" rx="3.25" fill="${Rd}"/>
+    <path d="M33 32h24l-3.2 23H36.2z" fill="${B}"/><path d="M53 32h4l-3.2 23h-4z" fill="${Bd}" opacity=".5"/><rect x="31" y="29" width="28" height="6.5" rx="3.25" fill="${Bd}"/>`);
+  A.st_paint = svg(`${sh(30, 59, 21)}<path d="M31 11C16 11 6 21 6 33s9 21 20 21c5 0 6.5-3 5.2-6.2s.3-6.3 4.3-6.3H43c8 0 14-5 14-12.5C57 19 46 11 31 11z" fill="${Brd}" transform="translate(0 2.5)"/>
+    <path d="M31 11C16 11 6 21 6 33s9 21 20 21c5 0 6.5-3 5.2-6.2s.3-6.3 4.3-6.3H43c8 0 14-5 14-12.5C57 19 46 11 31 11z" fill="${Brl}"/><circle cx="21" cy="44" r="4.2" fill="${Br}" opacity=".55"/>
+    <circle cx="17" cy="30" r="5" fill="${R}"/><circle cx="26" cy="20.5" r="5" fill="${Y}"/><circle cx="38" cy="19" r="5" fill="${B}"/><circle cx="47" cy="27.5" r="4.6" fill="${G}"/>
+    <path d="M60 6L43 32" stroke="${Brd}" stroke-width="4.2" stroke-linecap="round"/><path d="M44.5 29.5l-4 6.2" stroke="${Wg}" stroke-width="5.4" stroke-linecap="round"/><path d="M40 35c-3.5 2.5-6 4-8 9.5 5.5-1.2 8.6-3.6 10.8-7z" fill="${P}"/>`);
+  A.st_story = svg(openBook(O, Od, `<circle cx="19" cy="25" r="4.4" fill="${Y}"/><path d="M12.5 42c4-6.5 7.5-6.5 10-3.5s4.5 3 7.5.5v5.5c-6-1.5-11.5-1.5-17.5.5z" fill="${G}"/>`, lines(37)));
+  A.st_reader = svg(openBook(B, Bd, lines(14), lines(37)));
+  A.st_market = svg(`${sh(32, 59, 21)}<circle cx="27" cy="14.5" r="6.5" fill="${G}"/><rect x="36" y="6" width="9" height="13" rx="2.5" fill="${Y}"/><path d="M15 18h43l-5.2 19H19.6z" fill="${R}"/><path d="M52 18h6l-5.2 19h-5z" fill="${Rd}" opacity=".5"/>
+    <path d="M28 18.5l1 18M40.5 18.5l-1 18M17 27.5h38" stroke="${W}" stroke-width="2" opacity=".55"/><path d="M5 11h8.5l6.5 31h31" stroke="${N}" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="24" cy="50" r="5" fill="${N}"/><circle cx="46" cy="50" r="5" fill="${N}"/><circle cx="24" cy="50" r="1.8" fill="${W}"/><circle cx="46" cy="50" r="1.8" fill="${W}"/>`);
+  A.st_touch = svg(`<circle cx="30" cy="15" r="9" stroke="${Bl}" stroke-width="3" fill="none"/><circle cx="30" cy="15" r="14.5" stroke="${Bl}" stroke-width="2" fill="none" opacity=".55"/>
+    <rect x="25.5" y="13" width="9" height="27" rx="4.5" fill="${S}"/><rect x="33" y="28" width="8" height="13" rx="4" fill="${Sd}"/><rect x="40" y="30" width="7.5" height="12" rx="3.75" fill="${Sd}"/>
+    <rect x="15" y="34" width="9" height="16" rx="4.5" fill="${S}" transform="rotate(-32 19.5 42)"/><rect x="21" y="32" width="27" height="22" rx="9" fill="${S}"/><path d="M43 34.5a9 9 0 0 1 5 8v2.5a9 9 0 0 1-9 9h-3c5-2 7.5-8 7-19.5z" fill="${Sd}"/>
+    <rect x="22" y="52" width="25" height="8" rx="3" fill="${B}"/><rect x="22" y="56.5" width="25" height="3.5" rx="1.75" fill="${Bd}"/>`);
+  A.st_trace = svg(`${sh(30, 59, 22)}<path d="M8 53L20 19l12 34M12.5 41h15" stroke="${B}" stroke-opacity=".42" stroke-width="4.2" stroke-dasharray=".1 6.2" stroke-linecap="round" fill="none"/><path d="M8 53l6.6-18.6" stroke="${B}" stroke-width="4.4" stroke-linecap="round"/>
+    <g transform="translate(15 34) rotate(40) translate(-44 -51)"><rect x="39" y="13" width="10" height="27" fill="${Y}"/><rect x="45" y="13" width="4" height="27" fill="${Yd}"/><rect x="39" y="8" width="10" height="6" rx="2" fill="${K}"/><rect x="39" y="12.5" width="10" height="3" fill="${Wg}"/>
+    <path d="M39 40l5 11 5-11z" fill="${Brl}"/><path d="M42.6 47.9 44 51l1.4-3.1z" fill="${N}"/></g>`);
+  A.st_cake = svg(`<ellipse cx="32" cy="55" rx="24" ry="4.5" fill="${Wg}"/><rect x="11" y="34" width="42" height="20" rx="5" fill="${K}"/><path d="M45 34h3a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5h-3z" fill="${Kd}" opacity=".55"/>
+    <path d="M11 39a5 5 0 0 1 5-5h32a5 5 0 0 1 5 5v1.5c-2 0-2.2 3.5-4.3 3.5s-2.2-3.5-4.3-3.5-2.2 4.5-4.4 4.5-2.2-4.5-4.4-4.5-2.2 3.5-4.3 3.5-2.2-3.5-4.3-3.5-2.2 4.5-4.4 4.5-2.2-4.5-4.4-4.5S13 44 11 44z" fill="${W}"/>
+    <rect x="18" y="22" width="28" height="13" rx="4" fill="${Brl}"/><path d="M18 26.5a4 4 0 0 1 4-4.5h20a4 4 0 0 1 4 4.5c-2 0-3 2.5-5 2.5s-3-2.5-5-2.5-3 2.5-5 2.5-3-2.5-5-2.5-3 2.5-5 2.5-3-2.5-3-2.5z" fill="${W}"/>
+    <rect x="30" y="10" width="4" height="12.5" rx="1.6" fill="${B}"/><path d="M32 2.5c3.4 3.2 3.4 6.6 0 7.8-3.4-1.2-3.4-4.6 0-7.8z" fill="${O}"/><path d="M32 5.5c1.4 1.4 1.4 3 0 3.6-1.4-.6-1.4-2.2 0-3.6z" fill="${Y}"/>
+    <circle cx="19" cy="48" r="1.7" fill="${Y}"/><circle cx="27" cy="50" r="1.7" fill="${B}"/><circle cx="36" cy="48.5" r="1.7" fill="${Y}"/><circle cx="45" cy="50" r="1.7" fill="${W}"/>`);
+  A.st_train = svg(`<rect x="3" y="55" width="58" height="3.4" rx="1.7" fill="${Brd}" opacity=".55"/><circle cx="14" cy="8.5" r="4.5" fill="${Wg}"/><circle cx="21.5" cy="5.5" r="3.2" fill="${Wg}"/>
+    <rect x="12" y="15" width="11" height="4.5" rx="2.2" fill="${N}"/><rect x="14" y="18" width="7" height="12" rx="1.5" fill="${N}"/><rect x="7" y="28" width="36" height="21" rx="4" fill="${R}"/><rect x="7" y="37" width="36" height="3.5" fill="${Y}"/>
+    <rect x="31" y="14" width="23" height="35" rx="4" fill="${B}"/><rect x="49" y="14" width="5" height="35" rx="2.5" fill="${Bd}" opacity=".5"/><rect x="28" y="10" width="29" height="6.5" rx="3.25" fill="${Bd}"/><rect x="36" y="20" width="12" height="10" rx="2.5" fill="${Bl}"/>
+    <path d="M7 44l-5 6h6z" fill="${N}"/><circle cx="16" cy="49" r="6" fill="${N}"/><circle cx="31" cy="49" r="6" fill="${N}"/><circle cx="46" cy="50" r="5" fill="${N}"/><circle cx="16" cy="49" r="2" fill="${Wg}"/><circle cx="31" cy="49" r="2" fill="${Wg}"/><circle cx="46" cy="50" r="1.8" fill="${Wg}"/>`);
+  A.st_song = svg(`${sh(31, 59, 18)}<path d="M23.5 45V17.5L52 11v29" stroke="${Pd}" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M23.5 15.5 52 9v8.5l-28.5 6.5z" fill="${P}"/>
+    <ellipse cx="17" cy="46" rx="7.6" ry="6" transform="rotate(-20 17 46)" fill="${P}"/><ellipse cx="45.5" cy="41" rx="7.6" ry="6" transform="rotate(-20 45.5 41)" fill="${P}"/>${gl(14.5, 44, 2.6, 1.4, -20)}${gl(43, 39, 2.6, 1.4, -20)}${spark(10, 15, 4.5, Y)}${spark(57, 54, 3.6, K)}`);
+  A.st_rocket = svg(`${sh(32, 61, 11)}<path d="M26 46c0 8 3 12 6 15 3-3 6-7 6-15z" fill="${O}"/><path d="M29 46c0 5 1.5 8 3 10 1.5-2 3-5 3-10z" fill="${Y}"/><path d="M22 33l-8 10v7l10-4.5zM42 33l8 10v7l-10-4.5z" fill="${R}"/>
+    <path d="M32 4c-9 7-12 18-11 30l2 14h18l2-14c1-12-2-23-11-30z" fill="${Wg}"/><path d="M32 4c-9 7-12 18-11 30l2 14h9z" fill="${W}"/><path d="M32 4c-4 3-6.6 6-8.2 10h16.4C38.6 10 36 7 32 4z" fill="${R}"/>
+    <circle cx="32" cy="26" r="6.4" fill="${B}"/><circle cx="32" cy="26" r="4" fill="${Bl}"/>${gl(30.4, 24.4, 1.7, 1.1, -30)}<rect x="30.4" y="38" width="3.2" height="13" rx="1.6" fill="${Rd}"/>`);
+  A.st_says = svg(`${sh(32, 60, 14)}<path d="M25 34 15 14M39 34l10-20" stroke="${S}" stroke-width="6.4" stroke-linecap="round"/><circle cx="14.5" cy="12.5" r="4.6" fill="${S}"/><circle cx="49.5" cy="12.5" r="4.6" fill="${S}"/>
+    <rect x="23" y="48" width="7.5" height="11" rx="3.5" fill="${B}"/><rect x="33.5" y="48" width="7.5" height="11" rx="3.5" fill="${B}"/><path d="M21 38c0-5.5 5-8.5 11-8.5s11 3 11 8.5v12H21z" fill="${G}"/><path d="M37 30.5c3.6 1.3 6 3.8 6 7.5v12h-5c1.3-6 1-13-1-19.5z" fill="${Gd}" opacity=".5"/>
+    <circle cx="32" cy="20" r="9.5" fill="${S}"/><path d="M22.5 19.5c0-6.5 4.2-9.8 9.5-9.8s9.5 3.3 9.5 9.8c-3-3-6.2-4.3-9.5-4.3s-6.5 1.3-9.5 4.3z" fill="${Br}"/>
+    <circle cx="28.6" cy="21.2" r="1.4" fill="${N}"/><circle cx="35.4" cy="21.2" r="1.4" fill="${N}"/><path d="M28.8 24.8q3.2 2.8 6.4 0" stroke="${N}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`);
+  A.st_dress = svg(`${sh(32, 59, 18)}<path d="M22 9 7 17.5l5.5 13 6.5-3.2V55h26V27.3l6.5 3.2 5.5-13L42 9c-1.2 4.4-5 7.4-10 7.4S23.2 13.4 22 9z" fill="${O}"/><path d="M45 27.3V55h-7c3.6-6.5 5-16.5 4-27.7z" fill="${Od}" opacity=".5"/>
+    <path d="M22 9c1.2 4.4 5 7.4 10 7.4S40.8 13.4 42 9" stroke="${Od}" stroke-width="3" fill="none" stroke-linecap="round"/>${star(32, 35, 7, Y)}${gl(16, 18, 4, 1.8, -28)}`);
+  A.st_hide = svg(`${sh(32, 59, 15)}<path d="M38 38l14 14" stroke="${Brd}" stroke-width="8.4" stroke-linecap="round"/><path d="M38 38l5 5" stroke="${N}" stroke-width="8.4"/>
+    <circle cx="27" cy="27" r="17.5" fill="${B}"/><circle cx="27" cy="27" r="12.8" fill="${Bl}"/>${gl(21.5, 21, 5, 2.8, -40)}`);
+  A.st_fill = svg(`${sh(32, 60, 27)}${tile(4, 36, 17, R, Rd, 'c', 15)}<rect x="23.5" y="36" width="17" height="17" rx="4.25" fill="none" stroke="${N}" stroke-opacity=".35" stroke-width="2.2" stroke-dasharray="3 3"/>${tile(43, 36, 17, B, Bd, 't', 15)}
+    ${tile(23.5, 9, 17, G, Gd, 'a', 15)}<path d="M32 29.5v3.2" stroke="${N}" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>`);
+  A.st_hop = svg(`<path d="M5 16q5-9 11-2M48 9q5-8 11 0" stroke="${Bl}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-dasharray=".1 4.5"/><ellipse cx="14" cy="55" rx="8" ry="3.8" fill="${Gd}"/><ellipse cx="50" cy="55" rx="8" ry="3.8" fill="${Gd}"/>
+    <ellipse cx="32" cy="43" rx="21" ry="13.5" fill="${G}"/><ellipse cx="32" cy="47" rx="12.5" ry="7.5" fill="#BFEBA8"/><ellipse cx="32" cy="34" rx="19.5" ry="11" fill="${G}"/>
+    <circle cx="20" cy="24" r="8" fill="${G}"/><circle cx="44" cy="24" r="8" fill="${G}"/><circle cx="20" cy="24" r="5" fill="${W}"/><circle cx="44" cy="24" r="5" fill="${W}"/><circle cx="21" cy="24.6" r="2.7" fill="${N}"/><circle cx="45" cy="24.6" r="2.7" fill="${N}"/>
+    <path d="M23 37q9 6.5 18 0" stroke="${Gd}" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="17.5" cy="36" r="2.6" fill="${K}" opacity=".55"/><circle cx="46.5" cy="36" r="2.6" fill="${K}" opacity=".55"/>`);
+  A.st_sounds = svg(`${sh(28, 59, 17)}<path d="M8 25h9.5L31 13.5v37L17.5 39H8a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z" fill="${P}"/><path d="M17.5 39 31 50.5V36z" fill="${Pd}" opacity=".5"/>${gl(11, 28, 2.8, 1.4)}
+    <path d="M38 24q5.5 8 0 16M45.5 17.5q10.5 14.5 0 29" stroke="${T}" stroke-width="4.4" fill="none" stroke-linecap="round"/>`);
+  A.st_findl = svg(`<path d="M12 21q-4.5 8.5 0 17M6 16.5q-7 13 0 26" stroke="${Bl}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M23 46c0 5 4 9.5 9.5 8.5 6-1 7-6.5 10-10.5s9-7 9-17C51.5 16 44 9 35 9S18.5 16 18.5 27c0 3 .8 5.5 2.4 7.2C22.4 36.2 23 40 23 46z" fill="${S}"/>
+    <path d="M44 15.5c4.5 3 7 7.8 7 12.7 0 10-6 13-9 17s-4 9.5-10 10.5c4-3.5 4-8 6.5-11.5s8-7.5 8-16.5c0-5-1-9-2.5-12.2z" fill="${Sd}" opacity=".6"/>
+    <path d="M27.5 27.5c0-6 3.8-10 8.7-10s8.8 4 8.8 9.2c0 5.3-3.8 7.3-6 9.3" stroke="${Sd}" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M33.5 30c0-2.4 1.4-4 3.4-4" stroke="${Sd}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`);
+  A.st_blend = svg(`${sh(32, 60, 24)}${tile(4, 7, 16, R, Rd, 'c', 13)}${tile(24, 7, 16, O, Od, 'a', 13)}${tile(44, 7, 16, B, Bd, 't', 13)}
+    <path d="M13 29.5l5 4.6M32 29.5v4.6M51 29.5l-5 4.6" stroke="${N}" stroke-opacity=".4" stroke-width="2.6" stroke-linecap="round"/><rect x="10" y="41" width="44" height="17" rx="5" fill="${Gd}"/><rect x="10" y="38" width="44" height="17" rx="5" fill="${G}"/>${txt(32, 51.5, 14.5, 'cat')}`);
+  A.st_readpic = svg(`${sh(32, 55, 23)}<path d="M8.5 31 5 19.5M55.5 31 59 19.5" stroke="${N}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="19" cy="34" r="12" fill="${Bl}" stroke="${N}" stroke-width="4"/><circle cx="45" cy="34" r="12" fill="${Bl}" stroke="${N}" stroke-width="4"/><path d="M28.5 30.5q3.5-3.5 7 0" stroke="${N}" stroke-width="3.6" fill="none" stroke-linecap="round"/>${gl(14.5, 29.5, 4, 2, -35)}${gl(40.5, 29.5, 4, 2, -35)}`);
+  A.st_talk = svg(`${sh(30, 59, 20)}<path d="M28 7h24a6 6 0 0 1 6 6v13a6 6 0 0 1-6 6h-2v7.5L42 32H28a6 6 0 0 1-6-6V13a6 6 0 0 1 6-6z" fill="${Y}"/>
+    <path d="M12 21h24a6 6 0 0 1 6 6v13a6 6 0 0 1-6 6H24l-9 8.5V46h-3a6 6 0 0 1-6-6V27a6 6 0 0 1 6-6z" fill="${B}"/>${gl(13, 26, 4.4, 1.8, -10)}<circle cx="15" cy="34" r="2.7" fill="${W}"/><circle cx="24" cy="34" r="2.7" fill="${W}"/><circle cx="33" cy="34" r="2.7" fill="${W}"/>`);
+  A.st_build = svg(`${sh(32, 60, 24)}${piece(5, 30, 1.05, B, Bd, 0)}${piece(34, 18, 1.05, Y, Yd, 12)}${gl(10, 34, 3.6, 1.8, -20)}`);
+  A.st_shadow = svg(`${sh(32, 59, 23)}${apple('translate(21 1) scale(.74)', N)}${apple('translate(1 15) scale(.74)', R, 1)}${gl(14, 34, 3.4, 2, -35)}`);
+  for (const [k, v] of [['ltrace', 'st_trace'], ['write', 'st_trace'], ['spell', 'st_trace'], ['townmap', 'st_adventure'], ['count', 'numbers30'], ['pop', 'special'], ['clock', 'clock']]) A['st_' + k] = A[v];
   return A;
 })();
+const stopArt = st => { const v = TOPIC_ART[st.id] || TOPIC_ART['st_' + st.type]; return v ? `<span class="stop-ico s-art" aria-hidden="true">${v}</span>` : ''; };
 const topicArt = id => TOPIC_ART[id] ? `<span class="t-art" aria-hidden="true">${TOPIC_ART[id]}</span>` : '';
 // Resim varsa çizim, yoksa eski simge.
 const artOr = (id, emo, cls) => TOPIC_ART[id] ? topicArt(id) : `<span class="${cls} emo">${emo}</span>`;
