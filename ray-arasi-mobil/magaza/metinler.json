@@ -1,13 +1,13 @@
 {
   "_not": "Trafik Ustası (TR) / Traffic Maestro (EN) mağaza metinleri. ios-yayinla.js ve play-yayinla.js buradan okur. Her sürümde 'surum' (app.json ile aynı) ve 'yenilikler' güncellenir.",
-  "surum": "1.0.2",
+  "surum": "1.0.3",
   "yenilikler": {
-    "tr": "Serbest atölye artık gerçek bir şehir kurucu: üç farklı harita, sokak ızgarası ve konut, iş, ticaret bölgeleri. Büyük döner kavşak, otoyol rampaları, viyadük; metro, feribot, çift hatlı tren ve büyük garlar. Mahalleler büyür; dokunduğun yerin ne istediğini kart söyler. Havalimanı bölümleri yenilendi: gerçek pistler, körükler, itme aracı ve kule. Gece-gündüz, mevsimler, müzik. Yeni: titreşim, daha az pil tüketimi, eski telefonlarda daha akıcı oyun.",
-    "en": "The free workshop is now a real city builder: three different maps, street grids and home, industry and commerce zones. Big roundabouts, highway ramps, viaducts; metro, ferries, double-track trains and big stations. Neighbourhoods grow, and a card tells you what any spot needs. Airport levels redone: real runways, jet bridges, pushback tugs and a tower. Day and night, seasons, music. New: haptics, lower battery use and smoother play on older phones."
+    "tr": "Küçük iyileştirmeler. Oyunu daha iyi hâle getirebilmek için uygulama artık isimsiz kullanım sayıları gönderiyor (ör. günde kaç bölüm bitiyor, hangi bölümler zor geliyor). Kişisel veri, kimlik, reklam ya da izleme yok; yalnızca günlük toplamlar tutulur. Oyun internetsiz de oynanır. Ayrıntılar gizlilik politikasında.",
+    "en": "Small improvements. To make the game better, the app now sends anonymous usage counts (for example how many levels are finished each day and which levels feel hard). No personal data, IDs, ads or tracking; only daily totals are kept. The game still plays fully offline. Details are in the privacy policy."
   },
   "android_yenilikler": {
-    "tr": "Serbest atölye artık gerçek bir şehir kurucu: üç farklı harita, sokak ızgarası ve konut, iş, ticaret bölgeleri. Büyük döner kavşak, otoyol rampaları, viyadük; metro, feribot, çift hatlı tren ve büyük garlar. Mahalleler büyür; dokunduğun yerin ne istediğini kart söyler. Havalimanı bölümleri yenilendi: gerçek pistler, körükler, itme aracı ve kule. Gece-gündüz, mevsimler, müzik. Yeni: titreşim, daha az pil tüketimi, eski telefonlarda daha akıcı oyun.",
-    "en": "The free workshop is now a real city builder: three different maps, street grids and home, industry and commerce zones. Big roundabouts, highway ramps, viaducts; metro, ferries, double-track trains and big stations. Neighbourhoods grow, and a card tells you what any spot needs. Airport levels redone: real runways, jet bridges, pushback tugs and a tower. Day and night, seasons, music. New: haptics, lower battery use and smoother play on older phones."
+    "tr": "Küçük iyileştirmeler. Oyunu daha iyi hâle getirebilmek için uygulama artık isimsiz kullanım sayıları gönderiyor (ör. günde kaç bölüm bitiyor, hangi bölümler zor geliyor). Kişisel veri, kimlik, reklam ya da izleme yok; yalnızca günlük toplamlar tutulur. Oyun internetsiz de oynanır. Ayrıntılar gizlilik politikasında.",
+    "en": "Small improvements. To make the game better, the app now sends anonymous usage counts (for example how many levels are finished each day and which levels feel hard). No personal data, IDs, ads or tracking; only daily totals are kept. The game still plays fully offline. Details are in the privacy policy."
   },
   "ios_bilgi": {
     "tr": {
