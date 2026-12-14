@@ -11,7 +11,7 @@ Hazır adresler (giriş istemeden açılır):
 
 ## İstatistik paneli (isimsiz sayaçlar, 1.0.3) — sana kalan kısa adımlar
 
-Sayaçlar uygulamaya eklendi (`../ray-arasi/js/sayac.js`); 1.0.3 derlendi. Android'de kapalı testte; iPhone 1.0.3
+Sayaçlar uygulamaya eklendi (`../ray-arasi/js/sayac.js`); 1.0.3 derlendi. Android 1.0.3 üretimde (Google incelemesi); iPhone 1.0.3
 incelemede (14 Aralık). Google Play veri güvenliği formunu API ile güncelledim. Panel:
 https://planet-merge.expo.app/istatistik.html → üstten **Trafik Ustası**. Bu adımlar API'de yok:
 
@@ -24,8 +24,7 @@ https://planet-merge.expo.app/istatistik.html → üstten **Trafik Ustası**. Bu
 
 2. ~~App Store Connect → Uygulama Gizliliği~~ ✓ yapıldı (14 Aralık): Kullanım Verileri → Ürün Etkileşimi → Analiz,
    kimliğe bağlı değil, izleme yok.
-3. **Play Console → Uygulama içeriği → Gizlilik politikası**: adresi yukarıdaki yeni gizlilik politikası adresiyle
-   değiştir.
+3. ~~Play Console → Uygulama içeriği → Gizlilik politikası~~ ✓ yapıldı (14 Aralık).
 
 ## App Store (Apple) — tamamlandı, incelemede
 
@@ -56,14 +55,11 @@ gönderme bende.
 
 </details>
 
-## Google Play — kalan: üretim ülkeleri (~2 dk)
+## Google Play — tamamlandı (14 Aralık 2026)
 
-**Durum (14 Aralık 2026):** 1.0.3 (sürüm kodu 7) dahili ve kapalı testte. Üretim erişimi açılmış görünüyor: Google
-artık üretime sürüm koymayı reddetmiyor, yalnızca "ülke seçilmemiş" diyor (`npm run durum`).
-
-**Sana kalan tek adım:** Play Console → **Üretim → Ülkeler/bölgeler → Ülke/bölge ekle → hepsini seç** (Google bunu
-API'ye açmıyor). Sürümü üretime ben koyarım:
-`NODE_USE_ENV_PROXY=1 node scripts/play-yayinla.js --surum-kodu 7 --kanal production --gorselsiz`.
+Üretim erişimi onaylandı, ülkeler seçildi, gizlilik politikası adresi yenilendi. 1.0.3 (sürüm kodu 7) üretim, kapalı
+test ve dahili test kanallarında; üretim sürümü Google incelemesinden sonra herkese açılır. Sonraki sürümler:
+`NODE_USE_ENV_PROXY=1 node scripts/play-yayinla.js --aab <dosya.aab> --kanal production`.
 
 <details><summary>İlk kurulum adımları (yapıldı)</summary>
 
