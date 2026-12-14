@@ -2764,6 +2764,9 @@ body.on-home .hill,body.on-home .cloud{display:none}
 .extras .w-go{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--go);color:#FFFFFF}
 .extras .w-go svg{width:15px;height:15px}
 /* Konu çizimleri (TOPIC_ART) */
+.btn .b-ico{width:1.2em;height:1.2em;vertical-align:-.22em;margin-right:7px}
+.tdec .d-art{display:block;width:1.2em;height:1.2em}
+.d-art svg{display:block;width:100%;height:100%;overflow:visible}
 .stop .s-art{display:block;width:62%;height:62%;filter:drop-shadow(0 2px 1.5px rgba(30,42,74,.16))}
 .s-art svg{display:block;width:100%;height:100%;overflow:visible}
 .t-art{position:relative;display:block;width:78%;height:78%;filter:drop-shadow(0 3px 3px rgba(30,42,74,.14))}
@@ -3169,6 +3172,8 @@ const stickerCount = () => totalSeen() + S.specials.length + storyStickers().len
 const STAR_PTS = '50,6 61.2,36.6 93.7,37.8 68.1,57.9 77,89.2 50,71 23,89.2 31.9,57.9 6.3,37.8 38.8,36.6';
 const star = cls => `<svg class="star-ico ${cls || ''}" viewBox="0 0 100 100" aria-hidden="true"><polygon class="st" points="${STAR_PTS}"/></svg>`;
 const ICON = {
+  shuffle:'<svg class="b-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c3 0 4.4 1.6 5.5 5s2.5 5 5.5 5H21M3 17h3.5c1.6 0 2.8-.5 3.6-1.4M14.4 8.4C15.2 7.5 16.4 7 18 7H21M18 4l3 3-3 3M18 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  print:'<svg class="b-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.8h10V9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><rect x="2.8" y="8.6" width="18.4" height="9" rx="2.4" fill="currentColor"/><rect x="7" y="14" width="10" height="6.6" rx="1" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="17.6" cy="11.6" r="1.1" fill="#fff"/></svg>',
   back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   speaker:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h3.8L12.5 5v14l-5.2-4.2H3.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 8.6a4.8 4.8 0 0 1 0 6.8M18.7 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>',
   play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4L19 12z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
@@ -10924,7 +10929,7 @@ const GROUPS = [
     stops: ['opp1', 'opp2', 'chant19', 'q_opp', 'prep1', 'q_where', 'book_teddy', 'rv_opp', 'hide_room'] },
   { id: 'routine', tr: 'Günüm', en: 'My day', icon: '⏰', color: '--c-blue', gift: '🛎️',
     stops: ['rout1', 'chant20', 'rout2', 'q_rout', 'book_day', 'rv_rout'] },
-  { id: 'seasons', tr: 'Mevsimler', en: 'Seasons and special days', icon: '🍂', color: '--c-green', gift: '🎡',
+  { id: 'seasons', tr: 'Mevsimler', en: 'Seasons', icon: '🍂', color: '--c-green', gift: '🎡',
     stops: ['seas1', 'chant21', 'q_season', 'seas2', 'snowday', 'rv_seasons'] },
   { id: 'letters', tr: 'Harfler', en: 'Letters', icon: '🔤', color: '--c-pink', gift: '✏️',
     stops: ['abc1', 'abc2', 'chant22', 'q_letter1', 'abc3', 'abc4', 'q_letter2', 'abc5', 'abc6', 'abc7', 'rv_letters', 'write1', 'write2', 'write3', 'write4', 'write5', 'write6', 'write7', 'write8', 'write9', 'write10', 'write_name'] },
@@ -11115,6 +11120,9 @@ const TRAIL = {
   family: { sc: 'yard', big: ['🏡', '🌳', '🛝', '🌳'], small: ['🌷', '🐈', '🌼', '🧸'] },
   special: { sc: 'park', big: ['🎈', '🌳', '🎁', '🌳'], small: ['🎉', '🌷', '⭐', '🌼'] }
 };
+const DEC_ART = {"🏡": "home", "🌳": "d_tree", "🎈": "d_balloon", "🌷": "d_tulip", "🐦": "d_chick", "🌼": "d_flowerY", "🌸": "d_flowerK", "🐄": "sp_eid2", "🐑": "sp_eid2", "🌻": "d_sunflower", "🌾": "d_wheat", "🐔": "d_chick", "🐤": "d_chick", "🌈": "d_rainbow", "🎨": "st_paint", "🦋": "d_butterfly", "🍎": "food", "🧺": "d_bush", "🥕": "d_carrot", "🍓": "d_flowerR", "🧸": "play", "🪁": "sp_kids", "🎲": "d_ball", "⚽": "d_ball", "🐶": "animals", "🏠": "home", "🚦": "d_lamp", "🏪": "town", "🚧": "d_cone", "⛽": "d_cone", "🐈": "animals", "🌲": "d_pine", "🍄": "d_mush", "🐿️": "d_bunny", "🎠": "d_balloon", "🐢": "d_snail", "🐇": "d_bunny", "🐓": "d_chick", "☀️": "sun", "🍂": "d_autumn", "⛄": "sp_winter", "🍁": "seasons", "❄️": "d_snow", "🏫": "school", "📚": "st_book", "✏️": "write100", "🎒": "st_book", "🦆": "d_chick", "🐸": "st_hop", "🌿": "d_grass", "🐌": "d_snail", "📏": "write100", "🖍️": "write100", "⛺": "home", "🐜": "bugs", "🪺": "d_bush", "🐷": "sp_eid2", "🔔": "d_flowerY", "🚌": "vehicles", "🛝": "d_balloon", "🚢": "d_boat", "🌴": "d_palm", "⛱️": "sp_summer", "🐚": "d_shell", "🐟": "sea", "🦀": "d_crab", "🕰️": "clock", "⏰": "routine", "🏦": "town", "🏥": "home", "🚏": "d_lamp", "🚒": "vehicles", "🧰": "d_cone", "⛵": "d_boat", "🏖️": "sp_summer", "🪸": "d_shell", "🐞": "bugs", "🚀": "st_rocket", "🪐": "space", "🛸": "st_rocket", "🌍": "d_earth", "⭐": "d_star", "🌙": "d_moon", "☄️": "d_star", "✨": "d_spark", "🦊": "animals", "🥜": "d_rock", "🪵": "d_rock", "📦": "opposites", "🎁": "d_gift", "🎉": "d_spark"};
+// Yol kenarı süsü: çizimi varsa çizim, yoksa eski simge.
+const decArt = e => { const v = TOPIC_ART[DEC_ART[e]]; return v ? `<span class="d-art">${v}</span>` : e; };
 const TRAIL_SKY = 150, TRAIL_TOP = TRAIL_SKY + 56, TRAIL_DY = 100, TRAIL_BACK = 62;      // durak aralığı; Nini durağın 62 px önünde durur
 const trailO = k => [0, 1, 0, -1][k % 4];                     // patika: orta → sağ → orta → sol
 const trailAt = {};                                           // her konuda Nini'nin son durduğu yer (yürüyüş buradan başlar)
@@ -11130,8 +11138,8 @@ function roadHTML(g){
   // süsler: her iki durak arasında patikanın boş tarafına bir tane (biri büyük, biri küçük); geniş ekranda uzak kenarlara da
   const decor = ids.slice(0, -1).map((_, k) => {
     const s = trailO(k) + trailO(k + 1) > 0 ? -1 : 1, sm = k % 2 === 1, yy = y(k) + TRAIL_DY / 2;
-    return `<span class="tdec${sm ? ' sm' : ''}${k % 3 === 1 ? ' sway' : ''}" style="--s:${s};--y:${yy}px;--j:${(k * 37) % 21 - 10}px">${pick(sm ? th.small : th.big, k)}</span>`
-      + `<span class="tdec far${sm ? '' : ' sm'}" style="--s:${-s};--y:${yy + 18}px;--j:0px">${pick(sm ? th.big : th.small, k + 1)}</span>`;
+    return `<span class="tdec${sm ? ' sm' : ''}${k % 3 === 1 ? ' sway' : ''}" style="--s:${s};--y:${yy}px;--j:${(k * 37) % 21 - 10}px">${decArt(pick(sm ? th.small : th.big, k))}</span>`
+      + `<span class="tdec far${sm ? '' : ' sm'}" style="--s:${-s};--y:${yy + 18}px;--j:0px">${decArt(pick(sm ? th.big : th.small, k + 1))}</span>`;
   }).join('');
   const g2 = th.g ? th.g.join(',') : '#C2EDA0,#97D873';
   return `<div class="road trail th-${G.id}${asphalt ? ' asphalt' : ''}" id="road" data-g="${g}" data-n="${n}" style="height:${H}px;--ground:linear-gradient(${g2});--g1:${(th.g || ['#C2EDA0'])[0].split(' ')[0]}">
@@ -11407,6 +11415,61 @@ const TOPIC_ART = (() => {
   A.st_build = svg(`${sh(32, 60, 24)}${piece(5, 30, 1.05, B, Bd, 0)}${piece(34, 18, 1.05, Y, Yd, 12)}${gl(10, 34, 3.6, 1.8, -20)}`);
   A.st_shadow = svg(`${sh(32, 59, 23)}${apple('translate(21 1) scale(.74)', N)}${apple('translate(1 15) scale(.74)', R, 1)}${gl(14, 34, 3.4, 2, -35)}`);
   for (const [k, v] of [['ltrace', 'st_trace'], ['write', 'st_trace'], ['spell', 'st_trace'], ['townmap', 'st_adventure'], ['count', 'numbers30'], ['pop', 'special'], ['clock', 'clock']]) A['st_' + k] = A[v];
+  // ---- yol kenarı süsleri (d_<ad>): küçük manzara seti ----
+  const tree = (c, cd, dots) => svg(`${sh(32, 60, 15)}<path d="M29 38h6l1.2 21h-8.4z" fill="${Br}"/><circle cx="20" cy="33" r="12" fill="${c}"/><circle cx="44" cy="33" r="12" fill="${cd}"/><circle cx="32" cy="22" r="16" fill="${c}"/><circle cx="31" cy="36" r="12.5" fill="${c}"/>
+    <path d="M44 21a12 12 0 0 1 0 24c-4 0-7-2-9-5 6-1 10-6 10-12 0-2.6-.4-4.8-1-7z" fill="${cd}"/>${gl(25, 15, 6, 3, -30)}${dots || ''}`);
+  const flower = (c, cd, mid) => svg(`${sh(32, 60, 10)}<path d="M32 59V30" stroke="${Gd}" stroke-width="3.4" stroke-linecap="round"/><path d="M32 49c-8 0-12-5-12-9.5 6 0 11 3 12 9.5zM32 45c7 0 11-4 11-8.5-5.5 0-10 3-11 8.5z" fill="${G}"/>
+    ${[0, 1, 2, 3, 4].map(k => { const a = (-90 + k * 72) * Math.PI / 180; return `<circle cx="${(32 + 8.5 * Math.cos(a)).toFixed(1)}" cy="${(21 + 8.5 * Math.sin(a)).toFixed(1)}" r="7.4" fill="${k > 2 ? cd : c}"/>`; }).join('')}<circle cx="32" cy="21" r="5.4" fill="${mid}"/>${gl(30, 19.5, 1.8, 1.1)}`);
+  A.d_tree = tree(G, Gd);
+  A.d_autumn = tree(O, Od, `<circle cx="20" cy="27" r="2" fill="${Y}"/><circle cx="38" cy="16" r="2" fill="${Y}"/><circle cx="41" cy="34" r="2" fill="${R}"/><circle cx="27" cy="40" r="2" fill="${R}"/>`);
+  A.d_pine = svg(`${sh(32, 60, 13)}<rect x="29" y="48" width="6" height="11" rx="2" fill="${Br}"/><path d="M32 3 16 25h8L12 40h10L8 51h48L42 40h10L40 25h8z" fill="${G}" stroke="${G}" stroke-width="2" stroke-linejoin="round"/><path d="M32 3v48h24L42 40h10L40 25h8z" fill="${Gd}" opacity=".55"/>`);
+  A.d_bush = svg(`${sh(32, 59, 22)}<circle cx="19" cy="44" r="11" fill="${G}"/><circle cx="45" cy="44" r="11" fill="${Gd}"/><circle cx="32" cy="38" r="14" fill="${G}"/><rect x="9" y="44" width="46" height="13" rx="6.5" fill="${G}"/><path d="M45 33a11 11 0 0 1 0 22H34c8-3 12-12 11-22z" fill="${Gd}"/>${gl(26, 31, 5, 2.4, -25)}<circle cx="22" cy="46" r="2.3" fill="${R}"/><circle cx="34" cy="49" r="2.3" fill="${R}"/><circle cx="40" cy="41" r="2.3" fill="${R}"/>`);
+  A.d_flowerY = flower(Y, Yd, O);
+  A.d_flowerK = flower(K, Kd, Y);
+  A.d_flowerR = flower(R, Rd, Y);
+  A.d_tulip = svg(`${sh(32, 60, 10)}<path d="M32 59V34" stroke="${Gd}" stroke-width="3.4" stroke-linecap="round"/><path d="M32 52c-9 0-13-7-13-13 7 0 12 5 13 13zM32 47c7-1 10-6 10-11-6 0-9 5-10 11z" fill="${G}"/>
+    <path d="M21 12c3 3 5.5 5 7.5 5S32 10 32 10s1.5 7 3.5 7 4.5-2 7.5-5v12c0 8-5 12-11 12s-11-4-11-12z" fill="${K}"/><path d="M38 17c2 0 3.5-2 5-5v12c0 8-5 12-11 12 4-3 6-9 6-19z" fill="${Kd}"/>${gl(25, 22, 1.8, 4)}`);
+  A.d_sunflower = svg(`${sh(32, 60, 11)}<path d="M32 59V32" stroke="${Gd}" stroke-width="3.6" stroke-linecap="round"/><path d="M32 52c-9 0-14-6-14-11 7 0 13 4 14 11zM32 46c8 0 12-5 12-10-6 0-11 4-12 10z" fill="${G}"/>
+    ${Array.from({ length: 12 }, (_, k) => `<ellipse cx="32" cy="9" rx="4" ry="8" fill="${k % 2 ? Yd : Y}" transform="rotate(${k * 30} 32 21)"/>`).join('')}<circle cx="32" cy="21" r="8.5" fill="${Brd}"/><circle cx="32" cy="21" r="5.5" fill="${Br}"/>`);
+  A.d_wheat = svg(`${sh(32, 60, 13)}${[[22, -10], [32, 0], [42, 10]].map(([x, r]) => `<g transform="rotate(${r} ${x} 58)"><path d="M${x} 58V20" stroke="${Yd}" stroke-width="2.4" stroke-linecap="round"/>${[0, 1, 2, 3].map(i => `<ellipse cx="${x - 3}" cy="${17 + i * 6.5}" rx="2.8" ry="4.6" fill="${Y}" transform="rotate(-28 ${x - 3} ${17 + i * 6.5})"/><ellipse cx="${x + 3}" cy="${17 + i * 6.5}" rx="2.8" ry="4.6" fill="${Yd}" transform="rotate(28 ${x + 3} ${17 + i * 6.5})"/>`).join('')}<ellipse cx="${x}" cy="13" rx="2.6" ry="4.4" fill="${Y}"/></g>`).join('')}`);
+  A.d_grass = svg(`${sh(32, 59, 16)}<path d="M18 58c-2-12-8-20-14-24 9 1 16 10 19 22zM30 58c-1-16 1-30 6-40 0 13-1 26-1 40zM40 58c2-12 9-22 18-26-6 6-11 15-13 26z" fill="${G}"/><path d="M26 58c-3-10-8-17-13-20 8 2 13 9 15 18zM46 58c1-8 4-15 9-19-3 6-5 12-5 19z" fill="${Gd}"/>`);
+  A.d_rock = svg(`${sh(32, 59, 24)}<path d="M7 57c0-10 6-18 15-19 4-8 16-10 22-3 8 1 13 10 13 22z" fill="#A9B4C6"/><path d="M45 35c8 1 12 10 12 22H43c3-7 4-15 2-22z" fill="#8994A8"/><path d="M15 57c0-5 3-9 8-9.5 2-4 8-5 11-1.5 4 .5 6 5 6 11z" fill="#C3CCDA"/>${gl(23, 43, 4.5, 2.2, -30)}`);
+  A.d_mush = svg(`${sh(32, 60, 14)}<path d="M25 37h14l2.2 21H22.8z" fill="${W}"/><path d="M39 37h-4l1.6 21h4.6z" fill="${Wg}"/><path d="M6 38C6 22 18 11 32 11s26 11 26 27z" fill="${R}"/><path d="M47 16.5c7 4.5 11 12 11 21.5H46c2-7 3-14 1-21.5z" fill="${Rd}" opacity=".5"/>
+    <circle cx="22" cy="25" r="4.2" fill="${W}"/><circle cx="36" cy="19" r="3.3" fill="${W}"/><circle cx="43" cy="30" r="3.6" fill="${W}"/><circle cx="14" cy="33" r="2.4" fill="${W}"/>`);
+  A.d_palm = svg(`${sh(32, 60, 15)}<path d="M29 59c2-15 3-27 7-38" stroke="${Br}" stroke-width="6.4" fill="none" stroke-linecap="round"/><path d="M28.4 52h6M29.4 44h6M30.6 36h5.8M32.2 28h5" stroke="${Brd}" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>
+    <path d="M36 19C28 11 16 11 7 17c9-1 18 1 29 7z" fill="${G}"/><path d="M36 19c4-10 14-14 24-10-9 2-16 6-22 14z" fill="${G}"/><path d="M36 20c-10 0-18 6-21 16 6-6 13-10 22-12z" fill="${Gd}"/><path d="M36 20c10-2 19 4 22 14-7-6-14-9-22-10z" fill="${Gd}"/><path d="M36 20c-2-8 0-14 6-18-1 7-2 12-4 19z" fill="${G}"/>
+    <circle cx="33" cy="24" r="3.2" fill="${Brd}"/><circle cx="38.5" cy="25" r="3.2" fill="${Brd}"/>`);
+  A.d_shell = svg(`${sh(32, 59, 17)}<path d="M32 55 9 33C9 19 19 11 32 11s23 8 23 22z" fill="${K}"/><path d="M32 55 55 33c0-9-4-15-10-19 3 5 4 12 2 20z" fill="${Kd}" opacity=".45"/>
+    <path d="M32 55V12M32 55 20 15M32 55 44 15M32 55 12 26M32 55 52 26" stroke="${Kd}" stroke-width="1.8" stroke-linecap="round" opacity=".7"/><rect x="26" y="52" width="12" height="6" rx="2.5" fill="${Kd}"/>${gl(22, 21, 3.6, 2, -35)}`);
+  A.d_crab = svg(`${sh(32, 60, 21)}<path d="M15 44l-8 6M14 49l-6 8M49 44l8 6M50 49l6 8" stroke="${Rd}" stroke-width="3.2" stroke-linecap="round"/><path d="M16 36 9 26M48 36l7-10" stroke="${Rd}" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M9 26c-5-1-7-6-5-10 2 2 5 2 7 0 2 3 1 8-2 10zM55 26c5-1 7-6 5-10-2 2-5 2-7 0-2 3-1 8 2 10z" fill="${R}"/><ellipse cx="32" cy="43" rx="18" ry="12" fill="${R}"/><path d="M45 35a18 12 0 0 1-5 19c-6 1-12 0-17-3 9 0 17-6 22-16z" fill="${Rd}" opacity=".5"/>
+    <path d="M27 32v-7M37 32v-7" stroke="${Rd}" stroke-width="2.4"/><circle cx="27" cy="24" r="3.4" fill="${W}"/><circle cx="37" cy="24" r="3.4" fill="${W}"/><circle cx="27.6" cy="24.4" r="1.8" fill="${N}"/><circle cx="37.6" cy="24.4" r="1.8" fill="${N}"/><path d="M28 44q4 3 8 0" stroke="${N}" stroke-width="2" fill="none" stroke-linecap="round"/>`);
+  A.d_lamp = svg(`${sh(32, 60, 10)}<circle cx="32" cy="17" r="13" fill="${Y}" opacity=".25"/><rect x="29.8" y="20" width="4.4" height="38" fill="${N}"/><rect x="25" y="54" width="14" height="5" rx="2" fill="${N}"/><path d="M23 12h18l-3.4 10H26.4z" fill="${Yl}"/><path d="M21 12h22l-5-6H26z" fill="${N}"/><rect x="25" y="21" width="14" height="3" rx="1.5" fill="${N}"/>`);
+  A.d_cone = svg(`${sh(32, 60, 17)}<path d="M27 10h10l8.4 44H18.6z" fill="${O}"/><path d="M37 10l8.4 44H40L34 10z" fill="${Od}" opacity=".55"/><path d="M24.6 23h14.8l1.7 8.4H22.9zM21.2 40h21.6l1.5 7.4H19.7z" fill="${W}"/><rect x="12" y="52" width="40" height="7" rx="2.5" fill="${Od}"/>`);
+  A.d_balloon = svg(`<path d="M32 46q-4 6 0 9t0 6" stroke="${N}" stroke-opacity=".45" stroke-width="1.6" fill="none"/><path d="M32 5C21 5 14 13 14 23c0 11 9 19 18 21 9-2 18-10 18-21 0-10-7-18-18-18z" fill="${R}"/><path d="M42 8.5c5 3 8 8.5 8 14.5 0 11-9 19-18 21 7-5 11-13 11-22 0-5-.4-9.6-1-13.5z" fill="${Rd}" opacity=".5"/><path d="M29.4 44h5.2L32 47.6z" fill="${Rd}"/>${gl(24, 16, 3.6, 6.4, 25)}`);
+  A.d_butterfly = svg(`<ellipse cx="21" cy="23" rx="11" ry="13" transform="rotate(-28 21 23)" fill="${P}"/><ellipse cx="43" cy="23" rx="11" ry="13" transform="rotate(28 43 23)" fill="${P}"/><ellipse cx="23" cy="42" rx="8" ry="9.5" transform="rotate(28 23 42)" fill="${K}"/><ellipse cx="41" cy="42" rx="8" ry="9.5" transform="rotate(-28 41 42)" fill="${K}"/>
+    <circle cx="19" cy="21" r="3.6" fill="${W}" opacity=".75"/><circle cx="45" cy="21" r="3.6" fill="${W}" opacity=".75"/><circle cx="23" cy="43" r="2.4" fill="${Y}"/><circle cx="41" cy="43" r="2.4" fill="${Y}"/><rect x="29.6" y="17" width="4.8" height="33" rx="2.4" fill="${N}"/><path d="M31 18c-2-5-5-8-9-8.5M33 18c2-5 5-8 9-8.5" stroke="${N}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
+  A.d_carrot = svg(`${sh(30, 60, 12)}<path d="M37 18c5.5 3 7 9.5 4 14L21 57c-2 1.6-4.4.4-3.6-2L30 21c2-4.4 4.2-4.8 7-3z" fill="${O}"/><path d="M41 32 21 57c-1 .8-2 .9-2.8.5L37.8 27c2.2 1.2 3 3 3.2 5z" fill="${Od}" opacity=".6"/>
+    <path d="M28 33l5 2M25 42l4.4 1.6M31 26l3.4 1.6" stroke="${Od}" stroke-width="1.8" stroke-linecap="round"/><path d="M37 17c2-6.4 6.4-10.4 11.6-10.4-2 5.2-5.2 8.4-8.6 11.4zM38.6 20.4c5-3.2 11.4-3.2 15.4 0-4.4 3.2-10.4 3.2-14.4 1zM35.4 17.4c-1.2-6.2 1-11.4 5-14.4 1.2 5.2 0 10.4-3 14.4z" fill="${G}"/>`);
+  A.d_ball = svg(`${sh(32, 59, 15)}<circle cx="32" cy="36" r="20" fill="${W}"/><path d="M32 36 14.7 26A20 20 0 0 1 49.3 26z" fill="${R}"/><path d="M32 36 49.3 26A20 20 0 0 1 32 56z" fill="${B}"/><path d="M32 36V56A20 20 0 0 1 14.7 26z" fill="${Y}"/><circle cx="32" cy="36" r="4.4" fill="${W}"/>${gl(24, 24, 5, 2.6, -30)}`);
+  A.d_boat = svg(`<path d="M5 57q6-4 12 0t12 0 12 0 12 0 6 0" stroke="${B}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M8 44h48l-7.4 10H15.4z" fill="${R}"/><path d="M49 44h7l-7.4 10H42z" fill="${Rd}" opacity=".5"/><path d="M32.6 7v37" stroke="${N}" stroke-width="2.6"/>
+    <path d="M35 9l19.5 32H35z" fill="${W}"/><path d="M48 31l6.5 10H35v-2c6 0 10-3 13-8z" fill="${Wg}"/><path d="M30.4 16 14 41h16.4z" fill="${Y}"/>`);
+  A.d_chick = svg(`${sh(31, 60, 15)}<path d="M27 54v4.6M36 54v4.6" stroke="${O}" stroke-width="3" stroke-linecap="round"/><ellipse cx="31" cy="41" rx="18" ry="15" fill="${Y}"/><circle cx="34" cy="24" r="12" fill="${Y}"/><path d="M29 13c-1-4 2-7 5-7-1 2.4-.6 4.6 1 6.6z" fill="${Yd}"/>
+    <path d="M14 38c4 5 10 7 16 6-4-5-10-8-16-6z" fill="${Yd}"/><circle cx="37" cy="22" r="2.1" fill="${N}"/><path d="M45 24.4l7.4 2.6-7.4 2.6z" fill="${O}"/><circle cx="40" cy="28.5" r="2.4" fill="${K}" opacity=".5"/>${gl(27, 33, 4.4, 2.2, -30)}`);
+  A.d_bunny = svg(`${sh(32, 60, 16)}<ellipse cx="25" cy="15" rx="4.6" ry="12.5" transform="rotate(-8 25 15)" fill="${W}"/><ellipse cx="25" cy="15" rx="2.2" ry="8.4" transform="rotate(-8 25 15)" fill="${K}"/><ellipse cx="36.5" cy="14" rx="4.4" ry="12" transform="rotate(14 36.5 14)" fill="${Wg}"/>
+    <circle cx="15.5" cy="47" r="4.4" fill="${Wg}"/><ellipse cx="33" cy="46" rx="17" ry="12.5" fill="${W}"/><path d="M44 36c4 2 6 6 6 10 0 7-7 12-15 12 8-4 10-13 9-22z" fill="${Wg}"/><circle cx="30.5" cy="31" r="10.5" fill="${W}"/>
+    <circle cx="33.6" cy="29.6" r="1.9" fill="${N}"/><circle cx="39.6" cy="32" r="1.7" fill="${K}"/><circle cx="31" cy="35" r="2.2" fill="${K}" opacity=".45"/>`);
+  A.d_snail = svg(`${sh(32, 59, 22)}<path d="M8 53c0-5 4-7.4 8-7.4h28c6 0 9-5 9-9.6v-5c2.4 0 4.4 2.4 4.4 5.4 0 9.4-6 16.6-14 16.6z" fill="#FFD3A1"/><path d="M53.4 31l1.4-9M57.6 32.4l4-7.6" stroke="#F0B67E" stroke-width="2.4" stroke-linecap="round"/><circle cx="55" cy="21.4" r="2.2" fill="${N}"/><circle cx="61.6" cy="24.4" r="2.2" fill="${N}"/>
+    <circle cx="30" cy="35" r="15.5" fill="${O}"/><path d="M41 24a15.5 15.5 0 0 1-8 26.2c5-3.6 8-9 8-15.2 0-4-.4-7.6 0-11z" fill="${Od}" opacity=".5"/><path d="M30 35.5c0-2.6 2.6-4.2 5-3 3 1.4 3.4 5.6 1 8-3.6 3.6-10 2-11.6-2.6-2-6 2.6-12 9-12 7.6 0 12 7.4 10 14" stroke="${Od}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`);
+  A.d_rainbow = svg(`<path d="M7 50a25 25 0 0 1 50 0" stroke="${R}" stroke-width="6" fill="none"/><path d="M13 50a19 19 0 0 1 38 0" stroke="${Y}" stroke-width="6" fill="none"/><path d="M19 50a13 13 0 0 1 26 0" stroke="${B}" stroke-width="6" fill="none"/>
+    <circle cx="8" cy="52" r="6" fill="${W}"/><circle cx="15" cy="53" r="5" fill="${W}"/><rect x="3" y="52" width="17" height="6" rx="3" fill="${W}"/><circle cx="56" cy="52" r="6" fill="${W}"/><circle cx="49" cy="53" r="5" fill="${W}"/><rect x="44" y="52" width="17" height="6" rx="3" fill="${W}"/>`);
+  A.d_gift = svg(`${sh(32, 60, 19)}<rect x="12" y="29" width="40" height="29" rx="4" fill="${P}"/><rect x="44" y="29" width="8" height="29" rx="3" fill="${Pd}" opacity=".5"/><rect x="9" y="22" width="46" height="10" rx="3" fill="${Pd}"/><rect x="29" y="22" width="6" height="36" fill="${Y}"/>
+    <path d="M32 22c-4-8-14-10-14-3.4S28 23 32 22zM32 22c4-8 14-10 14-3.4S36 23 32 22z" fill="${Y}"/>`);
+  A.d_moon = svg(`<path d="M38 7a25 25 0 1 0 17 41A21 21 0 0 1 38 7z" fill="${Y}"/>${gl(18, 30, 3, 6)}`);
+  A.d_earth = svg(`<circle cx="32" cy="32" r="23" fill="${B}"/><path d="M17 20c6-3 12 0 12 6s-8 6-8 12-6 4-8-2 0-13 4-16zM38 13c6 0 12 5 13 10-5 0-8 3-12 1s-4-8-1-11zM36 41c5-2 10 1 10 5s-5 7-9 5-4-8-1-10z" fill="${G}"/><path d="M46 14a23 23 0 0 1-22 40.6C38 52 47 40 47 26c0-4-.4-8-1-12z" fill="${Bd}" opacity=".35"/>${gl(23, 18, 5, 2.4, -35)}`);
+  A.d_star = svg(`${star(32, 34, 24, Yd)}${star(32, 32, 24, Y)}${gl(25, 24, 5, 2.4, -35)}`);
+  A.d_spark = svg(`${spark(30, 34, 22, Y)}${spark(52, 12, 8, Yl)}${spark(12, 12, 6, K)}`);
+  A.d_snow = svg(`<g stroke="${B}" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M32 7v50M10.4 19.5l43.2 25M10.4 44.5l43.2-25"/><path d="M26 11l6 6 6-6M26 53l6-6 6 6M11 27.5l8.2-2.2-2.2-8.2M53 36.5l-8.2 2.2 2.2 8.2M17 47l2.2-8.2L11 36.5M47 17l-2.2 8.2 8.2 2.2"/></g>`);
   return A;
 })();
 const stopArt = st => { const v = TOPIC_ART[st.id] || TOPIC_ART['st_' + st.type]; return v ? `<span class="stop-ico s-art" aria-hidden="true">${v}</span>` : ''; };
@@ -11466,7 +11529,7 @@ function viewGroup(gid){
   app.innerHTML = `<div class="group-head" style="--cat:var(${G.color})"><button class="back-btn" data-act="home" aria-label="Konulara dön">${ICON.back}</button>
     ${TOPIC_ART[G.id] ? `<span class="g-ico g-art">${topicArt(G.id)}</span>` : `<span class="g-ico emo" aria-hidden="true">${G.icon}</span>`}<div class="g-title"><h2>${G.tr}</h2><span class="en" lang="en">${G.en}</span></div><span class="learned">${d} / ${G.stops.length}</span></div>
     ${gid === 'adventure' || gid === 'bedtime' ? libraryHTML(gid) : roadHTML(G.k)}
-    ${gid !== 'adventure' && gid !== 'bedtime' && sheetWords('group', gid) ? `<div class="group-tools"><button class="btn small" data-act="sheet" data-from="group" data-g="${gid}">🖨️ Çalışma kâğıdı</button></div>` : ''}`;
+    ${gid !== 'adventure' && gid !== 'bedtime' && sheetWords('group', gid) ? `<div class="group-tools"><button class="btn small" data-act="sheet" data-from="group" data-g="${gid}">${ICON.print}Çalışma kâğıdı</button></div>` : ''}`;
   initTrail();
 }
 // Evde görevler: ekrandaki İngilizceyi günlük hayata taşıyan küçük öneriler. Ebeveyn içindir; seslendirilmez.
@@ -11651,7 +11714,7 @@ function viewUnit(){
       <div class="unit-words">${words.map(w => `<button class="r-item${knownWord(w.key) ? ' known' : ''}" data-act="uhear" data-key="${w.key}"><span class="pic" aria-hidden="true">${pic(w)}</span><b lang="en">${/^[a-z]{8,}$/i.test(say(w)) ? `<span class="lg">${say(w)}</span>` : say(w)}</b>${S.settings.showTr ? `<small>${w.tr}</small>` : ''}</button>`).join('')}</div>
       <div class="section-head"><h2>İlgili konular</h2><span class="en" lang="en">Topics</span></div>
       <div class="groups topic">${U.g.map(id => gcardHTML(by(id))).join('')}</div>
-      <div class="unit-tools"><button class="btn" data-act="sheet" data-from="unit">🖨️ Çalışma kâğıdı</button></div>
+      <div class="unit-tools"><button class="btn" data-act="sheet" data-from="unit">${ICON.print}Çalışma kâğıdı</button></div>
       <p class="note">Sınıf ve tema Ebeveyn köşesinden değiştirilir. Temalar MEB İngilizce dersi öğretim programına (Türkiye Yüzyılı Maarif Modeli) göredir.${U.yok ? ` Bu temadaki ${U.yok} henüz uygulamada yok.` : ''}</p>
     </div>`;
   viewActs.uhear = el => { const w = WORD[el.dataset.key]; if (!w) return; retrigger(el, 'bounce'); if (!sfx.of(w.key)) sfx.tap(); speak(A(say(w))); };
@@ -11704,8 +11767,8 @@ function openSheet(from, gid){
   sheetSrc = [from, gid];
   closeSheet();
   const d = document.createElement('div'); d.id = 'sheet-view'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Çalışma kâğıdı');
-  d.innerHTML = `<div class="ws-bar"><button class="btn small" data-act="sheetclose">✕ Kapat</button><button class="btn small" data-act="sheetnew">🔀 Başka kelimeler</button>
-    ${canPrint() ? '<button class="btn small primary" data-act="sheetprint">🖨️ Yazdır / PDF</button>' : '<span class="note">Bu cihazda yazdırma yok: ekran görüntüsü alıp yazdırabilirsiniz.</span>'}</div>
+  d.innerHTML = `<div class="ws-bar"><button class="btn small" data-act="sheetclose">✕ Kapat</button><button class="btn small" data-act="sheetnew">${ICON.shuffle}Başka kelimeler</button>
+    ${canPrint() ? `<button class="btn small primary" data-act="sheetprint">${ICON.print}Yazdır / PDF</button>` : '<span class="note">Bu cihazda yazdırma yok: ekran görüntüsü alıp yazdırabilirsiniz.</span>'}</div>
     <div class="ws-scroll">${sheetHTML(src)}</div>`;
   document.body.appendChild(d); document.body.classList.add('sheet-open');
 }
