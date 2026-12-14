@@ -28,7 +28,7 @@ ESZAMAN = int(os.environ.get('ESZAMAN', '4'))     # aynı anda bekleyen toplu i�
 SON = time.time() + float(os.environ.get('SURE', '18000'))  # bu süreden sonra yeni iş gönderilmez
 # Ücretsiz kip (TEKLI=1): toplu iş yerine tek tek istek; ücretsiz katmanın dakika ve gün sınırına göre aralıklı ve sınırlı.
 TEKLI = os.environ.get('TEKLI') == '1'
-GUNLUK = int(os.environ.get('GUNLUK', '15'))     # tekli kipte bu koşuda en fazla istek
+GUNLUK = int(os.environ.get('GUNLUK', '1000'))   # tekli kipte bu koşuda en fazla istek (asıl sınır Google'ın günlük kotası)
 ARALIK = float(os.environ.get('ARALIK', '25'))   # tekli kipte iki istek arası saniye
 SR = 24000
 
@@ -376,23 +376,44 @@ kuyruk = list(parcalar.values())
 bekleyen = {}   # ad -> [parça]
 sayac = 0
 istek = 0
+def kota(msg):
+    """429 yanıtı: (günlük sınır mı, önerilen bekleme sn). Çözülemezse günlük sayılır (durulur)."""
+    try: d = json.loads(msg)['error'].get('details', [])
+    except Exception: return True, 0
+    gun, sn = not d, 0
+    for x in d:
+        for v in x.get('violations', []):
+            if 'PerDay' in v.get('quotaId', ''): gun = True
+        if 'retryDelay' in x:
+            try: sn = float(str(x['retryDelay']).rstrip('s'))
+            except ValueError: pass
+    return gun, sn
+
 def doldur_tek():
     global sayac, istek
     if not kuyruk or time.time() >= SON: return True
     if istek >= GUNLUK:
-        ozet['durdu'] = f'günlük sınır ({GUNLUK} istek)'; return False
+        ozet['durdu'] = f'koşu sınırı ({GUNLUK} istek)'; return False
     p = kuyruk.pop(0); istek += 1; sayac += 1
     ad = f"tek-{sayac}"
-    try:
-        TEK[ad] = {p['id']: tek_uret(p)}
-    except urllib.error.HTTPError as e:
-        msg = e.read().decode(errors='replace')[:400]
-        print('istek olmadı', e.code, msg)
-        if e.code in (429, 402, 403):
-            ozet['durdu'] = f'kota/izin: {e.code}'; kuyruk.insert(0, p); return False
-        TEK[ad] = {}
-    except Exception as e:
-        print('istek olmadı', str(e)[:300]); TEK[ad] = {}
+    bekle = 0
+    while True:
+        try:
+            TEK[ad] = {p['id']: tek_uret(p)}; break
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode(errors='replace')
+            print('istek olmadı', e.code, msg[:1500])
+            if e.code == 429:
+                gun, sn = kota(msg)
+                if not gun and bekle < 10:   # dakikalık sınır: bekleyip aynı isteği yinele
+                    bekle += 1; print(f'dakika sınırı, {max(sn, 30) + 3:.0f} sn bekleniyor'); time.sleep(max(sn, 30) + 3); continue
+            if e.code in (500, 503) and bekle < 3:   # model geçici olarak meşgul
+                bekle += 1; time.sleep(30); continue
+            if e.code in (429, 402, 403):
+                ozet['durdu'] = f'kota/izin: {e.code}'; kuyruk.insert(0, p); return False
+            TEK[ad] = {}; break
+        except Exception as e:
+            print('istek olmadı', str(e)[:300]); TEK[ad] = {}; break
     bekleyen[ad] = [p]
     time.sleep(ARALIK)
     return True

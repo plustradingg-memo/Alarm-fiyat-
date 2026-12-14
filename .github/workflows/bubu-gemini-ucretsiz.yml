@@ -1,7 +1,7 @@
 name: Nini ücretsiz ses üretimi (her gün)
 
 # Ücretsiz Gemini anahtarıyla (GEMINI_FREE_KEY, faturalandırması olmayan proje) gemini-is.json'daki cümlelerden
-# günde birkaç tanesini tek tek seslendirir. Dinleyerek denetlenip tutanlar ses paketlerine yerleşir, iş dosyasından
+# her gün ücretsiz kota bitene kadar tek tek seslendirir (dakika sınırında bekler, günlük sınırda durur). Dinleyerek denetlenip tutanlar ses paketlerine yerleşir, iş dosyasından
 # düşer, değişiklik bu dala gönderilir ve site yeniden yayınlanır. Kota dolunca durur; ertesi gün kaldığı yerden sürer.
 # Zamanlamayı ana daldaki küçük bir dosya (bubu-zamanlayici.yml) her gün bu iş akışını başlatarak yapar.
 
@@ -24,7 +24,7 @@ jobs:
   uret:
     if: github.ref_name == 'claude/nice-gates-0qq937'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     env:
       IS: ingilizce-oyun/ses-uretim/gemini-is.json
     steps:
@@ -50,7 +50,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_FREE_KEY }}
           TEKLI: '1'
-          GUNLUK: '15'
+          SURE: '9000'
           ARALIK: '25'
           TUR: '2'
         run: python3 ingilizce-oyun/ses-uretim/gemini-uret.py "$IS" cikti
@@ -68,16 +68,23 @@ jobs:
           bitti = {r['n'] for r in L['satirlar'] if r['k'] in yer}
           denendi = {r['n'] for r in L['satirlar'] if r.get('deneme')}
           kalan = [s for s in job['satirlar'] if s['n'] not in bitti]
+          # 5 ayrı gün denenip yine tutmayan cümle kotayı boşa harcamasın: "birakilan" listesine alınır (elle bakılır)
+          for s in kalan:
+              if s['n'] in denendi: s['ucretsiz_deneme'] = s.get('ucretsiz_deneme', 0) + 1
+          birak = [s for s in kalan if s.get('ucretsiz_deneme', 0) >= 5]
+          if birak: print('bırakılan:', [s['k'] for s in birak])
+          job['birakilan'] = job.get('birakilan', []) + birak
+          kalan = [s for s in kalan if s not in birak]
           # Bugün denenip tutmayanlar sona: ertesi gün önce hiç denenmemiş cümlelere sıra gelsin
           job['satirlar'] = [s for s in kalan if s['n'] not in denendi] + [s for s in kalan if s['n'] in denendi]
           json.dump(job, open(IS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
           open(IS, 'a', encoding='utf-8').write('\n')
           print(f'yerleşen {len(bitti)}, kalan {len(kalan)}')
-          open(os.environ['GITHUB_ENV'], 'a').write(f'YERLESEN_SAYI={len(bitti)}\nKALAN_SAYI={len(kalan)}\n')
+          open(os.environ['GITHUB_ENV'], 'a').write(f'YERLESEN_SAYI={len(bitti)}\nDEGISEN={len(bitti) + len(birak)}\nKALAN_SAYI={len(kalan)}\n')
           EOF
           cd ingilizce-oyun && node tools/make-sw.mjs
       - name: Bu dala gönder ve siteyi yayınla
-        if: steps.var.outputs.n != '0' && env.YERLESEN_SAYI != '0'
+        if: steps.var.outputs.n != '0' && env.DEGISEN != '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
