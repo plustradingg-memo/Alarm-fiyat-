@@ -26,6 +26,10 @@ PARCA = int(os.environ.get('PARCA', '120'))       # bir toplu işteki en fazla i
 PARCA_HARF = int(os.environ.get('PARCA_HARF', '4000'))  # bir toplu işteki en fazla metin uzunluğu
 ESZAMAN = int(os.environ.get('ESZAMAN', '4'))     # aynı anda bekleyen toplu iş
 SON = time.time() + float(os.environ.get('SURE', '18000'))  # bu süreden sonra yeni iş gönderilmez
+# Ücretsiz kip (TEKLI=1): toplu iş yerine tek tek istek; ücretsiz katmanın dakika ve gün sınırına göre aralıklı ve sınırlı.
+TEKLI = os.environ.get('TEKLI') == '1'
+GUNLUK = int(os.environ.get('GUNLUK', '15'))     # tekli kipte bu koşuda en fazla istek
+ARALIK = float(os.environ.get('ARALIK', '25'))   # tekli kipte iki istek arası saniye
 SR = 24000
 
 satirlar = job['satirlar']
@@ -262,9 +266,20 @@ def gonder(isler, etiket):
              {'batch': {'display_name': etiket, 'input_config': {'requests': {'requests': reqs}}}})
     return op.get('name') or op.get('metadata', {}).get('name')
 
+# Tekli kip: istek hemen yanıtlanır; sonuç, toplu işin yanıtı gibi ana akışa verilir.
+TEK = {}
+def tek_uret(p):
+    r = api('POST', f'models/{MODEL}:generateContent', govde(p['ses'], p['t']))
+    part = r['candidates'][0]['content']['parts'][0]['inlineData']
+    rate = SR
+    for x in part.get('mimeType', '').split(';'):
+        if x.strip().startswith('rate='): rate = int(x.split('=')[1])
+    return f32(*pcm_al(base64.b64decode(part['data']), rate))
+
 BITTI = ('JOB_STATE_SUCCEEDED', 'JOB_STATE_FAILED', 'JOB_STATE_CANCELLED', 'JOB_STATE_EXPIRED',
          'BATCH_STATE_SUCCEEDED', 'BATCH_STATE_FAILED', 'BATCH_STATE_CANCELLED', 'BATCH_STATE_EXPIRED')
 def durum(name):
+    if name in TEK: return TEK.pop(name)
     b = api('GET', name)
     st = b.get('metadata', {}).get('state') or b.get('state')
     if not (b.get('done') or st in BITTI): return None
@@ -360,8 +375,31 @@ if not KEY:
 kuyruk = list(parcalar.values())
 bekleyen = {}   # ad -> [parça]
 sayac = 0
+istek = 0
+def doldur_tek():
+    global sayac, istek
+    if not kuyruk or time.time() >= SON: return True
+    if istek >= GUNLUK:
+        ozet['durdu'] = f'günlük sınır ({GUNLUK} istek)'; return False
+    p = kuyruk.pop(0); istek += 1; sayac += 1
+    ad = f"tek-{sayac}"
+    try:
+        TEK[ad] = {p['id']: tek_uret(p)}
+    except urllib.error.HTTPError as e:
+        msg = e.read().decode(errors='replace')[:400]
+        print('istek olmadı', e.code, msg)
+        if e.code in (429, 402, 403):
+            ozet['durdu'] = f'kota/izin: {e.code}'; kuyruk.insert(0, p); return False
+        TEK[ad] = {}
+    except Exception as e:
+        print('istek olmadı', str(e)[:300]); TEK[ad] = {}
+    bekleyen[ad] = [p]
+    time.sleep(ARALIK)
+    return True
+
 def doldur():
     global sayac
+    if TEKLI: return doldur_tek()
     while kuyruk and len(bekleyen) < ESZAMAN and time.time() < SON:
         grup, harf = [], 0
         while kuyruk and len(grup) < PARCA and (not grup or harf + len(kuyruk[0]['t']) <= PARCA_HARF):
@@ -389,7 +427,7 @@ t0 = time.time()
 while kuyruk or bekleyen:
     if not doldur() and not bekleyen: break
     if not bekleyen: break
-    time.sleep(20)
+    if not TEKLI: time.sleep(20)
     for ad in list(bekleyen):
         try:
             res = durum(ad)

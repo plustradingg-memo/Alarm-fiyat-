@@ -3,13 +3,8 @@ name: Nini Gemini ses üretimi
 # ingilizce-oyun/ses-uretim/gemini-is.json içindeki cümleleri Gemini TTS ile seslendirir, her klibi konuşma tanımayla
 # denetler ve sonucu taslak (yayımlanmamış) bir GitHub sürümüne zip olarak ekler. Anahtar GEMINI_API_KEY gizli değişkeninden.
 
+# Ücretli anahtar kullanır: yalnız elle başlatılır. Her gün kendiliğinden çalışan ücretsiz üretim: bubu-gemini-ucretsiz.yml
 on:
-  push:
-    branches: [claude/nice-gates-0qq937]
-    paths:
-      - 'ingilizce-oyun/ses-uretim/gemini-is.json'
-      - 'ingilizce-oyun/ses-uretim/gemini-uret.py'
-      - '.github/workflows/bubu-gemini-uret.yml'
   workflow_dispatch:
 
 permissions:

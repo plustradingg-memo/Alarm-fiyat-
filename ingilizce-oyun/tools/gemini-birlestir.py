@@ -157,3 +157,6 @@ man['gemini'] = sorted(gl)
 json.dump(man, open(man_path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(f'yerleşen: {len(yeni)}  atlanan: {len(atlanan)}  hedef düzey: {TARGET:.4f}  paketler: {[packs[i] for i in etkilenen]}')
 for a in atlanan: print('  atlandı:', a[0], '|', a[1])
+# Otomatik üretim (bubu-gemini-ucretsiz.yml) yerleşenleri iş dosyasından düşmek için bu listeyi okur
+if os.environ.get('YERLESEN'):
+    json.dump(sorted(yeni), open(os.environ['YERLESEN'], 'w', encoding='utf-8'), ensure_ascii=False)
