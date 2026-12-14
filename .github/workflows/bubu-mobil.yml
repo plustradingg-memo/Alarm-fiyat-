@@ -196,7 +196,7 @@ jobs:
             U=$(pick "$NAME"); [ -n "$U" ] || { echo "simülatör yok: $NAME"; continue; }
             xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b > /dev/null
             xcrun simctl install "$U" "$APP"
-            xcrun simctl launch "$U" com.niniingilizce.app
+            xcrun simctl launch "$U" com.niniingilizce.app -CapacitorStorage.bubu-ci 1   # test cihazı: isimsiz sayaçlar gönderilmez
             sleep 25
             xcrun simctl io "$U" screenshot "$RUNNER_TEMP/ios-shots/${NAME// /-}.png"
             xcrun simctl shutdown "$U"

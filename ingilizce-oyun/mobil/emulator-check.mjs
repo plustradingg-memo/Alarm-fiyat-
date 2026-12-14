@@ -279,6 +279,12 @@ await part('kayıt yedeği', async () => {
   await page.evaluate(() => { const c = document.querySelector('.settings-modal [data-act="close"]'); if (c) c.click(); });
 });
 
+// 6b) İsimsiz sayaçlar: emülatör test cihazı sayılır, hiçbir şey gönderilmez
+await part('sayaç emülatörde kapalı', async () => {
+  const r = await page.evaluate(() => ({ cihaz: !!(window.NiniCihaz && window.NiniCihaz.test && window.NiniCihaz.test()), gonderilen: window.__bubu.sayac.sent.length }));
+  check('emülatör test cihazı sayılıyor, sayaç gönderilmiyor', r.cihaz && r.gonderilen === 0, JSON.stringify(r));
+});
+
 // 7) Evcil dost ve uyku masalları kitaplığı (görüntü için)
 await part('ekran görüntüleri', async () => {
   await page.evaluate(() => window.__bubu.go('pet')); await sleep(2500); await shot('05-minik-dostum');

@@ -2976,7 +2976,10 @@ const SAYAC = (() => {
   let plat = 'web'; try { if (NATIVE) plat = String(window.Capacitor.getPlatform()); } catch (e) {}
   let deneme = false; try { deneme = localStorage.getItem('bubu-sayac-deneme') === '1'; } catch (e) {}
   const yer = NATIVE || /(^|\.)github\.io$/.test(location.hostname);
-  const kapali = () => S.settings.stat === false || (!deneme && (!yer || !!navigator.webdriver));   // deneme: testte ağa çıkmadan sıraya yazar
+  // Test cihazı: Android emülatörü / Play yayın öncesi testi (NiniCihaz köprüsü) ya da derleme testindeki iOS simülatörü
+  // (uygulama "-CapacitorStorage.bubu-ci 1" ile açılır, Preferences'ta görünür): hiç gönderilmez.
+  let ci = false; try { ci = !!(window.NiniCihaz && window.NiniCihaz.test && window.NiniCihaz.test()); } catch (e) {}
+  const kapali = () => S.settings.stat === false || (!deneme && (!yer || ci || !!navigator.webdriver));   // deneme: testte ağa çıkmadan sıraya yazar
   const q = [], sent = []; let timer = 0;
   const durum = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
   const yaz = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
@@ -3004,6 +3007,7 @@ const SAYAC = (() => {
   // gönderilen tek şey "kaç gün geçti" aralığıdır.
   function basla(){
     if (kapali()) return;
+    try { if (NATIVE && !deneme) window.Capacitor.Plugins.Preferences.get({ key: 'bubu-ci' }).then(r => { if (r && r.value === '1') { ci = true; q.length = 0; } }, () => {}); } catch (e) {}
     const o = durum();
     if (Array.isArray(o.q) && o.q.length) q.push(...o.q.slice(-60).filter(x => x && typeof x.o === 'string'));
     o.q = [];

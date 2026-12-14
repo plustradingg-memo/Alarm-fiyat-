@@ -1,9 +1,11 @@
 package com.niniingilizce.app;
 
+import android.os.Build;
 import android.os.Bundle;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
+import android.provider.Settings;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -25,6 +27,21 @@ public class MainActivity extends BridgeActivity {
         web.addJavascriptInterface(new PrintBridge(web), "NiniPrint");
         // Karanlıkta dinle (uyku masalı): masal sürerken ekran kapanmasın (kapanırsa ses de durur) ve parlaklık en aza insin.
         web.addJavascriptInterface(new AwakeBridge(), "NiniAwake");
+        // İsimsiz kullanım sayıları: emülatörde (derleme testleri) ve Google Play'in yayın öncesi test cihazlarında
+        // sayılmasın diye sayfa NiniCihaz.test() ile sorar.
+        web.addJavascriptInterface(new CihazBridge(), "NiniCihaz");
+    }
+
+    private class CihazBridge {
+        @JavascriptInterface
+        public boolean test() {
+            String fp = Build.FINGERPRINT, m = Build.MODEL, h = Build.HARDWARE, pr = Build.PRODUCT;
+            if (fp.startsWith("generic") || fp.contains("emulator") || m.contains("Emulator") || m.contains("Android SDK built for")
+                    || m.startsWith("sdk_gphone") || pr.startsWith("sdk") || pr.contains("emulator")
+                    || h.equals("goldfish") || h.equals("ranchu")) return true;
+            try { return "true".equals(Settings.System.getString(getContentResolver(), "firebase.test.lab")); }
+            catch (Exception e) { return false; }
+        }
     }
 
     private class AwakeBridge {
