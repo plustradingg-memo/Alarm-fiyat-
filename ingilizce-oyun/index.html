@@ -1364,6 +1364,66 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .warm-card small{font-weight:700;font-size:13px;opacity:.8}
 .warm-card .w-play{width:44px;height:44px;border-radius:50%;background:var(--go);color:#fff;display:grid;place-items:center;box-shadow:0 3px 0 var(--lip)}
 .warm-card .w-play svg{width:22px;height:22px}
+/* okuldaki ünite */
+.warm-card.unit-card{background:linear-gradient(135deg,#BFE3FF,#7CC2FF)}
+.unit-page{display:grid;gap:12px}
+.unit-sub{margin:0;font-weight:700;color:var(--text-soft)}
+.unit-play{margin:0}
+.unit-words{--item:clamp(76px,23vw,104px);display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.unit-words .r-item{position:relative;width:calc(var(--item) * .9)}
+.unit-words .r-item.known::after{content:"✓";position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--go);color:#fff;font-weight:900;font-size:13px;display:grid;place-items:center;box-shadow:0 2px 0 var(--lip)}
+.unit-tools,.group-tools{display:flex;justify-content:center;gap:10px;margin:6px 0}
+.unit-themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.unit-themes button{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 10px;border-radius:14px;border:2px solid var(--edge);background:var(--paper);color:var(--text);font-weight:800;font-size:13px;text-align:left}
+.unit-themes button[aria-pressed="true"]{background:var(--go);color:#fff}
+.unit-themes .emo{font-size:20px}
+/* çalışma kâğıdı: ekranda önizleme, yazdırınca yalnızca kâğıt */
+#sheet-view{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#5B6478}
+.ws-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-top,0px));padding-top:max(8px,env(safe-area-inset-top,0px));background:var(--paper)}
+.ws-bar .note{max-width:420px;text-align:center}
+.ws-scroll{flex:1;overflow:auto;padding:14px 10px 40px;-webkit-overflow-scrolling:touch}
+.ws-page{box-sizing:border-box;width:min(100%,794px);margin:0 auto;padding:28px 34px;background:#fff;color:#1E2A4A;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-family:var(--font-body,'Nunito'),sans-serif}
+.ws-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #1E2A4A;padding-bottom:8px}
+.ws-head div{display:grid}
+.ws-head b{font-family:var(--font-display);font-size:20px}
+.ws-head span{font-size:13px;font-weight:700;color:#5B6478}
+.ws-topic{text-align:right}
+.ws-name{margin:10px 0 4px;font-weight:700;font-size:14px}
+.ws-name i{display:inline-block;width:46%;border-bottom:1.5px solid #1E2A4A;margin:0 10px 0 4px}
+.ws-name i.short{width:22%}
+.ws-page section{margin-top:12px;break-inside:avoid}
+.ws-page h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px}
+.ws-page h3 > span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1E2A4A;color:#fff;font-size:13px}
+.ws-page h3 small{font-weight:700;color:#8790A6}
+.ws-row{display:flex;align-items:center;gap:10px;margin:2px 0}
+.ws-pic{flex:none;width:56px;text-align:center;font-size:38px;line-height:1.1}
+.ws-trace{flex:1;min-width:0;height:60px}
+.ws-trace line{stroke:#AEB6C8;stroke-width:1}
+.ws-trace line.mid{stroke-dasharray:4 5}
+.ws-trace text{font-family:'Nunito',sans-serif;font-weight:600;font-size:46px;letter-spacing:3px;fill:#EEF1F6;stroke:#7D879E;stroke-width:1.4;stroke-dasharray:2.5 3;stroke-linecap:round}
+.ws-match{display:flex;justify-content:space-between;gap:20px;padding:0 6px}
+.ws-match > div{display:grid;gap:6px}
+.ws-dot{display:flex;align-items:center;gap:12px;min-height:44px}
+.ws-dot i{width:10px;height:10px;border-radius:50%;background:#1E2A4A}
+.ws-dot b{font-size:20px}
+.ws-draw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ws-draw > div{display:grid;gap:4px;text-align:center}
+.ws-draw span{display:block;height:120px;border:2px dashed #AEB6C8;border-radius:12px}
+.ws-draw b{font-size:18px}
+.ws-foot{margin-top:14px;padding-top:6px;border-top:1px solid #D5DAE5;font-size:11px;color:#5B6478}
+@media (max-width:480px){ .ws-page{padding:16px 14px} .ws-pic{width:42px;font-size:30px} .ws-trace{height:48px} .ws-draw span{height:80px} }
+@page{size:A4;margin:12mm}
+@media print{
+  body.sheet-open > *:not(#sheet-view){display:none !important}
+  body.sheet-open{background:#fff !important}
+  #sheet-view{position:static;display:block;background:#fff}
+  #sheet-view .ws-bar{display:none}
+  #sheet-view .ws-scroll{overflow:visible;padding:0}
+  .ws-page{width:auto;margin:0;padding:0;box-shadow:none;border-radius:0}
+  .ws-trace{height:58px}
+  .ws-pic{width:56px;font-size:36px}
+  .ws-draw span{height:130px}
+}
 .home-task{display:none;align-items:center;gap:6px;margin:6px auto 0;padding:6px 14px;border-radius:999px;border:2px solid var(--edge);background:var(--paper);color:var(--text);font-weight:800;font-size:13px;box-shadow:0 3px 0 var(--lip)}
 .home-task .emo{font-size:18px}
 @media (min-height:620px){ .home-task{display:inline-flex} }
@@ -2859,7 +2919,7 @@ function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } cat
 /* ---------- çocuk profilleri ----------
    Ana kayıt her zaman etkin çocuğun verisini taşır (eski kayıtlarla uyumlu). Diğer çocukların verisi ayrı
    anahtarlarda bekler; çocuk değişince veriler yer değiştirir. Ayarlar ortaktır. */
-const PROFILE_FIELDS = ['stars', 'chest', 'seen', 'best', 'specials', 'story', 'market', 'pet', 'path', 'know', 'warm'];
+const PROFILE_FIELDS = ['stars', 'chest', 'seen', 'best', 'specials', 'story', 'market', 'pet', 'path', 'know', 'warm', 'unit'];
 const AVATARS = ['🦊', '🐼', '🐯', '🐨', '🐸', '🦁', '🐵', '🐧'];
 const pkey = id => STORE_KEY + ':' + id;
 function profiles(){
@@ -4107,6 +4167,7 @@ function renderSettings(){
         <button class="btn small" data-act="profname">Adı kaydet</button>${profiles().length < AVATARS.length ? '<button class="btn small" data-act="profadd">+ Çocuk ekle</button>' : ''}</div>
       ${profiles().length > 1 ? `<button class="btn small danger ${profDelArmed ? 'armed' : ''}" data-act="profdel">${profDelArmed ? `Emin misiniz? “${profName(me())}” silinsin` : `“${profName(me())}” profilini sil`}</button>` : ''}
     </div>
+    ${unitBoxHTML()}
     ${fxCredits()}
     ${artCredits()}
     <button class="btn report-btn" data-act="report">📊 İlerleme raporu</button>
@@ -4141,16 +4202,19 @@ const app = $('#app');
 let current = { name:'home' };
 let cleanup = null;
 let viewActs = {};
+let lastUnit = false;      // okul ünitesi oyunundan çıkınca ünite sayfasına dönülür
 function go(name, arg){
   // Bir duraktan çıkınca ana sayfa yerine o durağın konu sayfasına dönülür.
   if (name === 'home' && lastGroup && ['stop', 'story', 'market'].indexOf(current.name) > -1){ name = 'group'; arg = lastGroup; }
+  else if (name === 'home' && lastUnit && current.name === 'stop'){ name = 'unit'; }
+  if (name !== 'stop') lastUnit = false;
   if (cleanup){ try { cleanup(); } catch (e) {} cleanup = null; }
   viewActs = {};
   stopSpeech();
   closeModal();
   // Geçiş yönü: ana sayfa (0) → konu (1) → etkinlik (2). Derine inerken sağdan kayar ya da açılır, dönerken soldan kayar.
   lastGo = performance.now();
-  const depth = v => v === 'home' ? 0 : v === 'group' ? 1 : 2, d0 = depth(current.name), d1 = depth(name);
+  const depth = v => v === 'home' ? 0 : (v === 'group' || v === 'unit') ? 1 : 2, d0 = depth(current.name), d1 = depth(name);
   app.dataset.nav = d1 > d0 ? (d1 === 2 ? 'open' : 'fwd') : d1 < d0 ? 'back' : (current.name === name && current.arg === arg ? 'same' : d1 === 2 ? 'open' : 'fwd');
   current = { name, arg };
   clearTimeout(capT); capEl.classList.remove('show');
@@ -4187,6 +4251,7 @@ function viewHome(){
     </section>
     ${playHTML()}
     ${warmupReady() ? `<button class="warm-card" data-act="warmup" aria-label="Günün ısınması: kısa tekrar"><span class="emo" aria-hidden="true">☀️</span><span class="w-text"><b>Günün ısınması</b><small lang="en">Warm-up</small></span><span class="w-play" aria-hidden="true">${ICON.play}</span></button>` : ''}
+    ${unitCardHTML()}
     ${groupsHTML()}
     ${AGE79() ? `<div class="section-head"><h2>Dostum</h2><span class="en" lang="en">My pet</span></div>
     <div class="features">
@@ -10838,7 +10903,8 @@ function viewGroup(gid){
   const d = G.stops.filter(id => pathRec().ok[id]).length;
   app.innerHTML = `<div class="group-head" style="--cat:var(${G.color})"><button class="back-btn" data-act="home" aria-label="Konulara dön">${ICON.back}</button>
     <span class="g-ico emo" aria-hidden="true">${G.icon}</span><div class="g-title"><h2>${G.tr}</h2><span class="en" lang="en">${G.en}</span></div><span class="learned">${d} / ${G.stops.length}</span></div>
-    ${gid === 'adventure' || gid === 'bedtime' ? libraryHTML(gid) : roadHTML(G.k)}`;
+    ${gid === 'adventure' || gid === 'bedtime' ? libraryHTML(gid) : roadHTML(G.k)}
+    ${gid !== 'adventure' && gid !== 'bedtime' && sheetWords('group', gid) ? `<div class="group-tools"><button class="btn small" data-act="sheet" data-from="group" data-g="${gid}">🖨️ Çalışma kâğıdı</button></div>` : ''}`;
   initTrail();
 }
 // Evde görevler: ekrandaki İngilizceyi günlük hayata taşıyan küçük öneriler. Ebeveyn içindir; seslendirilmez.
@@ -10929,22 +10995,182 @@ function stopDoneHTML(i, words, rw){
     ${rw ? `<button class="big-act" data-act="pet"><span class="big-round"><span class="emo">${petRec().kind ? PET_KINDS[petRec().kind].icon : '🐾'}</span></span><span>Dostum</span></button>` : ''}
     ${nextStop ? `<button class="big-act" data-act="nextstop" data-i="${nx}"><span class="big-round go">${ICON.play}</span><span>Sıradaki</span></button>` : `<button class="big-act" data-act="again"><span class="big-round go">${ICON.again}</span><span>Tekrar</span></button>`}</div></div>`;
 }
+/* ---------- okuldaki ünite (MEB İngilizce dersi) ----------
+   Ebeveyn, Ebeveyn köşesinde çocuğun sınıfını ve okulda işlenen temayı seçer. Ana sayfada "Okulda" kartı çıkar:
+   temanın kelimeleriyle kısa oyun, dokununca okunan kelime listesi, ilgili konular ve yazdırılabilir çalışma kâğıdı.
+   MEB Türkiye Yüzyılı Maarif Modeli (tymm.meb.gov.tr): 2., 3. ve 4. sınıfta aynı altı tema vardır; alt konular sınıfa göre değişir.
+   Kelimeler uygulamada zaten olan (sesi kayıtlı) kelimelerdir; uygulamada henüz olmayan alt konular "yok" alanında yazılıdır. */
+const MEB_THEMES = [
+  { tr: 'Okul hayatı', en: 'School Life', icon: '🏫' },
+  { tr: 'Sınıf hayatı', en: 'Classroom Life', icon: '✏️' },
+  { tr: 'Kişisel hayat', en: 'Personal Life', icon: '🧒' },
+  { tr: 'Aile hayatı', en: 'Family Life', icon: '👨‍👩‍👧' },
+  { tr: 'Ev ve mahalle', en: 'Homes and Neighbourhood', icon: '🏡' },
+  { tr: 'Şehir ve dünya', en: 'Life in the City and the World', icon: '🌍' }
+];
+const MEB_W = s => s.split(',').map(x => x.trim()).filter(Boolean);
+const MEB_UNITS = {
+  2: [
+    { sub: 'selamlaşma ve tanışma, okuldaki kişiler ve yerler, haftanın günleri, bayramlar', g: ['greetings', 'school'],
+      w: MEB_W('greetings:hello, greetings:goodbye, greetings:good morning, greetings:thank you, people:teacher, school:friend, school:school, school:classroom, school:library, school:playground, school:Monday, school:Tuesday, school:Wednesday, school:Thursday, school:Friday, school:Saturday, school:Sunday') },
+    { sub: 'sınıf komutları, sınıftaki eşyalar, renkler', g: ['classroom', 'colors'],
+      w: MEB_W('cmds:stand up, cmds:sit down, cmds:open your book, cmds:close your book, cmds:listen, cmds:look, cmds:raise your hand, school:pen, school:pencil, school:ruler, school:bag, school:scissors, school:desk, school:board, school:eraser, colors:red, colors:blue, colors:yellow, colors:green, colors:orange, colors:purple') },
+    { sub: 'vücudumuz ve görünüş, kıyafetler, yaş ve doğum günü, hava durumu', g: ['body', 'home', 'nature'],
+      w: MEB_W('body:face, body:eye, body:ear, body:nose, body:mouth, body:hand, body:arm, body:leg, body:foot, clothes:T-shirt, clothes:pants, clothes:dress, clothes:hat, clothes:shoes, clothes:socks, clothes:coat, seasons:birthday, seasons:candle, nature:sun, nature:rain, nature:snow, nature:cloud') },
+    { sub: 'aile bireyleri ve görünüşleri', g: ['family', 'body'],
+      w: MEB_W('people:mother, people:father, people:baby, people:grandmother, people:grandfather, family:brother, family:sister, people:family, opposites:big, opposites:small, opposites:long, opposites:short, feelings:happy') },
+    { sub: 'evin bölümleri ve eşyaları, evcil hayvanlar', g: ['home', 'animals'],
+      w: MEB_W('home:house, home:door, home:window, home:bed, home:chair, home:sofa, home:television, home:bathtub, home:clock, animals:cat, animals:dog, animals:rabbit, animals:fish, animals:bird, animals:turtle') },
+    { sub: 'temel yiyecekler ve öğünler', g: ['food'],
+      w: MEB_W('food:bread, food:cheese, food:milk, food:egg, food:water, food:soup, food:rice, food:sandwich, food:juice, fruits:apple, fruits:banana, fruits:orange, vegetables:carrot, vegetables:tomato, routine:eat breakfast') }
+  ],
+  3: [
+    { sub: 'selamlaşma ve tanışma, okuldaki kişiler ve yerler, aylar, yaş ve doğum günü, bayramlar', g: ['school', 'greetings', 'seasons'], yok: 'aylar',
+      w: MEB_W('greetings:hello, greetings:good morning, greetings:goodbye, people:teacher, school:friend, school:classroom, school:library, school:playground, school:garden, seasons:birthday, seasons:party, seasons:candle, toys:gift, numbers:seven, numbers:eight, numbers:nine, numbers:ten') },
+    { sub: 'sınıf komutları, sınıf eşyaları, dersler, mevsimler', g: ['classroom', 'seasons'], yok: 'ders adları',
+      w: MEB_W('cmds:stand up, cmds:sit down, cmds:open your book, cmds:close your book, cmds:listen, cmds:look, cmds:raise your hand, school:desk, school:board, school:pen, school:pencil, school:ruler, school:scissors, school:eraser, school:bag, home:book, seasons:spring, seasons:summer, seasons:fall, seasons:winter') },
+    { sub: 'vücut ve görünüş, kişilik ve duygular, hava durumu, mevsime ve havaya göre giyim', g: ['body', 'play', 'nature'],
+      w: MEB_W('body:face, body:eye, body:nose, body:mouth, body:hand, feelings:happy, feelings:sad, feelings:angry, feelings:scared, feelings:shy, feelings:silly, feelings:cold, feelings:hot, nature:sun, nature:rain, nature:snow, nature:cloud, nature:rainbow, clothes:coat, clothes:scarf, clothes:gloves, clothes:boots, weather:sunglasses, weather:shorts, weather:sandals') },
+    { sub: 'aile bireyleri ve yaşları, günlük işler, hobiler ve yetenekler', g: ['family', 'routine', 'play'],
+      w: MEB_W('family:mom, people:father, family:brother, family:sister, family:grandma, family:grandpa, routine:wake up, routine:wash my hands, routine:brush my teeth, routine:eat breakfast, routine:get dressed, routine:go to school, actions:run, actions:swim, actions:dance, actions:sing, actions:read, actions:climb') },
+    { sub: 'köy hayatı, çiftlik ve çiftlik hayvanları, çiftlik işleri', g: ['animals', 'bugs'],
+      w: MEB_W('animals:cow, animals:horse, animals:sheep, animals:chicken, animals:duck, animals:rabbit, vehicles:tractor, jobs:farmer, nature:tree, nature:flower, vegetables:carrot, vegetables:potato, vegetables:corn, vegetables:tomato, bugs:bee, food:egg, food:milk') },
+    { sub: 'yiyecekler ve öğünler, dışarıda yemek ve sipariş verme', g: ['food', 'town'],
+      w: MEB_W('food:bread, food:cheese, food:soup, food:pizza, food:sandwich, food:cake, food:ice cream, food:juice, food:water, fruits:apple, fruits:banana, fruits:strawberry, greetings:please, greetings:thank you, town:supermarket') }
+  ],
+  4: [
+    { sub: 'okuldaki kişiler, okulda günlük işler, şu an yapılan ve sevilen etkinlikler, aylar, bayramlar', g: ['school', 'routine', 'play'], yok: 'aylar',
+      w: MEB_W('people:teacher, school:friend, school:classroom, school:library, school:playground, routine:go to school, actions:read, actions:sing, actions:dance, actions:run, actions:jump, actions:walk, school:Monday, school:Friday') },
+    { sub: 'dersler ve sınıf etkinlikleri, saatler, mevsimler', g: ['clock', 'seasons', 'classroom'], yok: 'ders adları',
+      w: MEB_W("time:seven o'clock, time:eight o'clock, time:half past eight, time:nine o'clock, time:twelve o'clock, time:half past three, seasons:spring, seasons:summer, seasons:fall, seasons:winter, home:book, school:pencil, cmds:raise your hand") },
+    { sub: 'görünüş ve kişilik, giyim, hobiler ve yetenekler, hava durumu, karşılaştırma', g: ['opposites', 'play', 'nature'],
+      w: MEB_W('opposites:big, opposites:small, opposites:long, opposites:short, opposites:fast, opposites:slow, feelings:happy, feelings:shy, clothes:dress, clothes:coat, clothes:hat, actions:swim, actions:climb, actions:dance, nature:sun, nature:rain, nature:snow') },
+    { sub: 'aile bireylerinin meslekleri, alışkanlıklar ve işler, mahalledeki yerler', g: ['jobs', 'town'],
+      w: MEB_W('jobs:firefighter, jobs:chef, jobs:farmer, jobs:pilot, jobs:builder, jobs:artist, jobs:singer, jobs:mechanic, jobs:scientist, people:doctor, people:police officer, people:teacher, town:park, town:hospital, town:supermarket, town:bank, town:post office, town:bus stop') },
+    { sub: 'deniz kenarında yaşam, deniz canlıları, su kenarındaki evler', g: ['sea'],
+      w: MEB_W('sea:whale, sea:dolphin, sea:octopus, sea:crab, sea:shark, sea:jellyfish, sea:seal, sea:penguin, sea:shell, sea:lobster, nature:sea, vehicles:boat, vehicles:ship, actions:swim, weather:sunglasses') },
+    { sub: 'sağlıklı ve sağlıksız yiyecekler, milli ve dünya yemekleri, ülkeler, tatiller', g: ['food'], yok: 'ülkeler',
+      w: MEB_W('fruits:apple, fruits:banana, vegetables:carrot, vegetables:broccoli, vegetables:tomato, food:milk, food:water, food:soup, food:rice, food:cake, food:chocolate, food:cookie, food:ice cream, food:pizza, food:sandwich') }
+  ]
+};
+Object.keys(MEB_UNITS).forEach(c => MEB_UNITS[c].forEach((u, t) => {
+  u.w.forEach(k => { if (!WORD[k]) throw new Error(`Okul ünitesi: bilinmeyen kelime ${k} (${c}. sınıf, tema ${t + 1})`); });
+  u.g.forEach(id => { if (!GROUPS.some(G => G.id === id)) throw new Error('Okul ünitesi: bilinmeyen konu ' + id); });
+}));
+// Okul yılında temaların yaklaşık sırası (eylül–haziran); sınıf ilk seçilince bugünün ayına göre tema önerilir, ebeveyn değiştirebilir.
+const unitByMonth = () => [3, 3, 4, 4, 5, 5, 5, 5, 0, 0, 1, 2][new Date().getMonth()];
+function unitRec(){ const u = S.unit; return (u && typeof u === 'object' && MEB_UNITS[u.c] && MEB_UNITS[u.c][u.t]) ? u : null; }
+function unitOf(){ const u = unitRec(); return u ? Object.assign({ c: u.c, t: u.t }, MEB_THEMES[u.t], MEB_UNITS[u.c][u.t]) : null; }
+const UNITSTOP = { id: 'unit', type: 'review', unit: true, tr: 'Okul ünitesi', icon: '🏫', lines: [] };
+// Ünite oyunu: temanın en zayıf ve en uzun süredir sorulmamış 6 kelimesi.
+function unitWords(n){
+  const U = unitOf(), K = knowRec(), now = Date.now(); if (!U) return [];
+  return U.w.map(k => ({ k, score: (K[k] ? Number(K[k].s) || 0 : 1) - Math.min(3, (now - ((K[k] && K[k].t) || 0)) / 864e5) + Math.random() * .8 }))
+    .sort((a, b) => a.score - b.score).slice(0, n).map(x => WORD[x.k]);
+}
+const knownWord = k => { const e = knowRec()[k]; return !!(e && Number(e.s) >= 3); };
+function unitCardHTML(){
+  const U = unitOf(); if (!U) return '';
+  return `<button class="warm-card unit-card" data-act="unit" aria-label="Okulda: ${U.tr}, ${U.c}. sınıf"><span class="emo" aria-hidden="true">${U.icon}</span><span class="w-text"><b>Okulda: ${U.tr}</b><small>${U.c}. sınıf · <span lang="en">${U.en}</span></small></span><span class="w-play" aria-hidden="true">${ICON.play}</span></button>`;
+}
+function viewUnit(){
+  const U = unitOf(); if (!U){ go('home'); return; }
+  lastGroup = null;
+  const words = U.w.map(k => WORD[k]), by = id => GROUPS.find(G => G.id === id), n = U.w.filter(knownWord).length;
+  preloadPacks(words.map(w => w.cat && w.cat.id).filter(Boolean));
+  app.innerHTML = `<div class="group-head unit-head" style="--cat:var(--c-blue)"><button class="back-btn" data-act="home" aria-label="Ana sayfaya dön">${ICON.back}</button>
+    <span class="g-ico emo" aria-hidden="true">${U.icon}</span><div class="g-title"><h2>${U.tr}</h2><span class="en" lang="en">${U.en}</span></div><span class="learned">${U.c}. sınıf</span></div>
+    <div class="unit-page">
+      <p class="unit-sub">Okulda bu temada: ${U.sub}.</p>
+      <button class="play-big unit-play" data-act="unitplay" style="--cat:var(--c-blue)" aria-label="Oyna: ${U.tr} kelimeleri">
+        <span class="pb-art" aria-hidden="true"><span class="emo pb-g">${U.icon}</span><span class="emo pb-s">⭐</span></span>
+        <span class="pb-text"><b>Oyna</b><small>Temanın kelimeleri</small></span><span class="pb-go" aria-hidden="true">${ICON.play}</span></button>
+      <div class="section-head"><h2>Kelimeler</h2><span class="en" lang="en">Words</span><span class="learned">${n} / ${words.length} biliyor</span></div>
+      <div class="unit-words">${words.map(w => `<button class="r-item${knownWord(w.key) ? ' known' : ''}" data-act="uhear" data-key="${w.key}"><span class="pic" aria-hidden="true">${pic(w)}</span><b lang="en">${/^[a-z]{8,}$/i.test(say(w)) ? `<span class="lg">${say(w)}</span>` : say(w)}</b>${S.settings.showTr ? `<small>${w.tr}</small>` : ''}</button>`).join('')}</div>
+      <div class="section-head"><h2>İlgili konular</h2><span class="en" lang="en">Topics</span></div>
+      <div class="groups topic">${U.g.map(id => gcardHTML(by(id))).join('')}</div>
+      <div class="unit-tools"><button class="btn" data-act="sheet" data-from="unit">🖨️ Çalışma kâğıdı</button></div>
+      <p class="note">Sınıf ve tema Ebeveyn köşesinden değiştirilir. Temalar MEB İngilizce dersi öğretim programına (Türkiye Yüzyılı Maarif Modeli) göredir.${U.yok ? ` Bu temadaki ${U.yok} henüz uygulamada yok.` : ''}</p>
+    </div>`;
+  viewActs.uhear = el => { const w = WORD[el.dataset.key]; if (!w) return; retrigger(el, 'bounce'); if (!sfx.of(w.key)) sfx.tap(); speak(A(say(w))); };
+}
+// Ebeveyn köşesindeki seçim kutusu.
+function unitBoxHTML(){
+  const u = unitRec(), c = u ? u.c : 0;
+  return `<div class="prof-box unit-box"><p class="prof-title">Okulda hangi temadasınız? <small>${profName(me())} · MEB İngilizce dersi</small></p>
+    <div class="set-row"><span>Sınıf</span><div class="seg" role="group">${[[0, 'Yok'], [2, '2.'], [3, '3.'], [4, '4.']].map(([v, l]) => `<button data-act="unitclass" data-v="${v}" aria-pressed="${c === v}">${l}</button>`).join('')}</div></div>
+    ${c ? `<div class="unit-themes" role="group">${MEB_THEMES.map((T, t) => `<button data-act="unittheme" data-t="${t}" aria-pressed="${u.t === t}"><span class="emo" aria-hidden="true">${T.icon}</span>${t + 1}. ${T.tr}</button>`).join('')}</div>` : ''}
+    <p class="note">${c ? 'Ana sayfada “Okulda” kartı çıkar: temanın kelimeleriyle oyun, kelime listesi ve çalışma kâğıdı. Okulda tema değişince buradan değiştirin.' : 'Çocuğunuz okulda İngilizce dersi görüyorsa sınıfını seçin; okuldaki temaya göre kelime çalışması ve çalışma kâğıdı açılır.'}</p></div>`;
+}
+
+/* ---------- yazdırılabilir çalışma kâğıdı ----------
+   A4 tek sayfa: (1) resme bak, kelimenin üstünden geçerek yaz, (2) resimle kelimeyi eşleştir, (3) kelimenin resmini çiz.
+   Web'de tarayıcının yazdırma penceresi (PDF olarak da kaydedilir); Android uygulamasında sistemin yazdırma penceresi (NiniPrint). */
+const canPrint = () => !!(window.NiniPrint && window.NiniPrint.print) || (!NATIVE && typeof window.print === 'function');
+function sheetWords(from, gid){
+  if (from === 'unit'){ const U = unitOf(); return U ? { title: U.tr, en: U.en, sub: `${U.c}. sınıf · ${U.sub}`, words: U.w.map(k => WORD[k]) } : null; }
+  const G = GROUPS.find(x => x.id === gid); if (!G) return null;
+  const keys = PATH.filter(st => st.g === G.k && st.type === 'learn').reduce((a, st) => a.concat((st.lines || []).map(l => l[0])), []).filter((k, n, a) => a.indexOf(k) === n);
+  return keys.length >= 3 ? { title: G.tr, en: G.en, sub: 'Konu', words: keys.map(k => WORD[k]) } : null;
+}
+const wsEsc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+function sheetHTML(src){
+  // Kısa kelimeler yazmaya uygundur: uzun kalıplar (ör. "open your book") eşleştirme ve çizimde kalır.
+  const all = shuffle(src.words.slice()), short = all.filter(w => say(w).length <= 9), trace = (short.length >= 4 ? short : all).slice(0, 5);
+  // Çizilecek kelimeler somut olmalı: gün, saat, komut ve selamlaşma çizilmez.
+  const drawable = w => !w.day && !w.clock && ['cmds', 'greetings', 'time', 'opposites'].indexOf(w.cat && w.cat.id) < 0;
+  const rest = all.filter(w => trace.indexOf(w) < 0), match = shuffle(trace.slice(0, 2).concat(rest).slice(0, 5));
+  const canDraw = all.filter(drawable), draw = (canDraw.filter(w => match.indexOf(w) < 0).length >= 3 ? canDraw.filter(w => match.indexOf(w) < 0) : canDraw).slice(0, 3);
+  // Dört çizgili yazı satırı: soluk ve noktalı kelime (üstünden geçilir), yanında boş satır (kendisi yazar).
+  const lines = w => `<svg class="ws-trace" viewBox="0 0 520 64" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><line x1="0" y1="12" x2="520" y2="12"/><line class="mid" x1="0" y1="30" x2="520" y2="30"/><line x1="0" y1="50" x2="520" y2="50"/><line class="mid" x1="0" y1="62" x2="520" y2="62"/>
+    <text x="6" y="50">${wsEsc(say(w))}</text></svg>`;
+  const right = shuffle(match.slice());
+  return `<div class="ws-page" lang="tr">
+    <header class="ws-head"><div><b>Nini ile İngilizce</b><span>Çalışma kâğıdı</span></div><div class="ws-topic"><b>${wsEsc(src.title)}</b><span lang="en">${wsEsc(src.en)}</span></div></header>
+    <p class="ws-name">Adım: <i></i> Tarih: <i class="short"></i></p>
+    <section><h3><span>1</span> Resme bak, kelimenin üstünden geçerek yaz. <small lang="en">Trace the words.</small></h3>
+      ${trace.map(w => `<div class="ws-row"><span class="ws-pic">${pic(w)}</span>${lines(w)}</div>`).join('')}</section>
+    <section><h3><span>2</span> Resimle kelimeyi bir çizgiyle birleştir. <small lang="en">Match.</small></h3>
+      <div class="ws-match"><div>${match.map(w => `<span class="ws-dot"><span class="ws-pic">${pic(w)}</span><i></i></span>`).join('')}</div><div>${right.map(w => `<span class="ws-dot"><i></i><b lang="en">${wsEsc(say(w))}</b></span>`).join('')}</div></div></section>
+    <section><h3><span>3</span> Kelimenin resmini çiz ve boya. <small lang="en">Draw and colour.</small></h3>
+      ${draw.length ? `<div class="ws-draw">${draw.map(w => `<div><span></span><b lang="en">${wsEsc(say(w))}</b></div>`).join('')}</div>` : ''}</section>
+    <footer class="ws-foot">Kelimeleri çocuğunuzla birlikte sesli söyleyin. Uygulamada kelimeye dokununca İngilizcesi okunur.</footer></div>`;
+}
+let sheetSrc = null;
+function openSheet(from, gid){
+  const src = sheetWords(from, gid); if (!src) return;
+  sheetSrc = [from, gid];
+  closeSheet();
+  const d = document.createElement('div'); d.id = 'sheet-view'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Çalışma kâğıdı');
+  d.innerHTML = `<div class="ws-bar"><button class="btn small" data-act="sheetclose">✕ Kapat</button><button class="btn small" data-act="sheetnew">🔀 Başka kelimeler</button>
+    ${canPrint() ? '<button class="btn small primary" data-act="sheetprint">🖨️ Yazdır / PDF</button>' : '<span class="note">Bu cihazda yazdırma yok: ekran görüntüsü alıp yazdırabilirsiniz.</span>'}</div>
+    <div class="ws-scroll">${sheetHTML(src)}</div>`;
+  document.body.appendChild(d); document.body.classList.add('sheet-open');
+}
+function closeSheet(){ const d = $('#sheet-view'); if (d) d.remove(); document.body.classList.remove('sheet-open'); }
+function printSheet(){
+  if (window.NiniPrint && window.NiniPrint.print){ try { window.NiniPrint.print('Nini çalışma kâğıdı'); } catch (e) {} return; }
+  try { window.print(); } catch (e) {}
+}
+
 // Günün ısınması: yola bağlı olmayan kısa tekrar durağı.
 const WARMUP = { id: 'warmup', type: 'review', warm: true, tr: 'Isınma', icon: '☀️', lines: [] };
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const warmupReady = () => Object.keys(knowRec()).filter(k => WORD[k]).length >= 6 && S.warm !== today();
 function viewStop(i){
-  const warm = i === 'warmup';
-  const stop = warm ? WARMUP : PATH[i];
-  if (!stop || (!warm && stopLocked(i))){ go('home'); return; }
+  const warm = i === 'warmup', unit = i === 'unit';
+  const stop = warm ? WARMUP : unit ? UNITSTOP : PATH[i];
+  if (!stop || (!warm && !unit && stopLocked(i)) || (unit && !unitOf())){ go('home'); return; }
   if (warm && !warmupReady() && Object.keys(knowRec()).length < 3){ go('home'); return; }
-  lastGroup = warm ? null : GROUPS[stop.g].id;
+  lastGroup = (warm || unit) ? null : GROUPS[stop.g].id;
+  lastUnit = unit;
   if (stop.type === 'story'){ go('story'); return; }
   if (stop.type === 'market'){ go('market'); return; }
   const T = makeTask();
   cleanup = T.end;
   let words = stop.lines.map(l => WORD[l[0]]).filter((w, k, a) => a.indexOf(w) === k);
   if (warm) words = reviewWords(5, []);                     // en zayıf ve en uzun süredir sorulmamış 5 kelime (bütün konulardan)
+  else if (unit) words = unitWords(6);                      // okuldaki temanın 6 kelimesi
   else if (stop.type === 'review'){
     // En zayıf 6 kelime; hiç kayıt yoksa önceki durakların kelimeleri.
     const K = knowRec(), keys = PATH.filter(st => st.g === stop.g && st.type === 'learn').reduce((a, st) => a.concat((st.lines || []).map(l => l[0])), []).filter((k, n, a) => a.indexOf(k) === n);
@@ -12254,7 +12480,7 @@ function viewStop(i){
     let rw = pathFinish(stop.id);
     if (warm && S.warm !== today()){ S.warm = today(); const P = petRec(); P.treats += 1; save(); rw = { treat: 1, icon: '🦴' }; }   // ısınma: günde bir kez, 1 mama
     const b = frame(bar(99, 0));
-    b.innerHTML = tellHTML() + stopDoneHTML(warm ? stop : i, words, rw); fitLearned(b);
+    b.innerHTML = tellHTML() + stopDoneHTML((warm || unit) ? stop : i, words, rw); fitLearned(b);
     const calm = !!(stop.story && stop.story.calm);
     if (calm){ const a = $('#act'); if (a) a.classList.add('nightly'); const ic = $('.stop-done-ico', b); if (ic) ic.insertAdjacentHTML('afterend', '<p class="tale-end" lang="en">The end</p>'); }
     const moral = stop.type === 'adventure' && SB_MORAL[stop.id];
@@ -12396,7 +12622,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-const VIEWS = { home: viewHome, group: viewGroup, story: viewStory, market: viewMarket, pet: viewPet, stop: viewStop };
+const VIEWS = { home: viewHome, group: viewGroup, unit: viewUnit, story: viewStory, market: viewMarket, pet: viewPet, stop: viewStop };
 
 /* ================= tıklama eylemleri ================= */
 const ACT = {
@@ -12413,6 +12639,14 @@ const ACT = {
   nextstop(t){ sfx.tap(); markLast(+t.dataset.i); go('stop', +t.dataset.i); },
   play(t){ sfx.tap(); clearTimeout(homeHintT); const i = +t.dataset.i; markLast(i); go('stop', i); },
   warmup(){ sfx.tap(); go('stop', 'warmup'); },
+  unit(){ sfx.tap(); go('unit'); },
+  unitplay(){ sfx.tap(); go('stop', 'unit'); },
+  unitclass(t){ const c = +t.dataset.v; if (MEB_UNITS[c]){ const u = unitRec(); S.unit = { c, t: u ? u.t : unitByMonth() }; } else delete S.unit; save(); sfx.tap(); renderSettings(); if (current.name === 'home' || current.name === 'unit'){ go(unitRec() ? current.name : 'home'); renderSettings(); } },
+  unittheme(t){ const u = unitRec(), k = +t.dataset.t; if (!u || !MEB_THEMES[k]) return; u.t = k; save(); sfx.tap(); renderSettings(); if (current.name === 'home' || current.name === 'unit'){ go(current.name); renderSettings(); } },
+  sheet(t){ sfx.tap(); openSheet(t.dataset.from || 'group', t.dataset.g); },
+  sheetnew(){ sfx.tap(); if (sheetSrc) openSheet(sheetSrc[0], sheetSrc[1]); },
+  sheetclose(){ closeSheet(); },
+  sheetprint(){ printSheet(); },
   who(){ sfx.tap(); openWho(); },
   prof(t){
     const inSettings = !!t.closest('.settings-modal');
