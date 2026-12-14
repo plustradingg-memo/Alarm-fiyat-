@@ -34,7 +34,8 @@ const BUNDLE = require('../app.json').expo.ios.bundleIdentifier;
         await play.call('POST', `${BUNDLE}/edits/${e.id}:validate`, {});
         console.log('Google Play: üretim erişimi VAR (sürüm kodu', vc, 'üretime konabilir)');
       } catch (err) {
-        console.log('Google Play: üretim erişimi yok' + (/Precondition/i.test(err.message) ? ' (başvuru inceleniyor ya da yapılmadı)' : ' (' + err.message.slice(0, 160) + ')'));
+        if (/no countries/i.test(err.message)) console.log('Google Play: üretim erişimi VAR, ama üretim için ülke seçilmemiş (Play Console → Üretim → Ülkeler/bölgeler)');
+        else console.log('Google Play: üretim erişimi yok' + (/Precondition/i.test(err.message) ? ' (başvuru inceleniyor ya da yapılmadı)' : ' (' + err.message.slice(0, 160) + ')'));
       }
     }
     await e.discard();

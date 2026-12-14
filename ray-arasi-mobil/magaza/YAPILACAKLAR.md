@@ -11,7 +11,9 @@ Hazır adresler (giriş istemeden açılır):
 
 ## İstatistik paneli (isimsiz sayaçlar, 1.0.3) — sana kalan 3 kısa adım
 
-Sayaçlar uygulamaya eklendi (`../ray-arasi/js/sayac.js`); 1.0.3 derlemesiyle gelir. Panel:
+Sayaçlar uygulamaya eklendi (`../ray-arasi/js/sayac.js`); 1.0.3 derlendi. Android'de kapalı testte; iPhone sürümü
+hazır ama 2. adım yapılana kadar incelemeye gönderilmiyor (yapınca bana "tamam" yaz). Google Play veri güvenliği
+formunu API ile güncelledim. Panel:
 https://planet-merge.expo.app/istatistik.html → üstten **Trafik Ustası**. Bu adımlar API'de yok:
 
 1. **Uygulamayı panele kaydet** (iziyo'nun Supabase projesi `ifuycikbntjmbdjejnlb`): Supabase → **SQL Editor** →
@@ -25,7 +27,7 @@ https://planet-merge.expo.app/istatistik.html → üstten **Trafik Ustası**. Bu
    Veri topluyor musunuz **Evet** → **Kullanım Verileri → Ürün Etkileşimi** → amaç **Analiz** → kimliğe bağlı **Hayır**
    → izleme **Hayır** → **Yayınla**.
 3. **Play Console → Uygulama içeriği → Gizlilik politikası**: adresi yukarıdaki yeni gizlilik politikası adresiyle
-   değiştir. (Veri güvenliği formunu 1.0.3'ü gönderirken API ile ben güncellerim.)
+   değiştir.
 
 ## App Store (Apple) — tamamlandı, incelemede
 
@@ -56,14 +58,14 @@ gönderme bende.
 
 </details>
 
-## Google Play — kalan: üretim ülkeleri (onaydan sonra, ~2 dk)
+## Google Play — kalan: üretim ülkeleri (~2 dk)
 
-**Durum (13 Aralık 2026):** 1.0.2 (sürüm kodu 6) dahili ve kapalı testte. Üretime erişim başvurusu yapıldı, Google
-inceliyor (genelde birkaç gün, en çok ~7 gün). `npm run durum` çıktısındaki "üretim erişimi" satırı onayı gösterir.
+**Durum (14 Aralık 2026):** 1.0.3 (sürüm kodu 7) dahili ve kapalı testte. Üretim erişimi açılmış görünüyor: Google
+artık üretime sürüm koymayı reddetmiyor, yalnızca "ülke seçilmemiş" diyor (`npm run durum`).
 
-**Onay gelince sana kalan tek adım:** Play Console → **Üretim → Ülkeler/bölgeler → Ülke/bölge ekle → hepsini seç**
-(Google bunu API'ye açmıyor). Sürümü üretime ben koyarım:
-`NODE_USE_ENV_PROXY=1 node scripts/play-yayinla.js --surum-kodu 6 --kanal production --gorselsiz`.
+**Sana kalan tek adım:** Play Console → **Üretim → Ülkeler/bölgeler → Ülke/bölge ekle → hepsini seç** (Google bunu
+API'ye açmıyor). Sürümü üretime ben koyarım:
+`NODE_USE_ENV_PROXY=1 node scripts/play-yayinla.js --surum-kodu 7 --kanal production --gorselsiz`.
 
 <details><summary>İlk kurulum adımları (yapıldı)</summary>
 
