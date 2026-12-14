@@ -3,14 +3,17 @@ name: Nini Gemini resim üretimi
 # ingilizce-oyun/resim-uretim/resim-is.json içindeki resimleri Gemini görüntü modeliyle çizer, arka planı siler ve
 # sonucu taslak (yayımlanmamış) bir GitHub sürümüne zip olarak ekler. Anahtar GEMINI_API_KEY gizli değişkeninden.
 
+# Yalnız elle başlatılır. "anahtar": ucretsiz (GEMINI_FREE_KEY) ya da ucretli (GEMINI_API_KEY); "is": resim-uretim/ içindeki iş dosyası.
 on:
-  push:
-    branches: [claude/nice-gates-0qq937]
-    paths:
-      - 'ingilizce-oyun/resim-uretim/resim-is.json'
-      - 'ingilizce-oyun/resim-uretim/resim-uret.py'
-      - '.github/workflows/bubu-gemini-resim.yml'
   workflow_dispatch:
+    inputs:
+      anahtar:
+        type: choice
+        options: [ucretsiz, ucretli]
+        default: ucretsiz
+      is:
+        type: string
+        default: resim-is.json
 
 permissions:
   contents: write
@@ -32,14 +35,15 @@ jobs:
         run: pip install --quiet "rembg[cpu]" pillow
       - name: Resimleri çiz
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python3 ingilizce-oyun/resim-uretim/resim-uret.py ingilizce-oyun/resim-uretim/resim-is.json cikti
+          GEMINI_API_KEY: ${{ inputs.anahtar == 'ucretli' && secrets.GEMINI_API_KEY || secrets.GEMINI_FREE_KEY }}
+          IS: ingilizce-oyun/resim-uretim/${{ inputs.is }}
+        run: python3 ingilizce-oyun/resim-uretim/resim-uret.py "$IS" cikti
       - name: Taslak sürüme ekle
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          AD=$(python3 -c "import json;print(json.load(open('ingilizce-oyun/resim-uretim/resim-is.json'))['ad'])")
+          AD=$(python3 -c "import json;print(json.load(open('ingilizce-oyun/resim-uretim/${{ inputs.is }}'))['ad'])")
           cd cikti && zip -q -r ../resim-$AD.zip . && cd ..
           gh release create "resim-$AD-${{ github.run_id }}" "resim-$AD.zip" --draft --target "${{ github.sha }}" \
             --title "Gemini resim: $AD" --notes "Otomatik resim üretimi (taslak, yayımlanmaz)."
