@@ -2029,12 +2029,12 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     }
     const np = await openPage(browser);
     await step('Nini: her yerde aynı çizim; düşünür, sevinir, esner', async () => {
-      const a = await np.evaluate(() => ({ nini: document.querySelectorAll('svg.owl.nini').length, emo: document.querySelectorAll('.owl.emo').length, defs: !!document.querySelector('#nini-defs #ng-body'), sb: document.querySelectorAll('.sb-a .sb-nini').length,
+      const a = await np.evaluate(() => ({ nini: document.querySelectorAll('.owl.nini.wcn').length, emo: document.querySelectorAll('.owl.emo').length, defs: !document.querySelector('svg.owl.nini'), sb: document.querySelectorAll('.sb-a .sb-nini').length,
         old: [...document.querySelectorAll('.sb-i,.emo')].filter(e => e.textContent.trim() === '🦉' && !e.querySelector('svg')).length }));
       assert.ok(a.nini >= 2 && a.defs, JSON.stringify(a)); assert.equal(a.emo, 0); assert.equal(a.old, 0, 'eski baykuş resmi kaldı'); assert.ok(a.sb >= 1, 'hikâye kapağında Nini yok');
       for (const st of ['cheer', 'think', 'yawn']){
         const names = await np.evaluate(st => { const o = document.querySelector('.owl-btn .owl'); window.__bubu.niniDo(o, st); return o.getAnimations({ subtree: true }).map(x => x.animationName).join(' '); }, st);
-        assert.match(names, { cheer: /n-shut.*n-show|n-show.*n-shut/, think: /n-think/, yawn: /n-yawn/ }[st], st + ': ' + names);
+        assert.match(names, { cheer: /wcn-jump.*wcn-on|wcn-on.*wcn-jump|wcn-off.*wcn-on/, think: /wcn-tilt|wcn-q/, yawn: /wcn-drowse/ }[st], st + ': ' + names);
       }
       assert.equal(await np.evaluate(() => document.querySelector('.owl-btn .owl').getAttribute('class').split(' ').filter(c => ['cheer', 'think', 'yawn'].includes(c)).join()), 'yawn', 'durumlar üst üste binmemeli');
     });
@@ -2053,7 +2053,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     });
     await step('ödül anı: Nini zıplayıp kutlar, dokunmayı engellemez, kendiliğinden gider', async () => {
       await np.evaluate(() => window.__bubu.party()); await np.waitForTimeout(500);
-      const a = await np.evaluate(() => { const p = document.querySelector('.party'); return p && { pe: getComputedStyle(p).pointerEvents, owl: !!p.querySelector('svg.nini'), stars: p.querySelectorAll('.party-star').length, hid: p.getAttribute('aria-hidden') }; });
+      const a = await np.evaluate(() => { const p = document.querySelector('.party'); return p && { pe: getComputedStyle(p).pointerEvents, owl: !!p.querySelector('.nini.wcn'), stars: p.querySelectorAll('.party-star').length, hid: p.getAttribute('aria-hidden') }; });
       assert.deepEqual(a, { pe: 'none', owl: true, stars: 5, hid: 'true' });
       await np.waitForTimeout(2300);
       assert.equal(await np.evaluate(() => document.querySelectorAll('.party').length), 0);
@@ -2065,7 +2065,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       const bb = await (await rp2.$('.gcard')).boundingBox();
       await rp2.evaluate(() => window.__bubu.party());
       await rp2.touchscreen.tap(bb.x + 30, bb.y + 30); await rp2.waitForTimeout(60);
-      const a = await rp2.evaluate(() => ({ ring: document.querySelectorAll('.tap-ring').length, party: document.querySelectorAll('.party').length, an: getComputedStyle(document.querySelector('#app > *')).animationName, owl: document.querySelector('svg.nini .n-body') ? getComputedStyle(document.querySelector('svg.nini .n-body')).animationName : '' }));
+      const a = await rp2.evaluate(() => ({ ring: document.querySelectorAll('.tap-ring').length, party: document.querySelectorAll('.party').length, an: getComputedStyle(document.querySelector('#app > *')).animationName, owl: document.querySelector('.nini.wcn .w-b') ? getComputedStyle(document.querySelector('.nini.wcn .w-b')).animationName : '' }));
       assert.deepEqual(a, { ring: 0, party: 0, an: 'none', owl: 'none' });
     });
     await rp2.context().close();

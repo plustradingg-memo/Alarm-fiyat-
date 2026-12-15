@@ -2922,6 +2922,210 @@ body.on-home .scene{background:linear-gradient(180deg,var(--sky) 0%,var(--sky-2)
 .sb-a.poke > .in{animation:sbpoke .45s ease-out}
 .sb-a.m-sway > .in{animation-duration:6s}
 /* </ahsap> */
+/* <sulu> suluboya denemesi: canlı Nini, suluboya sahneler, ışık/toz, gökkuşağı yıldız */
+/* --- sahne: suluboya arka plan + paralaks --- */
+.scene .cloud,.scene .hill{display:none}
+.wc-bg{position:absolute;inset:-18px;background:center bottom/cover no-repeat;opacity:0;visibility:hidden;transition:opacity .55s ease,visibility 0s linear .55s}
+.wc-bg.on{opacity:1;visibility:visible;transition:opacity .55s ease,visibility 0s}
+.wc-bg.m{background-image:url(art/wc-meadow.webp)}
+.wc-bg.r{background-image:url(art/wc-room.webp)}
+.wc-bg.p{background-image:url(art/wc-party.webp)}
+.wc-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,250,238,.16) 0%,rgba(255,250,238,.04) 55%,rgba(255,250,238,.18) 100%);transition:background .5s ease}
+body.wc-room .wc-veil{background:radial-gradient(circle at 50% 55%,transparent 48%,rgba(74,47,27,.16) 100%)}
+body.wc-party .wc-veil{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.12),rgba(30,90,150,.10))}
+#wc-amb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wc-fx{position:fixed;inset:0;width:100%;height:100%;z-index:9998;pointer-events:none}
+.topbar{background:linear-gradient(180deg,rgba(255,249,238,.92),rgba(248,233,205,.84));border-bottom:2.5px solid rgba(185,131,73,.45);box-shadow:0 4px 14px rgba(74,47,27,.10)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .wc-bg{filter:brightness(.4) saturate(.7) hue-rotate(-12deg)}
+  :root:not([data-theme="light"]) .wc-veil{background:radial-gradient(circle at 20% 15%,rgba(43,58,125,.35),rgba(12,17,43,.55))}
+  :root:not([data-theme="light"]) .topbar{background:linear-gradient(180deg,rgba(40,30,24,.9),rgba(30,22,18,.84));border-bottom-color:rgba(190,138,85,.35)}
+}
+:root[data-theme="dark"] .wc-bg{filter:brightness(.4) saturate(.7) hue-rotate(-12deg)}
+:root[data-theme="dark"] .wc-veil{background:radial-gradient(circle at 20% 15%,rgba(43,58,125,.35),rgba(12,17,43,.55))}
+:root[data-theme="dark"] .topbar{background:linear-gradient(180deg,rgba(40,30,24,.9),rgba(30,22,18,.84));border-bottom-color:rgba(190,138,85,.35)}
+
+/* --- canlı Nini: gövde + kanat (omuzdan döner) + gaga + göz kırpma katmanları --- */
+.wcn{position:relative;display:block;width:100%;height:auto;aspect-ratio:422/500;overflow:visible;line-height:0}
+/* hikâye resimlerinde (kapak, seçim kartı, sahne) Nini her zaman kutusunu doldurur */
+.wcn.sb-nini{width:100%;height:100%}
+.owl.wcn.cheer{animation:none}
+.wcn > i,.wcn i,.wcn b{position:absolute;display:block;margin:0;padding:0;border:0;font-style:normal;background:center/100% 100% no-repeat}
+.wcn .w-sh{left:20%;right:16%;bottom:-1.5%;height:6%;border-radius:50%;background:rgba(74,47,27,.2);transform-origin:50% 50%}
+.wcn .w-in{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-end;rotate:var(--wc-lean,0deg);transition:rotate .8s ease;transform-origin:50% 96%}
+.wcn .w-b{position:relative;display:block;height:100%;aspect-ratio:422/500;transform-origin:50% 96%;animation:wcn-breath 2.7s ease-in-out infinite}
+.wcn .w-rig{position:absolute;inset:0;display:block}
+.wcn .w-body{inset:0;background-image:url(art/wc-body.webp)}
+.wcn .w-wing{left:.14%;top:23.36%;width:31.66%;height:40.58%;background-image:url(art/wc-wing.webp);transform-origin:91.3% 66.4%;animation:wcn-wing 2.4s ease-in-out infinite}
+.wcn .w-beak{left:49.73%;top:36.46%;width:11.81%;height:6.84%;background-image:url(art/wc-beak.webp)}
+.wcn .w-eye{left:32.14%;top:19.3%;width:49.45%;height:18.84%;opacity:0;animation-delay:var(--bd,0s)}
+.wcn .w-eye.h{background-image:url(art/wc-blink1.webp);animation:wcn-bl-h 5.2s linear infinite;animation-delay:var(--bd,0s)}
+.wcn .w-eye.f{background-image:url(art/wc-blink2.webp);animation:wcn-bl-f 5.2s linear infinite;animation-delay:var(--bd,0s)}
+.wcn .w-pose{top:0;height:100%;opacity:0}
+.wcn .w-cheer{left:-8.5%;width:117%;background-image:url(art/wc-cheer.webp)}
+.wcn .w-think{left:7.3%;width:85.4%;background-image:url(art/wc-think.webp)}
+.wcn .w-q{right:-6%;top:-8%;width:28%;height:28%;opacity:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ctext x='20' y='33' text-anchor='middle' font-family='Arial Rounded MT Bold,Arial,sans-serif' font-weight='900' font-size='36' fill='%23FFE47A' stroke='%237A4C18' stroke-width='3' paint-order='stroke'%3E%3F%3C/text%3E%3C/svg%3E")}
+@keyframes wcn-breath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.016,.986)}}
+@keyframes wcn-wing{0%,100%{transform:rotate(-4.6deg)}50%{transform:rotate(4.6deg)}}
+@keyframes wcn-wing2{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(7deg)}}
+@keyframes wcn-bl-h{0%{opacity:0}.2%{opacity:1}.9%{opacity:1}1%{opacity:0}2.3%{opacity:0}2.4%{opacity:1}3.2%{opacity:1}3.3%{opacity:0}100%{opacity:0}}
+@keyframes wcn-bl-f{0%,.9%{opacity:0}1%,2.3%{opacity:1}2.4%,100%{opacity:0}}
+@keyframes wcn-talk{0%,49%{opacity:1}50%,100%{opacity:0}}
+/* gaga yalnızca ses çalarken oynar: kayıtlı seste sesin gücüne göre açılır (sessiz anlarda kapalı),
+   cihaz sesinde (gücü okunamaz) söz boyunca açılıp kapanır. Hikâyede yalnızca konuşan Nini'nin gagası oynar. */
+.wcn.mo .w-beak{opacity:0}
+body.wc-tts .wcn:not(.sb-nini) .w-beak,body.wc-tts .sb-a.c-talk .wcn .w-beak{animation:wcn-talk .28s linear infinite}
+.sb-seal .wcn .w-beak{opacity:1!important;animation:none!important}
+body.wc-voice .wcn:not(.sb-nini) .w-wing{animation:wcn-wing2 .85s ease-in-out infinite}
+.tell.talking .owl-say .owl.wcn{animation:none}
+body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infinite}
+/* sevinç: hafif çömelip zıplar, havada sevinç pozu, yere konunca toz */
+.wcn.cheer .w-b{animation:wcn-jump 1s linear}
+.wcn.cheer .w-rig{animation:wcn-off 1s linear}
+.wcn.cheer .w-cheer{animation:wcn-on 1s linear}
+.wcn.cheer .w-sh{animation:wcn-sh 1s linear}
+@keyframes wcn-jump{
+  0%{transform:none;animation-timing-function:ease-out}
+  13%{transform:translateY(1%) scale(1.06,.94);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  45%{transform:translateY(-19%) scale(.97,1.04);animation-timing-function:cubic-bezier(.6,0,.85,.5)}
+  76%{transform:translateY(0) scale(1.06,.95);animation-timing-function:ease-out}
+  88%{transform:scale(.99,1.01)}
+  100%{transform:none}}
+@keyframes wcn-off{0%,12%{opacity:1}15%,84%{opacity:0}88%,100%{opacity:1}}
+@keyframes wcn-on{0%,12%{opacity:0}15%,84%{opacity:1}88%,100%{opacity:0}}
+@keyframes wcn-sh{0%,76%,100%{transform:none;opacity:1}45%{transform:scale(.6);opacity:.45}}
+/* düşünme: kanadı çenesinde, başının üstünde soru işareti */
+.wcn.think .w-rig{animation:wcn-off2 1.5s linear}
+.wcn.think .w-think{animation:wcn-on2 1.5s linear}
+.wcn.think .w-q{animation:wcn-on2 1.5s linear,wcn-q 1.5s ease-in-out}
+.wcn.think .w-b{animation:wcn-tilt 1.5s ease-in-out}
+@keyframes wcn-off2{0%,6%{opacity:1}10%,88%{opacity:0}94%,100%{opacity:1}}
+@keyframes wcn-on2{0%,6%{opacity:0}10%,88%{opacity:1}94%,100%{opacity:0}}
+@keyframes wcn-q{0%,100%{translate:0 0}50%{translate:0 -8%}}
+@keyframes wcn-tilt{0%,100%{transform:none}20%,80%{transform:rotate(4deg)}}
+/* esneme: gözler ağır ağır kapanıp açılır */
+.wcn.yawn .w-eye.f{animation:wcn-drowse 2.4s ease-in-out}
+@keyframes wcn-drowse{0%,100%{opacity:0}25%,75%{opacity:1}}
+/* kutlama Nini'si: sevinç pozu; ekranda kalınca sakinleşir */
+.party .wcn .w-rig{opacity:0;animation:none}
+.party .wcn .w-cheer{opacity:1;animation:none}
+.party.stay .wcn .w-rig{opacity:1;animation:wcn-fade-in .4s 2.4s backwards}
+.party.stay .wcn .w-cheer{opacity:0;animation:wcn-fade-out .4s 2.4s backwards}
+@keyframes wcn-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes wcn-fade-out{from{opacity:1}to{opacity:0}}
+.sb-nini.wcn .w-sh{display:none}
+/* hikâye sahnesi, şarkı ve tekerleme kutucuklarında Nini kutusunu doldurur (eski kurallar yalnızca svg'yi boyutluyordu) */
+.sb-a > .in > .wcn{display:block;width:100%;height:100%;filter:none}
+.sb-a.hint > .in > .wcn{filter:drop-shadow(0 0 5px #FFD84D) drop-shadow(0 0 2px #FFF)}
+.r-av.owl-av .wcn,.rb-it.owl-it .wcn{display:block;width:88%;height:auto;margin:0 auto}
+/* seçim kartındaki yüz kutusu: Nini kutunun içine sığar, kart uzamaz */
+.sb-face{position:relative}
+.sb-face > .wcn.sb-nini{position:absolute;inset:6%;width:auto;height:auto;aspect-ratio:auto}
+/* hikâye metni: ▶ sonradan çıkınca kutu daralıp son satır kesilmesin diye düğmenin yeri baştan ayrılır */
+@media (orientation:portrait){ .sb-side > .sb-ctl{min-width:72px} }
+.emo.art.nini-emo > .wcn{display:block;width:100%;height:100%}
+.logo .owl.wcn{width:38px;height:45px}
+
+/* --- bölüm sonu: suluboya kupa, üstünde konunun resmi --- */
+.stop-done-ico.wc-cupico{position:relative;display:block;width:1.9em;height:2.24em;line-height:1;animation:wc-pop .62s var(--ease-spring) both}
+.wc-cupico img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 12px rgba(122,74,30,.28))}
+.wc-cupico .emo{position:absolute;left:50%;top:27%;font-size:.5em;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 2px rgba(106,61,10,.35))}
+.act.nightly .wc-cupico img{display:none}
+.act.nightly .stop-done-ico.wc-cupico{display:inline-block;width:auto;height:auto;animation:floaty 5s ease-in-out infinite}
+.act.nightly .wc-cupico .emo{position:static;transform:none;font-size:1em;filter:none}
+@keyframes wc-pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+
+/* --- dokununca suluboya halka --- */
+.wc-rip{position:absolute;inset:6px;border-radius:inherit;border:3.5px solid #6FD6FF;pointer-events:none;z-index:4;animation:wc-rip .6s ease-out forwards}
+@keyframes wc-rip{from{opacity:.95;transform:scale(.72)}to{opacity:0;transform:scale(1.12)}}
+/* sürüklenen kartın eğimi JS ile transform içinde (geçiş yok: kart parmağı gecikmeden izler) */
+@media (prefers-reduced-motion:reduce){.wc-rip{display:none}.wcn .w-in{transition:none}}
+/* </sulu> */
+/* uyuyan Nini: gözler kapalı, kanat durur, nefes yavaşlar (eski çizimin göz kapakları çizilmez) */
+.sb-a.sleep .wcn .w-eye.f{animation:none;opacity:1}
+.sb-a.sleep .wcn .w-eye.h{animation:none;opacity:0}
+.sb-a.sleep .wcn .w-wing{animation:none}
+.sb-a.sleep .wcn .w-b{animation-duration:4.6s}
+/* masal yıldızı: yumuşak, ışıyan suluboya yıldız; her biri kendi zamanında usulca parlar */
+.sb-a > .in > svg.wc-star{filter:none;overflow:visible}
+.sb-a.m-twinkle.wc-st > .in{animation:none}
+.wc-star .g{transform-box:fill-box;transform-origin:center;animation:wcs-g 3.4s ease-in-out var(--d,0s) infinite alternate}
+.wc-star .c{transform-box:fill-box;transform-origin:center;animation:wcs-c 3.4s ease-in-out var(--d,0s) infinite alternate}
+@keyframes wcs-g{from{opacity:.35;transform:scale(.82)}to{opacity:.95;transform:scale(1.08)}}
+@keyframes wcs-c{from{transform:scale(.9)}to{transform:scale(1.04)}}
+/* hikâye ilerlemesi sığmazsa ince, bölmeli bir çubuk olur */
+.act-mid .slots.wc-bar{gap:2px;padding:7px 9px;width:100%;max-width:100%;flex-wrap:nowrap}
+.act-mid .slots.wc-bar .slot{flex:1 1 0;min-width:0;width:auto;height:9px;aspect-ratio:auto;border:0;border-radius:2px;box-shadow:none;background:rgba(160,112,63,.22);animation:none}
+.act-mid .slots.wc-bar .slot:first-child{border-radius:6px 2px 2px 6px}
+.act-mid .slots.wc-bar .slot:last-child{border-radius:2px 6px 6px 2px}
+.act-mid .slots.wc-bar .slot.full,.act-mid .slots.wc-bar .slot.got{background:linear-gradient(180deg,#FFE27A,#F0B429);box-shadow:none}
+.act-mid .slots.wc-bar .slot.now{background:#FFF3C4;box-shadow:0 0 0 2px #FFD23F}
+.act-mid .slots.wc-bar .slot > *{display:none}
+@media (prefers-reduced-motion:reduce){.wc-star .g,.wc-star .c{animation:none}}
+/* sahneli kelime kartında tam boy çizim yere basar */
+.teach-pic .wc-body{display:block;font-size:inherit;line-height:1;color:transparent;width:1.3em;height:1.3em;margin-bottom:-.04em}
+.teach.lined .teach-pic .wc-body{width:1.22em;height:1.22em}
+/* Nini'nin giydiği bot/ayakkabı ve eldiven çift görünür */
+.sb-a.wc-w-feet > .in > .sb-i,.sb-a.wc-w-gloves > .in > .sb-i{position:relative;overflow:visible;background:none}
+.sb-a.wc-w-feet > .in > .sb-i::before,.sb-a.wc-w-feet > .in > .sb-i::after,.sb-a.wc-w-gloves > .in > .sb-i::before,.sb-a.wc-w-gloves > .in > .sb-i::after{content:"";position:absolute;bottom:0;width:50%;height:50%;background:var(--sa) calc(var(--sx) * 100% / 7) calc(var(--sy) * 100% / 7) / 800% 800% no-repeat}
+.sb-a.wc-w-feet > .in > .sb-i::before{left:2%;transform:scaleX(-1)}
+.sb-a.wc-w-feet > .in > .sb-i::after{right:2%}
+.sb-a.wc-w-gloves > .in > .sb-i::before,.sb-a.wc-w-gloves > .in > .sb-i::after{width:27%;height:27%}
+.sb-a.wc-w-gloves > .in > .sb-i::before{left:0;transform:scaleX(-1) rotate(-12deg)}
+.sb-a.wc-w-gloves > .in > .sb-i::after{right:0;transform:rotate(-12deg)}
+
+/* yağmur: ekranı kaplayan çizgiler yerine kısa, düşen damlalar */
+.sb-cam::after{inset:-96px 0 0 0;background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2764%27%20height=%2796%27%3E%3Cg%20stroke=%27%23fff%27%20stroke-linecap=%27round%27%20stroke-width=%271.7%27%20fill=%27none%27%3E%3Cpath%20d=%27M12%204l-3%2015%27%20opacity=%27.8%27/%3E%3Cpath%20d=%27M44%2020l-2.6%2013%27%20opacity=%27.65%27/%3E%3Cpath%20d=%27M27%2047l-3%2016%27%20opacity=%27.85%27/%3E%3Cpath%20d=%27M56%2058l-2.4%2012%27%20opacity=%27.6%27/%3E%3Cpath%20d=%27M9%2070l-2.8%2014%27%20opacity=%27.7%27/%3E%3Cpath%20d=%27M38%2080l-2%2010%27%20opacity=%27.5%27/%3E%3C/g%3E%3C/svg%3E") 0 0/64px 96px repeat}
+.sb-plate.wx-rain .sb-cam::after{opacity:.9}
+@keyframes wc-rain{to{transform:translate3d(0,96px,0)}}
+@media (prefers-reduced-motion:no-preference){ .sb-plate.wx-rain .sb-cam::after{animation:wc-rain .55s linear infinite} }
+.pet-scene.park.wx-rainy::after{inset:-96px 0 0 0;background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2764%27%20height=%2796%27%3E%3Cg%20stroke=%27%23fff%27%20stroke-linecap=%27round%27%20stroke-width=%271.7%27%20fill=%27none%27%3E%3Cpath%20d=%27M12%204l-3%2015%27%20opacity=%27.8%27/%3E%3Cpath%20d=%27M44%2020l-2.6%2013%27%20opacity=%27.65%27/%3E%3Cpath%20d=%27M27%2047l-3%2016%27%20opacity=%27.85%27/%3E%3Cpath%20d=%27M56%2058l-2.4%2012%27%20opacity=%27.6%27/%3E%3Cpath%20d=%27M9%2070l-2.8%2014%27%20opacity=%27.7%27/%3E%3Cpath%20d=%27M38%2080l-2%2010%27%20opacity=%27.5%27/%3E%3C/g%3E%3C/svg%3E") 0 0/64px 96px repeat}
+@media (prefers-reduced-motion:no-preference){ .pet-scene.park.wx-rainy::after{animation:wc-rain .55s linear infinite} }
+.book-scene .qa-pic .wc-body{display:block;font-size:inherit;line-height:1;color:transparent;width:1.25em;height:1.25em;filter:none}
+/* aspect-ratio bilmeyen eski WebView: Nini'nin kutusu yine 422/500 olur */
+@supports not (aspect-ratio:1/1){
+  .wcn{height:0;padding-top:118.5%}
+  .wcn.sb-nini{height:100%;padding-top:0}
+  .wcn .w-b{width:100%}
+  .wcn.sb-nini .w-b{width:84.4%}
+  .sb-face > .wcn.sb-nini{height:auto}
+}
+/* bitiş kupası ekran boyuna göre: kısa ekranda eski simge kadar yer kaplar, düğmeler kaymaz */
+.stop-done-ico.wc-cupico{height:min(1.5em,15vh);width:min(1.27em,12.7vh)}
+@media (orientation:portrait) and (max-height:720px){ .done-main .stop-done-ico.wc-cupico{height:min(1.05em,9.5vh);width:min(.89em,8vh)} }
+/* seçilen/okunan balon %3 büyüyünce kenarı kesilmesin */
+.r-line,.r-opt{padding-inline:5px}
+/* okuma: kısa kelimeler ("I", "a") parmakla kolay dokunulsun; görünüm değişmez */
+.rw{position:relative}
+.rw::after{content:"";position:absolute;inset:-9px -4px 0}
+.ltile.flat::after{content:"";position:absolute;inset:0 -6px}
+/* Bölüm sonunda boş ilerleme kutusu görünmesin */
+.act-mid .slots:empty{display:none}
+/* Bölüm sonu gerçek yüksekliğe sığar (sulu.js fitDone): taşarsa adım adım sıkışır */
+#sb.wcd1 .done-main .stop-done{gap:6px}
+#sb.wcd1 .done-main .learned-row.many:not(.lots){flex-wrap:nowrap;gap:5px;width:100%}
+#sb.wcd1 .done-main .learned-row.many:not(.lots) .r-item{flex:1 1 0;width:auto;min-width:0;max-width:78px;padding:4px 1px 3px}
+#sb.wcd1 .done-main .learned-row.many:not(.lots) .r-item .pic{font-size:calc(var(--item) * .34)}
+#sb.wcd1 .done-main .learned-row.many:not(.lots) .r-item b{font-size:11px}
+#sb.wcd2 .done-main .stop-done-ico.wc-cupico{height:min(1.05em,9.5vh);width:min(.89em,8vh)}
+#sb.wcd2 .done-main .rating svg{width:36px;height:36px}
+#sb.wcd2 .done-main .gift{padding:4px 14px;font-size:18px}
+#sb.wcd2 .home-task{padding-block:3px}
+#sb.wcd3 .end-actions .big-round{width:60px;height:60px}
+#sb.wcd3 .end-actions .big-round svg{width:30px;height:30px}
+#sb.wcd3 .end-actions .big-act{font-size:13px}
+#act:not(.nightly) #sb.wcd4 .done-main .stop-done-ico{display:none}
+#sb.wcd4 .done-main .rating svg{width:30px;height:30px}
+#sb.wcd4 .done-main .learned-row .r-item .pic{font-size:calc(var(--item) * .28)}
+/* Yatay telefonda kitap sayfası: sahne kartın içinde kalır, yazının üstüne binmez */
+@media (orientation:landscape) and (max-height:540px){
+  .book-page.qa-model .qa-show.book-scene{--bw:min(36vw,calc((100vh - 225px) * 1.6),300px);--bw:min(36vw,calc((100svh - 225px) * 1.6),300px);width:var(--bw);min-width:0;aspect-ratio:8/5;padding:0 .3em .08em;font-size:calc(var(--bw) * .27)}
+  .book-page.qa-model .qa-show.book-scene.many{font-size:calc(var(--bw) * .15)}
+}
+/* Dostum ekranındaki adım yuvarlakları da ders ekranındaki gibi tahta çerçeveli şeritte (koyu temada da görünür) */
+.act-mid .steps{width:fit-content;max-width:100%;padding:5px 10px;border-radius:999px;background:var(--paper);border:3px solid var(--wood);box-shadow:inset 0 2px 4px rgba(110,70,35,.16),0 3px 0 var(--wood-2)}
+.act-mid .steps:empty{display:none}
+.act-mid .steps .step:not(.now):not(.done):empty{opacity:1;filter:none;box-shadow:inset 0 0 0 3px var(--line)}
 </style>
 <script>
 // Eski Android WebView (Chrome 108 öncesi) "svh/dvh" birimini bilmez; o bildirimleri atar ve ekranlar bozulur.
@@ -3354,6 +3558,9 @@ const NINI_DEFS = `<svg id="nini-defs" width="0" height="0" style="position:abso
 <linearGradient id="ng-lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C08A52"/><stop offset="1" stop-color="#9A6236"/></linearGradient>
 </defs></svg>`;
 function owlSVG(cls){
+  return `<span class="owl nini wcn ${cls || ''}" style="--bd:-${(Math.random() * 5).toFixed(2)}s" aria-hidden="true"><i class="w-sh"></i><span class="w-in"><span class="w-b"><span class="w-rig"><i class="w-wing"></i><i class="w-body"></i><i class="w-beak"></i><i class="w-eye h"></i><i class="w-eye f"></i></span><i class="w-pose w-cheer"></i><i class="w-pose w-think"></i><b class="w-q"></b></span></span></span>`;
+}
+function owlSVG0(cls){
   const eye = cx => `<g class="n-eye">
 <circle cx="${cx}" cy="96" r="34" fill="#7A4A26"/><circle cx="${cx}" cy="96" r="30.5" fill="url(#ng-eye)"/>
 <g class="n-look"><circle cx="${cx}" cy="98" r="22.5" fill="url(#ng-iris)"/><circle cx="${cx}" cy="98" r="22.5" fill="none" stroke="#B8610A" stroke-width="1.6" opacity=".55"/>
@@ -3664,11 +3871,11 @@ async function playClip(text, e, id){
     return await new Promise(res => {
       const src = ctx.createBufferSource(), g = ctx.createGain();
       src.buffer = buf; g.gain.value = (e[3] || 1) * (calmVoice ? .8 : 1);  // e[3]: kayıtlar arası ses düzeyi eşitlemesi; hız değiştirilmez: yavaşlatmak sesi kalınlaştırıp titretiyordu
-      src.connect(g); g.connect(ctx.destination);
+      src.connect(g); let wcA = null; try { wcA = WC && WC.tap(ctx); } catch (err) {} g.connect(wcA || ctx.destination);
       let done = false;
-      const fin = v => { if (!done){ done = true; if (CLIP.cur === src) CLIP.cur = null; res(v); } };
+      const fin = v => { if (!done){ done = true; if (CLIP.cur === src || !CLIP.cur){ try { WC && WC.voice(0); } catch (err) {} } if (CLIP.cur === src) CLIP.cur = null; res(v); } };
       src.onended = () => fin(id === speakId);
-      CLIP.cur = src; src.start(ctx.currentTime + 0.04);   // küçük bir pay: ses donanımı uyanırken klibin başı yutulmasın
+      CLIP.cur = src; src.start(ctx.currentTime + 0.04); try { WC && WC.voice(1); } catch (err) {}   // küçük bir pay: ses donanımı uyanırken klibin başı yutulmasın
       // Klibin sonundaki sessizlik payı beklenmez: söz bitince sıradaki söz ve dokunuşlar hemen açılır.
       const tail = (CLIP.man && CLIP.man.fmt >= 2) ? 0.2 : 0;
       if (CLIP.onPlay){ try { CLIP.onPlay(text, buf.duration - tail); } catch (err) {} }       // okuma kitabı: kelimeler okundukça yansın
@@ -3684,9 +3891,9 @@ function ttsOne(text, id){
     const fin = () => { if (!done){ done = true; res(); } };
     try {
       const u = utter(text);
-      u.addEventListener('end', fin); u.addEventListener('error', fin);
+      u.addEventListener('start', () => { try { WC && WC.voice(2); } catch (er) {} }); const off = () => { try { WC && WC.voice(0); } catch (er) {} fin(); }; u.addEventListener('end', off); u.addEventListener('error', off);
       synth.speak(u);
-      setTimeout(fin, 3000 + text.length * (S.settings.slow ? 160 : 110));
+      setTimeout(off, 3000 + text.length * (S.settings.slow ? 160 : 110));
     } catch (e) { fin(); }
   });
 }
@@ -3700,7 +3907,7 @@ async function sayOne(text, id){
   const ph = /^\/(.+)\/$/.exec(text);          // harf sesi kaydı yoksa yaklaşık okunuş ("/m/" -> "mmm")
   if (id === speakId) await ttsOne(ph ? (SND_TTS[ph[1]] || ph[1]) : text, id);
 }
-function stopAudio(){
+function stopAudio(){ try { WC && WC.voice(0); } catch (e) {}
   if (CLIP.cur){ try { CLIP.cur.onended = null; CLIP.cur.stop(); } catch (e) {} CLIP.cur = null; }
   try { if (synth && (synth.speaking || synth.pending)) synth.cancel(); if (synth && synth.paused) synth.resume(); } catch (e) {}
 }
@@ -4087,7 +4294,8 @@ document.addEventListener('pointerup', e => {
 // kendisi kapalı bir gölge köke taşınır ve sol kenarından ciltli kitap sayfası gibi sola çevrilir; yeni sayfa altında hazır durur.
 // Başka ekrana geçişte (go) çevrilmez; orada kendi kayma geçişi vardır. Eski öğeler sayfadan çıktığı için oyun kodu onları görmez.
 let leafSheets = null, lastGo = 0;
-function pageTurn(oldAct, newBody, oldBodyIn){
+function pageTurn(oldAct, newBody, oldBodyIn){ $$('.page-leaf').forEach(n => n.remove()); if (newBody && newBody.animate) newBody.animate([{ opacity: 0, transform: 'translate3d(22px,0,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: 230, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+function pageTurn0(oldAct, newBody, oldBodyIn){
   $$('.page-leaf').forEach(n => n.remove());
   const oldBody = oldBodyIn || oldAct.querySelector('.act-body'), r = newBody.getBoundingClientRect();
   if (!oldBody || r.width < 40 || r.height < 40) return;
@@ -4905,6 +5113,22 @@ let lastWinEl = null, lastWinAt = 0;
 function flyStar(){
   const slot = $('.act-mid .slot.now:not(.full):not(.got)');
   if (!slot) return;
+  const from = (performance.now() - lastWinAt < 600 && lastWinEl && lastWinEl.isConnected) ? lastWinEl : $('#sb');
+  if (reduced || !from || !WC){ flyStar0(); return; }
+  const a = from.getBoundingClientRect(), b = slot.getBoundingClientRect();
+  if (!b.width || !a.width){ flyStar0(); return; }
+  slot.classList.add('wc-wait');
+  WC.flight(a.left + a.width / 2, a.top + a.height / 2, b.left + b.width / 2, b.top + b.height / 2, () => {
+    slot.classList.remove('wc-wait');
+    if (!slot.isConnected || slot.classList.contains('full')) return;
+    slot.classList.add('got'); if (!slot.firstElementChild) slot.innerHTML = star();
+    retrigger(slot, 'catch'); try { sfx.star(); } catch (e) {}
+    const r = slot.getBoundingClientRect(); WC.sparkles(r.left + r.width / 2, r.top + r.height / 2, 12);
+  });
+}
+function flyStar0(){
+  const slot = $('.act-mid .slot.now:not(.full):not(.got)');
+  if (!slot) return;
   const land = () => { if (!slot.isConnected || slot.classList.contains('full')) return; slot.classList.add('got'); if (!slot.firstElementChild) slot.innerHTML = star(); };
   const from = (performance.now() - lastWinAt < 600 && lastWinEl && lastWinEl.isConnected) ? lastWinEl : $('#sb');
   if (reduced || !from || !document.body.animate){ land(); return; }
@@ -4934,7 +5158,7 @@ const basketBtn = () => `<button class="basket-drop" data-drop id="basket" aria-
 const goRow = (label, hidden) => `<div class="go-row"><button class="next-btn" data-act="next" aria-label="${label}"${hidden ? ' hidden' : ''}>${ICON.play}</button></div>`;
 const emptyRow = '<div class="go-row" aria-hidden="true"></div>';     // ▶'nin yeri boş kalır: sonraki sahnede oraya cevap gelmez
 function glow(el){ if (el) el.classList.add('hint-glow'); }
-function niniDo(o, cls){ if (!o) return; ['cheer', 'think', 'yawn'].forEach(c => { if (c !== cls) o.classList.remove(c); }); retrigger(o, cls); }
+function niniDo(o, cls){ if (!o) return; ['cheer', 'think', 'yawn'].forEach(c => { if (c !== cls) o.classList.remove(c); }); retrigger(o, cls); if (cls === 'cheer' && !reduced && o.classList.contains('wcn')) setTimeout(() => { if (!o.isConnected || !WC) return; const r = o.getBoundingClientRect(); if (r.width){ WC.dust(r.left + r.width / 2, r.bottom - r.height * .03, 7); WC.sparkles(r.left + r.width / 2, r.top + r.height * .3, 7); } }, 760); }
 function cheerNini(){ niniDo($('.tell .owl') || $('.owl-btn .owl'), 'cheer'); try { flyStar(); } catch (e) {} }
 function thinkNini(){ niniDo($('.tell .owl') || $('.owl-btn .owl'), 'think'); }
 // Ödül anı: Nini ekranın altından zıplayıp dans eder, yıldızlar saçılır (dokunmayı engellemez, kendiliğinden kaybolur).
@@ -5175,7 +5399,7 @@ function viewStory(){
   function setWant(html, lvl){ const wp = $('#want-pic'); if (!wp) return; wp.innerHTML = html; wp.className = 'want-pic lvl' + lvl; wp.hidden = false; retrigger(wp, 'reveal-pic'); }
   function teach(b, w, intro, extra){
     const bg = cardBg(w);
-    b.innerHTML = tellHTML() + `<div class="act-main"><div class="teach">${extra || ''}<button class="teach-pic${bg ? ' scened' : ''}" data-act="teachhear" aria-label="${say(w)}: tekrar dinle">${bg ? SCENES[bg]() : ''}${pic(w)}</button>
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="teach">${extra || ''}<button class="teach-pic${bg ? ' scened' : ''}" data-act="teachhear" aria-label="${say(w)}: tekrar dinle">${bg ? SCENES[bg]() : ''}${(bg && WC && WC.body(w)) || pic(w)}</button>
       <span class="teach-word" lang="en">${say(w)}</span>${S.settings.showTr ? `<span class="teach-tr">${w.tr}</span>` : ''}</div></div>` + goRow('Devam', true);
     T.bubble(word(w));
     const segs = [['en', intro], ['en', A(say(w))], ['en', 'Say it!'], ['pause', 1500], ['en', A(say(w))]];
@@ -5344,7 +5568,7 @@ function viewStory(){
       const showDone = () => {
         if (shownDone || !T.alive) return; shownDone = true;
         T.clearStep();
-        $('#sb').innerHTML = tellHTML() + stopDoneHTML(PATH.findIndex(x => x.id === 'picnic'), [APPLE, RED, RABBIT], rw); fitLearned($('#sb'));
+        $('#sb').innerHTML = tellHTML() + stopDoneHTML(PATH.findIndex(x => x.id === 'picnic'), [APPLE, RED, RABBIT], rw); fitLearned($('#sb')); try { WC.fitDone($('#sb')); } catch (e) {}
         T.bubble('<b lang="en">You did it!</b>');
         viewActs.rhear = el => { sfx.tap(); retrigger(el, 'bounce'); T.say([['en', A(say(WORD[el.dataset.key]))]]); };
         const line = [['en', 'You did it!']].concat(rw ? [['en', rw.treat ? 'A treat for your pet!' : 'A gift for your pet!']] : []);
@@ -9028,7 +9252,7 @@ const SB_WHO = { bubu: 'Nini', max: 'Max', mimi: 'Mimi' };
 const sbName = (a, H) => { const o = a[4] || {}; if (o.k && WORD[o.k]) return say(WORD[o.k]); if (a[0] === 'H') return (H || SB_HEROES[0]).n; if (a[0] === '🦉') return 'Nini'; return SB_WHO[o.id] || SB_NAME[a[0]] || ''; };
 let WORD_EN = null;     // ada göre kelime (hayvan sesi için): "cow" → animals:cow
 const sbWord = (a, H) => { const o = a[4] || {}; if (o.k && WORD[o.k]) return WORD[o.k]; if (!WORD_EN){ WORD_EN = {}; Object.values(WORD).forEach(w => { if (!WORD_EN[w.en]) WORD_EN[w.en] = w; }); } return WORD_EN[sbName(a, H)] || null; };
-const sbSprite = e => e === '🦉' ? owlSVG('sb-nini') : SB_SVG[e] || (SBART[e] ? `<span class="sb-i" style="--sa:url(art/s${SBART[e][0]}.webp);--sx:${SBART[e][1]};--sy:${SBART[e][2]}">${e}</span>` : '');
+const sbSprite = e => e === '🦉' ? owlSVG('sb-nini') : e === '⭐' ? `<svg class="wc-star" viewBox="0 0 100 100" style="--d:-${(Math.random() * 3.4).toFixed(2)}s" aria-hidden="true"><circle class="g" cx="50" cy="52" r="49" fill="url(#wcs-halo)"/><g class="c"><path d="M50.0 20.0 L59.1 40.5 L81.4 42.8 L64.7 57.8 L69.4 79.7 L50.0 68.5 L30.6 79.7 L35.3 57.8 L18.6 42.8 L40.9 40.5Z" fill="url(#wcs-core)" stroke="#FFD45E" stroke-width="7" stroke-linejoin="round"/><path d="M50.0 38.0 L54.1 47.3 L64.3 48.4 L56.7 55.2 L58.8 65.1 L50.0 60.0 L41.2 65.1 L43.3 55.2 L35.7 48.4 L45.9 47.3Z" fill="#FFFDF0" opacity=".8" stroke="#FFFDF0" stroke-width="3" stroke-linejoin="round"/></g></svg>` : SB_SVG[e] || (SBART[e] ? `<span class="sb-i" style="--sa:url(art/s${SBART[e][0]}.webp);--sx:${SBART[e][1]};--sy:${SBART[e][2]}">${e}</span>` : '');
 // Tek bir resim (karakter ya da nesne). dead: dokunulmaz küçük resim (kapak, seçim kartı). H: Büyük Macera'nın seçilen kahramanı.
 // Resim ayak noktasına (alt orta) yerleşir. Hafif eğik çizilenler (roket, uçurtma) kendi ortaları etrafında döner; yoksa
 // dönme, kutunun yerleşmeden önceki ortası etrafında olur ve resim olduğu yerden kayar. Yatan resimlerin (−80°) yeri buna göre ayarlıdır.
@@ -9040,7 +9264,7 @@ function sbActor(a, n, dead, H){
   const idle = o.m || (!dead && SB_ALIVE.indexOf(e) > -1 ? 'breath' : '');            // canlılar boştayken hafifçe nefes alır
   const label = sbName(a, H);
   const from = dead || !(o.in || o.from) ? null : o.from ? o.from : o.in === 'l' ? [-20, a[2]] : o.in === 'r' ? [120, a[2]] : o.in === 'u' ? [a[1], -12] : [a[1], 140];
-  return `<${tag} class="sb-a${flip ? ' flip' : ''}${idle ? ' m-' + idle : ''}${o.cls ? ' ' + o.cls : ''}${o.hid && !dead ? ' gone' : ''}"${dead ? ' aria-hidden="true"' : ` data-act="sbtap" data-n="${n}"${label ? ` aria-label="${label}"` : ' aria-hidden="true" tabindex="-1"'}`}${o.id ? ` data-id="${o.id}"` : ''}${from ? ` data-x="${a[1]}" data-y="${a[2]}"` : ''} style="left:${from ? from[0] : a[1]}%;top:${from ? from[1] : a[2]}%;width:${a[3]}%;z-index:${o.z || Math.round(a[2])}${o.r ? `;rotate:${o.r}deg${sbTilt(o.r)}` : ''};--d:-${(n * .7 % 3).toFixed(1)}s${SB_LEGS[e] && !SB_ZZ[e] ? `;--legs:${SB_LEGS[e]}%` : ''}">${o.sh === 0 ? '' : '<span class="sh"></span>'}<span class="in">${sbSprite(e)}${(SB_ZZ[e] || SB_EYES[e]) && (o.id && !dead || /\bsleep\b/.test(o.cls || '')) ? (SB_ZZ[e] ? sbZz(e) : sbLids(e)) : ''}</span></${tag}>`;
+  return `<${tag} class="sb-a${flip ? ' flip' : ''}${idle ? ' m-' + idle : ''}${e === '⭐' ? ' wc-st' : ''}${o.cls ? ' ' + o.cls : ''}${o.hid && !dead ? ' gone' : ''}"${dead ? ' aria-hidden="true"' : ` data-act="sbtap" data-n="${n}"${label ? ` aria-label="${label}"` : ' aria-hidden="true" tabindex="-1"'}`}${o.id ? ` data-id="${o.id}"` : ''}${from ? ` data-x="${a[1]}" data-y="${a[2]}"` : ''} style="left:${from ? from[0] : a[1]}%;top:${from ? from[1] : a[2]}%;width:${a[3]}%;z-index:${o.z || Math.round(a[2])}${o.r ? `;rotate:${o.r}deg${sbTilt(o.r)}` : ''};--d:-${(n * .7 % 3).toFixed(1)}s${SB_LEGS[e] && !SB_ZZ[e] ? `;--legs:${SB_LEGS[e]}%` : ''}">${o.sh === 0 ? '' : '<span class="sh"></span>'}<span class="in">${sbSprite(e)}${(SB_ZZ[e] || SB_EYES[e]) && (o.id && !dead || /\bsleep\b/.test(o.cls || '')) ? (SB_ZZ[e] ? sbZz(e) : e === '🦉' ? '' : sbLids(e)) : ''}</span></${tag}>`;
 }
 const SB_MOON = q => `<svg class="sb-stars" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="${q[0]}" cy="${q[1]}" r="46" fill="#FFF6C8" opacity=".16"/><circle cx="${q[0]}" cy="${q[1]}" r="23" fill="#FFF6C8"/><circle cx="${q[0] - 7}" cy="${q[1] - 5}" r="4" fill="#E9DFA6"/><circle cx="${q[0] + 8}" cy="${q[1] + 6}" r="5.5" fill="#E9DFA6"/>${[[30, 30], [96, 60], [150, 20], [210, 52], [262, 26], [300, 96], [372, 110], [20, 104], [180, 96]].filter(p => Math.abs(p[0] - q[0]) > 40 || Math.abs(p[1] - q[1]) > 40).map((p, k) => `<circle class="${k % 2 ? 'sb-twinkle' : ''}" cx="${p[0]}" cy="${p[1]}" r="1.7" fill="#fff" opacity=".85"/>`).join('')}</svg>`;
 const sbPlate = (pg, dead, H) => `<div class="sb-plate${pg.dusk ? ' dusk' : ''}${pg.rain ? ' wx-rain' : ''}${pg.lit ? ' lit' : ''}${dead ? '' : ' live'}" data-bg="${pg.bg}"${pg.lit ? ` style="--lx:${pg.lit[0]}%;--ly:${pg.lit[1]}%"` : ''}><div class="sb-cam">${sceneBg(pg.bg)}${pg.a.map((a, n) => (dead && (a[4] || {}).hid) ? '' : sbActor(a, n, dead, H || SB_HEROES[0])).join('')}</div>${pg.dusk ? SB_MOON(pg.dusk) : ''}</div>`;
@@ -9061,7 +9285,8 @@ function sbRange(pg){
 // Telefonda (dikey) metin kutusu içeriği kadar yer alır (sonradan çıkan soru satırı dahil, sayfa ortasında boyut değişmez);
 // resim kalan bütün yüksekliği kullanır. Sahne 4:3 kalır, yüksekliğe göre büyür; taşan kenarlar kırpılır, kamera dokunulacak
 // şeylerin ortasına bakar. En çok 1,9 kat büyür; yatay telefonda eski yan yana düzen kullanılır.
-function sbFit(sb, pg){
+function sbFit(sb, pg){ sbFit0(sb, pg); try { WC && WC.moon(sb); } catch (e) {} }
+function sbFit0(sb, pg){
   if (!sb || !sb.isConnected) return;
   const plate = $('.sb-plate', sb), cam = plate && $('.sb-cam', plate), box = $('.sb-text', sb), side = $('.sb-side', sb);
   if (!plate || !cam || !box || !side) return;
@@ -9074,7 +9299,7 @@ function sbFit(sb, pg){
   plate.style.width = Wo + 'px';
   const bw = plate.offsetWidth - plate.clientWidth, bh = plate.offsetHeight - plate.clientHeight, w = Wo - bw, base = w * .75;
   if (Hav - bh < base){ const k = Math.max(200, (Hav - bh) / .75 + bw); if (k < Wo) plate.style.width = k + 'px'; return; }
-  const r = sbRange(pg), smax = 100 / Math.max(40, r[1] - r[0]), z = Math.max(1, Math.min((Hav - bh) / base, smax, 1.9));
+  const r = (() => { try { return WC.edge(pg, sbRange(pg), w, (Hav - bh) / base); } catch (e) { return sbRange(pg); } })(), smax = 100 / Math.max(40, r[1] - r[0]), z = Math.max(1, Math.min((Hav - bh) / base, smax, 1.9));
   if (z < 1.03) return;
   const cw = w * z, c = (r[0] + r[1]) / 200 * cw, off = Math.max(w - cw, Math.min(0, w / 2 - c));
   plate.classList.add('zoom'); plate.style.height = (base * z + bh) + 'px'; cam.style.width = cw + 'px'; cam.style.left = off + 'px';
@@ -11850,7 +12075,7 @@ function stopDoneHTML(i, words, rw){
   let nx = typeof i === 'number' ? nextIdx(i) : -1;
   if (typeof i === 'number' && nx < 0 && stop.g != null && ['adventure', 'bedtime'].indexOf(GROUPS[stop.g].id) < 0 && !isWrite(stop)){ const t = playTarget(); if (t > -1 && !isDone(t)) nx = t; }
   const nextStop = nx > -1;
-  return `<div class="act-main done-main"><div class="stop-done"><span class="stop-done-ico emo">${stop.icon}</span><div class="rating">${[0, 1, 2].map(k => `<span class="on" style="animation-delay:${.2 + k * .2}s">${star()}</span>`).join('')}</div>
+  return `<div class="act-main done-main"><div class="stop-done"><span class="stop-done-ico wc-cupico"><img src="art/wc-trophy.webp" alt=""><span class="emo">${stop.icon}</span></span><div class="rating">${[0, 1, 2].map(k => `<span class="on" style="animation-delay:${.2 + k * .2}s">${star()}</span>`).join('')}</div>
     ${rw ? `<div class="gift${rw.big ? ' big' : ''}" id="gift">${rw.big ? `<span class="gift-ico gift-big emo">${rw.big}</span>` : ''}<span class="gift-ico emo">${rw.icon}</span>${rw.treat ? `<b>×${rw.treat}</b>` : ''}<span class="gift-to emo">${petRec().kind ? PET_KINDS[petRec().kind].icon : '🐾'}</span></div>` : ''}
     <div class="learned-row ${(words || []).length > 4 ? 'many' : 'few'}${(words || []).length > 6 ? ' lots' : ''}">${(words || []).map(w => `<button class="r-item" data-act="rhear" data-key="${w.key}"><span class="pic" aria-hidden="true">${pic(w, w.num > 10)}</span><b lang="en">${/^[a-z]{8,}$/i.test(say(w)) ? `<span class="lg">${say(w)}</span>` : say(w)}</b></button>`).join('')}</div></div></div>
     ${task ? `<button class="home-task" data-act="hometask" data-g="${GROUPS[stop.g].id}" data-n="${stop.gn}" lang="tr"><span class="emo" aria-hidden="true">🏠</span><span>Evde deneyin</span></button>` : ''}
@@ -12231,7 +12456,7 @@ function viewStop(i){
     // 10'dan büyük sayı: rakam (onlar mavi, birler turuncu) + onluk çerçeveler; kalıp cümle "Ten and three make thirteen!"
     const big = w.num > 10, nObj = w.num ? (big ? tensLine(w.num) : numObjLine(w.num)) : '';
     const numCard = () => big ? `<span class="numcard tencard"><span class="nc-top">${digitPV(w.num)}</span>${tensHTML(w.num, { cls: 'tc-frames' })}</span>` : `<span class="numcard"><span class="nc-top"><span class="digit" style="--d:${DIGIT_COLORS[(w.num - 1) % DIGIT_COLORS.length]}">${w.num}</span>${handsHTML(w.num)}</span><span class="nc-objs n${w.num}">${Array.from({ length: w.num }, (_, k) => `<span style="--k:${k}">${pic(WORD[NUM_OBJ[w.num]], true)}</span>`).join('')}</span></span>`;
-    b.innerHTML = tellHTML() + `<div class="act-main"><div class="teach lined${w.num ? ' num' : ''}${big ? ' tens2' : ''}"><button class="teach-pic${bg ? ' scened' : ''}" data-act="teachhear" aria-label="${say(w)}: tekrar dinle">${bg ? SCENES[bg]() : ''}${w.num ? numCard() : pic(w)}</button>
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="teach lined${w.num ? ' num' : ''}${big ? ' tens2' : ''}"><button class="teach-pic${bg ? ' scened' : ''}" data-act="teachhear" aria-label="${say(w)}: tekrar dinle">${bg ? SCENES[bg]() : ''}${w.num ? numCard() : (bg && WC && WC.body(w)) || pic(w)}</button>
       <span class="teach-word" lang="en">${say(w)}</span>${S.settings.showTr ? `<span class="teach-tr">${w.tr}</span>` : ''}<span class="teach-line" lang="en">${lineOf(w)}${nObj ? ` <b>${nObj}</b>` : ''}</span></div></div>` + goRow('Devam', true);
     T.bubble(word(w));
     const segs = [['en', phase === 0 ? vary('first', V_FIRST) : vary('next', V_NEXT)], ['en', A(say(w))], ['en', vary('sayit', V_SAYIT)], ['pause', 1500], ['en', A(say(w))], ['en', lineOf(w)]].concat(nObj ? [['en', nObj]] : []);
@@ -12477,7 +12702,7 @@ function viewStop(i){
     const P = stop.pages, N = P.length;
     const picsHTML = pg => { const n = pg.n || 1, cnt = (pg.e || []).length + (pg.w || []).length * n;
       const bg = pg.bg != null ? pg.bg : SB_BOOKBG[stop.id];
-      return `<span class="qa-show${cnt > 1 ? ' many' : ''}${bg ? ' book-scene' : ''}">${bg ? sceneBg(bg) : ''}${(pg.e || []).map(e => { const m = e.split('>'); return `<span class="qa-pic">${m[1] ? `<span class="prep p-in bk-in"><span class="emo pc">${m[1]}</span><span class="emo pb">${m[0]}</span></span>` : `<span class="emo">${e}</span>`}</span>`; }).join('')}${(pg.w || []).map(k => Array.from({ length: n }, () => `<span class="qa-pic">${pic(WORD[k])}</span>`).join('')).join('')}</span>`; };
+      return `<span class="qa-show${cnt > 1 ? ' many' : ''}${bg ? ' book-scene' : ''}">${bg ? sceneBg(bg) : ''}${(pg.e || []).map(e => { const m = e.split('>'); return `<span class="qa-pic">${m[1] ? `<span class="prep p-in bk-in"><span class="emo pc">${m[1]}</span><span class="emo pb">${m[0]}</span></span>` : ((bg && WC && WC.body({ e })) || `<span class="emo">${e}</span>`)}</span>`; }).join('')}${(pg.w || []).map(k => Array.from({ length: n }, () => `<span class="qa-pic">${(bg && WC && WC.body(WORD[k])) || pic(WORD[k])}</span>`).join('')).join('')}</span>`; };
     function cover(){
       const b = frame(bar(0, N));
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="teach qa-model book-cover"><span class="teach-pic"><span class="emo">${stop.icon}</span></span><span class="teach-word" lang="en">${stop.title}</span></div></div>` + goRow('Başla');
@@ -13453,7 +13678,7 @@ function viewStop(i){
             t.style.left = mv.to[0] + '%'; t.style.top = mv.to[1] + '%';
             if (mv.w) t.style.width = mv.w + '%';
             if (mv.r != null){ t.style.rotate = mv.r + 'deg'; if (Math.abs(mv.r) <= 45) t.style.transformOrigin = '0 -50%'; }
-            if (mv.z) t.style.zIndex = mv.z;
+            if (mv.z) t.style.zIndex = mv.z; if (mv.cls) mv.cls.split(' ').forEach(c => t.classList.add(c));
             if (mv.hide) T.later(() => t.classList.add('gone'), 1100);
           });
           (F.cue || []).forEach(c => act(c[0], c[1], c[2], c[3], c[4]));
@@ -13512,7 +13737,7 @@ function viewStop(i){
     let rw = pathFinish(stop.id);
     if (warm && S.warm !== today()){ S.warm = today(); const P = petRec(); P.treats += 1; save(); rw = { treat: 1, icon: '🦴' }; }   // ısınma: günde bir kez, 1 mama
     const b = frame(bar(99, 0));
-    b.innerHTML = tellHTML() + stopDoneHTML((warm || unit) ? stop : i, words, rw); fitLearned(b);
+    b.innerHTML = tellHTML() + stopDoneHTML((warm || unit) ? stop : i, words, rw); fitLearned(b); try { WC.fitDone(b); } catch (e) {}
     const calm = !!(stop.story && stop.story.calm);
     if (calm){ const a = $('#act'); if (a) a.classList.add('nightly'); const ic = $('.stop-done-ico', b); if (ic) ic.insertAdjacentHTML('afterend', '<p class="tale-end" lang="en">The end</p>'); }
     const moral = stop.type === 'adventure' && SB_MORAL[stop.id];
@@ -13528,6 +13753,7 @@ function viewStop(i){
     if (calm && DARK.on) darkStoryEnd(stop.id, said);
     T.demo = () => pointHand($('.big-round.go'));
   }
+  if (window.__bubu) window.__bubu.finish = finish;
   if (stop.type === 'chant') chant(); else if (stop.type === 'review') quiz(); else if (stop.type === 'qa') qa(); else if (stop.type === 'says') says(); else if (stop.type === 'book') book(); else if (stop.type === 'sort') sortGame(); else if (stop.type === 'count') countGame(); else if (stop.type === 'paint') paintGame(); else if (stop.type === 'adventure') adventure();
   else if (stop.type === 'touch') touchGame(); else if (stop.type === 'train') trainGame(); else if (stop.type === 'rocket') rocketGame(); else if (stop.type === 'cake') cakeGame(); else if (stop.type === 'pop') popGame(); else if (stop.type === 'song') songGame(); else if (stop.type === 'trace' || stop.type === 'ltrace') traceGame(); else if (stop.type === 'fill') fillGame(); else if (stop.type === 'hop') hopGame();
   else if (stop.type === 'shadow') shadowGame(); else if (stop.type === 'hide') hideGame(); else if (stop.type === 'dress') dressGame();
@@ -13624,6 +13850,450 @@ function allLines(){
   linesExtra().forEach(t => add(t, 'extra'));
   return L;
 }
+/* <sulu> suluboya denemesi: sahne, ışık huzmeleri, toz, yapraklar, kelebek, gökkuşağı yıldız, iniş tozu */
+const WC = (() => {
+  const scene = document.querySelector('.scene');
+  if (!scene) return null;
+  const mk = (cls) => { const d = document.createElement('div'); d.className = cls; scene.appendChild(d); return d; };
+  const bgs = { m: mk('wc-bg m on'), r: mk('wc-bg r'), p: mk('wc-bg p') };
+  mk('wc-veil');
+  const amb = document.createElement('canvas'); amb.id = 'wc-amb'; scene.appendChild(amb);
+  const fx = document.createElement('canvas'); fx.id = 'wc-fx'; fx.setAttribute('aria-hidden', 'true'); document.body.appendChild(fx);
+  const ac = amb.getContext('2d'), fc = fx.getContext('2d');
+  // yıldızların ortak boyaları (tek yerde, gizli olmayan bir svg içinde)
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  defs.setAttribute('width', '0'); defs.setAttribute('height', '0'); defs.setAttribute('aria-hidden', 'true'); defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  defs.innerHTML = '<defs><radialGradient id="wcs-halo"><stop offset="0" stop-color="#FFF6C8" stop-opacity=".85"/><stop offset=".35" stop-color="#FFE68A" stop-opacity=".35"/><stop offset="1" stop-color="#FFE68A" stop-opacity="0"/></radialGradient><radialGradient id="wcs-core" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="#FFFBE6"/><stop offset=".6" stop-color="#FFEB9C"/><stop offset="1" stop-color="#FFD45E"/></radialGradient></defs>';
+  document.body.appendChild(defs);
+  let W = 0, H = 0, slotsEl = null;
+  const size = () => {
+    W = innerWidth; H = innerHeight;
+    const dpr = Math.min(1.5, devicePixelRatio || 1);
+    [[amb, 1], [fx, dpr]].forEach(([c, d]) => { c.width = Math.floor(W * d); c.height = Math.floor(H * d); c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); });
+    fitSlots(true); fitTitles(); fitDone(); growCards();
+  };
+  size(); addEventListener('resize', size);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { document.querySelectorAll('#groups .gcard b').forEach(b => { delete b.dataset.wcfit; }); fitTitles(); });
+  const img = n => { const i = new Image(); i.src = 'art/wc-' + n + '.webp'; return i; };
+  const BFLY = img('butterfly');
+  const R = Math.random;
+  const motes = Array.from({ length: 26 }, () => ({ x: R() * W, y: R() * H, r: 1.6 + R() * 3.2, vx: .12 + R() * .22, vy: -.07 - R() * .16, ph: R() * 6.3, warm: R() > .35 }));
+  const petals = Array.from({ length: 7 }, () => ({ x: R() * W, y: R() * H, vx: .3 + R() * .4, vy: .22 + R() * .3, rot: R() * 6, vr: (R() - .5) * .04, s: 4.5 + R() * 4, col: ['#FFF8E7', '#FFD4DF', '#FFE79B', '#E9D5FF'][Math.floor(R() * 4)] }));
+  const bf = { x: W * .18, y: H * .3, tx: W * .8, ty: H * .24, vx: 0, vy: 0, wp: 0 };
+  let parts = [], flights = [], mode = 'm', night = false, px = 0, py = 0, tx = 0, ty = 0, raf = 0;
+
+  // Hangi ekrandayız: evcil dost odası, bölüm sonu kutlaması ya da çayır.
+  const isNight = () => {
+    const t = document.documentElement.getAttribute('data-theme');
+    return !!document.getElementById('dark-veil') || t === 'dark' || (t !== 'light' && matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  };
+  function pick(){
+    const app = document.getElementById('app');
+    const m = app && app.querySelector('.stop-done') ? 'p' : (current && current.name === 'pet') ? 'r' : 'm';
+    night = isNight();
+    if (m !== mode){ mode = m; Object.keys(bgs).forEach(k => bgs[k].classList.toggle('on', k === m)); }
+    document.body.classList.toggle('wc-room', m === 'r'); document.body.classList.toggle('wc-party', m === 'p');
+    fitSlots(); fitCover(); fitTitles(); fitDone(); growCards(); partyClash();
+    wake();
+  }
+  // Konu kartı adı iki satıra sığmazsa ("Sayı yazma 0–100") yazı biraz küçülür; kesilmez.
+  function fitTitles(){
+    document.querySelectorAll('#groups .gcard b').forEach(b => {
+      const key = innerWidth + 'x' + innerHeight; if (b.dataset.wcfit === key) return; b.dataset.wcfit = key;
+      b.style.fontSize = '';
+      // "1–10" gibi aralıklar satır sonunda bölünmesin ("Sayılar 1–" / "10" olmasın).
+      const tw = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); for (let t; (t = tw.nextNode());) if (/\d–\d/.test(t.data)) t.data = t.data.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2');
+      // Taşma = kelime kutudan geniş ya da satır sayısı izin verileni (line-clamp) aşıyor. Harf kuyrukları sayılmaz.
+      const over = () => {
+        if (b.scrollWidth > b.clientWidth + 1) return true;
+        const c = getComputedStyle(b), lh = parseFloat(c.lineHeight) || parseFloat(c.fontSize) * 1.2;
+        const max = c.webkitLineClamp && c.webkitLineClamp !== 'none' ? +c.webkitLineClamp : Math.max(1, Math.round(b.clientHeight / lh));
+        const r = document.createRange(); r.selectNodeContents(b); const tops = new Set();
+        for (const q of r.getClientRects()) if (q.width > 1) tops.add(Math.round(q.top / 4));
+        return tops.size > max;
+      };
+      let fs = parseFloat(getComputedStyle(b).fontSize), n = 0;
+      while (over() && fs > 10 && n++ < 14){ fs -= .5; b.style.fontSize = fs + 'px'; }
+    });
+  }
+  // Çok sayfalı hikâyede yuvarlaklar araya sığmazsa (gece masalında ay düğmesi de var) ince bir ilerleme çubuğuna dönüşür.
+  function fitSlots(force){
+    const s = document.querySelector('.act-mid .slots');
+    if (!s || (s === slotsEl && !force)) return;
+    slotsEl = s; s.classList.remove('wc-bar');
+    if (s.scrollWidth > s.clientWidth + 1) s.classList.add('wc-bar');
+  }
+  // Bölüm sonu ekranı gerçekten kalan yüksekliğe sığar (iPhone'da alttaki güvenli alan, tarayıcı çubukları dahil):
+  // taşarsa adım adım sıkışır (kelimeler tek sıra, kupa küçülür, düğmeler küçülür), yine de sığmazsa bütünüyle küçülür.
+  function fitDone(root){
+    const DFIT = ['wcd1', 'wcd2', 'wcd3', 'wcd4'];
+    const sb = (root && root.id === 'sb') ? root : document.querySelector('#sb'); if (!sb) return;
+    const dm = sb.querySelector('.done-main'); if (!dm) return;
+    sb.classList.remove(...DFIT); dm.style.zoom = '';
+    const over = () => sb.scrollHeight - sb.clientHeight > 1;
+    if (!over()) return;
+    if (innerHeight >= innerWidth) for (const c of DFIT){ sb.classList.add(c); if (!over()) return; }
+    const rest = sb.scrollHeight - dm.offsetHeight, k = (sb.clientHeight - rest - 2) / dm.offsetHeight;
+    if (k < 1) dm.style.zoom = Math.max(.55, k).toFixed(3);
+  }
+  // Tek kartlı ekranlar (kelime kartı, resimli kitap sayfası, örnek kart) boş kalan alanı doldurur:
+  // kitap sahnesi yükselir, kart orantılı büyür (ölçü ekrandan değil, gerçekten kalan alandan alınır).
+  function growCards(){
+    const canScale = !!(window.CSS && CSS.supports && CSS.supports('scale', '1.2'));
+    const main = document.querySelector('#sb > .act-main');
+    if (!main || main.classList.contains('done-main') || main.children.length !== 1) return;
+    const card = main.firstElementChild; if (!card.classList.contains('teach')) return;
+    const scene = card.querySelector('.book-scene');
+    card.style.scale = ''; if (scene){ scene.style.height = ''; scene.style.fontSize = ''; }
+    if (innerHeight < innerWidth) return;
+    const M = main.getBoundingClientRect(); if (M.height < 60) return;
+    // ölçüler düzen boyutlarından (offset) alınır: kartın giriş/sallanma animasyonu hesabı bozmaz
+    if (scene){
+      const sw = scene.offsetWidth, sh = scene.offsetHeight, free = M.height - card.offsetHeight - 16;
+      if (free > 24 && sh > 20){
+        const h = Math.min(sw * .8, sh + free), fs = parseFloat(getComputedStyle(scene).fontSize);
+        scene.style.height = h.toFixed(1) + 'px'; scene.style.fontSize = Math.min(fs * h / sh, fs * 1.6).toFixed(1) + 'px';
+      }
+    }
+    if (!canScale) return;
+    const R = card.getBoundingClientRect(), w = card.offsetWidth, hh = card.offsetHeight; if (!w || !hh) return;
+    const cx = R.left + R.width / 2, cy = R.top + R.height / 2;
+    const s = Math.min(1.5, (cx - M.left) / (w / 2), (M.right - cx) / (w / 2), (cy - M.top) / (hh / 2), (M.bottom - cy) / (hh / 2)) * .97;
+    if (s > 1.04) card.style.scale = s.toFixed(3);
+  }
+  // Kutlama Nini'si yer bulamayıp Nini'nin konuşma balonunun arkasına kayarsa gösterilmez (üstteki Nini zaten seviniyor).
+  function partyClash(){
+    const q = document.querySelector('.party.stay.float'), t = document.querySelector('.tell'); if (!q || !t) return;
+    const a = q.getBoundingClientRect(), b = t.getBoundingClientRect();
+    if (a.top < b.bottom - 4 && a.bottom > b.top && a.right > b.left && a.left < b.right) q.style.visibility = 'hidden';
+  }
+  // Kapak ekranın yarısında kalmasın: kapak resmi boş kalan yüksekliği doldurur (sahne kırpılır, kamera karakterlere bakar).
+  function fitCover(){
+    const sb = document.querySelector('.sb.sb-cover'); if (!sb) return;
+    const jk = sb.querySelector('.sb-jacket'), pl = jk && jk.querySelector('.sb-plate'), cam = pl && pl.querySelector('.sb-cam');
+    if (!cam || pl.dataset.wcfit) return;
+    if (matchMedia('(orientation:landscape) and (max-height:540px)').matches) return;
+    pl.dataset.wcfit = '1';
+    const ctl = sb.querySelector('.sb-ctl');
+    const free = sb.clientHeight - jk.offsetHeight - (ctl ? ctl.offsetHeight : 0) - 28;
+    if (free > 40){
+      let lo = 100, hi = 0;
+      const add = (x, ww) => { if (x > -5 && x < 105){ lo = Math.min(lo, Math.max(0, x - ww / 2)); hi = Math.max(hi, Math.min(100, x + ww / 2)); } };
+      // Kapakta karakterler ve eşyalar kırpılmaz; kenardaki süs ağaçları, çiçekler, bulutlar kırpılabilir.
+      let cv = null; try { const st = current && current.name === 'stop' && PATH[current.arg]; cv = st && st.story && st.story.cover; } catch (e) {}
+      if (cv && cv.a) cv.a.forEach(q => { const k = String(q[0]); if (k === 'H' || SB_ALIVE.indexOf(k) > -1 || !/tree|bush|flower|cloud|grass|fence|sign|🌳|🌲|🌴|🌷|🌸|🌼|🌻|🌿|☁|✨|⭐|🍄|🪨/.test(k)) add(q[1], q[3]); });
+      else cam.querySelectorAll('.sb-a').forEach(q => add(parseFloat(q.style.left), parseFloat(q.style.width) || 10));
+      if (lo > hi){ lo = 0; hi = 100; }
+      const bh = pl.offsetHeight - pl.clientHeight, w = pl.clientWidth, base = w * .75;
+      // Kenarda yarım kalacak küçük öğe (yıldız, çiçek) varsa çerçeve onu da içine alır; yarım yıldız görünmez.
+      const small = cv && cv.a ? cv.a.filter(q => !(q[4] || {}).hid && q[3] <= 30) : [];
+      for (let it = 0; it < 4; it++){
+        const z0 = Math.min(1.8, 100 / Math.max(45, hi - lo), (base + free) / base); if (z0 < 1.05) break;
+        const cw0 = w * z0, c0 = (lo + hi) / 200 * cw0, o0 = Math.max(w - cw0, Math.min(0, w / 2 - c0)), v0 = -o0 / cw0 * 100, v1 = (w - o0) / cw0 * 100;
+        let grow = false;
+        small.forEach(q => { const L = q[1] - q[3] / 2, R = q[1] + q[3] / 2; if (R <= 0 || L >= 100) return;
+          if ((L < v0 - .1 && R > v0 + .1) || (R > v1 + .1 && L < v1 - .1)){ lo = Math.min(lo, Math.max(0, L)); hi = Math.max(hi, Math.min(100, R)); grow = true; } });
+        if (!grow) break;
+      }
+      const z = Math.min(1.8, 100 / Math.max(45, hi - lo), (base + free) / base);
+      if (z < 1.05){ moon(sb); return; }
+      const cw = w * z, c = (lo + hi) / 200 * cw, off = Math.max(w - cw, Math.min(0, w / 2 - c));
+      pl.classList.add('zoom'); pl.style.height = (base * z + bh) + 'px'; cam.style.width = cw + 'px'; cam.style.left = off + 'px';
+    }
+    moon(sb);
+  }
+  // Uzun (dikey) resimde ay kenardan taşıp yarım kalmasın: ay görünen alanın içine kaydırılır.
+  function moon(root){
+    (root || document).querySelectorAll('.sb-plate > .sb-stars').forEach(svg => {
+      const pl = svg.parentElement, A = pl.clientWidth / Math.max(1, pl.clientHeight);
+      const cs = [...svg.querySelectorAll('circle')].filter(c => +c.getAttribute('r') >= 4);
+      const disc = cs.find(c => c.getAttribute('r') === '23'); if (!disc) return;
+      const q0 = +disc.getAttribute('cx');
+      let dx = 0, lo = 0, hi = 400;
+      if (A < 4 / 3){ lo = 200 - 150 * A; hi = 200 + 150 * A; dx = Math.max(lo + 36, Math.min(hi - 36, q0)) - q0; }
+      const put = d => cs.forEach(c => c.setAttribute('transform', `translate(${d.toFixed(1)} 0)`));
+      put(dx);
+      // Gece gökyüzünde gündüz güneşi ayın arkasından görünmesin.
+      pl.querySelectorAll('.sb-bg .sb-sun').forEach(g => { g.style.visibility = 'hidden'; });
+      const stEls = [...pl.querySelectorAll('.sb-a.wc-st')], tg = e => e.querySelector(':scope > .in') || e;
+      stEls.forEach(e => { tg(e).style.translate = ''; });
+      // Ay bir yıldızın üstüne binmesin: görünen alanda en yakın boş yere kayar.
+      const stars = stEls.map(e => e.getBoundingClientRect()).filter(r => r.width > 0);
+      if (stars.length){
+        const hit = () => { const d = disc.getBoundingClientRect(), m = 4; return stars.some(r => r.right > d.left - m && r.left < d.right + m && r.bottom > d.top - m && r.top < d.bottom + m); };
+        if (hit()){
+          let ok = false;
+          for (let k = 1; k <= 30 && !ok; k++) for (const sg of [1, -1]){ const d = dx + sg * k * 8, q = q0 + d; if (q < lo + 30 || q > hi - 30) continue; put(d); if (!hit()){ dx = d; ok = true; break; } }
+          if (!ok){
+            put(dx);
+            // Boş yer yoksa ayın üstündeki yıldız ayın dışına, en yakın yöne itilir.
+            const d = disc.getBoundingClientRect(), cx = d.left + d.width / 2, cy = d.top + d.height / 2, R = d.width / 2;
+            stEls.forEach(e => { const r = e.getBoundingClientRect(); if (!r.width) return;
+              const sx = r.left + r.width / 2, sy = r.top + r.height / 2, need = R + r.width * .42 + 4; let vx = sx - cx, vy = sy - cy, L = Math.hypot(vx, vy);
+              if (L >= need) return; if (L < 1){ vx = 0; vy = -1; L = 1; }
+              // Yön: önce dışa doğru; yıldız resmin dışına taşacaksa ya da başka yıldıza binecekse başka bir yön.
+              const pb = pl.getBoundingClientRect(), x0 = pb.left + pl.clientLeft, y0 = pb.top + pl.clientTop, hw = r.width / 2 + 2;
+              const others = stEls.filter(o => o !== e).map(o => o.getBoundingClientRect()).filter(o => o.width).map(o => [o.left + o.width / 2, o.top + o.height / 2]);
+              const a0 = Math.atan2(vy, vx); let best = null;
+              for (let j = 0; j < 12 && !best; j++){ const an = a0 + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * Math.PI / 6, nx = cx + Math.cos(an) * need, ny = cy + Math.sin(an) * need;
+                if (nx - hw < x0 || nx + hw > x0 + pl.clientWidth || ny - hw < y0 || ny + hw > y0 + pl.clientHeight) continue;
+                if (others.some(([ox, oy]) => Math.hypot(ox - nx, oy - ny) < r.width * .9)) continue;
+                best = [nx - sx, ny - sy]; }
+              if (!best){ const k = (need - L) / L; best = [vx * k, vy * k]; }
+              tg(e).style.translate = best[0].toFixed(1) + 'px ' + best[1].toFixed(1) + 'px'; });
+          }
+        }
+      }
+    });
+  }
+  let pq = 0;
+  const pickSoon = () => { if (!pq) pq = requestAnimationFrame(() => { pq = 0; pick(); }); };
+  try { new MutationObserver(pickSoon).observe(document.getElementById('app'), { childList: true, subtree: true }); } catch (e) {}
+  try { new MutationObserver(pickSoon).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
+  pick();
+
+  // Parmak nereye dokunursa sahne hafifçe kayar, Nini o yana eğilir.
+  let lean = 0;
+  const look = e => {
+    const x = e.clientX, y = e.clientY; if (x == null) return;
+    tx = (x / (W || 1) - .5); ty = (y / (H || 1) - .5);
+    const l = Math.round(tx * 5);
+    if (l !== lean){ lean = l; document.querySelectorAll('.wcn').forEach(n => n.style.setProperty('--wc-lean', l + 'deg')); }
+    wake();
+  };
+  addEventListener('pointerdown', look, { passive: true });
+
+  function dust(x, y, n){ for (let i = 0; i < (n || 7); i++){ const s = i % 2 ? 1 : -1, sp = 1.1 + R() * 2.4; parts.push({ k: 'd', x: x + (R() - .5) * 26, y: y + (R() - .5) * 6, vx: s * sp, vy: -.35 - R() * 1.3, r: 6 + R() * 7, life: 1, dec: .03 }); } wake(); }
+  function sparkles(x, y, n){ for (let i = 0; i < (n || 10); i++){ const a = Math.PI * 2 * i / (n || 10) + R() * .4, sp = 1.3 + R() * 2.6; parts.push({ k: 's', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.1, s: 5 + R() * 6, rot: R() * 3, life: 1, dec: .026 }); } wake(); }
+  function flight(x0, y0, x1, y1, done){ flights.push({ x0, y0, x1, y1, mx: (x0 + x1) / 2, my: Math.min(y0, y1) - 100, t0: performance.now(), dur: 600, trail: [], done }); wake(); }
+
+  function star4(c, x, y, r, rot, col){
+    c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = col; c.beginPath();
+    for (let i = 0; i < 8; i++){ const q = i % 2 ? r * .28 : r, a = i * Math.PI / 4; i ? c.lineTo(Math.cos(a) * q, Math.sin(a) * q) : c.moveTo(Math.cos(a) * q, Math.sin(a) * q); }
+    c.closePath(); c.fill(); c.restore();
+  }
+  function star5(c, x, y, r, rot){
+    c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = '#FFD23F'; c.strokeStyle = '#9C5F0B'; c.lineWidth = 2.2; c.lineJoin = 'round'; c.beginPath();
+    for (let i = 0; i < 10; i++){ const q = i % 2 ? r * .46 : r, a = -Math.PI / 2 + i * Math.PI / 5; i ? c.lineTo(Math.cos(a) * q, Math.sin(a) * q) : c.moveTo(Math.cos(a) * q, Math.sin(a) * q); }
+    c.closePath(); c.fill(); c.stroke(); c.restore();
+  }
+
+  // Ses: kayıtlı klipler bir çözümleyiciden geçer; Nini'nin gagası sesin gücü eşiği aşınca açılır.
+  let an = null, abuf = null, vmode = 0, mouth = false, lvl = 0, slow = 0, mouthAt = 0;
+  function tap(ctx){
+    try {
+      if (!an || an.context !== ctx){ an = ctx.createAnalyser(); an.fftSize = 1024; an.connect(ctx.destination); abuf = new Uint8Array(an.fftSize); }
+      return an;
+    } catch (e) { return null; }
+  }
+  function setMouth(o){
+    if (o === mouth) return; mouth = o; mouthAt = performance.now();
+    const els = o ? document.querySelectorAll('.wcn:not(.sb-nini), .sb-a.c-talk .wcn') : document.querySelectorAll('.wcn.mo');
+    els.forEach(n => n.classList.toggle('mo', o));
+  }
+  // v: 0 sessiz, 1 kayıtlı klip çalıyor, 2 cihaz sesi konuşuyor
+  function voice(v){
+    vmode = v; lvl = 0; slow = 0;
+    document.body.classList.toggle('wc-voice', v > 0); document.body.classList.toggle('wc-tts', v === 2);
+    if (v !== 1) setMouth(false);
+    wake();
+  }
+  function mouthTick(now){
+    if (vmode !== 1 || !an){ return; }
+    an.getByteTimeDomainData(abuf);
+    let s = 0; for (let i = 0; i < abuf.length; i++){ const d = (abuf[i] - 128) / 128; s += d * d; }
+    const rms = Math.sqrt(s / abuf.length);
+    // hızlı ve yavaş ses zarfı: hece başında hızlı zarf yavaşı geçer (gaga açılır), hece arasında düşer (kapanır)
+    lvl = Math.max(rms, lvl * .72); slow = slow * .93 + rms * .07;
+    if (now - mouthAt > 60){
+      if (!mouth && lvl > .04 && lvl > slow * 1.08) setMouth(true);
+      else if (mouth && (lvl < .022 || lvl < slow * .78 || now - mouthAt > 260)) setMouth(false);
+    }
+  }
+
+  const BANDS = ['#FF6B8B', '#FFB347', '#FFE259', '#7CE068', '#6EC6FF', '#C59BFF'];
+  const ambOn = () => !reduced && !document.body.classList.contains('focus-mode');
+  let lastAmb = 0, ambDrawn = false, lpx = 0, lpy = 0;
+  function frame(now){
+    raf = 0;
+    if (document.hidden) return;
+    mouthTick(now);
+    const t = now * .001, on = ambOn();
+    // derinlik: arka plan parmağın tersine birkaç piksel kayar (yalnızca değişince yazılır)
+    if (on){
+      px += (-tx * 18 - px) * .05; py += (-ty * 10 - py) * .05;
+      if (Math.abs(px - lpx) > .08 || Math.abs(py - lpy) > .08){ lpx = px; lpy = py; bgs[mode].style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) scale(1.03)`; }
+    }
+    if (!on){ if (ambDrawn){ ac.clearRect(0, 0, W, H); ambDrawn = false; } }
+    else if (now - lastAmb >= 32){
+    lastAmb = now; ambDrawn = true;
+    ac.clearRect(0, 0, W, H);
+      if (night){
+        for (const m of motes){
+          m.x += Math.sin(t * .6 + m.ph) * .3; m.y += Math.cos(t * .5 + m.ph) * .2;
+          const a = .2 + .7 * (.5 + .5 * Math.sin(t * 1.9 + m.ph));
+          star4(ac, m.x, m.y, m.r * 1.5, 0, `rgba(255,238,160,${a.toFixed(2)})`);
+        }
+      } else if (mode !== 'p'){
+        // ılık ışık huzmeleri
+        const nb = mode === 'r' ? 2 : 3;
+        for (let i = 0; i < nb; i++){
+          const bx = (mode === 'r' ? W * .25 : W * .16) + i * W * .27 + Math.sin(t * .35 + i) * 22;
+          const g = ac.createLinearGradient(bx, 0, bx + 140, H * .85);
+          g.addColorStop(0, `rgba(255,248,205,${(.15 + Math.sin(t * .6 + i) * .04).toFixed(3)})`); g.addColorStop(1, 'rgba(255,248,205,0)');
+          ac.fillStyle = g; ac.beginPath(); ac.moveTo(bx - 40, 0); ac.lineTo(bx + 70, 0); ac.lineTo(bx + 240, H); ac.lineTo(bx + 40, H); ac.closePath(); ac.fill();
+        }
+        // havada süzülen ışık tozları
+        for (const m of motes){
+          m.x += m.vx + Math.sin(t * .9 + m.ph) * .2; m.y += m.vy + Math.cos(t * .7 + m.ph) * .14;
+          if (m.x > W + 10) m.x = -10; if (m.y < -10){ m.y = H + 10; m.x = R() * W; }
+          const a = .3 + .36 * (.5 + .5 * Math.sin(t * 2.1 + m.ph));
+          ac.fillStyle = m.warm ? `rgba(255,245,190,${a.toFixed(2)})` : `rgba(255,255,255,${a.toFixed(2)})`;
+          ac.beginPath(); ac.arc(m.x, m.y, m.r, 0, 6.3); ac.fill();
+        }
+        if (mode === 'm'){
+          for (const p of petals){
+            p.x += p.vx + Math.sin(t + p.rot) * .3; p.y += p.vy; p.rot += p.vr;
+            if (p.x > W + 16 || p.y > H + 16){ p.x = R() * W * .7; p.y = -12; }
+            ac.save(); ac.translate(p.x, p.y); ac.rotate(p.rot); ac.fillStyle = p.col; ac.globalAlpha = .75;
+            ac.beginPath(); ac.ellipse(0, 0, p.s, p.s * .55, 0, 0, 6.3); ac.fill(); ac.restore();
+          }
+          // kelebek: hedefe doğru yumuşak uçuş, kanat çırpma
+          if (BFLY.complete && BFLY.naturalWidth){
+            const dx = bf.tx - bf.x, dy = bf.ty - bf.y, d = Math.hypot(dx, dy);
+            if (d < 28){ bf.tx = W * (.1 + R() * .8); bf.ty = H * (.12 + R() * .5); }
+            bf.vx += dx / Math.max(40, d) * .12; bf.vy += dy / Math.max(40, d) * .12 + Math.sin(t * 5.2) * .07;
+            bf.vx *= .96; bf.vy *= .96; bf.x += bf.vx; bf.y += bf.vy; bf.wp += .24;
+            const flap = .3 + .7 * Math.abs(Math.cos(bf.wp)), bs = Math.min(44, W * .1);
+            ac.save(); ac.translate(bf.x, bf.y); ac.rotate(Math.atan2(bf.vy, bf.vx) * .3); ac.scale(flap * (bf.vx < 0 ? -1 : 1), 1);
+            ac.drawImage(BFLY, -bs / 2, -bs / 2, bs, bs); ac.restore();
+          }
+        }
+      }
+    }
+    // gökkuşağı izli yıldız uçuşları + toz + ışıltılar
+    if (fxDrawn || flights.length || parts.length){ fc.clearRect(0, 0, W, H); fxDrawn = flights.length + parts.length > 0; }
+    for (let i = flights.length - 1; i >= 0; i--){
+      const f = flights[i], u = Math.min(1, (now - f.t0) / f.dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, v = 1 - e;
+      const x = v * v * f.x0 + 2 * v * e * f.mx + e * e * f.x1, y = v * v * f.y0 + 2 * v * e * f.my + e * e * f.y1;
+      f.trail.push({ x, y }); if (f.trail.length > 18) f.trail.shift();
+      if (f.trail.length > 2) BANDS.forEach((col, bi) => {
+        fc.save(); fc.strokeStyle = col; fc.lineCap = 'round'; fc.lineWidth = 4.5; fc.globalAlpha = .72; fc.beginPath();
+        f.trail.forEach((q, k) => { const o = (bi - 2.5) * 3.4; k ? fc.lineTo(q.x, q.y + o) : fc.moveTo(q.x, q.y + o); });
+        fc.stroke(); fc.restore();
+      });
+      fc.save(); fc.shadowColor = 'rgba(255,210,63,.9)'; fc.shadowBlur = 14; star5(fc, x, y, 15 + Math.sin(u * Math.PI) * 7, u * Math.PI * 2.2); fc.restore();
+      if (R() < .6) parts.push({ k: 's', x, y, vx: (R() - .5) * 2, vy: (R() - .5) * 2, s: 4 + R() * 4, rot: R() * 3, life: 1, dec: .04 });
+      if (u >= 1){ flights.splice(i, 1); try { f.done && f.done(); } catch (er) {} }
+    }
+    for (let i = parts.length - 1; i >= 0; i--){
+      const p = parts[i]; p.x += p.vx; p.y += p.vy; p.life -= p.dec;
+      if (p.life <= .02){ parts.splice(i, 1); continue; }
+      fc.save(); fc.globalAlpha = Math.max(0, p.life);
+      if (p.k === 'd'){ p.vx *= .94; p.vy *= .94; p.r += .33; fc.fillStyle = 'rgba(250,240,215,.72)'; fc.beginPath(); fc.arc(p.x, p.y, p.r, 0, 6.3); fc.fill(); }
+      else { p.vx *= .95; p.vy *= .95; p.rot += .08; star4(fc, p.x, p.y, p.s * p.life, p.rot, '#FFF3A8'); }
+      fc.restore();
+    }
+    if (on || flights.length || parts.length || vmode === 1 || fxDrawn) wake();
+  }
+  let fxDrawn = false;
+  function wake(){ if (!raf && !document.hidden) raf = requestAnimationFrame(frame); }
+  document.addEventListener('visibilitychange', wake);
+  wake();
+
+  // Dokunulan kartta suluboya halka
+  addEventListener('pointerdown', e => {
+    if (reduced) return;
+    const b = e.target && e.target.closest && e.target.closest('.pick,.item,.r-item,.gcard,.feature,.adopt-card,.pet-do,.home-task');
+    if (!b || b.classList.contains('drag-ghost')) return;
+    if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
+    const r = document.createElement('span'); r.className = 'wc-rip'; r.setAttribute('aria-hidden', 'true'); b.appendChild(r);
+    setTimeout(() => r.remove(), 650);
+  }, { passive: true });
+
+  // Sürüklenen kart, hızına göre hafifçe yana yatar; bırakınca düzelir.
+  // Eğim, kartın kendi transform'unun sonuna eklenir (merkezi etrafında döner); ayrı "rotate" özelliği
+  // kaydırmadan önce uygulandığı için kartı parmaktan uzaklaştırıyordu.
+  let lx = null, tilt = 0, tq = 0;
+  addEventListener('pointermove', e => {
+    if (!document.querySelector('.drag-ghost')){ lx = null; tilt = 0; return; }
+    if (lx != null) tilt += (Math.max(-12, Math.min(12, (e.clientX - lx) * .9)) - tilt) * .35;
+    lx = e.clientX;
+    if (!tq) tq = requestAnimationFrame(() => {
+      tq = 0; const g = document.querySelector('.drag-ghost'); if (!g || lx == null) return;
+      const t = g.style.transform.replace(/\s*rotate\([^)]*\)/g, '');
+      if (/translate/.test(t)) g.style.transform = t + ' rotate(' + tilt.toFixed(1) + 'deg)';
+    });
+  }, { passive: true });
+  const unTilt = () => { lx = null; tilt = 0; };
+  addEventListener('pointerup', unTilt, { passive: true }); addEventListener('pointercancel', unTilt, { passive: true });
+
+  // Sahneli kelime kartı için tam boy çizim: yüz emojisi yerine hikâyelerdeki ayakta duran hayvan/eşya.
+  const FULL = { '🐶': '🐕', '🐱': '🐈', '🐮': '🐄', '🐷': '🐖', '🐴': '🐎', '🐰': '🐇', '🐭': '🐁', '🐵': '🐒', '🐤': '🐥', '🐣': '🐥', '🐲': '🐉', '🌞': '☀' };
+  function body(w){
+    if (!w || !w.e || typeof SBART === 'undefined') return '';
+    const e = String(w.e).replace(/\uFE0F/g, ''), k = FULL[e] || e, m = SBART[k];
+    if (!m) return '';
+    return `<span class="sb-i wc-body" style="--sa:url(art/s${m[0]}.webp);--sx:${m[1]};--sy:${m[2]}">${k}</span>`;
+  }
+  // Masal sayfası: yakınlaştırma karakterleri kırpacaksa resim yine de boş kalan yüksekliği doldurur (gök ve çimen uzar, karakterler yerinde).
+  function stretch(sb){
+    if (!sb || !sb.isConnected || matchMedia('(orientation:landscape) and (max-height:540px)').matches) return;
+    const pl = sb.querySelector('.sb-plate'), cam = pl && pl.querySelector('.sb-cam'), box = sb.querySelector('.sb-text'), ctl = sb.querySelector('.sb-ctl');
+    if (!cam || !box) return;
+    const free = sb.clientHeight - pl.offsetHeight - Math.max(box.offsetHeight, ctl ? ctl.offsetHeight : 0) - 16;
+    const add = Math.min(free, pl.offsetWidth * 1.38 - pl.offsetHeight);
+    if (add < 24) return;
+    if (!pl.classList.contains('zoom')){ cam.style.width = pl.clientWidth + 'px'; cam.style.left = '0px'; pl.classList.add('zoom'); }
+    pl.style.height = (pl.offsetHeight + add) + 'px';
+  }
+  // Nini'nin giydikleri: eski çizime göre yerleştirilmiş şapka, mont, bot, eldiven yeni Nini'nin ölçülerine taşınır.
+  // (mont başı değil gövdeyi örter; bot ve eldiven çift olur). Konumlar sahne yüzdesi; Nini kutusu kare, sahne 4:3.
+  const WEAR = { '🎩': 'hat', '👒': 'hat', '🧥': 'coat', '👟': 'feet', '👢': 'feet', '🧤': 'gloves' };
+  const WG = { hat: [.17, .5], coat: [.05, .74], feet: [.035, .56], gloves: [-.17, 1.02] };   // [ayak noktası: Nini ayağından kayma (Nini boyu), genişlik (Nini eni)]
+  const wgeo = (k, x, y, w) => { const g = WG[k], hb = w * 4 / 3; return [x, +(k === 'hat' ? y - hb + g[0] * hb : y + g[0] * hb).toFixed(1), +(w * g[1]).toFixed(1)]; };
+  function wearFit(){
+    try { PATH.forEach(st => { const S = st.story; if (!S) return;
+      [].concat(S.pages || [], S.cover ? [S.cover] : []).forEach(pg => {
+        const owl = (pg.a || []).find(a => a[0] === '🦉'); if (!owl) return;
+        const worn = {}, near = a => Math.abs(a[1] - owl[1]) <= 3 && a[2] - owl[2] > -40 && a[2] - owl[2] < 8;
+        (pg.a || []).forEach(a => { const k = WEAR[a[0]]; if (!k || !near(a)) return;
+          const g = wgeo(k, owl[1], owl[2], owl[3]); a[1] = g[0]; a[2] = g[1]; a[3] = g[2];
+          const o = a[4] = Object.assign({}, a[4]); o.cls = ((o.cls || '') + ' wc-w wc-w-' + k).trim(); if (o.id && o.id !== 'bubu') worn[o.id] = k; });
+        const F = pg.find, it = F && (pg.a || []).find(a => a[4] && a[4].id === F.id);
+        if (F && F.move && F.move.to && it && WEAR[it[0]] && Math.abs(F.move.to[0] - owl[1]) <= 3){
+          const k = WEAR[it[0]], g = wgeo(k, owl[1], owl[2], owl[3]); F.move.to = [g[0], g[1]]; F.move.w = g[2]; F.move.cls = 'wc-w wc-w-' + k; }
+        (pg.c || []).forEach(c => { if (c[2] !== 'to' || !worn[c[1]]) return;
+          const b = (pg.c || []).find(d => d[0] === c[0] && d[1] === 'bubu' && d[2] === 'to'); if (!b) return;
+          const g = wgeo(worn[c[1]], b[3], b[4], b[5] || owl[3]); c[3] = g[0]; c[4] = g[1]; c[5] = g[2]; });
+      }); }); } catch (e) {}
+  }
+  wearFit();
+  // Hikâye sayfası yakınlaşınca resmin kenarında yarım kalan küçük eşya (ayakkabı, çorap, ekmek…) ya tamamen
+  // kadraja girer ya da hiç görünmez: kenara değenler aralığa katılır, kamera biraz geri çekilir.
+  const SCENERY = /tree|bush|flower|cloud|grass|fence|sign|🌳|🌲|🌴|🌷|🌸|🌼|🌻|🌿|☁|🌧|✨|⭐|🍄|🪨|🌾|🏠|🏡|🏫|🏰|⛺|🌈|🌙|🌊|⛰|🏔|💧|❄/;
+  function edge(pg, r, w, zH){
+    if (!pg || !pg.a || !r) return r;
+    r = r.slice();
+    for (let it = 0; it < 4; it++){
+      const z = Math.max(1, Math.min(zH, 100 / Math.max(40, r[1] - r[0]), 1.9)); if (z < 1.03) return r;
+      const cw = w * z, c = (r[0] + r[1]) / 200 * cw, off = Math.max(w - cw, Math.min(0, w / 2 - c));
+      const v0 = -off / cw * 100, v1 = (w - off) / cw * 100;
+      let grow = false;
+      pg.a.forEach(a => {
+        const o = a[4] || {}, k = String(a[0]);
+        if (o.hid || k === 'hot' || k === 'H' || a[3] > 30 || (SCENERY.test(k) && a[3] > 12)) return;   // küçük süs (mantar, yıldız) de yarım kalmasın
+        const L = a[1] - a[3] / 2, R = a[1] + a[3] / 2;
+        if (R <= 0 || L >= 100) return;
+        if ((L < v0 - .1 && R > v0 + .1) || (R > v1 + .1 && L < v1 - .1)){ r[0] = Math.min(r[0], Math.max(0, L)); r[1] = Math.max(r[1], Math.min(100, R)); grow = true; }
+      });
+      if (!grow) break;
+    }
+    return r;
+  }
+  return { dust, sparkles, flight, pick, tap, voice, moon, body, stretch, edge, fitDone };
+})();
+/* </sulu> */
 window.__bubu = { sayac: SAYAC, special: d => { const X = specialNow(d ? new Date(d) : undefined); return X ? X.id : null; }, native: NATIVE, party: partyNini, nini: owlSVG, niniDo, go, doneHTML: i => stopDoneHTML(i, [], null), lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, lines79b, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
@@ -13716,7 +14386,7 @@ const ACT = {
   group(t){ sfx.tap(); go('group', t.dataset.g); },
   close(){ closeModal(); },
   again(){ go(current.name, current.arg); },
-  owl(t){ const o = t.querySelector('.owl'); retrigger(o, 'cheer'); sfx.flip(); speak(pickOne(HELLOS)); const g = $('#greet'); if (g) g.textContent = greet(); },
+  owl(t){ const o = t.querySelector('.owl'); niniDo(o, 'cheer'); sfx.flip(); speak(pickOne(HELLOS)); const g = $('#greet'); if (g) g.textContent = greet(); },
   set(t){
     const k = t.dataset.k; let v = t.dataset.v;
     if (v === 'true') v = true; else if (v === 'false') v = false;
