@@ -2,7 +2,8 @@
 """Hikâye resimlerini Gemini görüntü modeliyle çizer, arka planı siler.
 
 Kullanım: python3 resim-uret.py resim-is.json cikti
-  iş dosyası: {"ad": ..., "model": "" (boşsa en yeni flash görüntü modeli seçilir), "satir": [{"k": anahtar, "p": istem}]}
+  iş dosyası: {"ad": ..., "model": "" (boşsa en yeni flash görüntü modeli seçilir), "oran": "1:1", "satir": [{"k": anahtar, "p": istem}]}
+  satırda isteğe bağlı: "g": örnek resim (depo köküne göre yol; model bu düzeni yeniden çizer), "oran": "4:3", "kes": false (arka plan silinmez)
 Çıktı: cikti/ham/NNN.png (gri arka planlı), cikti/kes/NNN.png (saydam), cikti/liste.json
 Anahtar GEMINI_API_KEY ortam değişkeninden okunur (GitHub gizli değişkeni).
 """
@@ -48,14 +49,18 @@ print('Seçilen model:', MODEL, flush=True)
 PREDICT = MODEL.startswith('imagen')
 
 
-def ciz(p):
+def ciz(p, g=None, oran='1:1'):
     if PREDICT:
-        r = api('POST', f'models/{MODEL}:predict', {'instances': [{'prompt': p}], 'parameters': {'sampleCount': 1, 'aspectRatio': '1:1'}})
+        r = api('POST', f'models/{MODEL}:predict', {'instances': [{'prompt': p}], 'parameters': {'sampleCount': 1, 'aspectRatio': oran}})
         return base64.b64decode(r['predictions'][0]['bytesBase64Encoded'])
     for mod in (['IMAGE'], ['TEXT', 'IMAGE']):
         try:
-            r = api('POST', f'models/{MODEL}:generateContent', {'contents': [{'parts': [{'text': p}]}],
-                    'generationConfig': {'responseModalities': mod, 'imageConfig': {'aspectRatio': '1:1'}}})
+            parts = [{'text': p}]
+            if g:
+                mt = 'image/png' if g.lower().endswith('.png') else 'image/jpeg'
+                parts.insert(0, {'inlineData': {'mimeType': mt, 'data': base64.b64encode(open(g, 'rb').read()).decode()}})
+            r = api('POST', f'models/{MODEL}:generateContent', {'contents': [{'parts': parts}],
+                    'generationConfig': {'responseModalities': mod, 'imageConfig': {'aspectRatio': oran}}})
         except urllib.error.HTTPError as e:
             if e.code == 400 and mod == ['IMAGE']: continue
             raise
@@ -73,9 +78,9 @@ def isle(n_s):
     n, s = n_s
     for deneme in range(6):
         try:
-            b = ciz(s['p'])
+            b = ciz(s['p'], s.get('g'), s.get('oran') or job.get('oran') or '1:1')
             open(f'{out}/ham/{n:03d}.png', 'wb').write(b)
-            sonuc[n] = {'k': s['k'], 'dosya': f'{n:03d}.png'}
+            sonuc[n] = {'k': s['k'], 'dosya': f'{n:03d}.png', 'kes': s.get('kes', job.get('kes', True))}
             print('tamam', n, s['k'], flush=True); return
         except Exception as e:
             bekle = 20 * (deneme + 1)
@@ -95,7 +100,7 @@ from rembg import new_session, remove
 from PIL import Image
 ses = new_session(os.environ.get('KESICI', 'isnet-general-use'))
 for n, r in sorted(sonuc.items()):
-    if r.get('hata'): continue
+    if r.get('hata') or not r.get('kes'): continue
     im = Image.open(f'{out}/ham/{r["dosya"]}').convert('RGB')
     remove(im, session=ses, post_process_mask=True).save(f'{out}/kes/{r["dosya"]}')
 json.dump({'model': MODEL, 'satir': [sonuc[n] for n in sorted(sonuc)]}, open(f'{out}/liste.json', 'w'), ensure_ascii=False, indent=0)

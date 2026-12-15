@@ -1,0 +1,267 @@
+{
+ "ad": "sahne-1",
+ "model": "",
+ "oran": "4:3",
+ "kes": false,
+ "satir": [
+  {
+   "k": "park",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a sunny city park: green lawn, bushes and trees, a wooden bench and a light gravel path. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/park.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "night",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a cozy child's bedroom at night, moonlight through the window, bed with a blue quilt, soft dim lamp light. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/night.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "beach",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a sunny sandy beach with calm turquoise sea and a small green island far away. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/beach.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "bigtree",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a green meadow with one big old leafy tree in the middle. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/bigtree.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "snow",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a snowy winter landscape with small pine trees and a little snowy house. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/snow.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "school",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a bright primary-school classroom with a window, shelves, a chalkboard and small desks. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/school.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "room",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a bright, cozy child's bedroom in daytime with a window, curtains, shelves and a bed. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/room.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "farm",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a sunny farm: green field, white fence, sunflowers and a red barn. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/farm.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "forest",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a sunny forest clearing with tall tree trunks and soft green light. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/forest.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "road",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a country road with a grey asphalt lane through green fields and hedges. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/road.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "pond",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a small calm pond in a green park with reeds and lily pads. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/pond.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "party",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a cheerful room decorated for a child's birthday party with paper bunting, a window and a door. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/party.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "garden",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a vegetable garden with dark brown soil beds, a wooden fence, sunflowers and a small house. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/garden.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "meadow",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a flowery green meadow at the edge of a light forest. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/meadow.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "kitchen",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a clean, bright home kitchen with cupboards, a fridge and a checkered floor. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/kitchen.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "yard",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a sunny backyard with green grass and a white picket fence. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/yard.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "island",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a small round sandy island with a grey rock in a calm blue sea. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/island.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "cave",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a rocky hill with a dark cave entrance, grass and stones in front, soft evening sky. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/cave.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "sea",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: an underwater sea scene with sandy floor, seaweed, corals and sun rays. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/sea.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "jungle",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a lush green jungle with a calm river in front. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/jungle.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "sunset",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: purple hills at sunset with a small house and a winding path. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/sunset.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "space",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: outer space with stars, a ringed planet, a small blue Earth and a pink planet. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/space.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "zoo",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a zoo lawn with a small wooden sign, rocks and a little water pool. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/zoo.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "pyramids",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a sunny desert with two big pyramids and sand dunes. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/pyramids.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "nook",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a warm empty room corner with a soft round rug and paper bunting on the wall. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/nook.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "moon",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: the grey cratered surface of the Moon with the blue Earth in a starry sky. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/moon.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "hall",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a warm room with a window showing snow outside, shelves, a wooden door and a round rug. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/hall.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "desert",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: sunny golden sand dunes in a desert. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/desert.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "castle",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a sunny beach with a big sandcastle on the sand and the calm sea behind. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/castle.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "partyx",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a cheerful room decorated for a child's birthday party with bunting, a window and an open dark doorway. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/partyx.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "oasis",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a desert with sand dunes and a small blue oasis pool. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/oasis.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "bathroom",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a clean bathroom with tiled walls, a mirror, a towel and a shelf with bottles. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/bathroom.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "water",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a calm blue sea with a small green island far away and a bright sky. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/water.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "sky",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a bright blue sky with soft white clouds and the sun. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/sky.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "shop",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a small toy-and-candy shop interior with a striped awning and shelves full of colourful jars. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/shop.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "rails",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a railway track running through green countryside. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/rails.jpg",
+   "oran": "4:3",
+   "kes": false
+  },
+  {
+   "k": "hallx",
+   "p": "Repaint this reference picture as a realistic children's picture-book background illustration: lifelike and true to nature, natural colours, real textures (grass, sand, water, wood, stone, fabric), soft painterly detail, gentle warm natural light, friendly and calm, not scary. Scene: a warm room with a window showing snow outside, shelves and an open dark doorway. Keep EXACTLY the same composition as the reference: same horizon height, same position, size and shape of every element (sky, sun, sea, land, hills, trees, buildings, furniture, windows, doors, floor). Do not add or remove large objects. Leave the foreground ground area open and uncluttered. No people, no animals, no characters, no text, no letters, no numbers, no signs with writing, no border, no frame. Landscape 4:3, full-bleed.",
+   "g": "ingilizce-oyun/resim-uretim/sahne-ref/hallx.jpg",
+   "oran": "4:3",
+   "kes": false
+  }
+ ]
+}

@@ -2902,6 +2902,25 @@ body.on-home .scene{background:linear-gradient(180deg,var(--sky) 0%,var(--sky-2)
 .pet-scene{border:4px solid var(--wood);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 4px 0 var(--wood-2),0 10px 18px rgba(110,70,35,.16)}
 .logo{padding:3px 12px 3px 4px;border-radius:16px;background:var(--paper);border:3px solid var(--wood);box-shadow:var(--frame)}
 .logo-text{color:var(--text)}
+/* ---- hikâyede gerçekçi hareket: ezilip uzama, eğilme, 360° dönme yok; küçük, doğal hareketler ---- */
+@keyframes sbhop{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}}
+@keyframes sbjump{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-15%) rotate(-2deg)}60%{transform:translateY(-14%) rotate(-1deg)}}
+@keyframes sbwalk{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-2%) rotate(-1.2deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-2%) rotate(1.2deg)}}
+@keyframes sbflap{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-3%) rotate(1.5deg)}}
+@keyframes sbswim{from{transform:translateY(0) rotate(-2.5deg)}to{transform:translateY(-1.5%) rotate(2.5deg)}}
+@keyframes sbchop{0%,100%{transform:translateY(0)}15%{transform:translateY(1.5%)}45%{transform:translateY(-15%)}72%{transform:translateY(0)}84%{transform:translateY(-2.5%)}}
+@keyframes sbcshake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-2%) rotate(-1.5deg)}40%{transform:translateX(2%) rotate(1.5deg)}60%{transform:translateX(-1.5%) rotate(-1deg)}80%{transform:translateX(1.5%) rotate(1deg)}}
+@keyframes sbcspin{0%,100%{transform:translateY(0) scaleX(1)}35%,65%{transform:translateY(-5%) scaleX(-1)}}
+@keyframes sbctalk{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-1%) rotate(-1.5deg)}50%{transform:translateY(0) rotate(1deg)}75%{transform:translateY(-1%) rotate(-1deg)}}
+@keyframes sbcgrow{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes sbcwave{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}50%{transform:rotate(3deg)}75%{transform:rotate(-2deg)}}
+@keyframes sbccheer{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-12%) rotate(-2deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-9%) rotate(2deg)}}
+@keyframes sbbreath{50%{transform:scale(1.015)}}
+@keyframes sbpoke{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-2%) scale(1.06)}}
+.sb-a.c-talk > .in,.sb-a.c-spin > .in{transform-origin:50% 100%}
+.sb-a.c-spin > .in{animation-duration:1.4s}
+.sb-a.poke > .in{animation:sbpoke .45s ease-out}
+.sb-a.m-sway > .in{animation-duration:6s}
 /* </ahsap> */
 </style>
 <script>
@@ -8240,7 +8259,7 @@ const SB_BOOKS = [
         t: ['The treasure is under the X.'], c: [[0, 'x', 'grow']],
         find: { id: 'x', ask: 'Tap the X! Dig, dig, dig!', yes: 'A treasure box!', cue: [['x', 'hide'], ['chest', 'show'], ['chest', 'hop'], ['chest', 'fx', 'sparkles']] } },
       { bg: 'island', a: [['🌴', 30, 72, 34, { m: 'sway' }], ['🦜', 72, 74, 10, { id: 'parrot', sh: 0, z: 80, m: 'bob' }], ['chest', 72, 99, 20, { id: 'chest' }], ['chestgold', 72, 99, 20, { id: 'gold', hid: 1 }], ['👑', 73, 85, 9, { id: 'crown', z: 99, sh: 0, hid: 1 }], ['🐕', 54, 94, 19, { id: 'max', f: 1 }], ['🦉', 40, 97, 17, { id: 'bubu' }]],
-        t: ['The box is full of gold!', 'Max puts on the crown.', '“Hooray!” say Max and Nini.'], c: [[0, 'chest', 'hide'], [0, 'gold', 'show'], [0, 'crown', 'show'], [0, 'gold', 'fx', 'sparkles'], [1, 'crown', 'to', 59, 76, 10], [2, 'max', 'hop'], [2, 'bubu', 'hop'], [2, 'parrot', 'spin']] }
+        t: ['The box is full of gold!', 'Max puts on the crown.', '“Hooray!” say Max and Nini.'], c: [[0, 'chest', 'hide'], [0, 'gold', 'show'], [0, 'crown', 'show'], [0, 'gold', 'fx', 'sparkles'], [1, 'crown', 'to', 59, 76, 10], [2, 'max', 'hop'], [2, 'crown', 'hop'], [2, 'bubu', 'hop'], [2, 'parrot', 'spin']] }
     ] } },
   { id: 'bk_dragon', tr: 'Küçük Ejderha', icon: '🐉', story: { title: 'The Little Dragon',
     cover: { bg: 'cave', a: [['🐉', 62, 88, 36, {}], ['🔥', 30, 94, 16, { sh: 0 }]] },
