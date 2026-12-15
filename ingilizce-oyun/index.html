@@ -8060,6 +8060,10 @@ function DOOR_LEAF(x, y, k){
     <circle cx="42" cy="53" r="3.2" fill="#ffd24a" stroke="#a87a1a" stroke-width="1.2"/></g>`;
 }
 // Su şişesi: resim setinde yok, elle çizilir.
+// Gerçekçi sahne resimleri (Gemini, art/bg-<ad>.webp): hikâye ve kitap sayfalarında çizim sahnenin yerine geçer.
+// Düzen, çizim sahneyle aynıdır (resim o sahneden yeniden çizildi); bu yüzden karakterler aynı yerde durur.
+const BG_PHOTO = new Set([]);
+const sceneBg = (name, opt) => BG_PHOTO.has(name) ? `<svg class="sb-bg sb-photo" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="art/bg-${name}.webp" width="400" height="300" preserveAspectRatio="xMidYMid slice"/></svg>` : SCENES[name](opt);
 const SB_SVG = {
   wagons: '<svg viewBox="0 0 100 100"><defs><linearGradient id="sb-wg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a7a"/><stop offset="1" stop-color="#d9434b"/></linearGradient><linearGradient id="sb-wg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0ff"/><stop offset="1" stop-color="#3a7fd6"/></linearGradient></defs><rect x="0" y="79" width="100" height="3" rx="1.5" fill="#5a4a6a"/>' + [[3, 1], [54, 2]].map(([x, c]) => `<rect x="${x}" y="50" width="43" height="33" rx="6" fill="url(#sb-wg${c})" stroke="${c === 1 ? '#8a2f3a' : '#24538f'}" stroke-width="1.5"/><rect x="${x + 6}" y="56" width="13" height="11" rx="2.5" fill="#d6efff"/><rect x="${x + 24}" y="56" width="13" height="11" rx="2.5" fill="#d6efff"/>${[x + 11, x + 32].map(cx => `<circle cx="${cx}" cy="87" r="7" fill="#4a3f5c"/><circle cx="${cx}" cy="87" r="2.8" fill="#cfd3dc"/>`).join('')}`).join('') + '</svg>',
   door: `<svg viewBox="0 0 100 100">${DOOR_LEAF(25, 0, 1)}</svg>`,
@@ -9039,7 +9043,7 @@ function sbActor(a, n, dead, H){
   return `<${tag} class="sb-a${flip ? ' flip' : ''}${idle ? ' m-' + idle : ''}${o.cls ? ' ' + o.cls : ''}${o.hid && !dead ? ' gone' : ''}"${dead ? ' aria-hidden="true"' : ` data-act="sbtap" data-n="${n}"${label ? ` aria-label="${label}"` : ' aria-hidden="true" tabindex="-1"'}`}${o.id ? ` data-id="${o.id}"` : ''}${from ? ` data-x="${a[1]}" data-y="${a[2]}"` : ''} style="left:${from ? from[0] : a[1]}%;top:${from ? from[1] : a[2]}%;width:${a[3]}%;z-index:${o.z || Math.round(a[2])}${o.r ? `;rotate:${o.r}deg${sbTilt(o.r)}` : ''};--d:-${(n * .7 % 3).toFixed(1)}s${SB_LEGS[e] && !SB_ZZ[e] ? `;--legs:${SB_LEGS[e]}%` : ''}">${o.sh === 0 ? '' : '<span class="sh"></span>'}<span class="in">${sbSprite(e)}${(SB_ZZ[e] || SB_EYES[e]) && (o.id && !dead || /\bsleep\b/.test(o.cls || '')) ? (SB_ZZ[e] ? sbZz(e) : sbLids(e)) : ''}</span></${tag}>`;
 }
 const SB_MOON = q => `<svg class="sb-stars" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="${q[0]}" cy="${q[1]}" r="46" fill="#FFF6C8" opacity=".16"/><circle cx="${q[0]}" cy="${q[1]}" r="23" fill="#FFF6C8"/><circle cx="${q[0] - 7}" cy="${q[1] - 5}" r="4" fill="#E9DFA6"/><circle cx="${q[0] + 8}" cy="${q[1] + 6}" r="5.5" fill="#E9DFA6"/>${[[30, 30], [96, 60], [150, 20], [210, 52], [262, 26], [300, 96], [372, 110], [20, 104], [180, 96]].filter(p => Math.abs(p[0] - q[0]) > 40 || Math.abs(p[1] - q[1]) > 40).map((p, k) => `<circle class="${k % 2 ? 'sb-twinkle' : ''}" cx="${p[0]}" cy="${p[1]}" r="1.7" fill="#fff" opacity=".85"/>`).join('')}</svg>`;
-const sbPlate = (pg, dead, H) => `<div class="sb-plate${pg.dusk ? ' dusk' : ''}${pg.rain ? ' wx-rain' : ''}${pg.lit ? ' lit' : ''}${dead ? '' : ' live'}" data-bg="${pg.bg}"${pg.lit ? ` style="--lx:${pg.lit[0]}%;--ly:${pg.lit[1]}%"` : ''}><div class="sb-cam">${SCENES[pg.bg]()}${pg.a.map((a, n) => (dead && (a[4] || {}).hid) ? '' : sbActor(a, n, dead, H || SB_HEROES[0])).join('')}</div>${pg.dusk ? SB_MOON(pg.dusk) : ''}</div>`;
+const sbPlate = (pg, dead, H) => `<div class="sb-plate${pg.dusk ? ' dusk' : ''}${pg.rain ? ' wx-rain' : ''}${pg.lit ? ' lit' : ''}${dead ? '' : ' live'}" data-bg="${pg.bg}"${pg.lit ? ` style="--lx:${pg.lit[0]}%;--ly:${pg.lit[1]}%"` : ''}><div class="sb-cam">${sceneBg(pg.bg)}${pg.a.map((a, n) => (dead && (a[4] || {}).hid) ? '' : sbActor(a, n, dead, H || SB_HEROES[0])).join('')}</div>${pg.dusk ? SB_MOON(pg.dusk) : ''}</div>`;
 // Sayfada dokunulacak ya da gidilecek her şeyin yatay aralığı (sahnenin yüzdesi): yakınlaştırınca bunlar kırpılmaz.
 function sbRange(pg){
   let x0 = 100, x1 = 0; const W = {};
@@ -10039,7 +10043,7 @@ function bookPlate(pg){
   const out = [];
   // ">x": öncekinin içinde (yuvada: çanağında), "^x": öncekinin başında (şapka), "+x": öncekinin yanında küçük duygu işareti
   pg.e.forEach(e => { const m = '>^+'.indexOf(e[0]); if (m > -1 && out.length) out[out.length - 1] = out[out.length - 1].replace(/<\/span>$/, `<span class="rb-in${m === 1 ? ' top' : m === 2 ? ' badge' : /🪺/.test(out[out.length - 1]) ? ' nest' : ''}">${bookItem(e)}</span></span>`); else out.push(bookItem(e)); });
-  return `<div class="rb-plate${pg.e.length > 4 ? ' many' : ''}">${SCENES[pg.bg] ? SCENES[pg.bg]() : ''}<div class="rb-items">${out.join('')}</div></div>`;
+  return `<div class="rb-plate${pg.e.length > 4 ? ' many' : ''}">${SCENES[pg.bg] ? sceneBg(pg.bg) : ''}<div class="rb-items">${out.join('')}</div></div>`;
 }
 G79.reader = X => {
   const { T, stop } = X, P = stop.pages, N = P.length, total = N + 1;
@@ -12473,7 +12477,7 @@ function viewStop(i){
     const P = stop.pages, N = P.length;
     const picsHTML = pg => { const n = pg.n || 1, cnt = (pg.e || []).length + (pg.w || []).length * n;
       const bg = pg.bg != null ? pg.bg : SB_BOOKBG[stop.id];
-      return `<span class="qa-show${cnt > 1 ? ' many' : ''}${bg ? ' book-scene' : ''}">${bg ? SCENES[bg]() : ''}${(pg.e || []).map(e => { const m = e.split('>'); return `<span class="qa-pic">${m[1] ? `<span class="prep p-in bk-in"><span class="emo pc">${m[1]}</span><span class="emo pb">${m[0]}</span></span>` : `<span class="emo">${e}</span>`}</span>`; }).join('')}${(pg.w || []).map(k => Array.from({ length: n }, () => `<span class="qa-pic">${pic(WORD[k])}</span>`).join('')).join('')}</span>`; };
+      return `<span class="qa-show${cnt > 1 ? ' many' : ''}${bg ? ' book-scene' : ''}">${bg ? sceneBg(bg) : ''}${(pg.e || []).map(e => { const m = e.split('>'); return `<span class="qa-pic">${m[1] ? `<span class="prep p-in bk-in"><span class="emo pc">${m[1]}</span><span class="emo pb">${m[0]}</span></span>` : `<span class="emo">${e}</span>`}</span>`; }).join('')}${(pg.w || []).map(k => Array.from({ length: n }, () => `<span class="qa-pic">${pic(WORD[k])}</span>`).join('')).join('')}</span>`; };
     function cover(){
       const b = frame(bar(0, N));
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="teach qa-model book-cover"><span class="teach-pic"><span class="emo">${stop.icon}</span></span><span class="teach-word" lang="en">${stop.title}</span></div></div>` + goRow('Başla');
@@ -12714,7 +12718,7 @@ function viewStop(i){
       const x = R[r], b = frame(bar(got, total));
       const keys = shuffle(x.need.map(n => n[0]).concat(x.opts));
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="dr" id="field" data-kind="dress" data-want="${x.need[0][0]}">
-        <div class="sb-plate${x.rain ? ' wx-rain' : ''}" data-bg="${x.bg}"><div class="sb-cam">${SCENES[x.bg]()}</div>
+        <div class="sb-plate${x.rain ? ' wx-rain' : ''}" data-bg="${x.bg}"><div class="sb-cam">${sceneBg(x.bg)}</div>
           <button class="dr-nini" id="dr-nini" data-drop aria-label="Nini"><span class="emo">🦉</span></button></div></div></div>
         <div class="basket-row"><div class="dr-items" id="dr-items">${keys.map(k => itemBtn(WORD[k])).join('')}</div></div>`;
       const plate = $('.dr .sb-plate', b); plate.style.setProperty('--k', plate.getBoundingClientRect().width + 'px');
