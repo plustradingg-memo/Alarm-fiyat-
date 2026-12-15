@@ -209,3 +209,32 @@ jobs:
           name: nini-ios-ekranlar
           path: ${{ runner.temp }}/ios-shots
           retention-days: 14
+
+  webkit:
+    # iPhone ve iPad'in tarayıcı motoru WebKit'te bütün duraklar: JS hatası, yatay taşma, ilk ekran ve bölüm sonu ekranı
+    # sığıyor mu (iPhone, küçük iPhone, büyük iPhone, iPad, yatay). Ekran görüntüleri "nini-webkit-ekranlar".
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: WebKit
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright-core@1.49.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright-core" install --with-deps webkit
+
+      - name: WebKit'te dene
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node ingilizce-oyun/mobil/webkit-check.mjs ingilizce-oyun webkit-shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nini-webkit-ekranlar
+          path: webkit-shots
+          retention-days: 14
