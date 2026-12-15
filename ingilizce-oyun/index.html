@@ -2803,6 +2803,80 @@ body.on-home .scene{background:linear-gradient(180deg,var(--sky) 0%,var(--sky-2)
 .item.worn{box-shadow:var(--shade-1),0 0 0 5px var(--go)}
 .pick.spot{box-shadow:var(--shade-1),0 0 0 6px var(--hl)}
 .pick.chosen{box-shadow:var(--shade-1),0 0 0 6px var(--sun)}
+/* <ahsap> */
+/* ========== Ahşap oyuncak dili (yumuşak, dokunulası): krem kâğıt, ahşap çerçeve, kurdele başlık, parlak boyalı düğme ========== */
+:root{
+  --paper:#FFFBF2; --paper-2:#FFF2DC; --empty:#F0E1C8;
+  --edge:rgba(122,78,40,.2); --lip:rgba(122,78,40,.28);
+  --line:#7A5238; --text:#4A2F20; --text-soft:#86644E; --on-candy:#3E2718; --focus:#4A2F20;
+  --wood:#E4B57E; --wood-2:#BE8A55; --wood-3:#93613A; --wood-hi:#F7E0B9; --wood-ink:#4A2F20;
+  --wood-tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='56'%3E%3Cg fill='none' stroke='%237A4A22' stroke-opacity='.15' stroke-width='1.2'%3E%3Cpath d='M0 7c30-5 60 5 90 0s60-5 90 0'/%3E%3Cpath d='M0 19c25 4 65-4 90 1s65 4 90-1'/%3E%3Cpath d='M0 31c35-4 55 5 90 0s55-5 90 1'/%3E%3Cpath d='M0 44c30 3 60-3 90 0s60 3 90-1'/%3E%3Cellipse cx='128' cy='25' rx='9' ry='3'/%3E%3C/g%3E%3C/svg%3E");
+  --wood-face:var(--wood-tex),linear-gradient(180deg,var(--wood-hi),var(--wood) 68%,var(--wood-2));
+  --shine:radial-gradient(110% 55% at 50% 6%,rgba(255,255,255,.5) 0 38%,rgba(255,255,255,0) 40%);
+  --frame:inset 0 0 0 2px rgba(255,255,255,.65),0 3px 0 var(--wood-2),0 8px 16px rgba(110,70,35,.14);
+  --knob:inset 0 2px 0 rgba(255,255,255,.5),0 4px 0 var(--wood-3),0 8px 14px rgba(110,70,35,.18);
+  --knob-down:inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 var(--wood-3);
+  --shade-1:0 3px 0 rgba(150,100,55,.2),0 8px 16px rgba(110,70,35,.12);
+  --shade-2:0 1px 0 rgba(150,100,55,.25);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--wood:#9C6E42;--wood-2:#76522F;--wood-3:#4E3219;--wood-hi:#B98A5C;--wood-ink:#FFF1DA;
+  --frame:inset 0 0 0 2px rgba(255,255,255,.07),0 3px 0 var(--wood-3),0 8px 16px rgba(0,0,0,.3);--knob:inset 0 2px 0 rgba(255,255,255,.18),0 4px 0 var(--wood-3),0 8px 14px rgba(0,0,0,.3)}}
+:root[data-theme="dark"]{--wood:#9C6E42;--wood-2:#76522F;--wood-3:#4E3219;--wood-hi:#B98A5C;--wood-ink:#FFF1DA;
+  --frame:inset 0 0 0 2px rgba(255,255,255,.07),0 3px 0 var(--wood-3),0 8px 16px rgba(0,0,0,.3);--knob:inset 0 2px 0 rgba(255,255,255,.18),0 4px 0 var(--wood-3),0 8px 14px rgba(0,0,0,.3)}
+
+/* krem kart + ahşap çerçeve */
+.gcard,.feature,.teach,.item,.pick,.r-item,.adopt-card,.pet-do,.prompt-bubble,.bubble,.home-task,.stop-n{border:3px solid var(--wood);box-shadow:var(--frame)}
+.bubble::before,.prompt-bubble::before{border-color:var(--wood)}
+.gcard:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.65),0 1px 0 var(--wood-2)}
+.g-well{box-shadow:inset 0 2px 6px rgba(110,70,35,.2)}
+.pet-do.now{border-color:var(--paper);box-shadow:0 0 0 2px var(--wood-2),0 4px 0 2px var(--wood-3),0 0 0 8px var(--sun)}
+
+/* ana sayfa: ahşap tabela, kurdele ara başlıklar */
+#groups .section-head h2{display:inline-block;padding:2px 18px 5px;border-radius:14px;background:var(--wood-face);border:2px solid var(--wood-2);box-shadow:var(--knob);color:var(--wood-ink);text-shadow:0 1px 0 rgba(255,255,255,.35)}
+#groups .sec-t{position:relative;width:fit-content;max-width:calc(100% - 32px);margin:6px 0 12px 16px;padding:3px 14px 4px;border-radius:6px;background:var(--paper);border:2px solid var(--wood);box-shadow:0 2px 0 var(--wood-2);color:var(--text);font-family:var(--font-display);font-size:15px;line-height:1.25;letter-spacing:0}
+#groups .sec-t::before,#groups .sec-t::after{content:"";position:absolute;top:7px;bottom:-7px;width:14px;background:var(--wood-2)}
+#groups .sec-t::before{left:-16px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,45% 50%)}
+#groups .sec-t::after{right:-16px;clip-path:polygon(0 0,100% 0,55% 50%,100% 100%,0 100%)}
+
+/* boyalı, parlak düğmeler */
+.play-big{background:var(--shine),linear-gradient(180deg,#74DB8B,#3DBE68 56%,#2AA65A);border:4px solid var(--paper);border-radius:30px;box-shadow:0 0 0 3px var(--wood),0 6px 0 3px var(--wood-3),0 14px 24px rgba(60,110,50,.22)}
+.play-big:active{transform:translateY(3px);box-shadow:0 0 0 3px var(--wood),0 2px 0 3px var(--wood-3)}
+.play-big::after{inset:-8px;border-radius:36px}
+.pb-art{box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),0 0 0 3px var(--wood-hi),0 3px 6px rgba(0,0,0,.12)}
+.pb-go{color:#2AA65A;box-shadow:inset 0 -3px 0 rgba(122,78,40,.12),0 4px 0 #1F7F44}
+.next-btn,.big-round.go{background:var(--shine),linear-gradient(180deg,#7BE08F,#3CC46E 56%,#2FA85C);border:3px solid var(--paper);box-shadow:0 0 0 2px var(--wood-2),0 5px 0 2px #22804A,0 10px 16px rgba(30,90,50,.22)}
+.act-btn.replay{background:var(--shine),linear-gradient(180deg,#FFE58A,#FFC52E 58%,#F0A918);border:3px solid var(--paper);box-shadow:0 0 0 2px var(--wood-2),0 4px 0 2px #B9811A,0 8px 14px rgba(110,70,35,.18)}
+.next-btn:active,.big-act:active .big-round.go,.act-btn.replay:active{transform:translateY(3px);box-shadow:0 0 0 2px var(--wood-2),0 1px 0 2px #22804A}
+/* ahşap tokmak düğmeler: geri, ana sayfa, ayarlar */
+.back-btn,.act-btn:not(.replay),.gear,.big-round:not(.go){background:var(--wood-face);border:2px solid var(--wood-2);color:var(--wood-ink);box-shadow:var(--knob)}
+.back-btn:active,.act-btn:not(.replay):active,.gear:active,.big-act:active .big-round:not(.go){transform:translateY(3px);box-shadow:var(--knob-down)}
+.gear-hole{fill:var(--wood-hi)}
+
+/* konu başlığı: ahşap levha */
+.group-head{background:var(--wood-face);border:3px solid var(--wood-2);color:var(--wood-ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 4px 0 var(--wood-3),0 10px 18px rgba(110,70,35,.16)}
+.group-head h2{color:var(--wood-ink)}
+.group-head .g-art{padding:5px;border-radius:50%;background:var(--paper);box-shadow:inset 0 2px 5px rgba(110,70,35,.25),0 0 0 3px var(--wood-hi)}
+.group-head .learned{padding:3px 10px;border-radius:999px;background:var(--paper);color:var(--text);box-shadow:inset 0 1px 3px rgba(110,70,35,.25)}
+
+/* yol durakları: ahşap diskler */
+.stop{background:var(--paper);border:4px solid var(--wood);box-shadow:inset 0 0 0 2px var(--wood-hi),inset 0 -6px 0 rgba(190,138,85,.16),0 5px 0 var(--wood-3),0 10px 14px rgba(80,60,30,.18)}
+.stop.done{background:var(--good-soft)}
+.stop.now{background:radial-gradient(circle at 50% 32%,#FFF3BF,var(--sun) 72%);box-shadow:inset 0 0 0 2px #FFF3C4,0 5px 0 var(--wood-3),0 0 0 7px var(--hl)}
+.stop:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px var(--wood-hi),0 2px 0 var(--wood-3)}
+.stop-n{border-width:2px;background:var(--wood-face);color:var(--wood-ink);box-shadow:0 2px 0 var(--wood-3)}
+
+/* ders: yıldız tepsisi, yuvarlak yuvalar */
+.act-mid .slots{width:fit-content;max-width:100%;padding:5px 10px;border-radius:999px;background:var(--paper);border:3px solid var(--wood);box-shadow:inset 0 2px 4px rgba(110,70,35,.16),0 3px 0 var(--wood-2)}
+.act-mid .slot{flex:0 1 34px;width:34px;min-width:12px}
+.act-mid .slots.many .slot{flex-basis:26px;width:26px}
+.act-mid .slot,.slots.many .slot{border:2px solid rgba(190,138,85,.5);border-radius:50%;background:var(--paper-2);box-shadow:inset 0 2px 3px rgba(110,70,35,.18)}
+.act-mid .slot.now{border-color:var(--wood-2);box-shadow:inset 0 2px 3px rgba(110,70,35,.18),0 0 0 3px var(--sun)}
+.act-mid .slot.full,.act-mid .slot.got{border-color:#F0B429;background:#FFF6D6;box-shadow:inset 0 0 0 2px #FFE7A0}
+.teach-word{color:var(--text)}
+
+/* bitiş ekranı */
+.rating svg{filter:drop-shadow(0 3px 0 rgba(185,129,26,.45))}
+/* </ahsap> */
 </style>
 <script>
 // Eski Android WebView (Chrome 108 öncesi) "svh/dvh" birimini bilmez; o bildirimleri atar ve ekranlar bozulur.
