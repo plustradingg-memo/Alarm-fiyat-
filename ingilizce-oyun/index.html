@@ -13885,7 +13885,10 @@ const WC = (() => {
     fitSlots(true); fitTitles(); fitDone(); growCards();
   };
   size(); addEventListener('resize', size);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { document.querySelectorAll('#groups .gcard b').forEach(b => { delete b.dataset.wcfit; }); fitTitles(); });
+  // yazı tipi geç yüklenirse (iPhone Safari) kart ve başlık ölçüleri yeniden alınır
+  const refit = () => { document.querySelectorAll('#groups .gcard b').forEach(b => { delete b.dataset.wcfit; }); fitTitles(); fitDone(); growCards(); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
   const img = n => { const i = new Image(); i.src = 'art/wc-' + n + '.webp'; return i; };
   const BFLY = img('butterfly');
   const R = Math.random;
@@ -13906,6 +13909,8 @@ const WC = (() => {
     if (m !== mode){ mode = m; Object.keys(bgs).forEach(k => bgs[k].classList.toggle('on', k === m)); }
     document.body.classList.toggle('wc-room', m === 'r'); document.body.classList.toggle('wc-party', m === 'p');
     fitSlots(); fitCover(); fitTitles(); fitDone(); growCards(); partyClash();
+    // giriş animasyonu bitince kart ölçüleri yeniden (yıldızlar sırayla belirince boy değişir)
+    clearTimeout(pick.t); pick.t = setTimeout(growCards, 750);
     wake();
   }
   // Konu kartı adı iki satıra sığmazsa ("Sayı yazma 0–100") yazı biraz küçülür; kesilmez.
@@ -13955,8 +13960,8 @@ const WC = (() => {
     const main = document.querySelector('#sb > .act-main');
     if (!main || main.classList.contains('done-main') || main.children.length !== 1) return;
     const card = main.firstElementChild; if (!card.classList.contains('teach')) return;
-    const scene = card.querySelector('.book-scene');
-    card.style.scale = ''; if (scene){ scene.style.height = ''; scene.style.fontSize = ''; }
+    const scene = card.querySelector('.book-scene'), show = scene ? null : card.querySelector(':scope > .qa-show');
+    card.style.scale = ''; if (scene){ scene.style.height = ''; scene.style.fontSize = ''; } if (show){ show.style.fontSize = ''; show.querySelectorAll('.tenfr').forEach(t => { t.style.removeProperty('--c'); t.style.flexWrap = ''; }); }
     if (innerHeight < innerWidth) return;
     const M = main.getBoundingClientRect(); if (M.height < 60) return;
     // ölçüler düzen boyutlarından (offset) alınır: kartın giriş/sallanma animasyonu hesabı bozmaz
@@ -13967,11 +13972,35 @@ const WC = (() => {
         scene.style.height = h.toFixed(1) + 'px'; scene.style.fontSize = Math.min(fs * h / sh, fs * 2.3).toFixed(1) + 'px';
       }
     }
+    // soru kartı resmi: boş yer varsa yazı boyu (em) büyütülür; kart taşmayacak en büyük adım seçilir
+    if (show){
+      const lim = M.height - 16, h0 = card.offsetHeight, sh0 = show.offsetHeight, fs0 = parseFloat(getComputedStyle(show).fontSize), ov = Math.max(0, show.scrollWidth - show.clientWidth);
+      // on-çerçeve (12 yıldız gibi) kutu boyu --c ile ölçeklenir
+      const tfr = show.querySelector('.tenfr'), tf = tfr && tfr.querySelector('.tf'), c0 = tf ? parseFloat(getComputedStyle(tf).gridTemplateColumns) || 0 : 0;
+      if (lim - h0 > 24 && fs0 > 8){
+        for (let k = 1.6; k > 1.04; k -= .1){
+          show.style.fontSize = (fs0 * k).toFixed(1) + 'px'; if (c0) tfr.style.setProperty('--c', (c0 * k).toFixed(1) + 'px');
+          // satır sayısı artmasın (iki elma alt alta düşmesin), kart taşmasın
+          if (card.offsetHeight <= lim && show.offsetHeight <= sh0 * k + 4 && card.scrollWidth <= card.clientWidth + 1 && show.scrollWidth - show.clientWidth <= ov * k + 8 && card.offsetWidth <= M.width + 1) break;
+          show.style.fontSize = ''; if (c0) tfr.style.removeProperty('--c');
+        }
+        // yan yana iki çerçeve genişliğe takılırsa alt alta dizilip büyür (12 = 10 + 2)
+        if (c0 && tfr.children.length > 1 && card.offsetHeight < lim - 40){
+          const fit = () => card.offsetHeight <= lim && card.scrollWidth <= card.clientWidth + 1 && show.scrollWidth - show.clientWidth <= 8 && card.offsetWidth <= M.width + 1;
+          const keep = tfr.style.getPropertyValue('--c'), cNow = parseFloat(getComputedStyle(tf).gridTemplateColumns) || c0;
+          tfr.style.flexWrap = 'wrap'; let ok = false;
+          for (let k = 2; k >= 1.25; k -= .1){ tfr.style.setProperty('--c', (c0 * k).toFixed(1) + 'px'); if (c0 * k > cNow * 1.1 && fit()){ ok = true; break; } }
+          if (!ok){ tfr.style.flexWrap = ''; if (keep) tfr.style.setProperty('--c', keep); else tfr.style.removeProperty('--c'); }
+        }
+      }
+    }
     if (!canScale) return;
     const R = card.getBoundingClientRect(), w = card.offsetWidth, hh = card.offsetHeight; if (!w || !hh) return;
     const cx = R.left + R.width / 2, cy = R.top + R.height / 2;
-    const s = Math.min(1.5, (cx - M.left) / (w / 2), (M.right - cx) / (w / 2), (cy - M.top) / (hh / 2), (M.bottom - cy) / (hh / 2)) * .97;
+    const f = Math.min(1.5, (cx - M.left) / (w / 2), (M.right - cx) / (w / 2), (cy - M.top) / (hh / 2), (M.bottom - cy) / (hh / 2)), s = f * .97;
     if (s > 1.04) card.style.scale = s.toFixed(3);
+    // kısa ekranda kart alanından taşıyorsa (Devam düğmesine değmesin) biraz küçülür
+    else if (f < .995) card.style.scale = Math.max(.82, f - .006).toFixed(3);
   }
   // Kutlama Nini'si yer bulamayıp Nini'nin konuşma balonunun arkasına kayarsa gösterilmez (üstteki Nini zaten seviniyor).
   function partyClash(){
