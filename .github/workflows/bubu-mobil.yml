@@ -213,7 +213,8 @@ jobs:
   webkit:
     # iPhone ve iPad'in tarayıcı motoru WebKit'te bütün duraklar: JS hatası, yatay taşma, ilk ekran ve bölüm sonu ekranı
     # sığıyor mu (iPhone, küçük iPhone, büyük iPhone, iPad, yatay). Ekran görüntüleri "nini-webkit-ekranlar".
-    runs-on: ubuntu-latest
+    # Mac'te çalışır: oradaki WebKit Safari'ninkine en yakın olanı (Linux paketleri de sürümden sürüme değişiyor).
+    runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -224,8 +225,8 @@ jobs:
 
       - name: WebKit
         run: |
-          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright-core@1.49.1
-          "$RUNNER_TEMP/pw/node_modules/.bin/playwright-core" install --with-deps webkit
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright-core@1.65.2
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright-core" install webkit
 
       - name: WebKit'te dene
         env:
