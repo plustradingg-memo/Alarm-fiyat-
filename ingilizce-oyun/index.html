@@ -13963,8 +13963,8 @@ const WC = (() => {
     if (scene){
       const sw = scene.offsetWidth, sh = scene.offsetHeight, free = M.height - card.offsetHeight - 16;
       if (free > 24 && sh > 20){
-        const h = Math.min(sw * .8, sh + free), fs = parseFloat(getComputedStyle(scene).fontSize);
-        scene.style.height = h.toFixed(1) + 'px'; scene.style.fontSize = Math.min(fs * h / sh, fs * 1.6).toFixed(1) + 'px';
+        const h = Math.min(sw * 1.05, sh + free), fs = parseFloat(getComputedStyle(scene).fontSize);
+        scene.style.height = h.toFixed(1) + 'px'; scene.style.fontSize = Math.min(fs * h / sh, fs * 2.3).toFixed(1) + 'px';
       }
     }
     if (!canScale) return;
