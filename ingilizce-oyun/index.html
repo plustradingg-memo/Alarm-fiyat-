@@ -13995,7 +13995,25 @@ const WC = (() => {
   }
   // Tek kartlı ekranlar (kelime kartı, resimli kitap sayfası, örnek kart) boş kalan alanı doldurur:
   // kitap sahnesi yükselir, kart orantılı büyür (ölçü ekrandan değil, gerçekten kalan alandan alınır).
-  function growCards(){ const m = document.querySelector('#sb > .act-main'); if (m) nofx(m, growCardsNow); }
+  function growCards(){ const m = document.querySelector('#sb > .act-main'); if (m) nofx(m, growCardsNow); fitLand(); }
+  // Yatay kısa ekranda (telefon yan çevrilince) ders/okuma kartı alana sığmazsa biraz küçülür; sürükle-bırak ekranlarına dokunulmaz.
+  function fitLand(){
+    const sb = document.querySelector('#sb'), m = sb && sb.querySelector(':scope > .act-main');
+    if (!m || m.classList.contains('done-main')) return;
+    const kids = [...m.children];
+    kids.forEach(k => { if (k.dataset.wcz){ k.style.scale = ''; k.style.marginTop = ''; k.style.marginBottom = ''; delete k.dataset.wcz; } });
+    if (innerHeight >= innerWidth || !kids.length) return;
+    if (!(window.CSS && CSS.supports && CSS.supports('scale', '.9'))) return;
+    if (m.querySelector('[data-item],[data-drop],canvas')) return;
+    nofx(sb, () => {
+      const over = () => { const S = sb.getBoundingClientRect(), R = m.getBoundingClientRect(); return Math.max(sb.scrollHeight - sb.clientHeight - slide(sb), S.top - R.top); };
+      if (over() <= 1) return;
+      const base = kids.map(k => { const cs = getComputedStyle(k); return { k, h: k.offsetHeight, mt: parseFloat(cs.marginTop) || 0, mb: parseFloat(cs.marginBottom) || 0, sc: cs.scale }; });
+      if (base.some(b => b.sc && b.sc !== 'none' && !b.k.style.scale)) return;
+      const apply = s => base.forEach(b => { const d = b.h * (1 - s) / 2; b.k.dataset.wcz = 1; b.k.style.scale = s.toFixed(3); b.k.style.marginTop = (b.mt - d).toFixed(1) + 'px'; b.k.style.marginBottom = (b.mb - d).toFixed(1) + 'px'; });
+      for (let n = 1; n <= 16 && over() > 1; n++) apply(1 - n * .03);
+    });
+  }
   function growCardsNow(){
     const canScale = !!(window.CSS && CSS.supports && CSS.supports('scale', '1.2'));
     const main = document.querySelector('#sb > .act-main');
