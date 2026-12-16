@@ -3156,6 +3156,17 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
   .pet-act .act-body > .basket-row > .field:not(.four){gap:8px 12px;max-width:calc(var(--item) * 2.1)}
   .pet-act .act-body > .basket-row > .field:not(.four) .item{width:calc(var(--item) * .86);height:calc(var(--item) * .86);font-size:calc(var(--item) * .5)}
 }
+@media (orientation:portrait) and (max-height:620px){
+  .rb-cover{gap:10px}
+  .rb-jacket{padding:10px 18px;gap:2px}
+  .rb-jacket .emo{font-size:min(84px,11vh);font-size:min(84px,11svh)}
+  .rb-jacket b{font-size:clamp(24px,min(8vw,5.6vh),40px);font-size:clamp(24px,min(8vw,5.6svh),40px)}
+}
+@media (max-width:340px){
+  .r-pieces{gap:6px}
+  .r-order .ltile{min-width:42px;height:54px;padding:0 5px;font-size:32px}
+  .r-order:not(.build) .r-slot{min-width:42px;height:54px;font-size:32px}
+}
 </style>
 <script>
 // Eski Android WebView (Chrome 108 öncesi) "svh/dvh" birimini bilmez; o bildirimleri atar ve ekranlar bozulur.
