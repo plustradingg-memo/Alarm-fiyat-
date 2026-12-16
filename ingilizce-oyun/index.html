@@ -3138,6 +3138,8 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .letterpic > .bdg{font-size:.36em}
 /* Alttaki sayı düğmelerinde yazı tipinin görünmez üst/alt payı sayfayı 4px kaydırılabilir yapıyordu */
 .num-row .item{overflow:hidden}
+.act.nightly .big-act{color:#F3F6FF;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.big-round > .emo{font-size:2.6em;line-height:1}
 </style>
 <script>
 // Eski Android WebView (Chrome 108 öncesi) "svh/dvh" birimini bilmez; o bildirimleri atar ve ekranlar bozulur.
@@ -13951,7 +13953,11 @@ const WC = (() => {
     if (!over()) return;
     if (innerHeight >= innerWidth) for (const c of DFIT){ sb.classList.add(c); if (!over()) return; }
     const rest = sb.scrollHeight - dm.offsetHeight, k = (sb.clientHeight - rest - 2) / dm.offsetHeight;
-    if (k < 1) dm.style.zoom = Math.max(.55, k).toFixed(3);
+    if (k < 1){
+    let z = Math.max(.55, k); dm.style.zoom = z.toFixed(3);
+    // yakınlaştırma yazı satırlarını değiştirebilir: hâlâ taşıyorsa adım adım küçült
+    for (let n = 0; n < 12 && over() && z > .56; n++){ z = Math.max(.55, z - .02); dm.style.zoom = z.toFixed(3); }
+  }
   }
   // Tek kartlı ekranlar (kelime kartı, resimli kitap sayfası, örnek kart) boş kalan alanı doldurur:
   // kitap sahnesi yükselir, kart orantılı büyür (ölçü ekrandan değil, gerçekten kalan alandan alınır).
