@@ -3145,6 +3145,17 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .wc-nofx,.wc-nofx *{transition:none!important}
 .act-body > .go-row:last-child,.act-body > .basket-row:last-child{animation-name:wc-view-in-b;transform-origin:50% 100%}
 @keyframes wc-view-in-b{from{opacity:0;transform:scale(.94)}}
+@media (orientation:landscape) and (max-height:540px){
+  .sb-plate{width:min(56vw,calc((100vh - 88px - env(safe-area-inset-bottom,0px)) * 1.3333));width:min(56vw,calc((100svh - 88px - env(safe-area-inset-bottom,0px)) * 1.3333))}
+  .tenfill .tenfr{--c:clamp(14px,min(7vw,5.4svh),34px)}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .pet-scene{max-height:calc(100vh - 72px - env(safe-area-inset-bottom,0px));max-height:calc(100svh - 72px - env(safe-area-inset-bottom,0px));min-height:min(200px,calc(100svh - 72px - env(safe-area-inset-bottom,0px)))}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .pet-act .act-body > .basket-row > .field:not(.four){gap:8px 12px;max-width:calc(var(--item) * 2.1)}
+  .pet-act .act-body > .basket-row > .field:not(.four) .item{width:calc(var(--item) * .86);height:calc(var(--item) * .86);font-size:calc(var(--item) * .5)}
+}
 </style>
 <script>
 // Eski Android WebView (Chrome 108 öncesi) "svh/dvh" birimini bilmez; o bildirimleri atar ve ekranlar bozulur.
