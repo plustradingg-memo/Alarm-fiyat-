@@ -14021,10 +14021,10 @@ const WC = (() => {
     const card = main.firstElementChild; if (!card.classList.contains('teach')) return;
     const scene = card.querySelector('.book-scene'), show = scene ? null : card.querySelector(':scope > .qa-show');
     card.style.scale = ''; if (scene){ scene.style.height = ''; scene.style.fontSize = ''; } if (show){ show.style.fontSize = ''; show.querySelectorAll('.tenfr').forEach(t => { t.style.removeProperty('--c'); t.style.flexWrap = ''; }); }
-    if (innerHeight < innerWidth) return;
+    const land = innerHeight < innerWidth; if (land && innerHeight <= 540) return;   // yatay telefon: büyütme yok; yatay tablette kart büyür
     const M = main.getBoundingClientRect(); if (M.height < 60) return;
     // ölçüler düzen boyutlarından (offset) alınır: kartın giriş/sallanma animasyonu hesabı bozmaz
-    if (scene){
+    if (scene && !land){
       const sw = scene.offsetWidth, sh = scene.offsetHeight, free = M.height - card.offsetHeight - 16;
       if (free > 24 && sh > 20){
         const h = Math.min(sw * 1.05, sh + free), fs = parseFloat(getComputedStyle(scene).fontSize);
@@ -14032,7 +14032,7 @@ const WC = (() => {
       }
     }
     // soru kartı resmi: boş yer varsa yazı boyu (em) büyütülür; kart taşmayacak en büyük adım seçilir
-    if (show){
+    if (show && !land){
       const lim = M.height - 16, h0 = card.offsetHeight, sh0 = show.offsetHeight, fs0 = parseFloat(getComputedStyle(show).fontSize), ov = Math.max(0, show.scrollWidth - show.clientWidth);
       // on-çerçeve (12 yıldız gibi) kutu boyu --c ile ölçeklenir
       const tfr = show.querySelector('.tenfr'), tf = tfr && tfr.querySelector('.tf'), c0 = tf ? parseFloat(getComputedStyle(tf).gridTemplateColumns) || 0 : 0;
