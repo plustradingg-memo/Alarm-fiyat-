@@ -5,55 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9116,
-   "k": "Treasure chest!",
-   "t": "Treasure chest!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9117,
-   "k": "Hay!",
-   "t": "Hay!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9118,
-   "k": "Blanket!",
-   "t": "Blanket!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9119,
-   "k": "Bottle!",
-   "t": "Bottle!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9120,
-   "k": "Nini!",
-   "t": "Nini!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9121,
-   "k": "Max!",
-   "t": "Max!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9122,
-   "k": "Mimi!",
-   "t": "Mimi!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
    "n": 9136,
    "k": "Be kind to animals.",
    "t": "Be kind to animals.",
@@ -751,6 +702,14 @@
     "baʊ"
    ],
    "ek": "Pronunciation: 'bow' here is a hair ribbon bow, /boʊ/, rhyming with 'go'. Never /baʊ/ like bending."
+  },
+  {
+   "n": 9117,
+   "k": "Hay!",
+   "t": "Hay!",
+   "stil": "nini",
+   "paket": "extra",
+   "ucretsiz_deneme": 1
   }
  ],
  "birakilan": []
