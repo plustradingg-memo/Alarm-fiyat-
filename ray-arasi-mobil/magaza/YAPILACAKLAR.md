@@ -12,7 +12,7 @@ Hazır adresler (giriş istemeden açılır):
 ## İstatistik paneli (isimsiz sayaçlar, 1.0.3) — tamamlandı
 
 Sayaçlar uygulamaya eklendi (`../ray-arasi/js/sayac.js`); 1.0.3 derlendi. Android 1.0.3 üretimde (Google incelemesi); iPhone 1.0.3
-incelemede (14 Aralık). Google Play veri güvenliği formunu API ile güncelledim. Panel:
+App Store'da yayında (16 Aralık). Google Play veri güvenliği formunu API ile güncelledim. Panel:
 https://planet-merge.expo.app/istatistik.html → üstten **Trafik Ustası**. Yapılan adımlar (API'de yoklardı):
 
 1. ~~Uygulamayı panele kaydet~~ ✓ yapıldı (14 Aralık): Supabase `uyg_uygulama` tablosuna `trafik-ustasi`.
