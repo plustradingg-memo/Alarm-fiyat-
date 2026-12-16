@@ -3140,6 +3140,11 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .num-row .item{overflow:hidden}
 .act.nightly .big-act{color:#F3F6FF;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .big-round > .emo{font-size:2.6em;line-height:1}
+.pb-text b{text-shadow:0 1px 0 rgba(20,90,45,.55),0 2px 6px rgba(10,60,30,.28)}
+.pb-text small{opacity:1;text-shadow:0 1px 0 rgba(20,90,45,.6),0 1px 4px rgba(10,60,30,.35)}
+.wc-nofx,.wc-nofx *{transition:none!important}
+.act-body > .go-row:last-child,.act-body > .basket-row:last-child{animation-name:wc-view-in-b;transform-origin:50% 100%}
+@keyframes wc-view-in-b{from{opacity:0;transform:scale(.94)}}
 </style>
 <script>
 // Eski Android WebView (Chrome 108 öncesi) "svh/dvh" birimini bilmez; o bildirimleri atar ve ekranlar bozulur.
@@ -13912,7 +13917,7 @@ const WC = (() => {
     document.body.classList.toggle('wc-room', m === 'r'); document.body.classList.toggle('wc-party', m === 'p');
     fitSlots(); fitCover(); fitTitles(); fitDone(); growCards(); partyClash();
     // giriş animasyonu bitince kart ölçüleri yeniden (yıldızlar sırayla belirince boy değişir)
-    clearTimeout(pick.t); pick.t = setTimeout(growCards, 750);
+    clearTimeout(pick.t); pick.t = setTimeout(() => { fitDone(); growCards(); }, 750);
     wake();
   }
   // Konu kartı adı iki satıra sığmazsa ("Sayı yazma 0–100") yazı biraz küçülür; kesilmez.
@@ -13944,15 +13949,33 @@ const WC = (() => {
   }
   // Bölüm sonu ekranı gerçekten kalan yüksekliğe sığar (iPhone'da alttaki güvenli alan, tarayıcı çubukları dahil):
   // taşarsa adım adım sıkışır (kelimeler tek sıra, kupa küçülür, düğmeler küçülür), yine de sığmazsa bütünüyle küçülür.
+  // Ölçüm sırasında geçişler kapatılır (sınıf değişince yazı boyu anında uygulanır, yarı yolda ölçülmez);
+  // alttaki düğmeler aşağıdan kayarak gelirken oluşan geçici taşma ölçüme katılmaz.
+  function nofx(el, fn){ el.classList.add('wc-nofx'); try { return fn(); } finally { el.classList.remove('wc-nofx'); } }
   function fitDone(root){
-    const DFIT = ['wcd1', 'wcd2', 'wcd3', 'wcd4'];
     const sb = (root && root.id === 'sb') ? root : document.querySelector('#sb'); if (!sb) return;
+    if (!sb.querySelector('.done-main')) return;
+    nofx(sb, () => fitDoneNow(sb));
+  }
+  // #sb'nin doğrudan çocuklarının aşağı kayma (giriş animasyonu) payı
+  function slide(sb){
+    const bot = sb.getBoundingClientRect().top + sb.clientHeight; let t = 0;
+    for (const c of sb.children){
+      const cs = getComputedStyle(c); let ty = 0;
+      const m = /matrix(3d)?\(([^)]+)\)/.exec(cs.transform || ''); if (m){ const v = m[2].split(',').map(parseFloat); ty = m[1] ? v[13] : v[5]; }
+      const tr = (cs.translate || '').split(' '); if (tr[1] && tr[1].endsWith('px')) ty += parseFloat(tr[1]);
+      if (ty > 0){ const r = c.getBoundingClientRect(); if (r.bottom > bot) t = Math.max(t, Math.min(ty, r.bottom - bot)); }
+    }
+    return t;
+  }
+  function fitDoneNow(sb){
+    const DFIT = ['wcd1', 'wcd2', 'wcd3', 'wcd4'];
     const dm = sb.querySelector('.done-main'); if (!dm) return;
     sb.classList.remove(...DFIT); dm.style.zoom = '';
-    const over = () => sb.scrollHeight - sb.clientHeight > 1;
+    const over = () => sb.scrollHeight - sb.clientHeight - slide(sb) > 1;
     if (!over()) return;
     if (innerHeight >= innerWidth) for (const c of DFIT){ sb.classList.add(c); if (!over()) return; }
-    const rest = sb.scrollHeight - dm.offsetHeight, k = (sb.clientHeight - rest - 2) / dm.offsetHeight;
+    const rest = sb.scrollHeight - slide(sb) - dm.offsetHeight, k = (sb.clientHeight - rest - 2) / dm.offsetHeight;
     if (k < 1){
     let z = Math.max(.55, k); dm.style.zoom = z.toFixed(3);
     // yakınlaştırma yazı satırlarını değiştirebilir: hâlâ taşıyorsa adım adım küçült
@@ -13961,7 +13984,8 @@ const WC = (() => {
   }
   // Tek kartlı ekranlar (kelime kartı, resimli kitap sayfası, örnek kart) boş kalan alanı doldurur:
   // kitap sahnesi yükselir, kart orantılı büyür (ölçü ekrandan değil, gerçekten kalan alandan alınır).
-  function growCards(){
+  function growCards(){ const m = document.querySelector('#sb > .act-main'); if (m) nofx(m, growCardsNow); }
+  function growCardsNow(){
     const canScale = !!(window.CSS && CSS.supports && CSS.supports('scale', '1.2'));
     const main = document.querySelector('#sb > .act-main');
     if (!main || main.classList.contains('done-main') || main.children.length !== 1) return;
