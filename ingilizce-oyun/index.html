@@ -3167,6 +3167,9 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
   .r-order .ltile{min-width:42px;height:54px;padding:0 5px;font-size:32px}
   .r-order:not(.build) .r-slot{min-width:42px;height:54px;font-size:32px}
 }
+/* kitaplık rafındaki küçük kapaklar durgun resimdir: içlerindeki kuş, yıldız, kar animasyonları yavaş telefonda sayfayı yormasın */
+.lib .book *{animation-play-state:paused!important}
+.sb-a.wc-sliver{visibility:hidden}
 </style>
 <script>
 // Eski Android WebView (Chrome 108 öncesi) "svh/dvh" birimini bilmez; o bildirimleri atar ve ekranlar bozulur.
@@ -9331,7 +9334,7 @@ function sbFit0(sb, pg){
   if (!sb || !sb.isConnected) return;
   const plate = $('.sb-plate', sb), cam = plate && $('.sb-cam', plate), box = $('.sb-text', sb), side = $('.sb-side', sb);
   if (!plate || !cam || !box || !side) return;
-  plate.classList.remove('zoom'); plate.style.width = plate.style.height = ''; cam.style.width = cam.style.left = ''; box.style.height = '';
+  plate.classList.remove('zoom'); plate.style.width = plate.style.height = ''; cam.style.width = cam.style.left = ''; box.style.height = ''; plate.querySelectorAll('.wc-sliver').forEach(e => e.classList.remove('wc-sliver'));
   if (matchMedia('(orientation:landscape) and (max-height:540px)').matches) return;
   const hid = $$('.l[hidden]', box); hid.forEach(e => { e.hidden = false; });
   const th = Math.min(box.scrollHeight + 4, Math.max(120, sb.clientHeight * .36)); hid.forEach(e => { e.hidden = true; });
@@ -9344,6 +9347,7 @@ function sbFit0(sb, pg){
   if (z < 1.03) return;
   const cw = w * z, c = (r[0] + r[1]) / 200 * cw, off = Math.max(w - cw, Math.min(0, w / 2 - c));
   plate.classList.add('zoom'); plate.style.height = (base * z + bh) + 'px'; cam.style.width = cw + 'px'; cam.style.left = off + 'px';
+  try { WC.slivers(plate, pg, -off / cw * 100, (w - off) / cw * 100); } catch (e) {}
 }
 addEventListener('resize', () => { const sb = $('.sb[data-page]'); if (sb && sb.__fit) sb.__fit(); });
 // Kitaplık: kitaplar raflarda, kapak resimleriyle durur. Hepsi her zaman açıktır (çocuk istediği kitabı seçer).
@@ -14380,6 +14384,18 @@ const WC = (() => {
       }); }); } catch (e) {}
   }
   wearFit();
+  // Adı olan canlı/eşya sahnenin kenarından yarı yarıya taşacak yere çizildiyse (ör. fil) tamamen sahneye alınır.
+  function inFrame(){
+    try { PATH.forEach(st => { const S = st.story; if (!S) return;
+      [].concat(S.pages || []).forEach(pg => (pg.a || []).forEach(a => {
+        const o = a[4] || {}, k = String(a[0]);
+        if (!o.id || o.hid || o.in || o.from || k === 'hot' || k === 'H' || /tree|bush|cloud|🌳|🌲|🌴|☁|🌧|🏠|🏡|🏫|🏰|⛺|🌈|🌊|⛰|🏔/.test(k)) return;
+        const L = a[1] - a[3] / 2, R = a[1] + a[3] / 2, out = Math.max(-L, R - 100) / a[3];
+        if (out < .2 || out > .6) return;
+        a[1] = L < 0 ? a[3] / 2 + 1 : 99 - a[3] / 2;
+      })); }); } catch (e) {}
+  }
+  inFrame();
   // Hikâye sayfası yakınlaşınca resmin kenarında yarım kalan küçük eşya (ayakkabı, çorap, ekmek…) ya tamamen
   // kadraja girer ya da hiç görünmez: kenara değenler aralığa katılır, kamera biraz geri çekilir.
   const SCENERY = /tree|bush|flower|cloud|grass|fence|sign|🌳|🌲|🌴|🌷|🌸|🌼|🌻|🌿|☁|🌧|✨|⭐|🍄|🪨|🌾|🏠|🏡|🏫|🏰|⛺|🌈|🌙|🌊|⛰|🏔|💧|❄/;
@@ -14393,7 +14409,7 @@ const WC = (() => {
       let grow = false;
       pg.a.forEach(a => {
         const o = a[4] || {}, k = String(a[0]);
-        if (o.hid || k === 'hot' || k === 'H' || a[3] > 30 || (SCENERY.test(k) && a[3] > 12)) return;   // küçük süs (mantar, yıldız) de yarım kalmasın
+        if (o.hid || k === 'hot' || k === 'H' || a[3] > (o.id && !SCENERY.test(k) ? 45 : 30) || (SCENERY.test(k) && a[3] > 12)) return;   // küçük süs (mantar, yıldız) de yarım kalmasın
         const L = a[1] - a[3] / 2, R = a[1] + a[3] / 2;
         if (R <= 0 || L >= 100) return;
         if ((L < v0 - .1 && R > v0 + .1) || (R > v1 + .1 && L < v1 - .1)){ r[0] = Math.min(r[0], Math.max(0, L)); r[1] = Math.max(r[1], Math.min(100, R)); grow = true; }
@@ -14402,7 +14418,22 @@ const WC = (() => {
     }
     return r;
   }
-  return { dust, sparkles, flight, pick, tap, voice, moon, body, stretch, edge, fitDone };
+  // Kamera yakınlaşınca kenarda yalnız ince bir şeridi kalan süs (ağaç, çalı, bulut) hiç gösterilmez; yarım ağaç kenarda leke gibi durmasın.
+  function slivers(plate, pg, v0, v1){
+    plate.querySelectorAll('.sb-a.wc-sliver').forEach(e => e.classList.remove('wc-sliver'));
+    if (!pg || !pg.a) return;
+    plate.querySelectorAll('.sb-a[data-n]').forEach(e => {
+      const a = pg.a[+e.dataset.n]; if (!a) return;
+      const o = a[4] || {}, k = String(a[0]);
+      if (o.hid || k === 'hot' || k === 'H') return;
+      const sc = SCENERY.test(k);
+      // adı olan eşya yalnız süsse (ağaç) ve sayfada aranmıyor/sayılmıyor/yürümüyorsa gizlenebilir
+      if (o.id && (!sc || (pg.find && pg.find.id === o.id) || (pg.cnt && pg.cnt.id === o.id) || (pg.c || []).some(c => c[1] === o.id))) return;
+      const L = a[1] - a[3] / 2, R = a[1] + a[3] / 2, vis = (Math.min(R, v1) - Math.max(L, v0)) / Math.max(.1, R - L);
+      if (vis > 0 && vis < (sc ? .35 : .15)) e.classList.add('wc-sliver');
+    });
+  }
+  return { dust, sparkles, flight, pick, tap, voice, moon, body, stretch, edge, slivers, fitDone };
 })();
 /* </sulu> */
 window.__bubu = { sayac: SAYAC, special: d => { const X = specialNow(d ? new Date(d) : undefined); return X ? X.id : null; }, native: NATIVE, party: partyNini, nini: owlSVG, niniDo, go, doneHTML: i => stopDoneHTML(i, [], null), lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, lines79b, clip: CLIP };
