@@ -5,90 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9154,
-   "k": "Helping a friend feels good.",
-   "t": "Helping a friend feels good.",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9155,
-   "k": "Help others when they need it.",
-   "t": "Help others when they need it.",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9156,
-   "k": "The best treasure is a friend.",
-   "t": "The best treasure is a friend.",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9157,
-   "k": "Be kind to new friends.",
-   "t": "Be kind to new friends.",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9158,
-   "k": "Stay close to your family.",
-   "t": "Stay close to your family.",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9159,
-   "k": "Sharing is caring.",
-   "t": "Sharing is caring.",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9160,
-   "k": "If you are lost, ask for help.",
-   "t": "If you are lost, ask for help.",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9161,
-   "k": "Take care of your toys.",
-   "t": "Take care of your toys.",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9162,
-   "k": "Share with friends who are cold.",
-   "t": "Share with friends who are cold.",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9163,
-   "k": "Friends make us happy.",
-   "t": "Friends make us happy.",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9164,
-   "k": "Ask a grown-up for help.",
-   "t": "Ask a grown-up for help.",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9165,
-   "k": "Never give up!",
-   "t": "Never give up!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
    "n": 9166,
    "k": "Put on your pajamas!",
    "t": "Put on your pajamas!",
@@ -581,6 +497,14 @@
    "n": 9117,
    "k": "Hay!",
    "t": "Hay!",
+   "stil": "nini",
+   "paket": "extra",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9158,
+   "k": "Stay close to your family.",
+   "t": "Stay close to your family.",
    "stil": "nini",
    "paket": "extra",
    "ucretsiz_deneme": 1
