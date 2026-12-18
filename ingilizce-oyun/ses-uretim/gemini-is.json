@@ -5,76 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9167,
-   "k": "Pajamas!",
-   "t": "Pajamas!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9168,
-   "k": "Pajamas on!",
-   "t": "Pajamas on!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9171,
-   "k": "Drink your milk!",
-   "t": "Drink your milk!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9176,
-   "k": "Give a good night kiss!",
-   "t": "Give a good night kiss!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9177,
-   "k": "Mwah!",
-   "t": "Mwah!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9181,
-   "k": "Let's tidy up!",
-   "t": "Let's tidy up!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9182,
-   "k": "What a mess!",
-   "t": "What a mess!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9183,
-   "k": "All clean!",
-   "t": "All clean!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9184,
-   "k": "Colour the sky blue!",
-   "t": "Colour the sky blue!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9187,
-   "k": "Colour the grass green!",
-   "t": "Colour the grass green!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
    "n": 9188,
    "k": "Colour the house orange!",
    "t": "Colour the house orange!",
@@ -498,6 +428,14 @@
    "n": 9158,
    "k": "Stay close to your family.",
    "t": "Stay close to your family.",
+   "stil": "nini",
+   "paket": "extra",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9181,
+   "k": "Let's tidy up!",
+   "t": "Let's tidy up!",
    "stil": "nini",
    "paket": "extra",
    "ucretsiz_deneme": 1
