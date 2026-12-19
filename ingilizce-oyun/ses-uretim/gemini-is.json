@@ -5,41 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9189,
-   "k": "Colour the roof red!",
-   "t": "Colour the roof red!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9190,
-   "k": "Colour the door brown!",
-   "t": "Colour the door brown!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9192,
-   "k": "Put the ball in the box!",
-   "t": "Put the ball in the box!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9193,
-   "k": "Put the teddy bear in the box!",
-   "t": "Put the teddy bear in the box!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
-   "n": 9194,
-   "k": "Put the robot in the box!",
-   "t": "Put the robot in the box!",
-   "stil": "nini",
-   "paket": "extra"
-  },
-  {
    "n": 9195,
    "k": "Put the drum in the box!",
    "t": "Put the drum in the box!",
@@ -429,6 +394,14 @@
    "n": 9181,
    "k": "Let's tidy up!",
    "t": "Let's tidy up!",
+   "stil": "nini",
+   "paket": "extra",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9189,
+   "k": "Colour the roof red!",
+   "t": "Colour the roof red!",
    "stil": "nini",
    "paket": "extra",
    "ucretsiz_deneme": 1
