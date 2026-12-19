@@ -3170,6 +3170,11 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 /* kitaplık rafındaki küçük kapaklar durgun resimdir: içlerindeki kuş, yıldız, kar animasyonları yavaş telefonda sayfayı yormasın */
 .lib .book *{animation-play-state:paused!important}
 .sb-a.wc-sliver{visibility:hidden}
+/* ilk açılış: yalnız yeşil düğme öne çıkar, diğerleri soluk (dokunulabilir) */
+.hero.wc-first ~ *:not(.play-big){opacity:.5;filter:saturate(.7);transition:opacity .3s}
+/* 7–9 yaş: Türkçe yönerge okunaklı (büyük, koyu, kâğıt zeminli) */
+.r-hint{display:table;margin:10px auto 0;padding:6px 14px;border-radius:14px;font-size:18px;color:#4A3524;background:rgba(255,250,240,.85)}
+@media (orientation:landscape) and (max-height:540px){.r-hint{font-size:15px;padding:3px 10px;margin-top:6px}}
 </style>
 <script>
 // Eski Android WebView (Chrome 108 öncesi) "svh/dvh" birimini bilmez; o bildirimleri atar ve ekranlar bozulur.
@@ -4888,14 +4893,15 @@ function playHTML(){
 let homeHintT = 0, homeHints = 0;
 function armHomeHint(){
   clearTimeout(homeHintT); homeHints = 0;
+  const fresh = !(S.path && S.path.done) && !S.stars; { const hr = $('.hero'); if (hr) hr.classList.toggle('wc-first', fresh); }
   const tick = () => {
     const b = $('.play-big .pb-go');
-    if (current.name !== 'home' || !b || !modalRoot.hidden || document.hidden || homeHints >= 2) return;
+    if (current.name !== 'home' || !b || !modalRoot.hidden || document.hidden || homeHints >= (fresh ? 6 : 2)) return;
     const r = b.getBoundingClientRect();
     if (r.top > 0 && r.bottom < innerHeight){ homeHints++; pointHand(b); retrigger($('.play-big'), 'hop'); }
-    homeHintT = setTimeout(tick, 9000);
+    homeHintT = setTimeout(tick, fresh ? 6000 : 9000);
   };
-  homeHintT = setTimeout(tick, 7000);
+  homeHintT = setTimeout(tick, fresh ? 1600 : 7000);
 }
 document.addEventListener('pointerdown', () => { if (current.name === 'home' && homeHintT){ clearTimeout(homeHintT); homeHintT = setTimeout(() => armHomeHint(), 20000); } }, true);
 
@@ -12507,11 +12513,31 @@ function viewStop(i){
     const segs = [['en', phase === 0 ? vary('first', V_FIRST) : vary('next', V_NEXT)], ['en', A(say(w))], ['en', vary('sayit', V_SAYIT)], ['pause', 1500], ['en', A(say(w))], ['en', lineOf(w)]].concat(nObj ? [['en', nObj]] : []);
     let shown = false;
     const showNext = () => { const n = $('.next-btn', b); if (!n || shown) return; shown = true; n.hidden = false; T.demo = () => pointHand(n); T.picDemo(); };
-    T.talk(segs).then(showNext); T.later(showNext, 9000);
+    T.talk(segs).then(showNext); T.later(showNext, 3800);
     T.later(() => sfx.of(w.key), 250);
     viewActs.teachhear = el => { retrigger(el, 'bounce'); if (!sfx.of(w.key)) sfx.tap(); if (!T.speaking) T.later(() => T.say([['en', A(say(w))], ['en', lineOf(w)]].concat(nObj ? [['en', nObj]] : [])), SOUND_OF[w.key] ? 450 : 0); };
-    viewActs.next = () => { if (!T.ready()) return; sfx.tap(); phase++; if (phase < words.length) teach(); else quiz(); };
+    viewActs.next = () => { if (!T.ready()) return; sfx.tap(); phase++; if (phase < words.length){ if (phase === 2 && words.length >= 4 && stop.type === 'learn') peek(); else teach(); } else quiz(); };
     T.setIdle([() => { T.talk([['en', 'Tap the green button!']], segs); const n = $('.next-btn', b); if (n) retrigger(n, 'hop'); }]);
+  }
+  // İki karttan sonra kısa bir oyun: çocuk uzun süre yalnız izlemesin.
+  function peek(){
+    const pair = shuffle([words[0], words[1]]), target = pair[Math.random() < .5 ? 0 : 1], b = frame(bar(phase, words.length));
+    const prompt = [['en', askText(target.cat, target)]];
+    let done = false, miss = 0;
+    T.bubble(word(target));
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="field quiz" id="field" data-kind="tap" data-want="${target.key}">${pair.map(w => `<button class="item big" data-act="pickw" data-key="${w.key}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`).join('')}</div></div>` + emptyRow;
+    T.talk([['en', 'Listen and tap!']].concat(prompt), prompt);
+    T.demo = () => hopSeq($('#field'));
+    const tEl = () => $(`#field [data-key="${CSS.escape(target.key)}"]`);
+    viewActs.pickw = el => {
+      if (done || !T.ready()) return;
+      const w = WORD[el.dataset.key];
+      if (w === target){ done = true; el.classList.add('chosen'); sfx.good(); confettiAt(el, 26); cheerNini(); after(T.talk([['en', A(say(w))], ['en', praise()]]), teach); return; }
+      sfx.hmm(); retrigger(el, 'soft'); miss++;
+      if (miss > 1) glow(tEl());
+      T.talkSoon([['en', A(say(w))]].concat(prompt), prompt);
+    };
+    T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }, () => glow(tEl())]);
   }
   function quiz(){
     // 4 dinle-dokun + akıllı tekrardan 2 eski kelime + durağın ek oyunu (evet/hayır, kutuya koy ya da eşleştirme)

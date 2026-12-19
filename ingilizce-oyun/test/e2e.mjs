@@ -443,6 +443,11 @@ async function playPetDay(page, { mode = 'tap', shots = '', parts = 3, wrongFirs
 // Yol haritasındaki bir "öğren" durağını oynatır. wrongFirst: ilk soruda önce yanlış seç.
 async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, fitEach = false } = {}){
   for (let k = 0; k < teach; k++){
+    if (k === 2){                                          // iki karttan sonra kısa oyun: iki resimden isteneni seç
+      await page.waitForTimeout(900);
+      const want = await page.$eval('#field[data-want]', e => e.dataset.want).catch(() => null);
+      if (want){ assert.equal(await page.locator('#field .item').count(), 2, 'ara oyunda iki resim olmalı'); await tap(page, `#field [data-key="${want}"]`); }
+    }
     await waitFor(page, '.teach'); await page.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 }); await page.waitForTimeout(550);
     if (shots && k === 0) await page.screenshot({ path: path.join(SHOTS, shots + '-teach.png') });
     await tap(page, '.next-btn');
