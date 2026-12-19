@@ -1,0 +1,60 @@
+// Google Play'e imzalı AAB paketini yükler ve seçilen kanalda yayına/incelemeye gönderir (Google Play Developer API, ek paket gerekmez).
+// Kullanım (GitHub'da "Nini Google Play yükleme" iş akışı çalıştırır):
+//   node mobil/play-yukle.mjs kontrol                     → anahtar çalışıyor mu, uygulamaya erişebiliyor mu (hiçbir şey değiştirmez)
+//   node mobil/play-yukle.mjs yukle <app-release.aab> [production|beta|alpha|internal]
+// Hizmet hesabı anahtarı PLAY_SERVICE_ACCOUNT ortam değişkeninden okunur (JSON); hiçbir yere yazılmaz.
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const S = JSON.parse(fs.readFileSync(path.join(here, 'surum.json'), 'utf8'));
+const YENI = JSON.parse(fs.readFileSync(path.join(here, 'yenilikler.json'), 'utf8'));
+const PKG = S.paket;
+const [MODE = 'kontrol', AAB, TRACK = 'production'] = process.argv.slice(2);
+const say = s => { console.log(s); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '- ' + s + '\n'); };
+
+let SA;
+try { SA = JSON.parse(process.env.PLAY_SERVICE_ACCOUNT || ''); } catch (e) { throw new Error('PLAY_SERVICE_ACCOUNT okunamadı: indirilen JSON dosyasının tamamı yapıştırılmalı'); }
+if (!SA.client_email || !SA.private_key) throw new Error('PLAY_SERVICE_ACCOUNT içinde client_email / private_key yok');
+
+async function token(){
+  const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const data = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64({ iss: SA.client_email, scope: 'https://www.googleapis.com/auth/androidpublisher', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3000 });
+  const sig = crypto.sign('RSA-SHA256', Buffer.from(data), SA.private_key).toString('base64url');
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + data + '.' + sig });
+  const j = await r.json();
+  if (!r.ok || !j.access_token) throw new Error('Google oturumu açılamadı: ' + (j.error_description || j.error || r.status));
+  return j.access_token;
+}
+const TOK = await token();
+const BASE = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/' + PKG;
+async function api(method, url, body, type){
+  const r = await fetch(url.startsWith('http') ? url : BASE + url, { method, headers: { authorization: 'Bearer ' + TOK, ...(body ? { 'content-type': type || 'application/json' } : {}) }, body: body ? (type ? body : JSON.stringify(body)) : undefined });
+  const txt = await r.text(); let j = {}; try { j = txt ? JSON.parse(txt) : {}; } catch (e) { j = { error: { message: txt.slice(0, 300) } }; }
+  if (!r.ok) throw new Error(`${method} ${url.split('?')[0].replace(BASE, '')} → ${r.status} ${(j.error && j.error.message) || ''}`);
+  return j;
+}
+
+const edit = await api('POST', '/edits', {});
+if (MODE === 'kontrol'){
+  const tracks = (await api('GET', `/edits/${edit.id}/tracks`)).tracks || [];
+  tracks.forEach(t => say(`kanal ${t.track}: ` + ((t.releases || []).map(r => `${r.name || ''} [${(r.versionCodes || []).join(',')}] ${r.status}`).join(' · ') || 'boş')));
+  await api('DELETE', `/edits/${edit.id}`);
+  say('Anahtar çalışıyor, uygulamaya erişim var. Hiçbir şey değiştirilmedi.');
+  process.exit(0);
+}
+if (!AAB || !fs.existsSync(AAB)) throw new Error('AAB dosyası bulunamadı: ' + AAB);
+const up = await api('POST', `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PKG}/edits/${edit.id}/bundles?uploadType=media`, fs.readFileSync(AAB), 'application/octet-stream');
+say(`Paket yüklendi: sürüm kodu ${up.versionCode}`);
+if (String(up.versionCode) !== String(S.derleme)) throw new Error(`Yüklenen paketin sürüm kodu ${up.versionCode}, beklenen ${S.derleme}`);
+const notes = [['tr-TR', YENI.tr], ['en-US', YENI['en-US']]].filter(x => x[1]).map(([language, text]) => ({ language, text: text.slice(0, 500) }));
+await api('PUT', `/edits/${edit.id}/tracks/${TRACK}`, { track: TRACK, releases: [{ name: `${S.surum} (${S.derleme})`, versionCodes: [String(up.versionCode)], status: 'completed', releaseNotes: notes }] });
+try { await api('POST', `/edits/${edit.id}:commit`); say(`Google Play "${TRACK}" kanalına gönderildi: ${S.surum} (${S.derleme}). Google'ın incelemesinden sonra yayına girer.`); }
+catch (e){
+  if (!/changesNotSentForReview/.test(e.message)) throw e;
+  await api('POST', `/edits/${edit.id}:commit?changesNotSentForReview=true`);
+  say(`Paket "${TRACK}" kanalına kaydedildi ama Google incelemeye elle gönderilmesini istiyor: Play Console → Yayın genel bakışı → "Değişiklikleri incelemeye gönder".`);
+}

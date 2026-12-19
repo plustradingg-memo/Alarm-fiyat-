@@ -1,0 +1,77 @@
+name: Nini Google Play yükleme
+
+# "Nini mağaza paketi (imzalı)" iş akışının ürettiği imzalı AAB paketini Google Play'e yükler ve incelemeye gönderir.
+# Bu dosya ya da betik değişince yalnızca anahtarı dener ("kontrol": hiçbir şey değiştirmez); yükleme elle çalıştırılır.
+# Anahtar GitHub Secrets'ta durur (PLAY_SERVICE_ACCOUNT: hizmet hesabı JSON dosyasının tamamı), kayıtlarda görünmez.
+
+on:
+  push:
+    branches: [claude/nice-gates-0qq937]
+    paths:
+      - '.github/workflows/bubu-play.yml'
+      - 'ingilizce-oyun/mobil/play-yukle.mjs'
+  workflow_dispatch:
+    inputs:
+      islem:
+        description: 'kontrol (yalnızca dener) ya da yukle (Play''e gönderir)'
+        required: true
+        default: kontrol
+        type: choice
+        options: [kontrol, yukle]
+      kanal:
+        description: 'Play kanalı'
+        required: true
+        default: production
+        type: choice
+        options: [production, beta, alpha, internal]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: bubu-play
+  cancel-in-progress: false
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ingilizce-oyun/mobil
+    env:
+      PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+      ISLEM: ${{ inputs.islem || 'kontrol' }}
+      KANAL: ${{ inputs.kanal || 'production' }}
+      GH_TOKEN: ${{ github.token }}
+      DEPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Anahtar var mı?
+        id: a
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT" ]; then
+            echo "var=hayir" >> "$GITHUB_OUTPUT"
+            echo "## Google Play anahtarı henüz yok" >> "$GITHUB_STEP_SUMMARY"
+            echo "PLAY_SERVICE_ACCOUNT secret'ı eklenince bu çalışma yeniden çalıştırılır." >> "$GITHUB_STEP_SUMMARY"
+          else echo "var=evet" >> "$GITHUB_OUTPUT"; fi
+      - name: Kontrol
+        if: steps.a.outputs.var == 'evet' && env.ISLEM == 'kontrol'
+        run: node play-yukle.mjs kontrol
+      - name: İmzalı paketi bul ve indir
+        if: steps.a.outputs.var == 'evet' && env.ISLEM == 'yukle'
+        run: |
+          set -eo pipefail
+          AD="nini-google-play-$(node -p "require('./surum.json').surum")-$(node -p "require('./surum.json').derleme")"
+          ID=$(gh api "repos/$DEPO/actions/artifacts?name=$AD&per_page=5" --jq '[.artifacts[] | select(.expired == false)][0].id')
+          if [ -z "$ID" ] || [ "$ID" = null ]; then echo "::error::$AD paketi bulunamadı; önce mağaza paketi iş akışı çalışmalı."; exit 1; fi
+          gh api "repos/$DEPO/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/aab.zip"
+          unzip -o -q "$RUNNER_TEMP/aab.zip" -d "$RUNNER_TEMP/aab"
+          ls -l "$RUNNER_TEMP/aab"
+      - name: Play'e yükle
+        if: steps.a.outputs.var == 'evet' && env.ISLEM == 'yukle'
+        run: node play-yukle.mjs yukle "$RUNNER_TEMP/aab/app-release.aab" "$KANAL"
