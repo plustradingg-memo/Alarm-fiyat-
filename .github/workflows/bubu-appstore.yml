@@ -18,11 +18,11 @@ on:
   workflow_dispatch:
     inputs:
       islem:
-        description: 'durum (yalnızca okur) ya da yaz (gönderir)'
+        description: 'durum (yalnızca okur), yaz (bilgileri gönderir) ya da guncelle (yeni sürümü incelemeye gönderir)'
         required: true
         default: durum
         type: choice
-        options: [durum, yaz]
+        options: [durum, yaz, guncelle]
 
 permissions:
   contents: read
@@ -49,4 +49,4 @@ jobs:
         with:
           node-version: 22
       - name: App Store Connect
-        run: node mobil/appstore-meta.mjs "$ISLEM"
+        run: if [ "$ISLEM" = guncelle ]; then node mobil/appstore-guncelle.mjs; else node mobil/appstore-meta.mjs "$ISLEM"; fi
