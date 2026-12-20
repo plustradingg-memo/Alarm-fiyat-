@@ -5,48 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 4239,
-   "k": "~Once upon a time, a little dragon lived in a cave.",
-   "t": "Once upon a time, a little dragon lived in a cave.",
-   "stil": "uyku",
-   "kelime": "\\blived\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: 'lived' is /lɪvd/, rhyming with 'given' without the -en: short I as in 'give'. Never say /laɪvd/."
-  },
-  {
-   "n": 4278,
-   "k": "~Once upon a time, a little bunny lived in a garden.",
-   "t": "Once upon a time, a little bunny lived in a garden.",
-   "stil": "uyku",
-   "kelime": "\\blived\\b",
-   "icerir": [
-    "lɪv"
-   ],
-   "yasak": [
-    "laɪv"
-   ],
-   "ek": "Pronunciation: 'lived' is /lɪvd/, rhyming with 'given' without the -en: short I as in 'give'. Never say /laɪvd/."
-  },
-  {
-   "n": 9211,
-   "k": "Balloons and gifts!",
-   "t": "Balloons and gifts!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9213,
-   "k": "Happy New Year!",
-   "t": "Happy New Year!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
    "n": 9214,
    "k": "It's New Year's Eve!",
    "t": "It's New Year's Eve!",
