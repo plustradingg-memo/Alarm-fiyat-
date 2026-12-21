@@ -107,21 +107,65 @@ def degerlendir(kimlik, a, tur):
 ESIK = float(os.environ.get('ESIK', '0.88'))
 def tamam(k): return k in rapor['sozler'] and rapor['sozler'][k]['puan'] >= ESIK and rapor['sozler'][k]['metin'] == sozler[k]
 
-# ---- 1) örnekler: tek tek istek ----
-ornek = [k for k in os.environ.get('ORNEK', '').split(',') if k in sozler]
-for k in ornek:
-    if tamam(k): continue
-    for deneme in range(2):
+# ---- 1) ücretsiz kip (GRUP>0): tek istekte birkaç söz, aralarındaki sessizlikten bölünür ----
+GRUP = int(os.environ.get('GRUP', '0'))
+ARALIK = float(os.environ.get('ARALIK', '25'))
+ISTEK = int(os.environ.get('ISTEK', '40'))   # bu koşuda en fazla istek
+def bol(a, n):
+    """Sesi en uzun n-1 sessizlikten n parçaya böler; olmazsa None."""
+    f = 240; m = len(a) // f
+    e = np.sqrt(np.mean(a[:m * f].reshape(m, f) ** 2, axis=1))
+    sessiz = e < max(e.max() * 0.03, 1e-4)
+    bos, i = [], 0
+    while i < m:
+        if sessiz[i]:
+            j = i
+            while j < m and sessiz[j]: j += 1
+            if i > 0 and j < m and j - i >= 35: bos.append((j - i, (i + j) // 2))   # en az 0,35 sn
+            i = j
+        else: i += 1
+    if len(bos) < n - 1: return None
+    kes = sorted(c for _, c in sorted(bos, reverse=True)[:n - 1])
+    uc = [0] + [c * f for c in kes] + [len(a)]
+    return [a[uc[k]:uc[k + 1]] for k in range(n)]
+def govde_grup(metinler):
+    notlar = NOT + (" The transcript has several separate lines. Read each line as its own utterance, in order, "
+                    "and leave a clear silent pause of about one and a half seconds between lines.")
+    t = "\n\n".join(metinler)
+    return {'contents': [{'parts': [{'text': f"# AUDIO PROFILE\n{PROFIL}\n\n### DIRECTOR'S NOTES\n{notlar}\n\n#### TRANSCRIPT\n{t}"}]}],
+            'generationConfig': {'responseModalities': ['AUDIO'],
+                                 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': SES}}}}}
+if GRUP > 0:
+    once = [k for k in os.environ.get('ORNEK', '').split(',') if k in sozler]
+    sira = once + [k for k in sozler if k not in once]
+    istek, kota = 0, False
+    deneme = {}
+    while istek < ISTEK and not kota and time.time() < SON:
+        kalan = [k for k in sira if not tamam(k) and deneme.get(k, 0) < 3]
+        if not kalan: break
+        # ilk iki denemede grup, sonra tek tek
+        g = [k for k in kalan if deneme.get(k, 0) < 2][:GRUP] or kalan[:1]
+        for k in g: deneme[k] = deneme.get(k, 0) + 1
         try:
-            r = api('POST', f'models/{MODEL}:generateContent', govde(sozler[k]))
-            ok = degerlendir(k, coz(r['candidates'][0]['content']['parts'][0]['inlineData']), 0)
-            gunluk('örnek', k, rapor['sozler'].get(k, {}).get('puan'), rapor['sozler'].get(k, {}).get('duyulan'))
-            if ok: break
+            r = api('POST', f'models/{MODEL}:generateContent', govde_grup([sozler[k] for k in g]) if len(g) > 1 else govde(sozler[g[0]]))
+            istek += 1
+            a = coz(r['candidates'][0]['content']['parts'][0]['inlineData'])
+            parca = bol(a, len(g)) if len(g) > 1 else [a]
+            if parca is None: gunluk('bölünemedi', len(g), 'söz,', round(len(a) / SR, 1), 'sn')
+            else:
+                tutan = sum(1 for k, x in zip(g, parca) if degerlendir(k, x, deneme[k]))
+                gunluk('istek', istek, ':', tutan, '/', len(g), 'tuttu')
         except Exception as e:
-            gunluk('örnek hata', k, str(e)[:300]); time.sleep(20)
-        time.sleep(4)
-if os.environ.get('YALNIZ_ORNEK') == '1':
-    gunluk('yalnız örnek: bitti'); sys.exit(0)
+            m = str(e); gunluk('hata', m[:300])
+            if '429' in m or '402' in m or 'RESOURCE_EXHAUSTED' in m:
+                if 'PerDay' in m or 'per day' in m.lower() or '402' in m or istek == 0: kota = True
+                else: time.sleep(65)
+            for k in g: deneme[k] -= 1
+            istek += 1
+        time.sleep(ARALIK)
+    eksik = [k for k in sozler if not tamam(k)]
+    gunluk(f'bu koşu bitti: {len(sozler) - len(eksik)} tuttu, {len(eksik)} kaldı' + (' (günlük kota doldu)' if kota else ''))
+    sys.exit(0)
 
 # ---- 2) kalanlar: toplu iş ----
 BITTI = ('JOB_STATE_SUCCEEDED', 'JOB_STATE_FAILED', 'JOB_STATE_CANCELLED', 'JOB_STATE_EXPIRED',
