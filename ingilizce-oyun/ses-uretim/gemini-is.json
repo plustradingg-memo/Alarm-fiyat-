@@ -5,92 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9214,
-   "k": "It's New Year's Eve!",
-   "t": "It's New Year's Eve!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9222,
-   "k": "I wear my new clothes.",
-   "t": "I wear my new clothes.",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9223,
-   "k": "We visit grandma and grandpa.",
-   "t": "We visit grandma and grandpa.",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9224,
-   "k": "Happy Bayram!",
-   "t": "Happy Bayram!",
-   "stil": "nini",
-   "paket": "more3",
-   "ek": "Pronunciation: 'Bayram' is a Turkish word for a holiday, said BYE-rahm (first syllable like 'bye', second like 'rahm'), stress on the first syllable."
-  },
-  {
-   "n": 9226,
-   "k": "It's Bayram! A happy holiday.",
-   "t": "It's Bayram! A happy holiday.",
-   "stil": "nini",
-   "paket": "more3",
-   "ek": "Pronunciation: 'Bayram' is a Turkish word for a holiday, said BYE-rahm (first syllable like 'bye', second like 'rahm'), stress on the first syllable."
-  },
-  {
-   "n": 9227,
-   "k": "We hug them.",
-   "t": "We hug them.",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9228,
-   "k": "Grandma gives us candy.",
-   "t": "Grandma gives us candy.",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9229,
-   "k": "Children come from many countries.",
-   "t": "Children come from many countries.",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9231,
-   "k": "Red and white balloons!",
-   "t": "Red and white balloons!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9233,
-   "k": "Children's Day",
-   "t": "Children's Day",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9234,
-   "k": "April twenty-third is Children's Day!",
-   "t": "April twenty-third is Children's Day!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 9235,
-   "k": "Happy Children's Day!",
-   "t": "Happy Children's Day!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
    "n": 9236,
    "k": "The family is together.",
    "t": "The family is together.",
@@ -243,6 +157,23 @@
    "t": "Colour the roof red!",
    "stil": "nini",
    "paket": "extra",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9224,
+   "k": "Happy Bayram!",
+   "t": "Happy Bayram!",
+   "stil": "nini",
+   "paket": "more3",
+   "ek": "Pronunciation: 'Bayram' is a Turkish word for a holiday, said BYE-rahm (first syllable like 'bye', second like 'rahm'), stress on the first syllable.",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9234,
+   "k": "April twenty-third is Children's Day!",
+   "t": "April twenty-third is Children's Day!",
+   "stil": "nini",
+   "paket": "more3",
    "ucretsiz_deneme": 1
   }
  ],
