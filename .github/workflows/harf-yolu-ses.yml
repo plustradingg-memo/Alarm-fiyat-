@@ -31,7 +31,7 @@ jobs:
         run: cat harf-yolu-ses/ayar.env >> "$GITHUB_ENV"
       - name: Sesleri üret ve dinleyerek denetle
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_FREE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python3 harf-yolu-ses/uret.py harf-yolu-ses/sozler.json harf-yolu-ses/cikti || echo "betik hata verdi" >> harf-yolu-ses/cikti/hata.txt
       - name: Sonucu dala gönder
         if: always()
