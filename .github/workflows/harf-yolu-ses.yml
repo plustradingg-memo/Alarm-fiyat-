@@ -1,0 +1,44 @@
+name: Harf Yolu Türkçe ses (Nini'nin sesi)
+
+# Harf Yolu uygulamasının Türkçe sözlerini Nini'nin sesiyle (Gemini TTS, Autonoe) üretir, dinleyerek denetler ve
+# sonucu bu dala (harf-yolu-ses/cikti) gönderir. Yalnız bu dalda, iş dosyaları değişince çalışır.
+on:
+  push:
+    branches: [claude/harf-yolu-ses]
+    paths: ['harf-yolu-ses/sozler.json', 'harf-yolu-ses/uret.py', 'harf-yolu-ses/ayar.env', '.github/workflows/harf-yolu-ses.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: harf-yolu-ses
+  cancel-in-progress: false
+
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Konuşma tanıma kur
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install --quiet faster-whisper numpy
+      - name: Ayarları oku
+        run: cat harf-yolu-ses/ayar.env >> "$GITHUB_ENV"
+      - name: Sesleri üret ve dinleyerek denetle
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 harf-yolu-ses/uret.py harf-yolu-ses/sozler.json harf-yolu-ses/cikti || echo "betik hata verdi" >> harf-yolu-ses/cikti/hata.txt
+      - name: Sonucu dala gönder
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p harf-yolu-ses/cikti && date -u > harf-yolu-ses/cikti/zaman.txt
+          git add harf-yolu-ses/cikti
+          git commit -q -m "Harf Yolu sesleri [skip ci]" || true
+          git push
