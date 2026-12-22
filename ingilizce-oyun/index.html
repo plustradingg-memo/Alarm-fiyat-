@@ -3175,6 +3175,167 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 /* 7–9 yaş: Türkçe yönerge okunaklı (büyük, koyu, kâğıt zeminli) */
 .r-hint{display:table;margin:10px auto 0;padding:6px 14px;border-radius:14px;font-size:18px;color:#4A3524;background:rgba(255,250,240,.85)}
 @media (orientation:landscape) and (max-height:540px){.r-hint{font-size:15px;padding:3px 10px;margin-top:6px}}
+/* ================= Oyun Parkı ================= */
+.park-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;margin:-8px 0 22px;padding:10px 16px 10px 12px;border-radius:26px;border:3px solid var(--paper);background:var(--shine),linear-gradient(180deg,#FFD98A,#FFB84A 60%,#F59E2E);box-shadow:0 0 0 2px var(--wood-2),0 5px 0 2px #B9741C,0 10px 18px rgba(120,70,20,.2);color:#4A2C0E;text-align:left;touch-action:manipulation}
+.park-card:active{transform:translateY(3px);box-shadow:0 0 0 2px var(--wood-2),0 1px 0 2px #B9741C}
+.park-card b{display:block;font-size:22px;line-height:1.1}
+.park-card small{display:block;font-size:13px;font-weight:700;opacity:.85}
+.pk-go{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#FFF8EC;color:#D9821C}
+.pk-go svg{width:24px;height:24px;margin-left:3px}
+.pk-art{position:relative;display:block;width:64px;height:64px;flex:none}
+.pk-a-pop i{position:absolute;width:44%;height:52%;border-radius:50% 50% 48% 48%;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.75),transparent 34%),var(--b);box-shadow:inset -3px -4px 0 rgba(0,0,0,.08)}
+.pk-a-pop i::after{content:'';position:absolute;left:50%;top:100%;width:1.5px;height:46%;background:#8A6A4A;opacity:.6}
+.pk-a-pop i:nth-child(1){left:4%;top:14%}
+.pk-a-pop i:nth-child(2){left:30%;top:0}
+.pk-a-pop i:nth-child(3){left:54%;top:16%}
+.pk-a-pairs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px}
+.pk-a-pairs i{display:grid;place-items:center;border-radius:8px;background:#7FB6E8;border:2px solid #FFF8EC;box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.pk-a-pairs i.up{background:#FFF8EC;border-color:#E3C9A2}
+.pk-a-pairs i svg{width:70%;height:70%}
+.pk-a-feed svg{width:100%;height:100%}
+.pk-a-feed .emo{position:absolute;right:-6px;bottom:-4px;font-size:26px}
+.pk-menu{display:grid;gap:14px;width:min(100%,420px);margin:0 auto}
+.pk-game{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:16px;align-items:center;padding:14px 18px;border-radius:26px;border:2px solid var(--edge);background:var(--paper);box-shadow:0 5px 0 var(--lip);text-align:left;color:var(--text);touch-action:manipulation}
+.pk-game > span{grid-row:1 / 3}
+.pk-game .pk-art{width:76px;height:76px}
+.pk-game b{font-size:23px;line-height:1.1;align-self:end}
+.pk-game small{font-size:15px;font-weight:700;color:var(--text-soft);align-self:start}
+.pk-game:active{transform:translateY(3px);box-shadow:0 2px 0 var(--lip)}
+/* balonlar */
+.pk-sky{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;justify-items:center;width:min(100%,360px);margin:0 auto}
+.pk-sky.n3{grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,400px)}
+.pk-balloon{position:relative;display:block;width:min(36vw,150px);padding:0 0 34px;border:0;background:none;touch-action:manipulation;animation:pk-bob 3.2s ease-in-out var(--d) infinite}
+.pk-sky.n3 .pk-balloon{width:min(28vw,128px)}
+.pk-bl{display:grid;place-items:center;width:100%;aspect-ratio:1 / 1.12;border-radius:50% 50% 47% 47%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.8),transparent 30%),var(--b);box-shadow:inset -8px -10px 0 rgba(0,0,0,.08),0 8px 14px rgba(60,60,60,.16)}
+.pk-bl .ipic{display:grid;place-items:center;width:62%;height:62%;font-size:min(17vw,70px);line-height:1;filter:drop-shadow(0 2px 0 rgba(255,255,255,.6))}
+.pk-sky.n3 .pk-bl .ipic{font-size:min(13vw,58px)}
+.pk-bl .ipic > *{max-width:100%;max-height:100%}
+.pk-str{position:absolute;left:50%;bottom:0;width:2px;height:36px;margin-left:-1px;background:#8A6A4A;opacity:.55;border-radius:2px}
+.pk-str::before{content:'';position:absolute;left:-5px;top:-5px;border:6px solid transparent;border-bottom-color:var(--b);border-top:0}
+.pk-balloon:active .pk-bl{transform:scale(.96)}
+.pk-balloon.popped{animation:none;pointer-events:none}
+.pk-balloon.popped .pk-bl{animation:pk-pop .34s ease-out forwards}
+.pk-balloon.popped .pk-str{animation:pk-fall .5s ease-in forwards}
+.pk-balloon.hint-glow .pk-bl{box-shadow:inset -8px -10px 0 rgba(0,0,0,.08),0 0 0 6px var(--sun,#FFD54A),0 8px 14px rgba(60,60,60,.16)}
+@keyframes pk-bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
+@keyframes pk-pop{0%{transform:scale(1);opacity:1}40%{transform:scale(1.28);opacity:.9}100%{transform:scale(.2);opacity:0}}
+@keyframes pk-fall{to{transform:translateY(40px);opacity:0}}
+/* eş kartlar */
+.pk-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(100%,360px);margin:0 auto}
+.pk-cards.n8{grid-template-columns:repeat(4,1fr);gap:9px;width:min(100%,400px)}
+.pk-card{position:relative;aspect-ratio:1 / 1.12;padding:0;border-radius:18px;border:2px solid var(--edge);background:none;box-shadow:0 4px 0 var(--lip);touch-action:manipulation;overflow:hidden}
+.pk-back-f,.pk-front{position:absolute;inset:0;display:grid;place-items:center;border-radius:16px;transition:opacity .18s ease,transform .22s ease}
+.pk-back-f{background:repeating-linear-gradient(45deg,#7FB6E8 0 10px,#8CC0EE 10px 20px);border:3px solid #FFF8EC}
+.pk-back-f svg{width:46%;height:46%;opacity:.9}
+.pk-front{background:var(--paper);opacity:0;transform:scale(.7)}
+.pk-front .ipic{display:grid;place-items:center;width:78%;height:78%;font-size:min(17vw,64px);line-height:1}
+.pk-cards.n8 .pk-front .ipic{font-size:min(13vw,50px)}
+.pk-front .ipic > *{max-width:100%;max-height:100%}
+.pk-card.up .pk-back-f{opacity:0;transform:scale(.7)}
+.pk-card.up .pk-front{opacity:1;transform:none}
+.pk-card.matched{border-color:#5CC47A;box-shadow:0 4px 0 #3E9F5B,0 0 0 4px rgba(92,196,122,.28);pointer-events:none}
+.pk-card.hint-glow{box-shadow:0 4px 0 var(--lip),0 0 0 5px var(--sun,#FFD54A)}
+/* Nini'yi doyur */
+.pk-feed{display:grid;justify-items:center;gap:18px;width:100%}
+.pk-nini{position:relative;width:min(44vw,180px);aspect-ratio:1}
+.pk-nini svg{width:100%;height:100%}
+.pk-plate{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);display:flex;gap:2px;min-height:30px;font-size:26px}
+.pk-plate > span{display:inline-grid;place-items:center;width:30px;height:30px;font-size:24px}
+.pk-plate > span > *{max-width:100%;max-height:100%}
+.item.gone{visibility:hidden}
+/* bitiş */
+.pk-done{display:grid;justify-items:center;gap:22px}
+.pk-done-btns{display:flex;align-items:center;gap:22px}
+.pk-again{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;background:var(--shine),linear-gradient(180deg,#7BE08F,#3CC46E 56%,#2FA85C);border:3px solid var(--paper);box-shadow:0 0 0 2px var(--wood-2),0 5px 0 2px #22804A;color:#fff;padding:0;animation:breathe 1.8s ease-in-out infinite}
+.pk-again svg{width:46px;height:46px;margin-left:6px}
+.pk-back{display:grid;place-items:center;width:76px;height:76px;border-radius:22px;border:2px solid var(--edge);background:var(--paper);box-shadow:0 5px 0 var(--lip);padding:0}
+.pk-back .pk-art{width:52px;height:52px}
+.pk-again:active,.pk-back:active{transform:translateY(3px)}
+@media (orientation:landscape) and (max-height:540px){
+  .pk-menu{grid-template-columns:repeat(3,1fr);width:100%;max-width:none;gap:10px}
+  .pk-game{grid-template-columns:1fr;justify-items:center;text-align:center;padding:8px 10px}
+  .pk-game > span{grid-row:auto}
+  .pk-game .pk-art{width:min(64px,18vh);height:min(64px,18vh)}
+  .pk-game b{font-size:18px}.pk-game small{font-size:13px}
+  .pk-sky,.pk-sky.n3{grid-template-columns:repeat(4,1fr);width:100%;max-width:640px;gap:10px}
+  .pk-sky.n3{grid-template-columns:repeat(3,1fr);max-width:520px}
+  .pk-balloon,.pk-sky.n3 .pk-balloon{width:min(100%,calc((100vh - 150px) * .72));width:min(100%,calc((100svh - 150px) * .72));padding-bottom:22px}
+  .pk-str{height:24px}
+  .pk-bl .ipic,.pk-sky.n3 .pk-bl .ipic{font-size:min(9vw,calc((100svh - 150px) * .32))}
+  .pk-cards{grid-template-columns:repeat(6,1fr);width:100%;max-width:calc((100svh - 130px) * 5.2)}
+  .pk-cards.n8{grid-template-columns:repeat(8,1fr);max-width:calc((100svh - 130px) * 6.9)}
+  .pk-front .ipic,.pk-cards.n8 .pk-front .ipic{font-size:min(7vw,calc((100svh - 130px) * .5))}
+  .pk-feed{grid-template-columns:auto auto;align-items:center;justify-content:center;gap:22px}
+  .pk-nini{width:min(26vw,calc(100svh - 150px))}
+  .pk-done{gap:10px}
+  .park-card{margin-bottom:14px}
+}
+@media (prefers-reduced-motion:reduce){.pk-balloon,.pk-again{animation:none}}
+@media (orientation:portrait){
+  .pk-sky:not(.n3) .pk-balloon{width:min(36vw,150px,calc((100vh - 250px) * .4));width:min(36vw,150px,calc((100svh - 250px) * .4))}
+  .pk-sky:not(.n3) .pk-bl .ipic{font-size:min(17vw,70px,calc((100vh - 250px) * .19));font-size:min(17vw,70px,calc((100svh - 250px) * .19))}
+}
+@media (orientation:portrait) and (max-height:560px){.pk-sky{gap:8px 20px}.pk-balloon{padding-bottom:24px}.pk-str{height:26px}.pk-menu{gap:8px}.pk-game{padding:8px 14px}.pk-game .pk-art{width:56px;height:56px}}
+/* Oyun Parkı v2: gerçek balon çizimi + patlama, 9 kartlı eş bulma, Hangisi kayboldu? */
+.pk-balloon{--bw:min(36vw,150px,calc((100vh - 270px) * .31));width:var(--bw);aspect-ratio:100 / 150;padding:0;transform-origin:50% 100%}
+.pk-sky.n3 .pk-balloon{--bw:min(28vw,128px);width:var(--bw)}
+@supports (height:1svh){.pk-balloon{--bw:min(36vw,150px,calc((100svh - 270px) * .31))}}
+.pk-bsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 8px rgba(40,40,60,.22))}
+.pk-bsvg .bb{fill:var(--b)}
+.pk-bsvg .bk{fill:var(--b);filter:brightness(.82)}
+.pk-bsvg .bs{fill:none;stroke:#9A7B5B;stroke-width:1.6;stroke-linecap:round}
+.pk-balloon .pk-disc{position:absolute;left:50%;top:37.5%;width:54%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:inset 0 -3px 0 rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.12)}
+.pk-balloon .pk-disc .ipic{display:grid;place-items:center;width:78%;height:78%;font-size:calc(var(--bw) * .36);line-height:1;filter:none}
+.pk-balloon .pk-disc .ipic > *{max-width:100%;max-height:100%}
+.pk-balloon:active .pk-bsvg{transform:scale(.96)}
+.pk-balloon.hint-glow .pk-bsvg{filter:drop-shadow(0 0 7px #FFD54A) drop-shadow(0 0 3px #FFD54A)}
+.pk-balloon.popped .pk-bsvg .bb,.pk-balloon.popped .pk-bsvg .bh,.pk-balloon.popped .pk-bsvg .bg{transform-origin:50% 37%;transform-box:view-box;animation:pk-burst .26s cubic-bezier(.2,.9,.3,1) forwards}
+.pk-balloon.popped .pk-bsvg .bk,.pk-balloon.popped .pk-bsvg .bs{animation:pk-fall .55s ease-in .08s forwards}
+.pk-balloon.popped .pk-disc{animation:pk-reveal .6s cubic-bezier(.3,1.5,.5,1) forwards}
+.pk-shards{position:absolute;left:50%;top:37.5%;width:0;height:0;pointer-events:none}
+.pk-shards i{position:absolute;left:-7px;top:-5px;width:14px;height:10px;border-radius:60% 40% 55% 45%;background:var(--b);transform:rotate(var(--a)) translateX(10px);animation:pk-shard .62s cubic-bezier(.1,.7,.3,1) forwards}
+.pk-shards i:nth-child(odd){width:9px;height:9px;background:#fff;border-radius:50%;animation-duration:.5s}
+.pk-shards b{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:5px solid #fff;opacity:.9;animation:pk-ring .42s ease-out forwards}
+@keyframes pk-burst{0%{transform:scale(1);opacity:1}55%{transform:scale(1.22);opacity:1}100%{transform:scale(1.42);opacity:0}}
+@keyframes pk-reveal{0%{transform:translate(-50%,-50%) scale(1)}40%{transform:translate(-50%,-50%) scale(1.45)}100%{transform:translate(-50%,-50%) scale(1.25)}}
+@keyframes pk-shard{0%{transform:rotate(var(--a)) translateX(14px) scale(1);opacity:1}100%{transform:rotate(var(--a)) translateX(var(--r,90px)) translateY(26px) scale(.5);opacity:0}}
+@keyframes pk-ring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.pk-cards.n9{width:min(100%,360px,calc((100vh - 240px) * .84))}
+@supports (height:1svh){.pk-cards.n9{width:min(100%,360px,calc((100svh - 240px) * .84))}}
+.pk-joker .pk-front .ipic svg{width:100%;height:100%}
+.pk-joker.matched{border-color:#F6C445;box-shadow:0 4px 0 #D9A21C,0 0 0 4px rgba(246,196,69,.3)}
+.pk-a-miss{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-items:center;padding:14px 2px}
+.pk-a-miss i{display:grid;place-items:center;aspect-ratio:1 / 1.15;border-radius:7px;background:#FFF8EC;border:2px solid #E3C9A2;box-shadow:0 2px 0 rgba(0,0,0,.14);font-style:normal}
+.pk-a-miss i:nth-child(1){background:#F2788F;border-color:#FFF8EC}
+.pk-a-miss i:nth-child(3){background:#8FD694;border-color:#FFF8EC}
+.pk-a-miss i.q{border-style:dashed;color:#B9741C;font-weight:900;font-size:17px;background:rgba(255,248,236,.6)}
+.pk-miss{display:grid;justify-items:center;gap:26px;width:100%}
+.pk-shelf{display:flex;justify-content:center;gap:10px;width:100%;padding:12px 10px 14px;border-radius:22px;background:rgba(255,250,240,.6);border:2px solid var(--edge);box-shadow:0 5px 0 var(--lip)}
+.pk-slot{position:relative;display:grid;place-items:center;flex:0 1 96px;min-width:0;aspect-ratio:1;border-radius:18px;background:var(--paper);border:2px solid var(--edge);overflow:hidden;transition:background .2s}
+.pk-slot .ipic{display:grid;place-items:center;width:78%;height:78%;font-size:min(15vw,60px);line-height:1;transition:opacity .2s,transform .2s}
+.pk-slot .ipic > *{max-width:100%;max-height:100%}
+.pk-slot i{position:absolute;inset:0;display:none;place-items:center;font-style:normal;font-weight:900;font-size:44px;color:#B9741C}
+.pk-shelf.shut .pk-slot{background:repeating-linear-gradient(45deg,#7FB6E8 0 10px,#8CC0EE 10px 20px)}
+.pk-shelf.shut .pk-slot .ipic{opacity:0;transform:scale(.6)}
+.pk-slot.lost{border-style:dashed;background:rgba(255,248,236,.55)}
+.pk-slot.lost .ipic{opacity:0}
+.pk-slot.lost i{display:grid;animation:pk-q 1.4s ease-in-out infinite}
+@keyframes pk-q{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.field.pk-wait{visibility:hidden}
+.field.quiz.n4 .item.big{--big:min(calc(var(--item) * 1.05),calc((100vw - 74px) / 4))}
+@media (orientation:portrait) and (max-height:560px){.pk-miss{gap:12px}.pk-shelf{padding:8px}.pk-slot{flex-basis:72px}}
+@media (orientation:landscape) and (max-height:540px){
+  .pk-balloon,.pk-sky.n3 .pk-balloon{--bw:min(22vw,calc((100vh - 150px) * .6));width:var(--bw);padding:0}
+  .pk-cards.n9{grid-template-columns:repeat(5,1fr);width:100%;max-width:calc((100vh - 140px) * 2.2 + 40px)}
+  .pk-cards.n9 .pk-front .ipic{font-size:calc((100vh - 140px) * .3)}
+  .pk-miss{gap:10px}
+  .pk-shelf{width:auto;padding:6px 10px 8px}
+  .pk-slot{flex:0 0 calc((100vh - 150px) * .38);width:calc((100vh - 150px) * .38)}
+  .pk-slot .ipic{font-size:calc((100vh - 150px) * .26)}
+  .pk-slot i{font-size:26px}
+  .pk-miss .item.big{--big:max(48px,calc((100vh - 150px) * .42))}
+}
+@media (prefers-reduced-motion:reduce){.pk-slot.lost i{animation:none}}
 </style>
 <script>
 // Eski Android WebView (Chrome 108 öncesi) "svh/dvh" birimini bilmez; o bildirimleri atar ve ekranlar bozulur.
@@ -12024,6 +12185,7 @@ function groupsHTML(extra){
       <button class="feature door-pet" data-act="pet" style="--cat:var(--c-pink)" aria-label="Minik Dostum: evcil hayvanına bak">
         <span class="f-art" aria-hidden="true"><span class="t-art t-pet">${petSVG(P.kind || 'puppy')}</span></span>
         <b>${P.kind ? P.name : 'Dostum'}</b><small>${petLine(P)}</small></button>${specialDoorHTML()}</div>
+    ${parkCardHTML()}
     ${extra ? `<div class="extras">${extra}</div>` : ''}
     <div class="section-head"><h2>Konular</h2></div>
     ${HOME_SECTIONS.map((sec, k) => `<h3 class="sec-t">${sec.tr}</h3><div class="groups topic">${sec.ids.concat(k === HOME_SECTIONS.length - 1 ? WRITE_GROUPS : []).map(id => gcardHTML(by(id))).join('')}</div>`).join('')}</div>`;
@@ -14465,7 +14627,7 @@ const WC = (() => {
 window.__bubu = { sayac: SAYAC, special: d => { const X = specialNow(d ? new Date(d) : undefined); return X ? X.id : null; }, native: NATIVE, party: partyNini, nini: owlSVG, niniDo, go, doneHTML: i => stopDoneHTML(i, [], null), lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: SND_TTS, lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, lines79b, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
-const ACT_VIEWS = ['story', 'market', 'pet', 'stop', 'knows'];
+const ACT_VIEWS = ['story', 'market', 'pet', 'stop', 'knows', 'park'];
 const inAct = () => ACT_VIEWS.indexOf(current.name) > -1;
 let pendingRoute = null;
 function actHistoryState(){ try { return !!(history.state && history.state.bubuAct); } catch (e) { return false; } }
@@ -14494,7 +14656,271 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-const VIEWS = { home: viewHome, group: viewGroup, unit: viewUnit, story: viewStory, market: viewMarket, pet: viewPet, stop: viewStop, knows: viewKnows };
+/* ================= Oyun Parkı: öğrenilen kelimelerle kısa tekrar oyunları =================
+   Yeni kelime öğretmez; çocuğun derslerde gördüğü kelimeleri (zayıf olanlar önce) üç kısa oyunla tekrar ettirir.
+   Ceza, süre, şans ödülü yoktur. Yalnızca kaydı olan sözler kullanılır. Kayıt biçimine yeni alan eklemez. */
+const PARK_FOOD = ['fruits', 'food', 'vegetables'];
+const parkHas = t => !CLIP.man || !!CLIP.man.clips[t];
+// Deneme sayfasında (yalnız orada) hiç ders bitirmeden de görülebilsin diye hazır kelimeler; mağaza sürümünde kapalıdır.
+const PARK_DEMO = false;
+const PARK_DEMO_KEYS = ['animals:cat', 'animals:dog', 'animals:bird', 'animals:fish', 'fruits:apple', 'fruits:banana', 'vegetables:carrot', 'food:cookie', 'colors:red', 'colors:blue'];
+function parkPool(food){
+  const K = knowRec(), fit = k => WORD[k] && !WORD[k].num && WORD[k].cat && (!food || PARK_FOOD.indexOf(WORD[k].cat.id) > -1);
+  const own = Object.keys(K).filter(fit);
+  if (PARK_DEMO && own.length < (food ? 3 : 6)) return own.concat(PARK_DEMO_KEYS.filter(k => fit(k) && own.indexOf(k) < 0));
+  return own;
+}
+// Zayıf ve uzun süredir sorulmayan kelimeler önce; aynı oyunda kelime yinelenmez.
+function parkPick(n, food){
+  const K = knowRec(), now = Date.now();
+  return parkPool(food).map(k => ({ k, score: (Number((K[k] || {}).s) || 0) - Math.min(3, (now - ((K[k] || {}).t || 0)) / 864e5) + Math.random() * 1.5 }))
+    .sort((a, b) => a.score - b.score).slice(0, n).map(x => WORD[x.k]);
+}
+const parkOpen = () => parkPool().length >= 4;
+const PARK_GAMES = [
+  { k: 'pop', tr: 'Balon patlat', en: 'Pop it!', ok: () => true },
+  { k: 'pairs', tr: 'Eşini bul', en: 'Find the pairs', ok: () => true },
+  { k: 'miss', tr: 'Hangisi kayboldu?', en: 'What is missing?', ok: () => true }
+];
+const PARK_ART = {
+  pop: () => `<span class="pk-art pk-a-pop"><i style="--b:#F2788F"></i><i style="--b:#6FB7F0"></i><i style="--b:#F6C445"></i></span>`,
+  pairs: () => `<span class="pk-art pk-a-pairs"><i></i><i class="up">${star()}</i><i></i><i class="up">${star()}</i></span>`,
+  miss: () => `<span class="pk-art pk-a-miss"><i></i><i class="q">?</i><i></i></span>`
+};
+function parkCardHTML(){
+  if (!parkOpen()) return '';
+  return `<button class="park-card" data-act="park" aria-label="Oyun Parkı: öğrendiğin kelimelerle oyna">
+    <span class="pk-art pk-a-pop" aria-hidden="true"><i style="--b:#F2788F"></i><i style="--b:#6FB7F0"></i><i style="--b:#F6C445"></i></span>
+    <span class="pk-text"><b>Oyun Parkı</b><small>Öğrendiğin kelimelerle oyna</small></span><span class="pk-go" aria-hidden="true">${ICON.play}</span></button>`;
+}
+function viewPark(kind){
+  const T = makeTask();
+  cleanup = T.end;
+  T.checkPic();
+  let shell = null;
+  function frame(barHTML, cls){
+    T.clearStep();
+    const oldSb = shell && shell.isConnected && shell.parentNode === app && $('#sb');
+    if (oldSb && oldSb.parentNode === shell){
+      patchBar(shell, barHTML);
+      const sb = document.createElement('div'); sb.className = 'act-body'; sb.id = 'sb'; sb.tabIndex = -1;
+      shell.replaceChild(sb, oldSb);
+      turnBody(shell, oldSb, sb);
+    } else {
+      app.innerHTML = `<div class="act park-act ${cls || ''}" id="act">${barHTML}<div class="act-body" id="sb" tabindex="-1"></div></div>`;
+      shell = $('#act');
+    }
+    T.guard(450); T.checkPic();
+    try { $('#sb').focus({ preventScroll: true }); } catch (e) {}
+    return $('#sb');
+  }
+  const after = (p, fn, ms) => p.then(ok => ok ? null : T.quiet()).then(() => T.whenActive()).then(() => { if (T.alive) T.later(fn, ms || 350); });
+  const word = w => `<b lang="en">${A(say(w)).slice(0, -1)}</b>`;
+  const packsOf = ws => { try { preloadPacks(['core'].concat(ws.map(w => w.cat.id))); } catch (e) {} };
+  const slotsHTML = (cur, total) => `<div class="slots${total > 5 ? ' many' : ''}">${Array.from({ length: total }, (_, k) => `<span class="slot${k < cur ? ' full' : ''}${k === cur ? ' now' : ''}">${k < cur ? star() : ''}</span>`).join('')}</div>`;
+  const bar = (cur, total) => actBar(slotsHTML(cur, total));
+
+  /* ---------- menü ---------- */
+  function menu(){
+    const b = frame(actBar(''), 'pk-menu-act');
+    const games = PARK_GAMES.filter(g => g.ok());
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="pk-menu">${games.map(g => `<button class="pk-game" data-act="pgame" data-k="${g.k}" aria-label="${g.tr}">
+      <span aria-hidden="true">${PARK_ART[g.k]()}</span><b>${g.tr}</b><small lang="en">${g.en}</small></button>`).join('')}</div></div>` + emptyRow;
+    T.bubble('<span lang="tr">Oyun Parkı</span>');
+    T.talk([['en', "Let's play!"]]);
+    T.demo = () => hopSeq($('.pk-menu'));
+    T.setIdle([() => { T.talk([['en', "Let's play!"]]); hopSeq($('.pk-menu')); }]);
+    viewActs.pgame = el => { if (!T.ready()) return; sfx.tap(); go('park', el.dataset.k); };
+  }
+
+  /* ---------- bitiş ---------- */
+  function finish(){
+    const b = frame(actBar(''));
+    b.innerHTML = tellHTML() + `<div class="act-main done-main"><div class="pk-done"><div class="rating">${[0, 1, 2].map(k => `<span class="on" style="animation-delay:${.2 + k * .2}s">${star()}</span>`).join('')}</div>
+      <div class="pk-done-btns"><button class="pk-again" data-act="pagain" aria-label="Tekrar oyna">${ICON.play}</button>
+      <button class="pk-back" data-act="pmenu" aria-label="Oyun Parkı’na dön"><span class="pk-art pk-a-pop" aria-hidden="true"><i style="--b:#F2788F"></i><i style="--b:#6FB7F0"></i><i style="--b:#F6C445"></i></span></button></div></div></div>` + emptyRow;
+    T.bubble('<b lang="en">You did it!</b>');
+    try { sfx.win(); } catch (e) {}
+    try { confettiAt($('.pk-done .rating'), 40); } catch (e) {}
+    niniDo($('.tell .owl'), 'cheer');
+    T.talk([['en', parkHas('You did it!') ? 'You did it!' : praise()]]);
+    viewActs.pagain = () => { if (!T.ready()) return; sfx.tap(); go('park', kind); };
+    viewActs.pmenu = () => { if (!T.ready()) return; sfx.tap(); go('park'); };
+    T.demo = () => pointHand($('.pk-again'));
+    T.setIdle([() => { const x = $('.pk-again'); if (x) retrigger(x, 'hop'); }]);
+  }
+
+  /* ---------- Balon patlat: söylenen kelimenin balonuna dokun ---------- */
+  function pop(){
+    const targets = parkPick(6), pool = parkPool().map(k => WORD[k]);
+    packsOf(pool);
+    const COLORS = ['#F2788F', '#6FB7F0', '#F6C445', '#8FD694', '#C59BEA', '#FFA36C'];
+    let r = 0;
+    const burst = el => { if (reduced) return; const h = document.createElement('span'); h.className = 'pk-shards'; h.setAttribute('aria-hidden', 'true');
+      h.innerHTML = '<b></b>' + Array.from({ length: 14 }, (_, q) => `<i style="--a:${q * 26 + rand(14)}deg;--r:${70 + rand(50)}px"></i>`).join(''); el.appendChild(h); T.later(() => { try { h.parentNode.removeChild(h); } catch (e) {} }, 800); };
+    function round(){
+      if (r >= targets.length){ finish(); return; }
+      const target = targets[r], n = pool.length >= 4 ? 4 : 3;
+      const opts = shuffle([target].concat(shuffle(pool.filter(w => w !== target)).slice(0, n - 1)));
+      const b = frame(bar(r, targets.length));
+      const cols = shuffle(COLORS);
+      const prompt = [['en', A(say(target))]];
+      let miss = 0, done = false; const tried = {};
+      T.bubble(word(target));
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pk-sky n${opts.length}" id="field" data-kind="tap" data-want="${target.key}">${opts.map((w, k) => `<button class="pk-balloon" data-act="ppop" data-key="${w.key}" style="--b:${cols[k]};--d:${(k * .37).toFixed(2)}s" aria-label="${say(w)}">
+        <svg class="pk-bsvg" viewBox="0 0 100 150" aria-hidden="true"><defs><radialGradient id="pkg${k}" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></radialGradient></defs>
+          <path class="bs" d="M50 114 q-7 8 0 16 t0 18"/><path class="bk" d="M50 104 l-7 11 h14 z"/>
+          <path class="bb" d="M50 4 C23 4 6 27 6 53 C6 82 31 103 50 107 C69 103 94 82 94 53 C94 27 77 4 50 4 Z"/><path class="bg" fill="url(#pkg${k})" d="M50 4 C23 4 6 27 6 53 C6 82 31 103 50 107 C69 103 94 82 94 53 C94 27 77 4 50 4 Z"/>
+          <ellipse class="bh" cx="29" cy="27" rx="8" ry="14" fill="#fff" opacity=".6" transform="rotate(28 29 27)"/></svg>
+        <span class="pk-disc"><span class="ipic" aria-hidden="true">${pic(w)}</span></span></button>`).join('')}</div></div>` + emptyRow;
+      const intro = parkHas("Let's pop balloons!") ? "Let's pop balloons!" : 'Listen and tap!';
+      T.talk((r === 0 ? [['en', intro]] : []).concat(prompt), prompt);
+      T.demo = () => hopSeq($('#field'));
+      const tEl = () => $(`#field [data-key="${CSS.escape(target.key)}"]`);
+      viewActs.ppop = el => {
+        if (done || !T.ready() || el.classList.contains('popped')) return;
+        const w = WORD[el.dataset.key];
+        if (w === target){
+          done = true; el.classList.add('popped'); sfx.pop(); burst(el); confettiAt(el, 18); cheerNini();
+          know(target.key, miss === 0); r++;
+          after(T.talk([['en', A(say(w))], ['en', praise()]]), round);
+          return;
+        }
+        sfx.hmm(); retrigger(el, 'soft');
+        if (tried[w.key]){ if (!T.speaking) T.say([['en', A(say(w))]]); return; }
+        tried[w.key] = 1; miss++;
+        if (miss > 1) glow(tEl());
+        T.talkSoon([['en', thatName(w)]].concat(prompt), prompt);
+      };
+      T.setIdle([() => { T.talk(prompt); hopSeq($('#field')); }, () => glow(tEl())]);
+    }
+    round();
+  }
+
+  /* ---------- Eşini bul: kapalı kartlar; dokununca kelime söylenir, aynı iki kart eşleşir ---------- */
+  function pairs(){
+    const sizes = parkPool().length >= 8 ? [4, 4] : [4];
+    const all = parkPick(sizes.reduce((a, n) => a + n, 0));
+    packsOf(all);
+    const total = sizes.reduce((a, n) => a + n, 0);
+    let board = 0, used = 0, got = 0;
+    function deal(){
+      if (board >= sizes.length){ finish(); return; }
+      const ws = all.slice(used, used + sizes[board]); used += ws.length;
+      const cards = shuffle(ws.concat(ws).map((w, k) => ({ w, id: k })));
+      cards.splice(rand(cards.length + 1), 0, { nini: 1, id: 99 });
+      const b = frame(bar(got, total));
+      let open = [], lock = false, left = ws.length; const seen = {};
+      T.bubble(board === 0 ? '<b lang="en">Find the pairs!</b>' : '<b lang="en">Find the pairs!</b>');
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pk-cards n${cards.length}" id="field">${cards.map(c => `<button class="pk-card${c.nini ? ' pk-joker' : ''}" data-act="pflip" data-id="${c.id}" data-key="${c.nini ? 'nini' : c.w.key}" aria-label="Kapalı kart">
+        <span class="pk-back-f" aria-hidden="true">${star()}</span><span class="pk-front" aria-hidden="true"><span class="ipic">${c.nini ? owlSVG() : pic(c.w)}</span></span></button>`).join('')}</div></div>` + emptyRow;
+      const intro = [['en', parkHas('Find the pairs!') ? 'Find the pairs!' : "Let's play!"]];
+      T.talk(board === 0 ? intro : [['en', praise()]].concat(intro), intro);
+      T.demo = () => hopSeq($('#field'));
+      viewActs.pflip = el => {
+        if (lock || !T.ready() || el.classList.contains('up')) return;
+        if (el.dataset.key === 'nini'){
+          el.classList.add('up', 'matched'); el.setAttribute('aria-label', 'Nini'); sfx.flip(); try { sfx.star(); } catch (e) {} cheerNini();
+          if (!open.length) T.say([['en', parkHas('Hello!') ? 'Hello!' : praise()]]);
+          return;
+        }
+        const w = WORD[el.dataset.key];
+        el.classList.add('up'); el.setAttribute('aria-label', say(w)); sfx.flip();
+        open.push(el);
+        if (open.length === 1){ T.say([['en', A(say(w))]]); return; }
+        const [a, c] = open; open = [];
+        if (a.dataset.key === c.dataset.key){
+          a.classList.add('matched'); c.classList.add('matched'); sfx.good(); confettiAt(c, 20); cheerNini();
+          know(w.key, !seen[w.key + ':miss']); left--; got++;
+          const slots = $$('.act-mid .slot'); if (slots[got - 1]){ slots[got - 1].classList.remove('now'); slots[got - 1].classList.add('full'); if (!slots[got - 1].firstElementChild) slots[got - 1].innerHTML = star(); } if (slots[got]) slots[got].classList.add('now');
+          const p = T.talk([['en', A(say(w))]].concat(left ? [] : [['en', praise()]]), intro);
+          if (!left){ lock = true; board++; after(p, deal, 500); }
+          return;
+        }
+        lock = true; seen[a.dataset.key + ':miss'] = seen[c.dataset.key + ':miss'] = 1;
+        T.say([['en', A(say(w))]]);
+        T.later(() => { a.classList.remove('up'); c.classList.remove('up'); a.setAttribute('aria-label', 'Kapalı kart'); c.setAttribute('aria-label', 'Kapalı kart'); sfx.flip(); lock = false; }, 1300);
+      };
+      T.setIdle([() => { T.talk(intro); hopSeq($('#field')); }, () => { const x = $('#field .pk-card:not(.up):not(.pk-joker)'); if (x){ const y = $$('#field .pk-card:not(.up)').find(e => e !== x && e.dataset.key === x.dataset.key); glow(x); glow(y); } }]);
+    }
+    deal();
+  }
+
+  /* ---------- Hangisi kayboldu?: Nini resimleri sayar, biri kaybolur; çocuk kaybolanı bulur ---------- */
+  function miss(){
+    const pool = parkPool().map(k => WORD[k]);
+    const ROUNDS = 4, per = pool.length >= 5 ? 4 : 3;
+    const targets = parkPick(ROUNDS);
+    packsOf(pool);
+    let r = 0;
+    const ask = [['en', parkHas('What is missing?') ? 'What is missing?' : 'What is it?']];
+    function round(){
+      if (r >= targets.length){ finish(); return; }
+      const target = targets[r], n = r < 2 ? 3 : per;
+      const set = shuffle([target].concat(shuffle(pool.filter(w => w !== target)).slice(0, n - 1)));
+      const opts = shuffle(set.slice());
+      const b = frame(bar(r, targets.length));
+      let wrong = 0, done = false, open = false; const tried = {};
+      T.bubble('<b lang="en">Look!</b>');
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="pk-miss"><div class="pk-shelf n${set.length}" id="pk-shelf" aria-hidden="true">${set.map(w => `<span class="pk-slot" data-key="${w.key}"><span class="ipic">${pic(w)}</span><i>?</i></span>`).join('')}</div>
+        <div class="field quiz pk-wait n${opts.length}" id="field" data-kind="tap" data-want="${target.key}">${opts.map(w => `<button class="item big" data-act="pmiss" data-key="${w.key}"><span class="ipic" aria-hidden="true">${pic(w)}</span><span class="sr-only" lang="en">${say(w)}</span></button>`).join('')}</div></div></div>` + emptyRow;
+      const slot = w => $(`#pk-shelf [data-key="${CSS.escape(w.key)}"]`);
+      const tEl = () => $(`#field [data-key="${CSS.escape(target.key)}"]`);
+      // 1) Nini sırayla adlarını söyler  2) kartlar kapanır, biri kaybolur  3) "What is missing?"
+      let k = 0;
+      const hide = () => {
+        const sh = $('#pk-shelf'); if (!sh) return;
+        sh.classList.add('shut'); sfx.flip();
+        T.later(() => {
+          const s = slot(target); if (s) s.classList.add('lost');
+          sh.classList.remove('shut'); sfx.flip();
+          T.bubble('<b lang="en">What is missing?</b>');
+          const f = $('#field'); if (f) f.classList.remove('pk-wait');
+          open = true;
+          T.talk(ask, ask);
+          T.setIdle([() => { T.talk(ask); hopSeq($('#field')); }, () => glow(tEl())]);
+        }, 1100);
+      };
+      const name = () => {
+        if (!T.alive) return;
+        if (k >= set.length){ hide(); return; }
+        const w = set[k++], s = slot(w);
+        if (s) retrigger(s, 'hop');
+        after(T.talk([['en', A(say(w))]], ask), name, 150);
+      };
+      T.later(name, r === 0 ? 500 : 250);
+      T.demo = () => { if (open) hopSeq($('#field')); };
+      viewActs.pmiss = el => {
+        if (done || !open || !T.ready()) return;
+        const w = WORD[el.dataset.key];
+        if (w === target){
+          done = true; el.classList.add('chosen'); sfx.good();
+          const s = slot(target); if (s){ s.classList.remove('lost'); retrigger(s, 'hop'); confettiAt(s, 24); }
+          cheerNini(); try { flyStar(); } catch (e) {}
+          know(target.key, wrong === 0); r++;
+          T.bubble(word(target));
+          after(T.talk([['en', A(say(w))], ['en', praise()]]), round, 450);
+          return;
+        }
+        sfx.hmm(); retrigger(el, 'soft');
+        if (tried[w.key]){ if (!T.speaking) T.say([['en', A(say(w))]]); return; }
+        tried[w.key] = 1; wrong++;
+        const s = slot(w); if (s) retrigger(s, 'hop');
+        if (wrong > 1) glow(tEl());
+        T.talkSoon([['en', thatName(w)]].concat(ask), ask);
+      };
+    }
+    round();
+  }
+
+  if (!parkOpen()){ go('home'); return; }
+  viewActs.exit = () => { sfx.tap(); if (kind) go('park'); else leaveTo('home'); };
+  const g = PARK_GAMES.find(x => x.k === kind);
+  if (!g || !g.ok()) { kind = undefined; menu(); return; }
+  ({ pop, pairs, miss })[kind]();
+}
+
+const VIEWS = { park: viewPark, home: viewHome, group: viewGroup, unit: viewUnit, story: viewStory, market: viewMarket, pet: viewPet, stop: viewStop, knows: viewKnows };
 
 /* ================= tıklama eylemleri ================= */
 const ACT = {
@@ -14503,6 +14929,7 @@ const ACT = {
   story(){ go('story'); },
   market(){ go('market'); },
   pet(){ go('pet'); },
+  park(){ sfx.tap(); go('park'); },
   stop(t){
     const i = +t.dataset.i;
     if (stopLocked(i)){ sfx.hmm(); retrigger(t, 'soft'); const cur = $('#road .stop.now'); if (cur){ retrigger(cur, 'hop'); pointHand(cur); } return; }
