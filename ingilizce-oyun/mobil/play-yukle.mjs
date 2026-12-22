@@ -47,8 +47,14 @@ if (MODE === 'kontrol'){
   process.exit(0);
 }
 if (!AAB || !fs.existsSync(AAB)) throw new Error('AAB dosyası bulunamadı: ' + AAB);
-const up = await api('POST', `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PKG}/edits/${edit.id}/bundles?uploadType=media`, fs.readFileSync(AAB), 'application/octet-stream');
-say(`Paket yüklendi: sürüm kodu ${up.versionCode}`);
+// Aynı sürüm kodu daha önce başka bir kanala yüklendiyse (örneğin kapalı test) yeniden yüklenmez; o paket bu kanala alınır.
+const onceki = ((await api('GET', `/edits/${edit.id}/tracks`)).tracks || []).some(t => (t.releases || []).some(r => (r.versionCodes || []).map(String).indexOf(String(S.derleme)) > -1));
+let up;
+if (onceki){ up = { versionCode: S.derleme }; say(`Sürüm kodu ${S.derleme} Play'de zaten var; aynı paket "${TRACK}" kanalına alınıyor.`); }
+else {
+  up = await api('POST', `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PKG}/edits/${edit.id}/bundles?uploadType=media`, fs.readFileSync(AAB), 'application/octet-stream');
+  say(`Paket yüklendi: sürüm kodu ${up.versionCode}`);
+}
 if (String(up.versionCode) !== String(S.derleme)) throw new Error(`Yüklenen paketin sürüm kodu ${up.versionCode}, beklenen ${S.derleme}`);
 const notes = [['tr-TR', YENI.tr], ['en-US', YENI['en-US']]].filter(x => x[1]).map(([language, text]) => ({ language, text: text.slice(0, 500) }));
 await api('PUT', `/edits/${edit.id}/tracks/${TRACK}`, { track: TRACK, releases: [{ name: `${S.surum} (${S.derleme})`, versionCodes: [String(up.versionCode)], status: 'completed', releaseNotes: notes }] });
