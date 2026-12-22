@@ -3369,8 +3369,13 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
+// Dil paketi: adres "?dil=de" ile açılırsa diller/de.js yüklenir (window.NINI_DIL). Yoksa uygulama İngilizcedir ve hiçbir şey değişmez.
+(function(){ var m = /[?&]dil=([a-z]{2})(?:&|$)/.exec(location.search); if (m && m[1] !== 'en') document.write('<script src="diller/' + m[1] + '.js"><\/script>'); })();
+</script>
+<script>
 (function(){
 'use strict';
+const DIL = window.NINI_DIL || null;      // seçili dil paketi; null: İngilizce (ayrıntı: aşağıda "dil katmanı")
 document.documentElement.lang = 'tr';
 
 /* ================= yardımcılar ================= */
@@ -3564,7 +3569,7 @@ const BALLOON_COLORS = ['var(--c-red)','var(--c-orange)','var(--c-yellow)','var(
 const DIGIT_COLORS = ['var(--c-red)','var(--c-orange)','var(--c-yellow)','var(--c-green)','var(--c-teal)','var(--c-blue)','var(--c-violet)','var(--c-pink)','var(--c-lime)','var(--c-sand)'];
 
 /* ================= kayıt ================= */
-const STORE_KEY = 'bubu-english-v1';
+const STORE_KEY = DIL ? DIL.depo : 'bubu-english-v1';      // her dilin ilerlemesi ayrıdır
 // Mağaza uygulaması (Capacitor): bütün dosyalar uygulamanın içindedir. Service worker, "Ana ekrana ekle" ve indirme yoktur;
 // kayıt ayrıca uygulamanın kalıcı alanına yedeklenir (işletim sistemi WebView belleğini temizleyebilir).
 const NATIVE = (() => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } })();
@@ -3620,7 +3625,7 @@ const SAYAC = (() => {
   // Test cihazı: Android emülatörü / Play yayın öncesi testi (NiniCihaz köprüsü) ya da derleme testindeki iOS simülatörü
   // (uygulama "-CapacitorStorage.bubu-ci 1" ile açılır, Preferences'ta görünür): hiç gönderilmez.
   let ci = false; try { ci = !!(window.NiniCihaz && window.NiniCihaz.test && window.NiniCihaz.test()); } catch (e) {}
-  const kapali = () => S.settings.stat === false || (!deneme && (!yer || ci || !!navigator.webdriver));   // deneme: testte ağa çıkmadan sıraya yazar
+  const kapali = () => !!DIL || S.settings.stat === false || (!deneme && (!yer || ci || !!navigator.webdriver));   // deneme: testte ağa çıkmadan sıraya yazar
   const q = [], sent = []; let timer = 0;
   const durum = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
   const yaz = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
@@ -3970,8 +3975,8 @@ function enState(){
 }
 function pickVoice(){
   if (!voices.length) loadVoices();
-  const want = uk() ? 'en-gb' : 'en-us';
-  const en = voices.filter(v => vlang(v).startsWith('en') && !NOVELTY.test(v.name));
+  const want = DIL ? DIL.ses.toLowerCase() : uk() ? 'en-gb' : 'en-us';
+  const en = voices.filter(v => vlang(v).startsWith(DIL ? DIL.kod : 'en') && !NOVELTY.test(v.name));
   const isLocal = v => v.localService !== false;
   const online = !!S.settings.onlineVoice;
   const exact = en.filter(v => vlang(v) === want);
@@ -3985,7 +3990,7 @@ function pickVoice(){
   // Önce cihazın yüksek kaliteli (Premium / Enhanced / Neural / Natural) sesleri, sonra bilinen doğal sesler.
   const hq = pool.find(v => /premium|enhanced|neural|natural/i.test(v.name));
   if (hq) return hq;
-  const prefer = uk()
+  const prefer = DIL ? DIL.sesler : uk()
     ? ['Serena','Kate','Daniel','Martha','Arthur','Google UK English Female','Microsoft Sonia','Microsoft Libby']
     : ['Ava','Samantha','Zoe','Allison','Susan','Nicky','Google US English','Microsoft Aria','Microsoft Jenny','Microsoft Zira'];
   for (const p of prefer){ const v = pool.find(x => x.name.indexOf(p) > -1); if (v) return v; }
@@ -3994,10 +3999,10 @@ function pickVoice(){
 // Cihaz sesi "lives" sözünü "life" çoğulu gibi /laɪvz/ okuyabiliyor; uygulamada hep fiil (/lɪv/) olduğundan okunuşa göre yazılır.
 const TTS_SAY = [[/\blives\b/gi, 'livs'], [/\blived\b/gi, 'livd'], [/\blive\b/gi, 'liv']];
 function utter(text){
-  const u = new SpeechSynthesisUtterance(TTS_SAY.reduce((t, [re, to]) => t.replace(re, to), text));
+  const u = new SpeechSynthesisUtterance((DIL ? [] : TTS_SAY).reduce((t, [re, to]) => t.replace(re, to), text));
   u.said = text;   // asıl cümle (altyazı ve denetim için)
   const v = pickVoice();
-  if (v){ u.voice = v; u.lang = v.lang; } else u.lang = uk() ? 'en-GB' : 'en-US';
+  if (v){ u.voice = v; u.lang = v.lang; } else u.lang = DIL ? DIL.ses : uk() ? 'en-GB' : 'en-US';
   u.rate = S.settings.slow ? 0.72 : 0.92;
   u.pitch = 1;
   return u;
@@ -4031,10 +4036,10 @@ function audioCtx(){
   return AC;
 }
 function loadManifest(){
-  const acc = uk() ? 'uk' : 'us';
+  const acc = DIL ? DIL.kod : uk() ? 'uk' : 'us';
   if (CLIP.acc === acc) return;
   CLIP.acc = acc; CLIP.man = null; CLIP.bufs.clear();
-  if (!window.fetch || location.protocol === 'file:') return;
+  if (!window.fetch || location.protocol === 'file:' || (DIL && !DIL.kayit)) return;      // kayıtlı sesi olmayan dilde cihazın sesi konuşur
   // Dizin her açılışta sunucuyla karşılaştırılır: eski dizin + yeni paket (ya da tersi) cümleleri yanlış yerden keser.
   fetch(`audio/${acc}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(m => {
     if (m && m.clips && CLIP.acc === acc){ CLIP.man = m; preloadPacks(['core', 'extra']); }
@@ -4141,11 +4146,12 @@ async function runParts(segs, id){
 }
 // speak('cat') ya da speak(['Cat!', 'Great job!']). Bitince kendi kimliğini döndürür (sıra denetimi için).
 function speak(x){
-  const id = ++speakId, parts = [].concat(x);
+  const id = ++speakId, parts = [].concat(x).map(cev);
   caption(parts.join(' '));
   return runParts(parts.map(t => ['en', t]), id).then(() => id);
 }
 function speakLine(segs){
+  if (DIL) segs = segs.map(s => s && s[1] && s[0] !== 'pause' ? [s[0], cev(s[1])] : s);
   const id = ++speakId, text = lineText(segs);
   caption(text);
   announce(text);
@@ -4478,7 +4484,7 @@ const srLive = $('#sr-live');
 function announce(text){ if (srLive && document.body.classList.contains('focus-mode')) srLive.textContent = text; }
 let capT = 0;
 function caption(text, lang){
-  capEl.innerHTML = ICON.speaker + `<span lang="${lang === 'tr' ? 'tr' : 'en'}"></span>`;
+  capEl.innerHTML = ICON.speaker + `<span lang="${lang === 'tr' ? 'tr' : DIL ? DIL.kod : 'en'}"></span>`;
   capEl.querySelector('span').textContent = text;
   capEl.classList.add('show');
   clearTimeout(capT);
@@ -4790,7 +4796,7 @@ function artCredits(){
   return `<details class="credits"><summary>Resimler, yazı tipleri ve konuşmalar</summary>
     <p><b>Nini ve emoji resimleri:</b> Microsoft Fluent Emoji (3D). Copyright (c) Microsoft Corporation. MIT lisansı.</p>
     <p><b>Yazı tipleri:</b> Baloo 2 (Copyright 2019 The Baloo 2 Project Authors) ve Nunito (Copyright 2014 The Nunito Project Authors), SIL Open Font License 1.1.</p>
-    <p><b>İngilizce konuşmalar</b> Kokoro ses modeliyle (Apache 2.0) üretildi. Ninni ve oyun efektleri uygulamanın içinde üretilir.</p>
+    ${DIL && !DIL.kayit ? `<p><b>${DIL.ad} konuşmalar</b> cihazınızın kendi sesiyle okunur.` : '<p><b>İngilizce konuşmalar</b> Kokoro ses modeliyle (Apache 2.0) üretildi.'} Ninni ve oyun efektleri uygulamanın içinde üretilir.</p>
     <p lang="en">MIT License. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
     <p lang="en">SIL Open Font License 1.1: the fonts may be used, embedded and redistributed freely; the full licence text is in the fonts folder (OFL-baloo2.txt, OFL-nunito.txt) and at openfontlicense.org.</p></details>`;
 }
@@ -4802,6 +4808,7 @@ const standalone = () => { try { return matchMedia('(display-mode: standalone)')
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function startOffline(){
   if (NATIVE){ startNative(); return; }
+  if (DIL) return;      // deneme dilleri cihaza kurulmaz
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); APP.prompt = e; refreshOffline(); });
   addEventListener('appinstalled', () => { APP.prompt = null; refreshOffline(); });
   let top = false; try { top = window.top === window; } catch (e) {}
@@ -4925,16 +4932,16 @@ function renderSettings(){
       ${UK_ENABLED ? `<div class="set-row"><span>Aksan</span>${seg('accent', [['us','Amerikan'], ['uk','İngiliz']])}</div>` : ''}
       <div class="set-row"><span>Türkçe anlamı</span>${seg('showTr', [['true','Göster'], ['false','Gizle']])}</div>
       <div class="set-row"><span>Oyun sesleri</span>${seg('sfx', [['true','Açık'], ['false','Kapalı']])}</div>
-      <div class="set-row"><span>Uyku masalında ninni</span>${seg('music', [['true','Açık'], ['false','Kapalı']])}</div>
+      ${DIL ? '' : `<div class="set-row"><span>Uyku masalında ninni</span>${seg('music', [['true','Açık'], ['false','Kapalı']])}</div>`}
       <div class="set-row"><span>Çevrim içi ses</span>${seg('onlineVoice', [['false','Kapalı'], ['true','Açık']])}</div>
-      <div class="set-row"><span>İsimsiz kullanım sayıları</span>${seg('stat', [['true','Açık'], ['false','Kapalı']])}</div>
+      ${DIL ? '' : `<div class="set-row"><span>İsimsiz kullanım sayıları</span>${seg('stat', [['true','Açık'], ['false','Kapalı']])}</div>`}
       <div class="set-row"><span>Bütün duraklar açık</span>${seg('openAll', [['false','Sırayla'], ['true','Hepsi açık']])}</div>
     </div>
     <div class="voice-box"><p>İngilizce ses: <b>${v ? v.name + ' (' + v.lang + (v.localService === false ? ', çevrim içi' : '') + ')' + (uk() && vlang(v) !== 'en-gb' ? ' — bu cihazda İngiliz aksanlı ses yok' : '') : (!synth ? 'bu tarayıcı sesli okumayı desteklemiyor' : voices.length ? 'cihazda yerel İngilizce ses yok' : 'cihazın varsayılan sesi')}</b></p><button class="btn small" data-act="testvoice">${ICON.speaker} İngilizce dene</button></div>
     <p class="note">${v && v.localService === false ? 'İngilizce ses çevrim içi bir hizmetten geliyor (söylenen kelimeler o hizmete gider); istemezseniz “Çevrim içi ses”i kapatın.' : 'Sesleri cihazın kendisi üretir; çevrim içi (bulut) sesler yalnızca “Çevrim içi ses” açıksa kullanılır.'} Uygulama yalnızca İngilizce konuşur. Daha doğal bir ses için cihaza yüksek kaliteli İngilizce ses indirin: iPhone’da Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler › İngilizce (ör. “Ava (Premium)”, “Zoe (Premium)”); Android’de Ayarlar › Metin okuma çıkışı › Google › Dil verilerini yükle › İngilizce (ABD) ve yüksek kaliteli sesi seçin.</p>
-    ${offlineBox()}
-    <div class="tally"><span><b>${agePath().filter(st => pathRec().ok[st.id]).length}</b>/${agePath().length} durak</span><span><b>${Object.keys(knowRec()).length}</b> kelime çalışıldı</span><span><b>${petRec().items.length}</b> eşya</span></div>
-    <div class="prof-box"><p class="prof-title">Çocuklar <small>her çocuğun ilerlemesi ve evcil hayvanı ayrıdır</small></p>
+    ${DIL ? '' : offlineBox()}
+    <div class="tally"><span><b>${agePath().filter(st => pathRec().ok[st.id]).length}</b>/${agePath().length} durak</span><span><b>${Object.keys(knowRec()).length}</b> kelime çalışıldı</span>${DIL ? '' : `<span><b>${petRec().items.length}</b> eşya</span>`}</div>
+    <div class="prof-box"><p class="prof-title">Çocuklar <small>her çocuğun ilerlemesi${DIL ? '' : ' ve evcil hayvanı'} ayrıdır</small></p>
       <div class="prof-list">${profiles().map(q => `<button class="prof" data-act="prof" data-id="${q.id}" aria-pressed="${q.id === S.me}"><span class="emo" aria-hidden="true">${q.icon}</span><b>${profName(q)}</b>${q.age === '79' ? '<small>7–9</small>' : ''}</button>`).join('')}</div>
       <div class="set-row prof-age"><span>${profName(me())}: yaş grubu</span><div class="seg" role="group"><button data-act="profage" data-v="46" aria-pressed="${!AGE79()}">4–6 yaş</button><button data-act="profage" data-v="79" aria-pressed="${AGE79()}">7–9 yaş</button></div></div>
       <p class="note prof-age-note">${AGE79() ? '7–9 yaş: İngilizce okuma ve yazma başlar (MEB 2.–3. sınıf temalarına paralel). 4–6 içeriği ana sayfanın altında “Tekrar” bölümündedir.' : '4–6 yaş: dinleyerek ve dokunarak öğrenir; okuma bilmesi gerekmez. Okumaya başlayan çocuklar için 7–9 yaşı seçin.'}</p>
@@ -4942,7 +4949,7 @@ function renderSettings(){
         <button class="btn small" data-act="profname">Adı kaydet</button>${profiles().length < AVATARS.length ? '<button class="btn small" data-act="profadd">+ Çocuk ekle</button>' : ''}</div>
       ${profiles().length > 1 ? `<button class="btn small danger ${profDelArmed ? 'armed' : ''}" data-act="profdel">${profDelArmed ? `Emin misiniz? “${profName(me())}” silinsin` : `“${profName(me())}” profilini sil`}</button>` : ''}
     </div>
-    ${unitBoxHTML()}${knowsBoxHTML()}
+    ${DIL ? '' : unitBoxHTML() + knowsBoxHTML()}
     ${fxCredits()}
     ${artCredits()}
     <button class="btn report-btn" data-act="report">📊 İlerleme raporu</button>
@@ -5039,6 +5046,7 @@ function viewHome(){
       </button>
     </div>` : ''}`;
   armHomeHint();
+  if (DIL) dilSesNotu();
 }
 const petLine = P => P.kind ? `${P.days + 1}. gün · ${P.treats} mama · ${P.items.length} eşya` : 'Bir dost seç; duraklardan ona hediye kazan';
 // Büyük "Oyna" kartı: ana sayfada çocuğun ilk göreceği ve basacağı tek şey.
@@ -9498,6 +9506,7 @@ function sbRange(pg){
 // şeylerin ortasına bakar. En çok 1,9 kat büyür; yatay telefonda eski yan yana düzen kullanılır.
 function sbFit(sb, pg){ sbFit0(sb, pg); try { WC && WC.moon(sb); } catch (e) {} }
 function sbFit0(sb, pg){
+  dilTara(sb);      // ölçüden önce çevrilsin: cümlenin boyu dile göre değişir
   if (!sb || !sb.isConnected) return;
   const plate = $('.sb-plate', sb), cam = plate && $('.sb-cam', plate), box = $('.sb-text', sb), side = $('.sb-side', sb);
   if (!plate || !cam || !box || !side) return;
@@ -9908,7 +9917,7 @@ const BOOK = (id, icon, title, pages) => ({ id, type: 'book', tr: 'Kitap', icon,
    Ebeveyn çocuğun profilinde yaş grubunu 7–9 seçince ana sayfada bu dört konu öne çıkar; 4–6 içeriği altta "Tekrar" olarak durur.
    Harf sesleri "/m/" adlı kayıtlardır (tools/make-voice.py içindeki PHONICS). Kayıt yoksa yaklaşık bir okunuşla cihaz sesine düşülür. */
 const is79 = st => !!st && st.g != null && GROUPS[st.g].age === '79';
-const AGE79 = () => me().age === '79';
+const AGE79 = () => !DIL && me().age === '79';
 const agePath = () => PATH.filter(st => is79(st) === AGE79());
 // Harf → anahtar kelime (resmi ve sesi). İlk bölümde Türkçedeki gibi okunan harfler, ikincide yeni sesler.
 const PHON = { m: 'nature:moon', s: 'nature:sun', t: 'numbers:ten', p: 'school:pen', n: 'reading:net', e: 'food:egg', i: 'reading:insect',
@@ -12179,6 +12188,9 @@ function groupsHTML(extra){
       <div class="groups stories">${gcardHTML(by('adventure'), true)}${gcardHTML(by('bedtime'), true)}</div>
       <div class="groups topic mini">${HOME_SECTIONS.reduce((a, sec) => a.concat(sec.ids), []).map(id => gcardHTML(by(id))).join('')}</div></div>`;
   }
+  if (DIL) return `<div id="groups" class="kid">${extra ? `<div class="extras">${extra}</div>` : ''}
+    <div class="section-head"><h2>Konular</h2></div>
+    ${HOME_SECTIONS.map(sec => `<h3 class="sec-t">${sec.tr}</h3><div class="groups topic">${sec.ids.map(id => gcardHTML(by(id))).join('')}</div>`).join('')}</div>`;
   const P = petRec();
   return `<div id="groups" class="kid">
     <div class="doors${specialDoorHTML() ? ' has-sp' : ''}">${gcardHTML(by('adventure'), true)}${gcardHTML(by('bedtime'), true)}
@@ -12267,7 +12279,7 @@ function renderReport(){
   openModal(`<h2>İlerleme raporu<span>Ebeveyn köşesi</span></h2>
     <div class="rep-sum"><span><b>${agePath().filter(st => ok[st.id]).length}</b>/${agePath().length} durak</span><span><b>${keys.length}</b> kelime çalışıldı</span><span><b>${strong.length}</b> kelime iyi biliniyor</span></div>
     <h3>Konular</h3>
-    <div class="rep-groups">${GROUPS.filter(G => (G.age === '79') === AGE79() || G.stops.some(id => ok[id])).map(G => { const n = G.stops.length, d = G.stops.filter(id => ok[id]).length; return `<div class="rep-g"><span class="emo" aria-hidden="true">${G.icon}</span><span class="rep-name">${G.tr}</span><span class="rep-bar" style="--cat:var(${G.color})"><i style="width:${Math.round(d / n * 100)}%"></i></span><span class="rep-n">${d}/${n}</span></div>`; }).join('')}</div>
+    <div class="rep-groups">${GROUPS.filter(G => G.stops.length && ((G.age === '79') === AGE79() || G.stops.some(id => ok[id]))).map(G => { const n = G.stops.length, d = G.stops.filter(id => ok[id]).length; return `<div class="rep-g"><span class="emo" aria-hidden="true">${G.icon}</span><span class="rep-name">${G.tr}</span><span class="rep-bar" style="--cat:var(${G.color})"><i style="width:${Math.round(d / n * 100)}%"></i></span><span class="rep-n">${d}/${n}</span></div>`; }).join('')}</div>
     <h3>Kelimeler</h3>
     <div class="rep-levels"><span class="lv strong"><b>${strong.length}</b> iyi biliyor</span><span class="lv mid"><b>${mid.length}</b> öğreniyor</span><span class="lv weak"><b>${weak.length}</b> zorlanıyor</span></div>
     ${weak.length ? `<p class="rep-label">Zorlandığı kelimeler (ısınma ve tekrar duraklarında öncelikle sorulur):</p><div class="rep-chips">${weak.slice(0, 12).map(chip).join('')}</div>` : keys.length ? '<p class="rep-label">Şu an zorlandığı bir kelime görünmüyor.</p>' : '<p class="rep-label">Henüz çalışılmış kelime yok. İlk duraktan sonra burada görünür.</p>'}
@@ -12278,6 +12290,7 @@ function renderReport(){
 }
 // Bitiş ekranındaki kelime kartları: sığmayan kelime ikiye bölünmek yerine küçülür.
 function fitLearned(root){
+  dilTara(root);
   const run = () => $$('.learned-row .r-item b', root).forEach(b => { b.style.fontSize = ''; let f = parseFloat(getComputedStyle(b).fontSize); while (b.scrollWidth > b.clientWidth + .5 && f > 8){ f -= .5; b.style.fontSize = f + 'px'; } });
   run(); try { document.fonts.ready.then(run); } catch (e) {}
 }
@@ -12417,14 +12430,14 @@ function sheetWords(from, gid){
 const wsEsc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 function sheetHTML(src){
   // Kısa kelimeler yazmaya uygundur: uzun kalıplar (ör. "open your book") eşleştirme ve çizimde kalır.
-  const all = shuffle(src.words.slice()), short = all.filter(w => say(w).length <= 9), trace = (short.length >= 4 ? short : all).slice(0, 5);
+  const all = shuffle(src.words.slice()), short = all.filter(w => cev(say(w)).length <= (DIL ? 13 : 9)), trace = (short.length >= 4 ? short : all).slice(0, 5);
   // Çizilecek kelimeler somut olmalı: gün, saat, komut ve selamlaşma çizilmez.
   const drawable = w => !w.day && !w.clock && ['cmds', 'greetings', 'time', 'opposites'].indexOf(w.cat && w.cat.id) < 0;
   const rest = all.filter(w => trace.indexOf(w) < 0), match = shuffle(trace.slice(0, 2).concat(rest).slice(0, 5));
   const canDraw = all.filter(drawable), draw = (canDraw.filter(w => match.indexOf(w) < 0).length >= 3 ? canDraw.filter(w => match.indexOf(w) < 0) : canDraw).slice(0, 3);
   // Dört çizgili yazı satırı: soluk ve noktalı kelime (üstünden geçilir), yanında boş satır (kendisi yazar).
   const lines = w => `<svg class="ws-trace" viewBox="0 0 520 64" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><line x1="0" y1="12" x2="520" y2="12"/><line class="mid" x1="0" y1="30" x2="520" y2="30"/><line x1="0" y1="50" x2="520" y2="50"/><line class="mid" x1="0" y1="62" x2="520" y2="62"/>
-    <text x="6" y="50">${wsEsc(say(w))}</text></svg>`;
+    <text x="6" y="50">${wsEsc(cev(say(w)))}</text></svg>`;
   const right = shuffle(match.slice());
   return `<div class="ws-page" lang="tr">
     <header class="ws-head"><div><b>Nini ile İngilizce</b><span>Çalışma kâğıdı</span></div><div class="ws-topic"><b>${wsEsc(src.title)}</b><span lang="en">${wsEsc(src.en)}</span></div></header>
@@ -13967,8 +13980,8 @@ function viewStop(i){
   let finished = false;
   function finish(){
     if (finished) return; finished = true;
-    let rw = pathFinish(stop.id);
-    if (warm && S.warm !== today()){ S.warm = today(); const P = petRec(); P.treats += 1; save(); rw = { treat: 1, icon: '🦴' }; }   // ısınma: günde bir kez, 1 mama
+    let rw = pathFinish(stop.id); if (DIL) rw = null;      // evcil dost (ödüller) yalnızca İngilizcede var
+    if (warm && S.warm !== today()){ S.warm = today(); const P = petRec(); P.treats += 1; save(); rw = DIL ? null : { treat: 1, icon: '🦴' }; }   // ısınma: günde bir kez, 1 mama
     const b = frame(bar(99, 0));
     b.innerHTML = tellHTML() + stopDoneHTML((warm || unit) ? stop : i, words, rw); fitLearned(b); try { WC.fitDone(b); } catch (e) {}
     const calm = !!(stop.story && stop.story.calm);
@@ -15012,6 +15025,77 @@ document.addEventListener('click', e => {
   const a = t.dataset.act, fn = viewActs[a] || ACT[a];
   if (fn) fn(t, e);
 });
+
+/* ================= dil katmanı =================
+   Uygulama İngilizce yazılmıştır; İngilizce metin aynı zamanda ANAHTARDIR. Başka dil, ekran ve oyun koduna dokunmadan
+   diller/<kod>.js dosyasıyla eklenir: kelimeler, tam cümleler, o dilde açılacak konu ve duraklar.
+   Cümleler parça parça değil bütün olarak çevrilir; böylece artikel, hâl ve çoğul kuralları dilin kendi dosyasında kalır.
+   İki yerden geçer: söylenen her cümle cev() ile, ekrandaki lang="en" yazılar dilTara() ile çevrilir.
+   Karşılığı olmayan cümle söylenmez (yanlış dilde okunmasın) ve DIL_EKSIK listesine yazılır; test bu listenin boş kaldığını denetler. */
+const DIL_SOZ = new Map(), DIL_EKSIK = new Set();
+function cev(t){
+  if (!DIL || !t) return t;
+  const v = DIL_SOZ.get(t);
+  if (v == null){ DIL_EKSIK.add(t); return ''; }
+  return v;
+}
+function dilTara(root){
+  if (!DIL || !root || !root.isConnected) return;
+  const el0 = root.nodeType === 3 ? root.parentElement : root; if (!el0) return;
+  const tw = document.createTreeWalker(root.nodeType === 3 ? el0 : root, NodeFilter.SHOW_TEXT), nodes = []; let n;
+  while ((n = tw.nextNode())) nodes.push(n);
+  const done = new Set();
+  nodes.forEach(x => {
+    const t = x.data.trim(), p = x.parentElement; if (!t || !p || p.closest('style,script')) return;
+    const L = p.closest('[lang]');
+    if (L && L.lang === 'en'){
+      if (!/[A-Za-z]/.test(t)) return;
+      const v = DIL_SOZ.get(t);
+      if (v == null){ if (!L.closest('.credits')) DIL_EKSIK.add(t); return; }
+      x.data = x.data.replace(t, () => p.closest('.learned-row') && DIL.hece && DIL.hece[v] || v); done.add(L);      // dar kutuda uzun kelime heceden bölünür
+    } else if (/İngiliz/.test(t)) x.data = DIL.arayuz.reduce((a, [re, to]) => a.replace(re, to), x.data);
+  });
+  done.forEach(L => { L.lang = DIL.kod; });
+  if (el0.querySelectorAll) [el0, ...el0.querySelectorAll('[aria-label]')].forEach(e => {
+    const a = e.getAttribute && e.getAttribute('aria-label'); if (!a) return;
+    const k = a.replace(/: tekrar dinle$/, ''), v = DIL_SOZ.get(k); if (v && v !== k) e.setAttribute('aria-label', v + a.slice(k.length));
+  });
+}
+// Cihazda bu dilin sesi yoksa ana sayfada ebeveyne söylenir (kayıtlı ses olan dillerde gerekmez).
+function dilSesNotu(){
+  setTimeout(() => {
+    if (current.name !== 'home' || CLIP.man || enState() === 'ok' || $('#dil-not')) return;
+    const at = $('#groups'); if (!at) return;
+    at.insertAdjacentHTML('beforebegin', `<div class="dil-not" id="dil-not"><p><b>Bu cihazda ${DIL.ad} ses bulunamadı.</b> Telefonda metin okuma ayarlarından ${DIL.ad} sesi yükleyin. Bilgisayarda tarayıcının çevrim içi sesini açabilirsiniz: o zaman söylenen cümleler tarayıcının ses hizmetine gider.</p>
+      ${S.settings.onlineVoice ? '' : '<button class="btn small" data-act="dilses">Çevrim içi sesi aç</button>'}</div>`);
+  }, 1200);
+}
+if (DIL){
+  // Aynı yazılan iki İngilizce kelime (orange: renk / meyve) çeviride karışmasın diye ayrılır.
+  Object.keys(DIL.ayir || {}).forEach(k => { WORD[k].en = DIL.ayir[k]; });
+  const koy = (en, v) => { if (!DIL_SOZ.has(en)) DIL_SOZ.set(en, v); };
+  Object.keys(DIL.cumle).forEach(en => koy(en, DIL.cumle[en]));
+  Object.keys(DIL.kelime).forEach(k => {
+    const w = WORD[k]; if (!w) throw new Error('Dil: bilinmeyen kelime ' + k);
+    const v = DIL.kelime[k], big = capital(v);
+    koy(say(w), v); koy(A(say(w)).slice(0, -1), big); koy(A(say(w)), big + '!');
+    koy(askText(w.cat, w), DIL.sor(w, v)); koy(thatIs(w), DIL.budur(w, v));
+  });
+  Object.keys(DIL.nesne || {}).forEach(en => { const v = DIL.nesne[en]; koy(en, v); koy(A(en), capital(v) + '!'); });
+  // Yalnızca bu dilde hazır olan konular ve duraklar kalır.
+  GROUPS.forEach(G => { const no = DIL.durakYok || []; G.stops = DIL.konular.indexOf(G.id) < 0 ? [] : G.stops.filter(id => no.indexOf(id) < 0); });
+  for (let i = PATH.length - 1; i >= 0; i--) if (GROUPS[PATH[i].g].stops.indexOf(PATH[i].id) < 0) PATH.splice(i, 1);
+  PATH.forEach(st => { st.gn = GROUPS[st.g].stops.indexOf(st.id); });
+  HOME_SECTIONS.forEach(sec => { sec.ids = sec.ids.filter(id => DIL.konular.indexOf(id) > -1); });
+  for (let i = HOME_SECTIONS.length - 1; i >= 0; i--) if (!HOME_SECTIONS[i].ids.length) HOME_SECTIONS.splice(i, 1);
+  Object.assign(HOME_TASKS, DIL.evde);
+  document.title = 'Nini ile ' + DIL.ad;
+  document.head.insertAdjacentHTML('beforeend', '<style>.prof-age,.prof-age-note{display:none!important}.dil-not{margin:12px auto;max-width:560px;padding:12px 16px;border-radius:18px;background:#FFF3C4;color:#4A3B12;font-size:15px;line-height:1.45}.dil-not p{margin:0 0 8px}</style>');
+  ACT.dilses = () => { S.settings.onlineVoice = true; save(); const n = $('#dil-not'); if (n) n.remove(); speak('Hello! I am Nini.'); };
+  dilTara(document.body);
+  new MutationObserver(recs => recs.forEach(m => m.addedNodes.forEach(dilTara))).observe(document.body, { childList: true, subtree: true });
+  window.__bubu.dil = { soz: DIL_SOZ, eksik: DIL_EKSIK };
+}
 
 /* ================= başlat ================= */
 document.body.insertAdjacentHTML('afterbegin', NINI_DEFS);
