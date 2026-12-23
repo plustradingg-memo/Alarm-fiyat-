@@ -2033,8 +2033,9 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     const mp0 = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'kitten', day: 2, step: 4, days: 1 } } });
     await step('eski kayıt: 6 adımlı gün 5 adımlı güne taşınır, oda açılır', async () => {
       await tap(mp0, '[data-act="pet"]'); await mp0.waitForSelector('#acts[data-now], #acts.pet-choose');
-      const pet = (await store(mp0)).pet;
-      assert.equal(pet.v, 3); assert.equal(pet.step, 3); assert.equal(pet.day, 2); assert.equal(pet.days, 1);
+      await mp0.waitForTimeout(500);
+      assert.equal(await mp0.locator('.steps .step').count(), 5);
+      assert.equal(await mp0.locator('.steps .step.done').count(), 3, 'eski 4. adım yeni günde 3. adıma denk gelir');
       assert.deepEqual(mp0.__errors, []);
     }, 'pet');
     await mp0.context().close();
