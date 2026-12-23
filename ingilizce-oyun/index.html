@@ -3454,6 +3454,14 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .pet-box.listen .pet .torso{animation:heartbeat .9s ease-in-out 3}
 @keyframes heartbeat{0%,100%{transform:none}12%{transform:scale(1.035,1.02)}24%{transform:none}36%{transform:scale(1.02,1.012)}50%{transform:none}}
 @media (prefers-reduced-motion:reduce){.spot.fixed .plaster,.steth-on,.pet-box.listen .pet .torso{animation:none}}
+
+/* Dostlar: her dostun günü ya da yaşı kartında yazar; yetişkin biraz daha iri */
+.pet-box.stage-kid{--grow:.9}
+.pet-box.stage-big{--grow:1}
+.pet-box.stage-adult{--grow:1.08}
+.adopt-info{font-size:clamp(10px,2.9vw,13px);font-weight:700;color:var(--ink-soft,#7a6650);line-height:1.1;min-height:1.1em}
+
+.pet-box.stage-big{--grow:.99}
 </style>
 <script>
 // Eski Android WebView (Chrome 108 öncesi) "svh/dvh" birimini bilmez; o bildirimleri atar ve ekranlar bozulur.
@@ -5158,7 +5166,7 @@ function viewHome(){
     </div>` : ''}`;
   armHomeHint();
 }
-const petLine = P => P.kind ? `${P.days + 1}. gün · ${P.treats} mama · ${P.items.length} eşya` : 'Bir dost seç; duraklardan ona hediye kazan';
+const petLine = P => P.kind ? `${petAge(P) ? petAge(P) + ' yaşında' : '1. gün'} · ${P.treats} mama · ${P.items.length} eşya` : 'Bir dost seç; duraklardan ona hediye kazan';
 // Büyük "Oyna" kartı: ana sayfada çocuğun ilk göreceği ve basacağı tek şey.
 function playHTML(){
   const i = playTarget(); if (i < 0) return '';
@@ -6428,9 +6436,26 @@ function petRec(){
   r.style = wearable(r.style).filter(k => r.closet.indexOf(k) > -1);   // çocuğun giydirdikleri
   if (!r.place || typeof r.place !== 'object' || Array.isArray(r.place)) r.place = {};   // eşyaların odadaki yeri
   if (r.kind) r.name = PET_KINDS[r.kind].name;
+  if (!r.pets || typeof r.pets !== 'object' || Array.isArray(r.pets)) r.pets = {};
+  Object.keys(r.pets).forEach(k => { const o = r.pets[k]; if (!PET_KINDS[k] || !o || typeof o !== 'object' || Array.isArray(o)) delete r.pets[k]; });
   return r;
 }
-const petStage = r => r.days >= 3 ? 'big' : r.days >= 1 ? 'kid' : 'baby';
+// Dosta özel alanlar (gün, adım, büyüme, üstündekiler). Mama, eşyalar ve dolap ortaktır.
+const PET_OWN = ['day', 'step', 'days', 'cnt', 'pick', 'outfit', 'muddy', 'pj', 'style', 'nightOn'];
+function petStash(r){ if (!r.kind) return; const o = {}; PET_OWN.forEach(f => { o[f] = r[f]; }); r.pets[r.kind] = JSON.parse(JSON.stringify(o)); }
+function petLoad(r, k){
+  const o = r.pets[k] || { day: 1, step: 0, days: 0, cnt: {}, pick: null, outfit: [], muddy: false, pj: false, style: [] };
+  PET_OWN.forEach(f => { r[f] = o[f]; });
+  r.kind = k; r.v = 3; delete r.pets[k];
+  return petRec();
+}
+const petInfo = (r, k) => k === r.kind ? r : (r.pets && r.pets[k]) || null;
+// Yaş: biten her gün bir yaş (gece uyuyunca sayılır). Bir dost gerçek bir günde en çok bir yaş alır:
+// günü bitince o gün uyur, çocuk başka dosta geçer; ertesi gün güneş yeniden çıkar.
+const petAge = r => Math.floor(Number(r.days) || 0) + ((Number(r.step) || 0) >= PET_N ? 1 : 0);
+const petToday = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+const petLocked = r => !window.__petFree && !!r && (Number(r.step) || 0) >= PET_N && r.nightOn === petToday();
+const petStage = r => r.days >= 3 ? 'adult' : r.days >= 2 ? 'big' : r.days >= 1 ? 'kid' : 'baby';
 const petWeather = r => WEATHERS[(r.day - 1) % WEATHERS.length];
 // Hayvan çizimi. Bütün türler aynı iskeleti paylaşır (baş: daire 100,92 r48 · gövde: elips 100,158 50×40 · ayaklar: 74,194 ve 126,194);
 // böylece giysiler, köpük, çamur ve yüz ifadeleri her türe uyar. Türe özgü olanlar: kulak / ibik, kuyruk, kanat, burun / gaga, desen.
@@ -6700,8 +6725,8 @@ function viewPet(){
     // Değişimde yalnızca hayvan değişir: gün, mama, oda eşyaları ve kıyafetler aynen kalır (çocuk hiçbir şey kaybetmez).
     adopt(b){
       const kinds = Object.keys(PET_KINDS), mine = R.kind;
-      b.innerHTML = tellHTML() + `<div class="act-main adopt-main"><div class="adopt" id="adopt"${mine ? ` data-mine="${mine}"` : ''}>${kinds.map(k => `<button class="adopt-card${k === mine ? ' mine' : ''}" data-act="adopt" data-kind="${k}" aria-label="${PET_KINDS[k].en}${k === mine ? ' (şimdiki dostun)' : ''}"><span class="adopt-pet">${petSVG(k)}</span><b lang="en">${PET_KINDS[k].en}</b></button>`).join('')}</div></div>` + emptyRow;
-      T.bubble('<span lang="tr">Minik Dostum</span>');
+      b.innerHTML = tellHTML() + `<div class="act-main adopt-main"><div class="adopt" id="adopt"${mine ? ` data-mine="${mine}"` : ''}>${kinds.map(k => `<button class="adopt-card${k === mine ? ' mine' : ''}" data-act="adopt" data-kind="${k}" aria-label="${PET_KINDS[k].en}${k === mine ? ' (şimdiki dostun)' : ''}"><span class="adopt-pet">${petSVG(k)}</span><b lang="en">${PET_KINDS[k].en}</b><small class="adopt-info" lang="tr">${(o => o ? (petLocked(o) ? '💤 ' : '') + (petAge(o) ? petAge(o) + ' yaşında' : '1. gün') : '&nbsp;')(petInfo(R, k))}</small></button>`).join('')}</div></div>` + emptyRow;
+      T.bubble('<b lang="en">Choose your pet!</b>');
       const names = kinds.map(k => ['en', `A ${PET_KINDS[k].en}!`]);
       const full = [['en', 'Choose your pet!']].concat(names);
       let picked = false;
@@ -6729,8 +6754,8 @@ function viewPet(){
         if (picked || !T.ready()) return;
         picked = true;
         const k = el.dataset.kind, same = k === mine;
-        if (!mine){ R.day = 1; R.step = 0; R.days = 0; R.outfit = []; R.muddy = false; R.pj = false; }      // ilk seçim: gün baştan başlar
-        R.kind = k; R.name = K().name; save();
+        if (!same){ if (mine) petStash(R); petLoad(R, k); }      // her dost kendi gününden sürer; yeni dost 1. günden başlar
+        R.name = K().name; save();
         sfx.pet(k); if (!same){ T.later(() => sfx.win(), 450); confettiAt(el, 50); }
         el.classList.add('chosen'); $$('#adopt .adopt-card').forEach(x => { x.classList.remove('lit'); if (x !== el) x.disabled = true; });
         doneThen(T.talk([['en', `Hi! I'm ${R.name}!`]].concat(same ? [] : [['en', "Let's be friends!"]])), () => render(R.step >= PET_N ? 'night' : 'room'));
@@ -6746,14 +6771,16 @@ function viewPet(){
         const segs = opts.map(id => ['en', needOf(id)]);
         b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene room" data-time="${petTime(R)}">${petBg('petroom', { rug: false })}<span class="window" data-wx="${petWeather(R).id}"><span class="emo">${petWeather(R).icon}</span></span><span class="rug"></span>
           ${R.items.map(it => { const at = decorAt(it); return `<span class="decor emo" style="left:${at[0]}%;top:${at[1]}%" aria-hidden="true">${it}</span>`; }).join('')}
+          <button class="tool-round pals-btn" data-act="petgo" data-to="adopt" id="pals" aria-label="Dostunu değiştir"><span class="emo">🐾</span></button>
           <button class="pet-tap" data-act="pettap" aria-label="${R.name}">${petHTML(R)}</button></div></div>
           <div class="go-row pet-actions pet-choose" id="acts">${opts.map(id => `<button class="pet-do pet-opt" data-act="petpick" data-id="${id}" data-do="${PET_STEPS[id].act}" aria-label="${(PET_ACTS.find(a => a.id === PET_STEPS[id].act) || {}).label || id}"><span class="emo">${PET_STEPS[id].icon}</span></button>`).join('<span class="pet-or" aria-hidden="true">?</span>')}</div>`;
-        T.bubble(`<span class="emo">${PET_STEPS[opts[0]].icon}</span> <b>?</b> <span class="emo">${PET_STEPS[opts[1]].icon}</span>`);
         const btn = k => $(`#acts [data-id="${opts[k]}"]`);
-        const tell = () => { T.talk(segs, segs); const a = btn(0); if (a) retrigger(a, 'hop'); T.later(() => { const c = btn(1); if (c) retrigger(c, 'hop'); }, 1500); };
+        // Balonda söylenen cümle yazar: önce birinci istek (düğmesi zıplar), sonra ikincisi.
+        const line = k => { T.bubble(`<span class="emo">${PET_STEPS[opts[k]].icon}</span> <b lang="en">${needOf(opts[k])}</b>`); const a = btn(k); if (a) retrigger(a, 'hop'); };
+        const tell = () => { if (picked) return; line(0); doneThen(T.talk([segs[0]], segs), () => { if (picked || !T.alive) return; T.later(() => { if (picked) return; line(1); T.talk([segs[1]], segs); }, 250); }); };
+        let picked = false;
         tell();
         T.demo = () => hopSeq($('#acts'));
-        let picked = false;
         viewActs.petpick = el => {
           if (picked || !T.ready()) return;
           const id = el.dataset.id; if (opts.indexOf(id) < 0) return;
@@ -7717,7 +7744,7 @@ function viewPet(){
       const itemEl = () => $(`#tidy .tidy-item[data-key="${CSS.escape(rounds[r].k)}"]`);
       const spotEl = () => $(`#tidy .tspot[data-spot="${rounds[r].to}"]`);
       T.bubble(`<b lang="en">${line(rounds[0])}</b>`);
-      T.talk([['en', "Let's tidy up!"]].concat(cmd()), cmd());
+      T.talk([['en', (!CLIP.man || CLIP.man.clips["Let's tidy up!"]) ? "Let's tidy up!" : 'What a mess!']].concat(cmd()), cmd());
       T.demo = () => pointHand(phase === 'spot' ? spotEl() : itemEl());
       // ---- hareket yardımcıları (ekran pikseli) ----
       const anim = (el, frames, ms, o) => { if (!el || reduced || !el.animate) return null; const a = el.animate(frames, Object.assign({ duration: ms, fill: 'forwards' }, o || {})); T.anims.push(a); return a; };
@@ -8232,13 +8259,15 @@ function viewPet(){
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene bedroom dark" data-time="night">${petBg('petroom', { night: true, rug: false })}<span class="window"><span class="emo">🌙</span></span>
         <span class="sky-stars lit-all">${[0, 1, 2, 3, 4].map(() => `<span class="star-btn lit">${star()}</span>`).join('')}</span>
         ${bedHTML(`<span class="pet-drop sleeper in-bed">${petHTML(R, 'sleeping')}</span>`)}</div></div>
-        <div class="go-row"><button class="sun-btn" data-act="morning" aria-label="Günaydın"><span class="emo">☀️</span></button></div>`;
-      T.bubble('<b lang="en">Zzz…</b>');
-      T.talk([['en', 'Sweet dreams!'], ['en', 'Tap the sun!']], [['en', 'Tap the sun!']]);
+        <div class="go-row">${petLocked(R) || (!R.nightOn && !window.__petFree) ? `<button class="sun-btn pals-big" data-act="petgo" data-to="adopt" id="pals" aria-label="Başka dost seç"><span class="emo">🐾</span></button>` : `<button class="sun-btn" data-act="morning" aria-label="Günaydın"><span class="emo">☀️</span></button>`}</div>`;
+      if (!R.nightOn){ R.nightOn = petToday(); save(); }
+      if (petLocked(R)){ T.bubble('<b lang="en">Sweet dreams!</b>'); T.talk([['en', 'Sweet dreams!']], [['en', 'Sweet dreams!']]); }
+      else { T.bubble('<b lang="en">Tap the sun!</b>'); T.talk([['en', 'Sweet dreams!'], ['en', 'Tap the sun!']], [['en', 'Tap the sun!']]); }
       T.demo = () => pointHand($('.sun-btn'));
       T.picDemo();
       viewActs.morning = () => {
-        if (!T.ready()) return;
+        if (!T.ready() || petLocked(R)) return;
+        delete R.nightOn;
         const before = petStage(R);
         R.day += 1; R.days += 1; R.step = 0; R.outfit = []; R.muddy = false; R.pj = false; save();
         const grew = petStage(R) !== before;
@@ -8250,7 +8279,7 @@ function viewPet(){
       T.setIdle([() => { T.talk([['en', 'Tap the sun!']]); T.demo(); }]);
     }
   };
-  render(R.kind ? (R.step >= PET_N ? 'night' : 'room') : 'adopt');
+  render(R.kind ? (petLocked(R) ? 'adopt' : R.step >= PET_N ? 'night' : 'room') : 'adopt');
 }
 
 /* ================= yol haritası + akıllı tekrar (4–6 yaş) =================
@@ -14918,7 +14947,7 @@ function viewPark(kind){
     const games = PARK_GAMES.filter(g => g.ok());
     b.innerHTML = tellHTML() + `<div class="act-main"><div class="pk-menu">${games.map(g => `<button class="pk-game" data-act="pgame" data-k="${g.k}" aria-label="${g.tr}">
       <span aria-hidden="true">${PARK_ART[g.k]()}</span><b>${g.tr}</b><small lang="en">${g.en}</small></button>`).join('')}</div></div>` + emptyRow;
-    T.bubble('<span lang="tr">Oyun Parkı</span>');
+    T.bubble('<b lang="en">Let\'s play!</b>');
     T.talk([['en', "Let's play!"]]);
     T.demo = () => hopSeq($('.pk-menu'));
     T.setIdle([() => { T.talk([['en', "Let's play!"]]); hopSeq($('.pk-menu')); }]);
@@ -15063,7 +15092,7 @@ function viewPark(kind){
       const tell = first => {
         seq.forEach((w, k) => T.later(() => { const d = dot(k); if (d && !d.classList.contains('ok')) retrigger(d, 'hop'); }, (first ? 900 : 0) + k * 1000));
         const p = T.talk((first && parkHas('Listen!') ? [['en', 'Listen!']] : []).concat(prompt), prompt);
-        if (first) after(p, () => { const f = $('#field'); if (f) f.classList.remove('pk-wait'); open = true; T.bubble('<b lang="en">Your turn!</b>'); }, 100);
+        if (first) after(p, () => { const f = $('#field'); if (f) f.classList.remove('pk-wait'); open = true; T.bubble('<b lang="en">Now you!</b>'); if (parkHas('Now you!')) T.say([['en', 'Now you!']]); hopSeq($('#field')); }, 100);
       };
       tell(true);
       T.demo = () => { if (open) hopSeq($('#field')); };

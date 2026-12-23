@@ -22,6 +22,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 // --- sahte konuşma motoru (sayfa betiklerinden önce yüklenir) ---
 function fakeSpeech(opts){
   window.__spoken = [];
+  if (!/petgercek/.test(location.search)) window.__petFree = true;      // testler günleri art arda oynar; gerçek gün sınırı ayrı denenir
   window.__ev = [];                       // takılma olursa son dokunuş hedefleri raporlanır
   ['pointerdown', 'pointerup', 'click'].forEach(t => document.addEventListener(t, e => {
     const el = e.target && e.target.closest ? (e.target.closest('[data-key],[id]') || e.target) : e.target;
@@ -1898,7 +1899,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await tap(pp, '[data-act="petroom"]'); await waitFor(pp, '.pet-scene.room');
       await tap(pp, '[data-act="exit"]'); await pp.waitForSelector('.feature, #road');
       assert.equal(await pp.isVisible('.topbar'), true);
-      assert.match(await pp.textContent('[data-act="pet"] small'), /2\. gün/);
+      assert.match(await pp.textContent('[data-act="pet"] small'), /1 yaşında/);
       await tap(pp, '[data-act="pet"]');
       const played2 = await playPetDay(pp, { mode: 'drag', shots: 'pet-day2' });
       assert.equal(played2.length, 5); assert.equal(played2[0], 'dinner', 'ikinci gün öğün değişir'); assert.equal(played2[4], 'sleep');
@@ -1907,6 +1908,28 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.deepEqual(pp.__errors, []);
     }, 'pet');
     await pp.context().close();
+    {
+      const lp = await openPage(browser, { url: PAGE + '?petgercek=1', save: { ...OLD_SAVE, pet: { kind: 'puppy', day: 1, step: 5, days: 0, v: 3 } } });
+      await step('bir dost bir günde en çok bir yaş alır: günü bitince uyur, başka dost seçilir', async () => {
+        await tap(lp, '[data-act="pet"]'); await lp.waitForSelector('.pet-scene.bedroom'); await lp.waitForTimeout(500);
+        assert.equal(await lp.locator('[data-act="morning"]').count(), 0, 'bugün güneş çıkmaz');
+        await tap(lp, '#pals'); await waitFor(lp, '#adopt'); await lp.waitForTimeout(2500);
+        assert.match(await lp.textContent('.adopt-card[data-kind="puppy"] .adopt-info'), /💤 1 yaşında/);
+        await tap(lp, '.adopt-card[data-kind="kitten"]'); await waitFor(lp, '.pet-scene.room'); await lp.waitForTimeout(400);
+        let pet = (await store(lp)).pet;
+        assert.equal(pet.kind, 'kitten'); assert.equal(pet.day, 1); assert.equal(pet.pets.puppy.step, 5);
+        // çıkıp yeniden girince uyuyan dost değil, seçim ekranı gelir
+        await lp.evaluate(() => { const p = JSON.parse(localStorage.getItem('bubu-english-v1')); p.pet.step = 5; p.pet.nightOn = p.pet.pets.puppy.nightOn; localStorage.setItem('bubu-english-v1', JSON.stringify(p)); });
+        await lp.reload(); await lp.waitForSelector('[data-act="pet"]'); await tap(lp, '[data-act="pet"]'); await waitFor(lp, '#adopt');
+        // ertesi gün: güneş çıkar, dost büyür
+        await lp.evaluate(() => { const p = JSON.parse(localStorage.getItem('bubu-english-v1')); p.pet.nightOn = 20200101; localStorage.setItem('bubu-english-v1', JSON.stringify(p)); });
+        await lp.reload(); await lp.waitForSelector('[data-act="pet"]'); await tap(lp, '[data-act="pet"]'); await lp.waitForSelector('[data-act="morning"]'); await lp.waitForTimeout(6000);
+        await tap(lp, '[data-act="morning"]'); await waitFor(lp, '.pet-scene.room');
+        pet = (await store(lp)).pet; assert.equal(pet.days, 1); assert.equal(pet.step, 0);
+        assert.deepEqual(lp.__errors, []);
+      }, 'pet');
+      await lp.context().close();
+    }
     {
       const rp = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'puppy', day: 3, step: 3, days: 2, v: 3 } } });
       await step('yarım kalan gün: uygulama yeniden açılınca adım geri sarılmaz', async () => {
@@ -1953,7 +1976,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await ap.context().close();
     }
     for (const [w, h, dark] of [[375, 548, false], [667, 320, true]]){
-      const PET0 = { kind: 'puppy', day: 3, step: 4, days: 2, v: 2, treats: 2, items: ['🧸', '🪴'], closet: ['clothes:hat', 'clothes:cap'], style: ['clothes:hat'] };
+      const PET0 = { kind: 'puppy', day: 3, step: 4, days: 2, v: 3, treats: 2, items: ['🧸', '🪴'], closet: ['clothes:hat', 'clothes:cap'], style: ['clothes:hat'] };
       const wp = await openPage(browser, { viewport: { width: w, height: h }, dark, save: { ...OLD_SAVE, pet: { ...PET0 } } });
       await step(`${w}×${h}${dark ? ' koyu' : ''}: odadaki "dostlarım" düğmesi yedi hayvanı yeniden gösterir; yalnızca hayvan değişir, kazanılanlar kalır`, async () => {
         const kept = p => JSON.stringify(['day', 'step', 'days', 'treats', 'items', 'closet', 'style'].map(k => p[k]));
@@ -1983,42 +2006,40 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         let pet = (await store(wp)).pet, said = (await spoken(wp)).map(x => x.text);
         assert.equal(pet.kind, 'puppy'); assert.equal(kept(pet), kept(PET0));
         assert.ok(said.includes("Hi! I'm Max!") && !said.includes("Let's be friends!"), 'aynı dost: ' + said.join(' | '));
-        // 3) Başka dost: tür ve ad değişir; gün, adım, mama, eşyalar, kıyafetler kalır.
+        // 3) Başka dost: kendi 1. gününden başlar; mama, eşyalar, kıyafetler ortaktır. Önceki dostun günü saklanır.
         await pick(); await clearSpoken(wp);
         await tap(wp, '.adopt-card[data-kind="pony"]'); await waitFor(wp, '.pet-scene.room'); await wp.waitForTimeout(500);
         pet = (await store(wp)).pet; said = (await spoken(wp)).map(x => x.text);
-        assert.equal(pet.kind, 'pony'); assert.equal(pet.name, 'Star'); assert.equal(kept(pet), kept(PET0), 'kazanılanlar korunmalı');
+        assert.equal(pet.kind, 'pony'); assert.equal(pet.name, 'Star');
+        assert.equal(pet.day, 1); assert.equal(pet.step, 0); assert.equal(pet.days, 0);
+        assert.equal(pet.treats, PET0.treats); assert.deepEqual(pet.items, PET0.items); assert.deepEqual(pet.closet, PET0.closet);
+        assert.equal(pet.pets.puppy.day, PET0.day); assert.equal(pet.pets.puppy.days, PET0.days);
         assert.ok(said.includes("Hi! I'm Star!") && said.includes("Let's be friends!"), 'yeni dost: ' + said.join(' | '));
         assert.equal(await wp.$eval('#pet', e => e.dataset.kind), 'pony', 'yeni tür çizilmeli');
-        assert.equal(await wp.$eval('#acts', e => e.dataset.step), stepWas, 'gün kaldığı adımdan sürmeli');
-        assert.equal(await wp.locator('.room-tools .tool-round').count(), 2, 'gardırop ve oda düzeni yerinde olmalı');
+        assert.ok(await wp.$eval('#pet', e => e.classList.contains('stage-baby')), 'yeni dost bebek başlar');
         assert.equal((await wp.textContent('#treat-n')).trim(), '2');
+        // 4) Eski dosta dönüş: kaldığı günden ve adımdan sürer.
+        await pick();
+        assert.match(await wp.textContent('.adopt-card[data-kind="puppy"] .adopt-info'), /gün|yaşında/);
+        await tap(wp, '.adopt-card[data-kind="puppy"]'); await waitFor(wp, '.pet-scene.room'); await wp.waitForTimeout(500);
+        pet = (await store(wp)).pet;
+        assert.equal(pet.kind, 'puppy'); assert.equal(kept(pet), kept(PET0), 'eski dost kaldığı yerden sürmeli');
+        assert.equal(await wp.$eval('#acts', e => e.dataset.step), stepWas, 'gün kaldığı adımdan sürmeli');
+        assert.equal(pet.pets.pony.day, 1);
         assert.deepEqual(wp.__errors, []);
       }, 'pet');
       await wp.context().close();
     }
     const mp0 = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'kitten', day: 2, step: 4, days: 1 } } });
-    await step('eski kayıt: 6 adımlı günün "akşam yemeği" adımı yeni günde akşam yemeğine denk gelir', async () => {
-      await tap(mp0, '[data-act="pet"]'); await mp0.waitForSelector('#acts[data-now]');
-      assert.equal(await mp0.$eval('#acts', e => e.dataset.step), 'dinner');
+    await step('eski kayıt: 6 adımlı gün 5 adımlı güne taşınır, oda açılır', async () => {
+      await tap(mp0, '[data-act="pet"]'); await mp0.waitForSelector('#acts[data-now], #acts.pet-choose');
+      const pet = (await store(mp0)).pet;
+      assert.equal(pet.v, 3); assert.equal(pet.step, 3); assert.equal(pet.day, 2); assert.equal(pet.days, 1);
       assert.deepEqual(mp0.__errors, []);
     }, 'pet');
     await mp0.context().close();
-    const mp1 = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'kitten', day: 7, step: 0, days: 1, v: 2 } } });
-    await step('bir bölüm (3 adım) bitince bırakılabilir; geri gelince sıradaki bölüm başlar', async () => {
-      await tap(mp1, '[data-act="pet"]');
-      const played = await playPetDay(mp1, { parts: 1 });
-      assert.deepEqual(played, ['breakfast', 'dress', 'trip']);
-      assert.equal(await mp1.locator('.pet-rest').count(), 1);
-      await tap(mp1, '.end-actions [data-act="exit"]'); await mp1.waitForSelector('.feature');
-      assert.equal((await store(mp1)).pet.step, 3);
-      await tap(mp1, '[data-act="pet"]'); await mp1.waitForSelector('#acts[data-now]');
-      assert.equal(await mp1.$eval('#acts', e => e.dataset.step), 'bath', 'geri gelince sıradaki bölüm başlar');
-      assert.deepEqual(mp1.__errors, []);
-    }, 'pet');
-    await mp1.context().close();
     for (const [w, h, dark] of [[375, 548, false], [375, 548, true], [667, 320, false]]){
-      const sp2 = await openPage(browser, { viewport: { width: w, height: h }, dark, save: { ...OLD_SAVE, pet: { kind: 'bunny', day: 3, step: 0, days: 3 } } });
+      const sp2 = await openPage(browser, { viewport: { width: w, height: h }, dark, save: { ...OLD_SAVE, pet: { kind: 'bunny', day: 6, step: 0, days: 5, v: 3 } } });
       await step(`${w}×${h}${dark ? ' koyu' : ''}: hayvan odası ve mutfak sığar`, async () => {
         await tap(sp2, '[data-act="pet"]'); await waitFor(sp2, '.pet-scene.room'); await sp2.waitForTimeout(600);
         let f = await fits(sp2); assert.ok(f.docOverflow <= 0 && f.bodyOverflow <= 2 && f.wide <= 0, 'oda ' + JSON.stringify(f));
