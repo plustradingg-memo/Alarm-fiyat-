@@ -5,20 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9301,
-   "k": "A rabbit can hop.",
-   "t": "A rabbit can hop.",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9302,
-   "k": "I can draw.",
-   "t": "I can draw.",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
    "n": 9303,
    "k": "I can kick the ball.",
    "t": "I can kick the ball.",
