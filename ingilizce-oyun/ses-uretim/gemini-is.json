@@ -5,37 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9255,
-   "k": "Happy Republic Day!",
-   "t": "Happy Republic Day!",
-   "stil": "nini",
-   "paket": "more3"
-  },
-  {
-   "n": 238,
-   "k": "A bow!",
-   "t": "A bow!",
-   "stil": "nini",
-   "kelime": "\\bbow\\b",
-   "icerir": [
-    "boʊ",
-    "bo",
-    "bəʊ"
-   ],
-   "yasak": [
-    "baʊ"
-   ],
-   "ek": "Pronunciation: 'bow' here is a hair ribbon bow, /boʊ/, rhyming with 'go'. Never /baʊ/ like bending."
-  },
-  {
-   "n": 9117,
-   "k": "Hay!",
-   "t": "Hay!",
-   "stil": "nini",
-   "paket": "extra",
-   "ucretsiz_deneme": 1
-  },
-  {
    "n": 9158,
    "k": "Stay close to your family.",
    "t": "Stay close to your family.",
@@ -976,6 +945,14 @@
    "t": "Find the city!",
    "stil": "nini",
    "paket": "more4"
+  },
+  {
+   "n": 9117,
+   "k": "Hay!",
+   "t": "Hay!",
+   "stil": "nini",
+   "paket": "extra",
+   "ucretsiz_deneme": 2
   }
  ],
  "birakilan": []
