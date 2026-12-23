@@ -5,80 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9158,
-   "k": "Stay close to your family.",
-   "t": "Stay close to your family.",
-   "stil": "nini",
-   "paket": "extra",
-   "ucretsiz_deneme": 1
-  },
-  {
-   "n": 9181,
-   "k": "Let's tidy up!",
-   "t": "Let's tidy up!",
-   "stil": "nini",
-   "paket": "extra",
-   "ucretsiz_deneme": 1
-  },
-  {
-   "n": 9189,
-   "k": "Colour the roof red!",
-   "t": "Colour the roof red!",
-   "stil": "nini",
-   "paket": "extra",
-   "ucretsiz_deneme": 1
-  },
-  {
-   "n": 9224,
-   "k": "Happy Bayram!",
-   "t": "Happy Bayram!",
-   "stil": "nini",
-   "paket": "more3",
-   "ek": "Pronunciation: 'Bayram' is a Turkish word for a holiday, said BYE-rahm (first syllable like 'bye', second like 'rahm'), stress on the first syllable.",
-   "ucretsiz_deneme": 1
-  },
-  {
-   "n": 9234,
-   "k": "April twenty-third is Children's Day!",
-   "t": "April twenty-third is Children's Day!",
-   "stil": "nini",
-   "paket": "more3",
-   "ucretsiz_deneme": 1
-  },
-  {
-   "n": 9240,
-   "k": "Bayram again",
-   "t": "Bayram again",
-   "stil": "nini",
-   "paket": "more3",
-   "ek": "Pronunciation: 'Bayram' is a Turkish word for a holiday, said BYE-rahm (first syllable like 'bye', second like 'rahm'), stress on the first syllable.",
-   "ucretsiz_deneme": 1
-  },
-  {
-   "n": 9241,
-   "k": "It's Bayram again!",
-   "t": "It's Bayram again!",
-   "stil": "nini",
-   "paket": "more3",
-   "ek": "Pronunciation: 'Bayram' is a Turkish word for a holiday, said BYE-rahm (first syllable like 'bye', second like 'rahm'), stress on the first syllable.",
-   "ucretsiz_deneme": 1
-  },
-  {
-   "n": 9251,
-   "k": "October twenty-ninth is Republic Day!",
-   "t": "October twenty-ninth is Republic Day!",
-   "stil": "nini",
-   "paket": "more3",
-   "ucretsiz_deneme": 1
-  },
-  {
-   "n": 9300,
-   "k": "A bird can fly.",
-   "t": "A bird can fly.",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
    "n": 9301,
    "k": "A rabbit can hop.",
    "t": "A rabbit can hop.",
@@ -952,6 +878,49 @@
    "t": "Hay!",
    "stil": "nini",
    "paket": "extra",
+   "ucretsiz_deneme": 2
+  },
+  {
+   "n": 9224,
+   "k": "Happy Bayram!",
+   "t": "Happy Bayram!",
+   "stil": "nini",
+   "paket": "more3",
+   "ek": "Pronunciation: 'Bayram' is a Turkish word for a holiday, said BYE-rahm (first syllable like 'bye', second like 'rahm'), stress on the first syllable.",
+   "ucretsiz_deneme": 2
+  },
+  {
+   "n": 9234,
+   "k": "April twenty-third is Children's Day!",
+   "t": "April twenty-third is Children's Day!",
+   "stil": "nini",
+   "paket": "more3",
+   "ucretsiz_deneme": 2
+  },
+  {
+   "n": 9240,
+   "k": "Bayram again",
+   "t": "Bayram again",
+   "stil": "nini",
+   "paket": "more3",
+   "ek": "Pronunciation: 'Bayram' is a Turkish word for a holiday, said BYE-rahm (first syllable like 'bye', second like 'rahm'), stress on the first syllable.",
+   "ucretsiz_deneme": 2
+  },
+  {
+   "n": 9241,
+   "k": "It's Bayram again!",
+   "t": "It's Bayram again!",
+   "stil": "nini",
+   "paket": "more3",
+   "ek": "Pronunciation: 'Bayram' is a Turkish word for a holiday, said BYE-rahm (first syllable like 'bye', second like 'rahm'), stress on the first syllable.",
+   "ucretsiz_deneme": 2
+  },
+  {
+   "n": 9251,
+   "k": "October twenty-ninth is Republic Day!",
+   "t": "October twenty-ninth is Republic Day!",
+   "stil": "nini",
+   "paket": "more3",
    "ucretsiz_deneme": 2
   }
  ],
