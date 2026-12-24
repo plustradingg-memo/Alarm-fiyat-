@@ -14,11 +14,18 @@
 - **Neydi:** Ayarlarda her çocuk için yaş grubu seçiliyordu; 7–9 seçilince ana sayfa Okuma, Temalar ve Tekrar düzenine geçiyordu.
 - **Neden kapandı:** Yaşa göre içerik sonra geliştirilecek. Şimdilik ayarlarda yalnızca çocuk profili seçilir, herkes aynı ana sayfayı görür.
 - **Nerede:** Deneme sürümünde `yasAcik()` anahtarı kapalı (`window.__yas79 = true` açar). Profildeki `age` alanı, `GROUPS` içindeki `age: '79'`, 7–9 ana sayfası, `PLAY_ORDER79`, `PLACE79` ve `profage` duruyor. Mağazadaki sürümde hâlâ açık.
-- **İçerik nerede:** Okuma 1–2 "Okuma", Okuma 3–4 "Zor sesler", beş tema "Temalar" başlığında; hepsi Konular altında.
+- **İçerik nerede:** Okuma 1–4 "Okuma", beş tema "Temalar" başlığında; hepsi Konular altında.
 
-## Zor sesler: hatalı harf sesleri (24.12.2026'da ayrı başlığa alındı)
+## Zor sesler: Okuma 3 ve 4 (24.12.2026)
 
-- **Durum:** Okuma 3 (sh, ch, th) ve Okuma 4 (c, j, w, y, x, o, u) ayrı başlıkta durur. "Oyna" sırasına, quize ve seviye yüzdesine girmez (`HOME_SECTIONS` içinde `bekle: 1`). Sesler düzelince `bekle` kaldırılır.
-- **Ölçüm:** 27 harf sesinden yalnız 7'si Nini'nin sesiyle (d, h, m, n, j, o, w). Kalan 20'si eski sesle: a b e f g i k l p r s t ə ch sh th c u x y.
-- **Okuma 1–2 de etkilenir:** ses birimi tanıyıcı e, i, l, r seslerini yanlış duyuyor ya da hiç tanımıyor; b, g, k, p, ch seslerinin sonunda "a" duyuluyor; f, s, sh, th çok kısık.
-- **Düzeltme yolu:** sesleri Nini'nin kayıtlı kelimelerinden kesmek (ek ücret yok) ya da yeniden kaydettirmek. Sonuç kulakla da onaylanmalı.
+- **Neydi:** 27 harf sesinden 20'si eski sesle kaydedilmişti ve kötü duyuluyordu.
+- **Ne yapıldı:** 20'sinin hepsi Nini'nin kendi kayıtlarından kesilen temiz seslerle değişti (ek ücret yok). Yeni dosyalar şimdilik yalnız deneme sayfasında: `us.json`, `us-r79.mp3`, `us-r79b.mp3`, `us-r79c.mp3`. Ana uygulamaya taşınırken `audio/` içine kopyalanır.
+- **Bekleyen:** Okuma 3 (sh, ch, th) ve Okuma 4 (c, j, w, y, x, o, u) "Oyna" sırasına, quize ve seviye yüzdesine henüz girmiyor (`OKUMA_ZOR` listesi). Sesler kulakla onaylanınca liste boşaltılır.
+
+## Deneme sürümünden ana uygulamaya taşırken (onay gelince)
+
+- **Durak kilidi:** duraklar sırayla açılır; ayarı `S.settings.durakAcik`. `test/e2e.mjs` içindeki eski `openAll` ayarları `durakAcik` olur.
+- **Oyun Parkı:** ana sürümde park 4 kelime öğrenilene kadar gizlidir (`PARK_DEMO` kapalı). 11–15 yaş bölümü için park hep açık olmalı.
+- **11–15 yaş oyunları:** soruyla açılır; en iyi eşleştirme süresi `S.parkBest` alanında durur. Yalnız kaydı olan cümleler kullanılır.
+- **İki dilli yazılar:** çocuk ekranlarında İngilizce büyük, Türkçesi altında küçük (`iki(en, tr)`). Büyüklerin ekranları (ayarlar, rapor, seviye, izin yazısı) Türkçedir.
+- **Yarış:** gerçek sürüme girmeden önce gizlilik sayfası ve iki mağazanın veri beyanı değişir (takma ad, puan, oynama zamanı ve oynanan oyunlar); "Yarıştan çık" düğmesi eklenir.
