@@ -28,4 +28,5 @@
 - **Oyun Parkı:** ana sürümde park 4 kelime öğrenilene kadar gizlidir (`PARK_DEMO` kapalı). 11–15 yaş bölümü için park hep açık olmalı.
 - **11–15 yaş oyunları:** soruyla açılır; en iyi eşleştirme süresi `S.parkBest` alanında durur. Yalnız kaydı olan cümleler kullanılır.
 - **İki dilli yazılar:** çocuk ekranlarında İngilizce büyük, Türkçesi altında küçük (`iki(en, tr)`). Büyüklerin ekranları (ayarlar, rapor, seviye, izin yazısı) Türkçedir.
+- **Yürüyen Nini:** "Sıradaki"ne basınca konu yolu görünür, Nini yeni durağa yürür, durak kendiliğinden açılır (`walkNext`, `initTrail`). Yol testindeki bekleme 150 ms yerine 800 ms olur.
 - **Yarış:** gerçek sürüme girmeden önce gizlilik sayfası ve iki mağazanın veri beyanı değişir (takma ad, puan, oynama zamanı ve oynanan oyunlar); "Yarıştan çık" düğmesi eklenir.
