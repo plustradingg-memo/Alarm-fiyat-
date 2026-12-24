@@ -38,6 +38,8 @@ jobs:
           mkdir _site
           cd ingilizce-oyun
           cp -r index.html gizlilik.html destek.html sw.js manifest.webmanifest icons art audio fonts ../_site/
+          # Yarış denemesi: hiçbir yerden bağlantı verilmez, aramalara kapalıdır, kaydı asıl uygulamadan ayrıdır
+          cp yaris-deneme.html ../_site/
           du -sh ../_site
 
       - uses: actions/configure-pages@v5
