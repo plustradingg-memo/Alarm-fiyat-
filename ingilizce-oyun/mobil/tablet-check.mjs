@@ -219,6 +219,9 @@ const toScreen = (x, y) => { const k = winW / m.iw; return { x: Math.round(winX 
 // ---------- kelime kartı ve sürükle-bırak oyunu: büyütülmüş ekranda dokunuş doğru yere gidiyor mu? ----------
 at('kelime kartı');
 await ensure();
+// Duraklar sırayla açıldığı için denetimde ayarlardan "hepsi açık" seçilir.
+await js(`(() => { window.__bubu.settings(); const b = document.querySelector('.settings-modal [data-act="set"][data-k="durakAcik"][data-v="true"]'); if (b) b.click(); const c = document.querySelector('.settings-modal [data-act="close"]'); if (c) c.click(); return !!b; })()`).catch(e => note('warning', e.message));
+await sleep(600);
 await js(`window.__bubu.go('stop', window.__bubu.path.findIndex(s => s.id === 'animals2'))`).catch(e => note('warning', e.message));
 await sleep(3000);
 shot('02-kelime-karti');

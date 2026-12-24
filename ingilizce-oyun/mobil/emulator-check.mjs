@@ -275,8 +275,9 @@ await part('geri tuşu', async () => {
 // 6) Kayıt yedeği: bir ayar değişince uygulamanın kalıcı alanına yazılır
 await part('kayıt yedeği', async () => {
   await page.evaluate(() => window.__bubu.settings()); await sleep(600);
-  const sfx = v => page.evaluate(v => document.querySelector(`.settings-modal [data-act="set"][data-k="sfx"][data-v="${v}"]`).click(), v);
-  await sfx('false'); await sleep(300); await sfx('true'); await sleep(1500);
+  // Oyun sesi düğmesi başlığa taşındı; ayarlarda kalan "Duraklar" ayarı değiştirilip geri alınır.
+  const ayar = v => page.evaluate(v => document.querySelector(`.settings-modal [data-act="set"][data-k="durakAcik"][data-v="${v}"]`).click(), v);
+  await ayar('true'); await sleep(300); await ayar('false'); await sleep(1500);
   const keys = await page.evaluate(async () => { const r = await window.Capacitor.Plugins.Preferences.get({ key: 'bubu-yedek' }); return Object.keys(r && r.value ? JSON.parse(r.value) : {}); });
   check('kayıt uygulamanın kalıcı alanına yedekleniyor', keys.includes('bubu-english-v1'), keys.join(', '));
   await page.evaluate(() => { const c = document.querySelector('.settings-modal [data-act="close"]'); if (c) c.click(); });
