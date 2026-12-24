@@ -3,6 +3,7 @@
 Haftalık puan tablosu için küçük bir Supabase (PostgreSQL) arka ucu. Ana uygulamada henüz kullanılmıyor.
 
 - `yaris.sql`: tablolar ve işlevler. Supabase SQL Editor'a yapıştırılıp çalıştırılır. Çalıştırmadan önce en alttaki yönetici şifresi değiştirilir.
+- `yaris-guncelle-1.sql`: ilk kurulumdan sonraki güncelleme (sayılar 101'den başlar, 30 gün girmeyenler yeni biri katılırken silinir). Yeni kurulumda gerekmez.
 - `yonetici.html`: yönetici paneli. `__RACE_URL__` ve `__RACE_KEY__` yerine proje adresi ve herkese açık (anon) anahtar yazılır; boş bırakılırsa örnek veriyle açılır.
 - `yaris-istemci-taslak.py`: deneme sayfasına yarış ekranlarını ekleyen yama (uygulama tarafı).
 

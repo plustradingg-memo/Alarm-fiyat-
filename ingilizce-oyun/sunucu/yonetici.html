@@ -96,7 +96,7 @@ tr.blocked td:not(:last-child){opacity:.5}
   }
   if (LIVE){
     document.getElementById('demo').hidden = true;
-    document.getElementById('note').textContent = 'Çocuklardan yalnızca takma ad, puan, ilerleme ve son giriş zamanı tutulur. 30 gün girmeyen oyuncu silinir.';
+    document.getElementById('note').textContent = 'Çocuklardan yalnızca takma ad, puan, ilerleme ve son giriş zamanı tutulur. 30 gündür girmeyen oyuncular silinir.';
     const f = document.getElementById('login'), main = [document.getElementById('tiles'), document.querySelector('.bar'), document.querySelector('.wrap')];
     f.hidden = false; main.forEach(e => { e.hidden = true; });
     f.onsubmit = async ev => { ev.preventDefault(); pass = document.getElementById('pw').value; document.getElementById('msg').textContent = '';

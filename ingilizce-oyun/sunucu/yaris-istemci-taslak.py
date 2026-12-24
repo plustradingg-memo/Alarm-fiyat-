@@ -41,11 +41,12 @@ function raceSync(yer){
   return raceBusy;
 }
 function raceRnd(seed){ let s = seed % 2147483647 || 7; return () => (s = s * 48271 % 2147483647) / 2147483647; }
-function raceName(r){ const ci = Math.floor(r() * RACE_COL.length), ai = Math.floor(r() * RACE_ANI.length), num = 10 + Math.floor(r() * 90), c = RACE_COL[ci], a = RACE_ANI[ai]; return { name: `${c[0]} ${a[0]} ${num}`, icon: a[1], col: c[1], ci, ai, num }; }
+function raceName(r){ const ci = Math.floor(r() * RACE_COL.length), ai = Math.floor(r() * RACE_ANI.length), num = 101 + Math.floor(r() * 899), c = RACE_COL[ci], a = RACE_ANI[ai]; return { name: `${c[0]} ${a[0]} ${num}`, icon: a[1], col: c[1], ci, ai, num }; }
 // Hafta pazartesi başlar; sayı o pazartesinin tarihidir.
 function raceWeek(){ const n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate()); t.setDate(t.getDate() - (t.getDay() + 6) % 7); return t.getFullYear() * 10000 + (t.getMonth() + 1) * 100 + t.getDate(); }
 function raceRec(){
   const r = S.race; if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  if (r.name && r.v !== 2){ delete r.name; delete r.id; delete r.k; }   // ilk denemedeki iki haneli adlar yeniden seçilir
   const w = raceWeek(); if (r.week !== w){ r.week = w; r.pts = 0; }
   r.pts = Math.max(0, Math.floor(Number(r.pts) || 0));
   return r;
@@ -63,12 +64,22 @@ function raceBoard(){
   rows.push({ name: me.name, icon: me.icon, col: me.col, pts: me.pts, me: true });
   return rows.sort((a, b) => b.pts - a.pts || (a.me ? -1 : b.me ? 1 : 0));
 }
+// Ana sayfadaki yarış kartı: ad burada seçilir, Oyun Parkı'na girmek gerekmez.
+function raceCardHTML(){
+  if (!parkOpen()) return '';
+  const r = raceRec(), on = r && r.name;
+  return `<button class="park-card rc-home" data-act="race" aria-label="Yarış: ${on ? esc(r.name) + ', ' + r.pts + ' puan' : 'yarış adını seç'}">
+    ${on ? `<span class="rc-av" style="--c:${esc(r.col)}" aria-hidden="true"><span class="emo">${esc(r.icon)}</span></span>` : '<span class="pk-art pk-a-race" aria-hidden="true"><span class="emo">🏆</span></span>'}
+    <span class="pk-text"><b>${on ? esc(r.name) : 'Yarış'}</b><small>${on ? `Bu hafta ${r.pts} puan` : 'Yarış adını seç'}</small></span><span class="pk-go" aria-hidden="true">${ICON.play}</span></button>`;
+}
 function viewPark(kind){""".replace("__RACE_URL__", _ros.environ.get("RACE_URL", "")).replace("__RACE_KEY__", _ros.environ.get("RACE_KEY", "")))
 
-# menüde yarış düğmesi
-rep("""<span aria-hidden="true">${PARK_ART[g.k]()}</span><b>${g.tr}</b><small lang="en">${g.en}</small></button>`).join('')}</div></div>` + emptyRow;""",
-    """<span aria-hidden="true">${PARK_ART[g.k]()}</span><b>${g.tr}</b><small lang="en">${g.en}</small></button>`).join('')}<button class="pk-game pk-race" data-act="pgame" data-k="race" aria-label="Yarış: haftalık puan tablosu">
-      <span aria-hidden="true"><span class="pk-art pk-a-race"><span class="emo">🏆</span></span></span><b>Yarış</b><small lang="en">Race</small></button></div></div>` + emptyRow;""")
+# ana sayfada yarış kartı
+rep("    ${parkCardHTML()}\n", "    ${parkCardHTML()}\n    ${raceCardHTML()}\n")
+rep("  park(){ sfx.tap(); go('park'); },\n", "  park(){ sfx.tap(); go('park'); },\n  race(){ sfx.tap(); go('park', 'race'); },\n")
+
+# yarıştan çıkınca ana sayfaya dönülür (kart orada)
+rep("viewActs.exit = () => { sfx.tap(); if (kind) go('park'); else leaveTo('home'); };", "viewActs.exit = () => { sfx.tap(); if (kind && kind !== 'race') go('park'); else leaveTo('home'); };")
 
 # oyun bitince puan
 rep("""    T.bubble('<b lang="en">You did it!</b>');
@@ -92,28 +103,46 @@ rep("""  const g = PARK_GAMES.find(x => x.k === kind);
       sfx.tap(); S.race = { ok: 1 }; save(); raceNames();
     };
   }
+  // Ad üç adımda seçilir: hayvan, renk, sayı. Yazı yazılmaz.
   function raceNames(){
-    const b = frame(actBar(''), 'pk-race-act');
-    const rnd = raceRnd(Math.floor(Math.random() * 1e9) + 1), seen = {}, list = [];
-    while (list.length < 3){ const n = raceName(rnd); if (!seen[n.name]){ seen[n.name] = 1; list.push(n); } }
-    b.innerHTML = tellHTML() + `<div class="act-main"><div class="rc-card" lang="tr"><b>Yarış adını seç</b>
-      <div class="rc-names">${list.map((n, i) => `<button class="rc-name" data-act="rname" data-i="${i}"><span class="rc-av" style="--c:${n.col}"><span class="emo">${n.icon}</span></span><span>${n.name}</span></button>`).join('')}</div>
-      <button class="rc-more" data-act="rmore">${ICON.shuffle || ''}Başka adlar</button></div></div>` + emptyRow;
+    const me = { ai: -1, ci: -1 };
     let busy = false;
-    T.bubble('<span lang="tr">Bir ad seç!</span>');
-    T.demo = () => hopSeq($('.rc-names'));
-    viewActs.rmore = () => { sfx.tap(); raceNames(); };
-    viewActs.rname = el => {
-      const n = list[+el.dataset.i]; if (!n || busy) return;
-      const done = extra => { S.race = Object.assign({ ok: 1, name: n.name, icon: n.icon, col: n.col, week: raceWeek(), pts: 0 }, extra || {}); save(); try { sfx.win(); confettiAt(el, 40); } catch (e) {} T.later(raceTable, 700); };
-      if (!raceLive()){ done(); return; }
-      busy = true; el.classList.add('wait');
-      raceCall('nini_katil', { p_renk: n.ci, p_hayvan: n.ai, p_sayi: n.num }).then(j => {
+    const av = (ai, ci) => `<span class="rc-av" style="--c:${ci < 0 ? '#EFE6D2' : RACE_COL[ci][1]}"><span class="emo">${ai < 0 ? '❔' : RACE_ANI[ai][1]}</span></span>`;
+    const draw = (step, title, cls, cells, extra) => {
+      const b = frame(actBar(''), 'pk-race-act');
+      const nm = [me.ci >= 0 && RACE_COL[me.ci][0], me.ai >= 0 && RACE_ANI[me.ai][0]].filter(Boolean).join(' ');
+      b.innerHTML = tellHTML() + `<div class="act-main"><div class="rc-card rc-pickcard" lang="tr">
+        <div class="rc-steps" aria-hidden="true">${[1, 2, 3].map(n => `<i class="${n < step ? 'done' : n === step ? 'on' : ''}"></i>`).join('')}</div>
+        ${step > 1 ? `<div class="rc-so">${av(me.ai, me.ci)}<b>${nm}${step === 3 ? ' <u>?</u>' : ''}</b></div>` : ''}
+        <div class="rc-pick ${cls}">${cells}</div>
+        ${step > 1 || extra ? `<div class="rc-foot">${step > 1 ? `<button class="rc-more" data-act="rback">${ICON.back || ''}Geri</button>` : ''}${extra || ''}</div>` : ''}</div></div>` + emptyRow;
+      T.bubble(`<span lang="tr">${title}</span>`);
+      T.demo = () => hopSeq($('.rc-pick'));
+    };
+    const animal = () => draw(1, 'Hayvanını seç!', 'ani', RACE_ANI.map((a, i) => `<button class="rc-cell" data-act="rani" data-i="${i}"><span class="emo">${a[1]}</span><small>${a[0]}</small></button>`).join(''));
+    const colour = () => draw(2, 'Rengini seç!', 'col', RACE_COL.map((c, i) => `<button class="rc-cell" data-act="rcol" data-i="${i}">${av(me.ai, i)}<small>${c[0]}</small></button>`).join(''));
+    const number = () => {
+      const list = []; while (list.length < 6){ const n = 101 + Math.floor(Math.random() * 899); if (!list.includes(n)) list.push(n); }
+      draw(3, 'Sayını seç!', 'num', list.sort((a, b) => a - b).map(n => `<button class="rc-cell" data-act="rnum" data-n="${n}">${n}</button>`).join(''), `<button class="rc-more" data-act="rmore">${ICON.shuffle || ''}Başka sayılar</button>`);
+    };
+    viewActs.rani = el => { sfx.tap(); me.ai = +el.dataset.i; colour(); };
+    viewActs.rcol = el => { sfx.tap(); me.ci = +el.dataset.i; number(); };
+    viewActs.rmore = () => { if (busy) return; sfx.tap(); number(); };
+    viewActs.rback = () => { if (busy) return; sfx.tap(); if (me.ci >= 0){ me.ci = -1; colour(); } else { me.ai = -1; animal(); } };
+    viewActs.rnum = el => {
+      if (busy) return; busy = true;
+      const num = +el.dataset.n, a = RACE_ANI[me.ai], c = RACE_COL[me.ci];
+      const done = (name, extra) => { const old = raceRec() || {}; S.race = Object.assign({ ok: 1, v: 2, name, icon: a[1], col: c[1], week: raceWeek(), pts: extra ? 0 : old.pts || 0 }, extra || {}); save();
+        const so = $('.rc-so b'); if (so) so.textContent = name; el.classList.add('on'); try { sfx.win(); confettiAt(el, 40); } catch (e) {} T.later(raceTable, 1100); };
+      if (!raceLive()){ done(`${c[0]} ${a[0]} ${num}`); return; }
+      el.classList.add('wait');
+      raceCall('nini_katil', { p_renk: me.ci, p_hayvan: me.ai, p_sayi: num }).then(j => {
         if (!T.alive) return;
         if (!j || !j.id){ busy = false; el.classList.remove('wait'); sfx.hmm(); T.bubble('<span lang="tr">İnternet yok. Sonra yine dene.</span>'); return; }
-        n.name = String(j.ad).slice(0, 40); done({ id: j.id, k: j.anahtar });
+        done(String(j.ad).slice(0, 40), { id: j.id, k: j.anahtar });
       });
     };
+    animal();
   }
   function raceTable(){
     const b = frame(actBar(''), 'pk-race-act');
@@ -122,12 +151,13 @@ rep("""  const g = PARK_GAMES.find(x => x.k === kind);
     raceSync().then(j => { if (!T.alive || !$('.rc-list')) return; if (j && j.gone){ raceNames(); return; } if (j){ $('.rc-list').innerHTML = rowsHTML(raceBoard()); const m = $('.rc-row.me'); if (m) try { m.scrollIntoView({ block: 'nearest' }); } catch (e) {} } });
     b.innerHTML = tellHTML() + `<div class="act-main"><div class="rc-card rc-table" lang="tr"><div class="rc-head"><b>Bu haftanın yarışı</b><small>Her oyun ${RACE_PTS} puan · pazartesi yeniden başlar</small></div>
       <ol class="rc-list">${rowsHTML(rows)}</ol>
-      ${raceLive() ? '' : '<small class="rc-note">Deneme: öbür oyuncular örnektir. <a href="yonetici.html">Yönetici paneli örneği</a></small>'}</div></div>
+      ${raceLive() ? '' : '<small class="rc-note"><span>Deneme: öbür oyuncular örnektir.</span> <a href="yonetici.html">Yönetici paneli örneği</a> <button class="rc-again" data-act="ragain">Adı yeniden seç</button></small>'}</div></div>
       <div class="go-row"><button class="next-btn rc-play" data-act="pmenu" aria-label="Oyna">${ICON.play}</button></div>`;
     T.bubble('<b lang="en">Let\'s play!</b>');
     T.talk([['en', "Let's play!"]]);
     const mine = $('.rc-row.me'); if (mine) try { mine.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     viewActs.pmenu = () => { if (!T.ready()) return; sfx.tap(); go('park'); };
+    viewActs.ragain = () => { if (raceLive()) return; sfx.tap(); raceNames(); };
     T.demo = () => pointHand($('.rc-play'));
   }
   if (kind === 'race'){ const me = raceRec(); if (me && me.name) raceTable(); else if (me && me.ok) raceNames(); else raceGate(); return; }

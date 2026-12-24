@@ -65,6 +65,11 @@ begin
   return jsonb_build_object('hafta', h, 'liste', r, 'ben', ben);
 end $$;
 
+-- Eski kayıtları siler; nini_katil içinden çağrılır, dışarıdan çağrılamaz.
+create or replace function public.nini_temizle() returns void language sql security definer set search_path = public as
+$$ delete from nini_oyuncu where son_giris < now() - interval '30 days'; delete from nini_puan where hafta < nini_hafta() - 28; $$;
+revoke all on function public.nini_temizle() from public, anon, authenticated;
+
 -- Yeni oyuncu: ad sunucudaki listelerden kurulur. Aynı ad alınmışsa sayı değiştirilir.
 create or replace function public.nini_katil(p_renk int, p_hayvan int, p_sayi int) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
@@ -74,7 +79,9 @@ begin
     raise exception 'gecersiz ad';
   end if;
   if (select count(*) from nini_oyuncu where olusturma > now() - interval '1 minute') > 120 then raise exception 'cok fazla istek'; end if;
-  s := greatest(10, least(99, coalesce(p_sayi, 10)));
+  -- 30 gündür girmeyen oyuncular ve eski haftaların puanları yeni biri katılırken silinir (veri gereğinden uzun tutulmaz).
+  perform nini_temizle();
+  s := greatest(101, least(999, coalesce(p_sayi, 101)));
   loop
     begin
       insert into nini_oyuncu (renk, hayvan, sayi, ad) values (p_renk, p_hayvan, s, R[p_renk + 1] || ' ' || H[p_hayvan + 1] || ' ' || s) returning * into o;
@@ -82,7 +89,7 @@ begin
     exception when unique_violation then
       i := i + 1;
       if i > 60 then raise exception 'ad bulunamadi'; end if;
-      s := case when i <= 30 then 10 + floor(random() * 90)::int else 100 + floor(random() * 900)::int end;
+      s := case when i <= 30 then 101 + floor(random() * 899)::int else 1000 + floor(random() * 9000)::int end;
     end;
   end loop;
   return jsonb_build_object('id', o.id, 'anahtar', o.anahtar, 'ad', o.ad, 'renk', o.renk, 'hayvan', o.hayvan);
@@ -151,11 +158,6 @@ revoke all on function public.nini_tablo(uuid), public.nini_katil(int, int, int)
 grant execute on function public.nini_katil(int, int, int), public.nini_bildir(uuid, uuid, int, int, text), public.nini_cik(uuid, uuid),
   public.nini_yonetici_liste(text), public.nini_yonetici_engelle(text, uuid, boolean) to anon, authenticated;
 
--- 30 gündür girmeyen oyuncular silinir (veri gereğinden uzun tutulmaz). pg_cron varsa her gece çalışır.
-create or replace function public.nini_temizle() returns void language sql security definer set search_path = public as
-$$ delete from nini_oyuncu where son_giris < now() - interval '30 days'; delete from nini_puan where hafta < nini_hafta() - 28; $$;
-revoke all on function public.nini_temizle() from public;
-
 -- YÖNETİCİ ŞİFRESİ: aşağıdaki tırnak içindeki yazıyı kendi şifrenizle değiştirin, sonra çalıştırın.
 insert into public.nini_ayar (k, v) values ('yonetici', extensions.crypt('YONETICI-SIFRESINI-BURAYA-YAZ', extensions.gen_salt('bf', 10)))
-on conflict (k) do update set v = excluded.v;
+on conflict (k) do nothing;  -- dosya yeniden çalıştırılırsa belirlediğiniz şifre korunur
