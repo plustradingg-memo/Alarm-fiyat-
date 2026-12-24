@@ -55,6 +55,48 @@ for (const L of (await get(`/v1/appStoreVersions/${ver.id}/appStoreVersionLocali
   say(`Yenilikler (${L.attributes.locale}) yazıldı`);
 }
 
+// Ekran görüntüleri: mobil/magaza-gorselleri klasöründekiler yeni sürümün ana dildeki sayfasına yazılır (dosya adı aynı olsa da yenilenir).
+{
+  const SETS = [{ type: 'APP_IPHONE_67', dir: 'app-store-iphone-6.9' }, { type: 'APP_IPAD_PRO_3GEN_129', dir: 'app-store-ipad-13' }];
+  const locs = (await get(`/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`)).data;
+  const main = locs.find(l => l.attributes.locale === 'tr') || locs[0];
+  const sets = (await get(`/v1/appStoreVersionLocalizations/${main.id}/appScreenshotSets`)).data;
+  const mine = [];
+  for (const Q of SETS){
+    const dir = path.join(here, 'magaza-gorselleri', Q.dir);
+    const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /\.(png|jpe?g)$/i.test(f)).sort() : [];
+    if (files.length < 2) continue;
+    let set = sets.find(x => x.attributes.screenshotDisplayType === Q.type);
+    if (!set) set = (await api('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: Q.type }, relationships: { appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: main.id } } } } })).data;
+    const have = (await get(`/v1/appScreenshotSets/${set.id}/appScreenshots?limit=50`)).data;
+    const sums = files.map(f => crypto.createHash('md5').update(fs.readFileSync(path.join(dir, f))).digest('hex'));
+    if (have.length === files.length && have.every((h, i) => h.attributes.sourceFileChecksum === sums[i] && ((h.attributes.assetDeliveryState || {}).state === 'COMPLETE'))){ say(`Ekran görüntüleri ${Q.type}: zaten güncel`); continue; }
+    for (const h of have) await api('DELETE', `/v1/appScreenshots/${h.id}`);
+    for (const [i, f] of files.entries()){
+      const buf = fs.readFileSync(path.join(dir, f));
+      const shot = (await api('POST', '/v1/appScreenshots', { data: { type: 'appScreenshots', attributes: { fileName: f, fileSize: buf.length }, relationships: { appScreenshotSet: { data: { type: 'appScreenshotSets', id: set.id } } } } })).data;
+      for (const op of shot.attributes.uploadOperations || []){
+        const headers = {}; (op.requestHeaders || []).forEach(h => { headers[h.name] = h.value; });
+        const r = await fetch(op.url, { method: op.method, headers, body: buf.subarray(op.offset, op.offset + op.length) });
+        if (!r.ok) throw new Error(`ekran görüntüsü yüklenemedi ${f}: ${r.status}`);
+      }
+      await api('PATCH', `/v1/appScreenshots/${shot.id}`, { data: { type: 'appScreenshots', id: shot.id, attributes: { uploaded: true, sourceFileChecksum: sums[i] } } });
+    }
+    mine.push(set.id);
+    say(`Ekran görüntüleri ${Q.type}: ${files.length} yeni görüntü yüklendi`);
+  }
+  // Apple görüntüleri işleyene kadar beklenir; hatalı görüntüyle incelemeye gönderilmez.
+  for (const id of mine){
+    for (let n = 0; ; n++){
+      const st = (await get(`/v1/appScreenshotSets/${id}/appScreenshots?limit=50`)).data.map(h => (h.attributes.assetDeliveryState || {}).state);
+      if (st.includes('FAILED')) throw new Error('Apple bir ekran görüntüsünü kabul etmedi');
+      if (st.every(x => x === 'COMPLETE')) break;
+      if (n > 40) throw new Error('Ekran görüntüleri işlenmedi (zaman aşımı)');
+      await new Promise(res => setTimeout(res, 15000));
+    }
+  }
+}
+
 let build = null;
 for (let n = 0; n < 40; n++){
   const bs = (await get(`/v1/builds?filter[app]=${app.id}&filter[version]=${S.derleme}&filter[preReleaseVersion.version]=${S.surum}&limit=5`)).data;

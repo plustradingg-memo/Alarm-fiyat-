@@ -58,6 +58,25 @@ else {
 if (String(up.versionCode) !== String(S.derleme)) throw new Error(`Yüklenen paketin sürüm kodu ${up.versionCode}, beklenen ${S.derleme}`);
 const notes = [['tr-TR', YENI.tr], ['en-US', YENI['en-US']]].filter(x => x[1]).map(([language, text]) => ({ language, text: text.slice(0, 500) }));
 await api('PUT', `/edits/${edit.id}/tracks/${TRACK}`, { track: TRACK, releases: [{ name: `${S.surum} (${S.derleme})`, versionCodes: [String(up.versionCode)], status: 'completed', releaseNotes: notes }] });
+// Mağaza görselleri: simge, kapak ve telefon ekran görüntüleri (mobil/magaza-gorselleri). Aynı gönderimde değişir; biri yüklenemezse hiçbir şey gönderilmez.
+{
+  const G = new URL('./magaza-gorselleri/', import.meta.url), TEL = new URL('google-play-telefon/', G);
+  const shots = fs.existsSync(TEL) ? fs.readdirSync(TEL).filter(f => /\.(jpg|png)$/.test(f)).sort().map(f => new URL(f, TEL)) : [];
+  const kapak = new URL('google-play-kapak-1024x500.png', G), simge = new URL('google-play-simge-512.png', G);
+  if (shots.length >= 2){
+    const langs = ((await api('GET', `/edits/${edit.id}/listings`)).listings || []).map(l => l.language);
+    const put = async (lang, type, files) => {
+      await api('DELETE', `/edits/${edit.id}/listings/${lang}/${type}`);
+      for (const f of files) await api('POST', `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PKG}/edits/${edit.id}/listings/${lang}/${type}?uploadType=media`, fs.readFileSync(f), /\.png$/.test(f.pathname) ? 'image/png' : 'image/jpeg');
+    };
+    for (const lang of langs){
+      await put(lang, 'phoneScreenshots', shots);
+      if (fs.existsSync(kapak)) await put(lang, 'featureGraphic', [kapak]);
+      if (fs.existsSync(simge)) await put(lang, 'icon', [simge]);
+    }
+    say(`Google Play mağaza görselleri yenilendi (${langs.join(', ')}): simge, kapak, ${shots.length} ekran görüntüsü.`);
+  }
+}
 try { await api('POST', `/edits/${edit.id}:commit`); say(`Google Play "${TRACK}" kanalına gönderildi: ${S.surum} (${S.derleme}). Google'ın incelemesinden sonra yayına girer.`); }
 catch (e){
   if (!/changesNotSentForReview/.test(e.message)) throw e;

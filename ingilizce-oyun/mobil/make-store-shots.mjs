@@ -35,7 +35,7 @@ const done = ['animals1', 'colors1', 'chant1', 'fruits1', 'picnic', 'chant2', 'f
 const BASE = {
   stars: 46, chest: 46, specials: [],
   settings: { slow: false, accent: 'us', showTr: true, sfx: false, music: false, trVoice: false, openAll: true },
-  pet: { kind: 'puppy', day: 3, step: 0, days: 3, v: 2, outfit: [] },
+  pet: { kind: 'puppy', day: 4, step: 0, days: 3, v: 3, outfit: [] },
   path: { ok: Object.fromEntries(done.map(id => [id, 1])) }
 };
 const S46 = { ...BASE, profiles: [{ id: 'p1', name: 'Ada', icon: '🦊' }], me: 'p1' };
