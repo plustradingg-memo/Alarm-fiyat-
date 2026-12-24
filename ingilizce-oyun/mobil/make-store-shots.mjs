@@ -34,12 +34,14 @@ const DEVICES = [
 const done = ['animals1', 'colors1', 'chant1', 'fruits1', 'picnic', 'chant2', 'food1', 'market', 'numbers1'];
 const BASE = {
   stars: 46, chest: 46, specials: [],
-  settings: { slow: false, accent: 'us', showTr: true, sfx: false, music: false, trVoice: false, openAll: true },
+  settings: { slow: false, accent: 'us', showTr: true, sfx: false, music: false, trVoice: false },
   pet: { kind: 'puppy', day: 4, step: 0, days: 3, v: 3, outfit: [] },
   path: { ok: Object.fromEntries(done.map(id => [id, 1])) }
 };
 const S46 = { ...BASE, profiles: [{ id: 'p1', name: 'Ada', icon: '🦊' }], me: 'p1' };
-const S79 = { ...BASE, profiles: [{ id: 'p1', name: 'Ada', icon: '🦊', age: '79' }], me: 'p1', path: { ok: { ...BASE.path.ok, r1_snd1: 1, r1_snd2: 1 } } };
+// Duraklar sırayla açıldığı için ilerideki sahnelerde "hepsi açık" ayarı kullanılır.
+const ACIK = { ...S46, settings: { ...BASE.settings, durakAcik: true } };
+const SOK = { ...ACIK, profiles: [{ id: 'p1', name: 'Ada', icon: '🦊' }], me: 'p1', path: { ok: { ...BASE.path.ok, r1_snd1: 1, r1_snd2: 1 } } };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const stopIndex = (p, id) => p.evaluate(id => window.__bubu.path.findIndex(st => st.id === id), id);
@@ -64,24 +66,27 @@ async function next(p){ await p.waitForSelector('.next-btn:not([hidden])', { tim
 const SCENES = [
   { name: '01-ana-sayfa', save: S46, act: async p => { await p.waitForSelector('#groups'); await sleep(900); } },
   { name: '02-konu-yolu', save: S46, act: async p => { await p.evaluate(() => window.__bubu.go('group', 'animals')); await p.waitForSelector('#road'); await sleep(1500); } },
-  { name: '03-kelime-karti', save: S46, act: async p => { await openStop(p, 'animals2'); await p.waitForSelector('.teach'); await sleep(1800); } },
-  { name: '04-resimli-kitap', save: S46, act: async p => { await openStop(p, 'book_see'); await next(p); await p.waitForSelector('.book-page'); await sleep(1500); } },
+  { name: '03-kelime-karti', save: ACIK, act: async p => { await openStop(p, 'animals2'); await p.waitForSelector('.teach'); await sleep(1800); } },
+  { name: '04-resimli-kitap', save: ACIK, act: async p => { await openStop(p, 'book_see'); await next(p); await p.waitForSelector('.book-page'); await sleep(1500); } },
   { name: '05-evcil-dost', save: S46, act: async p => { await p.evaluate(() => window.__bubu.go('pet')); await sleep(2500); } },
-  { name: '06-macera-kitabi', save: S46, act: async p => { await openStop(p, 'bk_pirate'); await storyPage(p, 3); } },
-  { name: '07-okuma-7-9-yas', save: S79, act: async p => { await p.waitForSelector('#groups.age79'); await sleep(900); } },
-  { name: '08-okuma-kitabi', save: S79, act: async p => { await openStop(p, 'cls_book'); await p.waitForSelector('[data-act="rbmode"]'); await sleep(700); await p.click('[data-act="rbmode"][data-m="self"]', { force: true }); await p.waitForSelector('.rbook'); await sleep(1200); } }
+  { name: '06-macera-kitabi', save: ACIK, act: async p => { await openStop(p, 'bk_pirate'); await storyPage(p, 3); } },
+  { name: '07-oyun-parki', save: S46, act: async p => { await p.evaluate(() => window.__bubu.go('park')); await p.waitForSelector('.pk-game'); await sleep(1500); } },
+  { name: '08-okuma-kitabi', save: SOK, act: async p => { await openStop(p, 'cls_book'); await p.waitForSelector('[data-act="rbmode"]'); await sleep(700); await p.click('[data-act="rbmode"][data-m="self"]', { force: true }); await p.waitForSelector('.rbook'); await sleep(1200); } }
 ];
 
 // Sesler kullanıcı dokunuşu beklemeden çalsın; kitap sayfası anlatım bitince ilerler.
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const problems = [];
-for (const d of DEVICES){
+// Üç cihaz boyu aynı anda çekilir.
+await Promise.all(DEVICES.map(async d => {
   fs.mkdirSync(path.join(OUT, d.dir), { recursive: true });
   for (const sc of SCENES){
     const ctx = await browser.newContext({ viewport: { width: d.w, height: d.h }, deviceScaleFactor: d.scale, hasTouch: true, isMobile: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
     const p = await ctx.newPage();
     p.on('pageerror', e => problems.push(`${d.dir}/${sc.name}: ${e.message}`));
     await p.addInitScript(s => { localStorage.setItem('bubu-english-v1', JSON.stringify(s)); }, sc.save);
+    // Görüntüler mevsimsiz olsun: yılbaşı, bayram gibi özel gün kartının çıkmadığı bir gün (15 Eylül, öğlen).
+    await p.addInitScript(() => { const D = Date, fark = new D(2026, 8, 15, 12).getTime() - D.now(); window.Date = class extends D { constructor(...a){ if (a.length) super(...a); else super(D.now() + fark); } static now(){ return D.now() + fark; } }; });
     await p.goto(URL_);
     try {
       await sc.act(p);
@@ -92,7 +97,7 @@ for (const d of DEVICES){
     } catch (e){ problems.push(`${d.dir}/${sc.name}: ${e.message.split('\n')[0]}`); }
     await ctx.close();
   }
-}
+}));
 await browser.close(); srv.close();
 if (problems.length){ console.log('\nSorunlar:\n' + problems.join('\n')); process.exit(1); }
 console.log(`\n${DEVICES.length * SCENES.length} görüntü: ${OUT}`);

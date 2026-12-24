@@ -6,7 +6,7 @@
 
 - **Neydi:** Ayarlarda sınıf ve MEB teması seçiliyordu; ana sayfada "Okulda" kartı çıkıyor, o temanın konuları öne geliyordu.
 - **Neden kapandı:** Bu haliyle yetersiz bulundu. İleride daha kapsamlı haliyle yeniden değerlendirilecek.
-- **Nerede:** Deneme sürümünde `okulAcik()` anahtarı kapalı. `unitBoxHTML`, `unitCardHTML`, `viewUnit`, `MEB_UNITS`, `MEB_THEMES` ve kayıttaki `S.unit` duruyor. Mağazadaki sürümde hâlâ açık.
+- **Nerede:** Deneme sürümünde `okulAcik()` anahtarı kapalı. `unitBoxHTML`, `unitCardHTML`, `viewUnit`, `MEB_UNITS`, `MEB_THEMES` ve kayıttaki `S.unit` duruyor. Mağazadaki 1.1.0'da hâlâ açık, sonraki sürümde kapalı.
 - **Yeniden açarken düşünülecekler:** temaya özel sesli alıştırmalar ve kısa quiz, haftalık plan, "Seviye" sayfasıyla birleşme, öğretmenin sırasına göre ilerleme, tema bitince özet.
 
 ## Yaş grubu seçimi: 4–6 / 7–9 (24.12.2026'da kapatıldı)
@@ -19,14 +19,16 @@
 ## Zor sesler: Okuma 3 ve 4 (24.12.2026)
 
 - **Neydi:** 27 harf sesinden 20'si eski sesle kaydedilmişti ve kötü duyuluyordu.
-- **Ne yapıldı:** 20'sinin hepsi Nini'nin kendi kayıtlarından kesilen temiz seslerle değişti (ek ücret yok). Yeni dosyalar şimdilik yalnız deneme sayfasında: `us.json`, `us-r79.mp3`, `us-r79b.mp3`, `us-r79c.mp3`. Ana uygulamaya taşınırken `audio/` içine kopyalanır.
+- **Ne yapıldı:** 20'sinin hepsi Nini'nin kendi kayıtlarından kesilen temiz seslerle değişti (ek ücret yok). 25.12.2026'da ana uygulamaya da kondu.
 - **Bekleyen:** Okuma 3 (sh, ch, th) ve Okuma 4 (c, j, w, y, x, o, u) "Oyna" sırasına, quize ve seviye yüzdesine henüz girmiyor (`OKUMA_ZOR` listesi). Sesler kulakla onaylanınca liste boşaltılır.
 
-## Deneme sürümünden ana uygulamaya taşırken (onay gelince)
+## Bütün seslerin denetimi (25.12.2026)
 
-- **Durak kilidi:** duraklar sırayla açılır; ayarı `S.settings.durakAcik`. `test/e2e.mjs` içindeki eski `openAll` ayarları `durakAcik` olur.
-- **Oyun Parkı:** ana sürümde park 4 kelime öğrenilene kadar gizlidir (`PARK_DEMO` kapalı). 11–15 yaş bölümü için park hep açık olmalı.
-- **11–15 yaş oyunları:** soruyla açılır; en iyi eşleştirme süresi `S.parkBest` alanında durur. Yalnız kaydı olan cümleler kullanılır.
-- **İki dilli yazılar:** çocuk ekranlarında İngilizce büyük, Türkçesi altında küçük (`iki(en, tr)`). Büyüklerin ekranları (ayarlar, rapor, seviye, izin yazısı) Türkçedir.
-- **Yürüyen Nini:** "Sıradaki"ne basınca konu yolu görünür, Nini yeni durağa yürür, durak kendiliğinden açılır (`walkNext`, `initTrail`). Yol testindeki bekleme 150 ms yerine 800 ms olur.
+- 4466 kaydın hepsi iki ayrı tanıyıcıyla dinletildi; tek kelimelerin hepsi 585 kelimelik dağarcıkla karşılaştırıldı; şüphelilere üçüncü bir tanıyıcı baktı.
+- **Düzeltilen 24 kayıt:** "A bow!" (arkasından yönerge metni okuyordu); iki kez söylenen 6 cümle; "I read a story. Find it!" (iki kez ve geçmiş zaman gibi "red"); yanlış duyulan "Frog!, Five!, Net!, Soap!, Chick!, gem, Fall!, Nini!, H!, Shy!, Up!, up, Pear!"; adı "Nimi" duyulan 3 cümle. Hepsi Nini'nin kendi kayıtlarından kesildi.
+- **Kaydı olmayan 6 söz:** "Hay!" ve "Happy Bayram!" kendi kayıtlarından kuruldu; 23 Nisan, 29 Ekim ve Kurban Bayramı kitaplarındaki 4 söz kayıtlı olanlarla değişti ("Children's Day!", "Republic Day!", "Bayram!", "It's Bayram!").
+
+## Ana uygulamaya taşınanlar (25.12.2026, yarış hariç)
+
+- Duraklar sırayla açılır (`S.settings.durakAcik`), iki dilli yazılar (`iki(en, tr)`), yürüyen Nini (`walkNext`, `initTrail`), seviye quiz'i, Oyun Parkı 4–10 / 11–15 (park hep açık; az kelime bilen çocukta `PARK_DEMO_KEYS` ile tamamlanır).
 - **Yarış:** gerçek sürüme girmeden önce gizlilik sayfası ve iki mağazanın veri beyanı değişir (takma ad, puan, oynama zamanı ve oynanan oyunlar); "Yarıştan çık" düğmesi eklenir.

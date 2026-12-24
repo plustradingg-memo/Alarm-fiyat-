@@ -11,7 +11,7 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
   - Android geri tuşu önce açık pencereyi kapatır, sonra etkinlikten ve konudan çıkar. Ana sayfada uygulamayı kapatmaz, arka plana alır.
   - Çocuğun ilerlemesi ayrıca uygulamanın kalıcı alanına yedeklenir. İşletim sistemi tarayıcı belleğini silerse ilerleme geri gelir.
   - iPhone'un sessiz düğmesi açıkken de ses gelir.
-- 7–9 yaş bölümü: ebeveyn çocuğun profilinde yaşı seçince okumaya başlangıç konuları öne çıkar (4 okuma bölümü + 5 tema, 70 durak).
+- Bütün konular ana sayfada başlıklar altında (33 konu, 327 durak). Yaş seçimi yok; duraklar sırayla açılır, sayılar hep açık. Ebeveyn seviye quiz'iyle bilinen bölümleri geçebilir.
 - Lisans notları ebeveyn köşesinde. Resimler Microsoft Fluent Emoji (MIT), yazı tipleri OFL lisanslı.
 - Gizlilik politikası (`gizlilik.html`, Türkçe ve İngilizce). Site açılınca adresi: `https://plustradingg-memo.github.io/Alarm-fiyat-/gizlilik.html`.
   - **Site henüz açık değil:** GitHub'da depo **Settings → Pages → Build and deployment → Source: “GitHub Actions”** seçilmeli. Seçilmediği için “Nini ile İngilizce sitesi” iş akışı her gönderimde hata veriyor. Mağazalar gizlilik politikası adresini zorunlu istiyor.
@@ -125,55 +125,57 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 
 **Uzun açıklama (TR)** (iki mağazada aynı; yalnızca “internetsiz” maddesi ve son paragraf farklı, ikisi de aşağıda)
 
-> Nini ile İngilizce, 4–6 yaş çocukların okuma bilmeden, tek başına oynayarak İngilizce öğrendiği bir uygulamadır. Sevimli baykuş Nini her şeyi İngilizce söyler; çocuk dokunur, dinler, bulur ve oynar.
+> Nini ile İngilizce, çocukların okuma bilmeden, tek başına oynayarak İngilizce öğrendiği bir uygulamadır. Sevimli baykuş Nini her şeyi İngilizce söyler; çocuk dokunur, dinler, bulur ve oynar.
 >
-> • 22 konu, 236 durak: selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, harfler, 1'den 30'a sayılar, meslekler, deniz canlıları, böcekler ve bahçe, uzay
-> • Her konu bir patika: Nini sıradaki durağa yürür, çocuk okumadan nerede olduğunu görür
+> • 33 konu, 327 durak: selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, taşıtlar, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, bayramlar, harfler, sayılar, meslekler, deniz canlıları, böcekler ve bahçe, uzay, okul, saat, kasaba
+> • Her konu bir patika: Nini sıradaki durağa yürür, çocuk okumadan nerede olduğunu görür. Duraklar sırayla açılır; ebeveyn isterse kısa bir seviye quiz’iyle çocuğun bildiği bölümleri geçer
+> • Oyun Parkı: 4–10 yaş için balon patlatma, eş bulma, hangisi kayboldu gibi oyunlar; 11–15 yaş için kelime yazma, cümle kurma, boşluk doldurma, kelime avı
 > • Resimli kitaplar ve dallanan maceralar; karakterler kendi sesleriyle konuşur
 > • Yumuşak sesli, yavaş anlatılan uyku masalları ve hafif bir ninni
-> • Minik Dostum: yedi hayvandan birini sahiplen; besle, yıkat, giydir, veterinere götür, birlikte dans et
+> • Minik Dostum: yedi hayvandan birini sahiplen; besle, yıkat, giydir, veterinere götür, birlikte dans et, büyüdüğünü gör
 > • Şarkılar, tekerlemeler, sayma ve eşleştirme oyunları, gölge eşleştirme, saklambaçla yer bildiren sözler (in, on, under), havaya göre giyinme, parmakla rakam ve harf yazma (büyük ve küçük harfler, kendi adını yazma)
 > • Ceza yok: yanlışta ipucu verilir, hiçbir şey kaybedilmez; rastgele ödül ve günlük seri baskısı yok
 > • Ebeveyn köşesi: ilerleme raporu, evde yapılacak küçük görevler, birden çok çocuk profili
-> • 7–9 yaş için okumaya başlangıç: harf sesleri, sesleri birleştirerek okuma, kelime yazma, sh/ch/th sesleri, Türkçede başka okunan harfler (c, j, w, x…), saat okuma, kasabada yol tarifi, okul, sınıf ve aile konuşmaları, 9 okuma kitabı (ebeveyn profilde yaşı seçer)
+> • Okumaya başlangıç: harf sesleri, sesleri birleştirerek okuma, kelime yazma, sh/ch/th sesleri, Türkçede başka okunan harfler (c, j, w, x…), saat okuma, kasabada yol tarifi, okul, sınıf ve aile konuşmaları, 9 okuma kitabı
 > • Tamamen internetsiz çalışır
 >
-> Reklam yok. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Hiçbir kişisel veri toplanmaz; çocuğun ilerlemesi yalnızca cihazda kalır.
+> Reklam yok. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Hiçbir kişisel veri toplanmaz; çocuğun ilerlemesi yalnızca cihazda kalır. Uygulama yalnızca isimsiz kullanım sayıları gönderir; ebeveyn köşesinden kapatılabilir.
 
 Google Play'de son madde ve son paragraf şöyle (Android'de reklam bandı var):
 
 > • İnternetsiz de çalışır (internet yokken reklam da gösterilmez)
 >
-> Oyun, kitap, şarkı ve uyku masalı sırasında reklam yok: yalnızca menü ekranlarının altında, çocuklara uygun ve kişiye özel olmayan küçük bir reklam bandı var. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Çocuğun ilerlemesi yalnızca cihazda kalır.
+> Oyun, kitap, şarkı ve uyku masalı sırasında reklam yok: yalnızca menü ekranlarının altında, çocuklara uygun ve kişiye özel olmayan küçük bir reklam bandı var. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Çocuğun ilerlemesi yalnızca cihazda kalır. İsimsiz kullanım sayıları ebeveyn köşesinden kapatılabilir.
 
 **Uzun açıklama (EN)** (aynı şekilde: App Store metni, altında Google Play farkı)
 
-> Nini ile İngilizce helps children aged 4–6 learn English on their own through play, before they can read. Nini the friendly owl says everything in English; the child taps, listens, finds and plays.
+> Nini ile İngilizce helps children learn English on their own through play, even before they can read. Nini the friendly owl says everything in English; the child taps, listens, finds and plays.
 >
-> • 22 topics, 236 stops: greetings, animals, colours and shapes, food, body and family, home and clothes, nature and weather, play and feelings, opposites, daily routine, seasons, letters, numbers 1 to 30, jobs, sea animals, bugs and garden, space
-> • Every topic is a winding path: Nini walks to the next stop, so children always know where they are
+> • 33 topics, 327 stops: greetings, animals, colors and shapes, food, body and family, home and clothes, vehicles, nature and weather, play and feelings, opposites, daily routine, seasons, holidays, letters, numbers, jobs, sea animals, bugs and garden, space, school, telling the time, my town
+> • Every topic is a winding path: Nini walks to the next stop, so children always know where they are. Stops open one after another; parents can use a short level quiz to skip what a child already knows
+> • Playground: balloon popping, matching pairs and “what is missing?” for ages 4–10; spelling, sentence building, gap filling and word search for ages 11–15
 > • Picture books and branching adventures, with characters speaking in their own voices
 > • Gentle, slow bedtime stories with a soft lullaby
-> • My Little Pet: adopt one of seven animals; feed, bathe, dress, visit the vet and dance together
+> • My Little Pet: adopt one of seven animals; feed, bathe, dress, visit the vet, dance together and watch it grow up
 > • Songs, chants, counting and matching games, shadow matching, hide-and-seek with in, on and under, dressing for the weather, tracing numbers and letters
 > • No punishment: wrong answers get hints, nothing is ever lost; no random rewards and no streak pressure
 > • Parent corner: progress report, little tasks to do at home, several child profiles
-> • For ages 7–9, first steps in reading: letter sounds, blending sounds into words, spelling, the sh/ch/th sounds, letters Turkish reads differently (c, j, w, x…), telling the time, asking the way in town, school, classroom and family talk, 9 reader books (parents choose the age in the profile)
+> • First steps in reading: letter sounds, blending sounds into words, spelling, the sh/ch/th sounds, letters Turkish reads differently (c, j, w, x…), telling the time, asking the way in town, school, classroom and family talk, 9 reader books
 > • Works completely offline
 >
-> No ads. No in-app purchases. No account. No microphone or camera. No personal data is collected; the child’s progress stays on the device.
+> No ads. No in-app purchases. No account. No microphone or camera. No personal data is collected; the child’s progress stays on the device. The app only sends anonymous usage counts, which parents can turn off in the parent corner.
 
 Google Play:
 
 > • Works offline too (no ads are shown without internet)
 >
-> No ads during games, books, songs or bedtime stories: only a small, child-safe, non-personalised banner at the bottom of the menu screens. No in-app purchases. No account. No microphone or camera. The child’s progress stays on the device.
+> No ads during games, books, songs or bedtime stories: only a small, child-safe, non-personalised banner at the bottom of the menu screens. No in-app purchases. No account. No microphone or camera. The child’s progress stays on the device. Anonymous usage counts can be turned off in the parent corner.
 
 ## Formlara verilecek cevaplar
 
 ### Google Play Console
 - **Uygulama mı oyun mu:** Uygulama · **Kategori:** Eğitim · **Ücretsiz/ücretli:** Ücretsiz
-- **Hedef kitle ve içerik:** “5 yaş ve altı” ve “6–8” (7–9 yaş bölümü olduğu için “9–12” de işaretlenebilir; asıl kitle 4–6). Uygulama çocuklara yöneliktir, bu yüzden **Aileler politikası** geçerlidir. Yalnızca çocuk yaş gruplarını işaretle (13 ve üstünü işaretleme); böylece yaş sorma ekranı gerekmez.
+- **Hedef kitle ve içerik:** “5 yaş ve altı”, “6–8” ve “9–12” (Oyun Parkı'nda 11–15 yaş oyunları var; asıl kitle 4–8). Uygulama çocuklara yöneliktir, bu yüzden **Aileler politikası** geçerlidir. Yalnızca çocuk yaş gruplarını işaretle (13 ve üstünü işaretleme); böylece yaş sorma ekranı gerekmez.
 - **Reklamlar:** **Evet, reklam içeriyor** (Android'de menü bandı; kapalı testteki ilk paket henüz reklamsız).
 - **Uygulama erişimi:** Bütün işlevler kısıtlamasız (giriş yok).
 - **Veri güvenliği** (Android'deki AdMob reklamı yüzünden; kaynak: Google'ın “Play data disclosure” sayfası, AdMob SDK'sı IP adresi, uygulama etkileşimleri, tanılama bilgileri ve cihaz kimliklerini reklam, analiz ve sahtekârlığı önleme için toplar ve paylaşır, hepsi TLS ile şifreli):

@@ -229,7 +229,7 @@ await part('konu yolu ve durak', async () => {
   if (a) check('etkinlik ekranı güvenli alanın içinde', a.top >= a.env.t - 1 && a.bottom <= a.h - a.env.b + 1, `öğeler ${Math.round(a.top)}–${Math.round(a.bottom)} (CSS px), güvenli alan ${a.env.t}–${a.h - a.env.b}, ${a.n} öğe`);
 });
 
-// 5) Android geri tuşu: duraktan konuya, konudan ana sayfaya, açık pencere kapanır; ana sayfada uygulama arka plana alınır
+// 5) Android geri tuşu: duraktan konuya, konudan başlık sayfasına, oradan ana sayfaya, açık pencere kapanır; ana sayfada uygulama arka plana alınır
 await part('geri tuşu', async () => {
   // Tanı: tuş olayı uygulamaya ve JavaScript'e ulaşıyor mu? (ek sayaç dinleyicisi; oyunun kendi dinleyicisine dokunmaz)
   const pre = await page.evaluate(async () => {
@@ -242,7 +242,7 @@ await part('geri tuşu', async () => {
   const f0 = focusLine();
   if (!f0.includes(PKG)){ try { adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS'); } catch (e) {} launch(); await sleep(1500); }
   note('notice', `geri tuşu tanısı: App eklentisi=${pre.app}${pre.err ? ' hata=' + pre.err : ''} · önce: ${f0.slice(0, 140)} · şimdi: ${focusLine().slice(0, 140)}`);
-  const st = () => page.evaluate(() => ({ bk: window.__bk || 0, doc: window.__bkDoc || 0, focus: document.body.classList.contains('focus-mode'), road: !!document.querySelector('#road'), groups: !!document.querySelector('#groups'), modal: !document.querySelector('#modal-root').hidden, hist: history.length, oyun: window.__bubu.back ? window.__bubu.back.n : -1, hata: window.__bubu.back ? window.__bubu.back.err : '' }));
+  const st = () => page.evaluate(() => ({ bk: window.__bk || 0, doc: window.__bkDoc || 0, focus: document.body.classList.contains('focus-mode'), road: !!document.querySelector('#road'), groups: !!document.querySelector('#groups'), sec: !!document.querySelector('#groups.sec-page'), modal: !document.querySelector('#modal-root').hidden, hist: history.length, oyun: window.__bubu.back ? window.__bubu.back.n : -1, hata: window.__bubu.back ? window.__bubu.back.err : '' }));
   // Önce adb ile; hiçbir şey olmazsa Playwright'ın kendi tuş gönderimiyle bir kez daha (hangi yolun çalıştığını ayırt etmek için)
   const back = async (ms = 1200) => {
     const a = await st();
@@ -258,7 +258,10 @@ await part('geri tuşu', async () => {
   let s = await back();
   check('geri tuşu: duraktan konuya döner', !s.focus && s.road, JSON.stringify(s));
   s = await back(1000);
-  check('geri tuşu: konudan ana sayfaya döner', s.groups && !s.road, JSON.stringify(s));
+  // Konular ana sayfada başlıklar altında: geri tuşu önce başlık sayfasına, sonra ana sayfaya döner
+  check('geri tuşu: konudan başlık sayfasına döner', s.sec && !s.road, JSON.stringify(s));
+  s = await back(1000);
+  check('geri tuşu: başlık sayfasından ana sayfaya döner', s.groups && !s.sec && !s.road, JSON.stringify(s));
   await page.evaluate(() => window.__bubu.settings()); await sleep(800);
   await shot('04-ebeveyn-kosesi');
   s = await back(800);
