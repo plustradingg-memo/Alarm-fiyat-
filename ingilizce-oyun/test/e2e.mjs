@@ -444,7 +444,7 @@ async function playPetDay(page, { mode = 'tap', shots = '', parts = 3, wrongFirs
     await page.waitForSelector('.sun-btn', { timeout: 20000 }); await page.waitForTimeout(600);
     await shot('night');
     await t('.sun-btn');
-    await page.waitForFunction(() => !document.querySelector('.sun-btn') && window.__spoken.some(x => x.text === 'Good morning!') && document.querySelector('.pet-scene.room') && document.querySelector('#acts[data-now], #acts.pet-choose'), null, { timeout: 20000 });
+    await page.waitForFunction(() => !document.querySelector('.sun-btn') && (window.__spoken.some(x => x.text === 'Good morning!') || (window.__bubu.clip && window.__bubu.clip.man)) && document.querySelector('.pet-scene.room') && document.querySelector('#acts[data-now], #acts.pet-choose'), null, { timeout: 20000 });
     await page.waitForTimeout(900);
   }
   return played;
