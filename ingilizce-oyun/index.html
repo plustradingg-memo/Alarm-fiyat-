@@ -3805,6 +3805,23 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .sec-go{color:#4A2A14;box-shadow:inset 0 0 0 2px rgba(74,42,20,.16)}
 /* ana sayfa kartlarında yazı sağ kenara yapışmasın */
 @media (max-width:440px){#groups.kid .doors .gcard.scard,#groups.kid .doors .door-pet{grid-template-columns:36% minmax(0,1fr);column-gap:8px;padding-right:9px}#groups.kid .doors .gcard.scard > b,#groups.kid .doors .door-pet > b{font-size:clamp(12.5px,3.85vw,16.5px)}}
+/* kısa kitap: kırmızı ve beyaz balon */
+.qa-show.lastwhite .qa-pic:last-child{filter:grayscale(1) brightness(2.9) contrast(.86) drop-shadow(0 2px 3px rgba(40,60,90,.45))}
+.book-page .qa-show.book-scene.mid{align-content:center;align-items:center;padding-bottom:0}
+.book-page .bk-boat{width:1.5em;height:1.3em}.book-page .bk-boat svg.pb{position:absolute;left:0;top:auto;bottom:0;width:100%;height:auto;transform:none}.book-page .bk-boat .pc{font-size:.86em;top:40%}
+/* okuma kitabı: az resim varsa büyük */
+@media (orientation:portrait){ .rb-plate.k1 .rb-items > .rb-it{font-size:clamp(76px,25vw,170px)} .rb-plate.k2 .rb-items > .rb-it{font-size:clamp(64px,20vw,136px)} }
+.rb-in.under{bottom:-7%;font-size:.36em}
+/* yatay telefon: kitap sayfasında resim solda, cümleler sağda alt alta (yan yana sütun olup kesilmez) */
+@media (orientation:landscape) and (max-height:540px){
+  .teach.qa-model.book-page.lined{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:16px;row-gap:6px;align-items:center;justify-items:center;width:100%;max-width:min(100%,620px);box-sizing:border-box}
+  .teach.qa-model.book-page.lined > .qa-show{grid-column:1;grid-row:1 / 5}
+  .teach.qa-model.book-page.lined > .teach-line{grid-column:2;grid-row:2;text-align:center;margin:0}
+  .teach.qa-model.book-page.lined > .teach-line + .teach-line{grid-row:3}
+  /* okuma kitabı: geniş ve basık resimde sahnenin zemini görünsün, resimler havada durmasın */
+  .rb-plate:not(.many) .rb-items > .rb-it{font-size:72px;font-size:min(92px,19vh);font-size:min(92px,19svh)}   /* şapka da resmin içinde kalır */
+  .rb-plate > .sb-bg{top:auto;bottom:0;height:auto;aspect-ratio:4/3;transform:translateY(12%)}
+}
 </style>
 <script>
 // Eski Android WebView (Chrome 108 öncesi) "svh/dvh" birimini bilmez; o bildirimleri atar ve ekranlar bozulur.
@@ -8817,6 +8834,12 @@ const SCENES = (() => {
   const spaceBase = g => `<rect width="400" height="300" fill="${g.lg([[0, '#0b1038'], [.6, '#1d1a5c'], [1, '#3a2478']])}"/>
     <ellipse cx="300" cy="80" rx="150" ry="90" fill="${g.rg([[0, '#8a5ad8', .45], [1, '#8a5ad8', 0]], 300, 80, 150)}"/><ellipse cx="80" cy="220" rx="140" ry="90" fill="${g.rg([[0, '#3aa0e8', .3], [1, '#3aa0e8', 0]], 80, 220, 140)}"/>${stars(46, 7)}`;
   const earth = (g, x, y, r) => `<circle cx="${x}" cy="${y}" r="${r * 1.5}" fill="${g.rg([[0, '#7fd0ff', .4], [1, '#7fd0ff', 0]], x, y, r * 1.5)}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${g.rg([[0, '#7fd0ff'], [1, '#2a7fd8']], x - r * .3, y - r * .3, r * 1.4)}"/><path d="M${x - r * .5},${y - r * .3} q${r * .3},-${r * .4} ${r * .7},-${r * .1} q${r * .2},${r * .4} -${r * .2},${r * .5} q-${r * .4},${r * .1} -${r * .5},-${r * .4}Z M${x + r * .1},${y + r * .3} q${r * .4},-${r * .1} ${r * .5},${r * .2} q-${r * .2},${r * .3} -${r * .5},${r * .1}Z" fill="#5fc86a"/>`;
+  const nightHill = fw => make(g => { let s = '', k = 7; for (let i = 0; i < 34; i++){ k = (k * 73 + 29) % 9973; s += `<circle${i % 5 ? '' : ' class="sb-twinkle"'} cx="${k % 400}" cy="${(k * 7) % 170}" r="${1 + (k % 3) * .5}" fill="#fff" opacity=".85"/>`; }
+    const burst = (x, y, r, c, d) => `<g class="sb-twinkle" style="animation-delay:-${d}s">${Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.283, X = Math.cos(a), Y = Math.sin(a), q = i % 2 ? .72 : 1; return `<path d="M${(x + X * r * .28).toFixed(1)},${(y + Y * r * .28).toFixed(1)} L${(x + X * r * q).toFixed(1)},${(y + Y * r * q).toFixed(1)}" stroke="${c[i % 2]}" stroke-width="3.4" stroke-linecap="round"/><circle cx="${(x + X * r * (q + .16)).toFixed(1)}" cy="${(y + Y * r * (q + .16)).toFixed(1)}" r="2.6" fill="${c[i % 2]}"/>`; }).join('')}<circle cx="${x}" cy="${y}" r="4.5" fill="#fff6cf"/></g>`;
+    return `${sky(g, [[0, '#0f1a4a'], [.55, '#2b3f8c'], [1, '#5a6fc0']])}${s}${fw ? burst(200, 62, 44, ['#ffd24a', '#ff7d6b'], 0) + burst(110, 92, 32, ['#7fe3ff', '#fff'], 1.1) + burst(292, 98, 34, ['#ff9ddb', '#ffe27a'], 2) : ''}
+    ${land(g, 'M0,206 C80,176 160,190 230,200 S350,178 400,192 V300 H0Z', '#2f6a5a', '#234f49')}${land(g, 'M0,244 C110,222 240,238 400,220 V300 H0Z', '#3c7f5c', '#285a48')}
+    ${tufts([[40, 262], [120, 280], [330, 258], [372, 284]], '#5aa878')}`; });
+  const nightsky = nightHill(false), fireworks = nightHill(true);
   const space = make(g => `${spaceBase(g)}
     <g transform="translate(86 66)"><ellipse cx="0" cy="0" rx="46" ry="10" fill="none" stroke="#f5d48a" stroke-width="5" transform="rotate(-18)"/><circle r="24" fill="${g.rg([[0, '#ffd89a'], [1, '#e89a4a']], -8, -8, 34)}"/><path d="M-22,-4 q22,8 44,-2" stroke="#d98a3a" stroke-width="3" fill="none" opacity=".6"/></g>
     <circle cx="336" cy="214" r="15" fill="${g.rg([[0, '#ff9db0'], [1, '#d8527a']], 331, 209, 20)}"/>
@@ -9030,7 +9053,7 @@ const SCENES = (() => {
       ${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M${k * 54 + 10},206 L${k * 66 - 30},300" stroke="#96592f" stroke-width="1.2" opacity=".4"/>`).join('')}
       <rect y="202" width="400" height="7" fill="#fff6e6"/>
       ${pawPrint(200, 60, 1.5, '#ff9db0', .5)}`);
-  return { petroom, kitchen, bathroom, yard, vet, garden, shop, room, nook, table, road, rails, water, sky: skyOnly, school: o => room({ school: true }), party: o => room({ party: true }), partyx: o => room({ party: true, door: false }), hall: o => room({ hall: true, snowy: true }), hallx: o => room({ hall: true, snowy: true, door: false }), space, moon, sea, snow, cave, island, farm, jungle, night: o => room({ night: true }), park, pond, bigtree, beach, castle, desert, pyramids, oasis, forest, meadow, sunset, zoo, savanna };
+  return { petroom, kitchen, bathroom, yard, vet, garden, shop, room, nook, table, road, rails, water, sky: skyOnly, school: o => room({ school: true }), party: o => room({ party: true }), partyx: o => room({ party: true, door: false }), hall: o => room({ hall: true, snowy: true }), hallx: o => room({ hall: true, snowy: true, door: false }), space, moon, sea, snow, cave, island, farm, jungle, night: o => room({ night: true }), nightsky, fireworks, park, pond, bigtree, beach, castle, desert, pyramids, oasis, forest, meadow, sunset, zoo, savanna };
 })();
 // Kapı kanadı (64×128). Odada pervazın içine çizilir; hikâyede aynı kanat sahne resmi olarak üstüne gelir (vurulunca sallanır, açılınca gizlenir).
 function DOOR_LEAF(x, y, k){
@@ -9819,7 +9842,7 @@ const SB_MINI = {
 };
 // Tekrarlı resimli kitapların arka planı.
 // Kitabın genel arka planı; bir sayfa kendi yerini `bg` ile söyleyebilir ('' = sahnesiz).
-const SB_BOOKBG = { book_hello: 'park', book_see: 'park', book_hungry: 'kitchen', book_teddy: 'room', book_day: 'room', book_space: 'space' };
+const SB_BOOKBG = { book_hello: 'park', book_see: 'park', book_hungry: 'kitchen', book_teddy: 'room', book_day: 'room', book_space: 'space', book_sea: 'sea', book_garden: 'garden' };
 // Kitaplık rafları: kitaplar başlıklar altında toplanır.
 const SB_SHELVES = [
   { tr: 'Büyük maceralar', en: 'Big adventures', books: ['adv1', 'bk_rocket', 'bk_pirate', 'bk_dragon', 'bk_fire'] },
@@ -11030,8 +11053,8 @@ const bookItem = e => {
 function bookPlate(pg){
   const out = [];
   // ">x": öncekinin içinde (yuvada: çanağında), "^x": öncekinin başında (şapka), "+x": öncekinin yanında küçük duygu işareti
-  pg.e.forEach(e => { const m = '>^+'.indexOf(e[0]); if (m > -1 && out.length) out[out.length - 1] = out[out.length - 1].replace(/<\/span>$/, `<span class="rb-in${m === 1 ? ' top' : m === 2 ? ' badge' : /🪺/.test(out[out.length - 1]) ? ' nest' : ''}">${bookItem(e)}</span></span>`); else out.push(bookItem(e)); });
-  return `<div class="rb-plate${pg.e.length > 4 ? ' many' : ''}">${SCENES[pg.bg] ? sceneBg(pg.bg) : ''}<div class="rb-items">${out.join('')}</div></div>`;
+  pg.e.forEach(e => { const m = '>^+'.indexOf(e[0]); if (m > -1 && out.length) out[out.length - 1] = out[out.length - 1].replace(/<\/span>$/, `<span class="rb-in${m === 1 ? ' top' : m === 2 ? ' badge' : /🪺/.test(out[out.length - 1]) ? ' nest' : /🪑/.test(pg.e[0]) ? ' under' : ''}">${bookItem(e)}</span></span>`); else out.push(bookItem(e)); });
+  return `<div class="rb-plate${pg.e.length > 4 ? ' many' : ''} k${out.length}">${SCENES[pg.bg] ? sceneBg(pg.bg) : ''}<div class="rb-items">${out.join('')}</div></div>`;
 }
 G79.reader = X => {
   const { T, stop } = X, P = stop.pages, N = P.length, total = N + 1;
@@ -11937,7 +11960,7 @@ const PATH = [
     { w: ['sea:dolphin'], lines: ['Who lives in the sea?', 'A dolphin! Jump, jump!'] },
     { w: ['sea:shark'], lines: ['Who lives in the sea?', 'A shark with big teeth!'] },
     { w: ['sea:whale'], lines: ['Who lives in the sea?', 'A big, big whale!'] },
-    { e: ['🦉', '⛵'], lines: ['And who is in the boat?', 'Nini! Hello, sea!'] }
+    { e: ['tekne>🦉'], lines: ['And who is in the boat?', 'Nini! Hello, sea!'], bg: 'water' }
   ]),
   // ---- Böcekler ve bahçe ----
   L('bugs1', 'Böcekler', '🐞', 'drag', [['bugs:bee', 'The bee says buzz.'], ['bugs:ant', 'The ant is very small.'], ['bugs:ladybug', "It's red with black spots."], ['bugs:snail', 'The snail is slow.']]),
@@ -11978,7 +12001,7 @@ const PATH = [
     { w: ['space:Earth'], lines: ['Look down!', 'Bye-bye, Earth!'] },
     { w: ['space:comet'], lines: ['Whoosh! A comet!', 'It has a long tail.'] },
     { w: ['space:alien'], lines: ['Who is that?', 'A friendly alien! Hello!'] },
-    { e: ['🦉', '🌙'], lines: ['We are on the moon!', 'Hop, hop, hop!'] }
+    { e: ['🦉'], lines: ['We are on the moon!', 'Hop, hop, hop!'], bg: 'moon' }
   ]),
   SHADOW('shadow_space', 'Gölgesini bul', '🌑', [
     [['vehicles:rocket', 'The rocket goes up, up, up!'], ['space:alien', 'The alien is green.'], ['space:spaceship', 'The spaceship can fly.']],
@@ -12047,8 +12070,8 @@ const SPECIAL_STOPS = [
     { w: ['people:family'], lines: ['I love my family!'], bg: 'room' },
     { w: ['toys:balloon', 'toys:gift'], lines: ['Balloons and gifts!'], bg: 'party' },
     { w: ['food:cake'], lines: ['Yummy cake!'], bg: 'party' },
-    { e: ['3️⃣', '2️⃣', '1️⃣'], lines: ['Three, two, one!'], bg: 'night' },
-    { e: ['🎆'], lines: ['Happy New Year!'], bg: 'night' }
+    { e: ['3️⃣', '2️⃣', '1️⃣'], mid: 1, lines: ['Three, two, one!'], bg: 'nightsky' },
+    { e: ['🦉'], lines: ['Happy New Year!'], bg: 'fireworks' }
   ]),
   BOOK('sp_winter', '⛄', 'Winter!', [
     { w: ['nature:snow'], lines: ["It's winter!", 'Snow!'], bg: 'snow' },
@@ -12058,7 +12081,7 @@ const SPECIAL_STOPS = [
     { w: ['food:milk'], lines: ['Brr! It is very cold.', 'Milk, please!'], bg: 'kitchen' }
   ]),
   BOOK('sp_eid1', '🍬', 'Happy Bayram!', [
-    { e: ['🌙', '⭐'], lines: ["It's Bayram! A happy holiday."], bg: 'night' },
+    { e: ['🌙', '⭐'], mid: 1, lines: ["It's Bayram! A happy holiday."], bg: 'nightsky' },
     { w: ['clothes:dress', 'clothes:shoes'], lines: ['I wear my new clothes.'], bg: 'room' },
     { w: ['family:grandma', 'family:grandpa'], lines: ['We visit grandma and grandpa.'], bg: 'yard' },
     { w: ['reading3:hug'], lines: ['We hug them.', 'Happy Bayram!'], bg: 'room' },
@@ -12067,9 +12090,9 @@ const SPECIAL_STOPS = [
   ]),
   BOOK('sp_kids', '🎈', "Children's Day", [
     { e: ['🇹🇷', '🧒', '👧'], lines: ["Children's Day!"], bg: 'school' },
-    { w: ['people:friends'], lines: ['Children come from many countries.'], bg: 'school' },
+    { e: ['👦', '🌍', '👧'], mid: 1, lines: ['Children come from many countries.'], bg: 'sky' },
     { w: ['actions:dance', 'actions:sing'], lines: ['They dance and sing.'], bg: 'school' },
-    { w: ['toys:balloon'], n: 2, lines: ['Red and white balloons!'], bg: 'park' },
+    { w: ['toys:balloon'], n: 2, white: 1, mid: 1, lines: ['Red and white balloons!'], bg: 'park' },
     { w: ['toys:kite'], lines: ['The kite flies up, up, up!'], bg: 'park' },
     { e: ['🎉'], lines: ["Happy Children's Day!"], bg: 'park' }
   ]),
@@ -12084,18 +12107,18 @@ const SPECIAL_STOPS = [
   BOOK('sp_summer', '🏖️', 'Summer!', [
     { w: ['nature:sun'], lines: ["It's summer."], bg: 'beach' },
     { w: ['weather:sunglasses', 'clothes:hat'], lines: ['Sunglasses!'], bg: 'beach' },
-    { w: ['actions:swim'], lines: ['Swim!', 'The sea!'], bg: 'sea' },
+    { w: ['actions:swim'], lines: ['Swim!', 'The sea!'], bg: 'water' },
     { w: ['sea:shell'], lines: ['I find a shell.'], bg: 'beach' },
     { w: ['food:ice cream'], lines: ['Ice cream, please!'], bg: 'beach' },
     { e: ['😎'], lines: ['Have a happy summer!'], bg: 'beach' }
   ]),
   BOOK('sp_republic', '🇹🇷', 'Republic Day', [
     { e: ['🇹🇷'], lines: ['Republic Day!'], bg: 'school' },
-    { e: ['🇹🇷', '🇹🇷', '🇹🇷'], lines: ['We see flags everywhere.'], bg: 'road' },
-    { e: ['🔴', '⚪'], lines: ['Red and white!'], bg: 'road' },
+    { e: ['🇹🇷', '🇹🇷', '🇹🇷'], lines: ['We see flags everywhere.'], bg: 'park' },
+    { e: ['🎈', '🎈'], white: 1, mid: 1, lines: ['Red and white!'], bg: 'yard' },
     { w: ['actions:sing'], lines: ['We sing songs at school.'], bg: 'school' },
-    { e: ['🎆'], lines: ['Fireworks in the sky!'], bg: 'night' },
-    { e: ['🎉'], lines: ['Happy Republic Day!'], bg: 'night' }
+    { e: ['🦉'], lines: ['Fireworks in the sky!'], bg: 'fireworks' },
+    { e: ['🇹🇷'], lines: ['Happy Republic Day!'], bg: 'fireworks' }
   ])
 ];
 SPECIAL_STOPS.forEach(st => { st.tr = 'Özel gün kitabı'; st.pages.forEach(pg => { (pg.w || []).forEach(k => { if (!WORD[k]) throw new Error('Özel gün: bilinmeyen kelime ' + k); }); if (pg.bg && !SCENES[pg.bg]) throw new Error('Özel gün: bilinmeyen sahne ' + pg.bg); }); });
@@ -13599,7 +13622,7 @@ function viewStop(i){
     const P = stop.pages, N = P.length;
     const picsHTML = pg => { const n = pg.n || 1, cnt = (pg.e || []).length + (pg.w || []).length * n;
       const bg = pg.bg != null ? pg.bg : SB_BOOKBG[stop.id];
-      return `<span class="qa-show${cnt > 1 ? ' many' : ''}${bg ? ' book-scene' : ''}">${bg ? sceneBg(bg) : ''}${(pg.e || []).map(e => { const m = e.split('>'); return `<span class="qa-pic">${m[1] ? `<span class="prep p-in bk-in"><span class="emo pc">${m[1]}</span><span class="emo pb">${m[0]}</span></span>` : ((bg && WC && WC.body({ e })) || `<span class="emo">${e}</span>`)}</span>`; }).join('')}${(pg.w || []).map(k => Array.from({ length: n }, () => `<span class="qa-pic">${(bg && WC && WC.body(WORD[k])) || pic(WORD[k])}</span>`).join('')).join('')}</span>`; };
+      return `<span class="qa-show${cnt > 1 ? ' many' : ''}${bg ? ' book-scene' : ''}${pg.white ? ' lastwhite' : ''}${pg.mid ? ' mid' : ''}"${cnt === 2 || (cnt === 3 && n === 1) ? ' data-row="1"' : ''}>${bg ? sceneBg(bg) : ''}${(pg.e || []).map(e => { const m = e.split('>'); return `<span class="qa-pic">${m[1] ? `<span class="prep p-in bk-in${m[0] === 'tekne' ? ' bk-boat' : ''}"><span class="emo pc">${m[1]}</span>${m[0] === 'tekne' ? '<svg class="pb" viewBox="0 0 120 46" aria-hidden="true"><path d="M4,8 H116 C112,30 98,42 82,42 H38 C22,42 8,30 4,8Z" fill="#c9743a"/><path d="M4,8 H116 L114,16 H6Z" fill="#f2b56b"/><path d="M12,25 H108 M22,34 H98" stroke="#a4572a" stroke-width="2.4" stroke-linecap="round" opacity=".7"/><path d="M0,43 q10,-7 20,0 t20,0 t20,0 t20,0 t20,0 t20,0" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".9"/></svg>' : `<span class="emo pb">${m[0]}</span>`}</span>` : ((bg && e !== '🦉' && WC && WC.body({ e })) || `<span class="emo">${e}</span>`)}</span>`; }).join('')}${(pg.w || []).map(k => Array.from({ length: n }, () => `<span class="qa-pic">${(bg && WC && WC.body(WORD[k])) || pic(WORD[k])}</span>`).join('')).join('')}</span>`; };
     function cover(){
       const b = frame(bar(0, N));
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="teach qa-model book-cover"><span class="teach-pic"><span class="emo">${stop.icon}</span></span><span class="teach-word" lang="en">${stop.title}</span></div></div>` + goRow('Başla');
@@ -14896,6 +14919,13 @@ const WC = (() => {
       if (free > 24 && sh > 20){
         const h = Math.min(sw * 1.05, sh + free), fs = parseFloat(getComputedStyle(scene).fontSize);
         scene.style.height = h.toFixed(1) + 'px'; scene.style.fontSize = Math.min(fs * h / sh, fs * 2.3).toFixed(1) + 'px';
+      }
+      // birden çok resim: hiçbiri sahnenin dışına taşmaz; ikili ve üçlüler yan yana durur
+      const P = [...scene.querySelectorAll('.qa-pic')];
+      for (let i = 0, f = parseFloat(getComputedStyle(scene).fontSize); P.length > 1 && i < 20; i++){
+        const T = P.map(p => p.offsetTop), B = P.map((p, k) => T[k] + p.offsetHeight);
+        if (Math.min(...T) >= 4 && (!scene.dataset.row || Math.max(...B) - Math.min(...B) < 6)) break;
+        f *= .95; scene.style.fontSize = f.toFixed(1) + 'px';
       }
     }
     // soru kartı resmi: boş yer varsa yazı boyu (em) büyütülür; kart taşmayacak en büyük adım seçilir
