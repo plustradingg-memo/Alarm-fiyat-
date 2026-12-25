@@ -21,6 +21,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Premium kodların sunucusu (Supabase, ücretsiz plan) bir hafta az kullanılırsa uyutulur; o zaman yeni kod yazan "Koda bakılamadı" görür.
+  # Bu iş akışı her gün başlatıldığı için birkaç zararsız istekle sunucuyu açık tutar: boş kod sorulur, sunucuya hiçbir şey yazılmaz.
+  sunucu:
+    if: github.ref_name == 'claude/nice-gates-0qq937'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: ingilizce-oyun/index.html
+          sparse-checkout-cone-mode: false
+      - name: Kod sunucusunu açık tut
+        run: |
+          S=ingilizce-oyun/index.html; iyi=0
+          U=$(grep -om1 "KOD_URL = '[^']*'" $S | cut -d"'" -f2)
+          K=$(grep -om1 "KOD_KEY = '[^']*'" $S | cut -d"'" -f2)
+          for i in 1 2 3 4 5 6; do
+            y=$(curl -s -m 20 -H "apikey: $K" -H 'content-type: application/json' -d '{"p_kod":"","p_makbuz":null}' "$U/rest/v1/rpc/nini_kod_kullan" || true)
+            echo "$i: $y"
+            case "$y" in *'"yok"'*) iyi=$((iyi+1)) ;; esac
+            sleep 5
+          done
+          if [ $iyi -eq 0 ]; then echo "::error::Kod sunucusu yanıt vermiyor. Supabase panelinde proje uyutulmuşsa Resume project gerekir."; exit 1; fi
   uret:
     if: github.ref_name == 'claude/nice-gates-0qq937'
     runs-on: ubuntu-latest

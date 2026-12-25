@@ -325,7 +325,8 @@ tr.blocked>td:not(:last-child){opacity:.55}
     $('kre').onclick = async () => { $('krem').textContent = 'Bakılıyor…'; await kodYukle(); $('krem').textContent = $('ksetup').hidden ? '' : 'Henüz kurulmamış görünüyor.'; };
     $('re').onclick = async () => { $('rem').textContent = 'Bakılıyor…'; try { await load(); $('rem').textContent = X ? '' : 'Henüz kurulmamış görünüyor.'; } catch (e) { $('rem').textContent = 'Sunucuya ulaşılamadı, yeniden dene.'; } };
     $('login').onsubmit = async ev => { ev.preventDefault(); $('msg').textContent = 'Bakılıyor…'; pass = $('pw').value;
-      try { await load(); $('login').hidden = true; $('body').hidden = false; $('foot').textContent = 'Her dakika kendiliğinden yenilenir. Ada dokununca ayrıntısı açılır.'; setInterval(() => load().catch(() => {}), 60000); }
+      try { await load(); $('login').hidden = true; $('body').hidden = false; $('foot').textContent = 'Her dakika kendiliğinden yenilenir. Ada dokununca ayrıntısı açılır.'; let sonra = Date.now(); const tazele = () => { if (document.hidden || Date.now() - sonra < 55000) return; sonra = Date.now(); load().catch(() => {}); };   // arkada kalan sekme veri çekmez
+        setInterval(tazele, 60000); document.addEventListener('visibilitychange', tazele); }
       catch (e) { $('msg').textContent = e.message === 'sifre' ? 'Şifre yanlış.' : /^sunucu/.test(e.message) ? 'Sunucu yanıt vermedi (' + e.message.slice(7) + '). Biraz sonra yeniden dene.' : 'İnternete bağlanamadı. Dosyayı indirip Chrome’da aç; uygulama içindeki önizleme sunucuya ulaşamaz.'; } };
   } else {
     // Örnek veri (uydurma)

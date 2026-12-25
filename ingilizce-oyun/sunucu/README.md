@@ -1,6 +1,7 @@
 # Yarış sunucusu (deneme aşaması)
 
-Haftalık puan tablosu için küçük bir Supabase (PostgreSQL) arka ucu. Ana uygulamada henüz kullanılmıyor.
+Haftalık puan tablosu için küçük bir Supabase (PostgreSQL) arka ucu. Ana uygulamada henüz kullanılmıyor. Ana uygulama bu sunucuya yalnızca premium kod yazıldığında bağlanır.
+Ücretsiz plan bir hafta az kullanılan projeyi uyutur; günlük ses işindeki `sunucu` adımı (bubu-gemini-ucretsiz.yml) her gün birkaç boş istekle açık tutar.
 
 - `yaris.sql`: tablolar ve işlevler. Supabase SQL Editor'a yapıştırılıp çalıştırılır. Çalıştırmadan önce en alttaki yönetici şifresi değiştirilir.
 - `yaris-guncelle-1.sql`: ilk kurulumdan sonraki güncelleme (sayılar 101'den başlar, 30 gün girmeyenler yeni biri katılırken silinir). Yeni kurulumda gerekmez.
