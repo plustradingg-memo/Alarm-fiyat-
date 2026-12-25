@@ -108,7 +108,8 @@ async function drag(page, fromSel, toSel){
 // dokunuş o kaymayla çakışırsa düğme ekrandan çıkar ve dokunuş boşa gider. Bu yüzden kayma bitince en üste çıkılıp dokunulur.
 async function backHome(page){
   await page.waitForSelector('.group-head .back-btn'); await page.waitForTimeout(300);
-  await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(100);
+  // Nini sıradaki durağa yürürken sayfa kendiliğinden kayar; kayma bitmeden dokunulursa düğme üst çubuğun altında kalır.
+  for (let k = 0, dur = 0; k < 40 && dur < 3; k++){ await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(150); dur = (await page.evaluate(() => Math.round(scrollY))) === 0 ? dur + 1 : 0; }
   await tap(page, '.back-btn'); await page.waitForSelector('#groups');
 }
 // Bir duraktan ana sayfaya: duraktan çıkış bilerek önce o durağın konu sayfasına döner, oradan ana sayfaya geçilir.
