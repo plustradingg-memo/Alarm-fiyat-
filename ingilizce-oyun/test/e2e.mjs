@@ -1948,7 +1948,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.equal(await pp.$$eval('#field .item.gone', e => e.length), 0, 'yanlış yiyecek yenmemeli, yerine dönmeli');
       await tap(pp, '[data-act="petroom"]'); await waitFor(pp, '.pet-scene.room');
       // Geri oku: odadan Dostlar sayfasına, oradan ana sayfaya
-      await tap(pp, '.act-bar [data-act="petback"]'); await waitFor(pp, '#adopt[data-mine="puppy"]'); await pp.waitForTimeout(800);
+      await tap(pp, '.act-bar [data-act="petback"]'); await waitFor(pp, '#adopt[data-mine="kitten"]'); await pp.waitForTimeout(800);
       await tap(pp, '.act-bar [data-act="exit"]'); await pp.waitForSelector('.feature, #road');
       assert.equal(await pp.isVisible('.topbar'), true);
       assert.match(await pp.textContent('[data-act="pet"] small'), /1 yaşında/);
