@@ -15477,17 +15477,22 @@ window.__bubu = { premium, sayac: SAYAC, special: d => { const X = specialNow(d 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop', 'knows', 'park'];
 const inAct = () => ACT_VIEWS.indexOf(current.name) > -1;
-let pendingRoute = null;
+let pendingRoute = null, backT = 0, lateBack = 0;
+const backLate = () => lateBack > 0 && performance.now() - lateBack < 8000;       // beklemeden geçildi, geri gidişin kendisi hâlâ yolda
 function actHistoryState(){ try { return !!(history.state && history.state.bubuAct); } catch (e) { return false; } }
 function leaveTo(name){
   if (pendingRoute){ pendingRoute = name; return; }        // bir geri gidiş zaten yolda
-  if (!actHistoryState()){ go(name); return; }
+  if (backLate() || !actHistoryState()){ go(name); return; }
   pendingRoute = name;
   try { history.back(); } catch (e) { pendingRoute = null; go(name); return; }
-  setTimeout(() => { if (pendingRoute){ const r = pendingRoute; pendingRoute = null; go(r); } }, 450);
+  backT = setTimeout(() => { if (pendingRoute){ const r = pendingRoute; pendingRoute = null; lateBack = performance.now(); go(r); } }, 450);
 }
 window.addEventListener('popstate', () => {
+  clearTimeout(backT);
   if (pendingRoute){ const r = pendingRoute; pendingRoute = null; go(r); return; }
+  // Yavaş telefonda geri gidiş geç bildirilir. Çocuk bu arada yeni bir durak açtıysa o durak kapanmaz, yalnızca geçmiş kaydı yenilenir.
+  const late = backLate(); lateBack = 0;
+  if (late){ if (inAct() && !actHistoryState()){ try { history.pushState({ bubuAct: 1 }, ''); } catch (e) {} } return; }
   if (inAct()) go('home');
 });
 document.addEventListener('visibilitychange', () => {

@@ -24,6 +24,12 @@
 - **Bu denetimde yeniden kesilen 3 ses:** /j/ (bazen "d" ile karışıyordu, "juice" kelimesinden), /u/ (çok kısaydı, "Bus!" kelimesinden), /th/ (bazen "f" ile karışıyordu, "birthday", "three" ve "healthy" kelimelerindeki th'den; hâlâ en zayıfı bu: 24 ortamın hepsinde doğru, ortalama %88). Diğer kayıtlar bayt bayt aynı kaldı.
 - **Bekleyen:** Okuma 3 (sh, ch, th) ve Okuma 4 (c, j, w, y, x, o, u) "Oyna" sırasına, quize ve seviye yüzdesine henüz girmiyor (`OKUMA_ZOR` listesi). Artık sesler engel değil; liste boşaltılınca oynayan çocukların seviye yüzdesi de değişeceği için önce kullanıcıya sorulur.
 
+## Sürüm 1.2.1 (25.12.2026)
+
+- **Ne değişti:** /j/, /u/ ve /th/ sesleri; bir de yavaş telefonda duraktan çıkıp hemen başka durak açınca o durağın kendi kendine kapanması düzeltildi.
+- **Hatanın nedeni:** Duraktan çıkarken telefonun “geri” bildirimi 450 ms içinde gelmezse uygulama beklemeden geçiyor. Bildirim sonradan gelince yeni açılan durak kapanıyordu. Artık geç gelen bildirim tanınıyor (`lateBack`), durak açık kalıyor.
+- **Testi:** `test/e2e.mjs` → “yavaş telefonda geç gelen geri bildirimi yeni açılan durağı kapatmaz” (1.2.0'da kalıyor, 1.2.1'de geçiyor).
+
 ## Bütün seslerin denetimi (25.12.2026)
 
 - 4466 kaydın hepsi iki ayrı tanıyıcıyla dinletildi; tek kelimelerin hepsi 585 kelimelik dağarcıkla karşılaştırıldı; şüphelilere üçüncü bir tanıyıcı baktı.

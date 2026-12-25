@@ -1572,7 +1572,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await tap(lp, '.end-actions [data-act="exit"]'); await lp.waitForSelector('.feature, #road, .book, #groups'); console.log('   cikis', await lp.evaluate(() => [window.__bubu.lull.state.on, !!document.querySelector('.act'), !!document.querySelector('#road')])); await lp.waitForTimeout(600); console.log('   sonra', await lp.evaluate(() => window.__bubu.lull.state.on));
       assert.equal(await lp.evaluate(() => window.__bubu.lull.state.on), false, 'masaldan çıkınca ninni susar');
       // Ebeveyn ninniyi kapatabilir: kapalıyken masal müziksiz oynar.
-      await lp.evaluate(() => window.__bubu.settings()); await lp.waitForSelector('.settings-modal');
+      await lp.evaluate(() => window.__bubu.settings()); await lp.waitForSelector('.settings-modal'); await lp.waitForTimeout(450);      // panel kayarak açılır; durmadan dokunulursa yandaki yazıya denk gelir
       await tap(lp, '.settings-modal [data-k="music"][data-v="false"]');
       assert.equal((await store(lp)).settings.music, false);
       await tap(lp, '.settings-modal [data-act="close"]');
@@ -1585,6 +1585,22 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.deepEqual(lp.__errors, []);
     }, 'path');
     await lp.context().close();
+    {
+      // Yavaş telefon: "geri" bildirimi geç gelir. Çocuk bu arada yeni bir durak açtıysa o durak kapanmamalı.
+      const gp = await openPage(browser, { save: { ...OLD_SAVE, path: { ok: {} } } });
+      await step('yavaş telefonda geç gelen geri bildirimi yeni açılan durağı kapatmaz', async () => {
+        await gp.evaluate(() => { const geri = history.back.bind(history); window.__geri = 0; history.back = () => { setTimeout(geri, 3000); }; addEventListener('popstate', () => { window.__geri++; }); });
+        await tapStop(gp, 'abc1'); await waitFor(gp, '.act [data-act="exit"]'); await gp.waitForTimeout(500);
+        await tap(gp, '.act [data-act="exit"]'); await gp.waitForSelector('#road', { timeout: 6000 });          // bildirim beklenmeden konu sayfasına dönülür
+        await tapStop(gp, 'abc1'); await waitFor(gp, '.act [data-act="exit"]');
+        await gp.waitForFunction(() => window.__geri > 0, null, { timeout: 12000 }); await gp.waitForTimeout(700);
+        assert.equal(await gp.locator('.act [data-act="exit"]').count(), 1, 'geç gelen geri bildirimi yeni açılan durağı kapattı');
+        await gp.goBack(); await gp.waitForSelector('#road', { timeout: 6000 });                                 // telefonun geri tuşu yine konu sayfasına götürür
+        assert.equal(await gp.locator('.act').count(), 0);
+        assert.deepEqual(gp.__errors, []);
+      }, 'path');
+      await gp.context().close();
+    }
     {
       const np6 = await openPage(browser, { viewport: { width: 375, height: 548 }, save: { ...OLD_SAVE, path: { ok: {} } } });
       await step('375×548: yeni uyku masalı (iyi geceler bahçe) dokunmadan sonuna kadar oynar ve her sayfada sığar', async () => {

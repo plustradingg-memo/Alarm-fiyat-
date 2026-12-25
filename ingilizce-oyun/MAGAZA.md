@@ -104,6 +104,8 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
 - `mobil/surum.json` iki sayı tutar: **surum** (mağazada görünen sürüm: 1.0, 1.1…) ve **derleme** (her yüklemede bir artar; mağazalar aynı derleme numarasını ikinci kez kabul etmez).
 - Bana “yeni sürüm çıkar” demen yeterli: numarayı artırırım, gönderince iş akışı kendiliğinden çalışır, Android paketi hazırlanır ve iOS TestFlight'a gider.
 - İş akışı dosyası değişince yalnızca deneme yapılır (geçici anahtarla, hiçbir yere yüklenmez).
+- Google'ın kararı “Nini Google Play yükleme” → **kontrol** ile görülür: `kanal production inceleme: … yayında / incelemede / REDDEDİLDİ`. Apple'ınki “Nini App Store bilgileri” → **durum**.
+- App Store aynı anda tek sürümü inceler: yeni sürüm (**guncelle**) ancak öncekinin onayından sonra gönderilir.
 
 ## Mağaza metinleri
 

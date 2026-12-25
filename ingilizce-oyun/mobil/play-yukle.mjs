@@ -1,6 +1,6 @@
 // Google Play'e imzalı AAB paketini yükler ve seçilen kanalda yayına/incelemeye gönderir (Google Play Developer API, ek paket gerekmez).
 // Kullanım (GitHub'da "Nini Google Play yükleme" iş akışı çalıştırır):
-//   node mobil/play-yukle.mjs kontrol                     → anahtar çalışıyor mu, uygulamaya erişebiliyor mu (hiçbir şey değiştirmez)
+//   node mobil/play-yukle.mjs kontrol                     → anahtar çalışıyor mu, sürümler incelemede mi yayında mı (hiçbir şey değiştirmez)
 //   node mobil/play-yukle.mjs yukle <app-release.aab> [production|beta|alpha|internal]
 // Hizmet hesabı anahtarı PLAY_SERVICE_ACCOUNT ortam değişkeninden okunur (JSON); hiçbir yere yazılmaz.
 import crypto from 'node:crypto';
@@ -42,6 +42,14 @@ const edit = await api('POST', '/edits', {});
 if (MODE === 'kontrol'){
   const tracks = (await api('GET', `/edits/${edit.id}/tracks`)).tracks || [];
   tracks.forEach(t => say(`kanal ${t.track}: ` + ((t.releases || []).map(r => `${r.name || ''} [${(r.versionCodes || []).join(',')}] ${r.status}`).join(' · ') || 'boş')));
+  // İnceleme durumu: "completed" yalnızca gönderildiğini söyler; Google'ın kararı (incelemede, yayında, reddedildi) buradan okunur.
+  const HAL = { DRAFT: 'taslak', NOT_SENT_FOR_REVIEW: 'incelemeye gönderilmemiş', IN_REVIEW: 'incelemede', QUEUED: 'inceleme sırasında bekliyor', APPROVED_NOT_PUBLISHED: 'onaylandı, elle yayınlanmayı bekliyor', NOT_APPROVED: 'REDDEDİLDİ', PUBLISHED: 'yayında' };
+  for (const t of tracks){
+    try {
+      const rs = (await api('GET', `/tracks/${t.track}/releases`)).releases || [];
+      rs.forEach(r => { const h = String(r.releaseLifecycleState || '').replace('RELEASE_LIFECYCLE_STATE_', ''); say(`kanal ${t.track} inceleme: ${r.releaseName || ''} [${(r.activeArtifacts || []).map(x => x.versionCode).join(',')}] ${HAL[h] || h || 'bilinmiyor'}`); });
+    } catch (e) { say(`kanal ${t.track} inceleme durumu okunamadı: ${e.message}`); }
+  }
   for (const l of (await api('GET', `/edits/${edit.id}/listings`)).listings || []) console.log(`→ mağaza yazısı ${l.language}: ad "${l.title}" · kısa "${l.shortDescription}"\n` + String(l.fullDescription || '').split('\n').map(x => '→ ' + x).join('\n'));
   await api('DELETE', `/edits/${edit.id}`);
   say('Anahtar çalışıyor, uygulamaya erişim var. Hiçbir şey değiştirilmedi.');
