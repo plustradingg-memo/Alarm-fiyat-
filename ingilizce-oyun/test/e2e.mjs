@@ -1761,6 +1761,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       const dene = async (kod, re) => { await kp.fill('#prem-kod', kod); await tap(kp, '[data-act="premkod"]'); await kp.waitForFunction(() => !/Bakılıyor/.test(document.querySelector('#prem-box').textContent)); if (re) assert.match(await kp.textContent('#prem-msg'), re); };
       await ac(); assert.ok(await kp.evaluate(() => document.querySelector('#prem-box').nextElementSibling.matches('.modal-actions')), 'ayarların en altında');
       await dene('abc12', /10 haneli/); assert.equal(kq.length, 0, 'eksik kod sunucuya sorulmaz');
+      assert.equal(await kp.evaluate(() => { const i = document.querySelector('#prem-kod'); i.value = 'şİıi12345ç6'; document.querySelector('[data-act="premkod"]').click(); return /11 hane/.test(document.querySelector('#prem-msg').textContent); }), true, 'Türkçe harfler kaybolmaz: Ş→S, İ→I');
       await dene('acdfh-23456', /Böyle bir kod yok/); assert.deepEqual(Object.keys(kq[0]).sort(), ['p_kod', 'p_makbuz']); assert.equal(kq[0].p_kod, 'ACDFH23456');
       await dene('ACDFH23457', /daha önce kullanılmış/); assert.equal(await kp.evaluate(() => window.__bubu.premium()), false);
       await dene('ACDFH23458', /bakılamadı/); await dene('ACDFH23458'); await kp.waitForSelector('.prem-on');

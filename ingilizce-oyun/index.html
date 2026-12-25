@@ -5393,7 +5393,7 @@ const KOD_URL = 'https://crldrjxdaabozzzatuvy.supabase.co', KOD_KEY = 'sb_publis
 const kodAcik = () => { try { return !(NATIVE && String(window.Capacitor.getPlatform()) === 'ios'); } catch (e) { return !NATIVE; } };
 const premium = () => !!(S.premium && typeof S.premium === 'object' && S.premium.kod);
 const PREM = { yazi: '', msg: '', bekle: false };
-const kodTemiz = v => String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+const kodTemiz = v => String(v || '').toUpperCase().normalize('NFD').replace(/[^0-9A-Z]/g, '');   // Türkçe klavyenin İ'si I, Ş'si S sayılır
 function rastgeleNo(){
   try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
   const b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
