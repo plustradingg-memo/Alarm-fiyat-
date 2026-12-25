@@ -20,7 +20,9 @@
 
 - **Neydi:** 27 harf sesinden 20'si eski sesle kaydedilmişti ve kötü duyuluyordu.
 - **Ne yapıldı:** 20'sinin hepsi Nini'nin kendi kayıtlarından kesilen temiz seslerle değişti (ek ücret yok). 25.12.2026'da ana uygulamaya da kondu.
-- **Bekleyen:** Okuma 3 (sh, ch, th) ve Okuma 4 (c, j, w, y, x, o, u) "Oyna" sırasına, quize ve seviye yüzdesine henüz girmiyor (`OKUMA_ZOR` listesi). Sesler kulakla onaylanınca liste boşaltılır.
+- **Son denetim (25.12.2026):** 27 harf sesi, Nini'nin kelimelerindeki aynı seslerle karşılaştırıldı (iki ayrı model, her ses 24 farklı ortamda). 26'sı kendi sesi olarak duyuluyor. Zayıf a (/ə/) tek başına "uh" duyulur; doğrusu da budur.
+- **Bu denetimde yeniden kesilen 3 ses:** /j/ ("d" gibi duyuluyordu, "juice" kelimesinden), /u/ (çok kısaydı, "Bus!" kelimesinden), /th/ ("f" ile karışıyordu, "birthday", "three" ve "healthy" kelimelerindeki th'den). Diğer kayıtlar bayt bayt aynı kaldı.
+- **Bekleyen:** Okuma 3 (sh, ch, th) ve Okuma 4 (c, j, w, y, x, o, u) "Oyna" sırasına, quize ve seviye yüzdesine henüz girmiyor (`OKUMA_ZOR` listesi). Artık sesler engel değil; liste boşaltılınca oynayan çocukların seviye yüzdesi de değişeceği için önce kullanıcıya sorulur.
 
 ## Bütün seslerin denetimi (25.12.2026)
 
