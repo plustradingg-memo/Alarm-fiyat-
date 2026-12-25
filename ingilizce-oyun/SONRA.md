@@ -32,3 +32,12 @@
 
 - Duraklar sırayla açılır (`S.settings.durakAcik`), iki dilli yazılar (`iki(en, tr)`), yürüyen Nini (`walkNext`, `initTrail`), seviye quiz'i, Oyun Parkı (üstte küçük “Büyükler için” düğmesi: her dokunuşta klavyeyle cevaplanan soru; geri okuyla çıkınca yeniden kilitlenir; uygulamada yaş yazmaz; park hep açık; az kelime bilen çocukta `PARK_DEMO_KEYS` ile tamamlanır).
 - **Yarış:** gerçek sürüme girmeden önce gizlilik sayfası ve iki mağazanın veri beyanı değişir (takma ad, puan, oynama zamanı ve oynanan oyunlar); "Yarıştan çık" düğmesi eklenir. Yarışa girişteki büyük sorusu kullanıcının isteğiyle kaldırıldı (25.12.2026); ebeveyn bilgisi ebeveyn köşesinde duruyor, gerçek sürümden önce ebeveyn onayının gerekip gerekmediğine yeniden bakılır.
+
+## Premium kod (25.12.2026)
+
+- **Ne:** Ayarların en altında 10 haneli kod alanı. Her kod bir kez çalışır; kodu kullanan cihaz premium olur, bütün çocuk profillerinde geçerlidir, "İlerlemeyi sıfırla" silmez.
+- **Şu an ne değiştirir:** Reklam ve ücretli bölüm olmadığı için görünürde bir şey değişmez; hazırlıktır. **Reklam ya da ücretli bölüm eklenirken tek ölçüt `premium()` işlevidir:** doğruysa reklam yüklenmez, sınır uygulanmaz.
+- **Durak sırası ve evcil dostun günde bir yaşı** öğretim düzenidir, premium ile kalkmaz (durakları ebeveyn ayarlardan zaten açabilir).
+- **iPhone/iPad:** Alan gösterilmez. Apple 3.1.1, uygulamanın kendi koduyla özellik açmasını yasaklıyor. iPhone'da ücretli bölüm olursa Apple'ın uygulama içi satın alması ve App Store kodları kullanılır.
+- **Android:** Kodlar hediye olarak dağıtılır. Ücretli özelliğin satışı Google Play ödemesiyle olmalıdır; kodu parayla satmak kurala takılabilir.
+- **Kodlar nerede:** Sahibinin dosyasında ve sunucuda (`nini_kod`). Depoya konmaz. Kullanılanlar yönetici panelinde "Premium kodlar" bölümünde görünür.

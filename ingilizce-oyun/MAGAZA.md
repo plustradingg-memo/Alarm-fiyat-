@@ -190,6 +190,7 @@ Google Play:
   - Kapalı testteki ilk paket henüz reklamsız; form şimdiden reklamlı sürüme göre doldurulur, fazla beyan sorun değildir.
   - Ebeveynin yazdığı çocuk adı yalnızca cihazda saklanır, cihazdan çıkmaz. Google'ın tanımında bu “toplama” sayılmaz.
   - İsimsiz kullanım sayıları (14 Aralık 2026) da **Uygulama etkinliği → Uygulama etkileşimleri** türüne, **Analiz** amacına girer; bu tür ve amaç yukarıda zaten işaretli, ek bir şey gerekmez. Sayaçlar kimseyle paylaşılmaz (paylaşma işareti AdMob yüzünden).
+  - Premium kod (25 Aralık 2026): kod yalnızca ebeveyn yazarsa, kodu denetlemek için gider; yanındaki makbuz numarası koda aittir, kişiyi ya da cihazı tanımlamaz. Formda ek tür işaretlenmez.
 - **İçerik derecelendirmesi (IARC anketi):** Kategori “Referans, haber veya eğitim”. Şiddet, korku, cinsellik, küfür, kumar, uyuşturucu, kullanıcılar arası iletişim, konum paylaşımı, dijital satın alma: hepsine **Hayır**. Beklenen sonuç: PEGI 3 / Everyone.
 - **Haber, sağlık, finans, devlet uygulaması:** Hayır.
 - **Teacher Approved (öğretmen onaylı):** Aileler politikasına uyan uygulamalar değerlendirmeye alınabilir; seçilme garantisi yoktur.

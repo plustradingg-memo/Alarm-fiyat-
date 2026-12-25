@@ -1752,6 +1752,26 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.deepEqual(fp.__errors, []);
     }, 'path');
     await fp.context().close();
+    const kc = await browser.newContext({ viewport: { width: 393, height: 749 }, hasTouch: true, serviceWorkers: 'block' }), kq = [];
+    await step('premium kod: tek kullanımlık kod ayarların en altında; kod yazılmadan istek gitmez; sıfırlama üyeliği silmez; iPhone uygulamasında yoktur', async () => {
+      const cevap = ['yok', 'kullanildi', null, 'tamam'];
+      await kc.route(/nini_kod_kullan/, r => { kq.push(r.request().postDataJSON()); const d = cevap[kq.length - 1]; return d ? r.fulfill({ json: { durum: d } }) : r.abort(); });
+      const kp = await kc.newPage(), errs = []; kp.on('pageerror', e => errs.push(e.message)); await kp.goto(PAGE); await kp.waitForSelector('#groups');
+      const ac = async () => { await kp.evaluate(() => window.__bubu.settings()); await kp.waitForSelector('#prem-box'); await kp.waitForTimeout(450); };
+      const dene = async (kod, re) => { await kp.fill('#prem-kod', kod); await tap(kp, '[data-act="premkod"]'); await kp.waitForFunction(() => !/Bakılıyor/.test(document.querySelector('#prem-box').textContent)); if (re) assert.match(await kp.textContent('#prem-msg'), re); };
+      await ac(); assert.ok(await kp.evaluate(() => document.querySelector('#prem-box').nextElementSibling.matches('.modal-actions')), 'ayarların en altında');
+      await dene('abc12', /10 haneli/); assert.equal(kq.length, 0, 'eksik kod sunucuya sorulmaz');
+      await dene('acdfh-23456', /Böyle bir kod yok/); assert.deepEqual(Object.keys(kq[0]).sort(), ['p_kod', 'p_makbuz']); assert.equal(kq[0].p_kod, 'ACDFH23456');
+      await dene('ACDFH23457', /daha önce kullanılmış/); assert.equal(await kp.evaluate(() => window.__bubu.premium()), false);
+      await dene('ACDFH23458', /bakılamadı/); await dene('ACDFH23458'); await kp.waitForSelector('.prem-on');
+      assert.equal(kq[2].p_makbuz, kq[3].p_makbuz, 'bağlantı kopunca aynı makbuzla sorulur'); assert.notEqual(kq[1].p_makbuz, kq[2].p_makbuz);
+      await tap(kp, '[data-act="reset"]'); await tap(kp, '[data-act="reset"]'); await kp.waitForTimeout(500); await kp.reload(); await kp.waitForSelector('#groups');
+      assert.equal(await kp.evaluate(() => window.__bubu.premium()), true, 'sıfırlama ve yeniden açma üyeliği silmez');
+      await ac(); assert.equal(await kp.locator('#prem-kod').count(), 0); assert.equal(kq.length, 4); assert.deepEqual(errs, []);
+      const ip = await kc.newPage(); await ip.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} }; });
+      await ip.goto(PAGE); await ip.waitForSelector('#groups'); await ip.evaluate(() => window.__bubu.settings()); await ip.waitForSelector('.settings-modal'); assert.equal(await ip.locator('#prem-box').count(), 0, 'iPhone uygulamasında kutu yok');
+    }, 'path');
+    await kc.close();
     const cp = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'kitten', day: 1, step: 0, days: 0, closet: ['clothes:hat', 'clothes:scarf'], items: ['🖼️', '🧸'] } } });
     await step('gardırop: kıyafet giydirilir ve kalır; oda: eşya dokunarak ve sürükleyerek taşınır', async () => {
       await tap(cp, '[data-act="pet"]'); await waitFor(cp, '.pet-scene.room'); await cp.waitForTimeout(600);

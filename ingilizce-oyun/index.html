@@ -1548,13 +1548,19 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .who-card{display:grid;justify-items:center;gap:4px;padding:14px 8px;border-radius:22px;border:2px solid var(--edge);background:var(--paper-2);color:var(--text);box-shadow:0 4px 0 var(--lip);font-size:16px}
 .who-card .emo{font-size:56px;line-height:1.05}
 .who-card[aria-pressed="true"]{background:var(--sun);color:var(--on-candy)}
-.prof-box{margin:14px 0 4px;padding:12px;border-radius:16px;background:var(--paper-2);display:grid;gap:10px}
+.prof-box{grid-template-columns:minmax(0,1fr);margin:14px 0 4px;padding:12px;border-radius:16px;background:var(--paper-2);display:grid;gap:10px}
 .prof-title{margin:0;font-weight:800}
 .prof-title small{display:block;font-weight:700;font-size:13px;color:var(--text-soft)}
 .prof-list{display:flex;flex-wrap:wrap;gap:8px}
 .prof{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;border:2px solid var(--edge);background:var(--paper);color:var(--text);font-size:15px;min-height:44px}
 .prof .emo{font-size:24px;line-height:1}
 .prof[aria-pressed="true"]{background:var(--sun);color:var(--on-candy)}
+.prem-box input{text-transform:uppercase;letter-spacing:.12em}
+.prem-box input::placeholder{text-transform:none;letter-spacing:0;font-weight:600}
+.prem-msg{margin:0;font-size:14px;font-weight:700;min-height:1.3em}
+.prem-on{margin:0;display:flex;align-items:center;gap:10px;font-weight:700}
+.prem-on svg{flex:none;width:26px;height:26px}
+.prem-on small{display:block;font-weight:600;opacity:.8}
 .prof-edit{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .prof-edit input{flex:1 1 120px;min-width:0;min-height:42px;padding:6px 12px;border-radius:12px;border:2px solid var(--edge);background:var(--paper);color:var(--text);font:inherit;font-weight:700}
 /* sınıflandırma, sayarak alışveriş, boyama */
@@ -5377,6 +5383,59 @@ function offlineInner(){
   return `<p class="prof-title">Telefona kurma <small>reklam yok, hesap yok; isimsiz kullanım sayıları dışında veri gitmez</small></p><p>${inst}</p><p>${off}</p>`;
 }
 function offlineBox(){ setTimeout(refreshOffline, 0); return `<div class="offline-box" id="offline-box">${offlineInner()}</div>`; }
+/* ---------- Premium kod ----------
+   Tek kullanımlık, 10 haneli kod: sunucu her kodu bir kez kabul eder. Kod girilmedikçe hiçbir istek gitmez; girilince yalnızca kod ve
+   rastgele bir makbuz numarası gider. Makbuz koda aittir, cihazı tanımlamaz; yanıt yolda kaybolursa aynı kodla yeniden denenebilsin diye önce kaydedilir.
+   Üyelik cihazdadır, bütün çocuk profilleri için geçerlidir ve "İlerlemeyi sıfırla" ile silinmez.
+   premium() reklam ve ücretli bölüm eklenince kullanılacak tek ölçüttür: premium() doğruysa reklam yok, sınır yok.
+   iPhone/iPad uygulamasında kutu çıkmaz: Apple uygulamanın kendi koduyla özellik açmasına izin vermiyor (3.1.1). */
+const KOD_URL = 'https://crldrjxdaabozzzatuvy.supabase.co', KOD_KEY = 'sb_publishable_F40GOTvkUxdGou1JlzpMjA_qSMzi1iL';   // herkese açık anahtar; yalnızca izin verilen işlevleri çağırabilir
+const kodAcik = () => { try { return !(NATIVE && String(window.Capacitor.getPlatform()) === 'ios'); } catch (e) { return !NATIVE; } };
+const premium = () => !!(S.premium && typeof S.premium === 'object' && S.premium.kod);
+const PREM = { yazi: '', msg: '', bekle: false };
+const kodTemiz = v => String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+function rastgeleNo(){
+  try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+  const b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+  const h = [...b].map(x => (x + 256).toString(16).slice(1)).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+async function kodSor(kod, makbuz){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+  try {
+    const r = await fetch(KOD_URL + '/rest/v1/rpc/nini_kod_kullan', { method: 'POST', signal: c.signal, headers: { 'content-type': 'application/json', apikey: KOD_KEY, authorization: 'Bearer ' + KOD_KEY }, body: JSON.stringify({ p_kod: kod, p_makbuz: makbuz }) });
+    const j = r.ok ? await r.json() : null; return (j && j.durum) || '';
+  } catch (e) { return ''; } finally { clearTimeout(t); }
+}
+function premInner(){
+  if (premium()){
+    const p = S.premium, g = new Date(p.t || Date.now());
+    return `<p class="prof-title">Premium üye <small>bu cihazdaki bütün çocuklar için</small></p><p class="prem-on">${ICON.check || '✓'} <span>Reklamsız ve sınırsız kullanım açık.<small>Kod ••••••${kodTemiz(p.kod).slice(-4)} · ${g.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</small></span></p>`;
+  }
+  return `<p class="prof-title">Premium kod <small>10 haneli kodunuz varsa buraya yazın</small></p>
+      <div class="prof-edit"><input id="prem-kod" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="10 haneli kod" aria-label="Premium kod" aria-describedby="prem-msg" value="${kodTemiz(PREM.yazi)}">
+        <button class="btn small" data-act="premkod" ${PREM.bekle ? 'disabled' : ''}>${PREM.bekle ? 'Bakılıyor…' : 'Kodu kullan'}</button></div>
+      <p class="prem-msg" id="prem-msg" role="status">${PREM.msg}</p>`;
+}
+const premBox = () => kodAcik() ? `<div class="prof-box prem-box" id="prem-box">${premInner()}</div>` : '';
+function premDraw(){ const b = $('#prem-box'); if (b) b.innerHTML = premInner(); }
+async function kodKullan(){
+  const i = $('#prem-kod'); if (!i || PREM.bekle || premium()) return;
+  const kod = kodTemiz(i.value); PREM.yazi = kod;
+  const de = m => { const e = $('#prem-msg'); PREM.msg = m; if (e) e.textContent = m; };
+  if (kod.length !== 10){ de(kod ? `Kod 10 haneli olmalı. Şu an ${kod.length} hane yazılı.` : 'Önce kodu yazın.'); i.focus(); return; }
+  i.blur(); PREM.bekle = true; PREM.msg = ''; premDraw();
+  if (!S.kodNo || typeof S.kodNo !== 'object') S.kodNo = {};
+  if (!S.kodNo[kod]){ S.kodNo[kod] = rastgeleNo(); save(); }
+  const d = await kodSor(kod, S.kodNo[kod]);
+  PREM.bekle = false;
+  if (d && S.kodNo){ delete S.kodNo[kod]; save(); }      // yanıt geldi: makbuzun işi bitti
+  if (d === 'tamam'){ S.premium = { kod, t: Date.now() }; save(); PREM.yazi = PREM.msg = ''; sfx.good(); toast('Premium üyelik açıldı'); }
+  else PREM.msg = d === 'kullanildi' ? 'Bu kod daha önce kullanılmış.' : d === 'yok' ? 'Böyle bir kod yok. Harfleri ve rakamları kontrol edin.' : 'Koda bakılamadı. İnternet bağlantısını kontrol edip aynı kodla yeniden deneyin.';
+  premDraw();
+}
+document.addEventListener('input', e => { if (e.target.id === 'prem-kod') PREM.yazi = e.target.value; });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'prem-kod'){ e.preventDefault(); kodKullan(); } });
 function renderSettings(){
   const mb0 = $('.settings-modal') && $('.modal-back');
   const keepScroll = mb0 ? mb0.scrollTop : 0;
@@ -5406,11 +5465,12 @@ function renderSettings(){
     ${fxCredits()}
     ${artCredits()}
     <button class="btn report-btn" data-act="report">📊 İlerleme raporu</button>
+    ${premBox()}
     <div class="modal-actions"><button class="btn small danger ${resetArmed ? 'armed' : ''}" data-act="reset">${resetArmed ? 'Emin misiniz? Evet, sıfırla' : 'İlerlemeyi sıfırla'}</button><button class="btn primary" data-act="close">Kapat</button></div>`, 'settings-modal');
   const mb = $('.modal-back'); if (mb && keepScroll) mb.scrollTop = keepScroll;
 }
 function openSettings(){
-  resetArmed = false;
+  resetArmed = false; PREM.msg = PREM.yazi = '';
   renderSettings();
   afterClose = () => { if (['home','cat','album'].indexOf(current.name) > -1) go(current.name, current.arg); };
 }
@@ -15333,7 +15393,7 @@ const WC = (() => {
   return { dust, sparkles, flight, pick, tap, voice, moon, body, stretch, edge, slivers, fitDone };
 })();
 /* </sulu> */
-window.__bubu = { sayac: SAYAC, special: d => { const X = specialNow(d ? new Date(d) : undefined); return X ? X.id : null; }, native: NATIVE, party: partyNini, nini: owlSVG, niniDo, go, doneHTML: i => stopDoneHTML(i, [], null), lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), level: () => openLevel(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: Object.keys(PHON).reduce((o, l) => (o[l] = snd(l), o), {}), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, lines79b, clip: CLIP };
+window.__bubu = { premium, sayac: SAYAC, special: d => { const X = specialNow(d ? new Date(d) : undefined); return X ? X.id : null; }, native: NATIVE, party: partyNini, nini: owlSVG, niniDo, go, doneHTML: i => stopDoneHTML(i, [], null), lull: { state: LULL, graph: lullGraph, bar: lullBar, start: lullStart, stop: lullStop, beat: LULL_BEAT, vol: LULL_VOL }, accents: UK_ENABLED ? ['us', 'uk'] : ['us'], fx: FX, playFx, scenes: SCENES, plate: (pg, dead) => sbPlate(pg, dead), petdraw: (kind, cls, wear) => petHTML({ kind, outfit: wear || [], style: [], days: 3, muddy: cls === 'muddy' }, cls), go: (name, arg) => go(name, arg), path: PATH, groups: GROUPS, markDone: id => { pathRec().ok[id] = 1; }, sounds: SOUND, sfx, eat: (el, key) => eatFx(el, WORD[key]), report: () => renderReport(), settings: () => renderSettings(), level: () => openLevel(), pet: r => petHTML(r), words: k => pic(WORD[k]), sndTts: Object.keys(PHON).reduce((o, l) => (o[l] = snd(l), o), {}), lines(accent){ const keep = S.settings.accent; S.settings.accent = accent; const L = allLines(); S.settings.accent = keep; return L; }, lines79b, clip: CLIP };
 
 /* ---------- etkinlikten çıkış: ana sayfa düğmesi, Escape ve telefonun "geri" hareketi ---------- */
 const ACT_VIEWS = ['story', 'market', 'pet', 'stop', 'knows', 'park'];
@@ -16045,6 +16105,7 @@ const ACT = {
     else if (!inSettings) closeModal();
   },
   profage(t){ const v = t.dataset.v === '79' ? '79' : null; if (v) me().age = v; else delete me().age; save(); sfx.tap(); renderSettings(); if (current.name === 'home'){ go('home'); renderSettings(); } },
+  premkod(){ kodKullan(); },
   profname(){ const i = $('#prof-name'); const v = i ? i.value.trim().slice(0, 14) : ''; if (!v){ if (i) i.focus(); return; } me().name = v; save(); renderSettings(); if (current.name === 'home') go('home'), renderSettings(); },
   profadd(){ const i = $('#prof-name'); const v = i ? i.value.trim() : ''; const id = addProfile(v); if (!id) return; switchProfile(id); sfx.good(); closeModal(); go('home'); renderSettings(); toast('Yeni çocuk eklendi'); },
   profdel(){
@@ -16086,7 +16147,7 @@ const ACT = {
       return;
     }
     resetArmed = false;
-    const keep = S.settings, ps = S.profiles, who = S.me; S = fresh(); S.settings = keep; if (ps){ S.profiles = ps; S.me = who; } save();
+    const keep = S.settings, ps = S.profiles, who = S.me, pr = S.premium, no = S.kodNo; S = fresh(); S.settings = keep; if (pr) S.premium = pr; if (no) S.kodNo = no; if (ps){ S.profiles = ps; S.me = who; } save();
     updateStats(); afterClose = null; closeModal(); go('home'); toast('İlerleme sıfırlandı');
   }
 };
