@@ -157,6 +157,9 @@ await step('paket', async () => {
   const cur = (await get(`/v1/appStoreVersions/${ver.id}/build`)).data;
   const builds = await all(`/v1/builds?filter[app]=${app.id}&filter[preReleaseVersion.version]=${ver.attributes.versionString}&fields[builds]=version,processingState,uploadedDate,expired&sort=-uploadedDate&limit=20`);
   say(`paketler: ${builds.map(b => `${b.attributes.version} (${b.attributes.processingState})`).join(', ') || 'yok'} · bağlı: ${cur ? cur.id : 'yok'}`);
+  // İncelemedeki sürümden sonra yüklenen paketler yukarıda görünmez; Apple'ın onları kabul edip etmediği buradan izlenir.
+  const recent = (await get(`/v1/builds?filter[app]=${app.id}&fields[builds]=version,processingState,uploadedDate&sort=-uploadedDate&limit=5`)).data;
+  say(`paketler (bütün sürümler, yeniden eskiye): ${recent.map(b => `${b.attributes.version} (${b.attributes.processingState})`).join(', ') || 'yok'}`);
   const ok = builds.find(b => b.attributes.processingState === 'VALID' && !b.attributes.expired);
   if (cur && ok && cur.id === ok.id) return;
   if (!ok){ missing.push('İşlenmiş paket yok (TestFlight işlemesi bitmemiş olabilir)'); return; }
