@@ -3824,9 +3824,6 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 }
 /* masal metni: son satır sayfa numarasının üstüne gelmesin */
 .act:not(.nightly) .sb-text > .l:last-child:not(.fin)::after{content:"";display:inline-block;width:1.5em}
-/* konu sayfası: aşağı kayınca da geri düğmesi hep görünür */
-.group-head{position:sticky;top:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:30}
-@media (orientation:landscape) and (max-height:540px){.group-head{top:4px}}
 /* kardan adamın havuç burnu: yaprağı görünmez, ucu yana bakar */
 .sb-a.wc-nose > .in > .sb-i{-webkit-clip-path:inset(57% 0 0 0);clip-path:inset(57% 0 0 0);transform:translate(16%,-14%) rotate(-78deg) scale(1.9);transform-origin:50% 78%}
 </style>
