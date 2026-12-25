@@ -40,4 +40,4 @@
 - **Durak sırası ve evcil dostun günde bir yaşı** öğretim düzenidir, premium ile kalkmaz (durakları ebeveyn ayarlardan zaten açabilir).
 - **iPhone/iPad:** Alan gösterilmez. Apple 3.1.1, uygulamanın kendi koduyla özellik açmasını yasaklıyor. iPhone'da ücretli bölüm olursa Apple'ın uygulama içi satın alması ve App Store kodları kullanılır.
 - **Android:** Kodlar hediye olarak dağıtılır. Ücretli özelliğin satışı Google Play ödemesiyle olmalıdır; kodu parayla satmak kurala takılabilir.
-- **Kodlar nerede:** Sahibinin dosyasında ve sunucuda (`nini_kod`). Depoya konmaz. Kullanılanlar yönetici panelinde "Premium kodlar" bölümünde görünür.
+- **Kodlar nerede:** Sunucuda (`nini_kod`); ilk 200 kodun listesi sahibinde de var. Depoya konmaz. Yönetici panelinin "Premium kodlar" sekmesinde kullanılmamış ve kullanılmış kodlar görünür, yeni kod oradan oluşturulur (elle ya da hazır).

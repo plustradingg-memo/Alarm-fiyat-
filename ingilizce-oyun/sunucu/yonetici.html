@@ -81,38 +81,62 @@ tr.blocked>td:not(:last-child){opacity:.55}
 @media (max-width:760px){.dgrid{grid-template-columns:minmax(0,1fr)}}
 .facts{margin:6px 0 0;display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-size:13.5px}.facts dt{color:var(--soft)}.facts dd{margin:0;text-align:right;font-weight:600}
 .dgrid .plot{height:80px}
+/* sekmeler */
+.tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--edge)}
+.tabs button{border:0;background:none;padding:10px 14px;min-height:46px;font-weight:700;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
 /* premium kodlar */
-.kod{margin-top:16px}.kod .bar{margin:0 0 10px}.kod .bar select{flex:0 1 auto}.kod #kmsg{align-self:center;color:var(--good);font-weight:600}
-.kods{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:8px;max-height:430px;overflow:auto;padding:2px}
-.kods button{display:grid;grid-template-columns:26px 1fr;align-items:center;gap:0 4px;text-align:left;background:transparent;border:1px solid var(--edge);border-radius:10px;padding:7px 10px;min-height:44px}
+#t-kod>.card{margin-bottom:12px}
+.yeni form{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.yeni form input{flex:1 1 190px;min-width:0;max-width:300px;text-transform:uppercase;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em}
+.yeni form input::placeholder{text-transform:none;font-family:system-ui,sans-serif;letter-spacing:0}
+.yeni .rast{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.yeni #ymsg{margin:8px 0 0;font-weight:600;min-height:1.4em}.yeni #ymsg.kotu{color:var(--bad)}.yeni #ymsg.iyi{color:var(--good)}
+.yeni #ylist:not(:empty){margin-top:8px}
+.ikili{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--edge);border-radius:11px;overflow:hidden;margin:8px 0 10px;max-width:460px}
+.ikili button{border:0;background:transparent;min-height:44px;font-weight:700;color:var(--soft);padding:6px 8px}
+.ikili button[aria-pressed=true]{background:var(--acc);color:#fff}
+.kodara{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}.kodara input{flex:1 1 170px;max-width:300px}
+#kmsg{color:var(--good);font-weight:600}
+.kods{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:8px}
+.kods button{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:0 4px;text-align:left;background:transparent;border:1px solid var(--edge);border-radius:10px;padding:7px 10px;min-height:44px}
 .kods button i{font-style:normal;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
 .kods button b{font:600 15px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em}
 .kods button small{grid-column:2;color:var(--soft);font-size:12px}
-.kods .used b{text-decoration:line-through;opacity:.6}
+.kods .empty{grid-column:1/-1}
 </style></head><body><main>
 <header><h1>Nini · Yönetici paneli</h1><span class="demo" id="demo">DENEME · örnek veri</span><a id="back" href="index.html">← Uygulamaya dön</a></header>
 <form id="login" hidden><input type="password" id="pw" placeholder="Yönetici şifresi" autocomplete="current-password" aria-label="Yönetici şifresi"><button class="act main" type="submit">Giriş</button><span id="msg" role="status"></span></form>
 <p class="note" id="note">Bu sayfa nasıl görüneceğini gösterir; aşağıdaki oyuncular uydurmadır. Gerçek panel şifreyle açılır.</p>
 <div id="body">
+<div class="tabs" role="tablist" aria-label="Bölümler"><button type="button" role="tab" id="s-oy" aria-controls="t-oy" aria-selected="true">Oyuncular</button><button type="button" role="tab" id="s-kod" aria-controls="t-kod" aria-selected="false">Premium kodlar</button></div>
+<div id="t-oy" role="tabpanel" aria-labelledby="s-oy">
 <section class="card setup" id="setup" hidden><h2>Yeni bilgiler için tek seferlik kurulum</h2><p>Şifren ve oyuncuların aynen kalır.</p><ol>
 <li><button class="act main" id="cp" type="button">Kodu kopyala</button><span id="cpm" role="status"></span></li>
 <li><a class="act" id="sb" target="_blank" rel="noopener">Supabase’i aç</a><span>açılan boş yere yapıştır</span></li>
 <li><span>Sağ alttaki yeşil <b>Run</b> düğmesine bas. Uyarı çıkarsa yine <b>Run</b> de.</span></li>
 <li><button class="act" id="re" type="button">Kurdum, yenile</button><span id="rem" role="status"></span></li></ol></section>
-<section class="card setup" id="ksetup" hidden><h2>Premium kodlar için tek seferlik kurulum</h2><p id="ksetupn">200 kod sunucuya yüklenir. Şifren ve oyuncuların aynen kalır.</p><ol>
-<li><button class="act main" id="kcp" type="button">Kodu kopyala</button><span id="kcpm" role="status"></span></li>
-<li><a class="act" id="ksb" target="_blank" rel="noopener">Supabase’i aç</a><span>açılan boş yere yapıştır</span></li>
-<li><span>Sağ alttaki yeşil <b>Run</b> düğmesine bas. Uyarı çıkarsa yine <b>Run</b> de.</span></li>
-<li><button class="act" id="kre" type="button">Kurdum, yenile</button><span id="krem" role="status"></span></li></ol></section>
 <div class="tiles" id="tiles"></div>
 <div class="charts" id="charts"></div>
 <div class="bar"><input type="search" id="q" placeholder="Takma ad ara" aria-label="Takma ad ara">
 <select id="f" aria-label="Süz"><option value="all">Hepsi</option><option value="on">Şu an çevrimiçi</option><option value="today">Bugün girenler</option><option value="new">Bugün katılanlar</option><option value="blk">Engelliler</option></select></div>
 <div class="wrap"><table class="list"><thead><tr><th data-k="name">Takma ad</th><th data-k="seen">Son giriş</th><th data-k="days" class="n">Gün</th><th data-k="time" class="n">Süre</th><th data-k="games" class="n">Biten</th><th data-k="stops">İlerleme</th><th data-k="last">Son oynadığı</th><th data-k="pts" class="n">Hafta puanı</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="note" id="foot" style="margin-top:10px"></p>
-<section class="card kod" id="kod" hidden><h2>Premium kodlar</h2><p class="sub" id="ksub"></p>
-<div class="bar"><select id="kf" aria-label="Kodları süz"><option value="bos">Boştakiler</option><option value="used">Kullanılanlar</option><option value="all">Hepsi</option></select><span id="kmsg" role="status"></span></div>
+</div>
+<div id="t-kod" role="tabpanel" aria-labelledby="s-kod" hidden>
+<section class="card setup" id="ksetup" hidden><h2 id="kseth">Premium kodlar için tek seferlik kurulum</h2><p>Şifren, oyuncuların ve şimdiki kodların aynen kalır.</p><ol>
+<li><button class="act main" id="kcp" type="button">Kodu kopyala</button><span id="kcpm" role="status"></span></li>
+<li><a class="act" id="ksb" target="_blank" rel="noopener">Supabase’i aç</a><span>açılan boş yere yapıştır</span></li>
+<li><span>Sağ alttaki yeşil <b>Run</b> düğmesine bas. Uyarı çıkarsa yine <b>Run</b> de.</span></li>
+<li><button class="act" id="kre" type="button">Kurdum, yenile</button><span id="krem" role="status"></span></li></ol></section>
+<section class="card yeni" id="yeni" hidden><h2>Yeni kod oluştur</h2><p class="sub">Kendin yaz ya da hazır ürettir. 10 hane; en az bir harf ve bir rakam olmalı.</p>
+<form id="yform"><input id="ykod" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Örnek: NINI2027AB" aria-label="Yeni kod" aria-describedby="ymsg"><button class="act main" type="submit" id="yekle">Bu kodu ekle</button></form>
+<div class="rast"><span>Hazır üret:</span><button class="act" type="button" data-n="1">1 kod</button><button class="act" type="button" data-n="10">10 kod</button><button class="act" type="button" data-n="50">50 kod</button></div>
+<p id="ymsg" role="status"></p><div class="kods" id="ylist"></div></section>
+<section class="card" id="kod" hidden><h2>Kodlar</h2><p class="sub">Koda dokununca kopyalanır. Her kod bir kez çalışır.</p>
+<div class="ikili" role="group" aria-label="Kodları süz"><button type="button" id="k-bos" aria-pressed="true"></button><button type="button" id="k-used" aria-pressed="false"></button></div>
+<div class="kodara"><input type="search" id="kq" placeholder="Kod ara" aria-label="Kod ara" autocomplete="off" autocorrect="off" spellcheck="false"><span id="kmsg" role="status"></span></div>
 <div class="kods" id="kods"></div></section>
+</div>
 </div><div id="tip" hidden></div>
 </main><script>
 (() => {
@@ -231,22 +255,57 @@ tr.blocked>td:not(:last-child){opacity:.55}
   document.querySelectorAll('th[data-k]').forEach(th => th.onclick = () => { const k = th.dataset.k; if (sort === k) dir = -dir; else { sort = k; dir = k === 'name' || k === 'last' ? 1 : -1; } list(); });
 
   /* ---------- premium kodlar ---------- */
-  let K = null;      // null: sunucuda henüz kurulu değil
+  let K = null, used = false, ekle = async L => call('nini_yonetici_kod_ekle', { p_sifre: pass, p_kodlar: L });      // K null: sunucuda henüz kurulu değil
   const kopya = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (e) { const x = el('textarea'); x.value = t; document.body.append(x); x.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} x.remove(); return ok; } };
+  const temiz = v => String(v || '').toUpperCase().normalize('NFD').replace(/[^0-9A-Z]/g, '');
+  const tarih = t => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(new Date(t));
   let kt = 0;
-  function kodlar(){
-    $('kod').hidden = !K; $('ksetup').hidden = !LIVE || !!K || !KSQL; if (!K) return;
-    const u = K.filter(k => k.kullanildi).length, f = $('kf').value, L = K.filter(k => f === 'all' || (f === 'used') === !!k.kullanildi);
-    if (f === 'used') L.sort((a, b) => new Date(b.kullanildi) - new Date(a.kullanildi));
-    $('ksub').textContent = `${K.length} kod · ${u} kullanıldı · ${K.length - u} boşta. Koda dokununca kopyalanır; her kod bir kez çalışır.`;
-    $('kods').replaceChildren(...L.map(k => { const b = el('button', k.kullanildi ? 'used' : ''); b.type = 'button'; b.append(el('i', '', k.no), el('b', '', k.kod));
-      if (k.kullanildi) b.append(el('small', '', 'kullanıldı · ' + new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(new Date(k.kullanildi))));
-      b.onclick = async () => { $('kmsg').textContent = await kopya(k.kod) ? k.kod + ' kopyalandı ✓' : 'Kopyalanamadı'; clearTimeout(kt); kt = setTimeout(() => { $('kmsg').textContent = ''; }, 3000); }; return b; }));
-    if (!L.length) $('kods').append(el('p', 'empty', f === 'used' ? 'Henüz kullanılan kod yok.' : 'Boşta kod kalmadı.'));
+  function kodDugme(k, yaz){
+    const b = el('button'); b.type = 'button'; b.append(el('i', '', k.no || '✓'), el('b', '', k.kod)); if (k.kullanildi) b.append(el('small', '', tarih(k.kullanildi)));
+    b.setAttribute('aria-label', k.kod + (k.kullanildi ? ', kullanıldı ' + tarih(k.kullanildi) : '') + ', kopyala');
+    b.onclick = async () => { const ok = await kopya(k.kod); yaz(ok ? k.kod + ' kopyalandı ✓' : 'Kopyalanamadı'); }; return b;
   }
-  $('kf').onchange = kodlar;
+  const kmsg = t => { $('kmsg').textContent = t; clearTimeout(kt); kt = setTimeout(() => { $('kmsg').textContent = ''; }, 3000); };
+  function kodlar(){
+    const tam = K && K.every(k => 'eklendi' in k);      // yeni kod oluşturma kurulu mu
+    $('kod').hidden = !K; $('yeni').hidden = !tam; $('ksetup').hidden = !LIVE || tam; $('kseth').textContent = K ? 'Yeni kod oluşturmak için tek seferlik kurulum' : 'Premium kodlar için tek seferlik kurulum';
+    if (!K) return;
+    const q = temiz($('kq').value), u = K.filter(k => k.kullanildi).length, L = K.filter(k => !!k.kullanildi === used && (!q || k.kod.includes(q)));
+    if (used) L.sort((a, b) => new Date(b.kullanildi) - new Date(a.kullanildi)); else L.sort((a, b) => b.no - a.no);      // en yeni üstte
+    $('k-bos').textContent = `Kullanılmamış (${K.length - u})`; $('k-used').textContent = `Kullanılmış (${u})`;
+    $('k-bos').setAttribute('aria-pressed', !used); $('k-used').setAttribute('aria-pressed', used);
+    $('kods').replaceChildren(...L.map(k => kodDugme(k, kmsg)));
+    if (!L.length){ const oteki = q && K.some(k => !!k.kullanildi !== used && k.kod.includes(q)); $('kods').append(el('p', 'empty', oteki ? `Bu kod ${used ? 'kullanılmamış' : 'kullanılmış'} kodlar arasında.` : q ? 'Böyle bir kod yok.' : used ? 'Henüz kullanılan kod yok.' : 'Kullanılmamış kod kalmadı. Yukarıdan yeni kod oluşturabilirsin.')); }
+  }
+  $('k-bos').onclick = () => { used = false; kodlar(); }; $('k-used').onclick = () => { used = true; kodlar(); }; $('kq').oninput = kodlar;
+  const sekme = k => { ['oy', 'kod'].forEach(x => { $('t-' + x).hidden = x !== k; $('s-' + x).setAttribute('aria-selected', x === k); }); if (k === 'oy') draw(); };
+  $('s-oy').onclick = () => sekme('oy'); $('s-kod').onclick = () => sekme('kod');
+  /* yeni kod */
+  const ymsg = (t, iyi) => { $('ymsg').textContent = t; $('ymsg').className = iyi ? 'iyi' : 'kotu'; };
+  // Hazır üretim: sesli harf ve birbirine benzeyen işaretler (0 O, 1 I L, 2 Z, 5 S, 6 G, 8 B) yok; 3–6 rakam
+  function uret(){
+    const A = 'CDFHJKMNPQRTVWXY23456789'; let k;
+    do { const b = crypto.getRandomValues(new Uint8Array(40)); k = [...b].filter(x => x < 240).slice(0, 10).map(x => A[x % 24]).join(''); } while (k.length < 10 || !/^\D*(\d\D*){3,6}$/.test(k) || (K || []).some(x => x.kod === k));
+    return k;
+  }
+  let mesgul = false;
+  async function kodEkle(L, elle){
+    if (mesgul) return; mesgul = true; $('ylist').replaceChildren(); ymsg('Ekleniyor…', 1);
+    try {
+      const j = await ekle(L), Y = j.yeni || [];
+      if (Y.length){ if (elle) $('ykod').value = ''; await kodYukle(); used = false; $('kq').value = ''; kodlar(); ymsg(Y.length === 1 ? 'Kod eklendi, kullanıma hazır. Dokun, kopyala.' : Y.length + ' kod eklendi, kullanıma hazır.', 1);
+        const N = new Map((K || []).map(k => [k.kod, k])); $('ylist').replaceChildren(...Y.map(k => kodDugme(N.get(k) || { kod: k }, t => ymsg(t, 1)))); }
+      else ymsg((j.vardi || []).length ? 'Bu kod zaten var. Başka bir kod yaz.' : 'Kod uygun değil: 10 hane, en az bir harf ve bir rakam olmalı.');
+    } catch (e) { ymsg('Eklenemedi. İnterneti kontrol edip yeniden dene.'); }
+    mesgul = false;
+  }
+  $('yform').onsubmit = ev => { ev.preventDefault(); const k = temiz($('ykod').value);
+    if (k.length !== 10) return ymsg(k ? `Kod 10 hane olmalı. Şu an ${k.length} hane.` : 'Önce kodu yaz.');
+    if (!/\d/.test(k) || !/[A-Z]/.test(k)) return ymsg('Kodda en az bir harf ve bir rakam olmalı.');
+    kodEkle([k], 1); };
+  document.querySelectorAll('.rast button').forEach(b => b.onclick = () => { const L = new Set(); while (L.size < +b.dataset.n) L.add(uret()); kodEkle([...L]); });
   // Değişmeyen liste yeniden çizilmez: kaydırma yeri ve seçili düğme kaybolmaz.
-  const kodYukle = async () => { let y; try { y = await call('nini_yonetici_kodlar', { p_sifre: pass }); } catch (e) { if (!/sunucu 404/.test(e.message)) return; y = null; } if (Array.isArray(y) && !y.length) y = null; const ayni = K && y && JSON.stringify(K) === JSON.stringify(y); K = y; if (!ayni) kodlar(); };
+  let kodYukle = async () => { let y; try { y = await call('nini_yonetici_kodlar', { p_sifre: pass }); } catch (e) { if (!/sunucu 404/.test(e.message)) return; y = null; } const ayni = K && y && JSON.stringify(K) === JSON.stringify(y); K = y; if (!ayni) kodlar(); };
 
   /* ---------- veri ---------- */
   function al(j){
@@ -263,7 +322,7 @@ tr.blocked>td:not(:last-child){opacity:.55}
     $('ksb').href = $('sb').href = 'https://supabase.com/dashboard/project/' + URL_.replace(/^https:\/\/|\..*$/g, '') + '/sql/new';
     $('cp').onclick = async () => { $('cpm').textContent = await kopya(SQL) ? 'Kopyalandı ✓' : 'Kopyalanamadı'; };
     $('kcp').onclick = async () => { $('kcpm').textContent = await kopya(KSQL) ? 'Kopyalandı ✓' : 'Kopyalanamadı'; };
-    $('kre').onclick = async () => { $('krem').textContent = 'Bakılıyor…'; await kodYukle(); $('krem').textContent = K ? '' : 'Henüz kurulmamış görünüyor.'; if (K) $('kod').scrollIntoView({ block: 'start' }); };
+    $('kre').onclick = async () => { $('krem').textContent = 'Bakılıyor…'; await kodYukle(); $('krem').textContent = $('ksetup').hidden ? '' : 'Henüz kurulmamış görünüyor.'; };
     $('re').onclick = async () => { $('rem').textContent = 'Bakılıyor…'; try { await load(); $('rem').textContent = X ? '' : 'Henüz kurulmamış görünüyor.'; } catch (e) { $('rem').textContent = 'Sunucuya ulaşılamadı, yeniden dene.'; } };
     $('login').onsubmit = async ev => { ev.preventDefault(); $('msg').textContent = 'Bakılıyor…'; pass = $('pw').value;
       try { await load(); $('login').hidden = true; $('body').hidden = false; $('foot').textContent = 'Her dakika kendiliğinden yenilenir. Ada dokununca ayrıntısı açılır.'; setInterval(() => load().catch(() => {}), 60000); }
@@ -278,7 +337,8 @@ tr.blocked>td:not(:last-child){opacity:.55}
     { const L = gunler[13], ay = o => ist(new Date(o).getTime()) === gunler[13].gun, bg = oyuncular.filter(o => ay(o.son_giris)); L.kisi = bg.length; L.yeni = bg.filter(o => ay(o.olusturma)).length; L.oyun = L.kisi * 4; L.sure = L.kisi * 760; }
     al({ surum: 2, simdi: iso(now), gunler, saatler, yerler, oyuncular }); try { blocked = JSON.parse(localStorage.getItem('nini-yonetici-deneme') || '{}'); } catch (e) {} draw();
     $('foot').textContent = 'Ada dokununca ayrıntısı açılır.';
-    K = Array.from({ length: 200 }, (_, i) => ({ no: i + 1, kod: Array.from({ length: 10 }, (_, j) => (j % 3 ? 'CDFHJKMNPQRT' : '23456789')[R(j % 3 ? 12 : 8)]).join(''), kullanildi: i % 23 === 4 ? iso(now - rnd() * 9 * DAY) : null })); kodlar();
+    K = Array.from({ length: 200 }, (_, i) => ({ no: i + 1, kod: Array.from({ length: 10 }, (_, j) => (j % 3 ? 'CDFHJKMNPQRT' : '23456789')[R(j % 3 ? 12 : 8)]).join(''), eklendi: iso(now - 9 * DAY), kullanildi: i % 23 === 4 ? iso(now - rnd() * 9 * DAY) : null }));
+    kodYukle = async () => {}; ekle = async L => { L.forEach(k => K.push({ no: K.length + 1, kod: k, eklendi: iso(now), kullanildi: null })); return { yeni: L }; }; kodlar();
   }
 })();
 </script></body></html>

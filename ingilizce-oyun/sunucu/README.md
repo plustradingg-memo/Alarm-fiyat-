@@ -5,8 +5,8 @@ Haftalık puan tablosu için küçük bir Supabase (PostgreSQL) arka ucu. Ana uy
 - `yaris.sql`: tablolar ve işlevler. Supabase SQL Editor'a yapıştırılıp çalıştırılır. Çalıştırmadan önce en alttaki yönetici şifresi değiştirilir.
 - `yaris-guncelle-1.sql`: ilk kurulumdan sonraki güncelleme (sayılar 101'den başlar, 30 gün girmeyenler yeni biri katılırken silinir). Yeni kurulumda gerekmez.
 - `yaris-guncelle-2.sql`: ikinci güncelleme (oynama zamanı, oyun ve konu sayıları, oyuncu ayrıntısı). Yeniden çalıştırılması zararsızdır; panelin içindeki "Kodu kopyala" düğmesi bu dosyayı verir.
-- `premium.sql`: tek kullanımlık premium kodlar (tablo, kodu kullanma ve panel işlevleri). `yaris.sql`'den sonra kurulur. Kodların listesi depoda durmaz; `panel-yap.py` dördüncü girdi olarak verilen `kodlar.json`'dan doldurur ve panelde "Kodu kopyala" düğmesiyle verir. Bu listeyle üretilen panel kodları içerir: herkese açık bir adrese konmaz.
-- `yonetici.html`: yönetici panelinin kaynağı. Elle doldurulmaz; tek dosyalık panel `panel-yap.py` ile üretilir: örnek veriyle `python3 panel-yap.py cikti.html`, gerçek sunucuyla `python3 panel-yap.py cikti.html https://PROJE.supabase.co ACIK_ANAHTAR kodlar.json`.
+- `premium.sql`: tek kullanımlık premium kodlar (tablo, kodu kullanma ve panel işlevleri). `yaris.sql`'den sonra kurulur; yeniden çalıştırmak güvenlidir, panel "Kodu kopyala" düğmesiyle verir. Kodlar panelin "Premium kodlar" sekmesinden oluşturulur, depoda ve panel dosyasında yazmaz.
+- `yonetici.html`: yönetici panelinin kaynağı. Elle doldurulmaz; tek dosyalık panel `panel-yap.py` ile üretilir: örnek veriyle `python3 panel-yap.py cikti.html`, gerçek sunucuyla `python3 panel-yap.py cikti.html https://PROJE.supabase.co ACIK_ANAHTAR`.
   Parktaki oyunların ve konuların görünen adları dosyadaki `PARK` ve `KONU` listelerindedir; uygulamaya yeni oyun eklenince buraya da eklenir.
 - `yaris-istemci-taslak.py`: deneme sayfasına yarış ekranlarını ekleyen yama (uygulama tarafı).
 
