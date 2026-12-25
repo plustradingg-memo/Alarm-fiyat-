@@ -262,6 +262,14 @@ await part('geri tuşu', async () => {
   check('geri tuşu: konudan başlık sayfasına döner', s.sec && !s.road, JSON.stringify(s));
   s = await back(1000);
   check('geri tuşu: başlık sayfasından ana sayfaya döner', s.groups && !s.sec && !s.road, JSON.stringify(s));
+  // Dostum: tuş ekrandaki geri oku gibi çalışır (odadan Dostlar'a, oradan ana sayfaya)
+  await page.evaluate(() => window.__bubu.go('pet')); await sleep(1200);
+  if (await page.evaluate(() => !!document.querySelector('.act-bar [data-act="petback"]'))){
+    s = await back(1200);
+    check('geri tuşu: dostun odasından Dostlar sayfasına döner', await page.evaluate(() => !!document.querySelector('#adopt')), JSON.stringify(s));
+  }
+  s = await back(1200);
+  check('geri tuşu: Dostlar sayfasından ana sayfaya döner', s.groups && !s.focus, JSON.stringify(s));
   await page.evaluate(() => window.__bubu.settings()); await sleep(800);
   await shot('04-ebeveyn-kosesi');
   s = await back(800);

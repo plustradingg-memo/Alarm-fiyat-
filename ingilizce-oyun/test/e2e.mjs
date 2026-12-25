@@ -1926,7 +1926,9 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.match(sp, /No, thank you!/);
       assert.equal(await pp.$$eval('#field .item.gone', e => e.length), 0, 'yanlış yiyecek yenmemeli, yerine dönmeli');
       await tap(pp, '[data-act="petroom"]'); await waitFor(pp, '.pet-scene.room');
-      await tap(pp, '[data-act="exit"]'); await pp.waitForSelector('.feature, #road');
+      // Geri oku: odadan Dostlar sayfasına, oradan ana sayfaya
+      await tap(pp, '.act-bar [data-act="petback"]'); await waitFor(pp, '#adopt[data-mine="puppy"]'); await pp.waitForTimeout(800);
+      await tap(pp, '.act-bar [data-act="exit"]'); await pp.waitForSelector('.feature, #road');
       assert.equal(await pp.isVisible('.topbar'), true);
       assert.match(await pp.textContent('[data-act="pet"] small'), /1 yaşında/);
       await tap(pp, '[data-act="pet"]');
@@ -2017,7 +2019,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
           const hit = sel => [...document.querySelectorAll(sel)].some(o => { const q = o.getBoundingClientRect(); return q.width && !(q.left >= r.right || q.right <= r.left || q.top >= r.bottom || q.bottom <= r.top); });
           return { size: Math.round(Math.min(r.width, r.height)), inside: r.left >= s.left && r.right <= s.right && r.top >= s.top && r.bottom <= s.bottom, onTools: hit('.act-bar .act-btn:not(#pals), .act-bar .steps, .room-tools .tool-round, #treat') }; });
         assert.ok(pb.size >= 50 && pb.inside && !pb.onTools, '"dostlarım" düğmesi: ' + JSON.stringify(pb));
-        // 1) Seçim ekranı: yedi hayvan, şimdiki dost işaretli; geri düğmesi hiçbir şeyi değiştirmeden odaya döner.
+        // 1) Seçim ekranı: yedi hayvan, şimdiki dost işaretli; geri düğmesi hiçbir şeyi değiştirmeden ana sayfaya döner; odadaki geri düğmesi de bu ekranı açar.
         await pick();
         await waitFor(wp, '#adopt .adopt-card.lit', 8000);                 // tanıtılan kart yerinde büyür; sıradan çıkıp ötekilerin üstüne binmez
         const lit = await wp.$$eval('#adopt .adopt-card', els => { const ws = els.map(e => e.offsetWidth); return { min: Math.min(...ws), max: Math.max(...ws), pos: els.map(e => getComputedStyle(e).position) }; });
@@ -2027,8 +2029,11 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         assert.deepEqual(cards.filter(c => c.mine).map(c => c.kind), ['puppy'], 'şimdiki dost işaretli olmalı');
         const f = await fits(wp); assert.ok(f.docOverflow <= 0 && f.wide <= 0, 'seçim ' + JSON.stringify(f));
         await wp.screenshot({ path: path.join(SHOTS, `pet-switch-${w}x${h}${dark ? '-dark' : ''}.png`) });
-        assert.equal(await wp.locator('.act-bar [data-act="exit"]').count(), 0, 'seçimden çıkış odaya olmalı');
-        await tap(wp, '.act-bar [data-act="petroom"]'); await waitFor(wp, '.pet-scene.room'); await wp.waitForTimeout(700);
+        await tap(wp, '.act-bar [data-act="exit"]'); await wp.waitForSelector('[data-act="pet"]'); await wp.waitForTimeout(500);
+        await tap(wp, '[data-act="pet"]'); await waitFor(wp, '.pet-scene.room'); await wp.waitForTimeout(700);
+        assert.equal(await wp.locator('.act-bar [data-act="exit"]').count(), 0, 'odadan geri ana sayfaya değil, Dostlar’a gitmeli');
+        await tap(wp, '.act-bar [data-act="petback"]'); await waitFor(wp, '#adopt[data-mine="puppy"]'); await wp.waitForTimeout(800);
+        await tap(wp, '.adopt-card.mine'); await waitFor(wp, '.pet-scene.room'); await wp.waitForTimeout(700);
         assert.equal((await store(wp)).pet.kind, 'puppy');
         // 2) Aynı dosta dokunmak: hiçbir şey değişmez.
         await pick(); await clearSpoken(wp);
@@ -2361,7 +2366,8 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await fxp.evaluate(() => { window.__bubu.fx.played.length = 0; });
       await tap(fxp, '#pet'); await fxp.waitForTimeout(500);
       assert.ok((await fxp.evaluate(() => window.__bubu.fx.played.slice())).some(k => k.startsWith('budgie#')), 'kuşa dokununca kuş sesi gelmeli');
-      await tap(fxp, '[data-act="exit"]'); await fxp.waitForSelector('.feature, #road');
+      await tap(fxp, '.act-bar [data-act="petback"]'); await waitFor(fxp, '#adopt'); await fxp.waitForTimeout(800);
+      await tap(fxp, '.act-bar [data-act="exit"]'); await fxp.waitForSelector('.feature, #road');
       await fxp.evaluate(() => window.__bubu.settings()); await fxp.waitForSelector('.settings-modal .credits');
       const cr = await fxp.$eval('.settings-modal .credits', e => e.textContent);
       assert.match(cr, /gerçek kayıtlar/); assert.match(cr, /CC BY/); assert.match(cr, /freesound\.org/);

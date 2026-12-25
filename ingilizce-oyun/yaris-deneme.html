@@ -5374,6 +5374,8 @@ function startNative(){
       try {
         if ($('#sheet-view')){ closeSheet(); return; }
         if (!modalRoot.hidden){ closeModal(); return; }
+        const ok = (current.name === 'pet' || current.name === 'park') && $('.act-bar .act-btn');
+        if (ok){ ok.click(); return; }
         if (inAct()){ leaveTo('home'); return; }
         if (current.name === 'group' && !AGE79() && secOf(current.arg) > -1){ go('sec', secOf(current.arg)); return; }
         if (current.name !== 'home'){ go('home'); return; }
@@ -7099,18 +7101,18 @@ function viewPet(){
   const cur = () => PET_STEPS[petStep(R)] || PET_STEPS.sleep;
   const roomNeed = () => R.step >= PET_N ? [['en', 'Good night!']] : ((R.step === 0 && petSpecial(R.day)) ? [['en', petSpecial(R.day).say]] : []).concat(cur().need.map(t => ['en', t]));
   const pvis = () => petVisit(R, petStep(R));
-  function bar(inRoom, pals){
+  function bar(to, pals){
     // Yalnızca bu bölümün üç adımı görünür; yapılanların resmi çıkar, sıradaki boş kalır (cevabı göstermez).
     const steps = Array.from({ length: PET_N }, (_, i) => `<span class="step${i < R.step ? ' done' : ''}${i === R.step ? ' now' : ''}">${i < R.step ? `<span class="emo">${(PET_STEPS[petSlot(R, i)] || PET_STEPS.sleep).icon}</span>` : ''}</span>`).join('');
     return `<div class="act-bar">
-      <button class="act-btn" data-act="${inRoom ? 'exit' : 'petroom'}" aria-label="${inRoom ? 'Geri: ana sayfa' : 'Geri: oda'}">${ICON.back}</button>
+      <button class="act-btn" data-act="${to}" aria-label="${{ exit: 'Geri: ana sayfa', petback: 'Geri: dostlar', petroom: 'Geri: oda' }[to]}">${ICON.back}</button>
       <div class="act-mid" aria-hidden="true">${R.kind && pals ? `<div class="steps">${steps}</div>` : ''}</div>
       ${pals ? '<button class="act-btn pals-bar" data-act="pals" id="pals" aria-label="Dostlar: başka dosta geç"><span class="emo">🐾</span><span class="iki"><b lang="en">Friends</b><small lang="tr">Dostlar</small></span></button>' : ''}
       <button class="act-btn replay" data-act="replay" aria-label="Tekrar dinle">${ICON.speaker}</button></div>`;
   }
   function render(name){
     T.clearStep();
-    app.innerHTML = `<div class="act pet-act" id="act">${bar(name === 'room' || (name === 'adopt' && !R.kind) || name === 'rest' || name === 'night', !!R.kind && name !== 'adopt')}<div class="act-body" id="pb" tabindex="-1"></div></div>`;
+    app.innerHTML = `<div class="act pet-act" id="act">${bar(name === 'adopt' ? 'exit' : ['room', 'rest', 'night'].indexOf(name) > -1 ? 'petback' : 'petroom', !!R.kind && name !== 'adopt')}<div class="act-body" id="pb" tabindex="-1"></div></div>`;
     T.guard(name === 'adopt' ? 700 : 500);
     T.checkPic();
     wearAll = ['room', 'rest', 'closet', 'decor', 'night', 'adopt', 'feel', 'groom', 'shop'].indexOf(name) > -1;
@@ -7127,6 +7129,7 @@ function viewPet(){
   const decorAt = it => { const pl = R.place[it]; return (Array.isArray(pl) && pl.length === 2) ? pl : ALL_DECOR_AT[ALL_DECOR.indexOf(it)]; };
   viewActs.petgo = el => { if (!T.ready()) return; sfx.tap(); leave(); render(el.dataset.to); };
   viewActs.pals = () => { if (!T.ready()) return; sfx.tap(); leave(); render('adopt'); };
+  viewActs.petback = () => { sfx.tap(); leave(); render('adopt'); };
   viewActs.petroom = () => { sfx.tap(); leave(); render(R.step >= PET_N ? 'night' : 'room'); };
   viewActs.pettap = el => {
     if (!T.ready()) return;
