@@ -3822,6 +3822,13 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
   .rb-plate:not(.many) .rb-items > .rb-it{font-size:72px;font-size:min(92px,19vh);font-size:min(92px,19svh)}   /* şapka da resmin içinde kalır */
   .rb-plate > .sb-bg{top:auto;bottom:0;height:auto;aspect-ratio:4/3;transform:translateY(12%)}
 }
+/* masal metni: son satır sayfa numarasının üstüne gelmesin */
+.act:not(.nightly) .sb-text > .l:last-child:not(.fin)::after{content:"";display:inline-block;width:1.5em}
+/* konu sayfası: aşağı kayınca da geri düğmesi hep görünür */
+.group-head{position:sticky;top:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:30}
+@media (orientation:landscape) and (max-height:540px){.group-head{top:4px}}
+/* kardan adamın havuç burnu: yaprağı görünmez, ucu yana bakar */
+.sb-a.wc-nose > .in > .sb-i{-webkit-clip-path:inset(57% 0 0 0);clip-path:inset(57% 0 0 0);transform:translate(16%,-14%) rotate(-78deg) scale(1.9);transform-origin:50% 78%}
 </style>
 <script>
 // Eski Android WebView (Chrome 108 öncesi) "svh/dvh" birimini bilmez; o bildirimleri atar ve ekranlar bozulur.
@@ -9356,20 +9363,20 @@ const SB_BOOKS = [
         t: ['Now it is night.', 'Mimi hugs Teddy.', 'Good night, Mimi. Good night, Teddy.'], c: [[1, 'teddy', 'to', 80, 63, 12], [1, 'mimi', 'fx', 'hearts'], [2, 'zzz', 'show']] }
     ] } },
   { id: 'bk_snow', tr: 'Karlı Gün', icon: '⛄', story: { title: 'The Snow Day',
-    cover: { bg: 'snow', a: [['snowman', 56, 92, 36, {}], ['🎩', 56, 55, 16, { sh: 0, z: 99 }], ['🥕', 56, 68, 8, { sh: 0, z: 99 }], ['🐧', 22, 92, 18, {}]] },
+    cover: { bg: 'snow', a: [['snowman', 56, 92, 36, {}], ['🎩', 56, 55, 16, { sh: 0, z: 99 }], ['🥕', 56, 67, 7, { sh: 0, z: 99, cls: 'wc-nose' }], ['🐧', 22, 92, 18, {}]] },
     pages: [
       { bg: 'snow', a: [['🌲', 8, 60, 22, {}], ['🦉', 30, 92, 21, { id: 'bubu', in: 'l' }], ['🐈', 58, 92, 21, { id: 'mimi', in: 'r' }]],
         t: ['It is snowing!', 'Everything is white.', '“Let\'s make a snowman!” says Mimi.'], c: [[0, 'bubu', 'hop'], [2, 'mimi', 'hop']] },
       { bg: 'snow', a: [['🌲', 8, 60, 22, {}], ['snowman', 58, 90, 30, { id: 'snowman' }], ['🥕', 28, 97, 8, { id: 'carrot', k: 'vegetables:carrot' }], ['🧤', 42, 98, 9, {}], ['🦉', 12, 90, 18, { id: 'bubu' }], ['🐈', 86, 92, 19, { id: 'mimi' }]],
         t: ['They make a big snowman.', 'One ball. Two balls.', 'But the snowman has no nose!'], c: [[0, 'snowman', 'grow'], [2, 'snowman', 'shake']],
-        find: { id: 'carrot', ask: 'Can you find the carrot?', yes: 'A carrot nose! Very good!', move: { to: [58, 69], w: 6, z: 99 } } },
-      { bg: 'snow', a: [['🌲', 8, 60, 22, {}], ['snowman', 58, 90, 30, { id: 'snowman' }], ['🥕', 58, 69, 6, { k: 'vegetables:carrot', sh: 0, z: 99 }], ['🎩', 28, 97, 11, { id: 'hat', k: 'clothes:hat' }], ['🧤', 42, 98, 9, {}], ['🦉', 12, 90, 18, { id: 'bubu' }], ['🐈', 86, 92, 19, { id: 'mimi' }]],
+        find: { id: 'carrot', ask: 'Can you find the carrot?', yes: 'A carrot nose! Very good!', move: { to: [58, 69], w: 6, z: 99, cls: 'wc-nose' } } },
+      { bg: 'snow', a: [['🌲', 8, 60, 22, {}], ['snowman', 58, 90, 30, { id: 'snowman' }], ['🥕', 58, 69, 6, { k: 'vegetables:carrot', sh: 0, z: 99, cls: 'wc-nose' }], ['🎩', 28, 97, 11, { id: 'hat', k: 'clothes:hat' }], ['🧤', 42, 98, 9, {}], ['🦉', 12, 90, 18, { id: 'bubu' }], ['🐈', 86, 92, 19, { id: 'mimi' }]],
         t: ['Brr! It is very cold.', 'The snowman needs a hat.'], c: [[0, 'bubu', 'shake'], [0, 'mimi', 'shake']],
         find: { id: 'hat', ask: 'Can you find the hat?', yes: 'A hat for the snowman!', move: { to: [58, 59.5], w: 13, z: 99 } } },
-      { bg: 'snow', a: [['🌲', 8, 60, 22, {}], ['snowman', 58, 90, 30, {}], ['🥕', 58, 69, 6, { k: 'vegetables:carrot', sh: 0, z: 99 }], ['🎩', 58, 59.5, 13, { k: 'clothes:hat', sh: 0, z: 99 }], ['🧣', 30, 97, 10, { id: 'scarf', k: 'clothes:scarf', z: 99 }], ['🦉', 14, 90, 18, { id: 'bubu' }], ['🐧', 88, 93, 15, { id: 'penguin', in: 'r' }]],
-        t: ['A little penguin comes.', '“Brr! I am cold,” says the penguin.', 'Nini gives the penguin a scarf.'], c: [[1, 'penguin', 'shake'], [2, 'scarf', 'to', 88, 88, 9], [2, 'penguin', 'fx', 'hearts']] },
-      { bg: 'snow', a: [['snowman', 14, 80, 18, {}], ['🛷', 74, 68, 20, { id: 'sled', sh: 0 }], ['🦉', 69, 60, 13, { id: 'bubu', sh: 0, z: 80 }], ['🐈', 79, 61, 13, { id: 'mimi', sh: 0, z: 81 }], ['🐧', 22, 96, 15, { id: 'penguin' }]],
-        t: ['Now they all play.', 'They go down the hill. Whee!', 'Fast, fast, fast!'], c: [[1, 'sled', 'to', 46, 94], [1, 'bubu', 'to', 41, 86], [1, 'mimi', 'to', 51, 87], [2, 'penguin', 'hop']] },
+      { bg: 'snow', a: [['🌲', 8, 60, 22, {}], ['snowman', 58, 90, 30, {}], ['🥕', 58, 69, 6, { k: 'vegetables:carrot', sh: 0, z: 99, cls: 'wc-nose' }], ['🎩', 58, 59.5, 13, { k: 'clothes:hat', sh: 0, z: 99 }], ['🧣', 30, 97, 10, { id: 'scarf', k: 'clothes:scarf', z: 99 }], ['🦉', 14, 90, 18, { id: 'bubu' }], ['🐧', 88, 93, 15, { id: 'penguin', in: 'r' }]],
+        t: ['A little penguin comes.', '“Brr! I am cold,” says the penguin.', 'Nini gives the penguin a scarf.'], c: [[1, 'penguin', 'shake'], [2, 'scarf', 'to', 88, 89.6, 8], [2, 'penguin', 'fx', 'hearts']] },
+      { bg: 'snow', a: [['snowman', 14, 80, 18, {}], ['🥕', 14, 67.4, 3.6, { k: 'vegetables:carrot', sh: 0, z: 99, cls: 'wc-nose' }], ['🎩', 14, 61.7, 7.8, { k: 'clothes:hat', sh: 0, z: 99 }], ['🛷', 74, 68, 20, { id: 'sled', sh: 0 }], ['🦉', 69, 60, 13, { id: 'bubu', sh: 0, z: 80 }], ['🐈', 79, 61, 13, { id: 'mimi', sh: 0, z: 81 }], ['🐧', 22, 96, 15, { id: 'penguin' }], ['🧣', 22, 92.6, 8, { id: 'scarf', k: 'clothes:scarf', sh: 0, z: 99 }]],
+        t: ['Now they all play.', 'They go down the hill. Whee!', 'Fast, fast, fast!'], c: [[1, 'sled', 'to', 46, 94], [1, 'bubu', 'to', 41, 86], [1, 'mimi', 'to', 51, 87], [2, 'penguin', 'hop'], [2, 'scarf', 'hop']] },
       { bg: 'room', a: [['🦉', 26, 93, 22, { id: 'bubu' }], ['🐈', 50, 93, 22, { id: 'mimi', f: 1 }], ['🐧', 73, 88, 18, { id: 'penguin' }], ['tbl', 50, 99, 74, { sh: 0, z: 96 }],
         ['🥛', 33, 88, 6, { k: 'food:milk', sh: 0, z: 97 }], ['🥛', 57, 88.5, 6, { k: 'food:milk', sh: 0, z: 97 }], ['🥛', 79, 88, 6, { k: 'food:milk', sh: 0, z: 97 }]],   // üçü masanın başında; herkesin önünde masada bir bardak
         t: ['Then they go home.', 'They drink hot milk. Yum!', 'What a happy snow day!'], c: [[1, 'sfx', 'slurp'], [2, 'bubu', 'hop'], [2, 'mimi', 'hop'], [2, 'penguin', 'hop']] }
@@ -9832,11 +9839,11 @@ const SB_MINI = {
         find: { id: 'gloves', ask: 'Find the gloves!', yes: 'Warm hands!', move: { to: [28, 90], w: 9, z: 99 } } },
       { bg: 'snow', a: [['🌲', 8, 60, 22, {}], ['🦉', 16, 90, 18, { id: 'bubu' }], ['🧤', 16, 88.4, 7.4, { k: 'clothes:gloves', sh: 0, z: 99 }], ['snowman', 58, 90, 30, { id: 'snowman' }], ['🥕', 32, 97, 8, { id: 'carrot', k: 'vegetables:carrot' }], ['🍌', 44, 98, 8, { k: 'fruits:banana' }]],
         t: ['Nini makes a snowman.', 'The snowman needs a nose!'], c: [[0, 'snowman', 'grow']],
-        find: { id: 'carrot', ask: 'Give the snowman a carrot!', yes: 'A carrot nose!', move: { to: [58, 69], w: 6, z: 99 } } },
-      { bg: 'snow', a: [['🌲', 8, 60, 22, {}], ['🦉', 16, 90, 18, { id: 'bubu' }], ['🧤', 16, 88.4, 7.4, { k: 'clothes:gloves', sh: 0, z: 99 }], ['snowman', 58, 90, 30, {}], ['🥕', 58, 69, 6, { k: 'vegetables:carrot', sh: 0, z: 99 }], ['❄', 78, 34, 11, { id: 'snow', k: 'nature:snow', sh: 0, m: 'fly' }], ['❄', 34, 26, 9, { id: 'snow', k: 'nature:snow', sh: 0, m: 'fly' }]],
+        find: { id: 'carrot', ask: 'Give the snowman a carrot!', yes: 'A carrot nose!', move: { to: [58, 69], w: 6, z: 99, cls: 'wc-nose' } } },
+      { bg: 'snow', a: [['🌲', 8, 60, 22, {}], ['🦉', 16, 90, 18, { id: 'bubu' }], ['🧤', 16, 88.4, 7.4, { k: 'clothes:gloves', sh: 0, z: 99 }], ['snowman', 58, 90, 30, {}], ['🥕', 58, 69, 6, { k: 'vegetables:carrot', sh: 0, z: 99, cls: 'wc-nose' }], ['❄', 78, 34, 11, { id: 'snow', k: 'nature:snow', sh: 0, m: 'fly' }], ['❄', 34, 26, 9, { id: 'snow', k: 'nature:snow', sh: 0, m: 'fly' }]],
         t: ['Look up at the sky.', 'Something white is falling.'],
         find: { id: 'snow', ask: 'Where is the snow?', yes: "It's snowing!" } },
-      { bg: 'snow', a: [['🌲', 8, 60, 22, {}], ['🦉', 30, 92, 22, { id: 'bubu' }], ['🧤', 30, 90, 9, { id: 'gloves', k: 'clothes:gloves', sh: 0, z: 99 }], ['snowman', 62, 90, 30, {}], ['🥕', 62, 69, 6, { k: 'vegetables:carrot', sh: 0, z: 99 }]],
+      { bg: 'snow', a: [['🌲', 8, 60, 22, {}], ['🦉', 30, 92, 22, { id: 'bubu' }], ['🧤', 30, 90, 9, { id: 'gloves', k: 'clothes:gloves', sh: 0, z: 99 }], ['snowman', 62, 90, 30, {}], ['🥕', 62, 69, 6, { k: 'vegetables:carrot', sh: 0, z: 99, cls: 'wc-nose' }]],
         t: ['What a fun snow day!', "Brr! Let's go home!"], c: [[0, 'bubu', 'fx', 'sparkles'], [0, 'snowman', 'hop'], [1, 'bubu', 'to', -16, 92], [1, 'gloves', 'to', -16, 90]] }
     ] } }
 };
@@ -10054,10 +10061,15 @@ function sbRange(pg){
   (pg.c || []).forEach(c => { used[c[1]] = 1; }); if (F0) used[F0.id] = 1; if (pg.cnt) used[pg.cnt.id] = 1;
   // Önemli olanlar: hareket eden/aranan/sayılan, karakterler ve metinde adı geçenler (süs ağaçları değil).
   pg.a.forEach(a => { const o = a[4] || {}; if (o.id) W[o.id] = a[3];
-    const key = a[0] === 'H' || a[0] === '🦉' || used[o.id] || SB_WHO[o.id] || (o.k && WORD[o.k] && txt.indexOf(say(WORD[o.k]).toLowerCase()) > -1);
+    const key = a[0] === 'H' || a[0] === '🦉' || used[o.id] || SB_WHO[o.id] || (o.k && WORD[o.k] && txt.indexOf(say(WORD[o.k]).toLowerCase()) > -1) || (o.id && (o.id === 'hen' || new RegExp('\\b' + o.id + '\\b').test(txt)));
     if (key && !o.hid || used[o.id]) add(a[1], a[3]); });
   (pg.c || []).forEach(c => { if (['to', 'go', 'dash', 'creep'].indexOf(c[2]) > -1 && W[c[1]] != null && c[3] > -5 && c[3] < 105) add(c[3], W[c[1]]); });
   const F = pg.find; if (F && F.move && F.move.to && W[F.id] != null && F.move.to[0] > -5 && F.move.to[0] < 105) add(F.move.to[0], F.move.w || W[F.id]);
+  if (F){ let near = null, seen = false;
+    pg.a.forEach(a => { const o = a[4] || {}; if (!o.k || o.id === F.id || o.hid || /\bwc-w\b|wc-nose|nohit/.test(o.cls || '') || o.z === 99) return;
+      const L = Math.max(0, a[1] - a[3] / 2), R = Math.min(100, a[1] + a[3] / 2), d = Math.max(0, x0 - L) + Math.max(0, R - x1);
+      if (d < 1) seen = true; else if (!near || d < near[0]) near = [d, a]; });
+    if (!seen && near) add(near[1][1], near[1][3]); }
   return x1 - x0 > 5 ? [x0, x1] : [0, 100];
 }
 // Telefonda (dikey) metin kutusu içeriği kadar yer alır (sonradan çıkan soru satırı dahil, sayfa ortasında boyut değişmez);
@@ -10068,10 +10080,12 @@ function sbFit0(sb, pg){
   if (!sb || !sb.isConnected) return;
   const plate = $('.sb-plate', sb), cam = plate && $('.sb-cam', plate), box = $('.sb-text', sb), side = $('.sb-side', sb);
   if (!plate || !cam || !box || !side) return;
-  plate.classList.remove('zoom'); plate.style.width = plate.style.height = ''; cam.style.width = cam.style.left = ''; box.style.height = ''; plate.querySelectorAll('.wc-sliver').forEach(e => e.classList.remove('wc-sliver'));
+  plate.classList.remove('zoom'); plate.style.width = plate.style.height = ''; cam.style.width = cam.style.left = ''; box.style.transition = 'none'; box.style.height = box.style.fontSize = ''; plate.querySelectorAll('.wc-sliver').forEach(e => e.classList.remove('wc-sliver'));
   if (matchMedia('(orientation:landscape) and (max-height:540px)').matches) return;
   const hid = $$('.l[hidden]', box); hid.forEach(e => { e.hidden = false; });
-  const th = Math.min(box.scrollHeight + 4, Math.max(120, sb.clientHeight * .36)); hid.forEach(e => { e.hidden = true; });
+  const cap = Math.max(120, sb.clientHeight * .36); let bf = parseFloat(getComputedStyle(box).fontSize);
+  while (box.scrollHeight + 4 > cap && bf > 15.5){ bf -= .5; box.style.fontSize = bf + 'px'; }
+  const th = Math.min(box.scrollHeight + 4, Math.max(cap, sb.clientHeight * .5)); hid.forEach(e => { e.hidden = true; });
   box.style.height = th + 'px';
   const ctl = $('.sb-ctl', side), gap = 10, Wo = Math.min(sb.clientWidth, 900), Hav = sb.clientHeight - Math.max(box.offsetHeight, ctl ? ctl.offsetHeight : 0) - gap;
   plate.style.width = Wo + 'px';
