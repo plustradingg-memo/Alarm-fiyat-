@@ -129,7 +129,7 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anah
 >
 > • 33 konu, 327 durak: selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, taşıtlar, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, bayramlar, harfler, sayılar, meslekler, deniz canlıları, böcekler ve bahçe, uzay, okul, saat, kasaba
 > • Her konu bir patika: Nini sıradaki durağa yürür, çocuk okumadan nerede olduğunu görür. Duraklar sırayla açılır; ebeveyn isterse kısa bir seviye quiz’iyle çocuğun bildiği bölümleri geçer
-> • Oyun Parkı: 4–10 yaş için balon patlatma, eş bulma, hangisi kayboldu gibi oyunlar; 11–15 yaş için kelime yazma, cümle kurma, boşluk doldurma, kelime avı
+> • Oyun Parkı: balon patlatma, eş bulma, hangisi kayboldu gibi oyunlar; büyükler için kelime yazma, cümle kurma, boşluk doldurma, kelime avı
 > • Resimli kitaplar ve dallanan maceralar; karakterler kendi sesleriyle konuşur
 > • Yumuşak sesli, yavaş anlatılan uyku masalları ve hafif bir ninni
 > • Minik Dostum: yedi hayvandan birini sahiplen; besle, yıkat, giydir, veterinere götür, birlikte dans et, büyüdüğünü gör
@@ -153,7 +153,7 @@ Google Play'de son madde ve son paragraf şöyle (Android'de reklam bandı var):
 >
 > • 33 topics, 327 stops: greetings, animals, colors and shapes, food, body and family, home and clothes, vehicles, nature and weather, play and feelings, opposites, daily routine, seasons, holidays, letters, numbers, jobs, sea animals, bugs and garden, space, school, telling the time, my town
 > • Every topic is a winding path: Nini walks to the next stop, so children always know where they are. Stops open one after another; parents can use a short level quiz to skip what a child already knows
-> • Playground: balloon popping, matching pairs and “what is missing?” for ages 4–10; spelling, sentence building, gap filling and word search for ages 11–15
+> • Playground: balloon popping, matching pairs and “what is missing?”; plus spelling, sentence building, gap filling and word search for bigger kids
 > • Picture books and branching adventures, with characters speaking in their own voices
 > • Gentle, slow bedtime stories with a soft lullaby
 > • My Little Pet: adopt one of seven animals; feed, bathe, dress, visit the vet, dance together and watch it grow up
@@ -175,7 +175,7 @@ Google Play:
 
 ### Google Play Console
 - **Uygulama mı oyun mu:** Uygulama · **Kategori:** Eğitim · **Ücretsiz/ücretli:** Ücretsiz
-- **Hedef kitle ve içerik:** “5 yaş ve altı”, “6–8” ve “9–12” (Oyun Parkı'nda 11–15 yaş oyunları var; asıl kitle 4–8). Uygulama çocuklara yöneliktir, bu yüzden **Aileler politikası** geçerlidir. Yalnızca çocuk yaş gruplarını işaretle (13 ve üstünü işaretleme); böylece yaş sorma ekranı gerekmez.
+- **Hedef kitle ve içerik:** “5 yaş ve altı”, “6–8” ve “9–12” (asıl kitle 4–8; Oyun Parkı'ndaki “Büyükler için” bölümü daha büyük kardeşler içindir, uygulamada yaş yazmaz). Uygulama çocuklara yöneliktir, bu yüzden **Aileler politikası** geçerlidir. Yalnızca çocuk yaş gruplarını işaretle (13 ve üstünü işaretleme); böylece yaş sorma ekranı gerekmez.
 - **Reklamlar:** **Evet, reklam içeriyor** (Android'de menü bandı; kapalı testteki ilk paket henüz reklamsız).
 - **Uygulama erişimi:** Bütün işlevler kısıtlamasız (giriş yok).
 - **Veri güvenliği** (Android'deki AdMob reklamı yüzünden; kaynak: Google'ın “Play data disclosure” sayfası, AdMob SDK'sı IP adresi, uygulama etkileşimleri, tanılama bilgileri ve cihaz kimliklerini reklam, analiz ve sahtekârlığı önleme için toplar ve paylaşır, hepsi TLS ile şifreli):
@@ -202,7 +202,7 @@ Google Play:
   - Kids kategorisinde dış bağlantı, satın alma ve izin isteği için ebeveyn kapısı gerekir. Uygulamada bunların hiçbiri yok. Ebeveyn köşesi zaten basılı tutarak açılıyor.
 - **Uygulama gizliliği (14 Aralık 2026'dan beri, isimsiz kullanım sayıları yüzünden):** Veri topluyor musunuz → **Evet** →
   **Kullanım Verileri → Ürün Etkileşimi** → amaç **Analiz** → kimliğe bağlı **Hayır** → izleme için **Hayır** → Yayınla.
-  Başka hiçbir tür işaretlenmez. (Önceki beyan “Veri toplanmıyor” idi; sayaçlı sürüm yüklenmeden önce değiştirilmeli.)
+  Başka hiçbir tür işaretlenmez. (25 Aralık 2026: App Store Connect’te böyle, kullanıcının ekran görüntüsünde görüldü.)
   Kids kategorisine uygundur: başka şirketin analiz yazılımı yok, kimlik ya da cihaz bilgisi gönderilmiyor.
 - **Yaş derecelendirmesi:** Bütün sorulara “Yok”. Beklenen sonuç: 4+.
 - **Şifreleme beyanı:** Standart dışı şifreleme yok. Bu beyan `Info.plist` içinde hazır, her yüklemede ayrıca sorulmaz.

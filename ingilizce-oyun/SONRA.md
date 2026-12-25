@@ -30,5 +30,5 @@
 
 ## Ana uygulamaya taşınanlar (25.12.2026, yarış hariç)
 
-- Duraklar sırayla açılır (`S.settings.durakAcik`), iki dilli yazılar (`iki(en, tr)`), yürüyen Nini (`walkNext`, `initTrail`), seviye quiz'i, Oyun Parkı 4–10 / 11–15 (park hep açık; az kelime bilen çocukta `PARK_DEMO_KEYS` ile tamamlanır).
-- **Yarış:** gerçek sürüme girmeden önce gizlilik sayfası ve iki mağazanın veri beyanı değişir (takma ad, puan, oynama zamanı ve oynanan oyunlar); "Yarıştan çık" düğmesi eklenir.
+- Duraklar sırayla açılır (`S.settings.durakAcik`), iki dilli yazılar (`iki(en, tr)`), yürüyen Nini (`walkNext`, `initTrail`), seviye quiz'i, Oyun Parkı (üstte küçük “Büyükler için” düğmesi: her dokunuşta klavyeyle cevaplanan soru; geri okuyla çıkınca yeniden kilitlenir; uygulamada yaş yazmaz; park hep açık; az kelime bilen çocukta `PARK_DEMO_KEYS` ile tamamlanır).
+- **Yarış:** gerçek sürüme girmeden önce gizlilik sayfası ve iki mağazanın veri beyanı değişir (takma ad, puan, oynama zamanı ve oynanan oyunlar); "Yarıştan çık" düğmesi eklenir. Yarışa girişteki büyük sorusu kullanıcının isteğiyle kaldırıldı (25.12.2026); ebeveyn bilgisi ebeveyn köşesinde duruyor, gerçek sürümden önce ebeveyn onayının gerekip gerekmediğine yeniden bakılır.

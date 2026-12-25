@@ -4,7 +4,7 @@
 //   node mobil/appstore-meta.mjs yaz [ekran-klasörü]      → metinler, ekran görüntüleri, paket, fiyat, ülkeler
 // Ekran görüntüleri varsayılan olarak mobil/magaza-gorselleri/ klasöründen alınır (onaylanan görseller, make-store-shots.mjs çıktısı).
 // Anahtar ortam değişkenlerinden okunur (ASC_ISSUER, ASC_KEY_ID, ASC_KEY); hiçbir yere yazılmaz.
-// Metinler mobil/appstore-metin.json'dan gelir. Uygulama gizliliği ("veri toplanmıyor") API'de yok, elle yapılır.
+// Metinler mobil/appstore-metin.json'dan gelir. Uygulama gizliliği (Usage Data → Product Interaction, Analytics, kimliğe bağlı değil) API'de yok, elle yapılır.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -254,7 +254,7 @@ await step('ekran görüntüleri', async () => {
   }
 });
 
-missing.push('Uygulama Gizliliği: "veri toplanmıyor" (API ile yapılamıyor; kullanıcı yayınlar) — yapıldıysa bu satırı yok sayın');
+missing.push('Uygulama Gizliliği: Usage Data → Product Interaction, Analytics, kimliğe bağlı değil (API ile okunamıyor; 25.12.2026 ekran görüntüsünde doğruydu) — yapıldıysa bu satırı yok sayın');
 say('\nYAPILANLAR:\n' + (done.map(x => '  ✓ ' + x).join('\n') || '  (yok)'));
 say('EKSİK:\n' + missing.map(x => '  • ' + x).join('\n'));
 summary();

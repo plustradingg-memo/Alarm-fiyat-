@@ -3504,9 +3504,6 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .pk-a-race{display:grid;place-items:center;font-size:40px}
 .rc-card{width:min(100%,430px);margin:0 auto;background:var(--paper);border:2px solid var(--edge);border-radius:24px;box-shadow:0 6px 0 var(--lip);padding:16px 16px 14px;display:grid;gap:10px;text-align:center;color:var(--ink)}
 .rc-card > b,.rc-head b{font-family:var(--font-display);font-size:clamp(19px,5.4vw,24px)}
-.rc-gate p{font-size:15px;line-height:1.4;margin:0}
-.rc-gate .rc-q{font-weight:800;font-size:19px}
-.rc-opts{display:flex;justify-content:center;gap:12px}
 .rc-btn{min-width:64px;min-height:56px;border-radius:16px;border:2px solid var(--edge);background:var(--paper);box-shadow:0 4px 0 var(--lip);font:800 22px var(--font-display);color:var(--ink)}
 .rc-names{display:grid;gap:10px}
 .rc-name{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 14px;border-radius:18px;border:2px solid var(--edge);background:var(--paper);box-shadow:0 4px 0 var(--lip);font:800 clamp(17px,5vw,21px) var(--font-display);color:var(--ink);text-align:left}
@@ -3531,7 +3528,7 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .rc-note{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px}.rc-note span{flex:1 0 100%}.rc-note a{color:inherit;padding:8px 2px}
 .rc-again{border:0;background:none;padding:8px 2px;font:inherit;color:inherit;text-decoration:underline}
 @media (max-height:560px) and (orientation:portrait){.rc-table{padding:8px 10px;gap:5px}.rc-list{max-height:30vh;gap:4px}.rc-row{padding:3px 8px;gap:7px}.rc-head small,.rc-note span{display:none}}
-@media (orientation:landscape) and (max-height:540px){.rc-card{width:min(100%,560px);padding:10px 14px;gap:6px}.rc-list{max-height:42vh}.rc-names{grid-template-columns:repeat(3,1fr)}.rc-name{flex-direction:column;text-align:center;gap:4px;font-size:15px;min-height:0}.rc-gate p{font-size:13px}}
+@media (orientation:landscape) and (max-height:540px){.rc-card{width:min(100%,560px);padding:10px 14px;gap:6px}.rc-list{max-height:42vh}.rc-names{grid-template-columns:repeat(3,1fr)}.rc-name{flex-direction:column;text-align:center;gap:4px;font-size:15px;min-height:0}}
 @media (orientation:landscape) and (max-height:540px){.rc-note span{flex:0 0 auto}.rc-note{gap:0 10px;font-size:11.5px}.rc-row{padding:3px 8px;gap:6px}.rc-row .rc-nm{font-size:13.5px}}
 /* Ayarlarda açıklama satırı */
 .set-row.set-help>span{flex:1 1 170px}.set-row small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;font-weight:600;opacity:.78}
@@ -3659,18 +3656,8 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .stop-lock{position:absolute;top:-6px;right:-4px;width:27px;height:27px;border-radius:50%;background:var(--wood-2,#8A5A2B);color:#fff;display:grid;place-items:center;border:2px solid var(--paper)}
 .stop-lock svg{width:15px;height:15px}
 
-/* ===== Oyun Parkı: yaş seçimi, yarış kupası, 11–15 yaş ===== */
+/* ===== Oyun Parkı: büyükler düğmesi, yarış kupası ===== */
 .pk-hub{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:16px;width:100%;padding:4px 2px 14px}
-.pk-ages{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,560px)}
-.pk-age{display:flex;align-items:center;justify-content:center;gap:10px;min-height:78px;padding:8px 10px;border-radius:24px;border:3px solid var(--edge);background:var(--paper);color:var(--text);box-shadow:0 5px 0 var(--lip);touch-action:manipulation}
-.pk-age b{font-family:var(--font-display);font-size:clamp(20px,6.2vw,28px);line-height:1;white-space:nowrap}
-.pk-age-i{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.9);color:#4338A8}
-.pk-age-i .pk-art{width:34px;height:34px}
-.pk-age-i svg{width:26px;height:26px}
-.pk-age-i em{font:800 21px/1 var(--font-display);font-style:normal}
-.pk-age.kid[aria-selected="true"]{background:#B4500B;border-color:#FFE2B8;color:#fff;box-shadow:0 0 0 3px #B4500B,0 7px 0 3px #7A3405}
-.pk-age.big[aria-selected="true"]{background:#4338A8;border-color:#D9D3FF;color:#fff;box-shadow:0 0 0 3px #4338A8,0 7px 0 3px #2A2275}
-.pk-age:active{transform:translateY(3px)}
 .pk-hub .pk-menu{margin:auto}
 .act-mid.rc-mid{justify-content:flex-end;pointer-events:auto}
 .rc-corner{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 14px 4px 10px;border-radius:26px;border:2px solid var(--edge);background:var(--paper);color:var(--text);box-shadow:0 4px 0 var(--lip);touch-action:manipulation}
@@ -3688,7 +3675,7 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .pk-gate.no input{animation:boing .45s;border-color:#C2570C}
 .pk-gate.ok{border-color:#3E9F5B;box-shadow:0 0 0 4px rgba(92,196,122,.35),0 5px 0 #3E9F5B}
 .pk-gate.ok .pk-gate-msg{color:var(--text);font-size:19px}
-@media (max-width:359px){.pk-age{gap:6px;padding:6px 4px;min-height:66px}.pk-age-i{width:36px;height:36px}.pk-age b{font-size:19px}.pk-gate{padding:12px 8px}.pk-gate-ok{padding:0 10px;font-size:15px}.pk-gate-row{gap:6px}}
+@media (max-width:359px){.pk-gate{padding:12px 8px}.pk-gate-ok{padding:0 10px;font-size:15px}.pk-gate-row{gap:6px}}
 /* oyun simgeleri */
 .gz-a{display:grid;place-items:center;align-content:center;gap:4px}
 .gz-a i{display:grid;place-items:center;font:800 15px/1 var(--font-display);font-style:normal;border-radius:7px;color:#1E1A4A;background:#FFF8EC;border:2px solid #CFC7F5}
@@ -3752,11 +3739,10 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .gz-cell.found.sel{background:#8E82E8;color:#fff}
 .gz-cell.hint-glow{box-shadow:0 0 0 4px #F6C445}
 .gz-act .go-row{min-height:0}
-@media (orientation:portrait) and (max-height:600px){.pk-hub{gap:9px;padding-bottom:6px}.pk-age{min-height:58px}.gz{gap:10px}.gz-q{padding:9px 10px;gap:4px}.gz-pic{width:52px;height:52px;font-size:42px}.gz-sent{font-size:21px}.gz-slot,.gz-tile{min-height:44px;font-size:19px}.gz-opt{min-height:48px;font-size:20px}.gz-opts{gap:8px}.gz-col{gap:6px}.gz-col .gz-opt{min-height:44px}.gz-chip{min-height:36px;padding:2px 10px;font-size:14px}.gz-clock{padding:5px 12px;font-size:17px}
+@media (orientation:portrait) and (max-height:600px){.pk-hub{gap:9px;padding-bottom:6px}.gz{gap:10px}.gz-q{padding:9px 10px;gap:4px}.gz-pic{width:52px;height:52px;font-size:42px}.gz-sent{font-size:21px}.gz-slot,.gz-tile{min-height:44px;font-size:19px}.gz-opt{min-height:48px;font-size:20px}.gz-opts{gap:8px}.gz-col{gap:6px}.gz-col .gz-opt{min-height:44px}.gz-chip{min-height:36px;padding:2px 10px;font-size:14px}.gz-clock{padding:5px 12px;font-size:17px}
   .gz-grid{--g:min(100vw - 40px,100vh - 262px,440px)}.gz-menu .pk-game,.pk-hub .pk-game{padding:6px 10px}.pk-hub .pk-game .pk-art{width:48px;height:48px}.pk-hub .pk-game b{font-size:18px}.pk-hub .pk-game small{font-size:13px}}
 @media (orientation:landscape) and (max-height:540px){
   .act-body > .pk-hub{grid-column:1 / -1;grid-row:1 / 3;align-self:stretch;gap:8px;padding:0 2px 4px}.pk-menu-act .act-body > .tell{display:none}
-  .pk-age{min-height:46px;border-radius:16px;padding:3px 10px}.pk-age b{font-size:20px}.pk-age-i{width:32px;height:32px}.pk-age-i .pk-art{width:26px;height:26px}
   .pk-hub .pk-menu{width:100%;gap:8px}.pk-hub .pk-game{padding:5px 8px}.pk-hub .pk-game .pk-art{width:min(52px,15vh);height:min(52px,15vh)}.pk-hub .pk-game b{font-size:17px}.pk-hub .pk-game small{font-size:12px}
   .rc-corner{min-height:46px}
   .pk-gate{gap:6px;padding:8px 14px;width:min(100%,560px)}.pk-gate label{font-size:17px}.pk-gate-new{min-height:36px}
@@ -3768,8 +3754,8 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 }
 @supports (height:1svh){@media (orientation:portrait) and (max-height:600px){.gz-grid{--g:min(100vw - 40px,100svh - 262px,440px)}}@media (orientation:landscape) and (max-height:540px){.gz-grid{--g:min(46vw,100svh - 92px)}}}
 /* klavye açılınca kalan küçük alanda soru görünür kalsın */
-@media (max-height:300px){.pk-gate-act .pk-ages,.pk-gate-act .act-bar,.pk-gate-new,.pk-gate label{display:none}.pk-gate-act .pk-hub{padding-top:4px}}
-@media (orientation:portrait) and (min-width:700px){.pk-age{min-height:92px}.pk-age b{font-size:32px}.pk-hub{gap:26px}.pk-hub .pk-menu{width:min(100%,560px)}}
+@media (max-height:300px){.pk-gate-act .act-bar,.pk-gate-new,.pk-gate label{display:none}.pk-gate-act .pk-hub{padding-top:4px}}
+@media (orientation:portrait) and (min-width:700px){.pk-hub{gap:26px}.pk-hub .pk-menu{width:min(100%,560px)}}
 @media (prefers-reduced-motion:reduce){.pk-gate.no input,.gz-slot.bad,.gz-opt.soft{animation:none}}
 
 /* ---------- İngilizce büyük, Türkçesi altında küçük ---------- */
@@ -3803,9 +3789,6 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 #groups.sec-page .groups.topic .gcard small[lang]{font-size:12px}
 .sec-text small{line-height:1.2}
 /* Oyun Parkı */
-.pk-age .iki{text-align:left}
-.pk-age .iki b{font-size:clamp(17px,5vw,27px)}
-.pk-age .iki small{font-size:13px;line-height:1.1}
 .rc-corner .iki{text-align:left}.rc-corner .iki small{font-size:11.5px;line-height:1}
 .pk-game b{line-height:1.08}.pk-game small{line-height:1.15}
 .pk-gate .iki{justify-items:center}
@@ -3831,9 +3814,9 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .rw-it .iki small{font:700 clamp(10.5px,2.8vw,12.5px)/1.1 var(--font-body)}
 .rw-it .emo{font-size:calc(var(--rw)*.38)}.rw-dot{width:calc(var(--rw)*.36);height:calc(var(--rw)*.36)}
 .rw-ok .iki{text-align:left}.rw-ok .iki small{font-size:12px}
-@media (max-width:384px){.pk-ages{gap:8px}.pk-age{gap:7px;padding:6px}.pk-age-i{width:34px;height:34px}.pk-age .iki b{font-size:16px}}
-@media (orientation:portrait) and (max-height:690px){.pk-hub{gap:12px}.pk-age{min-height:60px}.pk-hub .pk-menu{gap:9px}.pk-hub .pk-game{padding:6px 6px 8px;row-gap:1px}.pk-hub .pk-game .pk-art{width:48px;height:48px}.pk-hub .pk-game .gz-a{width:68px;height:68px;margin:-10px;transform:scale(.7)}.pk-hub .pk-game b{font-size:16.5px}.pk-hub .pk-game small{font-size:12.5px}.rc-table .rc-list{max-height:36vh}}
-@media (min-width:700px) and (min-height:700px){.big-act{font-size:19px}.bubble-text small,.big-act .iki small,.pals-bar .iki small{font-size:15px}.tell-bubble p > .iki small{font-size:15px}.pb-text i{font-size:15px}.pk-age .iki small{font-size:17px}.gz-q [lang="tr"] b,.gz-q .gz-tr{font-size:22px}.rw-it .iki b{font-size:20px}.rw-it .iki small{font-size:15px}
+@media (max-width:384px){}
+@media (orientation:portrait) and (max-height:690px){.pk-hub{gap:12px}.pk-hub .pk-menu{gap:9px}.pk-hub .pk-game{padding:6px 6px 8px;row-gap:1px}.pk-hub .pk-game .pk-art{width:48px;height:48px}.pk-hub .pk-game .gz-a{width:68px;height:68px;margin:-10px;transform:scale(.7)}.pk-hub .pk-game b{font-size:16.5px}.pk-hub .pk-game small{font-size:12.5px}.rc-table .rc-list{max-height:36vh}}
+@media (min-width:700px) and (min-height:700px){.big-act{font-size:19px}.bubble-text small,.big-act .iki small,.pals-bar .iki small{font-size:15px}.tell-bubble p > .iki small{font-size:15px}.pb-text i{font-size:15px}.gz-q [lang="tr"] b,.gz-q .gz-tr{font-size:22px}.rw-it .iki b{font-size:20px}.rw-it .iki small{font-size:15px}
   #groups.kid .groups.topic .gcard small[lang],#groups.sec-page .groups.topic .gcard small[lang]{font-size:14px}#groups.kid .doors .gcard.scard > small[lang],#groups.kid .doors .door-pet > small[lang]{font-size:13.5px}}
 @media (orientation:portrait) and (max-height:560px){.pk-hub .pk-menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.pk-hub .pk-menu > .pk-game:last-child:nth-child(odd){grid-column:auto;width:auto;justify-self:stretch}.pk-hub .pk-game{padding:5px 3px 6px}.pk-hub .pk-game .pk-art{width:42px;height:42px}.pk-hub .pk-game .gz-a{width:68px;height:68px;margin:-13px;transform:scale(.61)}.pk-hub .pk-game b{font-size:14px}.pk-hub .pk-game small{font-size:11px}.rc-table .rc-list{max-height:28vh}}
 @media (orientation:portrait) and (max-height:600px){.r-hint{margin-top:5px;padding:3px 10px}.r-hint .iki b{font-size:14.5px}.r-hint .iki small{font-size:11.5px}.pk-hub .pk-game small{display:block}.tell-bubble p > .iki b{font-size:1.1em}.tell-bubble p > .iki small{font-size:11.5px}.pk-gate{gap:8px}}
@@ -3841,8 +3824,7 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
   .pk-hub .pk-game .gz-a{width:68px;height:68px;margin:-10px;transform:scale(.7)}
   .rw-t .iki b{font-size:13px}.rw-t .iki small{font-size:10.5px}
   .r-hint .iki{display:flex;align-items:baseline;gap:8px;justify-content:center}.r-hint .iki small{font-size:12px}
-  .rc-nm small{display:inline;margin-left:6px}.rw-it{flex-direction:column;gap:1px}.rw-it .emo{font-size:23px}.rw-dot{width:20px;height:20px}.rw-it .iki small{display:none}.rw-me small i{display:block}.rw-me small i::before{content:none}
-  .pk-age .iki{display:flex;align-items:baseline;gap:8px}.pk-age{min-height:44px!important}.pk-gate label .iki,.pk-gate-msg .iki{display:flex;align-items:baseline;justify-content:center;gap:8px}
+  .rc-nm small{display:inline;margin-left:6px}.rw-it{flex-direction:column;gap:1px}.rw-it .emo{font-size:23px}.rw-dot{width:20px;height:20px}.rw-it .iki small{display:none}.rw-me small i{display:block}.rw-me small i::before{content:none}.pk-gate label .iki,.pk-gate-msg .iki{display:flex;align-items:baseline;justify-content:center;gap:8px}
   .pk-gate-new{min-height:40px!important}.gz-q [lang="tr"] b,.gz-q .gz-tr{font-size:16px}.sec-text small{font-size:11.5px}
   .tell-bubble p > .iki small{font-size:12px}.rw-me .rw-tr{font-size:11.5px}
 }
@@ -3850,7 +3832,7 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 @media (orientation:portrait) and (max-height:640px){.rw-it{flex-direction:column;gap:1px}.rw-it .emo{font-size:23px}.rw-dot{width:20px;height:20px}.rw-it .iki small{display:none}.rw-me .rw-tr{font-size:11.5px}}
 @media (orientation:landscape) and (max-height:540px){.gz-menu{grid-template-columns:repeat(6,minmax(0,1fr))!important}.rw-card{grid-template-columns:minmax(0,1fr) 140px}.rw-name{font-size:14px!important;white-space:normal}}
 @media (max-width:359px),(orientation:landscape) and (max-width:700px){.rw-it .iki b{font-size:12px}}
-@media (orientation:portrait) and (max-height:560px){.rc-gate{gap:8px;padding:10px 12px}.rc-gate p{font-size:12.5px;line-height:1.3}.rc-gate .rc-q{font-size:17px}.rc-gate .rc-btn{min-height:48px}}
+@media (orientation:portrait) and (max-height:560px){}
 /* --- yolda yürüyen Nini --- */
 .trail-bubu{width:58px}
 .trail-bubu.walk .owl{animation:twalk .52s ease-in-out infinite;transform-origin:50% 96%}
@@ -3868,11 +3850,11 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
   .group-head .learned{font-size:12.5px;padding:3px 7px}
 }
 @media (max-width:339px){ .group-head{gap:6px;padding:7px} .group-head .g-art{width:36px;height:36px} }
-/* 11–15 oyunları: tek harfli kelime ("I") de kolay dokunulur; yatay telefonda iki satırlık yönerge balona sığar */
+/* büyüklerin oyunları: tek harfli kelime ("I") de kolay dokunulur; yatay telefonda iki satırlık yönerge balona sığar */
 .wrd .gz-tile{min-width:46px}
 @media (orientation:landscape) and (max-height:540px){ .gz-act .tell-bubble{height:auto;min-height:58px;padding-block:7px} .gz-chip{min-height:40px} }
 /* dik telefonda klavye açılınca yaş düğmeleri taşmasın */
-@media (max-height:430px) and (max-width:560px){ .pk-gate-act .pk-ages small{display:none} .pk-gate-act .pk-age{min-height:44px} }
+@media (max-height:430px) and (max-width:560px){ }
 /* kelime avı: kısa telefonlarda (iPhone SE gibi) kareler parmakla rahat seçilecek kadar büyük */
 @media (orientation:portrait) and (min-height:600.1px){ .gz-grid{--g:min(100vw - 40px,100vh - 330px,440px)} }
 @supports (height:1svh){ @media (orientation:portrait) and (min-height:600.1px){ .gz-grid{--g:min(100vw - 40px,100svh - 330px,440px)} } }
@@ -3903,6 +3885,22 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .act:not(.nightly) .sb-text > .l:last-child:not(.fin)::after{content:"";display:inline-block;width:1.5em}
 /* kardan adamın havuç burnu: yaprağı görünmez, ucu yana bakar */
 .sb-a.wc-nose > .in > .sb-i{-webkit-clip-path:inset(57% 0 0 0);clip-path:inset(57% 0 0 0);transform:translate(16%,-14%) rotate(-78deg) scale(1.9);transform-origin:50% 78%}
+/* ===== Oyun Parkı: küçük "Büyükler için" düğmesi ===== */
+.pk-big{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;margin:0;min-height:54px;padding:5px 18px 6px 8px;border-radius:27px;border:3px solid #D9D3FF;background:#4338A8;color:#fff;box-shadow:0 4px 0 #2A2275;touch-action:manipulation}
+.pk-big-i{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:#fff;color:#4338A8}
+.pk-big-i svg{width:21px;height:21px}
+.pk-big .iki{text-align:left}
+.pk-big .iki b{font:700 19px/1.05 var(--font-display);white-space:nowrap}
+.pk-big .iki small{font-size:13px;line-height:1.15;color:#fff;opacity:1;white-space:nowrap}
+button.pk-big:active{transform:translateY(3px);box-shadow:0 1px 0 #2A2275}
+.pk-big.on{min-height:0;padding:0;border:0;background:none;box-shadow:none;color:var(--text)}
+.pk-big.on .iki{text-align:center;justify-items:center}
+.pk-big.on .iki b{font-size:25px}
+.pk-big.on .iki small{font-size:15px;color:var(--text-soft)}
+@media (orientation:portrait) and (max-height:600px){.pk-big{min-height:46px;padding:3px 14px 4px 6px}.pk-big-i{width:32px;height:32px}.pk-big .iki b{font-size:17px}.pk-big .iki small{font-size:12px}.pk-big.on .iki b{font-size:20px}.pk-big.on .iki small{font-size:13px}}
+@media (orientation:landscape) and (max-height:540px){.pk-big{min-height:44px;padding:2px 14px 3px 5px}.pk-big-i{width:32px;height:32px}.pk-big .iki{display:flex;align-items:baseline;gap:8px}.pk-big .iki b{font-size:17px}.pk-big.on .iki b{font-size:19px}}
+@media (min-width:700px) and (min-height:700px){.pk-big{min-height:66px;padding:7px 24px 8px 11px;border-radius:33px}.pk-big-i{width:44px;height:44px}.pk-big-i svg{width:26px;height:26px}.pk-big .iki b{font-size:24px}.pk-big .iki small{font-size:16px}.pk-big.on .iki b{font-size:32px}.pk-big.on .iki small{font-size:19px}}
+@media (max-height:300px){.pk-gate-act .pk-big{display:none}}
 </style>
 <script>
 // Eski Android WebView (Chrome 108 öncesi) "svh/dvh" birimini bilmez; o bildirimleri atar ve ekranlar bozulur.
@@ -5469,6 +5467,7 @@ function renderSettings(){
     </div>
     <div class="voice-box"><p>Nini’nin sesi: <b>kendi kayıtlarımız</b></p><button class="btn small" data-act="testvoice">${ICON.speaker} Dinle</button></div>
     <p class="note">Bütün sözler uygulamanın kendi kayıtlarından çalar; telefonun okuma sesi kullanılmaz. Uygulama yalnızca İngilizce konuşur.</p>
+    <p class="note"><b>Yarış:</b> Çocuğunuz hazır listeden seçtiği bir takma adla haftalık puan tablosunda görünür. Yazışma, mesaj ya da fotoğraf yoktur; ad, yaş ve konum istenmez. Uygulamanın sahibi takma adı, puanı, ne kadar ve hangi oyunları oynadığını görür. 30 gün girilmezse silinir.</p>
     <div class="tally"><span><b>${agePath().filter(st => pathRec().ok[st.id]).length}</b>/${agePath().length} durak</span><span><b>${Object.keys(knowRec()).length}</b> kelime çalışıldı</span><span><b>${petRec().items.length}</b> eşya</span></div>
     <div class="prof-box"><p class="prof-title">Çocuklar <small>her çocuğun ilerlemesi ve evcil hayvanı ayrıdır</small></p>
       <div class="prof-list">${profiles().map(q => `<button class="prof" data-act="prof" data-id="${q.id}" aria-pressed="${q.id === S.me}"><span class="emo" aria-hidden="true">${q.icon}</span><b>${profName(q)}</b>${yasAcik() && q.age === '79' ? '<small>7–9</small>' : ''}</button>`).join('')}</div>
@@ -5837,7 +5836,7 @@ const ORB = '<span class="scene-sun" aria-hidden="true"></span><span class="clou
 const tellHTML = () => `<div class="tell"><button class="owl-say" data-act="replay" aria-label="Nini’yi tekrar dinle">${owlSVG()}</button>
   <div class="prompt-bubble tell-bubble"><p id="tell-text" aria-hidden="true"></p><button class="want-pic" id="want-pic" data-act="replay" aria-label="Tekrar dinle" hidden></button></div></div>`;
 const actBar = middle => `<div class="act-bar">
-  <button class="act-btn" data-act="exit" aria-label="Ana sayfaya dön">${ICON.home}</button>
+  <button class="act-btn" data-act="exit" aria-label="${current.name === 'park' ? 'Geri' : 'Ana sayfaya dön'}">${current.name === 'park' ? ICON.back : ICON.home}</button>
   <div class="act-mid" aria-hidden="true">${middle}</div>
   <button class="act-btn replay" data-act="replay" aria-label="Tekrar dinle">${ICON.speaker}</button>
 </div>`;
@@ -15585,7 +15584,7 @@ function raceCardHTML(){
     ${on ? `<span class="rc-av" style="--c:${esc(r.col)}" aria-hidden="true"><span class="emo">${esc(r.icon)}</span></span>` : '<span class="pk-art pk-a-race" aria-hidden="true"><span class="emo">🏆</span></span>'}
     <span class="pk-text"><b lang="en">${on ? esc(raceEn(r.name)) : 'Race'}</b><small lang="tr">${on ? `Bu hafta ${r.pts} puan` : 'Yarış: adını seç'}</small></span><span class="pk-go" aria-hidden="true">${ICON.play}</span></button>`;
 }
-/* ===== Oyun Parkı: 11–15 yaş bölümü =====
+/* ===== Oyun Parkı: büyüklerin bölümü =====
    Uzun kelimeler, cümle kurma ve dil bilgisi. Yalnız kaydı olan sözler okunur; ceza ve şans ödülü yoktur.
    [cümle, Türkçesi, boşluk, [yanlış iki seçenek], yanlış çeviri, sıralama oyununa uygun mu] */
 const GENC_S = [["I get up at seven o'clock.","Saat yedide kalkarım.","at",["in","to"],"Saat altıda kalkarım.",0],["I go to bed at eight o'clock.","Saat sekizde yatarım.","go",["goes","going"],"Saat sekizde kalkarım.",0],["Nini gets up at seven o'clock.","Nini saat yedide kalkar.","gets",["get","getting"],"Nini saat yedide yatar.",0],["The ant is in the bucket.","Karınca kovanın içinde.","in",["on","under"],"Karınca kovanın altında.",1],["The pencil is under the chair.","Kalem sandalyenin altında.","under",["on","in"],"Kalem sandalyenin üstünde.",1],["The ball is next to the box.","Top kutunun yanında.","is",["are","am"],"Top kutunun içinde.",1],["The bank is between the hospital and the park.","Banka, hastane ile parkın arasında.","between",["under","in"],"Banka hastanenin içinde.",0],["The museum is next to the bus stop.","Müze otobüs durağının yanında.","next",["between","under"],"Müze otobüs durağından uzakta.",1],["The dog is under the table.","Köpek masanın altında.","under",["on","in"],"Köpek masanın üstünde.",1],["The cat is on the box.","Kedi kutunun üstünde.","on",["in","under"],"Kedi kutunun içinde.",1],["The spider has eight legs.","Örümceğin sekiz bacağı var.","has",["have","is"],"Örümceğin altı bacağı var.",1],["The octopus has eight arms.","Ahtapotun sekiz kolu var.","arms",["arm","army"],"Ahtapotun yedi kolu var.",1],["The triceratops has three horns.","Triceratops’un üç boynuzu var.","horns",["horn","corn"],"Triceratops’un iki boynuzu var.",1],["The little dragon has three new friends.","Küçük ejderhanın üç yeni arkadaşı var.","has",["have","is"],"Küçük ejderhanın üç eski oyuncağı var.",1],["The elephant is big and strong.","Fil büyük ve güçlüdür.","strong",["small","slow"],"Fil küçük ve hızlıdır.",0],["The elephant lives in the jungle.","Fil ormanda yaşar.","lives",["live","living"],"Fil denizde yaşar.",1],["The cow lives on the farm.","İnek çiftlikte yaşar.","lives",["live","living"],"İnek ormanda yaşar.",1],["The turtle swims in the sea.","Kaplumbağa denizde yüzer.","swims",["swim","swimming"],"Kaplumbağa kumda yürür.",1],["The rocket flies in space.","Roket uzayda uçar.","flies",["fly","flying"],"Roket denizde yüzer.",1],["The satellite goes around the Earth.","Uydu Dünya’nın çevresinde döner.","around",["under","between"],"Uydu Ay’ın çevresinde döner.",1],["The astronaut needs a rocket.","Astronotun bir rokete ihtiyacı var.","needs",["need","needing"],"Astronotun bir traktöre ihtiyacı var.",1],["The firefighter climbs up the ladder.","İtfaiyeci merdivene tırmanır.","climbs",["climb","climbing"],"İtfaiyeci merdivenden iner.",1],["The mechanic fixes the car.","Tamirci arabayı tamir eder.","fixes",["fix","fixing"],"Tamirci arabayı yıkar.",1],["The teacher reads a book.","Öğretmen kitap okur.","reads",["reader","reading"],"Öğretmen kitap yazar.",1],["The singer plays the guitar.","Şarkıcı gitar çalar.","plays",["play","playing"],"Şarkıcı davul çalar.",1],["The chef makes soup.","Aşçı çorba yapar.","makes",["make","making"],"Aşçı pasta yapar.",1],["The artist draws with a crayon.","Ressam pastel boyayla çizer.","with",["from","at"],"Ressam kalemle yazar.",1],["The bee makes sweet honey.","Arı tatlı bal yapar.","makes",["make","making"],"Arı çiçek toplar.",1],["The farmer needs a tractor.","Çiftçinin bir traktöre ihtiyacı var.","needs",["need","needing"],"Çiftçinin bir rokete ihtiyacı var.",1],["The monkey can't swim.","Maymun yüzemez.","can't",["isn't","aren't"],"Maymun yüzebilir.",1],["The penguin can swim.","Penguen yüzebilir.","can",["is","has"],"Penguen yüzemez.",1],["I can ride a bike.","Bisiklete binebilirim.","ride",["rides","riding"],"Bisiklete binemem.",1],["I can throw the ball.","Topu atabilirim.","throw",["throws","throwing"],"Topu yakalayabilirim.",1],["I can catch the ball.","Topu yakalayabilirim.","catch",["catches","catching"],"Topu atabilirim.",1],["I brush my teeth.","Dişlerimi fırçalarım.","my",["me","I"],"Saçımı tararım.",1],["I wash my hands.","Ellerimi yıkarım.","hands",["hand","hats"],"Yüzümü yıkarım.",1],["I wear my new clothes.","Yeni kıyafetlerimi giyerim.","wear",["wears","wearing"],"Eski kıyafetlerimi giyerim.",1],["I look through the telescope.","Teleskoptan bakarım.","through",["between","next"],"Pencereden bakarım.",1],["She is my teacher.","O benim öğretmenim.","is",["are","am"],"O benim ablam.",1],["He is my brother.","O benim erkek kardeşim.","He",["She","They"],"O benim babam.",1],["Her name is Ela.","Onun adı Ela.","Her",["She","He"],"Benim adım Ela.",1],["How old are you?","Kaç yaşındasın?","old",["tall","many"],"Nasılsın?",1],["What time is it?","Saat kaç?","time",["day","color"],"Hangi gündeyiz?",1],["What time do you get up?","Saat kaçta kalkarsın?","do",["does","is"],"Saat kaçta yatarsın?",1],["What time do you go to bed?","Saat kaçta yatarsın?","do",["does","are"],"Saat kaçta kalkarsın?",1],["What time does Nini get up?","Nini saat kaçta kalkar?","does",["do","is"],"Nini nerede uyur?",1],["What's the weather like?","Hava nasıl?","weather",["time","name"],"Saat kaç?",1],["Where is my pencil?","Kalemim nerede?","Where",["Who","When"],"Kalemim kimde?",1],["Excuse me, where is the hospital?","Affedersiniz, hastane nerede?","where",["who","when"],"Affedersiniz, banka nerede?",0],["Can I have a ruler, please?","Bir cetvel alabilir miyim, lütfen?","have",["has","having"],"Bir silgi alabilir miyim, lütfen?",0],["Can I have a pencil, please?","Bir kurşun kalem alabilir miyim, lütfen?","Can",["Am","Is"],"Bir kitap alabilir miyim, lütfen?",0],["Thank you very much!","Çok teşekkür ederim!","much",["many","big"],"Çok özür dilerim!",1],["The hospital is next to the hotel.","Hastane otelin yanında.","is",["are","am"],"Hastane otelin arkasında.",1],["The leaves are falling.","Yapraklar dökülüyor.","are",["is","am"],"Yapraklar büyüyor.",1],["The baby turtle is happy.","Yavru kaplumbağa mutlu.","happy",["happily","happiness"],"Yavru kaplumbağa üzgün.",1],["We live on Earth.","Dünya’da yaşıyoruz.","live",["lives","living"],"Ay’da yaşıyoruz.",1],["We help each other.","Birbirimize yardım ederiz.","each",["every","all"],"Birbirimize şarkı söyleriz.",1],["We play with our friends.","Arkadaşlarımızla oynarız.","with",["from","under"],"Kardeşlerimizle oynarız.",1],["We sing songs at school.","Okulda şarkı söyleriz.","at",["on","to"],"Evde şarkı söyleriz.",0],["We share food with our neighbors.","Yemeğimizi komşularımızla paylaşırız.","with",["at","from"],"Yemeğimizi hayvanlarla paylaşırız.",1],["Wear a helmet on your bike.","Bisiklete binerken kask tak.","Wear",["Wears","Wearing"],"Bisiklete binerken eldiven tak.",1],["If you are lost, ask for help.","Kaybolursan yardım iste.","for",["to","at"],"Kaybolursan eve koş.",0],["Dress warm when it is cold.","Hava soğukken kalın giyin.","cold",["hot","sunny"],"Hava sıcakken kalın giyin.",0],["Be kind to animals.","Hayvanlara nazik davran.","to",["from","under"],"Hayvanlara yemek ver.",1],["Say thank you after a meal.","Yemekten sonra teşekkür et.","after",["before","under"],"Yemekten önce teşekkür et.",0],["Sleep helps us grow.","Uyku büyümemize yardım eder.","helps",["help","helping"],"Süt büyümemize yardım eder.",1],["Children come from many countries.","Çocuklar birçok ülkeden gelir.","many",["much","one"],"Çocuklar tek bir ülkeden gelir.",1],["After the rain, the sun comes out.","Yağmurdan sonra güneş çıkar.","After",["Before","Under"],"Yağmurdan önce güneş çıkar.",0],["In the morning, I wake up.","Sabahleyin uyanırım.","In",["On","At"],"Akşamleyin uyurum.",0],["At night, I read a story.","Geceleyin hikâye okurum.","At",["In","On"],"Sabahleyin hikâye okurum.",0],["Then I go to school.","Sonra okula giderim.","go",["goes","going"],"Sonra eve giderim.",0],["The comet has a long tail.","Kuyruklu yıldızın uzun bir kuyruğu var.","has",["have","is"],"Kuyruklu yıldızın kısa bir kuyruğu var.",1],["This dinosaur has a long neck.","Bu dinozorun uzun bir boynu var.","This",["These","Those"],"Bu dinozorun uzun bir kuyruğu var.",1],["The snail is under the bench.","Salyangoz bankın altında.","under",["on","in"],"Salyangoz bankın üstünde.",1],["The sun is very hot.","Güneş çok sıcak.","very",["many","much"],"Güneş çok uzak.",1],["It is half past eight.","Saat sekiz buçuk.","half",["quarter","ten"],"Saat yedi buçuk.",1],["The trees are very tall.","Ağaçlar çok uzun.","are",["is","am"],"Ağaçlar çok kısa.",1],["Two yellow eyes look at them.","İki sarı göz onlara bakıyor.","eyes",["eye","ear"],"İki yeşil göz onlara bakıyor.",1],["Max finds a map on the beach.","Max kumsalda bir harita bulur.","finds",["find","finding"],"Max ormanda bir harita bulur.",0],["Nini sends a letter.","Nini bir mektup gönderir.","sends",["send","sending"],"Nini bir mektup okur.",1],["The flower smells nice.","Çiçek güzel kokar.","smells",["smell","smelling"],"Çiçek hızlı büyür.",1],["The caterpillar eats a leaf.","Tırtıl bir yaprak yer.","eats",["eat","eating"],"Tırtıl bir elma yer.",1],["Something white is falling.","Beyaz bir şey düşüyor.","is",["are","am"],"Mavi bir şey uçuyor.",1],["They walk to the big rock.","Büyük kayaya yürürler.","walk",["walks","walking"],"Büyük ağaca yürürler.",1],["I'm wearing a scarf.","Atkı takıyorum.","wearing",["wear","wears"],"Şapka takıyorum.",1],["I am an astronaut.","Ben bir astronotum.","an",["a","two"],"Ben bir aşçıyım.",1],["She is a doctor.","O bir doktor.","a",["an","two"],"O bir öğretmen.",1],["Nini eats four cookies.","Nini dört kurabiye yer.","cookies",["cookie","cook"],"Nini beş kurabiye yer.",1],["They sit by the fire.","Ateşin yanında otururlar.","sit",["sits","sitting"],"Ateşin çevresinde dans ederler.",1],["The planet has a ring.","Gezegenin bir halkası var.","has",["have","is"],"Gezegenin iki halkası var.",1],["Nini wants to ride.","Nini binmek istiyor.","wants",["want","wanting"],"Nini uyumak istiyor.",1]];
@@ -15606,8 +15605,8 @@ const GENC_ART = {
   t_search: () => `<span class="pk-art gz-a gz-a-s">${'WORDPLAYX'.split('').map((c, i) => `<i${i < 4 && i !== 3 ? ' class="on"' : ''}>${c}</i>`).join('')}</span>`,
   t_true: () => '<span class="pk-art gz-a gz-a-t"><i>✓</i><i>✗</i></span>'
 };
-let gencOk = false;       // soru bir kez doğru cevaplanınca uygulama kapanana kadar yeniden sorulmaz
-let parkTab = 'kid';      // parkta en son bakılan yaş
+let gencOk = false;       // soru doğru cevaplandı: büyüklerin bölümünden çıkana kadar yeniden sorulmaz
+let parkTab = 'kid';      // parkta açık olan bölüm: 'kid' ya da 'big'
 let raceFrom = 'park';    // yarış ekranından nereye dönülecek
 const gencSeen = {};      // aynı açılışta sorular yinelenmesin
 function gencTake(id, all, n, key){
@@ -15650,30 +15649,25 @@ function viewPark(kind){
   const slotsHTML = (cur, total) => `<div class="slots${total > 5 ? ' many' : ''}">${Array.from({ length: total }, (_, k) => `<span class="slot${k < cur ? ' full' : ''}${k === cur ? ' now' : ''}">${k < cur ? star() : ''}</span>`).join('')}</div>`;
   const bar = (cur, total) => actBar(slotsHTML(cur, total));
 
-  /* ---------- menü: üstte yaş seçimi, altında o yaşın oyunları ---------- */
-  const agesHTML = big => `<div class="pk-ages" role="tablist" lang="tr">
-      <button class="pk-age kid" role="tab" data-act="page" data-a="kid" aria-selected="${!big}"><span class="pk-age-i" aria-hidden="true">${PARK_ART.pop()}</span><span class="iki"><b lang="en">Ages 4–10</b><small lang="tr">4–10 yaş</small></span></button>
-      <button class="pk-age big" role="tab" data-act="page" data-a="big" aria-selected="${!!big}"><span class="pk-age-i" aria-hidden="true">${gencOk ? '<em>Aa</em>' : ICON.lock}</span><span class="iki"><b lang="en">Ages 11–15</b><small lang="tr">11–15 yaş</small></span></button></div>`;
+  /* ---------- menü: üstte küçük "Büyükler için" düğmesi, altında oyunlar ---------- */
+  const bigHTML = on => on ? `<h2 class="pk-big on">${iki('For big kids', 'Büyükler için')}</h2>`
+    : `<button class="pk-big" data-act="pkbig"><span class="pk-big-i" aria-hidden="true">${ICON.lock}</span>${iki('For big kids', 'Büyükler için')}</button>`;
   // Yarış parkın sağ üst köşesinde küçük bir kupa olarak durur; kendiliğinden açılmaz.
   const hubBar = () => {
     const r = raceRec(), on = r && r.name;
     return actBar('').replace('<div class="act-mid" aria-hidden="true">', '<div class="act-mid rc-mid">' + `<button class="rc-corner" data-act="racego" lang="tr" aria-label="Yarış${on ? ': ' + esc(r.name) + ', ' + r.pts + ' puan' : ''}"><span class="emo" aria-hidden="true">🏆</span>${on ? `<b>${r.pts}</b>` : iki('Race', 'Yarış')}</button>`);
   };
   const hubActs = () => {
-    viewActs.page = el => {
-      const big = el.dataset.a === 'big';
-      if (big === (parkTab === 'big')) return;
-      sfx.tap(); parkTab = big ? 'big' : 'kid';
-      if (big && !gencOk) gate(true); else menu();
-    };
+    viewActs.pkbig = () => { if (!T.ready()) return; sfx.tap(); gate(true); };
     viewActs.racego = () => { if (!T.ready()) return; sfx.tap(); raceFrom = 'park'; go('park', 'race'); };
   };
+  // Büyüklerin bölümünden çıkınca kapı yeniden kapanır: düğmeye her dokunuşta soru gelir.
+  const toKids = () => { parkTab = 'kid'; gencOk = false; };
   function menu(){
-    if (parkTab === 'big' && !gencOk){ gate(); return; }
-    const big = parkTab === 'big';
+    const big = parkTab === 'big' && gencOk; if (!big) toKids();
     const b = frame(hubBar(), 'pk-menu-act');
     const games = big ? GENC_GAMES : PARK_GAMES.filter(g => g.ok());
-    b.innerHTML = tellHTML() + `<div class="act-main pk-hub">${agesHTML(big)}<div class="pk-menu${big ? ' gz-menu' : ''}">${games.map(g => `<button class="pk-game" data-act="pgame" data-k="${g.k}" aria-label="${g.tr}">
+    b.innerHTML = tellHTML() + `<div class="act-main pk-hub">${bigHTML(big)}<div class="pk-menu${big ? ' gz-menu' : ''}">${games.map(g => `<button class="pk-game" data-act="pgame" data-k="${g.k}" aria-label="${g.tr}">
       <span aria-hidden="true">${(big ? GENC_ART : PARK_ART)[g.k]()}</span><b lang="en">${g.en}</b><small lang="tr">${g.tr}</small></button>`).join('')}</div></div>`;
     T.bubble('<b lang="en">Let\'s play!</b>');
     T.talk([['en', "Let's play!"]]);
@@ -15681,13 +15675,14 @@ function viewPark(kind){
     T.setIdle(big ? [] : [() => { T.talk([['en', "Let's play!"]]); hopSeq($('.pk-menu')); }]);
     hubActs();
     viewActs.pgame = el => { if (!T.ready()) return; sfx.tap(); go('park', el.dataset.k); };
+    viewActs.exit = () => { sfx.tap(); if (big){ toKids(); menu(); } else leaveTo('home'); };
   }
-  /* ---------- 11–15 yaş kapısı: cevabı klavyeyle yazılan matematik sorusu ----------
+  /* ---------- büyüklerin kapısı: cevabı klavyeyle yazılan matematik sorusu ----------
      Doğru sayı yazıldığı anda klavye kapanır ve oyunlar gelir; düğmeye basmak gerekmez. */
   function gate(tapped){
     const a = 6 + rand(4), c = 6 + rand(4), d = 2 + rand(8), ok = a * c + d;
     const b = frame(hubBar(), 'pk-menu-act pk-gate-act');
-    b.innerHTML = `<div class="act-main pk-hub">${agesHTML(true)}<form class="pk-gate" lang="tr" novalidate autocomplete="off">
+    b.innerHTML = `<div class="act-main pk-hub">${bigHTML(true)}<form class="pk-gate" lang="tr" novalidate autocomplete="off">
       <label for="pk-ans">${iki('Solve it to open!', 'Soruyu çöz, bölüm açılsın')}</label>
       <div class="pk-gate-row"><b>${a} × ${c} + ${d} =</b><input id="pk-ans" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${a} çarpı ${c} artı ${d} kaç eder?"><button type="submit" class="pk-gate-ok">${iki('OK', 'Tamam')}</button></div>
       <p class="pk-gate-msg" role="status" aria-live="polite">${iki('Type the answer.', 'Cevabı kutuya yaz.')}</p>
@@ -15696,7 +15691,7 @@ function viewPark(kind){
     const inp = $('input', b), form = $('.pk-gate', b), msg = $('.pk-gate-msg', b); let done = false;
     const shut = () => { try { inp.blur(); } catch (e) {} try { window.scrollTo(0, 0); $('#act').scrollTop = 0; } catch (e) {} };
     const pass = () => {
-      if (done) return; done = true; gencOk = true;
+      if (done) return; done = true; gencOk = true; parkTab = 'big';
       shut(); inp.readOnly = true; form.classList.add('ok'); msg.innerHTML = iki('Correct!', 'Doğru!');
       try { sfx.good(); } catch (e) {}
       [60, 250].forEach(ms => setTimeout(() => { try { window.scrollTo(0, 0); } catch (e) {} }, ms));
@@ -15714,7 +15709,7 @@ function viewPark(kind){
       sfx.hmm(); retrigger(form, 'no'); msg.innerHTML = iki('Try again.', 'Olmadı, bir daha dene.'); inp.value = ''; inp.focus();
     });
     viewActs.pnew = () => { if (done) return; sfx.tap(); gate(document.activeElement === inp); };
-    viewActs.exit = () => { shut(); sfx.tap(); leaveTo('home'); };
+    viewActs.exit = () => { shut(); sfx.tap(); menu(); };
     T.demo = () => { retrigger(inp, 'hop'); };
     // Klavye yalnız çocuk dokunduysa kendiliğinden açılır; ekranı terk edince kapanır.
     if (tapped) try { inp.focus({ preventScroll: true }); } catch (e) {}
@@ -16010,7 +16005,7 @@ function viewPark(kind){
     round();
   }
 
-  /* ========== 11–15 yaş oyunları ========== */
+  /* ========== büyüklerin oyunları ========== */
   const tr = t => `<span lang="tr">${t}</span>`;
   const gz = (inner, cls) => `<div class="act-main"><div class="gz ${cls || ''}">${inner}</div></div>`;
   const okThen = (el, clip, fn) => { sfx.good(); lastWinEl = el; lastWinAt = performance.now(); try { flyStar(); } catch (e) {} after(T.talk([['en', clip]]), fn, 500); };
@@ -16168,21 +16163,6 @@ function viewPark(kind){
   if (!parkOpen()){ go('home'); return; }
   viewActs.exit = () => { sfx.tap(); if (kind && (kind !== 'race' || raceFrom === 'park')) go('park'); else leaveTo('home'); };
   /* ---------- Yarış ---------- */
-  function raceGate(){
-    const b = frame(actBar(''), 'pk-race-act');
-    const a = 6 + Math.floor(Math.random() * 4), c = 5 + Math.floor(Math.random() * 4), ok = a + c;
-    const opts = shuffle([ok, ok + 2, ok - 3]);
-    b.innerHTML = tellHTML() + `<div class="act-main"><div class="rc-card rc-gate" lang="tr"><b>Büyükler için</b>
-      <p>Yarışta çocuğunuz hazır listeden seçtiği bir takma adla haftalık puan tablosunda görünür. Yazışma, mesaj ya da fotoğraf yoktur; ad, yaş ve konum istenmez.</p>
-      <p>Uygulamanın sahibi takma adı, puanı, ne kadar ve hangi oyunları oynadığını görür. 30 gün girilmezse silinir.</p>
-      <p class="rc-q">Devam etmek için: ${a} + ${c} = ?</p>
-      <div class="rc-opts">${opts.map(n => `<button class="rc-btn" data-act="rgate" data-n="${n}">${n}</button>`).join('')}</div></div></div>` + emptyRow;
-    T.bubble(iki('Ask a grown-up!', 'Bir büyüğünü çağır.'));
-    viewActs.rgate = el => {
-      if (+el.dataset.n !== ok){ sfx.hmm(); raceGate(); return; }
-      sfx.tap(); S.race = { ok: 1 }; save(); raceNames();
-    };
-  }
   // Ad tek ekranda, yan yana üç kaydırmalı sütundan seçilir: hayvan, renk, sayı. Yazı yazılmaz.
   // Sütun parmakla kaydırılır; komşuya dokunmak, oklar, fare ve klavye de aynı işi yapar.
   function raceNames(){
@@ -16274,9 +16254,9 @@ function viewPark(kind){
     viewActs.ragain = () => { if (raceLive()) return; sfx.tap(); raceNames(); };
     T.demo = () => pointHand($('.rc-play'));
   }
-  if (kind === 'race'){ const me = raceRec(); if (me && me.name) raceTable(); else if (me && me.ok) raceNames(); else raceGate(); return; }
+  if (kind === 'race'){ const me = raceRec(); if (me && me.name) raceTable(); else raceNames(); return; }
   if (GENC_GAMES.some(x => x.k === kind)){
-    if (!gencOk){ parkTab = 'big'; kind = undefined; menu(); return; }
+    if (!gencOk){ kind = undefined; gate(); return; }
     parkTab = 'big'; ({ t_write, t_order, t_fill, t_match, t_search, t_true })[kind](); return;
   }
   const g = PARK_GAMES.find(x => x.k === kind);
@@ -16293,7 +16273,7 @@ const ACT = {
   story(){ go('story'); },
   market(){ go('market'); },
   pet(){ go('pet'); },
-  park(){ sfx.tap(); go('park'); },
+  park(){ sfx.tap(); parkTab = 'kid'; gencOk = false; go('park'); },
   race(){ sfx.tap(); raceFrom = 'home'; go('park', 'race'); },
   sec(t){ sfx.tap(); go('sec', +t.dataset.k); },
   gback(t){ const k = AGE79() ? -1 : secOf(t.dataset.g); if (k > -1) go('sec', k); else go('home'); },

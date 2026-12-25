@@ -703,6 +703,28 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     assert.equal(await page.isVisible('.topbar'), true);
     await page.screenshot({ path: path.join(SHOTS, 'home-light.png') });
   });
+  await step('Oyun Parkı: “Büyükler için” her dokunuşta soru sorar; geri oku bir önceki ekrana döner', async () => {
+    const back = () => page.click('.act-btn[data-act="exit"]'), kids = () => page.waitForSelector('button.pk-big');
+    await page.click('.door-park'); await kids(); await page.waitForTimeout(600);
+    assert.ok(!/\d+\s*[–-]\s*\d+/.test(await page.innerText('.pk-hub')), 'parkta yaş yazmaz');
+    await page.click('button.pk-big'); await page.waitForSelector('#pk-ans'); await page.waitForTimeout(500);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'pk-ans', 'klavye kendiliğinden açılır');
+    await back(); await kids(); await page.waitForTimeout(600);
+    await page.click('button.pk-big'); await page.waitForSelector('#pk-ans'); await page.waitForTimeout(500);
+    const [a, c, d] = (await page.textContent('.pk-gate-row b')).match(/\d+/g).map(Number);
+    await page.keyboard.type('1'); await page.keyboard.press('Enter'); await page.waitForTimeout(150);
+    assert.equal(await page.inputValue('#pk-ans'), '', 'yanlış cevap açmaz, kutu boşalır');
+    await page.keyboard.type(String(a * c + d));
+    await page.waitForSelector('.gz-menu'); await page.waitForTimeout(600);
+    assert.equal(await page.evaluate(() => document.activeElement.id === 'pk-ans'), false, 'doğru cevapta klavye kapanır');
+    assert.equal(await page.locator('.gz-menu .pk-game').count(), 6);
+    await page.click('.pk-game[data-k="t_write"]'); await page.waitForSelector('.gz'); await page.waitForTimeout(600);
+    await back(); await page.waitForSelector('.gz-menu'); await page.waitForTimeout(600);
+    await back(); await kids(); await page.waitForTimeout(600);
+    await page.click('button.pk-big'); await page.waitForSelector('#pk-ans'); await page.waitForTimeout(500);
+    await back(); await kids(); await page.waitForTimeout(600);
+    await back(); await page.waitForSelector('#groups .door-park'); await page.waitForTimeout(400);
+  });
 
   console.log('Nini’nin Pikniği (ilk oyun, dokun-seç / dokun-bırak, yanlışlarla)');
   await clearSpoken(page);
