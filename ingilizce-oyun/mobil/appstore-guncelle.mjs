@@ -12,6 +12,7 @@ const BUNDLE = 'com.niniingilizce.app';
 const API = 'https://api.appstoreconnect.apple.com';
 const S = JSON.parse(fs.readFileSync(path.join(here, 'surum.json'), 'utf8'));
 const YENI = JSON.parse(fs.readFileSync(path.join(here, 'yenilikler.json'), 'utf8'));   // mağazadaki "Yenilikler" metni
+const META = JSON.parse(fs.readFileSync(path.join(here, 'appstore-metin.json'), 'utf8'));   // açıklama, anahtar kelimeler, inceleme notu
 const say = s => { console.log(s); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '- ' + s + '\n'); };
 
 function token(){
@@ -50,9 +51,19 @@ if (!ver){
 }
 
 for (const L of (await get(`/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`)).data){
-  const t = YENI[L.attributes.locale] || YENI['en-US'];
-  await api('PATCH', `/v1/appStoreVersionLocalizations/${L.id}`, { data: { type: 'appStoreVersionLocalizations', id: L.id, attributes: { whatsNew: t } } });
-  say(`Yenilikler (${L.attributes.locale}) yazıldı`);
+  const t = YENI[L.attributes.locale] || YENI['en-US'], m = META.diller[L.attributes.locale];
+  const metin = m ? { description: m.aciklama, keywords: m.anahtar, promotionalText: m.tanitim, supportUrl: META.destek } : {};
+  await api('PATCH', `/v1/appStoreVersionLocalizations/${L.id}`, { data: { type: 'appStoreVersionLocalizations', id: L.id, attributes: { whatsNew: t, ...metin } } });
+  say(`Yenilikler${m ? ' ve açıklama' : ''} (${L.attributes.locale}) yazıldı`);
+}
+
+// İnceleme notu yeni sürüme göre yazılır; iletişim bilgilerine dokunulmaz.
+{
+  let d = null; try { d = (await get(`/v1/appStoreVersions/${ver.id}/appStoreReviewDetail`)).data; } catch (e) { if (!/404/.test(e.message)) throw e; }
+  if (d && d.attributes.notes !== META.inceleme_notu){
+    await api('PATCH', `/v1/appStoreReviewDetails/${d.id}`, { data: { type: 'appStoreReviewDetails', id: d.id, attributes: { notes: META.inceleme_notu } } });
+    say('İnceleme notu yazıldı');
+  } else say(`İnceleme notu: ${d ? 'zaten güncel' : 'kayıt yok'}`);
 }
 
 // Ekran görüntüleri: mobil/magaza-gorselleri klasöründekiler yeni sürümün ana dildeki sayfasına yazılır (dosya adı aynı olsa da yenilenir).

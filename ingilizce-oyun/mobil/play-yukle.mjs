@@ -42,6 +42,7 @@ const edit = await api('POST', '/edits', {});
 if (MODE === 'kontrol'){
   const tracks = (await api('GET', `/edits/${edit.id}/tracks`)).tracks || [];
   tracks.forEach(t => say(`kanal ${t.track}: ` + ((t.releases || []).map(r => `${r.name || ''} [${(r.versionCodes || []).join(',')}] ${r.status}`).join(' · ') || 'boş')));
+  for (const l of (await api('GET', `/edits/${edit.id}/listings`)).listings || []) console.log(`→ mağaza yazısı ${l.language}: ad "${l.title}" · kısa "${l.shortDescription}"\n` + String(l.fullDescription || '').split('\n').map(x => '→ ' + x).join('\n'));
   await api('DELETE', `/edits/${edit.id}`);
   say('Anahtar çalışıyor, uygulamaya erişim var. Hiçbir şey değiştirilmedi.');
   process.exit(0);
