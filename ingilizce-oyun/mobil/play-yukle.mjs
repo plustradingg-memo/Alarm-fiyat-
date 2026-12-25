@@ -59,6 +59,17 @@ else {
 if (String(up.versionCode) !== String(S.derleme)) throw new Error(`Yüklenen paketin sürüm kodu ${up.versionCode}, beklenen ${S.derleme}`);
 const notes = [['tr-TR', YENI.tr], ['en-US', YENI['en-US']]].filter(x => x[1]).map(([language, text]) => ({ language, text: text.slice(0, 500) }));
 await api('PUT', `/edits/${edit.id}/tracks/${TRACK}`, { track: TRACK, releases: [{ name: `${S.surum} (${S.derleme})`, versionCodes: [String(up.versionCode)], status: 'completed', releaseNotes: notes }] });
+// Uzun açıklama (mobil/play-metin.json): mağazada olan dillerde, aynı gönderimde değişir; ad ve kısa açıklamaya dokunulmaz.
+{
+  const METIN = JSON.parse(fs.readFileSync(path.join(here, 'play-metin.json'), 'utf8'));
+  for (const l of (await api('GET', `/edits/${edit.id}/listings`)).listings || []){
+    const t = METIN[l.language];
+    if (!t || t === l.fullDescription) continue;
+    if (t.length > 4000) throw new Error(`Google Play açıklaması çok uzun (${l.language}): ${t.length}`);
+    await api('PATCH', `/edits/${edit.id}/listings/${l.language}`, { fullDescription: t });
+    say(`Google Play açıklaması yenilendi (${l.language})`);
+  }
+}
 // Mağaza görselleri: simge, kapak ve telefon ekran görüntüleri (mobil/magaza-gorselleri). Aynı gönderimde değişir; biri yüklenemezse hiçbir şey gönderilmez.
 {
   const G = new URL('./magaza-gorselleri/', import.meta.url), TEL = new URL('google-play-telefon/', G);
