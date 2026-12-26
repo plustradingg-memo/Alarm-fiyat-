@@ -5,72 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9117,
-   "k": "Hay!",
-   "t": "Hay!",
-   "stil": "nini",
-   "paket": "extra",
-   "ucretsiz_deneme": 2
-  },
-  {
-   "n": 9224,
-   "k": "Happy Bayram!",
-   "t": "Happy Bayram!",
-   "stil": "nini",
-   "paket": "more3",
-   "ek": "Pronunciation: 'Bayram' is a Turkish word for a holiday, said BYE-rahm (first syllable like 'bye', second like 'rahm'), stress on the first syllable.",
-   "ucretsiz_deneme": 2
-  },
-  {
-   "n": 9312,
-   "k": "A rabbit can hop!",
-   "t": "A rabbit can hop!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9313,
-   "k": "A bird can fly!",
-   "t": "A bird can fly!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9314,
-   "k": "You can ride a bike!",
-   "t": "You can ride a bike!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9315,
-   "k": "You can draw!",
-   "t": "You can draw!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9316,
-   "k": "The princess has a crown.",
-   "t": "The princess has a crown.",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9317,
-   "k": "The prince has a horse.",
-   "t": "The prince has a horse.",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9318,
-   "k": "They live in a castle.",
-   "t": "They live in a castle.",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
    "n": 9319,
    "k": "The dragon is big.",
    "t": "The dragon is big.",
@@ -811,6 +745,31 @@
    "t": "Find the city!",
    "stil": "nini",
    "paket": "more4"
+  },
+  {
+   "n": 9117,
+   "k": "Hay!",
+   "t": "Hay!",
+   "stil": "nini",
+   "paket": "extra",
+   "ucretsiz_deneme": 3
+  },
+  {
+   "n": 9224,
+   "k": "Happy Bayram!",
+   "t": "Happy Bayram!",
+   "stil": "nini",
+   "paket": "more3",
+   "ek": "Pronunciation: 'Bayram' is a Turkish word for a holiday, said BYE-rahm (first syllable like 'bye', second like 'rahm'), stress on the first syllable.",
+   "ucretsiz_deneme": 3
+  },
+  {
+   "n": 9313,
+   "k": "A bird can fly!",
+   "t": "A bird can fly!",
+   "stil": "nini",
+   "paket": "more4",
+   "ucretsiz_deneme": 1
   }
  ],
  "birakilan": []
