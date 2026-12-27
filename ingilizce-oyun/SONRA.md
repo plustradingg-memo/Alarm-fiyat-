@@ -24,6 +24,14 @@
 - **Bu denetimde yeniden kesilen 3 ses:** /j/ (bazen "d" ile karışıyordu, "juice" kelimesinden), /u/ (çok kısaydı, "Bus!" kelimesinden), /th/ (bazen "f" ile karışıyordu, "birthday", "three" ve "healthy" kelimelerindeki th'den; hâlâ en zayıfı bu: 24 ortamın hepsinde doğru, ortalama %88). Diğer kayıtlar bayt bayt aynı kaldı.
 - **Bekleyen:** Okuma 3 (sh, ch, th) ve Okuma 4 (c, j, w, y, x, o, u) "Oyna" sırasına, quize ve seviye yüzdesine henüz girmiyor (`OKUMA_ZOR` listesi). Artık sesler engel değil; liste boşaltılınca oynayan çocukların seviye yüzdesi de değişeceği için önce kullanıcıya sorulur.
 
+## İsimsiz ölçüm: süre ve çıkış ekranı (27.12.2026)
+
+- **Neden:** Sahibi “indirenler ne kadar vakit geçiriyor, nerede sıkılıp çıkıyor” diye sordu; uygulama bunu ölçmüyordu.
+- **Yeni olaylar (panelde kendi kartlarında çıkar):** `sure` (0-1dk … 40dk-ust), `cikis` (ana-sayfa, konu, durak, durak-bitti, oyun-parki, dostum, uyku-masali, quiz, ebeveyn), `cikis_yer` (konu, durak ya da oyun adı). İlk açılış gününde aynıları `ilk_sure`, `ilk_cikis`, `ilk_cikis_yer` olarak ayrıca sayılır: yeni indirenlerin nerede bıraktığı buradan okunur.
+- **Okurken dikkat:** Sayı kişi değil, giriş sayısıdır; araya giren telefon görüşmesi tek girişi ikiye böler. 5 saniyeden kısa bakışlar sayılmaz. `durak-bitti` ile çıkmak iyi, `durak` ile çıkmak yarıda bırakmaktır.
+- Kimlik gönderilmez; ebeveyn “İsimsiz kullanım sayıları”nı kapatınca bunlar da durur. Gizlilik sayfası iki dilde güncellendi.
+- **Test notu:** Sayfa `file://` ile açılınca Chromium ağır yükte yenilemeden sonra localStorage'ı boş verebiliyor (uygulamasız düz dosyada da olur, http'de olmaz). `openPage` bunu tanıyıp kaydı geri yazar; uygulama kaydı kendisi silerse test yine düşer.
+
 ## Sürüm 1.2.1 (25.12.2026)
 
 - **Ne değişti:** /j/, /u/ ve /th/ sesleri; bir de yavaş telefonda duraktan çıkıp hemen başka durak açınca o durağın kendi kendine kapanması düzeltildi.

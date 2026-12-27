@@ -67,6 +67,18 @@ async function openPage(browser, { viewport = { width: 375, height: 667 }, dark 
   page.on('pageerror', e => page.__errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') page.__errors.push('console: ' + m.text()); else if (m.type() === 'debug' && m.text().startsWith('__say__')) SAID_ALL.add(m.text().slice(7)); });
   page.on('request', r => page.__requests.push(r.url()));
+  // Test sayfası dosyadan (file://) açılır; ağır yükte Chromium bu sayfalarda yenilemeden sonra localStorage'ı boş veriyor (27.12.2026: uygulamasız düz
+  // dosyada 69'da 23, http adresinde 0). Kayıt daha hiçbir kod çalışmadan boşsa geri yazılıp yeniden yenilenir; kaydı uygulama silerse test yine düşer.
+  await page.addInitScript(() => { try { window.__ilkKayit = (localStorage.getItem('bubu-english-v1') || '').length; } catch (e) {} });
+  const yenile = page.reload.bind(page);
+  page.reload = async o => {
+    const once = await page.evaluate(() => Object.assign({}, localStorage)).catch(() => ({}));
+    for (let n = 0; ; n++){
+      const r = await yenile(o);
+      if (!once['bubu-english-v1'] || n > 8 || await page.evaluate(() => window.__ilkKayit)) return r;
+      await page.evaluate(k => { localStorage.clear(); Object.keys(k).forEach(x => localStorage.setItem(x, k[x])); }, once); await page.waitForTimeout(300);
+    }
+  };
   await page.addInitScript(fakeSpeech, { tr, en });
   if (/r79/.test(process.env.E2E_ONLY || '')) await page.addInitScript(() => { window.__yas79 = true; });
   if (save) await page.addInitScript(s => { if (window.name !== 'bubu-seeded'){ localStorage.setItem('bubu-english-v1', JSON.stringify(s)); window.name = 'bubu-seeded'; } }, save);
@@ -1731,12 +1743,23 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await sc.reload(); await sc.waitForTimeout(4600);
       ev = await flat();
       assert.ok(!ev.some(x => /^(gun|yeni):/.test(x)), 'aynı gün ikinci açılış sayılmaz: ' + ev.join(','));
+      // Çıkışta kalınan süre (aralık) ve çıkılan ekran; ilk gün ayrıca sayılır, 5 saniyeden kısa bakış sayılmaz.
+      const git = async (ekran, bekle) => { const n = (await flat()).length; await sc.evaluate(ekran); await sc.waitForTimeout(bekle); await sc.evaluate(() => { const g = d => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => d }); document.dispatchEvent(new Event('visibilitychange')); }; g(true); g(false); }); return (await flat()).slice(n); };
+      ev = await git(() => { window.__bubu.go('park', 'pop'); }, 5400);
+      for (const want of ['sure:0-1dk', 'cikis:oyun-parki', 'cikis_yer:pop', 'ilk_sure:0-1dk', 'ilk_cikis:oyun-parki', 'ilk_cikis_yer:pop']) assert.ok(ev.includes(want), want + ' yok: ' + ev.join(','));
+      ev = await git(() => { window.__bubu.go('home'); }, 300);
+      assert.ok(!ev.some(x => /cikis|sure/.test(x)), 'kısa bakış sayılmaz: ' + ev.join(','));
+      ev = await git(() => { const o = JSON.parse(localStorage.getItem('bubu-english-v1-sayac')); o.ilk = '2026-1-1'; localStorage.setItem('bubu-english-v1-sayac', JSON.stringify(o)); window.__bubu.go('stop', window.__bubu.path.findIndex(s => s.id === 'greet1')); }, 5400);
+      assert.ok(ev.includes('cikis:durak') && ev.includes('cikis_yer:greet1'), ev.join(','));
+      assert.ok(!ev.some(x => /^ilk_/.test(x)), 'ilk günden sonra "ilk" sayılmaz: ' + ev.join(','));
+      await sc.evaluate(() => window.__bubu.go('home'));
       await sc.evaluate(() => window.__bubu.settings()); await sc.waitForSelector('.settings-modal'); await sc.waitForTimeout(450);
       assert.match(await sc.locator('.settings-modal').innerText(), /İsimsiz kullanım sayıları/);
       await tap(sc, '[data-act="set"][data-k="stat"][data-v="false"]'); await sc.waitForTimeout(200);
       await tap(sc, '.settings-modal [data-act="close"]'); await sc.waitForTimeout(300);
       const n0 = await sc.evaluate(() => window.__bubu.sayac.sent.length);
       await sc.evaluate(() => { window.__bubu.go('home'); window.__bubu.go('group', 'colors'); window.__bubu.sayac.gonder(); });
+      assert.deepEqual(await git(() => { window.__bubu.go('home'); }, 5400), [], 'kapalıyken çıkış da sayılmaz');
       assert.equal(await sc.evaluate(() => window.__bubu.sayac.sent.length), n0, 'kapalıyken hiçbir şey sıraya yazılmaz');
       assert.equal(sc.__requests.filter(u => /supabase\.co/.test(u)).length, 0);
       assert.deepEqual(sc.__errors, []);

@@ -4247,7 +4247,23 @@ const SAYAC = (() => {
     yaz(o);
     if (q.length && !timer) timer = setTimeout(gonder, 4000);
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) gonder(); });
+  // Uygulamadan her çıkışta: kaç dakika açık kaldığı (yalnızca aralık) ve hangi ekranda çıkıldığı. İlk gün ayrıca sayılır ("ilk_…"):
+  // yeni indirenlerin nerede bıraktığı görülür. Çıkış anında gönderilir; hiç dönmeyen kullanıcı da böylece sayılır.
+  const ARALIK = [[1, '0-1dk'], [3, '1-3dk'], [5, '3-5dk'], [10, '5-10dk'], [20, '10-20dk'], [40, '20-40dk']];
+  let acik = document.hidden ? 0 : performance.now();
+  function cikis(){
+    const ms = acik ? performance.now() - acik : 0; acik = 0;
+    if (ms < 5000 || kapali()) return;                       // 5 saniyeden kısa bakışlar sayılmaz
+    const dk = ms / 60000, a = ARALIK.find(x => dk < x[0]), y = ekranYeri(), t = new Date();
+    const on = durum().ilk === t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate() ? ['', 'ilk_'] : [''];
+    on.forEach(p => { say(p + 'sure', a ? a[1] : '40dk-ust'); say(p + 'cikis', y[0]); if (y[1]) say(p + 'cikis_yer', y[1]); });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden){ acik = performance.now(); return; }
+    cikis();
+    if (navigator.onLine === false && !deneme && q.length){ clearTimeout(timer); timer = 0; sakla(q.splice(0)); return; }      // internet yok: sonraki açılışta gider
+    gonder();
+  });
   return { basla, say, gonder, sent, kapat(){ q.length = 0; const o = durum(); o.q = []; yaz(o); } };
 })();
 const pkey = id => STORE_KEY + ':' + id;
@@ -5578,6 +5594,21 @@ let current = { name:'home' };
 let cleanup = null;
 let viewActs = {};
 let lastUnit = false;      // okul ünitesi oyunundan çıkınca ünite sayfasına dönülür
+// Çocuk şu an hangi ekranda? [ekran, yer] — yalnızca isimsiz çıkış sayacı için (ör. ['durak', 'animals2'], ['oyun-parki', 'pop']).
+function ekranYeri(){
+  const n = current.name, a = current.arg, ad = v => String(v == null ? '' : v).replace(/_/g, '-');
+  const tur = t => { const s = PATH.find(x => x.type === t); return s ? ad(s.id) : ''; };
+  if (!modalRoot.hidden && $('.settings-modal')) return ['ebeveyn', ''];
+  if (DARK.on) return ['uyku-masali', PATH[a] ? ad(PATH[a].id) : ''];
+  if (n === 'stop' || n === 'story' || n === 'market')
+    return [$('.done-main') ? 'durak-bitti' : 'durak', n !== 'stop' ? tur(n) : PATH[a] ? ad(PATH[a].id) : ad(a)];
+  if (n === 'group' || n === 'unit') return ['konu', n === 'unit' ? 'unite' : ad(a)];
+  if (n === 'park') return ['oyun-parki', ad(a)];
+  if (n === 'pet') return ['dostum', ''];
+  if (n === 'knows') return ['quiz', ''];
+  return ['ana-sayfa', n === 'sec' ? 'baslik-' + ad(a) : ''];
+}
+
 function go(name, arg){
   // Karanlıkta dinleme yalnızca uyku masallarında sürer; başka bir yere gidilince ekran aydınlanır.
   if ((DARK.on || $('#dark-veil')) && !(name === 'stop' && PATH[arg] && PATH[arg].story && PATH[arg].story.calm)) darkOff();
