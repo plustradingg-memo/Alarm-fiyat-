@@ -220,7 +220,8 @@ jobs:
 
   ios:
     needs: karar
-    runs-on: macos-latest
+    # Xcode 27 (iOS 27 SDK): Nisan 2027'den sonra Apple yalnızca bununla derlenen paketleri alıyor (ITMS-90725).
+    runs-on: xcode-27
     timeout-minutes: 45
     defaults:
       run:
@@ -270,6 +271,9 @@ jobs:
           I=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$P")
           echo "Arşiv: $I $V ($B)"
           [ "$V" = "${{ steps.d.outputs.surum }}" ] && [ "$B" = "${{ steps.d.outputs.derleme }}" ]
+          SDK=$(/usr/libexec/PlistBuddy -c "Print DTPlatformVersion" "$P")
+          echo "iOS SDK: $SDK"
+          [ "${SDK%%.*}" -ge 27 ] || { echo "::error::Paket iOS $SDK SDK ile derlendi; en az 27 gerekli."; exit 1; }
           du -sh "$X/Products/Applications/App.app"
 
       - name: İmzala ve TestFlight'a yükle
