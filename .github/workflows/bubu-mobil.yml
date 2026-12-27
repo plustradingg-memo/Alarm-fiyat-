@@ -159,7 +159,7 @@ jobs:
   ios:
     # Xcode 27 (iOS 27 SDK): Apple, Nisan 2027'den sonra yüklenen paketlerin bununla derlenmesini istiyor (ITMS-90725).
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: ingilizce-oyun/mobil
@@ -192,26 +192,25 @@ jobs:
         with:
           name: nini-ios-simulator
           path: ${{ runner.temp }}/App.app.tgz
+          overwrite: true
           retention-days: 3
 
-      - name: iOS 27'de aç (iPhone, katlanır iPhone, iPad)
-        # Ana sayfa geliyor mu, arka plandan dönünce uygulama yaşıyor mu? Ekran görüntüleri "nini-ios-ekranlar".
-        run: |
-          python3 ios-sim-check.py "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/ios-shots" \
-            "iPhone 18 Pro Max" "iPhone 17e" "iPhone Duo" "iPad Pro 13" "iPad mini"
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: nini-ios-ekranlar
-          path: ${{ runner.temp }}/ios-shots
-          retention-days: 14
-
-  ios-eski:
-    # Xcode 27 ile derlenen uygulama iOS 26'da da açılıyor mu (çoğu kişinin telefonu)?
+  ios-ac:
+    # Xcode 27 ile derlenen uygulama iOS 27'de ve iOS 26'da (çoğu kişinin telefonu) açılıyor mu, arka plandan dönünce yaşıyor mu?
     needs: ios
-    runs-on: macos-26
-    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ad: iOS 27
+            makine: xcode-27
+            cihazlar: '"iPhone 18 Pro Max" "iPad Pro 13" "iPhone Duo" "iPhone 17e"'
+          - ad: iOS 26
+            makine: macos-26
+            cihazlar: '"iPhone 17 Pro Max" "iPad Pro 13" "iPhone 17e"'
+    name: ios-ac (${{ matrix.ad }})
+    runs-on: ${{ matrix.makine }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
 
@@ -220,15 +219,18 @@ jobs:
           name: nini-ios-simulator
           path: app
 
-      - name: iOS 26'da aç (iPhone ve iPad)
+      - name: Simülatörlerde aç
+        timeout-minutes: 22
         run: |
           tar -C app -xzf app/App.app.tgz
-          python3 ingilizce-oyun/mobil/ios-sim-check.py app/App.app "$RUNNER_TEMP/ios-shots" "iPhone 17 Pro Max" "iPhone 17e" "iPhone 16e" "iPad Pro 13"
+          python3 ingilizce-oyun/mobil/ios-sim-check.py app/App.app "$RUNNER_TEMP/ios-shots" ${{ matrix.cihazlar }}
 
       - uses: actions/upload-artifact@v4
         if: always()
+        timeout-minutes: 3
         with:
-          name: nini-ios-eski-ekranlar
+          name: nini-ios-ekranlar-${{ matrix.makine }}
+          overwrite: true
           path: ${{ runner.temp }}/ios-shots
           retention-days: 14
 

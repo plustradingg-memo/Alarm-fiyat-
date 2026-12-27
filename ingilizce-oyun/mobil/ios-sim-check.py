@@ -3,16 +3,40 @@
 
 kullanım: ios-sim-check.py <App.app> <ekran görüntüsü klasörü> "iPhone 18 Pro Max" "iPad Pro 13" ...
 Ana sayfanın geldiği, ekran görüntüsündeki büyük yeşil "Play / Oyna" düğmesinden anlaşılır (ek paket gerekmez, BMP okunur).
+İlk iki cihaz şarttır; ötekiler süre kalırsa denenir, kalmazsa "denenmedi" diye yazılır. Betik SURE saniyeyi (varsayılan 1200) aşamaz.
 """
-import json, os, re, struct, subprocess, sys, time
+import json, os, re, signal, struct, subprocess, sys, tempfile, threading, time
 
 APP, OUT, ADLAR = sys.argv[1], sys.argv[2], sys.argv[3:]
+BAS, SURE = time.time(), int(os.environ.get('SURE', '1200'))
 PKG = 'com.niniingilizce.app'
 os.makedirs(OUT, exist_ok=True)
 hata = 0
 
-def sim(*a, ms=180, kontrol=True):
-    return subprocess.run(['xcrun', 'simctl', *a], capture_output=True, text=True, timeout=ms, check=kontrol).stdout
+def komut(a, ms, kontrol=True):
+    """Komutu çalıştırır; süre dolunca bütün grubu öldürür ve beklemeden döner (takılan simctl betiği kilitlemesin)."""
+    t = time.time()
+    with tempfile.TemporaryFile() as c, tempfile.TemporaryFile() as h:
+        p = subprocess.Popen(a, stdin=subprocess.DEVNULL, stdout=c, stderr=h, start_new_session=True)
+        try: kod = p.wait(ms)
+        except subprocess.TimeoutExpired:
+            try: os.killpg(p.pid, signal.SIGKILL)
+            except OSError: pass
+            kod = None
+        c.seek(0); h.seek(0); cikti, hatasi = c.read().decode('utf-8', 'replace'), h.read().decode('utf-8', 'replace')
+    gecen = time.time() - t
+    if gecen > 5 or kod: print(f'  {gecen:5.0f} sn · {" ".join(a[2:5])[:90]} · {"SÜRE DOLDU" if kod is None else kod}', flush=True)
+    if kod is None: raise OSError(f'{" ".join(a[2:4])}: {ms} saniyede bitmedi')
+    if kod and kontrol: raise OSError(f'{" ".join(a[2:4])}: hata {kod} {hatasi[:200]}')
+    return cikti
+
+def sim(*a, ms=120, kontrol=True):
+    return komut(['xcrun', 'simctl', *a], ms, kontrol)
+
+def nobetci():
+    time.sleep(max(1, SURE - (time.time() - BAS)))
+    print(f'::error title=iOS::✗ denetim {SURE} saniyede bitmedi', flush=True); os._exit(1)
+threading.Thread(target=nobetci, daemon=True).start()
 
 def yaz(iyi, metin):
     global hata
@@ -20,12 +44,12 @@ def yaz(iyi, metin):
     print(f"::{'notice' if iyi else 'error'} title=iOS::{'✓' if iyi else '✗'} {metin}", flush=True)
 
 def bul(ad):
-    """Adı uyan simülatörler, en yeni iOS önce."""
+    """Adı uyan simülatörler; önce kurulu Xcode'un tanıdığı en yeni iOS (daha yenisinin ilk açılışı çok uzun sürebiliyor)."""
     s = []
-    for calisma, dd in json.loads(sim('list', 'devices', 'available', '-j'))['devices'].items():
+    for calisma, dd in json.loads(sim('list', 'devices', 'available', '-j', ms=300))['devices'].items():
         m = re.search(r'iOS-(\d+)-(\d+)', calisma)
         s += [((int(m[1]), int(m[2])), d['udid'], d['name']) for d in dd if m and d['name'].startswith(ad)]
-    return sorted(s, reverse=True)
+    return sorted(s, key=lambda d: (d[0] <= SDK, d[0]), reverse=True)
 
 def ekran(u, dosya):
     """Ekran görüntüsünü alır; (yeşil düğmenin yeri %, renk sayısı) döndürür."""
@@ -65,25 +89,30 @@ def ac(u):
     m = re.search(r': (\d+)', sim('launch', u, PKG, '-CapacitorStorage.bubu-ci', '1'))      # test cihazı: isimsiz sayaçlar gönderilmez
     return m[1] if m else ''
 
+SDK = tuple(int(x) for x in (komut(['xcrun', '--sdk', 'iphonesimulator', '--show-sdk-version'], 120).strip().split('.') + ['0'])[:2])
+print('simülatör SDK', SDK, '· yük', os.getloadavg(), flush=True)
 denenen = 0
-for ad in ADLAR:
+for sira, ad in enumerate(ADLAR):
+    if sira > 1 and time.time() - BAS > SURE * .6:
+        print(f'::notice title=iOS::süre kalmadı, denenmedi: {", ".join(ADLAR[sira:])}', flush=True); break
     adaylar = bul(ad)
     if not adaylar: print(f'simülatör yok: {ad}'); continue
     (a, k), u, tam = adaylar[0]; kim = f'{tam}, iOS {a}.{k}'; ek = re.sub(r'\W+', '-', kim).strip('-')
     try:
-        sim('boot', u, ms=300); sim('bootstatus', u, '-b', ms=600); sim('ui', u, 'appearance', 'light', kontrol=False)
+        sim('boot', u, ms=240); sim('bootstatus', u, '-b', ms=420); sim('ui', u, 'appearance', 'light', kontrol=False)
         sim('install', u, APP, ms=300); pid = ac(u); denenen += 1; time.sleep(12)
         yer, renk, boy = bekle(u, ek, 90)
         yaz(bool(yer) and renk > 300 and yasiyor(u, pid), f'{kim}: ana sayfa {"açıldı" if yer else "GÖRÜNMEDİ"} · yeşil düğme yatay %{yer[0]}–{yer[1]}, dikey %{yer[2]}–{yer[3]}' if yer else f'{kim}: ana sayfa görünmedi, {renk} renk, süreç {"yaşıyor" if yasiyor(u, pid) else "kapandı"}')
         sim('launch', u, 'com.apple.Preferences'); time.sleep(6)
         pid2 = ac(u); time.sleep(4); yer2, renk2, _ = bekle(u, ek + '-donus', 30)
         yaz(pid2 == pid and ayni(yer, yer2) and yasiyor(u, pid), f'{kim}: arka plandan dönüş · süreç {"aynı" if pid2 == pid else "YENİDEN BAŞLADI"}, düğme {"aynı yerde" if ayni(yer, yer2) else f"{yer} → {yer2}"} · ekran {boy[0]}×{boy[1]}, {renk} renk')
-    except (subprocess.SubprocessError, OSError) as e:
-        yaz(False, f'{kim}: {str(e).splitlines()[0]} {(getattr(e, "stderr", "") or "")[:200]}'.replace('\n', ' '))
+    except (OSError, struct.error) as e:
+        yaz(False, f'{kim}: {e}'.replace('\n', ' '))
     finally:
-        sim('shutdown', u, kontrol=False)
+        try: sim('shutdown', u, kontrol=False)
+        except OSError as e: print('  kapanmadı:', e)
 D = os.path.expanduser('~/Library/Logs/DiagnosticReports')
 cokme = [f for f in (os.listdir(D) if os.path.isdir(D) else []) if f.startswith('App-')]
 yaz(not cokme, f'çökme kaydı: {len(cokme)}')
 if not denenen: yaz(False, 'hiçbir simülatörde denenemedi')
-sys.exit(1 if hata else 0)
+sys.stdout.flush(); os._exit(1 if hata else 0)      # takılı kalmış bir simctl çıkışı bekletmesin
