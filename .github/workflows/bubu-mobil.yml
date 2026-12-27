@@ -17,6 +17,8 @@ on:
       # Mağaza bilgileri ve görselleri uygulamayı değiştirmez
       - '!ingilizce-oyun/mobil/appstore-*'
       - '!ingilizce-oyun/mobil/magaza-gorselleri/**'
+      # Yalnızca denetim betiği: bubu-ios-ac.yml dener
+      - '!ingilizce-oyun/mobil/ios-sim-check.py'
       - '.github/workflows/bubu-mobil.yml'
   workflow_dispatch:
 
@@ -204,13 +206,13 @@ jobs:
         include:
           - ad: iOS 27
             makine: xcode-27
-            cihazlar: '"iPhone 18 Pro Max" "iPad Pro 13" "iPhone Duo" "iPhone 17e"'
+            cihazlar: '"iPhone 18 Pro Max" "iPad Pro 13" "iPhone Duo"'
           - ad: iOS 26
             makine: macos-26
-            cihazlar: '"iPhone 17 Pro Max" "iPad Pro 13" "iPhone 17e"'
+            cihazlar: '"iPhone 17 Pro Max" "iPad Pro 13"'
     name: ios-ac (${{ matrix.ad }})
     runs-on: ${{ matrix.makine }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 

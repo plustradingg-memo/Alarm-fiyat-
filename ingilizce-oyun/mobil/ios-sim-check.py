@@ -33,9 +33,23 @@ def komut(a, ms, kontrol=True):
 def sim(*a, ms=120, kontrol=True):
     return komut(['xcrun', 'simctl', *a], ms, kontrol)
 
+def makine(ne):
+    # makine ne durumda? (yük, bellek, en çok çalışan işler): takılırsa nedeni kayıtta görünsün
+    print(f'· {time.time() - BAS:4.0f}. sn · {ne} · yük {os.getloadavg()[0]:.1f}', flush=True)
+    try:
+        b = [x for x in komut(['top', '-l', '1', '-n', '0'], 30, False).splitlines() if x.startswith(('CPU usage', 'PhysMem', 'VM:'))]
+        print('   ' + '\n   '.join(b + [x[:110] for x in komut(['ps', '-Aro', 'pcpu,rss,comm'], 30, False).splitlines()[:8]]), flush=True)
+    except OSError as e: print('  ', e, flush=True)
+
+def kapat():
+    # simülatörler açık kalırsa makine işin geri kalanında (kayıt yükleme) sürünüyor
+    for a in (['xcrun', 'simctl', 'shutdown', 'all'], ['pkill', '-9', '-f', 'CoreSimulator'], ['pkill', '-9', '-x', 'Simulator']):
+        try: komut(a, 60, False)
+        except OSError as e: print('  ', e, flush=True)
+
 def nobetci():
     time.sleep(max(1, SURE - (time.time() - BAS)))
-    print(f'::error title=iOS::✗ denetim {SURE} saniyede bitmedi', flush=True); os._exit(1)
+    print(f'::error title=iOS::✗ denetim {SURE} saniyede bitmedi', flush=True); kapat(); os._exit(1)
 threading.Thread(target=nobetci, daemon=True).start()
 
 def yaz(iyi, metin):
@@ -90,7 +104,7 @@ def ac(u):
     return m[1] if m else ''
 
 SDK = tuple(int(x) for x in (komut(['xcrun', '--sdk', 'iphonesimulator', '--show-sdk-version'], 120).strip().split('.') + ['0'])[:2])
-print('simülatör SDK', SDK, '· yük', os.getloadavg(), flush=True)
+print('simülatör SDK', SDK, flush=True); makine('başlangıç')
 denenen = 0
 for sira, ad in enumerate(ADLAR):
     if sira > 1 and time.time() - BAS > SURE * .6:
@@ -99,9 +113,9 @@ for sira, ad in enumerate(ADLAR):
     if not adaylar: print(f'simülatör yok: {ad}'); continue
     (a, k), u, tam = adaylar[0]; kim = f'{tam}, iOS {a}.{k}'; ek = re.sub(r'\W+', '-', kim).strip('-')
     try:
-        sim('boot', u, ms=240); sim('bootstatus', u, '-b', ms=420); sim('ui', u, 'appearance', 'light', kontrol=False)
+        sim('boot', u, ms=240); sim('bootstatus', u, '-b', ms=420); sim('ui', u, 'appearance', 'light', kontrol=False); makine(kim + ' açıldı')
         sim('install', u, APP, ms=300); pid = ac(u); denenen += 1; time.sleep(12)
-        yer, renk, boy = bekle(u, ek, 90)
+        yer, renk, boy = bekle(u, ek, 90); makine(kim + ' uygulama')
         yaz(bool(yer) and renk > 300 and yasiyor(u, pid), f'{kim}: ana sayfa {"açıldı" if yer else "GÖRÜNMEDİ"} · yeşil düğme yatay %{yer[0]}–{yer[1]}, dikey %{yer[2]}–{yer[3]}' if yer else f'{kim}: ana sayfa görünmedi, {renk} renk, süreç {"yaşıyor" if yasiyor(u, pid) else "kapandı"}')
         sim('launch', u, 'com.apple.Preferences'); time.sleep(6)
         pid2 = ac(u); time.sleep(4); yer2, renk2, _ = bekle(u, ek + '-donus', 30)
@@ -115,4 +129,4 @@ D = os.path.expanduser('~/Library/Logs/DiagnosticReports')
 cokme = [f for f in (os.listdir(D) if os.path.isdir(D) else []) if f.startswith('App-')]
 yaz(not cokme, f'çökme kaydı: {len(cokme)}')
 if not denenen: yaz(False, 'hiçbir simülatörde denenemedi')
-sys.stdout.flush(); os._exit(1 if hata else 0)      # takılı kalmış bir simctl çıkışı bekletmesin
+makine('bitti'); kapat(); sys.stdout.flush(); os._exit(1 if hata else 0)      # takılı kalmış bir simctl çıkışı bekletmesin
