@@ -14,7 +14,7 @@ const [apk, out = 'emu-shots'] = process.argv.slice(2);
 const PKG = 'com.niniingilizce.app';
 fs.mkdirSync(out, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8' });
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', timeout: 180000 });
 const results = [];
 const note = (level, msg) => console.log(`::${level} title=Emülatör${level === 'error' ? ' HATA' : ''}::${String(msg).replace(/\r?\n/g, ' ').slice(0, 900)}`);
 // GitHub bir adımda en çok 10 bilgi notu gösterir: geçen denetimler sonda tek notta toplanır, hatalar hemen yazılır.
@@ -85,9 +85,25 @@ let dev = null, page = null;
 const errors = [];
 const shot = async name => { try { fs.writeFileSync(path.join(out, name + '.png'), await dev.screenshot()); } catch (e) { note('warning', `ekran görüntüsü alınamadı (${name}): ${e.message.split('\n')[0]}`); } };
 
+// Emülatöre bağlanma bazen hiç yanıt vermiyor (27.12.2026: Android 14 ve 15 denemesi, uygulama kurulmadan 28 dakika asılı kaldı).
+// Süre sınırı konur; yanıt gelmezse adb yeniden başlatılıp bir daha denenir.
+const sureli = (p, ms, ne) => { let t = 0; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error(`${ne} ${ms / 1000} sn içinde gelmedi`)), ms); })]).finally(() => clearTimeout(t)); };
+async function baglan(){
+  for (let k = 1; k <= 4; k++){
+    try {
+      const [d] = await sureli(_android.devices(), 45000, 'cihaz listesi');
+      if (d){ await sureli(d.shell('echo hazir'), 20000, 'cihaz yanıtı'); return d; }
+      throw new Error('cihaz listesi boş');
+    } catch (e) { note('warning', `emülatöre bağlanma ${k}. deneme olmadı: ${e.message.split('\n')[0]}`); }
+    for (const a of [['kill-server'], ['start-server'], ['wait-for-device']]) try { execFileSync('adb', a, { timeout: 60000, stdio: 'ignore' }); } catch (e) {}
+    await sleep(3000);
+  }
+  return null;
+}
+
 // --- açılış: cihaz, kurulum, WebView bağlantısı ---
 try {
-  [dev] = await _android.devices();
+  dev = await baglan();
   if (!dev) throw new Error('emülatör bulunamadı');
   let wvInfo = null; try { wvInfo = adb('shell', 'dumpsys', 'webviewupdate').match(/Current WebView package \(name, version\): \(([^)]*)\)/); } catch (e) {}
   note('notice', `cihaz: ${await dev.model()}, Android ${adb('shell', 'getprop', 'ro.build.version.release').trim()}, WebView ${wvInfo ? wvInfo[1] : 'bilinmiyor'}`);
