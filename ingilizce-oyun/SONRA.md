@@ -24,6 +24,12 @@
 - **Bu denetimde yeniden kesilen 3 ses:** /j/ (bazen "d" ile karışıyordu, "juice" kelimesinden), /u/ (çok kısaydı, "Bus!" kelimesinden), /th/ (bazen "f" ile karışıyordu, "birthday", "three" ve "healthy" kelimelerindeki th'den; hâlâ en zayıfı bu: 24 ortamın hepsinde doğru, ortalama %88). Diğer kayıtlar bayt bayt aynı kaldı.
 - **Bekleyen:** Okuma 3 (sh, ch, th) ve Okuma 4 (c, j, w, y, x, o, u) "Oyna" sırasına, quize ve seviye yüzdesine henüz girmiyor (`OKUMA_ZOR` listesi). Artık sesler engel değil; liste boşaltılınca oynayan çocukların seviye yüzdesi de değişeceği için önce kullanıcıya sorulur.
 
+## Sürüm 1.2.2 (27.12.2026)
+
+- **İçinde:** 1.2.1'in hepsi (yeni j, u, th sesleri; yavaş telefonda durağın kendi kendine kapanması düzeltmesi) ve isimsiz süre / çıkış ekranı ölçümü. Kullanıcı “1.2.2'yi gönder” dedi.
+- **Sıra:** App Store'a 1.2.0 onaylanınca 1.2.1 yerine doğrudan 1.2.2 gider. Google Play'e 1.2.1 yayına girince gider.
+- **Mağaza beyanları değişmez:** İkisi de zaten beyan edilen “uygulama etkileşimleri” (Google) / “Product Interaction” (Apple) altındadır, amaç analiz, kimliğe bağlı değil.
+
 ## İsimsiz ölçüm: süre ve çıkış ekranı (27.12.2026)
 
 - **Neden:** Sahibi “indirenler ne kadar vakit geçiriyor, nerede sıkılıp çıkıyor” diye sordu; uygulama bunu ölçmüyordu.
