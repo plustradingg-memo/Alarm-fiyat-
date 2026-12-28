@@ -2996,7 +2996,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       const fp = await open79({ viewport: { width: vw, height: vh } });
       await step(`${vw}×${vh}: 7–9 duraklarının ilk iki ekranı taşmadan sığar`, async () => {
         const ids = await fp.evaluate(() => window.__bubu.path.filter(st => st.g != null && window.__bubu.groups[st.g].age === '79').map(st => st.id));
-        assert.equal(ids.length, 70);
+        assert.equal(ids.length, 71);
         const bad = [];
         for (const id of ids){
           const i = await fp.evaluate(id => window.__bubu.path.findIndex(st => st.id === id), id);

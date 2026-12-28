@@ -79,6 +79,7 @@
 
 - Duraklar sırayla açılır (`S.settings.durakAcik`), iki dilli yazılar (`iki(en, tr)`), yürüyen Nini (`walkNext`, `initTrail`), seviye quiz'i, Oyun Parkı (üstte küçük “Büyükler için” düğmesi: her dokunuşta klavyeyle cevaplanan soru; geri okuyla çıkınca yeniden kilitlenir; uygulamada yaş yazmaz; park hep açık; az kelime bilen çocukta `PARK_DEMO_KEYS` ile tamamlanır).
 - **Yarış:** gerçek sürüme girmeden önce gizlilik sayfası ve iki mağazanın veri beyanı değişir (takma ad, puan, oynama zamanı ve oynanan oyunlar); "Yarıştan çık" düğmesi eklenir. Yarışa girişteki büyük sorusu kullanıcının isteğiyle kaldırıldı (25.12.2026); ebeveyn bilgisi ebeveyn köşesinde duruyor, gerçek sürümden önce ebeveyn onayının gerekip gerekmediğine yeniden bakılır.
+- **Kullanıcı adı ilk açılışta (28.12.2026, yalnız deneme sürümü):** adı olmayan çocukta oyun ad seçme ekranıyla açılır, seçince ana sayfaya geçilir. Geri okuyla geçilebilir; o zaman Oyun Parkı'na ilk girişte bir kez daha sorulur. Yarış tablosu yalnızca 🏆 düğmesiyle açılır. İnternet yoksa ad telefonda kalır (`S.race.w`), bağlantı gelince sunucuya kaydolur. Ad seçilmeden sunucuya istek gitmez. Mağaza sürümünde yok; oraya yarışla birlikte girer.
 
 ## Premium kod (25.12.2026)
 
