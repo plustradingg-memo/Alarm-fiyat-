@@ -11,7 +11,7 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
   - Android geri tuşu önce açık pencereyi kapatır, sonra etkinlikten ve konudan çıkar. Ana sayfada uygulamayı kapatmaz, arka plana alır.
   - Çocuğun ilerlemesi ayrıca uygulamanın kalıcı alanına yedeklenir. İşletim sistemi tarayıcı belleğini silerse ilerleme geri gelir.
   - iPhone'un sessiz düğmesi açıkken de ses gelir.
-- Bütün konular ana sayfada başlıklar altında (33 konu, 327 durak). Yaş seçimi yok; duraklar sırayla açılır, sayılar hep açık. Ebeveyn seviye quiz'iyle bilinen bölümleri geçebilir.
+- Bütün konular ana sayfada başlıklar altında (33 konu, 328 durak; mağaza metninde “320'den fazla” yazar ki her sürümde doğru kalsın). Yaş seçimi yok; duraklar sırayla açılır, sayılar hep açık. Ebeveyn seviye quiz'iyle bilinen bölümleri geçebilir.
 - Lisans notları ebeveyn köşesinde. Resimler Microsoft Fluent Emoji (MIT), yazı tipleri OFL lisanslı.
 - Gizlilik politikası (`gizlilik.html`, Türkçe ve İngilizce). Site açılınca adresi: `https://plustradingg-memo.github.io/Alarm-fiyat-/gizlilik.html`.
   - **Site henüz açık değil:** GitHub'da depo **Settings → Pages → Build and deployment → Source: “GitHub Actions”** seçilmeli. Seçilmediği için “Nini ile İngilizce sitesi” iş akışı her gönderimde hata veriyor. Mağazalar gizlilik politikası adresini zorunlu istiyor.
@@ -134,7 +134,7 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30 harf; Apple
 
 > Nini ile İngilizce, çocuklar için hazırlanmış bir İngilizce öğrenme programıdır. Çocuk okuma bilmese de tek başına, oynayarak öğrenir: sevimli baykuş Nini her şeyi İngilizce söyler; çocuk dokunur, dinler, bulur ve oynar.
 >
-> • İngilizce kelime öğrenme (33 konu, 327 durak): selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, taşıtlar, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, bayramlar, harfler, sayılar, meslekler, deniz canlıları, böcekler ve bahçe, uzay, okul, saat, kasaba
+> • İngilizce kelime öğrenme (33 konu, 320'den fazla durak): selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, taşıtlar, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, bayramlar, harfler, sayılar, meslekler, deniz canlıları, böcekler ve bahçe, uzay, okul, saat, kasaba
 > • İngilizce oyunlar: Oyun Parkı’nda balon patlatma, eş bulma, hangisi kayboldu; büyükler için kelime yazma, cümle kurma, boşluk doldurma, kelime avı
 > • Her konu bir patika: Nini sıradaki durağa yürür, çocuk okumadan nerede olduğunu görür. Duraklar sırayla açılır; ebeveyn isterse kısa bir seviye quiz’iyle çocuğun bildiği bölümleri geçer
 > • Resimli İngilizce hikâyeler ve dallanan maceralar; karakterler kendi sesleriyle konuşur
@@ -158,7 +158,7 @@ Google Play'de son madde ve son paragraf şöyle (Android'de reklam bandı var):
 
 > Nini ile İngilizce helps children learn English on their own through play, even before they can read. Nini the friendly owl says everything in English; the child taps, listens, finds and plays.
 >
-> • 33 topics, 327 stops: greetings, animals, colors and shapes, food, body and family, home and clothes, vehicles, nature and weather, play and feelings, opposites, daily routine, seasons, holidays, letters, numbers, jobs, sea animals, bugs and garden, space, school, telling the time, my town
+> • 33 topics, more than 320 stops: greetings, animals, colors and shapes, food, body and family, home and clothes, vehicles, nature and weather, play and feelings, opposites, daily routine, seasons, holidays, letters, numbers, jobs, sea animals, bugs and garden, space, school, telling the time, my town
 > • Every topic is a winding path: Nini walks to the next stop, so children always know where they are. Stops open one after another; parents can use a short level quiz to skip what a child already knows
 > • Playground: balloon popping, matching pairs and “what is missing?”; plus spelling, sentence building, gap filling and word search for bigger kids
 > • Picture books and branching adventures, with characters speaking in their own voices

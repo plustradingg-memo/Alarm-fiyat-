@@ -24,6 +24,14 @@
 - **Bu denetimde yeniden kesilen 3 ses:** /j/ (bazen "d" ile karışıyordu, "juice" kelimesinden), /u/ (çok kısaydı, "Bus!" kelimesinden), /th/ (bazen "f" ile karışıyordu, "birthday", "three" ve "healthy" kelimelerindeki th'den; hâlâ en zayıfı bu: 24 ortamın hepsinde doğru, ortalama %88). Diğer kayıtlar bayt bayt aynı kaldı.
 - **Bekleyen:** Okuma 3 (sh, ch, th) ve Okuma 4 (c, j, w, y, x, o, u) "Oyna" sırasına, quize ve seviye yüzdesine henüz girmiyor (`OKUMA_ZOR` listesi). Artık sesler engel değil; liste boşaltılınca oynayan çocukların seviye yüzdesi de değişeceği için önce kullanıcıya sorulur.
 
+## Harfler: A–Z tablosu ve q, v, z sesleri (28.12.2026, mağazaya henüz gitmedi)
+
+- **İstek:** “Harfler çok az, eksik kalmış.” 26 harf hep vardı ama duraklar kilitli olduğu için ilk açılışta yalnızca A, B, C, D görünüyordu. Gerçek eksik, q, v ve z'nin **sesiydi**.
+- **MEB İngilizce programı (2025, 2.–4. sınıf)** her harfin adını ve sesini ister: 1. tema a b, 2. tema c d (4. sınıfta e de), 3. tema e i f g h j, 4. tema o k l m n p, 5. tema q r s t v (2. sınıfta w de), 6. tema u w x y z. Ses simgeleri öğrenciye gösterilmez; tabloda da yazılmaz.
+- **Tablo:** Harfler sayfasının üstünde (`abcHTML`), 26 harf ve sh, ch, th kilitsiz. Dokununca adı, sesi ve kelimesi (“V! · v · V is for violin.”); yeşil düğme bütün harfleri sırayla söyler. I harfi “ice cream” değil “insect” ile söylenir, çünkü kısa i sesi orada duyulur.
+- **Yeni durak:** Okuma 4 → `r4_snd3` “Sesler: q v z” (toplam 328 durak). Okuma 4 hâlâ `OKUMA_ZOR` listesinde.
+- **Yeni kayıtlar (ücretsiz, hepsi Nini'nin kendi kayıtlarından kesildi, `r79c` paketinin sonuna eklendi):** /v/ “very”den, /z/ “zero”dan (ikisi perdesi değişmeden 0,42 saniyeye uzatıldı), /q/ (kw) “quack”ten; Queen!, Violin!, Zebra! ise “Q is for queen.” gibi cümlelerin sonundan. v ve z iki modelde 16 denemenin 16'sında doğru tanındı; q'yu ses tanıyıcı “k w” duyuyor; üç kelimeyi iki tanıyıcı da doğru yazdı. Ölçümü modeller yaptı, insan kulağı değil.
+
 ## Sürüm 1.2.2 (27.12.2026)
 
 - **İçinde:** 1.2.1'in hepsi (yeni j, u, th sesleri; yavaş telefonda durağın kendi kendine kapanması düzeltmesi) ve isimsiz süre / çıkış ekranı ölçümü. Kullanıcı “1.2.2'yi gönder” dedi.

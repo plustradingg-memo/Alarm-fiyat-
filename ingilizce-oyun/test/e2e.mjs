@@ -1263,6 +1263,32 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       }, 'path');
       await tp.context().close();
     }
+    // Harfler sayfası: 26 harfin hepsi (ve sh, ch, th) kilitsiz tabloda; dokununca adı, sesi ve kelimesi söylenir, ses simgesi yazılmaz.
+    for (const [vw, vh] of [[390, 844], [320, 568], [844, 390]]){
+      const ab = await openPage(browser, { save: { ...OLD_SAVE }, viewport: { width: vw, height: vh } });
+      await step(`harf tablosu ${vw}×${vh}: bütün harfler açık, ada–sese–kelimeye dokunulur, sayfa taşmaz`, async () => {
+        await ab.evaluate(() => window.__bubu.go('group', 'letters')); await waitFor(ab, '.abc-board'); await ab.waitForTimeout(400);
+        const ks = await ab.$$eval('.abc-k[data-k]', n => n.map(x => x.dataset.k));
+        assert.equal(ks.join(''), 'ABCDEFGHIJKLMNOPQRSTUVWXYZshchth');
+        assert.equal(await ab.evaluate(() => scrollY), 0, 'sayfa tabloyla açılır');
+        const o = await ab.evaluate(() => { const r = [...document.querySelectorAll('.abc-k')].map(x => x.getBoundingClientRect()); return { w: Math.min(...r.map(x => x.width)), h: Math.min(...r.map(x => x.height)), over: document.documentElement.scrollWidth - innerWidth }; });
+        assert.ok(o.w >= 38 && o.h >= 44 && o.over <= 0, JSON.stringify(o));
+        for (const [k, big, word, tr, snd] of [['V', 'Vv', 'violin', 'keman', 'v'], ['Q', 'Qq', 'queen', 'kraliçe', 'q'], ['I', 'Ii', 'insect', 'böcek', 'i'], ['sh', 'sh', 'ship', 'gemi', 'sh']]){
+          await ab.locator(`.abc-k[data-k="${k}"]`).evaluate(e => e.scrollIntoView({ block: 'center' }));      // sabit üst çubuğun altında kalmasın
+          await tap(ab, `.abc-k[data-k="${k}"]`);
+          await ab.waitForFunction(t => window.__bubu.clip.said.includes(t), `/${snd}/`, { timeout: 15000 });
+          assert.equal((await ab.locator('.abc-big').innerText()).replace(/\s/g, ''), big);
+          assert.equal(await ab.locator('.abc-show .iki b').innerText(), word); assert.equal(await ab.locator('.abc-show .iki small').innerText(), tr);
+          assert.equal(await ab.$$eval('.abc-k.on', n => n.map(x => x.dataset.k).join()), k);
+          assert.ok(!/\//.test(await ab.locator('.abc-board').innerText()), 'ses simgesi ekrana yazılmaz');
+        }
+        await ab.locator('#abc-all').evaluate(e => e.scrollIntoView({ block: 'center' }));
+        await tap(ab, '#abc-all'); await ab.waitForFunction(() => window.__bubu.clip.said.slice(-3).join('') === 'ABC', null, { timeout: 15000 });
+        await tap(ab, '#abc-all'); assert.equal(await ab.locator('#abc-all.run').count(), 0, 'yeniden dokununca durur');
+        assert.deepEqual(ab.__errors, []);
+      }, 'path');
+      await ab.context().close();
+    }
     // Harf yaz: rakam çizmenin harf hâli. Çizgiler yazılış sırasında; bitince harfin resmi belirir ve "A! A is for apple." söylenir.
     // Küçük harf (write6–10): çizgili defter (4 çizgi), "Write the small letter A!", bitince yine "A! A is for apple."
     for (const [vw, vh, id, first, n, L, expect] of [
@@ -2367,7 +2393,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         const missing = (await mp2.evaluate(a => Object.keys(window.__bubu.lines(a)).filter(t => !window.__bubu.clip.man.clips[t]), acc)).filter(t => !wait.has(t));
         assert.deepEqual(missing, []);
         const n = await mp2.evaluate(() => window.__bubu.path.length);
-        assert.equal(n, 327);   // 236 durak 4–6 yaş + 70 durak 7–9 yaş + 14 durak sayı yazma (iki yaş için ortak) + 7 bayram ve özel gün
+        assert.equal(n, 328);   // 236 durak 4–6 yaş + 71 durak 7–9 yaş + 14 durak sayı yazma (iki yaş için ortak) + 7 bayram ve özel gün
       });
       await mp2.context().close();
     }
@@ -2797,6 +2823,17 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       for (let r = 0; r < 4; r++) assert.ok(['y', 'x', 'o', 'u'].includes(await letterRound(op4, false)));
       for (let r = 0; r < 4; r++) await blendRound(op4, false);
       await doneOk(op4, 'r4_snd2');
+      // q, v, z: ses, kelimesi, harfi bul (birleştirme turu yok)
+      await goHome(op4); await tapStop(op4, 'r4_snd3');
+      const qvz = [];
+      for (let k = 0; k < 3; k++){
+        await waitFor(op4, '.r-teach'); await op4.waitForSelector('.next-btn:not([hidden])', { timeout: 20000 });
+        qvz.push([await op4.locator('.r-big span').innerText(), await op4.locator('.r-key b').innerText(), await op4.locator('.r-key b u').innerText()]);
+        await op4.waitForTimeout(450); await tap(op4, '.next-btn'); await op4.waitForTimeout(350);
+      }
+      assert.deepEqual(qvz, [['q', 'queen', 'q'], ['v', 'violin', 'v'], ['z', 'zebra', 'z']]);
+      for (let r = 0; r < 3; r++) assert.ok(['q', 'v', 'z'].includes(await letterRound(op4, false)));
+      await doneOk(op4, 'r4_snd3');
       await goHome(op4); await tapStop(op4, 'r4_spell');
       for (let r = 0; r < 5; r++) await orderRound(op4, r === 0);
       await doneOk(op4, 'r4_spell');
