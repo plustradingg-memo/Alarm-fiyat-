@@ -442,12 +442,14 @@ await part('gezinme çubuğu türü', async () => {
 
 // 6d) Görünen sayfada bütün resim dosyaları açılıyor (sayfa yeniden kurulduysa yenisinde)
 await part('resimler', async () => {
+  // Ana sayfadaki tek çizim birkaç saniyede kaybolan ipucu parmağıdır (a2.webp): çizimler, hep bulundukları manavda sayılır.
+  await page.evaluate(() => window.__bubu.go('market')); await sleep(2000);
   const r = await page.evaluate(async () => {
     const ad = [...Array(7)].map((_, k) => `art/a${k}.webp`), kotu = [];
     await Promise.all(ad.map(async a => { const i = new Image(); i.src = a; try { await i.decode(); if (!i.naturalWidth) kotu.push(a); } catch (e) { kotu.push(a); } }));
     return { kotu, bos: [...document.images].filter(i => i.complete && !i.naturalWidth && i.getAttribute('src')).map(i => i.getAttribute('src')), cizim: document.querySelectorAll('.emo.art').length, art: document.body.classList.contains('has-art') };
   });
-  check('görünen sayfada bütün resimler yükleniyor', !r.kotu.length && !r.bos.length && r.art && r.cizim > 0, `${r.cizim} çizim${r.kotu.length || r.bos.length ? ' · açılmayan: ' + [...r.kotu, ...r.bos].join(', ') : ''}`);
+  check('görünen sayfada bütün resimler yükleniyor', !r.kotu.length && !r.bos.length && r.art && r.cizim > 3, `${r.cizim} çizim, has-art ${r.art}${r.kotu.length || r.bos.length ? ' · açılmayan: ' + [...r.kotu, ...r.bos].join(', ') : ''}`);
 });
 
 // 7) Evcil dost ve uyku masalları kitaplığı (görüntü için)
