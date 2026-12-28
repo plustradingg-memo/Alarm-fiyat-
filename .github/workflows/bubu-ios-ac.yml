@@ -27,10 +27,10 @@ jobs:
         include:
           - { ad: iPhone iOS 27, makine: xcode-27, cihaz: iPhone 17e|iPhone 17 }
           - { ad: iPad iOS 27, makine: xcode-27, cihaz: iPad mini|iPad (A16)|iPad Air 11|iPad }
-          - { ad: iPhone iOS 26, makine: macos-26, cihaz: iPhone 17e|iPhone 17 }
+          - { ad: iPad iOS 26, makine: macos-26, cihaz: iPad mini|iPad (A16)|iPad Air 11|iPad }
     name: ${{ matrix.ad }}
     runs-on: ${{ matrix.makine }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
 
@@ -46,7 +46,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print DTPlatformVersion" app/App.app/Info.plist
 
       - name: Simülatörde aç
-        timeout-minutes: 30
+        timeout-minutes: 42
         env:
-          SURE: 1500
+          SURE: 2160
         run: python3 ingilizce-oyun/mobil/ios-sim-check.py app/App.app "$RUNNER_TEMP/ios-shots" "${{ matrix.cihaz }}"
