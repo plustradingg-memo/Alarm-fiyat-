@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""iPhone/iPad simülatör denetimi: uygulama açılıyor mu, ana sayfa çiziliyor mu, arka plandan dönünce yaşıyor mu?
+"""iPhone/iPad simülatör denetimi: uygulama açılıyor mu, ilk ekran (kullanıcı adı) çiziliyor mu, arka plandan dönünce yaşıyor mu?
 
 kullanım: ios-sim-check.py <App.app> <ekran görüntüsü klasörü> "iPhone 17e|iPhone 17" "iPad mini|iPad" ...
 ("a|b": a yoksa b)
-Ana sayfanın geldiği, ekran görüntüsündeki büyük yeşil "Play / Oyna" düğmesinden anlaşılır (ek paket gerekmez, BMP okunur).
+Ana sayfanın geldiği, ekran görüntüsündeki büyük yeşil düğmeden anlaşılır (yeni kurulumda kullanıcı adı ekranının "Tamam" düğmesi, sonra "Play / Oyna") (ek paket gerekmez, BMP okunur).
 İlk iki cihaz şarttır; ötekiler süre kalırsa denenir, kalmazsa "denenmedi" diye yazılır. Betik SURE saniyeyi (varsayılan 1200) aşamaz.
 GitHub'ın Mac'i küçük (3 çekirdek, 7 GB): simülatörün uygulamayla ilgisiz arka plan işleri (Siri, Sağlık, araç takımları, kayıt yayını…) kapalı başlatılır.
 Xcode 27'li GitHub makinesinde 16.12.2026'dan beri açık simülatör makineyi 400+ yükte kilitliyor (actions/runner-images 15553):
@@ -222,7 +222,7 @@ def ekran(u, dosya):
             m, g, r = b[o + x * adim], b[o + x * adim + 1], b[o + x * adim + 2]
             renk.add((r >> 3, g >> 3, m >> 3))
             if g > 130 and g - r > 45 and g - m > 25: yesil.append(x)
-        if len(yesil) * 4 > w * .3: satirlar.append(y); xs += [yesil[0], yesil[-1]]
+        if len(yesil) * 4 > w * .12: satirlar.append(y); xs += [yesil[0], yesil[-1]]
     yer = tuple(round(100 * v) for v in (min(xs) / w, max(xs) / w, satirlar[0] / h, satirlar[-1] / h)) if satirlar else None
     return yer, len(renk), (w, h)
 
@@ -270,7 +270,7 @@ for sira, ad in enumerate(ADLAR):
         t = time.time(); ekran(u, ek + '-bos'); print(f'  uygulamasız ekran {time.time() - t:.0f} sn', flush=True)
         zorla('kurulum', lambda ms: sim('install', u, APP, ms=ms)); pid = zorla('açılış', lambda ms: ac(u, ms)); denenen += 1; time.sleep(20); durul(kim + ' uygulama açık', 120)
         yer, renk, boy = bekle(u, ek, 240)
-        yaz(bool(yer) and renk > 300 and yasiyor(pid) and web_yasiyor(), f'{kim}: ana sayfa ' + (f'açıldı · yeşil düğme yatay %{yer[0]}–{yer[1]}, dikey %{yer[2]}–{yer[3]}' if yer else 'GÖRÜNMEDİ')
+        yaz(bool(yer) and renk > 300 and yasiyor(pid) and web_yasiyor(), f'{kim}: ilk ekran ' + (f'açıldı · yeşil düğme yatay %{yer[0]}–{yer[1]}, dikey %{yer[2]}–{yer[3]}' if yer else 'GÖRÜNMEDİ')
             + f' · {renk} renk · uygulama {"yaşıyor" if yasiyor(pid) else "KAPANDI"}, sayfa süreci {"yaşıyor" if web_yasiyor() else "KAPANDI"}')
         print('  telefona yazılan kayıtlar:', kayitlar(u), flush=True)
         sim('launch', u, 'com.apple.Preferences', ms=300); time.sleep(6)

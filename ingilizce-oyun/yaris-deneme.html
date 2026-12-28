@@ -3565,6 +3565,16 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .rw-dot{width:calc(var(--rw)*.5);height:calc(var(--rw)*.5);border-radius:50%;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 0 0 2px var(--paper)}
 .rw-ok{justify-self:center;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:170px;min-height:54px;padding:6px 26px;border-radius:999px;border:0;background:var(--good,#4CAF64);color:#fff;box-shadow:0 5px 0 rgba(20,80,40,.55);font:800 21px var(--font-display)}
 .rw-ok svg{width:24px;height:24px}.rw-ok:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(20,80,40,.55)}
+/* ad ve izin ekranında alttaki boş sıra yoktur: kısa ekranda görünmeden "Tamam" düğmesinin üstünü örtüyordu */
+.pk-race-act .go-row[aria-hidden="true"]{display:none}.pk-race-act .tell-bubble{height:auto;min-height:58px;padding-block:7px}
+@media (max-width:300px){.pk-race-act .tell-bubble{padding-left:12px}.pk-race-act .tell-bubble p > .iki b{font-size:1.02em}.pk-race-act .rw-t .iki small{font-size:10.5px;letter-spacing:-.02em}}
+.rz-card{text-align:left;gap:8px}.rz-card p{margin:0;font-size:14.5px;line-height:1.38;font-weight:600}.rz-card strong{font-weight:800}.rz-t{text-align:center}
+.rz-ok{position:relative;overflow:hidden;justify-self:center;display:grid;gap:1px;min-width:min(100%,250px);min-height:58px;margin-top:4px;padding:7px 24px;border:0;border-radius:999px;background:#2F7D43;color:#fff;box-shadow:0 5px 0 rgba(20,80,40,.55);font:800 19px/1.15 var(--font-display);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rz-ok small{font:700 12.5px/1.2 var(--font-body,inherit)}.rz-ok span,.rz-ok small{position:relative;pointer-events:none}
+.rz-ok i{position:absolute;inset:0;background:#1F5F31;transform:scaleX(0);transform-origin:0 50%;pointer-events:none}.rz-ok.holding i{transform:scaleX(1);transition:transform 3s linear}
+@media (orientation:landscape) and (max-height:540px){.rz-card{width:min(100%,640px);gap:4px}.rz-card p{font-size:12.5px;line-height:1.3}.rz-ok{min-height:48px;padding:4px 22px;font-size:17px}}
+@media (max-height:600px) and (orientation:portrait){.rz-card{padding:10px 12px;gap:5px}.rz-card p{font-size:12.8px;line-height:1.3}.rz-ok{min-height:50px}}
+@media (min-width:700px) and (min-height:700px){.rz-card{width:min(100%,560px);padding:22px;gap:12px}.rz-card p{font-size:18px}}
 .rw-ok.now{animation:rw-pulse 1.3s ease-in-out infinite}
 @keyframes rw-pulse{50%{transform:scale(1.05)}}
 @media (min-height:760px) and (orientation:portrait){.rw-card{--rw:66px}}
@@ -4228,7 +4238,7 @@ function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } cat
 /* ---------- çocuk profilleri ----------
    Ana kayıt her zaman etkin çocuğun verisini taşır (eski kayıtlarla uyumlu). Diğer çocukların verisi ayrı
    anahtarlarda bekler; çocuk değişince veriler yer değiştirir. Ayarlar ortaktır. */
-const PROFILE_FIELDS = ['stars', 'chest', 'seen', 'best', 'specials', 'story', 'market', 'pet', 'path', 'know', 'warm', 'unit', 'parkBest'];
+const PROFILE_FIELDS = ['stars', 'chest', 'seen', 'best', 'specials', 'story', 'market', 'pet', 'path', 'know', 'warm', 'unit', 'parkBest', 'race'];
 const AVATARS = ['🦊', '🐼', '🐯', '🐨', '🐸', '🦁', '🐵', '🐧'];
 // İsimsiz kullanım sayıları: sahibin bütün uygulamalarındaki ortak sistem (Supabase "uyg_say", panel: planet-merge.expo.app/istatistik.html).
 // Kimlik, cihaz numarası, ad, konum, reklam kimliği gönderilmez; yalnızca olay adı ve kısa bir değer gider ("gun: android",
@@ -4348,8 +4358,9 @@ function removeProfile(id){
   const ps = profiles(); if (ps.length < 2) return;
   if (id === S.me) switchProfile(ps.find(q => q.id !== id).id);
   S.profiles = ps.filter(q => q.id !== id);
+  try { raceForget((JSON.parse(localStorage.getItem(pkey(id)) || 'null') || {}).race); } catch (e) {}
   try { localStorage.removeItem(pkey(id)); } catch (e) {}
-  save();
+  save(); raceDelSend();
 }
 const isSeen = w => !!S.seen[w.key];
 const seenIn = c => c.words.filter(isSeen).length;
@@ -5592,11 +5603,13 @@ function renderSettings(){
       <div class="set-row"><span>Türkçe anlamı</span>${seg('showTr', [['true','Göster'], ['false','Gizle']])}</div>
       <div class="set-row"><span>Uyku masalında ninni</span>${seg('music', [['true','Açık'], ['false','Kapalı']])}</div>
       <div class="set-row"><span>İsimsiz kullanım sayıları</span>${seg('stat', [['true','Açık'], ['false','Kapalı']])}</div>
+      <div class="set-row"><span>Yarış (haftalık puan tablosu)</span><div class="seg" role="group"><button data-act="set" data-k="yaris" data-v="true" aria-pressed="${raceOk()}">Açık</button><button data-act="set" data-k="yaris" data-v="false" aria-pressed="${!raceOk()}">Kapalı</button></div></div>
       <div class="set-row"><span>Duraklar</span><div class="seg" role="group"><button data-act="set" data-k="durakAcik" data-v="false" aria-pressed="${!openAll()}">Sırayla</button><button data-act="set" data-k="durakAcik" data-v="true" aria-pressed="${openAll()}">Hepsi açık</button></div></div>
     </div>
     <div class="voice-box"><p>Nini’nin sesi: <b>kendi kayıtlarımız</b></p><button class="btn small" data-act="testvoice">${ICON.speaker} Dinle</button></div>
     <p class="note">Bütün sözler uygulamanın kendi kayıtlarından çalar; telefonun okuma sesi kullanılmaz. Uygulama yalnızca İngilizce konuşur.</p>
-    <p class="note"><b>Yarış:</b> Çocuğunuz hazır listeden seçtiği bir takma adla haftalık puan tablosunda görünür. Yazışma, mesaj ya da fotoğraf yoktur; ad, yaş ve konum istenmez. Uygulamanın sahibi takma adı, puanı, ne kadar ve hangi oyunları oynadığını görür. 30 gün girilmezse silinir.</p>
+    <p class="note"><b>Yarış:</b> Açıkken çocuğunuz hazır listeden seçtiği takma adla haftalık puan tablosunda görünür. Sunucumuza takma ad, puan, oynadığı oyunlar ve saatleri gider; gerçek ad, yaş ve konum istenmez, yazışma yoktur. Kapatınca sunucudaki bilgiler hemen silinir. 30 gün girilmezse kendiliğinden silinir.</p>
+    <p class="note"><b>Gizlilik politikası:</b> plustradingg-memo.github.io/Alarm-fiyat-/gizlilik.html</p>
     <div class="tally"><span><b>${agePath().filter(st => pathRec().ok[st.id]).length}</b>/${agePath().length} durak</span><span><b>${Object.keys(knowRec()).length}</b> kelime çalışıldı</span><span><b>${petRec().items.length}</b> eşya</span></div>
     <div class="prof-box"><p class="prof-title">Çocuklar <small>her çocuğun ilerlemesi ve evcil hayvanı ayrıdır</small></p>
       <div class="prof-list">${profiles().map(q => `<button class="prof" data-act="prof" data-id="${q.id}" aria-pressed="${q.id === S.me}"><span class="emo" aria-hidden="true">${q.icon}</span><b>${profName(q)}</b>${yasAcik() && q.age === '79' ? '<small>7–9</small>' : ''}</button>`).join('')}</div>
@@ -5620,12 +5633,12 @@ function openSettings(){
   afterClose = () => { if (['home','cat','album'].indexOf(current.name) > -1) go(current.name, current.arg); };
 }
 // Ebeveyn düğmeleri: çocuk yanlışlıkla girmesin diye basılı tutunca açılır (klavye ve ekran okuyucuda hemen).
-function holdOpen(g, open, msg){
+function holdOpen(g, open, msg, ms){
   let timer = 0, opened = false;
   g.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
     opened = false; g.classList.add('holding');
-    timer = setTimeout(() => { opened = true; g.classList.remove('holding'); open(); }, 1100);
+    timer = setTimeout(() => { opened = true; g.classList.remove('holding'); open(); }, ms || 1100);
   });
   const stop = () => { clearTimeout(timer); g.classList.remove('holding'); };
   ['pointerup','pointerleave','pointercancel'].forEach(ev => g.addEventListener(ev, stop));
@@ -13081,7 +13094,6 @@ function groupsHTML(extra){
       <button class="feature door-pet" data-act="pet" style="--cat:var(--c-pink)" aria-label="Minik Dostum: evcil hayvanına bak">
         <span class="f-art" aria-hidden="true"><span class="t-art t-pet">${petNaps(P) && P.kind ? napHTML(P.kind, P) : petSVG(P.kind || 'puppy')}</span></span>
         <b lang="en">${P.kind ? P.name : 'My pet'}</b><small lang="tr">${P.kind ? `Dostum: ${petAge(P)} yaşında, ${petNaps(P) ? 'uyuyor' : petAgeOf(P)[1].toLowerCase()}` : 'Dostum: bir dost seç'}</small></button>${specialDoorHTML()}</div>
-    ${raceCardHTML()}
     ${extra ? `<div class="extras">${extra}</div>` : ''}
     <div class="section-head"><h2 lang="en">Topics</h2><span class="en" lang="tr">Konular</span></div>
     <div class="sec-cards">${HOME_SECTIONS.map((sec, k) => secCardHTML(k)).join('')}${bedCardHTML(by('bedtime'))}</div></div>`;
@@ -15734,6 +15746,7 @@ const RACE_PTS = 10;
 const RACE_URL = 'https://crldrjxdaabozzzatuvy.supabase.co', RACE_KEY = 'sb_publishable_F40GOTvkUxdGou1JlzpMjA_qSMzi1iL';
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const raceLive = () => !!(RACE_URL && RACE_KEY);
+const raceOk = () => S.settings.yaris === true;         // ebeveyn izni; yoksa ad ve puan yalnızca telefonda durur, hiçbir istek gitmez
 async function raceCall(fn, body){
   const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
   try {
@@ -15746,13 +15759,18 @@ async function raceCall(fn, body){
 // r.q: gönderilmeyi bekleyen [yer kodu, puan] sırası. Yer kodu boş giden bildirim yalnızca "buradayım" demektir.
 let raceBusy = null;
 async function raceJoin(){
-  const r = raceRec(); if (!raceLive() || !r || r.id || !r.name || !Array.isArray(r.w)) return;
+  const r = raceRec(); if (!raceLive() || !raceOk() || !r || r.id || !r.name || !Array.isArray(r.w)) return;
   const j = await raceCall('nini_katil', { p_renk: r.w[0], p_hayvan: r.w[1], p_sayi: r.w[2] });
-  if (j && j.id && S.race === r && !r.id){ r.id = j.id; r.k = j.anahtar; r.name = String(j.ad).slice(0, 40); delete r.w; save(); }
+  if (!j || !j.id) return;
+  if (S.race !== r || r.id || !raceOk()){ raceForget({ id: j.id, k: j.anahtar }); raceDelSend(); return; }     // bu arada izin geri alındı ya da çocuk değişti
+  const q = Array.isArray(r.q) ? r.q : (r.q = []);
+  r.pend = Math.min(600, Math.max(0, r.pts - q.reduce((n, x) => n + (x[1] || 0), 0)));     // izinden önce telefonda biriken puan
+  r.id = j.id; r.k = j.anahtar; r.name = String(j.ad).slice(0, 40); delete r.w; save();
 }
 let raceJoining = null;
 function raceSync(){
   const r0 = raceRec();
+  if (!raceOk()) return Promise.resolve(null);
   if (raceLive() && r0 && r0.name && !r0.id && r0.w){
     if (!raceJoining){ raceJoining = raceJoin(); raceJoining.then(() => { raceJoining = null; }, () => { raceJoining = null; }); }
     return raceJoining.then(() => { const n = raceRec(); return n && n.id ? raceSync() : null; });
@@ -15761,10 +15779,10 @@ function raceSync(){
   if (raceBusy) return raceBusy;
   raceBusy = (async () => {
     let out = null;
-    for (let n = 0; n < 12; n++){
+    for (let n = 0; n < 24; n++){
       const it = (r.q || [])[0], send = it ? it[1] : Math.min(30, r.pend || 0);
       const j = await raceCall('nini_bildir', { p_id: r.id, p_anahtar: r.k, p_puan: send, p_durak: Object.keys((S.path && S.path.ok) || {}).length, p_yer: it ? it[0] : '' });
-      if (!j || S.race !== r) break;
+      if (!j || S.race !== r || !r.id) break;
       if (j.engelli || j.yok){ S.race = { ok: 1 }; save(); return { gone: true }; }
       if (it) r.q.shift(); else r.pend = Math.max(0, (r.pend || 0) - send);
       out = j;
@@ -15780,7 +15798,7 @@ function raceSync(){
 }
 // Yarışa katılan çocuk bir oyun ya da durak bitirdi.
 function raceNote(yer, n){
-  const r = raceRec(); if (!raceLive() || !r || !(r.id || r.w)) return;
+  const r = raceRec(); if (!raceLive() || !raceOk() || !r || !(r.id || r.w)) return;
   if (!Array.isArray(r.q)) r.q = [];
   if (r.q.length < 60) r.q.push([yer, n || 0]);
   save(); raceSync();
@@ -15788,11 +15806,40 @@ function raceNote(yer, n){
 // Uygulama açıkken ve çocuk oynarken iki dakikada bir haber verilir: çevrimiçi bilgisi ve yaklaşık süre buradan çıkar.
 let raceTouch = Date.now(), raceBeatAt = 0;
 function raceBeat(){
-  const r = raceRec(); if (!raceLive() || !r || !(r.id || r.w) || document.hidden || Date.now() - raceTouch > 180000) return;
+  const r = raceRec(); if (!raceLive() || !raceOk() || !r || !(r.id || r.w) || document.hidden || Date.now() - raceTouch > 180000) return;
   raceBeatAt = Date.now(); raceSync();
+}
+// Yarıştan çıkış: sunucudaki oyuncu ve ona ait her şey silinir. İnternet yoksa sırada bekler (S.raceDel), bağlantı gelince silinir.
+function raceForget(r){ if (r && r.id && r.k) S.raceDel = (Array.isArray(S.raceDel) ? S.raceDel : []).filter(x => x[0] !== r.id).concat([[r.id, r.k]]); }
+let raceDelBusy = false;
+async function raceDelSend(){
+  if (raceDelBusy || !raceLive()) return;
+  raceDelBusy = true;
+  try {
+    while (Array.isArray(S.raceDel) && S.raceDel.length){
+      const x = S.raceDel[0], j = await raceCall('nini_cik', { p_id: x[0], p_anahtar: x[1] });
+      if (j === null) break;
+      S.raceDel = (S.raceDel || []).filter(y => y[0] !== x[0]); if (!S.raceDel.length) delete S.raceDel; save();
+    }
+  } finally { raceDelBusy = false; }
+}
+// Adı telefonda bırakır, sunucuyla bağını keser; izin yeniden verilirse aynı adla yeniden katılır.
+function raceCut(r){
+  if (!r || typeof r !== 'object' || !r.name) return;
+  raceForget(r);
+  ['id', 'k', 'q', 'board', 'rank', 'pend'].forEach(k => { delete r[k]; });
+  const p = String(r.name).split(' '), c = RACE_COL.findIndex(x => x[0] === p[0]), a = RACE_ANI.findIndex(x => x[0] === p[1]);
+  if (c > -1 && a > -1) r.w = [c, a, Math.min(999, Math.max(101, +p[2] || 101))];
+}
+function raceLeave(){
+  raceCut(S.race);
+  profiles().filter(q => q.id !== S.me).forEach(q => { try { const o = JSON.parse(localStorage.getItem(pkey(q.id)) || 'null'); if (o && o.race){ raceCut(o.race); localStorage.setItem(pkey(q.id), JSON.stringify(o)); } } catch (e) {} });
+  save(); raceDelSend();
 }
 function raceWatch(){
   if (!raceLive()) return;
+  setTimeout(raceDelSend, 4000);
+  window.addEventListener('online', () => { raceDelSend(); raceBeat(); });
   document.addEventListener('pointerdown', () => { raceTouch = Date.now(); }, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) return; raceTouch = Date.now(); if (Date.now() - raceBeatAt > 60000) raceBeat(); });
   setInterval(raceBeat, 120000); setTimeout(raceBeat, 3000);
@@ -15821,15 +15868,6 @@ function raceBoard(){
   rows.push({ name: me.name, icon: me.icon, col: me.col, pts: me.pts, me: true });
   return rows.sort((a, b) => b.pts - a.pts || (a.me ? -1 : b.me ? 1 : 0));
 }
-// Ana sayfadaki yarış kartı: ad burada seçilir, Oyun Parkı'na girmek gerekmez.
-function raceCardHTML(){
-  if (!parkOpen()) return '';
-  const r = raceRec(), on = r && r.name;
-  if (on) return '';
-  return `<button class="park-card rc-home" data-act="race" aria-label="Yarış: ${on ? esc(r.name) + ', ' + r.pts + ' puan' : 'yarış adını seç'}">
-    ${on ? `<span class="rc-av" style="--c:${esc(r.col)}" aria-hidden="true"><span class="emo">${esc(r.icon)}</span></span>` : '<span class="pk-art pk-a-race" aria-hidden="true"><span class="emo">🏆</span></span>'}
-    <span class="pk-text"><b lang="en">${on ? esc(raceEn(r.name)) : 'Race'}</b><small lang="tr">${on ? `Bu hafta ${r.pts} puan` : 'Yarış: adını seç'}</small></span><span class="pk-go" aria-hidden="true">${ICON.play}</span></button>`;
-}
 /* ===== Oyun Parkı: büyüklerin bölümü =====
    Uzun kelimeler, cümle kurma ve dil bilgisi. Yalnız kaydı olan sözler okunur; ceza ve şans ödülü yoktur.
    [cümle, Türkçesi, boşluk, [yanlış iki seçenek], yanlış çeviri, sıralama oyununa uygun mu] */
@@ -15853,9 +15891,9 @@ const GENC_ART = {
 };
 let gencOk = false;       // soru doğru cevaplandı: büyüklerin bölümünden çıkana kadar yeniden sorulmaz
 let parkTab = 'kid';      // parkta açık olan bölüm: 'kid' ya da 'big'
-let raceFrom = 'park';    // yarış ekranından nereye dönülecek: 'park' (kupa düğmesi), 'home' (ana sayfadaki kart), 'ilk' (açılış), 'giris' (parka ilk giriş)
+let raceFrom = 'park';    // yarış ekranından nereye dönülecek: 'park' (kupa düğmesi), 'ilk' (açılış), 'giris' (parka ilk giriş)
 const raceAsked = {};    // parka girişte bu açılışta soruldu mu (çocuk profili başına)
-const raceNeed = () => { const r = raceRec(); return !(r && r.name); };
+const raceNeed = () => { if (window.__adsiz) return false; const r = raceRec(); return !(r && r.name); };   // __adsiz: yalnızca otomatik testler ad ekranını geçer
 const gencSeen = {};      // aynı açılışta sorular yinelenmesin
 function gencTake(id, all, n, key){
   const seen = gencSeen[id] || (gencSeen[id] = []);
@@ -16468,7 +16506,7 @@ function viewPark(kind){
     });
     const place = () => lists.forEach((L, k) => { mark(k); to(k, pos[k]); });
     show(); step(); place(); requestAnimationFrame(() => { if (T.alive) place(); });
-    if (raceFrom === 'ilk' || raceFrom === 'giris'){ T.bubble(iki("Hello! What's your name?", 'Merhaba! Kullanıcı adını seç.')); T.talk([['en', "Hello! What's your name?"]]); }
+    if (raceFrom === 'ilk' || raceFrom === 'giris'){ T.bubble(iki("Hello! What's your name?", 'Kullanıcı adını seç!')); T.talk([['en', "Hello! What's your name?"]]); }
     // telefon çevrilince satır boyu değişir: seçili olan yerinde kalsın
     const again = () => { const keep = pos.slice(); setTimeout(() => { if (!T.alive || !document.contains(lists[0])){ window.removeEventListener('resize', again); return; } keep.forEach((p, k) => { pos[k] = p; to(k, p); mark(k); }); show(); }, 120); };
     window.addEventListener('resize', again);
@@ -16478,27 +16516,44 @@ function viewPark(kind){
     viewActs.rwok = el => {
       if (busy || !T.ready()) return; busy = true;
       const a = RACE_ANI[pos[0]], c = RACE_COL[pos[1]], num = 101 + pos[2], card = $('.rw-card'); card.classList.add('wait');
-      const done = (name, extra) => { const old = raceRec() || {}; S.race = Object.assign({ ok: 1, v: 2, name, icon: a[1], col: c[1], week: raceWeek(), pts: extra ? 0 : old.pts || 0 }, extra || {}); save();
+      const done = (name, extra) => { const old = raceRec() || {}; S.race = Object.assign({ ok: 1, v: 2, name, icon: a[1], col: c[1], week: raceWeek(), pts: extra && extra.id ? 0 : old.pts || 0 }, extra || {}); save();
         $('.rw-name').textContent = raceEn(name); $('.rw-tr').textContent = name; try { sfx.win(); confettiAt($('.rw-me'), 40); } catch (e) {}
         const ilk = raceFrom === 'ilk' || raceFrom === 'giris';
         if (ilk){ T.bubble(iki('Nice to meet you!', 'Tanıştığımıza memnun oldum!')); let bitti = 0; const sonra = () => { if (bitti || !T.alive) return; bitti = 1; if (raceFrom === 'giris') go('park'); else leaveTo('home'); };
           T.talk([['en', 'Nice to meet you!']]).then(() => T.later(sonra, 500), () => T.later(sonra, 500)); T.later(sonra, 5000); return; }
-        T.later(raceTable, 1100); };
-      if (!raceLive()){ done(`${c[0]} ${a[0]} ${num}`); return; }
+        T.later(raceOk() ? raceTable : raceAsk, 1100); };
+      const w = [pos[1], pos[0], num];
+      if (!raceLive() || !raceOk()){ done(`${c[0]} ${a[0]} ${num}`, { w }); return; }
       raceCall('nini_katil', { p_renk: pos[1], p_hayvan: pos[0], p_sayi: num }).then(j => {
         if (!T.alive) return;
-        if (!j || !j.id){ done(`${c[0]} ${a[0]} ${num}`, { w: [pos[1], pos[0], num] }); return; }
+        if (!j || !j.id){ done(`${c[0]} ${a[0]} ${num}`, { w }); return; }
         done(String(j.ad).slice(0, 40), { id: j.id, k: j.anahtar });
       });
     };
+  }
+  // Ebeveyn izni: yarış ilk kez açılırken bir kez sorulur. Toplama sorusu yok; düğme basılı tutulur (ebeveyn köşesi gibi).
+  function raceAsk(){
+    const b = frame(actBar(''), 'pk-race-act'), me = raceRec();
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="rc-card rz-card" lang="tr">
+      <b class="rz-t">Ebeveyn izni</b>
+      <p>Çocuğunuz haftalık puan tablosunda <strong>${esc(me.name)}</strong> takma adıyla görünür. Öteki oyuncular yalnızca bu adı ve puanı görür.</p>
+      <p><strong>Sunucumuza gider:</strong> takma ad, puan, oynadığı oyunlar ve saatleri.</p>
+      <p><strong>Gitmez:</strong> gerçek ad, yaş, konum. Yazışma ve arkadaş ekleme yoktur.</p>
+      <p>Ana sayfadaki çarktan (Ebeveyn köşesi) istediğiniz an kapatabilirsiniz; bilgiler hemen silinir.</p>
+      <button type="button" class="rz-ok"><i aria-hidden="true"></i><span>İzin veriyorum</span><small>3 saniye basılı tutun</small></button></div></div>` + emptyRow;
+    T.bubble(iki('Ask a grown-up for help.', 'Bir büyüğünü çağır.'));
+    T.talk([['en', 'Ask a grown-up for help.']]);
+    holdOpen($('.rz-ok'), () => { if (!T.alive || raceOk()) return; S.settings.yaris = true; save(); try { sfx.win(); } catch (e) {} raceTable(); }, 'Ebeveyn: düğmeyi 3 saniye basılı tutun', 3000);
+    T.demo = () => {}; T.setIdle([]);
   }
   function raceTable(){
     const b = frame(actBar(''), 'pk-race-act');
     const rowsHTML = rows => rows.map((r, i) => `<li class="rc-row${r.me ? ' me' : ''}"><span class="rc-rank">${r.rank > 20 ? r.rank : i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="rc-av" style="--c:${r.col}"><span class="emo">${r.icon}</span></span><span class="rc-nm"><span lang="en">${esc(raceEn(r.name))}</span>${r.me ? ' <i lang="en">you</i>' : ''}${raceEn(r.name) !== r.name ? `<small lang="tr">${esc(r.name)}</small>` : ''}</span><span class="rc-pts">${Number(r.pts) || 0}</span></li>`).join('');
     const rows = raceBoard();
-    raceSync().then(j => { if (!T.alive || !$('.rc-list')) return; if (j && j.gone){ raceNames(); return; } if (j){ $('.rc-list').innerHTML = rowsHTML(raceBoard()); const m = $('.rc-row.me'); if (m) try { m.scrollIntoView({ block: 'nearest' }); } catch (e) {} } });
+    raceSync().then(j => { if (!T.alive || !$('.rc-list')) return; if (raceLive()) $('.rc-off').hidden = !!j; if (j && j.gone){ raceNames(); return; } if (j){ $('.rc-list').innerHTML = rowsHTML(raceBoard()); const m = $('.rc-row.me'); if (m) try { m.scrollIntoView({ block: 'nearest' }); } catch (e) {} } });
     b.innerHTML = tellHTML() + `<div class="act-main"><div class="rc-card rc-table" lang="tr"><div class="rc-head"><b lang="en">This week’s race</b><small>Bu haftanın yarışı · her oyun ${RACE_PTS} puan</small></div>
       <ol class="rc-list">${rowsHTML(rows)}</ol>
+      <small class="rc-note rc-off" hidden><span>İnternet yok. Puanın kayıtlı, tablo sonra yenilenir.</span></small>
       ${raceLive() ? '' : '<small class="rc-note"><span>Deneme: öbür oyuncular örnektir.</span> <a href="yonetici.html">Yönetici paneli örneği</a> <button class="rc-again" data-act="ragain">Adı yeniden seç</button></small>'}</div></div>
       <div class="go-row"><button class="next-btn rc-play" data-act="pmenu" aria-label="Oyna">${ICON.play}</button></div>`;
     T.bubble('<b lang="en">Let\'s play!</b>');
@@ -16508,7 +16563,7 @@ function viewPark(kind){
     viewActs.ragain = () => { if (raceLive()) return; sfx.tap(); raceNames(); };
     T.demo = () => pointHand($('.rc-play'));
   }
-  if (kind === 'race'){ const me = raceRec(); if (me && me.name) raceTable(); else raceNames(); return; }
+  if (kind === 'race'){ const me = raceRec(); if (!me || !me.name) raceNames(); else if (raceOk()) raceTable(); else raceAsk(); return; }
   if (GENC_GAMES.some(x => x.k === kind)){
     if (!gencOk){ kind = undefined; gate(); return; }
     parkTab = 'big'; ({ t_write, t_order, t_fill, t_match, t_search, t_true })[kind](); return;
@@ -16529,7 +16584,6 @@ const ACT = {
   market(){ go('market'); },
   pet(){ go('pet'); },
   park(){ sfx.tap(); parkTab = 'kid'; gencOk = false; go('park'); },
-  race(){ sfx.tap(); raceFrom = 'home'; go('park', 'race'); },
   sec(t){ sfx.tap(); go('sec', +t.dataset.k); },
   gback(t){ const k = AGE79() ? -1 : secOf(t.dataset.g); if (k > -1) go('sec', k); else go('home'); },
   stop(t){
@@ -16602,6 +16656,7 @@ const ACT = {
     if (k === 'sfx' && v) sfx.tap();
     if (k === 'music' && !v) lullStop(.6);
     if (k === 'stat'){ if (v) SAYAC.basla(); else SAYAC.kapat(); }
+    if (k === 'yaris'){ if (v) raceSync(); else raceLeave(); }
     if (k === 'accent') loadManifest();
     if (k === 'accent') speak(v === 'uk' ? 'Hello! This is British English.' : 'Hello! This is American English.');
     if (k === 'slow') speak("Hello! Let's learn English.");
@@ -16614,8 +16669,8 @@ const ACT = {
       return;
     }
     resetArmed = false;
-    const keep = S.settings, ps = S.profiles, who = S.me, pr = S.premium, no = S.kodNo; S = fresh(); S.settings = keep; if (pr) S.premium = pr; if (no) S.kodNo = no; if (ps){ S.profiles = ps; S.me = who; } save();
-    updateStats(); afterClose = null; closeModal(); go('home'); toast('İlerleme sıfırlandı');
+    const keep = S.settings, ps = S.profiles, who = S.me, pr = S.premium, no = S.kodNo; raceForget(S.race); const del = S.raceDel; S = fresh(); S.settings = keep; if (del) S.raceDel = del; if (pr) S.premium = pr; if (no) S.kodNo = no; if (ps){ S.profiles = ps; S.me = who; } save();
+    raceDelSend(); updateStats(); afterClose = null; closeModal(); go('home'); toast('İlerleme sıfırlandı');
   }
 };
 document.addEventListener('click', e => {
