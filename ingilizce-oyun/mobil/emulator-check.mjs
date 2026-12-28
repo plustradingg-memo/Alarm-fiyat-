@@ -20,7 +20,16 @@ const note = (level, msg) => console.log(`::${level} title=Emülatör${level ===
 // GitHub bir adımda en çok 10 bilgi notu gösterir: geçen denetimler sonda tek notta toplanır, hatalar hemen yazılır.
 const check = (name, ok, info = '') => { results.push({ name, ok, info }); if (!ok) note('error', `✗ ${name}${info ? ' — ' + info : ''}`); else console.log(`✓ ${name}${info ? ' — ' + info : ''}`); };
 // Bir bölüm çökerse öbürleri yine çalışsın; çöküş nedeni not olarak yazılır.
-const part = async (name, fn) => { try { await fn(); } catch (e) { check(name + ' (çöktü)', false, e && e.message ? e.message.split('\n')[0] : String(e)); } };
+// Sayfa beklenmedik biçimde kapandıysa Android'in kendi kapanış kaydı da yazılır (çökme mi, bellek mi, etkinlik mi yeniden kuruldu?).
+let kapandi = false;
+const part = async (name, fn) => {
+  try { await fn(); }
+  catch (e) {
+    const ne = e && e.message ? e.message.split('\n')[0] : String(e);
+    if (/closed|crashed/i.test(ne) && !kapandi){ kapandi = true; note('error', `sayfa kapandı (${name}) · ${focusLine()}`); whyClosed(); }
+    check(name + ' (çöktü)', false, ne);
+  }
+};
 const focusLine = () => { try { return (adb('shell', 'dumpsys', 'window').split('\n').find(l => /mCurrentFocus/.test(l)) || '').trim(); } catch (e) { return 'odak okunamadı'; } };
 const resumed = () => (adb('shell', 'dumpsys', 'activity', 'activities').split('\n').find(l => /mResumedActivity|topResumedActivity/.test(l)) || '').trim();
 const launch = () => adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`);

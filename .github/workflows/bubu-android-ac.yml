@@ -2,7 +2,7 @@ name: Nini Android emülatör denetimi
 
 # En son derlenen deneme APK'sını (yeniden derlemeden) Android 14, 15 ve 16 emülatörlerinde açar.
 # Yalnızca denetim betiği ya da bu dosya değişince çalışır; hiçbir yere bir şey yüklenmez.
-# Android 14 üç kez denenir: orada bağlantı arada bir asılı kalıyordu (28.12.2026).
+# Android 14 birkaç kez denenir: orada bağlantı arada bir asılı kalıyor ya da kesiliyordu (28.12.2026).
 
 on:
   push:
@@ -29,6 +29,11 @@ jobs:
           - { api: 34, tur: 1 }
           - { api: 34, tur: 2 }
           - { api: 34, tur: 3 }
+          - { api: 34, tur: 4 }
+          - { api: 34, tur: 5 }
+          - { api: 34, tur: 6 }
+          - { api: 34, tur: 7 }
+          - { api: 34, tur: 8 }
           - { api: 35, tur: 1 }
           - { api: 36, tur: 1 }
     name: API ${{ matrix.api }} (${{ matrix.tur }})
