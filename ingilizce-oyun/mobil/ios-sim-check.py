@@ -59,13 +59,13 @@ def durul(ne, sure):
         time.sleep(12)
     makine(f'{ne} (boşta %{bos:.0f})')
 
-def nerede():
+def nerede(adlar=('App.app/App', 'com.apple.WebKit.WebContent', 'com.apple.WebKit.GPU'), satir=40):
     # ekran gelmedi: uygulamanın süreçleri o anda ne yapıyordu?
-    for ad in ('App.app/App', 'com.apple.WebKit.WebContent', 'com.apple.WebKit.GPU'):
+    for ad in adlar:
         try:
             for pid in komut(['pgrep', '-f', ad], 30, False).split()[:1]:
                 c = komut(['sample', pid, '1', '-mayDie'], 90, False); k = c.find('Call graph:')
-                print(f'--- {ad} ({pid})\n' + '\n'.join(x[:170] for x in c[k:].splitlines()[:40]), flush=True)
+                print(f'--- {ad} ({pid})\n' + '\n'.join(x[:170] for x in c[k:].splitlines()[:satir]), flush=True)
         except OSError as e: print('  ', ad, e, flush=True)
 
 # simülatörde uygulamanın açılmasıyla ilgisi olmayan servisler (çökme kaydı, SpringBoard, WebKit, yazı tipi ve kurulum servislerine dokunulmaz)
@@ -100,17 +100,17 @@ def baslat(u, calisma):
 
 # --- yalnızca GitHub'ın geçici Mac'inde: ilgisiz süreçleri duraklat ---
 CI = os.environ.get('GITHUB_ACTIONS') == 'true'
-EVRE = 0            # 0: yalnızca Mac'in kendi işleri · 1: simülatör açıldı, bilinen gürültücüler · 2: uygulama açık, gerekli olmayan her şey
+EVRE = 0            # 0: yalnızca Mac'in kendi işleri · 1: simülatör açıldı, oradaki gürültücüler de
 GORULEN, YAZILAN, ONDE = {}, set(), set()
 # Mac'in kendi arka plan işleri (çökme kaydı tutan ReportCrash'a dokunulmaz: denetim ona bakıyor)
 MAC_SUS = re.compile(r'(spindump|mds|mds_stores|mdworker\w*|mdbulkimport|searchd|Spotlight|siri\w*|Siri AI|assistant\w*|BackgroundShortcutRunner|warmd|SetStoreUpdateService|triald\w*|ams\w+|'
     r'photo\w+d|mediaanalysisd.*|suggestd|duetexpertd|parsec.*|knowledgeconstructiond|intelligence\w+|generativeexperiences\w*|modelcatalog\w*|routined|chronod|weatherd|newsd|'
     r'findmylocateagent|ScreenSharingSubscriber|softwareupdated|ScreenTimeAgent|UsageTrackingAgent|tipsd|homed|cloudd|bird)', re.I)
-SIM_SUS = re.compile(MAC_SUS.pattern + r'|(diagnosticd|health\w*|spotlightknowledged.*|corespotlightd|dasd|biome\w*|itunes\w*|geod|navd|passd|remindd|calaccessd|dataaccessd|gamed|financed|nanoregistry\w*|proactive\w*)', re.I)
-# simülatörde uygulamanın açılması, çizilmesi ve öne gelmesi için gerekenler
-KORU = re.compile(r'(launchd_sim|SpringBoard|backboardd|com\.apple\.WebKit.*|cfprefsd|runningboardd|lsd|installd|installcoordinationd|containermanagerd\w*|font\w*|trustd|tccd|logd|notifyd|distnoted|'
-    r'UserEventAgent|sec\w*d|MobileGestaltHelper|Sim\w*|usermanagerd|mediaserverd|mediaremoted|mediaplaybackd|audio\w*|coreaudiod|pasted|pkd|extensionkit\w*|Accessibility\w*|kbd|CommCenter\w*|'
-    r'Preferences|PosterBoard|linkd|locationd|mobileassetd|nsurlsessiond|powerd|configd\w*|[Ff]rontboard\w*|profiled|nehelper|network\w*|symptomsd|accountsd|thermalmonitord|ReportCrash\w*)')
+# diagnosticd durdurulmaz: kayıt gönderen her süreç (ekran, kurulum) onu bekleyip takılıyor
+SIM_SUS = re.compile(MAC_SUS.pattern + r'|(health\w*|spotlightknowledged.*|corespotlightd|dasd|biome\w*|itunes\w*|geod|navd|passd|remindd|calaccessd|dataaccessd|gamed|financed|nanoregistry\w*|proactive\w*)', re.I)
+# duraklatma simülatörü takarsa sırayla serbest bırakılanlar: önce sistemin en çok sorduğu servisler, sonra simülatörün hepsi, sonra Mac'in işleri
+GEVSET = [(True, r'dasd|biome\w*|chronod|itunes\w*|ScreenTimeAgent|UsageTrackingAgent|assistantd|cloudd|bird'), (True, '.*'), (False, '.*')]
+SERBEST = []
 ONCELIK = re.compile(r'(App|com\.apple\.WebKit.*|SpringBoard|backboardd|SimRenderServer|SimMetalHost|com\.apple\.CoreSimulator\.CoreSimulatorService|simdiskimaged|runningboardd|launchd_sim)')
 
 def surecler():
@@ -129,7 +129,8 @@ def sustur():
                 GORULEN.setdefault((simde, ad), {})[pid] = sn
                 if ONCELIK.fullmatch(ad) and pid not in ONDE: one.append(str(pid)); ONDE.add(pid)
                 if durum.startswith('T'): continue
-                if simde and (not KORU.fullmatch(ad) if EVRE == 2 else EVRE == 1 and SIM_SUS.fullmatch(ad)): sim_.append((pid, ad))
+                if any(k == simde and r.fullmatch(ad) for k, r in SERBEST): continue
+                if simde and EVRE == 1 and SIM_SUS.fullmatch(ad): sim_.append((pid, ad))
                 elif not simde and MAC_SUS.fullmatch(ad): mac.append((pid, ad))
             for pid, _ in sim_:
                 try: os.kill(pid, signal.SIGSTOP)
@@ -141,18 +142,32 @@ def sustur():
         except OSError as e: print('   susturma:', e, flush=True)
         time.sleep(5)
 
-def evre(n):
-    """Denetimin evresini değiştirir; geriye dönerken duraklatılan simülatör süreçlerini yeniden yürütür."""
-    global EVRE
-    geri, EVRE = n < EVRE, n
-    if not CI or not geri: return
+def surdur(simde_, kalip):
+    # duraklatılmış süreçleri yeniden yürütür
+    if not CI: return
     time.sleep(1)
     try:
-        for pid, durum, _, _, simde in surecler():
-            if simde and durum.startswith('T'):
-                try: os.kill(pid, signal.SIGCONT)
-                except OSError: pass
+        p = [str(pid) for pid, durum, _, ad, simde in surecler() if simde == simde_ and durum.startswith('T') and re.fullmatch(kalip, ad)]
+        if p: komut([*([] if simde_ else ['sudo', '-n']), 'kill', '-CONT', *p], 60, False)
+        print(f'  {time.time() - BAS:4.0f}. sn · yeniden yürüyen: {len(p)}', flush=True)
     except OSError as e: print('   sürdürme:', e, flush=True)
+
+def evre(n):
+    global EVRE
+    geri, EVRE = n < EVRE, n
+    if geri: surdur(True, '.*')
+
+def zorla(ne, is_):
+    """İşi yapar; duraklatılan bir süreç yüzünden takılırsa duraklatmayı adım adım gevşetip yeniden dener."""
+    ilk = True
+    while True:
+        try: return is_(90 if CI and GEVSET else 600)
+        except OSError as e:
+            if not CI or not GEVSET: raise
+            print(f'   {ne} takıldı: {e}', flush=True)
+            if ilk: nerede(('CoreSimulator.CoreSimulatorService', 'SimRenderServer', 'SpringBoard.app/SpringBoard', 'libexec/installd'), 28)
+            ilk = False; simde, kalip = GEVSET.pop(0); SERBEST.append((simde, re.compile(kalip)))
+            print(f"   serbest: {'simülatör' if simde else 'Mac'} · {kalip}", flush=True); surdur(simde, kalip)
 
 def agirlar():
     # en çok işlemci harcayanlar; "×" sürecin kaç kez yeniden doğduğu (çöküp duran servis buradan görülür)
@@ -197,7 +212,7 @@ def bul(adlar):
 def ekran(u, dosya):
     """Ekran görüntüsünü alır; (yeşil düğmenin yeri %, renk sayısı) döndürür."""
     bmp, png = (os.path.join(OUT, dosya + x) for x in ('.bmp', '.png'))
-    sim('io', u, 'screenshot', png, ms=600); komut(['sips', '-s', 'format', 'bmp', png, '--out', bmp], 60)
+    zorla('ekran', lambda ms: sim('io', u, 'screenshot', png, ms=ms)); komut(['sips', '-s', 'format', 'bmp', png, '--out', bmp], 60)
     b = open(bmp, 'rb').read(); os.unlink(bmp)
     bas, = struct.unpack_from('<I', b, 10); w, h = struct.unpack_from('<ii', b, 18); bpp, = struct.unpack_from('<H', b, 28)
     ters, h, adim, sat = h > 0, abs(h), bpp // 8, (w * bpp + 31) // 32 * 4
@@ -238,8 +253,8 @@ def ayni(a, b):
     # düğme nefes alır gibi hafifçe büyüyüp küçülür: iki puana kadar fark aynı yer sayılır
     return a == b or bool(a and b and max(abs(x - y) for x, y in zip(a, b)) <= 2)
 
-def ac(u):
-    m = re.search(r': (\d+)', sim('launch', u, PKG, '-CapacitorStorage.bubu-ci', '1'))      # test cihazı: isimsiz sayaçlar gönderilmez
+def ac(u, ms=120):
+    m = re.search(r': (\d+)', sim('launch', u, PKG, '-CapacitorStorage.bubu-ci', '1', ms=ms))      # test cihazı: isimsiz sayaçlar gönderilmez
     return m[1] if m else ''
 
 SDK = tuple(int(x) for x in (komut(['xcrun', '--sdk', 'iphonesimulator', '--show-sdk-version'], 120).strip().split('.') + ['0'])[:2])
@@ -253,11 +268,9 @@ for sira, ad in enumerate(ADLAR):
     (a, k), u, tam, calisma = aday; kim = f'{tam}, iOS {a}.{k}'; ek = re.sub(r'\W+', '-', kim).strip('-')
     try:
         evre(0); baslat(u, calisma); evre(1); durul(kim + ' açıldı', 240); agirlar()
-        try: t = time.time(); sim('io', u, 'screenshot', os.path.join(OUT, ek + '-bos.png'), ms=180); print(f'  uygulamasız ekran {time.time() - t:.0f} sn', flush=True)
-        except OSError as e: print('   uygulamasız ekran gelmedi (sorun makinede):', e, flush=True)
-        sim('install', u, APP, ms=300); pid = ac(u); denenen += 1; time.sleep(20); evre(2); durul(kim + ' uygulama açık', 120)
+        t = time.time(); ekran(u, ek + '-bos'); print(f'  uygulamasız ekran {time.time() - t:.0f} sn', flush=True)
+        zorla('kurulum', lambda ms: sim('install', u, APP, ms=ms)); pid = zorla('açılış', lambda ms: ac(u, ms)); denenen += 1; time.sleep(20); durul(kim + ' uygulama açık', 120)
         yer, renk, boy = bekle(u, ek, 240)
-        if CI and not yer: print('   düğme yok: duraklatılanlar sürdürülüp yeniden bakılıyor', flush=True); evre(1); yer, renk, boy = bekle(u, ek, 240)
         yaz(bool(yer) and renk > 300 and yasiyor(pid) and web_yasiyor(), f'{kim}: ana sayfa ' + (f'açıldı · yeşil düğme yatay %{yer[0]}–{yer[1]}, dikey %{yer[2]}–{yer[3]}' if yer else 'GÖRÜNMEDİ')
             + f' · {renk} renk · uygulama {"yaşıyor" if yasiyor(pid) else "KAPANDI"}, sayfa süreci {"yaşıyor" if web_yasiyor() else "KAPANDI"}')
         print('  telefona yazılan kayıtlar:', kayitlar(u), flush=True)
