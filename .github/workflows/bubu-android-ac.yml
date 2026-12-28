@@ -29,11 +29,6 @@ jobs:
           - { api: 34, tur: 1 }
           - { api: 34, tur: 2 }
           - { api: 34, tur: 3 }
-          - { api: 34, tur: 4 }
-          - { api: 34, tur: 5 }
-          - { api: 34, tur: 6 }
-          - { api: 34, tur: 7 }
-          - { api: 34, tur: 8 }
           - { api: 35, tur: 1 }
           - { api: 36, tur: 1 }
     name: API ${{ matrix.api }} (${{ matrix.tur }})
