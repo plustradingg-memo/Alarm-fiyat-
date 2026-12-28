@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """iPhone/iPad simülatör denetimi: uygulama açılıyor mu, ana sayfa çiziliyor mu, arka plandan dönünce yaşıyor mu?
 
-kullanım: ios-sim-check.py <App.app> <ekran görüntüsü klasörü> "iPhone 18 Pro Max" "iPad Pro 13" ...
+kullanım: ios-sim-check.py <App.app> <ekran görüntüsü klasörü> "iPhone 17e|iPhone 17" "iPad mini|iPad" ...
+("a|b": a yoksa b)
 Ana sayfanın geldiği, ekran görüntüsündeki büyük yeşil "Play / Oyna" düğmesinden anlaşılır (ek paket gerekmez, BMP okunur).
 İlk iki cihaz şarttır; ötekiler süre kalırsa denenir, kalmazsa "denenmedi" diye yazılır. Betik SURE saniyeyi (varsayılan 1200) aşamaz.
+GitHub'ın Mac'i küçük (3 çekirdek, 7 GB): simülatörün uygulamayla ilgisiz arka plan işleri (Siri, Sağlık, araç takımları, kayıt yayını…) kapalı başlatılır.
 Uygulamadan önce simülatörün kendi ekranı da çekilir: o da gelmiyorsa sorun uygulamada değil makinededir.
 """
-import json, os, re, signal, struct, subprocess, sys, tempfile, threading, time
+import glob, json, os, plistlib, re, signal, struct, subprocess, sys, tempfile, threading, time
 
 APP, OUT, ADLAR = sys.argv[1], sys.argv[2], sys.argv[3:]
 BAS, SURE = time.time(), int(os.environ.get('SURE', '1200'))
@@ -49,10 +51,10 @@ def durul(ne, sure):
     """Simülatör ilk açılışta arka planda çok iş yapıyor: işlemci biraz boşalana kadar bekler (en çok `sure` saniye)."""
     son, bos = time.time() + sure, 0
     while time.time() < son:
-        try: b = re.findall(r'([\d.]+)% idle', komut(['top', '-l', '2', '-s', '3', '-n', '0'], 60, False)); bos = float(b[-1]) if b else 100
-        except OSError: bos = 0
+        try: b = komut(['iostat', '-n', '0', '-c', '2', '-w', '4'], 60, False).split('\n'); bos = float([x for x in b if x.strip()][-1].split()[2])
+        except (OSError, ValueError, IndexError): bos = 0
         if bos > 30: break
-        time.sleep(8)
+        time.sleep(12)
     makine(f'{ne} (boşta %{bos:.0f})')
 
 def nerede():
@@ -63,6 +65,43 @@ def nerede():
                 c = komut(['sample', pid, '1', '-mayDie'], 90, False); k = c.find('Call graph:')
                 print(f'--- {ad} ({pid})\n' + '\n'.join(x[:170] for x in c[k:].splitlines()[:40]), flush=True)
         except OSError as e: print('  ', ad, e, flush=True)
+
+# simülatörde uygulamanın açılmasıyla ilgisi olmayan servisler (çökme kaydı, SpringBoard, WebKit, yazı tipi ve kurulum servislerine dokunulmaz)
+GEREKSIZ = re.compile(r'com\.apple\.(diagnosticd|chronod|health\w*|triald.*|assistant\w*|siri.*|suggestd|spotlightknowledged.*|corespotlight.*|photoanalysisd|mediaanalysisd.*|'
+    r'apsd|ams\w*|itunesstored|itunescloudd|intelligence.*|knowledgeconstructiond|routined|calaccessd|dataaccess.*|AddressBook.*|newsd|weatherd|homed|financed|passd|gamed|'
+    r'navd|Maps.*|parsec.*|nanoregistry.*|remindd|ScreenTime.*|UsageTracking.*|voiceshortcuts?.*|shortcuts.*|generativeexperiences.*|modelcatalog.*|modelmanager.*|proactive.*|duetexpertd|'
+    r'cloudd|bird|icloud.*|appintents.*|tipsd|podcasts.*|BTServer.*|bluetoothd)', re.I)
+
+def servisler(calisma):
+    ad = [r for r in json.loads(sim('list', 'runtimes', '-j', ms=300))['runtimes'] if r['identifier'] == calisma]
+    kok, e = (ad[0].get('runtimeRoot') or ad[0].get('bundlePath', '') + '/Contents/Resources/RuntimeRoot') if ad else '', set()
+    for f in glob.glob(kok + '/System/Library/LaunchDaemons/*.plist') + glob.glob(kok + '/System/Library/LaunchAgents/*.plist'):
+        try: ad = plistlib.load(open(f, 'rb')).get('Label', '')
+        except Exception: continue
+        if GEREKSIZ.match(ad): e.add(ad)
+    return sorted(e)
+
+def baslat(u, calisma):
+    """Simülatörü gereksiz servisler kapalı başlatır; bu Xcode seçeneği tanımıyorsa ya da öyle açılmıyorsa olduğu gibi açar."""
+    yardim = komut(['bash', '-c', 'xcrun simctl help boot 2>&1'], 120, False); secenek = re.search(r'--disabled-?job', yardim, re.I); k = servisler(calisma)
+    print(f'  kapatılan servis: {len(k) if secenek else "yok (seçenek bulunamadı)"} · ' + ' '.join(x.replace('com.apple.', '') for x in k)[:1500], flush=True)
+    if not secenek: print(yardim[:1500], flush=True)
+    try: sim('boot', u, *([f'{secenek[0]}={x}' for x in k] if secenek else []), ms=240); sim('bootstatus', u, '-b', ms=360)
+    except OSError as e:
+        print('   hafif açılmadı, olduğu gibi deneniyor:', e, flush=True)
+        sim('shutdown', u, kontrol=False); sim('boot', u, ms=240); sim('bootstatus', u, '-b', ms=420)
+        secenek = None
+    if not secenek:      # açıldıktan sonra kapat: en ağır üçü
+        for x in ('diagnosticd', 'chronod', 'healthd'):
+            try: sim('spawn', u, 'launchctl', 'disable', f'system/com.apple.{x}', kontrol=False); komut(['pkill', '-9', '-f', f'RuntimeRoot/.*/{x}$'], 60, False)
+            except OSError as e: print('  ', e, flush=True)
+
+def makineyi_hafiflet():
+    # yalnızca GitHub'ın geçici Mac'inde: arama dizini ve Siri işleri denetim sürerken çalışmasın
+    if os.environ.get('GITHUB_ACTIONS') != 'true': return
+    for a in (['sudo', '-n', 'mdutil', '-a', '-i', 'off'], *(['sudo', '-n', 'pkill', '-STOP', '-x', x] for x in ('BackgroundShortcutRunner', 'Siri AI', 'mediaanalysisd', 'photoanalysisd', 'siriinferenced', 'siriknowledged'))):
+        try: komut(a, 60, False)
+        except OSError as e: print('  ', e, flush=True)
 
 def kapat():
     # simülatörler açık kalırsa makine işin geri kalanında (kayıt yükleme) sürünüyor
@@ -80,13 +119,15 @@ def yaz(iyi, metin):
     hata += 0 if iyi else 1
     print(f"::{'notice' if iyi else 'error'} title=iOS::{'✓' if iyi else '✗'} {metin}", flush=True)
 
-def bul(ad):
-    """Adı uyan simülatörler; önce kurulu Xcode'un tanıdığı en yeni iOS (daha yenisinin ilk açılışı çok uzun sürebiliyor)."""
-    s = []
-    for calisma, dd in json.loads(sim('list', 'devices', 'available', '-j', ms=300))['devices'].items():
-        m = re.search(r'iOS-(\d+)-(\d+)', calisma)
-        s += [((int(m[1]), int(m[2])), d['udid'], d['name']) for d in dd if m and d['name'].startswith(ad)]
-    return sorted(s, key=lambda d: (d[0] <= SDK, d[0]), reverse=True)
+def bul(adlar):
+    """Adı uyan simülatör; önce kurulu Xcode'un tanıdığı en yeni iOS (daha yenisinin ilk açılışı çok uzun sürebiliyor)."""
+    hepsi = json.loads(sim('list', 'devices', 'available', '-j', ms=300))['devices'].items()
+    for ad in adlar.split('|'):
+        s = []
+        for calisma, dd in hepsi:
+            m = re.search(r'iOS-(\d+)-(\d+)', calisma)
+            s += [((int(m[1]), int(m[2])), d['udid'], d['name'], calisma) for d in dd if m and d['name'].startswith(ad)]
+        if s: return sorted(s, key=lambda d: (d[0] <= SDK, d[0], d[2] == ad), reverse=True)[0]
 
 def ekran(u, dosya):
     """Ekran görüntüsünü alır; (yeşil düğmenin yeri %, renk sayısı) döndürür."""
@@ -106,9 +147,20 @@ def ekran(u, dosya):
     yer = tuple(round(100 * v) for v in (min(xs) / w, max(xs) / w, satirlar[0] / h, satirlar[-1] / h)) if satirlar else None
     return yer, len(renk), (w, h)
 
-def yasiyor(u, pid):
-    m = re.search(r'^(\d+)\s.*UIKitApplication:' + re.escape(PKG), sim('spawn', u, 'launchctl', 'list'), re.M)
-    return bool(m) and m[1] == pid
+def yasiyor(pid):
+    # simülatördeki süreçler Mac'in de süreçleridir: simctl'e sormadan (yavaş) doğrudan bakılır
+    return bool(pid) and '/App.app/App' in komut(['ps', '-p', pid, '-o', 'comm='], 60, False)
+
+def web_yasiyor():
+    return bool(komut(['pgrep', '-f', 'com.apple.WebKit.WebContent'], 60, False).strip())
+
+def kayitlar(u):
+    # sayfanın telefona yazdığı kayıtların adları: varsa oyunun kodu ve telefon köprüsü gerçekten çalışmış demektir
+    e = set()
+    for f in glob.glob(os.path.expanduser(f'~/Library/Developer/CoreSimulator/Devices/{u}/data/Containers/Data/Application/*/Library/Preferences/{PKG}.plist')):
+        try: e |= set(plistlib.load(open(f, 'rb')))
+        except Exception: pass
+    return sorted(e)
 
 def bekle(u, dosya, sure):
     son = time.time() + sure
@@ -126,23 +178,25 @@ def ac(u):
     return m[1] if m else ''
 
 SDK = tuple(int(x) for x in (komut(['xcrun', '--sdk', 'iphonesimulator', '--show-sdk-version'], 120).strip().split('.') + ['0'])[:2])
-print('simülatör SDK', SDK, flush=True); makine('başlangıç')
+print('simülatör SDK', SDK, flush=True); makineyi_hafiflet(); makine('başlangıç')
 denenen = 0
 for sira, ad in enumerate(ADLAR):
     if sira > 1 and time.time() - BAS > SURE * .6:
         print(f'::notice title=iOS::süre kalmadı, denenmedi: {", ".join(ADLAR[sira:])}', flush=True); break
-    adaylar = bul(ad)
-    if not adaylar: print(f'simülatör yok: {ad}'); continue
-    (a, k), u, tam = adaylar[0]; kim = f'{tam}, iOS {a}.{k}'; ek = re.sub(r'\W+', '-', kim).strip('-')
+    aday = bul(ad)
+    if not aday: print(f'simülatör yok: {ad}'); continue
+    (a, k), u, tam, calisma = aday; kim = f'{tam}, iOS {a}.{k}'; ek = re.sub(r'\W+', '-', kim).strip('-')
     try:
-        sim('boot', u, ms=240); sim('bootstatus', u, '-b', ms=420); durul(kim + ' açıldı', 240)
+        baslat(u, calisma); durul(kim + ' açıldı', 300)
         t = time.time(); ekran(u, ek + '-bos'); print(f'  uygulamasız ekran {time.time() - t:.0f} sn', flush=True)
         sim('install', u, APP, ms=300); pid = ac(u); denenen += 1; time.sleep(20); durul(kim + ' uygulama açık', 60)
-        yer, renk, boy = bekle(u, ek, 90)
-        yaz(bool(yer) and renk > 300 and yasiyor(u, pid), f'{kim}: ana sayfa {"açıldı" if yer else "GÖRÜNMEDİ"} · yeşil düğme yatay %{yer[0]}–{yer[1]}, dikey %{yer[2]}–{yer[3]}' if yer else f'{kim}: ana sayfa görünmedi, {renk} renk, süreç {"yaşıyor" if yasiyor(u, pid) else "kapandı"}')
+        yer, renk, boy = bekle(u, ek, 240)
+        yaz(bool(yer) and renk > 300 and yasiyor(pid) and web_yasiyor(), f'{kim}: ana sayfa ' + (f'açıldı · yeşil düğme yatay %{yer[0]}–{yer[1]}, dikey %{yer[2]}–{yer[3]}' if yer else 'GÖRÜNMEDİ')
+            + f' · {renk} renk · uygulama {"yaşıyor" if yasiyor(pid) else "KAPANDI"}, sayfa süreci {"yaşıyor" if web_yasiyor() else "KAPANDI"}')
+        print('  telefona yazılan kayıtlar:', kayitlar(u), flush=True)
         sim('launch', u, 'com.apple.Preferences'); time.sleep(6)
-        pid2 = ac(u); time.sleep(4); yer2, renk2, _ = bekle(u, ek + '-donus', 30)
-        yaz(pid2 == pid and ayni(yer, yer2) and yasiyor(u, pid), f'{kim}: arka plandan dönüş · süreç {"aynı" if pid2 == pid else "YENİDEN BAŞLADI"}, düğme {"aynı yerde" if ayni(yer, yer2) else f"{yer} → {yer2}"} · ekran {boy[0]}×{boy[1]}, {renk} renk')
+        pid2 = ac(u); time.sleep(4); yer2, renk2, _ = bekle(u, ek + '-donus', 60)
+        yaz(pid2 == pid and ayni(yer, yer2) and yasiyor(pid), f'{kim}: arka plandan dönüş · süreç {"aynı" if pid2 == pid else "YENİDEN BAŞLADI"}, uygulama {"yaşıyor" if yasiyor(pid) else "KAPANDI"}, düğme {"aynı yerde" if ayni(yer, yer2) else f"{yer} → {yer2}"} · ekran {boy[0]}×{boy[1]}')
     except (OSError, struct.error) as e:
         yaz(False, f'{kim}: {e}'.replace('\n', ' ')); makine('takıldı'); nerede()
     finally:

@@ -25,30 +25,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ad: iPhone iOS 27, makine: xcode-27, cihaz: iPhone 18 Pro Max }
-          - { ad: iPad iOS 27, makine: xcode-27, cihaz: iPad Pro 13 }
-          - { ad: iPhone iOS 26, makine: macos-26, cihaz: iPhone 17 Pro Max }
-          # karşılaştırma: aynı oyun, eski Xcode 26 ile derlenmiş (sorun yeni derlemede mi, makinede mi?)
-          - { ad: iPhone iOS 26 eski Xcode, makine: macos-26, cihaz: iPhone 17 Pro Max, derle: evet }
+          - { ad: iPhone iOS 27, makine: xcode-27, cihaz: iPhone 17e|iPhone 17 }
+          - { ad: iPad iOS 27, makine: xcode-27, cihaz: iPad mini|iPad (A16)|iPad Air 11|iPad }
+          - { ad: iPhone iOS 26, makine: macos-26, cihaz: iPhone 17e|iPhone 17 }
     name: ${{ matrix.ad }}
     runs-on: ${{ matrix.makine }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
-      - name: Uygulamayı burada derle (yalnızca karşılaştırma işi)
-        if: matrix.derle == 'evet'
-        working-directory: ingilizce-oyun/mobil
-        run: |
-          set -eo pipefail
-          npm ci; npm run www; npx cap sync ios
-          xcodebuild -version
-          (cd ios/App && xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -n 3)
-          mkdir "$GITHUB_WORKSPACE/app"; mv "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" "$GITHUB_WORKSPACE/app/"
-
       - name: Derlenmiş uygulamayı bul ve indir
-        if: matrix.derle != 'evet'
         env:
           GH_TOKEN: ${{ github.token }}
           DEPO: ${{ github.repository }}
