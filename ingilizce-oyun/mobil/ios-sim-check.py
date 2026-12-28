@@ -4,6 +4,7 @@
 kullanım: ios-sim-check.py <App.app> <ekran görüntüsü klasörü> "iPhone 18 Pro Max" "iPad Pro 13" ...
 Ana sayfanın geldiği, ekran görüntüsündeki büyük yeşil "Play / Oyna" düğmesinden anlaşılır (ek paket gerekmez, BMP okunur).
 İlk iki cihaz şarttır; ötekiler süre kalırsa denenir, kalmazsa "denenmedi" diye yazılır. Betik SURE saniyeyi (varsayılan 1200) aşamaz.
+Uygulamadan önce simülatörün kendi ekranı da çekilir: o da gelmiyorsa sorun uygulamada değil makinededir.
 """
 import json, os, re, signal, struct, subprocess, sys, tempfile, threading, time
 
@@ -37,9 +38,31 @@ def makine(ne):
     # makine ne durumda? (yük, bellek, en çok çalışan işler): takılırsa nedeni kayıtta görünsün
     print(f'· {time.time() - BAS:4.0f}. sn · {ne} · yük {os.getloadavg()[0]:.1f}', flush=True)
     try:
-        b = [x for x in komut(['top', '-l', '1', '-n', '0'], 30, False).splitlines() if x.startswith(('CPU usage', 'PhysMem', 'VM:'))]
-        print('   ' + '\n   '.join(b + [x[:110] for x in komut(['ps', '-Aro', 'pcpu,rss,comm'], 30, False).splitlines()[:8]]), flush=True)
-    except OSError as e: print('  ', e, flush=True)
+        b = [x for x in komut(['top', '-l', '1', '-n', '0'], 60, False).splitlines() if x.startswith(('Processes', 'CPU usage', 'PhysMem', 'VM:'))]
+        b += [komut(['sysctl', 'vm.swapusage'], 30, False).strip()]
+        for x in komut(['ps', '-Aro', 'pcpu,rss,comm'], 60, False).splitlines()[1:9]:
+            c, r, yol = x.split(None, 2); b.append(f'%{c} · {int(r) // 1024} MB · {yol.rsplit("/", 1)[-1][:70]}')
+        print('   ' + '\n   '.join(b), flush=True)
+    except (OSError, ValueError) as e: print('  ', e, flush=True)
+
+def durul(ne, sure):
+    """Simülatör ilk açılışta arka planda çok iş yapıyor: işlemci biraz boşalana kadar bekler (en çok `sure` saniye)."""
+    son, bos = time.time() + sure, 0
+    while time.time() < son:
+        try: b = re.findall(r'([\d.]+)% idle', komut(['top', '-l', '2', '-s', '3', '-n', '0'], 60, False)); bos = float(b[-1]) if b else 100
+        except OSError: bos = 0
+        if bos > 30: break
+        time.sleep(8)
+    makine(f'{ne} (boşta %{bos:.0f})')
+
+def nerede():
+    # ekran gelmedi: uygulamanın süreçleri o anda ne yapıyordu?
+    for ad in ('App.app/App', 'com.apple.WebKit.WebContent', 'com.apple.WebKit.GPU'):
+        try:
+            for pid in komut(['pgrep', '-f', ad], 30, False).split()[:1]:
+                c = komut(['sample', pid, '1', '-mayDie'], 90, False); k = c.find('Call graph:')
+                print(f'--- {ad} ({pid})\n' + '\n'.join(x[:170] for x in c[k:].splitlines()[:40]), flush=True)
+        except OSError as e: print('  ', ad, e, flush=True)
 
 def kapat():
     # simülatörler açık kalırsa makine işin geri kalanında (kayıt yükleme) sürünüyor
@@ -67,9 +90,8 @@ def bul(ad):
 
 def ekran(u, dosya):
     """Ekran görüntüsünü alır; (yeşil düğmenin yeri %, renk sayısı) döndürür."""
-    bmp = os.path.join(OUT, dosya + '.bmp')
-    sim('io', u, 'screenshot', '--type=png', os.path.join(OUT, dosya + '.png'))
-    sim('io', u, 'screenshot', '--type=bmp', bmp)
+    bmp, png = (os.path.join(OUT, dosya + x) for x in ('.bmp', '.png'))
+    sim('io', u, 'screenshot', png, ms=300); komut(['sips', '-s', 'format', 'bmp', png, '--out', bmp], 60)
     b = open(bmp, 'rb').read(); os.unlink(bmp)
     bas, = struct.unpack_from('<I', b, 10); w, h = struct.unpack_from('<ii', b, 18); bpp, = struct.unpack_from('<H', b, 28)
     ters, h, adim, sat = h > 0, abs(h), bpp // 8, (w * bpp + 31) // 32 * 4
@@ -113,15 +135,16 @@ for sira, ad in enumerate(ADLAR):
     if not adaylar: print(f'simülatör yok: {ad}'); continue
     (a, k), u, tam = adaylar[0]; kim = f'{tam}, iOS {a}.{k}'; ek = re.sub(r'\W+', '-', kim).strip('-')
     try:
-        sim('boot', u, ms=240); sim('bootstatus', u, '-b', ms=420); sim('ui', u, 'appearance', 'light', kontrol=False); makine(kim + ' açıldı')
-        sim('install', u, APP, ms=300); pid = ac(u); denenen += 1; time.sleep(12)
-        yer, renk, boy = bekle(u, ek, 90); makine(kim + ' uygulama')
+        sim('boot', u, ms=240); sim('bootstatus', u, '-b', ms=420); durul(kim + ' açıldı', 240)
+        t = time.time(); ekran(u, ek + '-bos'); print(f'  uygulamasız ekran {time.time() - t:.0f} sn', flush=True)
+        sim('install', u, APP, ms=300); pid = ac(u); denenen += 1; time.sleep(20); durul(kim + ' uygulama açık', 60)
+        yer, renk, boy = bekle(u, ek, 90)
         yaz(bool(yer) and renk > 300 and yasiyor(u, pid), f'{kim}: ana sayfa {"açıldı" if yer else "GÖRÜNMEDİ"} · yeşil düğme yatay %{yer[0]}–{yer[1]}, dikey %{yer[2]}–{yer[3]}' if yer else f'{kim}: ana sayfa görünmedi, {renk} renk, süreç {"yaşıyor" if yasiyor(u, pid) else "kapandı"}')
         sim('launch', u, 'com.apple.Preferences'); time.sleep(6)
         pid2 = ac(u); time.sleep(4); yer2, renk2, _ = bekle(u, ek + '-donus', 30)
         yaz(pid2 == pid and ayni(yer, yer2) and yasiyor(u, pid), f'{kim}: arka plandan dönüş · süreç {"aynı" if pid2 == pid else "YENİDEN BAŞLADI"}, düğme {"aynı yerde" if ayni(yer, yer2) else f"{yer} → {yer2}"} · ekran {boy[0]}×{boy[1]}, {renk} renk')
     except (OSError, struct.error) as e:
-        yaz(False, f'{kim}: {e}'.replace('\n', ' '))
+        yaz(False, f'{kim}: {e}'.replace('\n', ' ')); makine('takıldı'); nerede()
     finally:
         try: sim('shutdown', u, kontrol=False)
         except OSError as e: print('  kapanmadı:', e)
