@@ -5,69 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9337,
-   "k": "We eat at the restaurant.",
-   "t": "We eat at the restaurant.",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9338,
-   "k": "We watch a film at the cinema.",
-   "t": "We watch a film at the cinema.",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9339,
-   "k": "Planes are at the airport.",
-   "t": "Planes are at the airport.",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9340,
-   "k": "The city is big.",
-   "t": "The city is big.",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9341,
-   "k": "On the farm!",
-   "t": "On the farm!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9342,
-   "k": "At the airport!",
-   "t": "At the airport!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9343,
-   "k": "On the beach!",
-   "t": "On the beach!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9344,
-   "k": "In the forest!",
-   "t": "In the forest!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9345,
-   "k": "What can a bird do?",
-   "t": "What can a bird do?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
    "n": 9346,
    "k": "What can a rabbit do?",
    "t": "What can a rabbit do?",
@@ -649,6 +586,14 @@
    "n": 9326,
    "k": "The fairy can fly.",
    "t": "The fairy can fly.",
+   "stil": "nini",
+   "paket": "more4",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9343,
+   "k": "On the beach!",
+   "t": "On the beach!",
    "stil": "nini",
    "paket": "more4",
    "ucretsiz_deneme": 1
