@@ -136,9 +136,13 @@ const oynaGorunuyor = () => {
   }
   return satir >= 8;
 };
+// Her hata hangi sayfadan geldiğiyle saklanır: Android etkinliği baştan kurunca eski sayfa bir süre daha hata yazabiliyor.
+const sayfalar = [];
 const watch = p => {
-  p.on('pageerror', e => errors.push('pageerror: ' + e.message));
-  p.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text() + (m.location() && m.location().url ? ' · ' + m.location().url : '')); });
+  sayfalar.push(p); const no = sayfalar.length;
+  const ekle = m => errors.push({ p, m: `${m} · sayfa ${no} · ${new Date().toISOString().slice(11, 19)}` });
+  p.on('pageerror', e => ekle('pageerror: ' + e.message));
+  p.on('console', m => { if (m.type() === 'error') ekle('console: ' + m.text() + (m.location() && m.location().url ? ' · ' + m.location().url : '')); });
 };
 async function sayfayaSor(){
   const pid = adb('shell', 'pidof', PKG).trim().split(/\s+/)[0];
@@ -230,8 +234,8 @@ try {
     ]).catch(err => ({ evaluateError: err.message.split('\n')[0] }));
     check('ilk açılışta ana sayfa görünür', false, `60 sn geçti · ${JSON.stringify(st)} · ${focusLine()}`);
     await page.reload({ timeout: 40000 }).catch(err => note('warning', 'yeniden yükleme: ' + err.message.split('\n')[0]));
-    try { await page.waitForSelector('#groups', { timeout: 40000 }); note('warning', `yeniden yüklemede ana sayfa göründü · hatalar: ${JSON.stringify(errors.slice(0, 6))}`); }
-    catch (e2) { note('error', `yeniden yüklemede de görünmedi · hatalar: ${JSON.stringify(errors.slice(0, 8))}`); throw e2; }
+    try { await page.waitForSelector('#groups', { timeout: 40000 }); note('warning', `yeniden yüklemede ana sayfa göründü · hatalar: ${JSON.stringify(errors.slice(0, 6).map(e => e.m))}`); }
+    catch (e2) { note('error', `yeniden yüklemede de görünmedi · hatalar: ${JSON.stringify(errors.slice(0, 8).map(e => e.m))}`); throw e2; }
   }
   await sleep(1500);
   await shot('01-ana-sayfa');
@@ -294,7 +298,7 @@ async function gorunenSayfa(sure = 30000){
     for (const p of [page, ...page.context().pages().filter(p => p !== page)]){
       if (p.isClosed()) continue;
       const v = await Promise.race([p.evaluate(() => document.visibilityState === 'visible' && innerWidth > 0 && !!window.__bubu && !!document.querySelector('.topbar')).catch(() => false), sleep(3000).then(() => false)]);
-      if (v){ if (p !== page){ page = p; watch(p); } return true; }
+      if (v){ if (p !== page){ page = p; watch(p); console.log(`görünen sayfa değişti: ${sayfalar.length}. sayfa · ${new Date().toISOString().slice(11, 19)}`); } return true; }
     }
   }
   return false;
@@ -436,6 +440,16 @@ await part('gezinme çubuğu türü', async () => {
   if (a && b && a.altPay === b.altPay) note('warning', `gezinme çubuğunun yüksekliği türle değişmedi (${a.altPay} px): ` + cubukTani());
 });
 
+// 6d) Görünen sayfada bütün resim dosyaları açılıyor (sayfa yeniden kurulduysa yenisinde)
+await part('resimler', async () => {
+  const r = await page.evaluate(async () => {
+    const ad = [...Array(7)].map((_, k) => `art/a${k}.webp`), kotu = [];
+    await Promise.all(ad.map(async a => { const i = new Image(); i.src = a; try { await i.decode(); if (!i.naturalWidth) kotu.push(a); } catch (e) { kotu.push(a); } }));
+    return { kotu, bos: [...document.images].filter(i => i.complete && !i.naturalWidth && i.getAttribute('src')).map(i => i.getAttribute('src')), cizim: document.querySelectorAll('.emo.art').length, art: document.body.classList.contains('has-art') };
+  });
+  check('görünen sayfada bütün resimler yükleniyor', !r.kotu.length && !r.bos.length && r.art && r.cizim > 0, `${r.cizim} çizim${r.kotu.length || r.bos.length ? ' · açılmayan: ' + [...r.kotu, ...r.bos].join(', ') : ''}`);
+});
+
 // 7) Evcil dost ve uyku masalları kitaplığı (görüntü için)
 await part('ekran görüntüleri', async () => {
   await page.evaluate(() => window.__bubu.go('pet')); await sleep(2500); await shot('05-minik-dostum');
@@ -445,7 +459,11 @@ await part('ekran görüntüleri', async () => {
 const don = donanlar();
 if (don.length) note('notice', 'emülatörde donan/çöken: ' + don.join(' | '));
 check('oyun hiç donmadı ve çökmedi', !don.some(l => l.includes(PKG) || /^okunamadı/.test(l)), don.filter(l => l.includes(PKG) || /^okunamadı/.test(l)).join(' | '));
-check('hiç sayfa hatası yok', errors.length === 0, errors.slice(0, 3).join(' | '));
+// Uygulamanın içindeki dosyaları (https://localhost) hep telefonun kendisi yanıtlar; "bağlantı reddedildi" ancak kapatılmakta olan eski sayfada görülebilir.
+// Görünen sayfadaki her hata ve eski sayfanın öteki bütün hataları yine hatadır.
+const eski = errors.filter(e => e.p !== page && /ERR_CONNECTION_REFUSED · https:\/\/localhost\//.test(e.m)), gercek = errors.filter(e => !eski.includes(e));
+if (eski.length) note('warning', `Android'in kapattığı eski sayfada yarım kalan istek (görünen sayfa: ${sayfalar.indexOf(page) + 1}): ` + eski.slice(0, 3).map(e => e.m).join(' | '));
+check('hiç sayfa hatası yok', gercek.length === 0, gercek.slice(0, 3).map(e => e.m).join(' | ') + (gercek.length ? ` · görünen sayfa: ${sayfalar.indexOf(page) + 1}` : ''));
 try { await dev.close(); } catch (e) {}
 const bad = results.filter(r => !r.ok).length;
 note(bad ? 'warning' : 'notice', `${results.length - bad}/${results.length} denetim geçti: ` + results.filter(r => r.ok).map(r => '✓ ' + r.name).join(' · '));
