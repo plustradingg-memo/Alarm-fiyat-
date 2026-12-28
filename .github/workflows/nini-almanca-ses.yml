@@ -1,0 +1,46 @@
+name: Nini Almanca ses üretimi (deneme)
+
+# ingilizce-oyun/ses-uretim/almanca-is.json içindeki Almanca cümleleri Gemini TTS ile seslendirir, her klibi konuşma
+# tanımayla denetler ve sonucu (MP3 + liste.json) bu deneme dalına, ses-uretim/almanca-cikti/<ad>/ klasörüne kaydeder.
+# Ücretli anahtar (GEMINI_API_KEY) kullanır: yalnız iş dosyası değişip deneme dalına gönderilince çalışır. Yayını etkilemez.
+on:
+  push:
+    branches: ['deneme/almanca']
+    paths:
+      - 'ingilizce-oyun/ses-uretim/almanca-is.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nini-almanca-ses
+  cancel-in-progress: false
+
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Konuşma tanıma kur
+        run: |
+          pip install --quiet faster-whisper numpy
+          command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Sesleri üret ve dinleyerek denetle
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 ingilizce-oyun/ses-uretim/gemini-uret.py ingilizce-oyun/ses-uretim/almanca-is.json cikti
+      - name: MP3'e çevir ve dala kaydet
+        if: always()
+        run: |
+          AD=$(python3 -c "import json;print(json.load(open('ingilizce-oyun/ses-uretim/almanca-is.json'))['ad'])")
+          H=ingilizce-oyun/ses-uretim/almanca-cikti/$AD; mkdir -p "$H"
+          for f in cikti/*.wav; do [ -f "$f" ] || continue; ffmpeg -loglevel error -y -i "$f" -ac 1 -b:a 64k "$H/$(basename "${f%.wav}").mp3"; done
+          [ -f cikti/liste.json ] && cp cikti/liste.json "$H/liste.json"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$H"; git diff --cached --quiet && { echo "kaydedilecek çıktı yok"; exit 0; }
+          git commit -q -m "Almanca ses: $AD [skip ci]"
+          git pull -q --rebase origin deneme/almanca && git push -q origin HEAD:deneme/almanca

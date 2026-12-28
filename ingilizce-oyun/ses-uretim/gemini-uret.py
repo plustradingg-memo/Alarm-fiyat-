@@ -21,6 +21,7 @@ API = 'https://generativelanguage.googleapis.com/v1beta'
 os.makedirs(OUT, exist_ok=True)
 job = json.load(open(JOB, encoding='utf-8'))
 MODEL = job.get('model', 'gemini-3.8-flash-tts')
+DIL = job.get('dil', 'en')   # 'de': Almanca metin; yönetmen notu, tırnaklar, kelime karşılaştırma ve konuşma tanıma Almancaya göre
 TUR = int(os.environ.get('TUR', job.get('tur', 3)))
 PARCA = int(os.environ.get('PARCA', '120'))       # bir toplu işteki en fazla istek
 PARCA_HARF = int(os.environ.get('PARCA_HARF', '4000'))  # bir toplu işteki en fazla metin uzunluğu
@@ -36,7 +37,7 @@ satirlar = job['satirlar']
 if os.environ.get('DILIM'):
     i, n = map(int, os.environ['DILIM'].split('/'))
     satirlar = [s for j, s in enumerate(satirlar) if j % n == i]
-ozet = {'ad': job['ad'], 'model': MODEL, 'dilim': os.environ.get('DILIM'), 'satirlar': [], 'toplu': [], 'durdu': None}
+ozet = {'ad': job['ad'], 'model': MODEL, 'dil': DIL, 'kullanim': {}, 'dilim': os.environ.get('DILIM'), 'satirlar': [], 'toplu': [], 'durdu': None}
 
 def kaydet():
     json.dump(ozet, open(os.path.join(OUT, 'liste.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -93,6 +94,9 @@ def ayar(stil, kim=None):
 
 def prompt(ses, text):
     _, profil, notlar = ses
+    if DIL == 'de':
+        profil = profil.replace('an English app for Turkish children', 'a German app for children')
+        notlar = notlar.replace('Accent: American English.', 'Language: German. Native, clear standard German (Hochdeutsch) pronunciation.')
     return f"# AUDIO PROFILE\n{profil}\n\n### DIRECTOR'S NOTES\n{notlar}{EXACT}\n\n#### TRANSCRIPT\n{text}"
 
 def govde(ses, text):
@@ -100,7 +104,7 @@ def govde(ses, text):
             'generationConfig': {'responseModalities': ['AUDIO'],
                                  'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': ses[0]}}}}}
 
-QUOTE = re.compile(r'[“"]([^”"]+)[”"]')
+QUOTE = re.compile(r'[“„"]([^”“"]+)[”“"]')   # Almanca tırnak: „…“
 def parcala(s):
     """Satırı parçalara böler: [(metin, ses-ayarı)]. Karakter yoksa tek parça. 'ek': yönetmen notuna eklenen söyleyiş notu."""
     ps = parcala0(s)
@@ -175,17 +179,40 @@ def puan(heard, want):
     r = difflib.SequenceMatcher(None, tok(heard), tok(want)).ratio()
     return round(min(r, 0.95), 3)
 
+# ---- Almanca kelime karşılaştırma ----
+BIR = 'null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn'.split()
+ONLUK = 'x x zwanzig dreissig vierzig fünfzig sechzig siebzig achtzig neunzig'.split()
+def sayi_de(n):
+    if n < 20: return BIR[n]
+    if n < 100: return ('' if n % 10 == 0 else ('ein' if n % 10 == 1 else BIR[n % 10]) + 'und') + ONLUK[n // 10]
+    if n == 100: return 'hundert'
+    return str(n)
+def tok_de(s):
+    out = []
+    for x in re.findall(r'[a-zäöü0-9]+', (s or '').lower().replace('ß', 'ss').replace("'", '').replace('’', '')):
+        if x.isdigit(): out.append(sayi_de(int(x))); continue
+        if re.fullmatch(r'n[iey]+n[iey]*s?', x): x = 'nini'
+        out.append(re.sub(r'(.)\1\1+', r'\1\1', x))
+    return out
+if DIL == 'de': tok = tok_de
+
+def kullan(r):
+    """Yanıttaki kullanım sayılarını toplar (maliyeti görmek için)."""
+    for k, v in ((r or {}).get('usageMetadata') or {}).items():
+        if isinstance(v, int): ozet['kullanim'][k] = ozet['kullanim'].get(k, 0) + v
+
 # ---- dinleme ve kurtarma ----
+LANG = 'de' if DIL == 'de' else 'en'
 from faster_whisper import WhisperModel
-ASR = WhisperModel('Systran/faster-whisper-small.en', device='cpu', compute_type='int8',
+ASR = WhisperModel('Systran/faster-whisper-small' if DIL == 'de' else 'Systran/faster-whisper-small.en', device='cpu', compute_type='int8',
                    cpu_threads=int(os.environ.get('CPU', '0')))
 def a16(a):
     return a[(np.arange(int(len(a) * 16000 / SR)) * SR / 16000).astype(int)]
 def dinle(a, ipucu=None):
-    segs, _ = ASR.transcribe(a16(a), beam_size=3, language='en', initial_prompt=ipucu)
+    segs, _ = ASR.transcribe(a16(a), beam_size=3, language=LANG, initial_prompt=ipucu)
     return ' '.join(s.text.strip() for s in segs)
 def kelimeler(a):
-    segs, _ = ASR.transcribe(a16(a), beam_size=3, language='en', word_timestamps=True)
+    segs, _ = ASR.transcribe(a16(a), beam_size=3, language=LANG, word_timestamps=True)
     return [(w.word, w.start, w.end) for s in segs for w in (s.words or [])]
 
 def sessiz_kes(a, t0, t1):
@@ -269,7 +296,7 @@ def gonder(isler, etiket):
 # Tekli kip: istek hemen yanıtlanır; sonuç, toplu işin yanıtı gibi ana akışa verilir.
 TEK = {}
 def tek_uret(p):
-    r = api('POST', f'models/{MODEL}:generateContent', govde(p['ses'], p['t']))
+    r = api('POST', f'models/{MODEL}:generateContent', govde(p['ses'], p['t'])); kullan(r)
     part = r['candidates'][0]['content']['parts'][0]['inlineData']
     rate = SR
     for x in part.get('mimeType', '').split(';'):
@@ -289,6 +316,7 @@ def durum(name):
     for it in items:
         k = (it.get('metadata') or {}).get('key')
         try:
+            kullan(it.get('response'))
             part = it['response']['candidates'][0]['content']['parts'][0]['inlineData']
             rate = SR
             for p in part.get('mimeType', '').split(';'):
