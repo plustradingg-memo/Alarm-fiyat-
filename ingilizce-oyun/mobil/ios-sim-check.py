@@ -109,8 +109,8 @@ MAC_SUS = re.compile(r'(spindump|searchd|Spotlight|siri\w*|Siri AI|assistant\w*|
     r'findmylocateagent|ScreenSharingSubscriber|softwareupdated|ScreenTimeAgent|UsageTrackingAgent|tipsd|homed|cloudd|bird)', re.I)
 # diagnosticd durdurulmaz: kayıt gönderen her süreç (ekran, kurulum) onu bekleyip takılıyor
 SIM_SUS = re.compile(MAC_SUS.pattern + r'|(health\w*|spotlightknowledged.*|corespotlightd|dasd|biome\w*|itunes\w*|geod|navd|passd|remindd|calaccessd|dataaccessd|gamed|financed|nanoregistry\w*|proactive\w*)', re.I)
-# duraklatma simülatörü takarsa sırayla serbest bırakılanlar: önce sistemin en çok sorduğu servisler, sonra simülatörün hepsi, sonra Mac'in işleri
-GEVSET = [(True, r'dasd|biome\w*|chronod|itunes\w*|ScreenTimeAgent|UsageTrackingAgent|assistantd|cloudd|bird'), (True, '.*'), (False, '.*')]
+# duraklatma simülatörü takarsa sırayla serbest bırakılanlar: önce Mac'in işleri (28.12.2026: altı takılmanın altısı da ancak onlar yürüyünce açıldı), sonra simülatörünkiler
+GEVSET = [(False, '.*'), (True, '.*')]
 SERBEST = []
 ONCELIK = re.compile(r'(App|com\.apple\.WebKit.*|SpringBoard|backboardd|SimRenderServer|SimMetalHost|com\.apple\.CoreSimulator\.CoreSimulatorService|simdiskimaged|runningboardd|launchd_sim)')
 
@@ -160,14 +160,12 @@ def evre(n):
 
 def zorla(ne, is_):
     """İşi yapar; duraklatılan bir süreç yüzünden takılırsa duraklatmayı adım adım gevşetip yeniden dener."""
-    ilk = True
     while True:
         try: return is_(90 if CI and GEVSET else 600)
         except OSError as e:
             if not CI or not GEVSET: raise
             print(f'   {ne} takıldı: {e}', flush=True)
-            if ilk: nerede(('CoreSimulator.CoreSimulatorService', 'SimRenderServer', 'SpringBoard.app/SpringBoard', 'libexec/installd'), 28)
-            ilk = False; simde, kalip = GEVSET.pop(0); SERBEST.append((simde, re.compile(kalip)))
+            simde, kalip = GEVSET.pop(0); SERBEST.append((simde, re.compile(kalip)))
             print(f"   serbest: {'simülatör' if simde else 'Mac'} · {kalip}", flush=True); surdur(simde, kalip)
 
 def agirlar():
@@ -275,8 +273,8 @@ for sira, ad in enumerate(ADLAR):
         yaz(bool(yer) and renk > 300 and yasiyor(pid) and web_yasiyor(), f'{kim}: ana sayfa ' + (f'açıldı · yeşil düğme yatay %{yer[0]}–{yer[1]}, dikey %{yer[2]}–{yer[3]}' if yer else 'GÖRÜNMEDİ')
             + f' · {renk} renk · uygulama {"yaşıyor" if yasiyor(pid) else "KAPANDI"}, sayfa süreci {"yaşıyor" if web_yasiyor() else "KAPANDI"}')
         print('  telefona yazılan kayıtlar:', kayitlar(u), flush=True)
-        sim('launch', u, 'com.apple.Preferences'); time.sleep(6)
-        pid2 = ac(u); time.sleep(4); yer2, renk2, _ = bekle(u, ek + '-donus', 60)
+        sim('launch', u, 'com.apple.Preferences', ms=300); time.sleep(6)
+        pid2 = ac(u, 300); time.sleep(4); yer2, renk2, _ = bekle(u, ek + '-donus', 60)
         yaz(pid2 == pid and ayni(yer, yer2) and yasiyor(pid), f'{kim}: arka plandan dönüş · süreç {"aynı" if pid2 == pid else "YENİDEN BAŞLADI"}, uygulama {"yaşıyor" if yasiyor(pid) else "KAPANDI"}, düğme {"aynı yerde" if ayni(yer, yer2) else f"{yer} → {yer2}"} · ekran {boy[0]}×{boy[1]}')
     except (OSError, struct.error) as e:
         yaz(False, f'{kim}: {e}'.replace('\n', ' ')); makine('takıldı'); nerede()

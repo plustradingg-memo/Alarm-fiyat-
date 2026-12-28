@@ -101,6 +101,58 @@ async function baglan(){
   return null;
 }
 
+// Denetim aracının sayfaya bağlanması da asılı kalabiliyor (28.12.2026: Android 14, WebView 113, art arda üç kez 28 dakika).
+// O zaman kusur uygulamada mı, bağlantıda mı? Araca hiç sormadan iki yoldan bakılır: ekranda büyük yeşil "Oyna" düğmesi var mı, sayfa DevTools'tan yanıt veriyor mu?
+const oynaGorunuyor = () => {
+  const b = execFileSync('adb', ['exec-out', 'screencap'], { timeout: 60000, maxBuffer: 64 << 20 });
+  const w = b.readUInt32LE(0), h = b.readUInt32LE(4), bas = b.length - w * h * 4;
+  let satir = 0;
+  for (let y = 0; y < h; y += 4){
+    let n = 0;
+    for (let x = 0; x < w; x += 4){ const o = bas + (y * w + x) * 4, r = b[o], g = b[o + 1], m = b[o + 2]; if (g > 130 && g - r > 45 && g - m > 25) n++; }
+    if (n * 4 > w * .3) satir++;
+  }
+  return satir >= 8;
+};
+async function sayfayaSor(){
+  const pid = adb('shell', 'pidof', PKG).trim().split(/\s+/)[0];
+  adb('forward', 'tcp:9335', `localabstract:webview_devtools_remote_${pid}`);
+  try {
+    const list = await (await fetch('http://127.0.0.1:9335/json/list', { signal: AbortSignal.timeout(10000) })).json();
+    const t = list.find(t => t.type === 'page' && t.webSocketDebuggerUrl);
+    if (!t) return `sayfa listesi boş (${list.length})`;
+    const ws = new WebSocket(t.webSocketDebuggerUrl);
+    try {
+      return await sureli(new Promise((tamam, no) => {
+        ws.onopen = () => ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { returnByValue: true, expression: "document.readyState + ' · ana sayfa ' + (document.querySelector('#groups') ? 'var' : 'yok')" } }));
+        ws.onmessage = m => { const v = JSON.parse(m.data); if (v.id === 1) tamam(v.result && v.result.result ? String(v.result.result.value) : m.data.slice(0, 200)); };
+        ws.onerror = () => no(new Error('DevTools bağlantısı açılmadı'));
+      }), 20000, 'sayfanın yanıtı');
+    } finally { try { ws.close(); } catch (e) {} }
+  } finally { try { adb('forward', '--remove', 'tcp:9335'); } catch (e) {} }
+}
+async function sayfayaBaglan(){
+  for (let k = 1; k <= 4; k++){
+    try {
+      const wv = await sureli(dev.webView({ pkg: PKG }, { timeout: 40000 }), 50000, 'WebView');
+      page = await sureli(wv.page(), 40000, 'sayfa bağlantısı');
+      return;
+    } catch (e) {
+      let gorunur = false, yanit;
+      try { gorunur = oynaGorunuyor(); } catch (e2) { note('warning', 'ekran okunamadı: ' + e2.message.split('\n')[0]); }
+      try { yanit = await sayfayaSor(); } catch (e2) { yanit = e2.message.split('\n')[0]; }
+      note('warning', `WebView bağlantısı ${k}. deneme olmadı: ${e.message.split('\n')[0]} · ekranda Oyna düğmesi ${gorunur ? 'VAR' : 'YOK'} · sayfaya doğrudan sorulunca: ${yanit}`);
+      // Ne ekranda görünüyor ne yanıt veriyor: bu, aracın değil uygulamanın takılmasıdır; gizlenmez.
+      if (!gorunur && !/ana sayfa var/.test(yanit)){ check(`${k}. açılışta ana sayfa geldi`, false, `${yanit} · ${focusLine()}`); whyClosed(); }
+    }
+    // Takılan bağlantı aynı süreçte hep takılı kalır: uygulama kapatılıp yeniden açılır, cihaz bağlantısı da yenilenir.
+    try { await sureli(dev.close(), 10000, 'cihazı kapatma'); } catch (e) {}
+    dev = await baglan() || dev;
+    adb('shell', 'am', 'force-stop', PKG); await sleep(2000); launch(); await sleep(3000);
+  }
+  throw new Error('WebView\'e bağlanılamadı');
+}
+
 // --- açılış: cihaz, kurulum, WebView bağlantısı ---
 try {
   dev = await baglan();
@@ -122,13 +174,7 @@ try {
   } catch (e) { note('warning', 'yapay çentik açılamadı: ' + e.message.split('\n')[0]); }
   adb('install', '-r', apk);
   launch();
-  let wv = null;
-  for (let k = 0; k < 3 && !wv; k++){
-    try { wv = await dev.webView({ pkg: PKG }, { timeout: 40000 }); }
-    catch (e) { note('warning', `WebView bağlantısı ${k + 1}. deneme olmadı: ${e.message.split('\n')[0]}`); launch(); await sleep(3000); }
-  }
-  if (!wv) throw new Error('WebView\'e bağlanılamadı');
-  page = await wv.page();
+  await sayfayaBaglan();
   const watch = p => {
     p.on('pageerror', e => errors.push('pageerror: ' + e.message));
     p.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
