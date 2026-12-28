@@ -3043,7 +3043,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     // düğme gerçekten en üstte mi (üstünü görünmeyen bir şey örtmesin)
     const ustte = (p, sel) => p.evaluate(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(), y = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e.contains(y) && r.bottom <= innerHeight && r.top >= 0; }, sel);
 
-    for (const [vw, vh, dark] of [[280, 653], [320, 480, true], [667, 320], [390, 844]]) await step(`${vw}×${vh}: oyun ilk açıldığında kullanıcı adı seçilir, ana sayfa gelir, bir daha sorulmaz`, async () => {
+    for (const [vw, vh, dark] of [[280, 653], [320, 480, true], [667, 320], [390, 844]]) await step(`${vw}×${vh}: oyun ilk açıldığında kullanıcı adı seçilir, ana sayfa gelir; parka ilk girişte ebeveyn izni bir kez çıkar`, async () => {
       const p = await openPage(browser, { viewport: { width: vw, height: vh }, dark: !!dark, save: null, adSor: true }); await sunucu(p);
       await p.waitForSelector('.rw-cols', { timeout: 15000 }); await p.waitForTimeout(700);
       assert.ok(await ustte(p, '.rw-ok'), '“Tamam” düğmesine dokunulabilir');
@@ -3051,19 +3051,28 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       await p.click('.rw-ok', { force: true }); await evde(p); const s = await oku(p);
       assert.match(s.race.name, /^\S+ \S+ [1-9]\d\d$/); assert.ok(Array.isArray(s.race.w) && !s.race.id); assert.deepEqual(p.istek, [], 'izin verilmeden sunucuya istek gitmez');
       await p.reload(); await evde(p); await p.waitForTimeout(600); assert.equal(await p.locator('.rw-cols').count(), 0);
-      await p.click('.door-park', { force: true }); await menu(p); assert.equal(await p.locator('.rw-cols').count(), 0, 'tablo ya da ad ekranı parkta kendiliğinden açılmaz');
-      await p.waitForTimeout(1500); await p.click('[data-act="racego"]'); await p.waitForSelector('.rz-ok'); await p.waitForTimeout(700); assert.ok(await ustte(p, '.rz-ok'), 'izin düğmesi görünür');
-      const g = await fits(p); assert.ok(g.bodyOverflow <= 4 && g.wide <= 0 && g.docOverflow <= 4, 'izin ekranı sığar ' + JSON.stringify(g)); assert.deepEqual(p.istek, []); assert.deepEqual(p.__errors, []); await p.context().close();
+      // parka ilk girişte ebeveyn izni bir kez sorulur: kısa yazı, ayrıntılar, iki düğme
+      const izinSigar = async ne => { for (const d of ['.rz-ok', '.rz-no', '.rz-ayr']) assert.ok(await ustte(p, d), `${ne}: ${d} görünür`); const g = await fits(p); assert.ok(g.bodyOverflow <= 4 && g.wide <= 0 && g.docOverflow <= 4, ne + ' sığar ' + JSON.stringify(g)); };
+      await p.click('.door-park', { force: true }); await p.waitForSelector('.rz-ok'); await p.waitForTimeout(1000); await izinSigar('izin');
+      await p.click('.rz-ayr'); await p.waitForSelector('.rz-uzun:not([hidden])'); await izinSigar('ayrıntılar'); await p.click('.rz-ayr'); await p.waitForSelector('.rz-kisa:not([hidden])');
+      await p.click('.rz-no'); await menu(p); assert.deepEqual(p.istek, [], '“Şimdi değil” denince istek gitmez');
+      await p.reload(); await evde(p); await p.waitForTimeout(600); await p.click('.door-park', { force: true }); await menu(p); assert.equal(await p.locator('.rz-ok').count(), 0, 'bir daha kendiliğinden çıkmaz');
+      await p.waitForTimeout(1500); await p.click('[data-act="racego"]'); await p.waitForSelector('.rz-ok'); assert.deepEqual(p.istek, []); assert.deepEqual(p.__errors, []); await p.context().close();
     }, 'yaris');
     await step('ad seçimi geçilebilir: ana sayfa gelir, parka ilk girişte bir kez daha sorulur', async () => {
       const p = await openPage(browser, { save: null, adSor: true }); await p.waitForSelector('.rw-cols', { timeout: 15000 }); await p.waitForTimeout(700); await p.click('[data-act="exit"]'); await evde(p); await p.waitForTimeout(700);
       await p.click('.door-park', { force: true }); await p.waitForSelector('.rw-cols'); await p.waitForTimeout(900); await p.click('[data-act="exit"]'); await menu(p); await p.waitForTimeout(700); await p.click('[data-act="exit"]'); await evde(p); await p.waitForTimeout(700);
       await p.click('.door-park', { force: true }); await menu(p); assert.deepEqual(p.__errors, []); await p.context().close();
     }, 'yaris');
-    await step('ebeveyn izni: kısa dokunuş yetmez; 3 saniye basılı tutunca tablo gelir, telefonda biriken puan taşınır', async () => {
-      const p = await openPage(browser, { save: ADLI({}, 70), adSor: true }); await sunucu(p); await kupa(p); await p.waitForSelector('.rz-ok'); await p.waitForTimeout(700);
-      await p.click('.rz-ok'); await tut(p, '.rz-ok', 1500); assert.equal(await p.locator('.rz-ok').count(), 1); assert.deepEqual(p.istek, []);
-      await tut(p, '.rz-ok', 3400); await p.waitForSelector('.rc-table'); await bekle(async () => ((p.oy.x1 || {}).puan) === 70, 'puan sunucuda'); await bekle(async () => (await oku(p)).race.pts === 70, 'puan telefonda');
+    await step('parka girerken ad seçilince ebeveyn izni de sorulur; geri oku parka döner', async () => {
+      const p = await openPage(browser, { save: null, adSor: true }); await sunucu(p); await p.waitForSelector('.rw-cols', { timeout: 15000 }); await p.waitForTimeout(700); await p.click('[data-act="exit"]'); await evde(p); await p.waitForTimeout(700);
+      await p.click('.door-park', { force: true }); await p.waitForSelector('.rw-cols'); await p.waitForTimeout(900); await p.click('.rw-ok', { force: true }); await p.waitForSelector('.rz-ok', { timeout: 9000 }); await p.waitForTimeout(700);
+      await p.click('[data-act="exit"]'); await menu(p); assert.equal(await p.locator('.rz-ok').count(), 0); assert.deepEqual(p.istek, []); assert.deepEqual(p.__errors, []); await p.context().close();
+    }, 'yaris');
+    await step('ebeveyn izni: çift dokunuş onaylamaz; “Onayla” deyince park gelir, telefonda biriken puan taşınır, tablo kupadan açılır', async () => {
+      const p = await openPage(browser, { save: ADLI({}, 70), adSor: true }); await sunucu(p); await p.evaluate(() => { window.__bubu.go('park'); document.querySelector('.rz-ok').click(); }); await p.waitForTimeout(500);
+      assert.equal(await p.locator('.rz-ok').count(), 1, 'ekran gelir gelmez yapılan dokunuş sayılmaz'); assert.deepEqual(p.istek, []); await p.waitForTimeout(600);
+      await p.click('.rz-ok'); await menu(p); await p.waitForTimeout(1600); assert.equal(await p.locator('.rc-table').count(), 0, 'tablo kendiliğinden açılmaz'); await p.click('[data-act="racego"]'); await p.waitForSelector('.rc-table'); await bekle(async () => ((p.oy.x1 || {}).puan) === 70, 'puan sunucuda'); await bekle(async () => (await oku(p)).race.pts === 70, 'puan telefonda');
       const s = await oku(p); assert.equal(s.settings.yaris, true); assert.equal(s.race.id, 'x1'); assert.equal(await p.locator('.rc-row').count(), 2); assert.ok(await p.locator('.rc-off').isHidden());
       assert.equal(p.istek.filter(x => x[1].p_yer).length, 0, 'izinden önce oynananlar gönderilmez'); assert.doesNotMatch(await p.locator('.rc-table').innerText(), /Deneme|örnek/i); assert.deepEqual(p.__errors, []); await p.context().close();
     }, 'yaris');
@@ -3071,6 +3080,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       const p = await openPage(browser, { save: ADLI({ yaris: true }), adSor: true }); await sunucu(p); await bekle(async () => (await oku(p)).race.id === 'x1', 'katılma');
       await cark(p); await p.click('[data-k="yaris"][data-v="false"]'); await bekle(async () => !Object.keys(p.oy).length, 'silinme'); let s = await oku(p);
       assert.equal(s.settings.yaris, false); assert.ok(!s.race.id && !s.race.k); assert.equal(s.race.name, 'Mavi Kedi 555'); const n = p.istek.length; await p.waitForTimeout(1500); assert.equal(p.istek.length, n, 'kapalıyken istek gitmez');
+      await p.click('.settings-modal [data-act="close"]'); await p.waitForTimeout(500); await p.evaluate(() => window.__bubu.go('park')); await menu(p); assert.equal(await p.locator('.rz-ok').count(), 0, 'ebeveyn kapattıysa parkta sorulmaz'); await p.evaluate(() => window.__bubu.go('home')); await evde(p); await p.waitForTimeout(500); await cark(p);
       await p.click('[data-k="yaris"][data-v="true"]'); await bekle(async () => (await oku(p)).race.id === 'x2', 'yeniden katılma'); p.kapali = true; await p.click('[data-k="yaris"][data-v="false"]'); await p.waitForTimeout(700);
       s = await oku(p); assert.equal(s.raceDel.length, 1); assert.ok(p.oy.x2); p.kapali = false; await p.reload(); await bekle(async () => !Object.keys(p.oy).length, 'bağlanınca silinme'); await bekle(async () => !(await oku(p)).raceDel, 'sıra boşalır'); await p.context().close();
     }, 'yaris');

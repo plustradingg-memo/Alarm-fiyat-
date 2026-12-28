@@ -3569,12 +3569,16 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .pk-race-act .go-row[aria-hidden="true"]{display:none}.pk-race-act .tell-bubble{height:auto;min-height:58px;padding-block:7px}
 @media (max-width:300px){.pk-race-act .tell-bubble{padding-left:12px}.pk-race-act .tell-bubble p > .iki b{font-size:1.02em}.pk-race-act .rw-t .iki small{font-size:10.5px;letter-spacing:-.02em}}
 .rz-card{text-align:left;gap:8px}.rz-card p{margin:0;font-size:14.5px;line-height:1.38;font-weight:600}.rz-card strong{font-weight:800}.rz-t{text-align:center}
-.rz-ok{position:relative;overflow:hidden;justify-self:center;display:grid;gap:1px;min-width:min(100%,250px);min-height:58px;margin-top:4px;padding:7px 24px;border:0;border-radius:999px;background:#2F7D43;color:#fff;box-shadow:0 5px 0 rgba(20,80,40,.55);font:800 19px/1.15 var(--font-display);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.rz-ok small{font:700 12.5px/1.2 var(--font-body,inherit)}.rz-ok span,.rz-ok small{position:relative;pointer-events:none}
-.rz-ok i{position:absolute;inset:0;background:#1F5F31;transform:scaleX(0);transform-origin:0 50%;pointer-events:none}.rz-ok.holding i{transform:scaleX(1);transition:transform 3s linear}
-@media (orientation:landscape) and (max-height:540px){.rz-card{width:min(100%,640px);gap:4px}.rz-card p{font-size:12.5px;line-height:1.3}.rz-ok{min-height:48px;padding:4px 22px;font-size:17px}}
-@media (max-height:600px) and (orientation:portrait){.rz-card{padding:10px 12px;gap:5px}.rz-card p{font-size:12.8px;line-height:1.3}.rz-ok{min-height:50px}}
-@media (min-width:700px) and (min-height:700px){.rz-card{width:min(100%,560px);padding:22px;gap:12px}.rz-card p{font-size:18px}}
+.rz-kisa,.rz-uzun{display:grid;gap:8px}.rz-kisa[hidden],.rz-uzun[hidden]{display:none}
+.rz-iki{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px;margin-top:2px}
+.rz-ok,.rz-no{min-height:54px;padding:7px 10px;border:0;border-radius:999px;font:800 18px/1.15 var(--font-display);touch-action:manipulation}
+.rz-ok{background:#2F7D43;color:#fff;box-shadow:0 5px 0 rgba(20,80,40,.55)}.rz-no{background:var(--paper-2,rgba(125,105,70,.16));color:inherit;box-shadow:inset 0 0 0 2px var(--edge),0 4px 0 var(--lip);font-size:16px}
+.rz-ok:active,.rz-no:active{transform:translateY(3px)}
+.rz-ayr{justify-self:center;min-height:44px;padding:4px 16px;border:0;background:none;color:inherit;font:800 14.5px/1.2 var(--font-body,inherit);text-decoration:underline;text-underline-offset:3px;touch-action:manipulation}
+@media (orientation:landscape) and (max-height:540px){.rz-card{width:min(100%,640px);gap:3px}.rz-card p{font-size:13px;line-height:1.3}.rz-kisa,.rz-uzun{gap:4px}.rz-ok,.rz-no{min-height:46px;padding:4px 10px}.rz-ayr{min-height:38px}}
+@media (max-height:600px) and (orientation:portrait){.rz-card{padding:10px 12px;gap:4px}.rz-card p{font-size:13px;line-height:1.3}.rz-kisa,.rz-uzun{gap:5px}.rz-ok,.rz-no{min-height:48px}.rz-ayr{min-height:40px}}
+@media (max-width:300px){.rz-iki{gap:7px}.rz-no{font-size:14.5px}.rz-ok{font-size:16.5px}}
+@media (min-width:700px) and (min-height:700px){.rz-card{width:min(100%,560px);padding:22px;gap:12px}.rz-card p{font-size:18px}.rz-ok{font-size:21px;min-height:62px}.rz-no{font-size:18px;min-height:62px}.rz-ayr{font-size:16.5px}}
 .rw-ok.now{animation:rw-pulse 1.3s ease-in-out infinite}
 @keyframes rw-pulse{50%{transform:scale(1.05)}}
 @media (min-height:760px) and (orientation:portrait){.rw-card{--rw:66px}}
@@ -5633,12 +5637,12 @@ function openSettings(){
   afterClose = () => { if (['home','cat','album'].indexOf(current.name) > -1) go(current.name, current.arg); };
 }
 // Ebeveyn düğmeleri: çocuk yanlışlıkla girmesin diye basılı tutunca açılır (klavye ve ekran okuyucuda hemen).
-function holdOpen(g, open, msg, ms){
+function holdOpen(g, open, msg){
   let timer = 0, opened = false;
   g.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
     opened = false; g.classList.add('holding');
-    timer = setTimeout(() => { opened = true; g.classList.remove('holding'); open(); }, ms || 1100);
+    timer = setTimeout(() => { opened = true; g.classList.remove('holding'); open(); }, 1100);
   });
   const stop = () => { clearTimeout(timer); g.classList.remove('holding'); };
   ['pointerup','pointerleave','pointercancel'].forEach(ev => g.addEventListener(ev, stop));
@@ -15746,6 +15750,7 @@ const RACE_PTS = 10;
 const RACE_URL = 'https://crldrjxdaabozzzatuvy.supabase.co', RACE_KEY = 'sb_publishable_F40GOTvkUxdGou1JlzpMjA_qSMzi1iL';
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const raceLive = () => !!(RACE_URL && RACE_KEY);
+const raceAskNeed = () => !window.__adsiz && !raceNeed() && typeof S.settings.yaris !== 'boolean' && !S.settings.yarisSor;     // izin parka ilk girişte bir kez sorulur
 const raceOk = () => S.settings.yaris === true;         // ebeveyn izni; yoksa ad ve puan yalnızca telefonda durur, hiçbir istek gitmez
 async function raceCall(fn, body){
   const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
@@ -16448,6 +16453,7 @@ function viewPark(kind){
 
   if (!parkOpen()){ go('home'); return; }
   if (!kind && raceNeed() && !raceAsked[S.me || 0]){ raceAsked[S.me || 0] = 1; raceFrom = 'giris'; kind = 'race'; }
+  else if (!kind && raceAskNeed()){ S.settings.yarisSor = 1; save(); raceFrom = 'giris'; kind = 'race'; }
   viewActs.exit = () => { sfx.tap(); if (kind && (kind !== 'race' || raceFrom === 'park' || raceFrom === 'giris')) go('park'); else leaveTo('home'); };
   /* ---------- Yarış ---------- */
   // Ad tek ekranda, yan yana üç kaydırmalı sütundan seçilir: hayvan, renk, sayı. Yazı yazılmaz.
@@ -16531,19 +16537,28 @@ function viewPark(kind){
       });
     };
   }
-  // Ebeveyn izni: yarış ilk kez açılırken bir kez sorulur. Toplama sorusu yok; düğme basılı tutulur (ebeveyn köşesi gibi).
+  // Ebeveyn izni: parka ilk girişte bir kez sorulur (sahibinin isteği, 28.12.2026). "Şimdi değil" denirse bir daha kendiliğinden çıkmaz;
+  // kupaya basılınca ya da ebeveyn köşesinden açılabilir. İlk 0,8 saniyedeki dokunuş sayılmaz: park kapısına çift dokunan çocuk yanlışlıkla onaylamasın.
   function raceAsk(){
-    const b = frame(actBar(''), 'pk-race-act'), me = raceRec();
+    const b = frame(actBar(''), 'pk-race-act'), me = raceRec(), t0 = Date.now();
     b.innerHTML = tellHTML() + `<div class="act-main"><div class="rc-card rz-card" lang="tr">
       <b class="rz-t">Ebeveyn izni</b>
-      <p>Çocuğunuz haftalık puan tablosunda <strong>${esc(me.name)}</strong> takma adıyla görünür. Öteki oyuncular yalnızca bu adı ve puanı görür.</p>
-      <p><strong>Sunucumuza gider:</strong> takma ad, puan, oynadığı oyunlar ve saatleri.</p>
-      <p><strong>Gitmez:</strong> gerçek ad, yaş, konum. Yazışma ve arkadaş ekleme yoktur.</p>
-      <p>Ana sayfadaki çarktan (Ebeveyn köşesi) istediğiniz an kapatabilirsiniz; bilgiler hemen silinir.</p>
-      <button type="button" class="rz-ok"><i aria-hidden="true"></i><span>İzin veriyorum</span><small>3 saniye basılı tutun</small></button></div></div>` + emptyRow;
+      <div class="rz-kisa"><p>Çocuğunuz haftalık puan tablosunda <strong>${esc(me.name)}</strong> adıyla görünür.</p>
+      <p>Sunucumuza yalnızca bu takma ad, puanı ve oynadığı oyunlar gider. Gerçek adı, yaşı ve konumu gitmez.</p></div>
+      <div class="rz-uzun" hidden><p><strong>Öteki oyuncular</strong> yalnızca takma adı ve puanı görür. Yazışma ve arkadaş ekleme yoktur.</p>
+      <p><strong>Sunucumuza gider:</strong> takma ad, puan, oynadığı oyunlar ve saatleri. Reklam için kullanılmaz.</p>
+      <p><strong>Kapatmak için:</strong> ana sayfadaki çark (Ebeveyn köşesi) → Yarış → Kapalı. Bilgiler hemen silinir.</p></div>
+      <button type="button" class="rz-ayr" aria-expanded="false">Ayrıntılar</button>
+      <div class="rz-iki"><button type="button" class="rz-no">Şimdi değil</button><button type="button" class="rz-ok">Onayla</button></div></div></div>` + emptyRow;
     T.bubble(iki('Ask a grown-up for help.', 'Bir büyüğünü çağır.'));
     T.talk([['en', 'Ask a grown-up for help.']]);
-    holdOpen($('.rz-ok'), () => { if (!T.alive || raceOk()) return; S.settings.yaris = true; save(); try { sfx.win(); } catch (e) {} raceTable(); }, 'Ebeveyn: düğmeyi 3 saniye basılı tutun', 3000);
+    $('.rz-ayr').onclick = () => { const u = $('.rz-uzun'), ac = u.hidden; sfx.tap(); u.hidden = !ac; $('.rz-kisa').hidden = ac; $('.rz-ayr').textContent = ac ? 'Kısa yazı' : 'Ayrıntılar'; $('.rz-ayr').setAttribute('aria-expanded', ac); };
+    const bas = f => () => { if (!T.alive || Date.now() - t0 < 800) return; f(); };
+    $('.rz-no').onclick = bas(() => { sfx.tap(); go('park'); });
+    $('.rz-ok').onclick = bas(() => {
+      S.settings.yaris = true; save(); try { sfx.win(); } catch (e) {}
+      if (raceFrom === 'giris'){ raceSync(); go('park'); toast('Yarış açıldı. Tablo köşedeki kupada.'); } else raceTable();
+    });
     T.demo = () => {}; T.setIdle([]);
   }
   function raceTable(){

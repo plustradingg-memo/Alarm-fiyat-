@@ -221,7 +221,7 @@ Google Play:
   - **Tanımlayıcılar → Kullanıcı Kimliği** (kullanıcı adı) → amaç **Uygulama İşlevselliği**.
   - **Kullanıcı İçeriği → Oynanış İçeriği** (puan, tablo) → amaç **Uygulama İşlevselliği**.
   - **Kullanım Verileri → Ürün Etkileşimi** → amaç **Analiz** + **Uygulama İşlevselliği**.
-  Kids kategorisi: bilgi ancak ebeveyn izin ekranında 3 saniye basılı tutup onaylayınca gider; ebeveyn köşesinden kapatınca sunucudaki kayıt silinir. İnceleme notuna da bu yazılır.
+  Kids kategorisi: bilgi ancak ebeveyn izin ekranında (Oyun Parkı'na ilk girişte bir kez çıkar) “Onayla” denince gider; ebeveyn köşesinden kapatınca sunucudaki kayıt silinir. İnceleme notuna da bu yazılır.
 - **Yaş derecelendirmesi:** Bütün sorulara “Yok”. Beklenen sonuç: 4+.
 - **Şifreleme beyanı:** Standart dışı şifreleme yok. Bu beyan `Info.plist` içinde hazır, her yüklemede ayrıca sorulmaz.
 - **Gizlilik politikası adresi:** `https://plustradingg-memo.github.io/Alarm-fiyat-/gizlilik.html`
