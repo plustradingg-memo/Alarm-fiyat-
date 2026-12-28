@@ -1,0 +1,90 @@
+# Sonra yeniden ele alınacaklar
+
+Şimdilik kapatılan ama silinmeyen işler. Yeni bir sürüm planlarken buraya bak.
+
+## Okulda hangi temadasınız? (24.12.2026'da kapatıldı)
+
+- **Neydi:** Ayarlarda sınıf ve MEB teması seçiliyordu; ana sayfada "Okulda" kartı çıkıyor, o temanın konuları öne geliyordu.
+- **Neden kapandı:** Bu haliyle yetersiz bulundu. İleride daha kapsamlı haliyle yeniden değerlendirilecek.
+- **Nerede:** Deneme sürümünde `okulAcik()` anahtarı kapalı. `unitBoxHTML`, `unitCardHTML`, `viewUnit`, `MEB_UNITS`, `MEB_THEMES` ve kayıttaki `S.unit` duruyor. Mağazadaki 1.1.0'da hâlâ açık, sonraki sürümde kapalı.
+- **Yeniden açarken düşünülecekler:** temaya özel sesli alıştırmalar ve kısa quiz, haftalık plan, "Seviye" sayfasıyla birleşme, öğretmenin sırasına göre ilerleme, tema bitince özet.
+
+## Yaş grubu seçimi: 4–6 / 7–9 (24.12.2026'da kapatıldı)
+
+- **Neydi:** Ayarlarda her çocuk için yaş grubu seçiliyordu; 7–9 seçilince ana sayfa Okuma, Temalar ve Tekrar düzenine geçiyordu.
+- **Neden kapandı:** Yaşa göre içerik sonra geliştirilecek. Şimdilik ayarlarda yalnızca çocuk profili seçilir, herkes aynı ana sayfayı görür.
+- **Nerede:** Deneme sürümünde `yasAcik()` anahtarı kapalı (`window.__yas79 = true` açar). Profildeki `age` alanı, `GROUPS` içindeki `age: '79'`, 7–9 ana sayfası, `PLAY_ORDER79`, `PLACE79` ve `profage` duruyor. Mağazadaki sürümde hâlâ açık.
+- **İçerik nerede:** Okuma 1–4 "Okuma", beş tema "Temalar" başlığında; hepsi Konular altında.
+
+## Zor sesler: Okuma 3 ve 4 (24.12.2026)
+
+- **Neydi:** 27 harf sesinden 20'si eski sesle kaydedilmişti ve kötü duyuluyordu.
+- **Ne yapıldı:** 20'sinin hepsi Nini'nin kendi kayıtlarından kesilen temiz seslerle değişti (ek ücret yok). 25.12.2026'da ana uygulamaya da kondu.
+- **Son denetim (25.12.2026):** 26 harf sesi, Nini'nin kelimelerindeki aynı seslerle karşılaştırıldı (iki ayrı model, her ses 24 farklı ortamda). 25'i kendi sesi olarak duyuluyor; zayıf a (/ə/) tek başına "uh" duyulur, doğrusu da budur. x iki sesten (k+s) oluştuğu için bu ölçüme girmedi; ses tanıyıcı onu "k s" duyuyor. Ölçümü modeller yaptı, insan kulağı değil.
+- **Bu denetimde yeniden kesilen 3 ses:** /j/ (bazen "d" ile karışıyordu, "juice" kelimesinden), /u/ (çok kısaydı, "Bus!" kelimesinden), /th/ (bazen "f" ile karışıyordu, "birthday", "three" ve "healthy" kelimelerindeki th'den; hâlâ en zayıfı bu: 24 ortamın hepsinde doğru, ortalama %88). Diğer kayıtlar bayt bayt aynı kaldı.
+- **Bekleyen:** Okuma 3 (sh, ch, th) ve Okuma 4 (c, j, w, y, x, o, u) "Oyna" sırasına, quize ve seviye yüzdesine henüz girmiyor (`OKUMA_ZOR` listesi). Artık sesler engel değil; liste boşaltılınca oynayan çocukların seviye yüzdesi de değişeceği için önce kullanıcıya sorulur.
+
+## Dostların yaş dönemleri (28.12.2026, mağazaya henüz gitmedi)
+
+- **Kural (sahibi verdi):** 0–4 bebek, 5–10 çocuk, 11–17 genç, 18 ve üstü yetişkin (`PET_AGES`). “11-18 genç, 18-40 yetişkin” denmişti; 18 yaş yetişkin sayıldı, 40'tan sonra da yetişkin kalır. Eskiden 1 yavru, 2 genç, 3 yetişkindi.
+- **Boy:** her yaşta azıcık uzar, 18 yaşında tamamlanır (`petTall`). “Look! I'm bigger!” ilk yaş gününde ve 5, 11, 18 yaşlarında söylenir.
+- **Eski kayıtlar:** yaşlar aynen durur, yalnızca adı değişir (3 yaşındaki “Yetişkin” artık “Bebek”).
+
+## Uyuyan dostlar yatağında (28.12.2026, mağazaya henüz gitmedi)
+
+- **İstek:** “Uyuyanlar yatakta ve gözleri kapalı olursa daha inandırıcı olur.” Dostlar sayfasında “yarın uyanır” yazan dost gözü açık oturuyordu.
+- **Kart ve ana sayfa:** uyuyan dost önden görünen küçük yatağında, yorganın altında, gözü kapalı (`napHTML`, `NAP_BACK`, `NAP_FRONT`; kural `petNaps`). Sabah olmuş ama daha uyandırılmamış dost da yatağındadır, yanında güneş vardır.
+- **Oda:** uyuyunca yatakta oturmaz; başı yastıkta yan yatar, yorgan üstünde kabarır (`.bed-wrap.yatti`).
+- **Ses:** uyuyan dost tanıtımda havlamaz, miyavlamaz; dokununca “Hi! I'm Max!” yerine “Good night, Max!” denir. Uyurken gözlük ve şapka çıkar, pijaması kalır (`petBare`).
+- **Hikâyeler:** uyuyan bütün karakterlerin kapalı gözlü resmi zaten vardı, dokunulmadı.
+
+## Harfler: A–Z tablosu ve q, v, z sesleri (28.12.2026, mağazaya henüz gitmedi)
+
+- **İstek:** “Harfler çok az, eksik kalmış.” 26 harf hep vardı ama duraklar kilitli olduğu için ilk açılışta yalnızca A, B, C, D görünüyordu. Gerçek eksik, q, v ve z'nin **sesiydi**.
+- **MEB İngilizce programı (2025, 2.–4. sınıf)** her harfin adını ve sesini ister: 1. tema a b, 2. tema c d (4. sınıfta e de), 3. tema e i f g h j, 4. tema o k l m n p, 5. tema q r s t v (2. sınıfta w de), 6. tema u w x y z. Ses simgeleri öğrenciye gösterilmez; tabloda da yazılmaz.
+- **Tablo:** Harfler sayfasının üstünde (`abcHTML`), 26 harf ve sh, ch, th kilitsiz. Dokununca adı, sesi ve kelimesi (“V! · v · V is for violin.”); yeşil düğme bütün harfleri sırayla söyler. I harfi “ice cream” değil “insect” ile söylenir, çünkü kısa i sesi orada duyulur.
+- **Yeni durak:** Okuma 4 → `r4_snd3` “Sesler: q v z” (toplam 328 durak). Okuma 4 hâlâ `OKUMA_ZOR` listesinde.
+- **Yeni kayıtlar (ücretsiz, hepsi Nini'nin kendi kayıtlarından kesildi, `r79c` paketinin sonuna eklendi):** /v/ “very”den, /z/ “zero”dan (ikisi perdesi değişmeden 0,42 saniyeye uzatıldı), /q/ (kw) “quack”ten; Queen!, Violin!, Zebra! ise “Q is for queen.” gibi cümlelerin sonundan. v ve z iki modelde 16 denemenin 16'sında doğru tanındı; q'yu ses tanıyıcı “k w” duyuyor; üç kelimeyi iki tanıyıcı da doğru yazdı. Ölçümü modeller yaptı, insan kulağı değil.
+
+## Sürüm 1.2.2 (27.12.2026)
+
+- **İçinde:** 1.2.1'in hepsi (yeni j, u, th sesleri; yavaş telefonda durağın kendi kendine kapanması düzeltmesi) ve isimsiz süre / çıkış ekranı ölçümü. Kullanıcı “1.2.2'yi gönder” dedi.
+- **Derleme 7 (28.12.2026):** Apple'ın “SDK version issue” (ITMS-90725) uyarısı için iPhone paketi Xcode 27 / iOS 27 SDK ile derlendi; içerik derleme 6 ile aynı. Xcode 27 ile derlenen uygulama `mobil/ios-sim-check.py` ile iPhone ve iPad'de iOS 27 ve 26 simülatöründe açıldı, arka plandan dönüşte aynı yerde kaldı, çökme kaydı yok (ayrı çalışmalarda; GitHub'ın Mac'i çok yavaş olduğu için iş çoğu kez süre sınırından kırmızı biter: sonuç, günlükteki ✓/✗ satırlarından okunur). ITMS-90984 (Vision Pro) yalnızca bilgi, çocuk uygulamaları orada desteklenmiyor.
+- **Android 14 denetimi (28.12.2026):** art arda üç kez 28 dakika asılı kalan iş oyundan değilmiş: oyun ekranda açık ve sayfa yanıt verirken denetim aracı bağlanamıyordu (emülatörün kendi ana ekranı donduğunda sık oluyor). `emulator-check.mjs` artık süre sınırıyla yeniden bağlanıyor, takılınca oyunun durumunu ayrı yoldan okuyor, donan/çöken uygulamaları yazıyor ve üç düğmeli gezinme çubuğunu da deniyor. Küçük iş akışı `bubu-android-ac.yml` yeniden derlemeden dener.
+- **Sonraki sürümde bakılacak – ana sayfa hiç durmuyor:** sahnedeki güneş, bulut, kuş ve hayvan (SVG içi animasyonlar) kimse dokunmasa da sürekli yeniden çiziliyor. Simülatörde ekran kartı olmadığından yükün çoğu bu. Gerçek telefonda pil/ısınma ölçülmedi. Fikir: bir süre dokunulmayınca sahneyi durdurmak, ekran dışındaki animasyonları hiç yürütmemek (ör. 7 parıltı ekran dışında da dönüyor).
+- **Sıra:** App Store'a 1.2.0 onaylanınca 1.2.1 yerine doğrudan 1.2.2 gider. Google Play'e 1.2.1 yayına girince gider.
+- **Mağaza beyanları değişmez:** İkisi de zaten beyan edilen “uygulama etkileşimleri” (Google) / “Product Interaction” (Apple) altındadır, amaç analiz, kimliğe bağlı değil.
+
+## İsimsiz ölçüm: süre ve çıkış ekranı (27.12.2026)
+
+- **Neden:** Sahibi “indirenler ne kadar vakit geçiriyor, nerede sıkılıp çıkıyor” diye sordu; uygulama bunu ölçmüyordu.
+- **Yeni olaylar (panelde kendi kartlarında çıkar):** `sure` (0-1dk … 40dk-ust), `cikis` (ana-sayfa, konu, durak, durak-bitti, oyun-parki, dostum, uyku-masali, quiz, ebeveyn), `cikis_yer` (konu, durak ya da oyun adı). İlk açılış gününde aynıları `ilk_sure`, `ilk_cikis`, `ilk_cikis_yer` olarak ayrıca sayılır: yeni indirenlerin nerede bıraktığı buradan okunur.
+- **Okurken dikkat:** Sayı kişi değil, giriş sayısıdır; araya giren telefon görüşmesi tek girişi ikiye böler. 5 saniyeden kısa bakışlar sayılmaz. `durak-bitti` ile çıkmak iyi, `durak` ile çıkmak yarıda bırakmaktır.
+- Kimlik gönderilmez; ebeveyn “İsimsiz kullanım sayıları”nı kapatınca bunlar da durur. Gizlilik sayfası iki dilde güncellendi.
+- **Test notu:** Sayfa `file://` ile açılınca Chromium ağır yükte yenilemeden sonra localStorage'ı boş verebiliyor (uygulamasız düz dosyada da olur, http'de olmaz). `openPage` bunu tanıyıp kaydı geri yazar; uygulama kaydı kendisi silerse test yine düşer.
+
+## Sürüm 1.2.1 (25.12.2026)
+
+- **Ne değişti:** /j/, /u/ ve /th/ sesleri; bir de yavaş telefonda duraktan çıkıp hemen başka durak açınca o durağın kendi kendine kapanması düzeltildi.
+- **Hatanın nedeni:** Duraktan çıkarken telefonun “geri” bildirimi 450 ms içinde gelmezse uygulama beklemeden geçiyor. Bildirim sonradan gelince yeni açılan durak kapanıyordu. Artık geç gelen bildirim tanınıyor (`lateBack`), durak açık kalıyor.
+- **Testi:** `test/e2e.mjs` → “yavaş telefonda geç gelen geri bildirimi yeni açılan durağı kapatmaz” (1.2.0'da kalıyor, 1.2.1'de geçiyor).
+
+## Bütün seslerin denetimi (25.12.2026)
+
+- 4466 kaydın hepsi iki ayrı tanıyıcıyla dinletildi; tek kelimelerin hepsi 585 kelimelik dağarcıkla karşılaştırıldı; şüphelilere üçüncü bir tanıyıcı baktı.
+- **Düzeltilen 24 kayıt:** "A bow!" (arkasından yönerge metni okuyordu); iki kez söylenen 6 cümle; "I read a story. Find it!" (iki kez ve geçmiş zaman gibi "red"); yanlış duyulan "Frog!, Five!, Net!, Soap!, Chick!, gem, Fall!, Nini!, H!, Shy!, Up!, up, Pear!"; adı "Nimi" duyulan 3 cümle. Hepsi Nini'nin kendi kayıtlarından kesildi.
+- **Kaydı olmayan 6 söz:** "Hay!" ve "Happy Bayram!" kendi kayıtlarından kuruldu; 23 Nisan, 29 Ekim ve Kurban Bayramı kitaplarındaki 4 söz kayıtlı olanlarla değişti ("Children's Day!", "Republic Day!", "Bayram!", "It's Bayram!").
+
+## Ana uygulamaya taşınanlar (25.12.2026, yarış hariç)
+
+- Duraklar sırayla açılır (`S.settings.durakAcik`), iki dilli yazılar (`iki(en, tr)`), yürüyen Nini (`walkNext`, `initTrail`), seviye quiz'i, Oyun Parkı (üstte küçük “Büyükler için” düğmesi: her dokunuşta klavyeyle cevaplanan soru; geri okuyla çıkınca yeniden kilitlenir; uygulamada yaş yazmaz; park hep açık; az kelime bilen çocukta `PARK_DEMO_KEYS` ile tamamlanır).
+- **Yarış:** gerçek sürüme girmeden önce gizlilik sayfası ve iki mağazanın veri beyanı değişir (takma ad, puan, oynama zamanı ve oynanan oyunlar); "Yarıştan çık" düğmesi eklenir. Yarışa girişteki büyük sorusu kullanıcının isteğiyle kaldırıldı (25.12.2026); ebeveyn bilgisi ebeveyn köşesinde duruyor, gerçek sürümden önce ebeveyn onayının gerekip gerekmediğine yeniden bakılır.
+
+## Premium kod (25.12.2026)
+
+- **Ne:** Ayarların en altında 10 haneli kod alanı. Her kod bir kez çalışır; kodu kullanan cihaz premium olur, bütün çocuk profillerinde geçerlidir, "İlerlemeyi sıfırla" silmez.
+- **Şu an ne değiştirir:** Reklam ve ücretli bölüm olmadığı için görünürde bir şey değişmez; hazırlıktır. **Reklam ya da ücretli bölüm eklenirken tek ölçüt `premium()` işlevidir:** doğruysa reklam yüklenmez, sınır uygulanmaz.
+- **Durak sırası ve evcil dostun günde bir yaşı** öğretim düzenidir, premium ile kalkmaz (durakları ebeveyn ayarlardan zaten açabilir).
+- **iPhone/iPad:** Alan gösterilmez. Apple 3.1.1, uygulamanın kendi koduyla özellik açmasını yasaklıyor. iPhone'da ücretli bölüm olursa Apple'ın uygulama içi satın alması ve App Store kodları kullanılır.
+- **Android:** Kodlar hediye olarak dağıtılır. Ücretli özelliğin satışı Google Play ödemesiyle olmalıdır; kodu parayla satmak kurala takılabilir.
+- **Kodlar nerede:** Sunucuda (`nini_kod`); ilk 200 kodun listesi sahibinde de var. Depoya konmaz. Yönetici panelinin "Premium kodlar" sekmesinde kullanılmamış ve kullanılmış kodlar görünür, yeni kod oradan oluşturulur (elle ya da hazır).

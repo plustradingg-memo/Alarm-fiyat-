@@ -14,14 +14,36 @@ const [apk, out = 'emu-shots'] = process.argv.slice(2);
 const PKG = 'com.niniingilizce.app';
 fs.mkdirSync(out, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8' });
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', timeout: 180000 });
 const results = [];
 const note = (level, msg) => console.log(`::${level} title=Emülatör${level === 'error' ? ' HATA' : ''}::${String(msg).replace(/\r?\n/g, ' ').slice(0, 900)}`);
 // GitHub bir adımda en çok 10 bilgi notu gösterir: geçen denetimler sonda tek notta toplanır, hatalar hemen yazılır.
 const check = (name, ok, info = '') => { results.push({ name, ok, info }); if (!ok) note('error', `✗ ${name}${info ? ' — ' + info : ''}`); else console.log(`✓ ${name}${info ? ' — ' + info : ''}`); };
 // Bir bölüm çökerse öbürleri yine çalışsın; çöküş nedeni not olarak yazılır.
-const part = async (name, fn) => { try { await fn(); } catch (e) { check(name + ' (çöktü)', false, e && e.message ? e.message.split('\n')[0] : String(e)); } };
-const focusLine = () => { try { return (adb('shell', 'dumpsys', 'window').split('\n').find(l => /mCurrentFocus/.test(l)) || '').trim(); } catch (e) { return 'odak okunamadı'; } };
+// Sayfa beklenmedik biçimde kapandıysa Android'in kendi kapanış kaydı da yazılır (çökme mi, bellek mi, etkinlik mi yeniden kuruldu?).
+let kapandi = false, surec = '';
+const part = async (name, fn) => {
+  try { await fn(); }
+  catch (e) {
+    const ne = e && e.message ? e.message.split('\n')[0] : String(e);
+    if (/closed|crashed/i.test(ne) && !kapandi){
+      kapandi = true;
+      let simdi = ''; try { simdi = adb('shell', 'pidof', PKG).trim(); } catch (e2) {}
+      // Aynı süreç yaşıyor ve yeni bir sayfa görünüyorsa oyun kapanmadı: Android etkinliği baştan kurdu (sistem ayarı değişince olur). Bölüm yeni sayfada yinelenir.
+      if (simdi && simdi === surec && await gorunenSayfa()){
+        note('warning', `Android sayfayı yeniden kurdu (${name}); süreç aynı (${simdi}), bölüm yeni sayfada yineleniyor`);
+        try { await fn(); return; } catch (e2) { check(name + ' (yeniden kurulan sayfada çöktü)', false, e2.message.split('\n')[0]); return; }
+      }
+      note('error', `sayfa kapandı (${name}) · süreç ${surec || '?'} → ${simdi || 'yok'} · ${focusLine()}`); whyClosed();
+    }
+    check(name + ' (çöktü)', false, ne);
+  }
+};
+// "dumpsys window" en başa sistemdeki son donmanın (ANR) eski pencere kaydını koyar: şimdiki durum ondan sonra gelir.
+const pencere = () => { const d = execFileSync('adb', ['shell', 'dumpsys', 'window'], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 << 20 }); return d.slice(Math.max(0, d.lastIndexOf('WINDOW MANAGER POLICY STATE'))); };
+// Emülatörde donan ya da çöken uygulamalar (olay günlüğünden): "am_anr" ve "am_crash" satırları
+const donanlar = () => { try { return execFileSync('adb', ['logcat', '-b', 'events', '-d', '-v', 'brief'], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 << 20 }).split('\n').filter(l => /am_anr|am_crash/.test(l)).map(l => (/am_anr/.test(l) ? 'dondu: ' : 'çöktü: ') + l.replace(/^.*?:\s*/, '').slice(0, 170)); } catch (e) { return ['okunamadı: ' + e.message.split('\n')[0]]; } };
+const focusLine = () => { try { return (pencere().split('\n').find(l => /mCurrentFocus/.test(l)) || '').trim(); } catch (e) { return 'odak okunamadı'; } };
 const resumed = () => (adb('shell', 'dumpsys', 'activity', 'activities').split('\n').find(l => /mResumedActivity|topResumedActivity/.test(l)) || '').trim();
 const launch = () => adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`);
 // Uygulama kapanırsa nedeni: Android 11+ kapanış kaydı (çökme, yerel çökme, bellek, donma) ve çökme günlüğü.
@@ -37,7 +59,7 @@ const whyClosed = () => {
 
 // Ekran kenarları: sistem çubuklarının ve çentiğin ekrandaki yeri (Android'in pencere kaydından, ekran pikseli).
 function systemBars(){
-  const d = adbBig('shell', 'dumpsys', 'window');
+  const d = pencere();
   const lines = d.split('\n');
   // Ekranın şu anki geçerli durumu: InsetsStateController altındaki InsetsState (Control map'e kadar).
   const s0 = lines.findIndex(l => /InsetsStateController/.test(l));
@@ -85,9 +107,86 @@ let dev = null, page = null;
 const errors = [];
 const shot = async name => { try { fs.writeFileSync(path.join(out, name + '.png'), await dev.screenshot()); } catch (e) { note('warning', `ekran görüntüsü alınamadı (${name}): ${e.message.split('\n')[0]}`); } };
 
+// Emülatöre bağlanma bazen hiç yanıt vermiyor (27.12.2026: Android 14 ve 15 denemesi, uygulama kurulmadan 28 dakika asılı kaldı).
+// Süre sınırı konur; yanıt gelmezse adb yeniden başlatılıp bir daha denenir.
+const sureli = (p, ms, ne) => { let t = 0; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error(`${ne} ${ms / 1000} sn içinde gelmedi`)), ms); })]).finally(() => clearTimeout(t)); };
+async function baglan(){
+  for (let k = 1; k <= 4; k++){
+    try {
+      const [d] = await sureli(_android.devices(), 45000, 'cihaz listesi');
+      if (d){ await sureli(d.shell('echo hazir'), 20000, 'cihaz yanıtı'); return d; }
+      throw new Error('cihaz listesi boş');
+    } catch (e) { note('warning', `emülatöre bağlanma ${k}. deneme olmadı: ${e.message.split('\n')[0]}`); }
+    for (const a of [['kill-server'], ['start-server'], ['wait-for-device']]) try { execFileSync('adb', a, { timeout: 60000, stdio: 'ignore' }); } catch (e) {}
+    await sleep(3000);
+  }
+  return null;
+}
+
+// Denetim aracının sayfaya bağlanması da asılı kalabiliyor (28.12.2026: Android 14, WebView 113, art arda üç kez 28 dakika).
+// O zaman kusur uygulamada mı, bağlantıda mı? Araca hiç sormadan iki yoldan bakılır: ekranda büyük yeşil "Oyna" düğmesi var mı, sayfa DevTools'tan yanıt veriyor mu?
+const oynaGorunuyor = () => {
+  const b = execFileSync('adb', ['exec-out', 'screencap'], { timeout: 60000, maxBuffer: 64 << 20 });
+  const w = b.readUInt32LE(0), h = b.readUInt32LE(4), bas = b.length - w * h * 4;
+  let satir = 0;
+  for (let y = 0; y < h; y += 4){
+    let n = 0;
+    for (let x = 0; x < w; x += 4){ const o = bas + (y * w + x) * 4, r = b[o], g = b[o + 1], m = b[o + 2]; if (g > 130 && g - r > 45 && g - m > 25) n++; }
+    if (n * 4 > w * .3) satir++;
+  }
+  return satir >= 8;
+};
+// Her hata hangi sayfadan geldiğiyle saklanır: Android etkinliği baştan kurunca eski sayfa bir süre daha hata yazabiliyor.
+const sayfalar = [];
+const watch = p => {
+  sayfalar.push(p); const no = sayfalar.length;
+  const ekle = m => errors.push({ p, m: `${m} · sayfa ${no} · ${new Date().toISOString().slice(11, 19)}` });
+  p.on('pageerror', e => ekle('pageerror: ' + e.message));
+  p.on('console', m => { if (m.type() === 'error') ekle('console: ' + m.text() + (m.location() && m.location().url ? ' · ' + m.location().url : '')); });
+};
+async function sayfayaSor(){
+  const pid = adb('shell', 'pidof', PKG).trim().split(/\s+/)[0];
+  adb('forward', 'tcp:9335', `localabstract:webview_devtools_remote_${pid}`);
+  try {
+    const list = await (await fetch('http://127.0.0.1:9335/json/list', { signal: AbortSignal.timeout(10000) })).json();
+    const t = list.find(t => t.type === 'page' && t.webSocketDebuggerUrl);
+    if (!t) return `sayfa listesi boş (${list.length})`;
+    const ws = new WebSocket(t.webSocketDebuggerUrl);
+    try {
+      return await sureli(new Promise((tamam, no) => {
+        ws.onopen = () => ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { returnByValue: true, expression: "document.readyState + ' · ana sayfa ' + (document.querySelector('#groups') ? 'var' : 'yok')" } }));
+        ws.onmessage = m => { const v = JSON.parse(m.data); if (v.id === 1) tamam(v.result && v.result.result ? String(v.result.result.value) : m.data.slice(0, 200)); };
+        ws.onerror = () => no(new Error('DevTools bağlantısı açılmadı'));
+      }), 20000, 'sayfanın yanıtı');
+    } finally { try { ws.close(); } catch (e) {} }
+  } finally { try { adb('forward', '--remove', 'tcp:9335'); } catch (e) {} }
+}
+async function sayfayaBaglan(){
+  for (let k = 1; k <= 4; k++){
+    try {
+      const wv = await sureli(dev.webView({ pkg: PKG }, { timeout: 40000 }), 50000, 'WebView');
+      page = await sureli(wv.page(), 40000, 'sayfa bağlantısı');
+      surec = adb('shell', 'pidof', PKG).trim();
+      return;
+    } catch (e) {
+      let gorunur = false, yanit;
+      try { gorunur = oynaGorunuyor(); } catch (e2) { note('warning', 'ekran okunamadı: ' + e2.message.split('\n')[0]); }
+      try { yanit = await sayfayaSor(); } catch (e2) { yanit = e2.message.split('\n')[0]; }
+      note('warning', `WebView bağlantısı ${k}. deneme olmadı: ${e.message.split('\n')[0]} · ekranda Oyna düğmesi ${gorunur ? 'VAR' : 'YOK'} · sayfaya doğrudan sorulunca: ${yanit} · ${focusLine()} · ${donanlar().join(' | ') || 'donan yok'}`);
+      // Ne ekranda görünüyor ne yanıt veriyor: bu, aracın değil uygulamanın takılmasıdır; gizlenmez.
+      if (!gorunur && !/ana sayfa var/.test(yanit)){ check(`${k}. açılışta ana sayfa geldi`, false, `${yanit} · ${focusLine()}`); whyClosed(); }
+    }
+    // Takılan bağlantı aynı süreçte hep takılı kalır: uygulama kapatılıp yeniden açılır, cihaz bağlantısı da yenilenir.
+    try { await sureli(dev.close(), 10000, 'cihazı kapatma'); } catch (e) {}
+    dev = await baglan() || dev;
+    adb('shell', 'am', 'force-stop', PKG); await sleep(2000); launch(); await sleep(3000);
+  }
+  throw new Error('WebView\'e bağlanılamadı');
+}
+
 // --- açılış: cihaz, kurulum, WebView bağlantısı ---
 try {
-  [dev] = await _android.devices();
+  dev = await baglan();
   if (!dev) throw new Error('emülatör bulunamadı');
   let wvInfo = null; try { wvInfo = adb('shell', 'dumpsys', 'webviewupdate').match(/Current WebView package \(name, version\): \(([^)]*)\)/); } catch (e) {}
   note('notice', `cihaz: ${await dev.model()}, Android ${adb('shell', 'getprop', 'ro.build.version.release').trim()}, WebView ${wvInfo ? wvInfo[1] : 'bilinmiyor'}`);
@@ -104,19 +203,12 @@ try {
     }
     else note('notice', 'yapay çentik bu sistemde yok');
   } catch (e) { note('warning', 'yapay çentik açılamadı: ' + e.message.split('\n')[0]); }
+  // Emülatörün kendi uygulamaları (ana ekran, sistem arayüzü) açılışta donabiliyor; onların "yanıt vermiyor" penceresi oyunun önüne geçmesin.
+  adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
+  const once = donanlar(); if (once.length) note('notice', 'oyun kurulmadan önce emülatörde donan/çöken: ' + once.join(' | '));
   adb('install', '-r', apk);
   launch();
-  let wv = null;
-  for (let k = 0; k < 3 && !wv; k++){
-    try { wv = await dev.webView({ pkg: PKG }, { timeout: 40000 }); }
-    catch (e) { note('warning', `WebView bağlantısı ${k + 1}. deneme olmadı: ${e.message.split('\n')[0]}`); launch(); await sleep(3000); }
-  }
-  if (!wv) throw new Error('WebView\'e bağlanılamadı');
-  page = await wv.page();
-  const watch = p => {
-    p.on('pageerror', e => errors.push('pageerror: ' + e.message));
-    p.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  };
+  await sayfayaBaglan();
   watch(page);
   const t0 = Date.now();
   // Android sistem yapılandırmasını değiştirince (emülatörde açılıştan kısa süre sonra oluyor) etkinliği baştan kurar:
@@ -142,8 +234,8 @@ try {
     ]).catch(err => ({ evaluateError: err.message.split('\n')[0] }));
     check('ilk açılışta ana sayfa görünür', false, `60 sn geçti · ${JSON.stringify(st)} · ${focusLine()}`);
     await page.reload({ timeout: 40000 }).catch(err => note('warning', 'yeniden yükleme: ' + err.message.split('\n')[0]));
-    try { await page.waitForSelector('#groups', { timeout: 40000 }); note('warning', `yeniden yüklemede ana sayfa göründü · hatalar: ${JSON.stringify(errors.slice(0, 6))}`); }
-    catch (e2) { note('error', `yeniden yüklemede de görünmedi · hatalar: ${JSON.stringify(errors.slice(0, 8))}`); throw e2; }
+    try { await page.waitForSelector('#groups', { timeout: 40000 }); note('warning', `yeniden yüklemede ana sayfa göründü · hatalar: ${JSON.stringify(errors.slice(0, 6).map(e => e.m))}`); }
+    catch (e2) { note('error', `yeniden yüklemede de görünmedi · hatalar: ${JSON.stringify(errors.slice(0, 8).map(e => e.m))}`); throw e2; }
   }
   await sleep(1500);
   await shot('01-ana-sayfa');
@@ -181,31 +273,57 @@ await part('ses', async () => {
   check('ses paketi okunuyor ve çözülüyor', a.dur > 0.2, `${a.clips} klip, çekirdek paket ${a.mb} MB, “${a.name}” ${a.dur.toFixed(2)} sn`);
 });
 
+// Ekran kenarları: sayfanın bildiği güvenli alan, durum çubuğunu, çentiği ve gezinme çubuğunu örtmeli; üst çubuk da bu alanın altında başlamalı.
+// Pay: 1 CSS pikseli (ekran pikseline çevrilmiş). Android 14 emülatöründe sistem pencereyi çentiğin altına 126 px'e yerleştirip
+// çentiği 128 px bildirebiliyor (sistemin kendi yuvarlama farkı); 1 CSS pikselinden küçük bir fark ekranda görünmez.
+async function kenarlar(){
+  const l = await page.evaluate(() => ({ w: innerWidth, top: document.querySelector('.topbar').getBoundingClientRect().top })); l.env = await page.evaluate(safeArea);
+  const bars = systemBars(), win = await webviewWindow();
+  if (!bars.found || !win) return { olculdu: false, bars, win };
+  const k = win.width / l.w, pay = Math.max(1, k);             // k: ekran pikseli / CSS pikseli
+  const safeTop = win.screenY + l.env.t * k, safeBottom = win.screenY + win.height - l.env.b * k, barTop = win.screenY + l.top * k;
+  return { olculdu: true, bars, win, ust: safeTop >= bars.topEdge - pay && barTop >= bars.topEdge - pay, alt: safeBottom <= bars.bottomEdge + pay, altPay: bars.H - bars.bottomEdge,
+    info: `durum çubuğu+çentik ${bars.topEdge} px (${bars.src}), gezinme çubuğu ${bars.bottomEdge}/${bars.H} px · ${bars.cut} · WebView y=${win.screenY} h=${win.height} · güvenli alan ${Math.round(safeTop)}–${Math.round(safeBottom)} · üst çubuk ${Math.round(barTop)}` };
+}
+const cubukTani = () => {
+  try {
+    const d = pencere().split('\n').filter(l => /type=(navigationBars|statusBars) /.test(l)).map(l => l.trim().replace(/^.*?type=/, '').slice(0, 90));
+    const o = adb('shell', 'cmd', 'overlay', 'list').split('\n').filter(l => /navbar/.test(l)).map(l => l.trim().replace('com.android.internal.systemui.navbar.', ''));
+    return `mod ${adb('shell', 'settings', 'get', 'secure', 'navigation_mode').trim()} · ${o.join(', ')} · ${[...new Set(d)].slice(0, 8).join(' | ')} · ${focusLine()}`;
+  } catch (e) { return 'okunamadı: ' + e.message.split('\n')[0]; }
+};
+// Sistem ayarı değişince Android etkinliği baştan kurabilir: görünen sayfa hangisiyse ona geçilir.
+async function gorunenSayfa(sure = 30000){
+  for (const end = Date.now() + sure; Date.now() < end; await sleep(1000)){
+    for (const p of [page, ...page.context().pages().filter(p => p !== page)]){
+      if (p.isClosed()) continue;
+      const v = await Promise.race([p.evaluate(() => document.visibilityState === 'visible' && innerWidth > 0 && !!window.__bubu && !!document.querySelector('.topbar')).catch(() => false), sleep(3000).then(() => false)]);
+      if (v){ if (p !== page){ page = p; watch(p); console.log(`görünen sayfa değişti: ${sayfalar.length}. sayfa · ${new Date().toISOString().slice(11, 19)}`); } return true; }
+    }
+  }
+  return false;
+}
+
 // 3) Ekran: yatay taşma yok, üst çubuk görünür alanda
 await part('ekran', async () => {
   const l = await page.evaluate(() => ({ wide: document.scrollingElement.scrollWidth - innerWidth, w: innerWidth, h: innerHeight, top: document.querySelector('.topbar').getBoundingClientRect().top, safe: getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top') || '-' }));
   l.env = await page.evaluate(safeArea);
   check('ekran taşmıyor', l.wide <= 0, `${l.w}×${l.h}, üst çubuk y=${Math.round(l.top)}, env üst/alt=${l.env.t}/${l.env.b}, capacitor-üst=${l.safe}`);
-  // Ekran kenarları: sayfanın bildiği güvenli alan, durum çubuğunu, çentiği ve gezinme çubuğunu örtmeli; üst çubuk da bu alanın altında başlamalı.
-  let bars = systemBars(), win = await webviewWindow();
-  if (!bars.found || !win){ note('warning', `ekran kenarları ölçülemedi · çubuklar: ${bars.found} ${bars.raw} · WebView: ${JSON.stringify(win)}`); return; }
   // Sistem çubukları/çentik ölçümden hemen önce değiştiyse pencere yeniden yerleşene kadar birkaç kez yeniden ölçülür.
-  // Pay: 1 CSS pikseli (ekran pikseline çevrilmiş). Android 14 emülatöründe sistem pencereyi çentiğin altına 126 px'e yerleştirip
-  // çentiği 128 px bildirebiliyor (sistemin kendi yuvarlama farkı); 1 CSS pikselinden küçük bir fark ekranda görünmez.
-  const tol = () => Math.max(1, win.width / l.w);
-  const fits = () => { const k = win.width / l.w, t = tol(); return win.screenY + l.env.t * k >= bars.topEdge - t && win.screenY + l.top * k >= bars.topEdge - t && win.screenY + win.height - l.env.b * k <= bars.bottomEdge + t; };
-  for (let n = 1; n <= 3 && !fits(); n++){
-    const was = `üst kenar ${bars.topEdge}, WebView y=${win.screenY}`;
-    await sleep(4000);
-    Object.assign(l, await page.evaluate(() => ({ w: innerWidth, top: document.querySelector('.topbar').getBoundingClientRect().top }))); l.env = await page.evaluate(safeArea);
-    bars = systemBars(); win = await webviewWindow() || win;
-    note('warning', `ekran kenarı ${n}. yeniden ölçüm (${was} → üst kenar ${bars.topEdge}, WebView y=${win.screenY})`);
+  let o = await kenarlar();
+  if (!o.olculdu){ note('warning', `ekran kenarları ölçülemedi · çubuklar: ${o.bars.found} ${o.bars.raw} · WebView: ${JSON.stringify(o.win)}`); return; }
+  for (let n = 1; n <= 3 && !(o.ust && o.alt); n++){
+    const was = o.info; await sleep(4000); const y = await kenarlar(); if (y.olculdu) o = y;
+    note('warning', `ekran kenarı ${n}. yeniden ölçüm (önce: ${was.slice(0, 90)}) · şimdi: ${o.info.slice(0, 90)}`);
   }
-  const k = win.width / l.w;                                   // ekran pikseli / CSS pikseli
-  const safeTop = win.screenY + l.env.t * k, safeBottom = win.screenY + win.height - l.env.b * k, barTop = win.screenY + l.top * k;
-  const info = `durum çubuğu+çentik ${bars.topEdge} px (${bars.src}), gezinme çubuğu ${bars.bottomEdge}/${bars.H} px · ${bars.cut} · WebView y=${win.screenY} h=${win.height} · güvenli alan ${Math.round(safeTop)}–${Math.round(safeBottom)} · üst çubuk ${Math.round(barTop)}`;
-  check('üstte içerik durum çubuğunun ve çentiğin altında kalmıyor', safeTop >= bars.topEdge - tol() && barTop >= bars.topEdge - tol(), info);
-  check('altta güvenli alan gezinme çubuğunu örtüyor', safeBottom <= bars.bottomEdge + tol(), info);
+  if (!(o.ust && o.alt)){
+    note('warning', 'sistem çubukları: ' + cubukTani());
+    // Oyun mu geç kaldı, sistem kaydı mı eski? Arka plana gidip dönünce ikisi de tazelenir.
+    adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); await sleep(2000); launch(); await sleep(4000); await gorunenSayfa();
+    const y = await kenarlar(); note('warning', `arka plandan dönünce: ${y.olculdu ? (y.ust && y.alt ? 'uyuyor' : 'yine uymuyor') + ' · ' + y.info : 'ölçülemedi'}`);
+  }
+  check('üstte içerik durum çubuğunun ve çentiğin altında kalmıyor', o.ust, o.info);
+  check('altta güvenli alan gezinme çubuğunu örtüyor', o.alt, o.info);
 });
 
 // 4) Konu yolu ve bir durak
@@ -229,7 +347,7 @@ await part('konu yolu ve durak', async () => {
   if (a) check('etkinlik ekranı güvenli alanın içinde', a.top >= a.env.t - 1 && a.bottom <= a.h - a.env.b + 1, `öğeler ${Math.round(a.top)}–${Math.round(a.bottom)} (CSS px), güvenli alan ${a.env.t}–${a.h - a.env.b}, ${a.n} öğe`);
 });
 
-// 5) Android geri tuşu: duraktan konuya, konudan ana sayfaya, açık pencere kapanır; ana sayfada uygulama arka plana alınır
+// 5) Android geri tuşu: duraktan konuya, konudan başlık sayfasına, oradan ana sayfaya, açık pencere kapanır; ana sayfada uygulama arka plana alınır
 await part('geri tuşu', async () => {
   // Tanı: tuş olayı uygulamaya ve JavaScript'e ulaşıyor mu? (ek sayaç dinleyicisi; oyunun kendi dinleyicisine dokunmaz)
   const pre = await page.evaluate(async () => {
@@ -242,7 +360,7 @@ await part('geri tuşu', async () => {
   const f0 = focusLine();
   if (!f0.includes(PKG)){ try { adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS'); } catch (e) {} launch(); await sleep(1500); }
   note('notice', `geri tuşu tanısı: App eklentisi=${pre.app}${pre.err ? ' hata=' + pre.err : ''} · önce: ${f0.slice(0, 140)} · şimdi: ${focusLine().slice(0, 140)}`);
-  const st = () => page.evaluate(() => ({ bk: window.__bk || 0, doc: window.__bkDoc || 0, focus: document.body.classList.contains('focus-mode'), road: !!document.querySelector('#road'), groups: !!document.querySelector('#groups'), modal: !document.querySelector('#modal-root').hidden, hist: history.length, oyun: window.__bubu.back ? window.__bubu.back.n : -1, hata: window.__bubu.back ? window.__bubu.back.err : '' }));
+  const st = () => page.evaluate(() => ({ bk: window.__bk || 0, doc: window.__bkDoc || 0, focus: document.body.classList.contains('focus-mode'), road: !!document.querySelector('#road'), groups: !!document.querySelector('#groups'), sec: !!document.querySelector('#groups.sec-page'), modal: !document.querySelector('#modal-root').hidden, hist: history.length, oyun: window.__bubu.back ? window.__bubu.back.n : -1, hata: window.__bubu.back ? window.__bubu.back.err : '' }));
   // Önce adb ile; hiçbir şey olmazsa Playwright'ın kendi tuş gönderimiyle bir kez daha (hangi yolun çalıştığını ayırt etmek için)
   const back = async (ms = 1200) => {
     const a = await st();
@@ -258,7 +376,18 @@ await part('geri tuşu', async () => {
   let s = await back();
   check('geri tuşu: duraktan konuya döner', !s.focus && s.road, JSON.stringify(s));
   s = await back(1000);
-  check('geri tuşu: konudan ana sayfaya döner', s.groups && !s.road, JSON.stringify(s));
+  // Konular ana sayfada başlıklar altında: geri tuşu önce başlık sayfasına, sonra ana sayfaya döner
+  check('geri tuşu: konudan başlık sayfasına döner', s.sec && !s.road, JSON.stringify(s));
+  s = await back(1000);
+  check('geri tuşu: başlık sayfasından ana sayfaya döner', s.groups && !s.sec && !s.road, JSON.stringify(s));
+  // Dostum: tuş ekrandaki geri oku gibi çalışır (odadan Dostlar'a, oradan ana sayfaya)
+  await page.evaluate(() => window.__bubu.go('pet')); await sleep(1200);
+  if (await page.evaluate(() => !!document.querySelector('.act-bar [data-act="petback"]'))){
+    s = await back(1200);
+    check('geri tuşu: dostun odasından Dostlar sayfasına döner', await page.evaluate(() => !!document.querySelector('#adopt')), JSON.stringify(s));
+  }
+  s = await back(1200);
+  check('geri tuşu: Dostlar sayfasından ana sayfaya döner', s.groups && !s.focus, JSON.stringify(s));
   await page.evaluate(() => window.__bubu.settings()); await sleep(800);
   await shot('04-ebeveyn-kosesi');
   s = await back(800);
@@ -272,8 +401,10 @@ await part('geri tuşu', async () => {
 // 6) Kayıt yedeği: bir ayar değişince uygulamanın kalıcı alanına yazılır
 await part('kayıt yedeği', async () => {
   await page.evaluate(() => window.__bubu.settings()); await sleep(600);
-  const sfx = v => page.evaluate(v => document.querySelector(`.settings-modal [data-act="set"][data-k="sfx"][data-v="${v}"]`).click(), v);
-  await sfx('false'); await sleep(300); await sfx('true'); await sleep(1500);
+  // Oyun sesi düğmesi başlığa taşındı; ayarlarda kalan "Duraklar" ayarı değiştirilip geri alınır.
+  const ayar = v => page.evaluate(v => document.querySelector(`.settings-modal [data-act="set"][data-k="durakAcik"][data-v="${v}"]`).click(), v);
+  check('premium kod kutusu ayarların en altında', await page.evaluate(() => { const b = document.querySelector('#prem-box'); return !!b && !!document.querySelector('#prem-kod') && b.nextElementSibling.matches('.modal-actions'); }));
+  await ayar('true'); await sleep(300); await ayar('false'); await sleep(1500);
   const keys = await page.evaluate(async () => { const r = await window.Capacitor.Plugins.Preferences.get({ key: 'bubu-yedek' }); return Object.keys(r && r.value ? JSON.parse(r.value) : {}); });
   check('kayıt uygulamanın kalıcı alanına yedekleniyor', keys.includes('bubu-english-v1'), keys.join(', '));
   await page.evaluate(() => { const c = document.querySelector('.settings-modal [data-act="close"]'); if (c) c.click(); });
@@ -285,13 +416,56 @@ await part('sayaç emülatörde kapalı', async () => {
   check('emülatör test cihazı sayılıyor, sayaç gönderilmiyor', r.cihaz && r.gonderilen === 0, JSON.stringify(r));
 });
 
+// 6c) Gezinme çubuğu: üç düğmeli çubuk kaydırma çizgisinden yüksektir. Oyun açıkken tür değişse de içerik çubuğun altında kalmamalı.
+await part('gezinme çubuğu türü', async () => {
+  const N = 'com.android.internal.systemui.navbar.', liste = () => adb('shell', 'cmd', 'overlay', 'list');
+  const l0 = liste(), turler = ['threebutton', 'gestural'].filter(t => l0.includes(N + t));
+  if (turler.length < 2){ note('warning', 'gezinme çubuğu türleri bu sistemde yok: ' + cubukTani()); return; }
+  await page.evaluate(() => window.__bubu.go('home'));
+  const olcum = {};
+  for (const t of turler){
+    adb('shell', 'cmd', 'overlay', 'enable-exclusive', '--category', N + t); await sleep(4000);
+    let o = null;
+    for (const end = Date.now() + 40000; Date.now() < end; await sleep(2000)){
+      if (!(await gorunenSayfa(15000))) continue;
+      const y = await kenarlar(); if (!y.olculdu) continue;
+      o = y; if (o.ust && o.alt && (t === 'threebutton' ? o.altPay > 100 : o.altPay < 100)) break;
+    }
+    olcum[t] = o;
+    await shot('08-cubuk-' + t);
+    check(`${t === 'threebutton' ? 'üç düğmeli' : 'kaydırmalı'} gezinme çubuğunda içerik çubuğun altında kalmıyor`, !!o && o.ust && o.alt, o ? o.info : 'ölçülemedi · ' + cubukTani());
+    if (!(o && o.ust && o.alt)) note('warning', 'sistem çubukları: ' + cubukTani());
+  }
+  const a = olcum.threebutton, b = olcum.gestural;
+  if (a && b && a.altPay === b.altPay) note('warning', `gezinme çubuğunun yüksekliği türle değişmedi (${a.altPay} px): ` + cubukTani());
+});
+
+// 6d) Görünen sayfada bütün resim dosyaları açılıyor (sayfa yeniden kurulduysa yenisinde)
+await part('resimler', async () => {
+  // Ana sayfadaki tek çizim birkaç saniyede kaybolan ipucu parmağıdır (a2.webp): çizimler, hep bulundukları manavda sayılır.
+  await page.evaluate(() => window.__bubu.go('market')); await sleep(2000);
+  const r = await page.evaluate(async () => {
+    const ad = [...Array(7)].map((_, k) => `art/a${k}.webp`), kotu = [];
+    await Promise.all(ad.map(async a => { const i = new Image(); i.src = a; try { await i.decode(); if (!i.naturalWidth) kotu.push(a); } catch (e) { kotu.push(a); } }));
+    return { kotu, bos: [...document.images].filter(i => i.complete && !i.naturalWidth && i.getAttribute('src')).map(i => i.getAttribute('src')), cizim: document.querySelectorAll('.emo.art').length, art: document.body.classList.contains('has-art') };
+  });
+  check('görünen sayfada bütün resimler yükleniyor', !r.kotu.length && !r.bos.length && r.art && r.cizim > 3, `${r.cizim} çizim, has-art ${r.art}${r.kotu.length || r.bos.length ? ' · açılmayan: ' + [...r.kotu, ...r.bos].join(', ') : ''}`);
+});
+
 // 7) Evcil dost ve uyku masalları kitaplığı (görüntü için)
 await part('ekran görüntüleri', async () => {
   await page.evaluate(() => window.__bubu.go('pet')); await sleep(2500); await shot('05-minik-dostum');
   await page.evaluate(() => window.__bubu.go('group', 'bedtime')); await sleep(1500); await shot('06-uyku-masallari');
 });
 
-check('hiç sayfa hatası yok', errors.length === 0, errors.slice(0, 3).join(' | '));
+const don = donanlar();
+if (don.length) note('notice', 'emülatörde donan/çöken: ' + don.join(' | '));
+check('oyun hiç donmadı ve çökmedi', !don.some(l => l.includes(PKG) || /^okunamadı/.test(l)), don.filter(l => l.includes(PKG) || /^okunamadı/.test(l)).join(' | '));
+// Uygulamanın içindeki dosyaları (https://localhost) hep telefonun kendisi yanıtlar; "bağlantı reddedildi" ancak kapatılmakta olan eski sayfada görülebilir.
+// Görünen sayfadaki her hata ve eski sayfanın öteki bütün hataları yine hatadır.
+const eski = errors.filter(e => e.p !== page && /ERR_CONNECTION_REFUSED · https:\/\/localhost\//.test(e.m)), gercek = errors.filter(e => !eski.includes(e));
+if (eski.length) note('warning', `Android'in kapattığı eski sayfada yarım kalan istek (görünen sayfa: ${sayfalar.indexOf(page) + 1}): ` + eski.slice(0, 3).map(e => e.m).join(' | '));
+check('hiç sayfa hatası yok', gercek.length === 0, gercek.slice(0, 3).map(e => e.m).join(' | ') + (gercek.length ? ` · görünen sayfa: ${sayfalar.indexOf(page) + 1}` : ''));
 try { await dev.close(); } catch (e) {}
 const bad = results.filter(r => !r.ok).length;
 note(bad ? 'warning' : 'notice', `${results.length - bad}/${results.length} denetim geçti: ` + results.filter(r => r.ok).map(r => '✓ ' + r.name).join(' · '));

@@ -11,7 +11,7 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
   - Android geri tuşu önce açık pencereyi kapatır, sonra etkinlikten ve konudan çıkar. Ana sayfada uygulamayı kapatmaz, arka plana alır.
   - Çocuğun ilerlemesi ayrıca uygulamanın kalıcı alanına yedeklenir. İşletim sistemi tarayıcı belleğini silerse ilerleme geri gelir.
   - iPhone'un sessiz düğmesi açıkken de ses gelir.
-- 7–9 yaş bölümü: ebeveyn çocuğun profilinde yaşı seçince okumaya başlangıç konuları öne çıkar (4 okuma bölümü + 5 tema, 70 durak).
+- Bütün konular ana sayfada başlıklar altında (33 konu, 328 durak; mağaza metninde “320'den fazla” yazar ki her sürümde doğru kalsın). Yaş seçimi yok; duraklar sırayla açılır, sayılar hep açık. Ebeveyn seviye quiz'iyle bilinen bölümleri geçebilir.
 - Lisans notları ebeveyn köşesinde. Resimler Microsoft Fluent Emoji (MIT), yazı tipleri OFL lisanslı.
 - Gizlilik politikası (`gizlilik.html`, Türkçe ve İngilizce). Site açılınca adresi: `https://plustradingg-memo.github.io/Alarm-fiyat-/gizlilik.html`.
   - **Site henüz açık değil:** GitHub'da depo **Settings → Pages → Build and deployment → Source: “GitHub Actions”** seçilmeli. Seçilmediği için “Nini ile İngilizce sitesi” iş akışı her gönderimde hata veriyor. Mağazalar gizlilik politikası adresini zorunlu istiyor.
@@ -104,76 +104,85 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
 - `mobil/surum.json` iki sayı tutar: **surum** (mağazada görünen sürüm: 1.0, 1.1…) ve **derleme** (her yüklemede bir artar; mağazalar aynı derleme numarasını ikinci kez kabul etmez).
 - Bana “yeni sürüm çıkar” demen yeterli: numarayı artırırım, gönderince iş akışı kendiliğinden çalışır, Android paketi hazırlanır ve iOS TestFlight'a gider.
 - İş akışı dosyası değişince yalnızca deneme yapılır (geçici anahtarla, hiçbir yere yüklenmez).
+- Google'ın kararı “Nini Google Play yükleme” → **kontrol** ile görülür: `kanal production inceleme: … yayında / incelemede / REDDEDİLDİ`. Apple'ınki “Nini App Store bilgileri” → **durum**.
+- App Store aynı anda tek sürümü inceler: yeni sürüm (**guncelle**) ancak öncekinin onayından sonra gönderilir.
 
 ## Mağaza metinleri
 
-Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anahtar kelimeler 100 karakter. Aşağıdakiler sınırların içinde (sayıldı).
+Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30 harf; Apple anahtar kelimeler 100 **bayt** (ç, ğ, ı, ö, ş, ü ikişer bayt). Gönderim betikleri sınırı aşan metni göndermez.
 
-**Ad:** Nini ile İngilizce (18)
+**Arama düzeni (28.12.2026):** insanlar “ingilizce öğrenme programı”, “ingilizce kelime öğrenme”, “ingilizce oyunlar” diye arıyor; bu sözler ada, kısa açıklamaya, alt başlığa ve açıklamanın ilk maddelerine doğal cümlelerle kondu. “Çeviri” ve “sözlük” bilerek yok: uygulama bunları yapmıyor, iki mağaza da ilgisiz anahtar kelimeyi reddediyor. Apple, Türkiye'de yalnızca **Türkçe ve İngilizce (UK)** sayfalarını arar, İngilizce (US) sayfasını aramaz; bu yüzden `en-GB` sayfası eklendi. Apple ad, alt başlık ve anahtar kelimeleri aynı dilin içinde birleştirir: adda geçen kelime anahtarlarda tekrar edilmez.
+
+**Ad**
+- TR (26): Nini ile İngilizce Öğrenme
+- App Store İngilizce sayfaları (18): Nini ile İngilizce
 
 **Google Play kısa açıklama** (Android'de reklam olduğu için “reklam yok” yazmaz)
-- TR (75): Okul öncesine oyunlarla İngilizce: kelimeler, kitaplar, şarkılar, masallar.
-- EN (70): English for little kids through play: words, books, songs and stories.
+- TR (77): Çocuklar için oyunlarla İngilizce kelime öğrenme programı: masallar, şarkılar
 
-**App Store alt başlık** (iPhone sürümü reklamsız)
-- TR (30): Oyunlarla İngilizce, reklamsız
-- EN (26): Learn English through play
+**App Store alt başlık**
+- tr (29): Çocuklar için kelime oyunları
+- en-US (26): Learn English through play
+- en-GB (30): English words & games for kids
 
-**App Store anahtar kelimeler**
-- TR (94): ingilizce,çocuk,okul öncesi,kelime,oyun,masal,şarkı,sayılar,renkler,hayvanlar,harfler,anaokulu
-- EN (91): english,kids,preschool,toddler,words,phonics,stories,songs,numbers,colors,animals,abc,learn
+**App Store anahtar kelimeler** (bayt)
+- tr (99): öğren,programı,çocuk,oyunlar,okul öncesi,anaokulu,masal,hikaye,şarkı,hayvanlar,renkler,sayı
+- en-US (91): english,kids,preschool,toddler,words,phonics,stories,songs,numbers,colors,animals,abc,learn
+- en-GB (94): learn,children,preschool,vocabulary,stories,songs,phonics,öğrenme,çocuk,oyun,kelime,program
 
 **Uzun açıklama (TR)** (iki mağazada aynı; yalnızca “internetsiz” maddesi ve son paragraf farklı, ikisi de aşağıda)
 
-> Nini ile İngilizce, 4–6 yaş çocukların okuma bilmeden, tek başına oynayarak İngilizce öğrendiği bir uygulamadır. Sevimli baykuş Nini her şeyi İngilizce söyler; çocuk dokunur, dinler, bulur ve oynar.
+> Nini ile İngilizce, çocuklar için hazırlanmış bir İngilizce öğrenme programıdır. Çocuk okuma bilmese de tek başına, oynayarak öğrenir: sevimli baykuş Nini her şeyi İngilizce söyler; çocuk dokunur, dinler, bulur ve oynar.
 >
-> • 22 konu, 236 durak: selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, harfler, 1'den 30'a sayılar, meslekler, deniz canlıları, böcekler ve bahçe, uzay
-> • Her konu bir patika: Nini sıradaki durağa yürür, çocuk okumadan nerede olduğunu görür
-> • Resimli kitaplar ve dallanan maceralar; karakterler kendi sesleriyle konuşur
+> • İngilizce kelime öğrenme (33 konu, 320'den fazla durak): selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, taşıtlar, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, bayramlar, harfler, sayılar, meslekler, deniz canlıları, böcekler ve bahçe, uzay, okul, saat, kasaba
+> • İngilizce oyunlar: Oyun Parkı’nda balon patlatma, eş bulma, hangisi kayboldu; büyükler için kelime yazma, cümle kurma, boşluk doldurma, kelime avı
+> • Her konu bir patika: Nini sıradaki durağa yürür, çocuk okumadan nerede olduğunu görür. Duraklar sırayla açılır; ebeveyn isterse kısa bir seviye quiz’iyle çocuğun bildiği bölümleri geçer
+> • Resimli İngilizce hikâyeler ve dallanan maceralar; karakterler kendi sesleriyle konuşur
 > • Yumuşak sesli, yavaş anlatılan uyku masalları ve hafif bir ninni
-> • Minik Dostum: yedi hayvandan birini sahiplen; besle, yıkat, giydir, veterinere götür, birlikte dans et
+> • Minik Dostum: yedi hayvandan birini sahiplen; besle, yıkat, giydir, veterinere götür, birlikte dans et, büyüdüğünü gör
 > • Şarkılar, tekerlemeler, sayma ve eşleştirme oyunları, gölge eşleştirme, saklambaçla yer bildiren sözler (in, on, under), havaya göre giyinme, parmakla rakam ve harf yazma (büyük ve küçük harfler, kendi adını yazma)
 > • Ceza yok: yanlışta ipucu verilir, hiçbir şey kaybedilmez; rastgele ödül ve günlük seri baskısı yok
 > • Ebeveyn köşesi: ilerleme raporu, evde yapılacak küçük görevler, birden çok çocuk profili
-> • 7–9 yaş için okumaya başlangıç: harf sesleri, sesleri birleştirerek okuma, kelime yazma, sh/ch/th sesleri, Türkçede başka okunan harfler (c, j, w, x…), saat okuma, kasabada yol tarifi, okul, sınıf ve aile konuşmaları, 9 okuma kitabı (ebeveyn profilde yaşı seçer)
+> • Okumaya başlangıç: harf sesleri, sesleri birleştirerek okuma, kelime yazma, sh/ch/th sesleri, Türkçede başka okunan harfler (c, j, w, x…), saat okuma, kasabada yol tarifi, okul, sınıf ve aile konuşmaları, 9 okuma kitabı
 > • Tamamen internetsiz çalışır
 >
-> Reklam yok. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Hiçbir kişisel veri toplanmaz; çocuğun ilerlemesi yalnızca cihazda kalır.
+> Reklam yok. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Hiçbir kişisel veri toplanmaz; çocuğun ilerlemesi yalnızca cihazda kalır. Uygulama yalnızca isimsiz kullanım sayıları gönderir; ebeveyn köşesinden kapatılabilir.
 
 Google Play'de son madde ve son paragraf şöyle (Android'de reklam bandı var):
 
 > • İnternetsiz de çalışır (internet yokken reklam da gösterilmez)
 >
-> Oyun, kitap, şarkı ve uyku masalı sırasında reklam yok: yalnızca menü ekranlarının altında, çocuklara uygun ve kişiye özel olmayan küçük bir reklam bandı var. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Çocuğun ilerlemesi yalnızca cihazda kalır.
+> Oyun, kitap, şarkı ve uyku masalı sırasında reklam yok: yalnızca menü ekranlarının altında, çocuklara uygun ve kişiye özel olmayan küçük bir reklam bandı var. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Çocuğun ilerlemesi yalnızca cihazda kalır. İsimsiz kullanım sayıları ebeveyn köşesinden kapatılabilir.
 
-**Uzun açıklama (EN)** (aynı şekilde: App Store metni, altında Google Play farkı)
+**Uzun açıklama (EN)** (aynı şekilde: App Store metni, altında Google Play farkı; `en-GB` aynısı, yalnızca “colours” yazımıyla)
 
-> Nini ile İngilizce helps children aged 4–6 learn English on their own through play, before they can read. Nini the friendly owl says everything in English; the child taps, listens, finds and plays.
+> Nini ile İngilizce helps children learn English on their own through play, even before they can read. Nini the friendly owl says everything in English; the child taps, listens, finds and plays.
 >
-> • 22 topics, 236 stops: greetings, animals, colours and shapes, food, body and family, home and clothes, nature and weather, play and feelings, opposites, daily routine, seasons, letters, numbers 1 to 30, jobs, sea animals, bugs and garden, space
-> • Every topic is a winding path: Nini walks to the next stop, so children always know where they are
+> • 33 topics, more than 320 stops: greetings, animals, colors and shapes, food, body and family, home and clothes, vehicles, nature and weather, play and feelings, opposites, daily routine, seasons, holidays, letters, numbers, jobs, sea animals, bugs and garden, space, school, telling the time, my town
+> • Every topic is a winding path: Nini walks to the next stop, so children always know where they are. Stops open one after another; parents can use a short level quiz to skip what a child already knows
+> • Playground: balloon popping, matching pairs and “what is missing?”; plus spelling, sentence building, gap filling and word search for bigger kids
 > • Picture books and branching adventures, with characters speaking in their own voices
 > • Gentle, slow bedtime stories with a soft lullaby
-> • My Little Pet: adopt one of seven animals; feed, bathe, dress, visit the vet and dance together
+> • My Little Pet: adopt one of seven animals; feed, bathe, dress, visit the vet, dance together and watch it grow up
 > • Songs, chants, counting and matching games, shadow matching, hide-and-seek with in, on and under, dressing for the weather, tracing numbers and letters
 > • No punishment: wrong answers get hints, nothing is ever lost; no random rewards and no streak pressure
 > • Parent corner: progress report, little tasks to do at home, several child profiles
-> • For ages 7–9, first steps in reading: letter sounds, blending sounds into words, spelling, the sh/ch/th sounds, letters Turkish reads differently (c, j, w, x…), telling the time, asking the way in town, school, classroom and family talk, 9 reader books (parents choose the age in the profile)
+> • First steps in reading: letter sounds, blending sounds into words, spelling, the sh/ch/th sounds, letters Turkish reads differently (c, j, w, x…), telling the time, asking the way in town, school, classroom and family talk, 9 reader books
 > • Works completely offline
 >
-> No ads. No in-app purchases. No account. No microphone or camera. No personal data is collected; the child’s progress stays on the device.
+> No ads. No in-app purchases. No account. No microphone or camera. No personal data is collected; the child’s progress stays on the device. The app only sends anonymous usage counts, which parents can turn off in the parent corner.
 
 Google Play:
 
 > • Works offline too (no ads are shown without internet)
 >
-> No ads during games, books, songs or bedtime stories: only a small, child-safe, non-personalised banner at the bottom of the menu screens. No in-app purchases. No account. No microphone or camera. The child’s progress stays on the device.
+> No ads during games, books, songs or bedtime stories: only a small, child-safe, non-personalised banner at the bottom of the menu screens. No in-app purchases. No account. No microphone or camera. The child’s progress stays on the device. Anonymous usage counts can be turned off in the parent corner.
 
 ## Formlara verilecek cevaplar
 
 ### Google Play Console
 - **Uygulama mı oyun mu:** Uygulama · **Kategori:** Eğitim · **Ücretsiz/ücretli:** Ücretsiz
-- **Hedef kitle ve içerik:** “5 yaş ve altı” ve “6–8” (7–9 yaş bölümü olduğu için “9–12” de işaretlenebilir; asıl kitle 4–6). Uygulama çocuklara yöneliktir, bu yüzden **Aileler politikası** geçerlidir. Yalnızca çocuk yaş gruplarını işaretle (13 ve üstünü işaretleme); böylece yaş sorma ekranı gerekmez.
+- **Hedef kitle ve içerik:** “5 yaş ve altı”, “6–8” ve “9–12” (asıl kitle 4–8; Oyun Parkı'ndaki “Büyükler için” bölümü daha büyük kardeşler içindir, uygulamada yaş yazmaz). Uygulama çocuklara yöneliktir, bu yüzden **Aileler politikası** geçerlidir. Yalnızca çocuk yaş gruplarını işaretle (13 ve üstünü işaretleme); böylece yaş sorma ekranı gerekmez.
 - **Reklamlar:** **Evet, reklam içeriyor** (Android'de menü bandı; kapalı testteki ilk paket henüz reklamsız).
 - **Uygulama erişimi:** Bütün işlevler kısıtlamasız (giriş yok).
 - **Veri güvenliği** (Android'deki AdMob reklamı yüzünden; kaynak: Google'ın “Play data disclosure” sayfası, AdMob SDK'sı IP adresi, uygulama etkileşimleri, tanılama bilgileri ve cihaz kimliklerini reklam, analiz ve sahtekârlığı önleme için toplar ve paylaşır, hepsi TLS ile şifreli):
@@ -188,6 +197,7 @@ Google Play:
   - Kapalı testteki ilk paket henüz reklamsız; form şimdiden reklamlı sürüme göre doldurulur, fazla beyan sorun değildir.
   - Ebeveynin yazdığı çocuk adı yalnızca cihazda saklanır, cihazdan çıkmaz. Google'ın tanımında bu “toplama” sayılmaz.
   - İsimsiz kullanım sayıları (14 Aralık 2026) da **Uygulama etkinliği → Uygulama etkileşimleri** türüne, **Analiz** amacına girer; bu tür ve amaç yukarıda zaten işaretli, ek bir şey gerekmez. Sayaçlar kimseyle paylaşılmaz (paylaşma işareti AdMob yüzünden).
+  - Premium kod (25 Aralık 2026): kod yalnızca ebeveyn yazarsa, kodu denetlemek için gider; yanındaki makbuz numarası koda aittir, kişiyi ya da cihazı tanımlamaz. Formda ek tür işaretlenmez.
 - **İçerik derecelendirmesi (IARC anketi):** Kategori “Referans, haber veya eğitim”. Şiddet, korku, cinsellik, küfür, kumar, uyuşturucu, kullanıcılar arası iletişim, konum paylaşımı, dijital satın alma: hepsine **Hayır**. Beklenen sonuç: PEGI 3 / Everyone.
 - **Haber, sağlık, finans, devlet uygulaması:** Hayır.
 - **Teacher Approved (öğretmen onaylı):** Aileler politikasına uyan uygulamalar değerlendirmeye alınabilir; seçilme garantisi yoktur.
@@ -200,7 +210,7 @@ Google Play:
   - Kids kategorisinde dış bağlantı, satın alma ve izin isteği için ebeveyn kapısı gerekir. Uygulamada bunların hiçbiri yok. Ebeveyn köşesi zaten basılı tutarak açılıyor.
 - **Uygulama gizliliği (14 Aralık 2026'dan beri, isimsiz kullanım sayıları yüzünden):** Veri topluyor musunuz → **Evet** →
   **Kullanım Verileri → Ürün Etkileşimi** → amaç **Analiz** → kimliğe bağlı **Hayır** → izleme için **Hayır** → Yayınla.
-  Başka hiçbir tür işaretlenmez. (Önceki beyan “Veri toplanmıyor” idi; sayaçlı sürüm yüklenmeden önce değiştirilmeli.)
+  Başka hiçbir tür işaretlenmez. (25 Aralık 2026: App Store Connect’te böyle, kullanıcının ekran görüntüsünde görüldü.)
   Kids kategorisine uygundur: başka şirketin analiz yazılımı yok, kimlik ya da cihaz bilgisi gönderilmiyor.
 - **Yaş derecelendirmesi:** Bütün sorulara “Yok”. Beklenen sonuç: 4+.
 - **Şifreleme beyanı:** Standart dışı şifreleme yok. Bu beyan `Info.plist` içinde hazır, her yüklemede ayrıca sorulmaz.

@@ -516,7 +516,7 @@ girmeyen dosyalar hariçtir. Tekrarlı dosyalar (açılış ekranları, ses pake
     │   │   │   ├── 04-resimli-kitap.jpg
     │   │   │   ├── 05-evcil-dost.jpg
     │   │   │   ├── 06-macera-kitabi.jpg
-    │   │   │   ├── 07-okuma-7-9-yas.jpg
+    │   │   │   ├── 07-oyun-parki.jpg
     │   │   │   └── 08-okuma-kitabi.jpg
     │   │   └── app-store-iphone-6.9/
     │   │       ├── 01-ana-sayfa.jpg
@@ -525,7 +525,7 @@ girmeyen dosyalar hariçtir. Tekrarlı dosyalar (açılış ekranları, ses pake
     │   │       ├── 04-resimli-kitap.jpg
     │   │       ├── 05-evcil-dost.jpg
     │   │       ├── 06-macera-kitabi.jpg
-    │   │       ├── 07-okuma-7-9-yas.jpg
+    │   │       ├── 07-oyun-parki.jpg
     │   │       └── 08-okuma-kitabi.jpg
     │   ├── .gitignore
     │   ├── appstore-meta.mjs

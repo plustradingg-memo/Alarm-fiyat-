@@ -17,6 +17,10 @@ on:
       # Mağaza bilgileri ve görselleri uygulamayı değiştirmez
       - '!ingilizce-oyun/mobil/appstore-*'
       - '!ingilizce-oyun/mobil/magaza-gorselleri/**'
+      # Yalnızca denetim betikleri: bubu-ios-ac.yml ve bubu-android-ac.yml dener
+      - '!ingilizce-oyun/mobil/ios-sim-check.py'
+      - '!ingilizce-oyun/mobil/emulator-check.mjs'
+      - '!ingilizce-oyun/mobil/play-*'
       - '.github/workflows/bubu-mobil.yml'
   workflow_dispatch:
 
@@ -157,8 +161,9 @@ jobs:
           retention-days: 14
 
   ios:
-    runs-on: macos-latest
-    timeout-minutes: 40
+    # Xcode 27 (iOS 27 SDK): Apple, Nisan 2027'den sonra yüklenen paketlerin bununla derlenmesini istiyor (ITMS-90725).
+    runs-on: xcode-27
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: ingilizce-oyun/mobil
@@ -184,29 +189,58 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -n 40
 
-      - name: iPad ve iPhone simülatöründe aç (ekran görüntüsü)
-        # Tablette büyütme gerçek WebKit'te çalışıyor mu? iPad'de ana sayfa telefon düzenine yakın, büyük görünmeli.
-        # Ekran görüntüleri "nini-ios-ekranlar".
+      - name: Uygulamayı eski iOS denemesine hazırla
+        run: tar -C "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator" -czf "$RUNNER_TEMP/App.app.tgz" App.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nini-ios-simulator
+          path: ${{ runner.temp }}/App.app.tgz
+          overwrite: true
+          retention-days: 3
+
+  ios-ac:
+    # Xcode 27 ile derlenen uygulama iOS 27'de ve iOS 26'da (çoğu kişinin telefonu) açılıyor mu, arka plandan dönünce yaşıyor mu?
+    needs: ios
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Hafif cihazlar: GitHub'ın 3 çekirdekli Mac'inde büyük ekranlı simülatörler açılışta takılıyor
+          - ad: iPhone iOS 27
+            makine: xcode-27
+            cihazlar: '"iPhone 17e|iPhone 17"'
+          - ad: iPad iOS 27
+            makine: xcode-27
+            cihazlar: '"iPad mini|iPad (A16)|iPad Air 11|iPad"'
+          - ad: iOS 26
+            makine: macos-26
+            cihazlar: '"iPhone 17e|iPhone 17" "iPad mini|iPad (A16)|iPad Air 11|iPad"'
+    name: ios-ac (${{ matrix.ad }})
+    runs-on: ${{ matrix.makine }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: nini-ios-simulator
+          path: app
+
+      - name: Simülatörlerde aç
+        timeout-minutes: 42
+        env:
+          SURE: 2160
         run: |
-          set -e
-          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
-          mkdir -p "$RUNNER_TEMP/ios-shots"
-          pick() { xcrun simctl list devices available -j | python3 -c "import json,sys; ds=[d for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for d in v]; m=[d for d in ds if sys.argv[1] in d['name']]; print(m[-1]['udid'] if m else '')" "$1"; }
-          for NAME in "iPad Pro 13" "iPhone 16 Pro Max" "iPhone 17 Pro Max"; do
-            U=$(pick "$NAME"); [ -n "$U" ] || { echo "simülatör yok: $NAME"; continue; }
-            xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b > /dev/null
-            xcrun simctl install "$U" "$APP"
-            xcrun simctl launch "$U" com.niniingilizce.app -CapacitorStorage.bubu-ci 1   # test cihazı: isimsiz sayaçlar gönderilmez
-            sleep 25
-            xcrun simctl io "$U" screenshot "$RUNNER_TEMP/ios-shots/${NAME// /-}.png"
-            xcrun simctl shutdown "$U"
-          done
-          ls -l "$RUNNER_TEMP/ios-shots"
+          tar -C app -xzf app/App.app.tgz
+          python3 ingilizce-oyun/mobil/ios-sim-check.py app/App.app "$RUNNER_TEMP/ios-shots" ${{ matrix.cihazlar }}
 
       - uses: actions/upload-artifact@v4
         if: always()
+        timeout-minutes: 3
         with:
-          name: nini-ios-ekranlar
+          name: nini-ios-ekranlar-${{ strategy.job-index }}
+          overwrite: true
           path: ${{ runner.temp }}/ios-shots
           retention-days: 14
 

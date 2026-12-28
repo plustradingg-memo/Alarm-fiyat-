@@ -51,7 +51,7 @@ const browser = await chromium.launch();
 const page = await (await browser.newContext({ viewport: { width: 400, height: 400 }, deviceScaleFactor: 1, colorScheme: 'light', reducedMotion: 'reduce' })).newPage();
 await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
 await page.evaluate(() => document.fonts.ready);
-await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important} html,body{background:transparent!important} body::before{display:none!important} body>*:not(#stage):not(#nini-defs){visibility:hidden!important} #stage{visibility:visible!important;position:fixed;left:0;top:0;z-index:99999;overflow:hidden}' });
+await page.addStyleTag({ content: 'html::before,html::after,body::before,body::after{display:none!important;background:none!important} html,body{background-image:none!important} .wc-bg{display:none!important} *,*::before,*::after{animation:none!important;transition:none!important} html,body{background:transparent!important} body::before{display:none!important} body>*:not(#stage):not(#nini-defs){visibility:hidden!important} #stage{visibility:visible!important;position:fixed;left:0;top:0;z-index:99999;overflow:hidden}' });
 
 // Ölçüler piksel olarak verilir; sahnenin kendisi nini-stage.mjs içindedir.
 async function shot(file, w, h, o){

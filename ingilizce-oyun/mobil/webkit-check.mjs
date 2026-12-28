@@ -38,7 +38,7 @@ const SIZES = [
   { tag: 'ipad-820x1180', w: 820, h: 1180, dark: true, every: 5 },
   { tag: 'yatay-844x390', w: 844, h: 390, dark: false, every: 5 },
 ];
-const SAVE = { stars: 30, path: { done: 3, ok: {} }, pet: { kind: 'puppy', day: 1, step: 0, days: 0, v: 2 }, settings: { slow: false, accent: 'us', showTr: true, sfx: false } };
+const SAVE = { stars: 30, path: { done: 3, ok: {} }, pet: { kind: 'puppy', day: 1, step: 0, days: 0, v: 2 }, settings: { slow: false, accent: 'us', showTr: true, sfx: false, durakAcik: true } };
 const browser = await pw[BR].launch();
 let screens = 0;
 // Yerel kısa deneme: WK_ONLY=<boyut adı parçası> WK_EVERY=<n>
@@ -58,6 +58,12 @@ for (const S of SIZES.filter(S => !process.env.WK_ONLY || S.tag.includes(process
     if (!home.fin) { bad(S.tag, 'oyun açılmadı (__bubu yok)'); continue; }
     if (home.wide > 1) bad(S.tag, `ana sayfa yatay taşıyor ${home.wide}px`);
     flushErrs('ana sayfa');
+    for (const [v, k] of [['sec', 0], ['sec', 1], ['sec', 2], ['sec', 3], ['sec', 4], ['group', 'animals'], ['park'], ['park', 'pop'], ['park', 'pairs'], ['pet']]) {
+      await p.evaluate(([v, k]) => window.__bubu.go(v, k), [v, k]); await p.waitForTimeout(900);
+      const w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (w > 1) bad(S.tag, `${v} ${k == null ? '' : k}: yatay taşma ${w}px`);
+      if (S.dark || S.w > 700) await p.screenshot({ path: `${out}/${S.tag}-${v}${k == null ? '' : '-' + k}.png` });
+      flushErrs(`${v} ${k == null ? '' : k}`);
+    }
     for (let i = 0; i < home.n; i += S.every) {
       const id = await p.evaluate(i => window.__bubu.path[i].id, i);
       await p.evaluate(i => window.__bubu.go('stop', i), i); await p.waitForTimeout(900);

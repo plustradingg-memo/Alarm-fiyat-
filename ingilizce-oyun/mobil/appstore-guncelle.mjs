@@ -12,6 +12,11 @@ const BUNDLE = 'com.niniingilizce.app';
 const API = 'https://api.appstoreconnect.apple.com';
 const S = JSON.parse(fs.readFileSync(path.join(here, 'surum.json'), 'utf8'));
 const YENI = JSON.parse(fs.readFileSync(path.join(here, 'yenilikler.json'), 'utf8'));   // mağazadaki "Yenilikler" metni
+const META = JSON.parse(fs.readFileSync(path.join(here, 'appstore-metin.json'), 'utf8'));   // açıklama, anahtar kelimeler, inceleme notu
+for (const [dil, m] of Object.entries(META.diller)){   // Apple sınırları: ad ve alt başlık 30 harf, anahtar kelimeler 100 bayt (ç, ğ, ı, ö, ş, ü ikişer bayt)
+  const n = [(m.ad || META.ad).length, m.altbaslik.length, Buffer.byteLength(m.anahtar), m.aciklama.length];
+  if (n[0] > 30 || n[1] > 30 || n[2] > 100 || n[3] > 4000) throw new Error(`appstore-metin.json ${dil} sınırı aşıyor (ad, alt başlık, anahtar, açıklama): ${n.join(', ')}`);
+}
 const say = s => { console.log(s); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '- ' + s + '\n'); };
 
 function token(){
@@ -49,10 +54,91 @@ if (!ver){
   else { ver = (await api('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: S.surum, releaseType: 'AFTER_APPROVAL' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data; say(`Sürüm ${S.surum} oluşturuldu`); }
 }
 
+// Ad ve alt başlık sürüme değil uygulama bilgisine bağlıdır; düzenlenebilir kopyası yeni sürümle birlikte açılır.
+// Biri yazılamazsa (örneğin ad başka bir uygulamada varsa) mağazadaki eskisi kalır, sürüm yine gönderilir.
+{
+  const KAPALI = ['READY_FOR_SALE', 'READY_FOR_DISTRIBUTION', 'ACCEPTED', 'REPLACED_WITH_NEW_INFO', 'REMOVED_FROM_SALE'];
+  const info = (await get(`/v1/apps/${app.id}/appInfos`)).data.find(i => !KAPALI.includes(i.attributes.state || i.attributes.appStoreState));
+  if (!info) say('✗ Ad ve alt başlık: düzenlenebilir uygulama bilgisi yok, eskisi kalıyor');
+  const L = info ? (await get(`/v1/appInfos/${info.id}/appInfoLocalizations?limit=50`)).data : [];
+  for (const [locale, m] of info ? Object.entries(META.diller) : []){
+    const x = L.find(l => l.attributes.locale === locale), ad = m.ad || META.ad;
+    if (!x){
+      try { await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale, name: ad, subtitle: m.altbaslik, privacyPolicyUrl: META.gizlilik }, relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } }); say(`${locale}: dil eklendi, ad "${ad}", alt başlık "${m.altbaslik}"`); }
+      catch (e) { say(`✗ ${locale} dili eklenemedi: ${e.message}`); }
+      continue;
+    }
+    for (const [k, v, isim] of [['name', ad, 'ad'], ['subtitle', m.altbaslik, 'alt başlık']]){
+      if (x.attributes[k] === v) continue;
+      try { await api('PATCH', `/v1/appInfoLocalizations/${x.id}`, { data: { type: 'appInfoLocalizations', id: x.id, attributes: { [k]: v } } }); say(`${locale}: ${isim} "${v}" yapıldı`); }
+      catch (e) { say(`✗ ${locale} ${isim} yazılamadı, eskisi kalıyor: ${e.message}`); }
+    }
+  }
+  // Uygulama bilgisinde olan ama sürümde olmayan dilin sürüm sayfası da açılır (Apple bazen kendisi açar: o zaman var olan kullanılır).
+  const diller = info ? (await get(`/v1/appInfos/${info.id}/appInfoLocalizations?limit=50`)).data.map(l => l.attributes.locale) : [];
+  const V = (await get(`/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`)).data.map(l => l.attributes.locale);
+  for (const locale of Object.keys(META.diller).filter(l => diller.includes(l) && !V.includes(l))){
+    try { await api('POST', '/v1/appStoreVersionLocalizations', { data: { type: 'appStoreVersionLocalizations', attributes: { locale }, relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } } } }); }
+    catch (e) { if (!/409/.test(e.message)) throw e; }
+  }
+}
+
 for (const L of (await get(`/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`)).data){
-  const t = YENI[L.attributes.locale] || YENI['en-US'];
-  await api('PATCH', `/v1/appStoreVersionLocalizations/${L.id}`, { data: { type: 'appStoreVersionLocalizations', id: L.id, attributes: { whatsNew: t } } });
-  say(`Yenilikler (${L.attributes.locale}) yazıldı`);
+  const t = YENI[L.attributes.locale] || YENI['en-US'], m = META.diller[L.attributes.locale];
+  const metin = m ? { description: m.aciklama, keywords: m.anahtar, promotionalText: m.tanitim, supportUrl: META.destek } : {};
+  await api('PATCH', `/v1/appStoreVersionLocalizations/${L.id}`, { data: { type: 'appStoreVersionLocalizations', id: L.id, attributes: { whatsNew: t, ...metin } } });
+  say(`Yenilikler${m ? ' ve açıklama' : ''} (${L.attributes.locale}) yazıldı`);
+}
+
+// İnceleme notu yeni sürüme göre yazılır; iletişim bilgilerine dokunulmaz.
+{
+  let d = null; try { d = (await get(`/v1/appStoreVersions/${ver.id}/appStoreReviewDetail`)).data; } catch (e) { if (!/404/.test(e.message)) throw e; }
+  if (d && d.attributes.notes !== META.inceleme_notu){
+    await api('PATCH', `/v1/appStoreReviewDetails/${d.id}`, { data: { type: 'appStoreReviewDetails', id: d.id, attributes: { notes: META.inceleme_notu } } });
+    say('İnceleme notu yazıldı');
+  } else say(`İnceleme notu: ${d ? 'zaten güncel' : 'kayıt yok'}`);
+}
+
+// Ekran görüntüleri: mobil/magaza-gorselleri klasöründekiler yeni sürümün ana dildeki sayfasına yazılır (dosya adı aynı olsa da yenilenir).
+{
+  const SETS = [{ type: 'APP_IPHONE_67', dir: 'app-store-iphone-6.9' }, { type: 'APP_IPAD_PRO_3GEN_129', dir: 'app-store-ipad-13' }];
+  const locs = (await get(`/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`)).data;
+  const main = locs.find(l => l.attributes.locale === 'tr') || locs[0];
+  const sets = (await get(`/v1/appStoreVersionLocalizations/${main.id}/appScreenshotSets`)).data;
+  const mine = [];
+  for (const Q of SETS){
+    const dir = path.join(here, 'magaza-gorselleri', Q.dir);
+    const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /\.(png|jpe?g)$/i.test(f)).sort() : [];
+    if (files.length < 2) continue;
+    let set = sets.find(x => x.attributes.screenshotDisplayType === Q.type);
+    if (!set) set = (await api('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: Q.type }, relationships: { appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: main.id } } } } })).data;
+    const have = (await get(`/v1/appScreenshotSets/${set.id}/appScreenshots?limit=50`)).data;
+    const sums = files.map(f => crypto.createHash('md5').update(fs.readFileSync(path.join(dir, f))).digest('hex'));
+    if (have.length === files.length && have.every((h, i) => h.attributes.sourceFileChecksum === sums[i] && ((h.attributes.assetDeliveryState || {}).state === 'COMPLETE'))){ say(`Ekran görüntüleri ${Q.type}: zaten güncel`); continue; }
+    for (const h of have) await api('DELETE', `/v1/appScreenshots/${h.id}`);
+    for (const [i, f] of files.entries()){
+      const buf = fs.readFileSync(path.join(dir, f));
+      const shot = (await api('POST', '/v1/appScreenshots', { data: { type: 'appScreenshots', attributes: { fileName: f, fileSize: buf.length }, relationships: { appScreenshotSet: { data: { type: 'appScreenshotSets', id: set.id } } } } })).data;
+      for (const op of shot.attributes.uploadOperations || []){
+        const headers = {}; (op.requestHeaders || []).forEach(h => { headers[h.name] = h.value; });
+        const r = await fetch(op.url, { method: op.method, headers, body: buf.subarray(op.offset, op.offset + op.length) });
+        if (!r.ok) throw new Error(`ekran görüntüsü yüklenemedi ${f}: ${r.status}`);
+      }
+      await api('PATCH', `/v1/appScreenshots/${shot.id}`, { data: { type: 'appScreenshots', id: shot.id, attributes: { uploaded: true, sourceFileChecksum: sums[i] } } });
+    }
+    mine.push(set.id);
+    say(`Ekran görüntüleri ${Q.type}: ${files.length} yeni görüntü yüklendi`);
+  }
+  // Apple görüntüleri işleyene kadar beklenir; hatalı görüntüyle incelemeye gönderilmez.
+  for (const id of mine){
+    for (let n = 0; ; n++){
+      const st = (await get(`/v1/appScreenshotSets/${id}/appScreenshots?limit=50`)).data.map(h => (h.attributes.assetDeliveryState || {}).state);
+      if (st.includes('FAILED')) throw new Error('Apple bir ekran görüntüsünü kabul etmedi');
+      if (st.every(x => x === 'COMPLETE')) break;
+      if (n > 40) throw new Error('Ekran görüntüleri işlenmedi (zaman aşımı)');
+      await new Promise(res => setTimeout(res, 15000));
+    }
+  }
 }
 
 let build = null;

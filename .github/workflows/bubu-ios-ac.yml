@@ -1,0 +1,52 @@
+name: Nini iPhone simülatör denetimi
+
+# En son "Nini mobil uygulama" çalışmasının derlediği uygulamayı (yeniden derlemeden) iOS 27 ve iOS 26 simülatörlerinde açar.
+# Yalnızca denetim betiği ya da bu dosya değişince çalışır; hiçbir yere bir şey yüklenmez.
+
+on:
+  push:
+    branches: [claude/nice-gates-0qq937]
+    paths:
+      - 'ingilizce-oyun/mobil/ios-sim-check.py'
+      - '.github/workflows/bubu-ios-ac.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: bubu-ios-ac
+  cancel-in-progress: true
+
+jobs:
+  ac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ad: iPhone iOS 27, makine: xcode-27, cihaz: iPhone 17e|iPhone 17 }
+          - { ad: iPad iOS 27, makine: xcode-27, cihaz: iPad mini|iPad (A16)|iPad Air 11|iPad }
+          - { ad: iPad iOS 26, makine: macos-26, cihaz: iPad mini|iPad (A16)|iPad Air 11|iPad }
+    name: ${{ matrix.ad }}
+    runs-on: ${{ matrix.makine }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Derlenmiş uygulamayı bul ve indir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPO: ${{ github.repository }}
+        run: |
+          set -eo pipefail
+          ID=$(gh api "repos/$DEPO/actions/artifacts?name=nini-ios-simulator&per_page=5" --jq '[.artifacts[] | select(.expired == false)][0].id')
+          mkdir app; gh api "repos/$DEPO/actions/artifacts/$ID/zip" > app/a.zip
+          unzip -q app/a.zip -d app; tar -C app -xzf app/App.app.tgz
+          /usr/libexec/PlistBuddy -c "Print DTPlatformVersion" app/App.app/Info.plist
+
+      - name: Simülatörde aç
+        timeout-minutes: 42
+        env:
+          SURE: 2160
+        run: python3 ingilizce-oyun/mobil/ios-sim-check.py app/App.app "$RUNNER_TEMP/ios-shots" "${{ matrix.cihaz }}"

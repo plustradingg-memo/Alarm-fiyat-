@@ -22,7 +22,7 @@ const page = await (await browser.newContext({ viewport: { width: 400, height: 4
 await page.goto(pathToFileURL(path.join(game, 'index.html')).href);
 await page.evaluate(() => document.fonts.ready);
 // Oyunun sayfası gizlenir: daire biçimli simgenin köşeleri gerçekten saydam kalsın.
-await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important} html,body{background:transparent!important} body::before{display:none!important} body>*:not(#stage){visibility:hidden!important} #stage{position:fixed;left:0;top:0;z-index:99999;overflow:hidden;visibility:visible!important}' });
+await page.addStyleTag({ content: 'html::before,html::after,body::before,body::after{display:none!important;background:none!important} html,body{background-image:none!important} .wc-bg{display:none!important} *,*::before,*::after{animation:none!important;transition:none!important} html,body{background:transparent!important} body::before{display:none!important} body>*:not(#stage){visibility:hidden!important} #stage{position:fixed;left:0;top:0;z-index:99999;overflow:hidden;visibility:visible!important}' });
 
 // Sahne tools/nini-stage.mjs içinde çizilir; burada yalnızca var olan dosyanın boyutu okunup aynı boyutta yazılır.
 async function shot(file, o){

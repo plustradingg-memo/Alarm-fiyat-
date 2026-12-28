@@ -4,7 +4,7 @@
 //   node mobil/appstore-meta.mjs yaz [ekran-klasörü]      → metinler, ekran görüntüleri, paket, fiyat, ülkeler
 // Ekran görüntüleri varsayılan olarak mobil/magaza-gorselleri/ klasöründen alınır (onaylanan görseller, make-store-shots.mjs çıktısı).
 // Anahtar ortam değişkenlerinden okunur (ASC_ISSUER, ASC_KEY_ID, ASC_KEY); hiçbir yere yazılmaz.
-// Metinler mobil/appstore-metin.json'dan gelir. Uygulama gizliliği ("veri toplanmıyor") API'de yok, elle yapılır.
+// Metinler mobil/appstore-metin.json'dan gelir. Uygulama gizliliği (Usage Data → Product Interaction, Analytics, kimliğe bağlı değil) API'de yok, elle yapılır.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -110,10 +110,10 @@ await step('uygulama bilgisi metinleri', async () => {
   const L = await all(`/v1/appInfos/${info.id}/appInfoLocalizations`);
   for (const loc of LOCS){
     const m = META.diller[loc]; let x = L.find(l => l.attributes.locale === loc);
-    const want = { subtitle: m.altbaslik, privacyPolicyUrl: META.gizlilik };
+    const want = { name: m.ad || META.ad, subtitle: m.altbaslik, privacyPolicyUrl: META.gizlilik };
     if (!x){
       if (!WRITE){ missing.push(`${loc}: uygulama bilgisi dili yok (yazınca eklenir)`); continue; }
-      x = (await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale: loc, name: META.ad, ...want }, relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } })).data;
+      x = (await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale: loc, ...want }, relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } })).data;
       done.push(`${loc}: uygulama bilgisi dili eklendi (ad, alt başlık, gizlilik adresi)`); continue;
     }
     const diff = Object.keys(want).filter(k => (x.attributes[k] || '') !== want[k]);
@@ -157,6 +157,9 @@ await step('paket', async () => {
   const cur = (await get(`/v1/appStoreVersions/${ver.id}/build`)).data;
   const builds = await all(`/v1/builds?filter[app]=${app.id}&filter[preReleaseVersion.version]=${ver.attributes.versionString}&fields[builds]=version,processingState,uploadedDate,expired&sort=-uploadedDate&limit=20`);
   say(`paketler: ${builds.map(b => `${b.attributes.version} (${b.attributes.processingState})`).join(', ') || 'yok'} · bağlı: ${cur ? cur.id : 'yok'}`);
+  // İncelemedeki sürümden sonra yüklenen paketler yukarıda görünmez; Apple'ın onları kabul edip etmediği buradan izlenir.
+  const recent = (await get(`/v1/builds?filter[app]=${app.id}&fields[builds]=version,processingState,uploadedDate&sort=-uploadedDate&limit=5`)).data;
+  say(`paketler (bütün sürümler, yeniden eskiye): ${recent.map(b => `${b.attributes.version} (${b.attributes.processingState})`).join(', ') || 'yok'}`);
   const ok = builds.find(b => b.attributes.processingState === 'VALID' && !b.attributes.expired);
   if (cur && ok && cur.id === ok.id) return;
   if (!ok){ missing.push('İşlenmiş paket yok (TestFlight işlemesi bitmemiş olabilir)'); return; }
@@ -254,7 +257,7 @@ await step('ekran görüntüleri', async () => {
   }
 });
 
-missing.push('Uygulama Gizliliği: "veri toplanmıyor" (API ile yapılamıyor; kullanıcı yayınlar) — yapıldıysa bu satırı yok sayın');
+missing.push('Uygulama Gizliliği: Usage Data → Product Interaction, Analytics, kimliğe bağlı değil (API ile okunamıyor; 25.12.2026 ekran görüntüsünde doğruydu) — yapıldıysa bu satırı yok sayın');
 say('\nYAPILANLAR:\n' + (done.map(x => '  ✓ ' + x).join('\n') || '  (yok)'));
 say('EKSİK:\n' + missing.map(x => '  • ' + x).join('\n'));
 summary();
