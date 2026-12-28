@@ -461,11 +461,11 @@ def doldur():
                 ad = gonder(grup, etiket); break
             except urllib.error.HTTPError as e:
                 msg = e.read().decode(errors='replace')[:400]
-                print('gönderilemedi', e.code, msg)
+                print('gönderilemedi', e.code, msg); ozet['hata'] = f'{e.code} {msg}'
                 if e.code in (429, 500, 503, 504): time.sleep(60 * (deneme + 1)); continue
                 ad = None; break
             except Exception as e:
-                print('gönderilemedi', str(e)[:300]); time.sleep(30); ad = None
+                print('gönderilemedi', str(e)[:300]); ozet['hata'] = str(e)[:300]; time.sleep(30); ad = None
         if not ad:
             ozet['durdu'] = 'toplu iş gönderilemedi'; kuyruk[:0] = grup; return False
         print('gönderildi:', ad, len(grup), 'parça', harf, 'harf'); ozet['toplu'].append(ad)
