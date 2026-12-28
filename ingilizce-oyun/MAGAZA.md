@@ -109,30 +109,35 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
 
 ## Mağaza metinleri
 
-Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30, Apple anahtar kelimeler 100 karakter. Aşağıdakiler sınırların içinde (sayıldı).
+Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30 harf; Apple anahtar kelimeler 100 **bayt** (ç, ğ, ı, ö, ş, ü ikişer bayt). Gönderim betikleri sınırı aşan metni göndermez.
 
-**Ad:** Nini ile İngilizce (18)
+**Arama düzeni (28.12.2026):** insanlar “ingilizce öğrenme programı”, “ingilizce kelime öğrenme”, “ingilizce oyunlar” diye arıyor; bu sözler ada, kısa açıklamaya, alt başlığa ve açıklamanın ilk maddelerine doğal cümlelerle kondu. “Çeviri” ve “sözlük” bilerek yok: uygulama bunları yapmıyor, iki mağaza da ilgisiz anahtar kelimeyi reddediyor. Apple, Türkiye'de yalnızca **Türkçe ve İngilizce (UK)** sayfalarını arar, İngilizce (US) sayfasını aramaz; bu yüzden `en-GB` sayfası eklendi. Apple ad, alt başlık ve anahtar kelimeleri aynı dilin içinde birleştirir: adda geçen kelime anahtarlarda tekrar edilmez.
+
+**Ad**
+- TR (26): Nini ile İngilizce Öğrenme
+- App Store İngilizce sayfaları (18): Nini ile İngilizce
 
 **Google Play kısa açıklama** (Android'de reklam olduğu için “reklam yok” yazmaz)
-- TR (75): Okul öncesine oyunlarla İngilizce: kelimeler, kitaplar, şarkılar, masallar.
-- EN (70): English for little kids through play: words, books, songs and stories.
+- TR (77): Çocuklar için oyunlarla İngilizce kelime öğrenme programı: masallar, şarkılar
 
-**App Store alt başlık** (iPhone sürümü reklamsız)
-- TR (30): Oyunlarla İngilizce, reklamsız
-- EN (26): Learn English through play
+**App Store alt başlık**
+- tr (29): Çocuklar için kelime oyunları
+- en-US (26): Learn English through play
+- en-GB (30): English words & games for kids
 
-**App Store anahtar kelimeler**
-- TR (94): ingilizce,çocuk,okul öncesi,kelime,oyun,masal,şarkı,sayılar,renkler,hayvanlar,harfler,anaokulu
-- EN (91): english,kids,preschool,toddler,words,phonics,stories,songs,numbers,colors,animals,abc,learn
+**App Store anahtar kelimeler** (bayt)
+- tr (99): öğren,programı,çocuk,oyunlar,okul öncesi,anaokulu,masal,hikaye,şarkı,hayvanlar,renkler,sayı
+- en-US (91): english,kids,preschool,toddler,words,phonics,stories,songs,numbers,colors,animals,abc,learn
+- en-GB (94): learn,children,preschool,vocabulary,stories,songs,phonics,öğrenme,çocuk,oyun,kelime,program
 
 **Uzun açıklama (TR)** (iki mağazada aynı; yalnızca “internetsiz” maddesi ve son paragraf farklı, ikisi de aşağıda)
 
-> Nini ile İngilizce, çocukların okuma bilmeden, tek başına oynayarak İngilizce öğrendiği bir uygulamadır. Sevimli baykuş Nini her şeyi İngilizce söyler; çocuk dokunur, dinler, bulur ve oynar.
+> Nini ile İngilizce, çocuklar için hazırlanmış bir İngilizce öğrenme programıdır. Çocuk okuma bilmese de tek başına, oynayarak öğrenir: sevimli baykuş Nini her şeyi İngilizce söyler; çocuk dokunur, dinler, bulur ve oynar.
 >
-> • 33 konu, 327 durak: selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, taşıtlar, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, bayramlar, harfler, sayılar, meslekler, deniz canlıları, böcekler ve bahçe, uzay, okul, saat, kasaba
+> • İngilizce kelime öğrenme (33 konu, 327 durak): selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, taşıtlar, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, bayramlar, harfler, sayılar, meslekler, deniz canlıları, böcekler ve bahçe, uzay, okul, saat, kasaba
+> • İngilizce oyunlar: Oyun Parkı’nda balon patlatma, eş bulma, hangisi kayboldu; büyükler için kelime yazma, cümle kurma, boşluk doldurma, kelime avı
 > • Her konu bir patika: Nini sıradaki durağa yürür, çocuk okumadan nerede olduğunu görür. Duraklar sırayla açılır; ebeveyn isterse kısa bir seviye quiz’iyle çocuğun bildiği bölümleri geçer
-> • Oyun Parkı: balon patlatma, eş bulma, hangisi kayboldu gibi oyunlar; büyükler için kelime yazma, cümle kurma, boşluk doldurma, kelime avı
-> • Resimli kitaplar ve dallanan maceralar; karakterler kendi sesleriyle konuşur
+> • Resimli İngilizce hikâyeler ve dallanan maceralar; karakterler kendi sesleriyle konuşur
 > • Yumuşak sesli, yavaş anlatılan uyku masalları ve hafif bir ninni
 > • Minik Dostum: yedi hayvandan birini sahiplen; besle, yıkat, giydir, veterinere götür, birlikte dans et, büyüdüğünü gör
 > • Şarkılar, tekerlemeler, sayma ve eşleştirme oyunları, gölge eşleştirme, saklambaçla yer bildiren sözler (in, on, under), havaya göre giyinme, parmakla rakam ve harf yazma (büyük ve küçük harfler, kendi adını yazma)
@@ -149,7 +154,7 @@ Google Play'de son madde ve son paragraf şöyle (Android'de reklam bandı var):
 >
 > Oyun, kitap, şarkı ve uyku masalı sırasında reklam yok: yalnızca menü ekranlarının altında, çocuklara uygun ve kişiye özel olmayan küçük bir reklam bandı var. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Çocuğun ilerlemesi yalnızca cihazda kalır. İsimsiz kullanım sayıları ebeveyn köşesinden kapatılabilir.
 
-**Uzun açıklama (EN)** (aynı şekilde: App Store metni, altında Google Play farkı)
+**Uzun açıklama (EN)** (aynı şekilde: App Store metni, altında Google Play farkı; `en-GB` aynısı, yalnızca “colours” yazımıyla)
 
 > Nini ile İngilizce helps children learn English on their own through play, even before they can read. Nini the friendly owl says everything in English; the child taps, listens, finds and plays.
 >

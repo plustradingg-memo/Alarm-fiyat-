@@ -12,6 +12,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const S = JSON.parse(fs.readFileSync(path.join(here, 'surum.json'), 'utf8'));
 const YENI = JSON.parse(fs.readFileSync(path.join(here, 'yenilikler.json'), 'utf8'));
 const PKG = S.paket;
+const METIN = JSON.parse(fs.readFileSync(path.join(here, 'play-metin.json'), 'utf8'));
+for (const [dil, m] of Object.entries(METIN).filter(x => typeof x[1] === 'object'))
+  for (const [k, sinir] of [['ad', 30], ['kisa', 80], ['uzun', 4000]]) if (!m[k] || m[k].length > sinir) throw new Error(`play-metin.json ${dil} "${k}": ${(m[k] || '').length} harf (1–${sinir} olmalı)`);
 const [MODE = 'kontrol', AAB, TRACK = 'production'] = process.argv.slice(2);
 const say = s => { console.log(s); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '- ' + s + '\n'); };
 
@@ -67,16 +70,13 @@ else {
 if (String(up.versionCode) !== String(S.derleme)) throw new Error(`Yüklenen paketin sürüm kodu ${up.versionCode}, beklenen ${S.derleme}`);
 const notes = [['tr-TR', YENI.tr], ['en-US', YENI['en-US']]].filter(x => x[1]).map(([language, text]) => ({ language, text: text.slice(0, 500) }));
 await api('PUT', `/edits/${edit.id}/tracks/${TRACK}`, { track: TRACK, releases: [{ name: `${S.surum} (${S.derleme})`, versionCodes: [String(up.versionCode)], status: 'completed', releaseNotes: notes }] });
-// Uzun açıklama (mobil/play-metin.json): mağazada olan dillerde, aynı gönderimde değişir; ad ve kısa açıklamaya dokunulmaz.
-{
-  const METIN = JSON.parse(fs.readFileSync(path.join(here, 'play-metin.json'), 'utf8'));
-  for (const l of (await api('GET', `/edits/${edit.id}/listings`)).listings || []){
-    const t = METIN[l.language];
-    if (!t || t === l.fullDescription) continue;
-    if (t.length > 4000) throw new Error(`Google Play açıklaması çok uzun (${l.language}): ${t.length}`);
-    await api('PATCH', `/edits/${edit.id}/listings/${l.language}`, { fullDescription: t });
-    say(`Google Play açıklaması yenilendi (${l.language})`);
-  }
+// Mağaza yazıları (mobil/play-metin.json): ad, kısa ve uzun açıklama. Mağazada olan dillerde, aynı gönderimde değişir.
+for (const l of (await api('GET', `/edits/${edit.id}/listings`)).listings || []){
+  const m = METIN[l.language]; if (!m) continue;
+  const yeni = Object.fromEntries(Object.entries({ title: m.ad, shortDescription: m.kisa, fullDescription: m.uzun }).filter(([k, v]) => v && v !== l[k]));
+  if (!Object.keys(yeni).length){ say(`Google Play yazıları zaten güncel (${l.language})`); continue; }
+  await api('PATCH', `/edits/${edit.id}/listings/${l.language}`, yeni);
+  say(`Google Play yazıları yenilendi (${l.language}): ${Object.keys(yeni).join(', ')}`);
 }
 // Mağaza görselleri: simge, kapak ve telefon ekran görüntüleri (mobil/magaza-gorselleri). Aynı gönderimde değişir; biri yüklenemezse hiçbir şey gönderilmez.
 {

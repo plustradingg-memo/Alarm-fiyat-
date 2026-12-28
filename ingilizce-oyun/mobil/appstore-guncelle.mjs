@@ -13,6 +13,10 @@ const API = 'https://api.appstoreconnect.apple.com';
 const S = JSON.parse(fs.readFileSync(path.join(here, 'surum.json'), 'utf8'));
 const YENI = JSON.parse(fs.readFileSync(path.join(here, 'yenilikler.json'), 'utf8'));   // mağazadaki "Yenilikler" metni
 const META = JSON.parse(fs.readFileSync(path.join(here, 'appstore-metin.json'), 'utf8'));   // açıklama, anahtar kelimeler, inceleme notu
+for (const [dil, m] of Object.entries(META.diller)){   // Apple sınırları: ad ve alt başlık 30 harf, anahtar kelimeler 100 bayt (ç, ğ, ı, ö, ş, ü ikişer bayt)
+  const n = [(m.ad || META.ad).length, m.altbaslik.length, Buffer.byteLength(m.anahtar), m.aciklama.length];
+  if (n[0] > 30 || n[1] > 30 || n[2] > 100 || n[3] > 4000) throw new Error(`appstore-metin.json ${dil} sınırı aşıyor (ad, alt başlık, anahtar, açıklama): ${n.join(', ')}`);
+}
 const say = s => { console.log(s); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '- ' + s + '\n'); };
 
 function token(){
@@ -48,6 +52,35 @@ if (!ver){
   const open = versions.find(v => ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY'].includes(v.attributes.appStoreState));
   if (open){ ver = (await api('PATCH', `/v1/appStoreVersions/${open.id}`, { data: { type: 'appStoreVersions', id: open.id, attributes: { versionString: S.surum } } })).data; say(`Açık sürümün numarası ${S.surum} yapıldı`); }
   else { ver = (await api('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: S.surum, releaseType: 'AFTER_APPROVAL' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data; say(`Sürüm ${S.surum} oluşturuldu`); }
+}
+
+// Ad ve alt başlık sürüme değil uygulama bilgisine bağlıdır; düzenlenebilir kopyası yeni sürümle birlikte açılır.
+// Biri yazılamazsa (örneğin ad başka bir uygulamada varsa) mağazadaki eskisi kalır, sürüm yine gönderilir.
+{
+  const KAPALI = ['READY_FOR_SALE', 'READY_FOR_DISTRIBUTION', 'ACCEPTED', 'REPLACED_WITH_NEW_INFO', 'REMOVED_FROM_SALE'];
+  const info = (await get(`/v1/apps/${app.id}/appInfos`)).data.find(i => !KAPALI.includes(i.attributes.state || i.attributes.appStoreState));
+  if (!info) say('✗ Ad ve alt başlık: düzenlenebilir uygulama bilgisi yok, eskisi kalıyor');
+  const L = info ? (await get(`/v1/appInfos/${info.id}/appInfoLocalizations?limit=50`)).data : [];
+  for (const [locale, m] of info ? Object.entries(META.diller) : []){
+    const x = L.find(l => l.attributes.locale === locale), ad = m.ad || META.ad;
+    if (!x){
+      try { await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale, name: ad, subtitle: m.altbaslik, privacyPolicyUrl: META.gizlilik }, relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } }); say(`${locale}: dil eklendi, ad "${ad}", alt başlık "${m.altbaslik}"`); }
+      catch (e) { say(`✗ ${locale} dili eklenemedi: ${e.message}`); }
+      continue;
+    }
+    for (const [k, v, isim] of [['name', ad, 'ad'], ['subtitle', m.altbaslik, 'alt başlık']]){
+      if (x.attributes[k] === v) continue;
+      try { await api('PATCH', `/v1/appInfoLocalizations/${x.id}`, { data: { type: 'appInfoLocalizations', id: x.id, attributes: { [k]: v } } }); say(`${locale}: ${isim} "${v}" yapıldı`); }
+      catch (e) { say(`✗ ${locale} ${isim} yazılamadı, eskisi kalıyor: ${e.message}`); }
+    }
+  }
+  // Uygulama bilgisinde olan ama sürümde olmayan dilin sürüm sayfası da açılır (Apple bazen kendisi açar: o zaman var olan kullanılır).
+  const diller = info ? (await get(`/v1/appInfos/${info.id}/appInfoLocalizations?limit=50`)).data.map(l => l.attributes.locale) : [];
+  const V = (await get(`/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`)).data.map(l => l.attributes.locale);
+  for (const locale of Object.keys(META.diller).filter(l => diller.includes(l) && !V.includes(l))){
+    try { await api('POST', '/v1/appStoreVersionLocalizations', { data: { type: 'appStoreVersionLocalizations', attributes: { locale }, relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } } } }); }
+    catch (e) { if (!/409/.test(e.message)) throw e; }
+  }
 }
 
 for (const L of (await get(`/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`)).data){

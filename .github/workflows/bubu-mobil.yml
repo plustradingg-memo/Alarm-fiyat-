@@ -20,6 +20,7 @@ on:
       # Yalnızca denetim betikleri: bubu-ios-ac.yml ve bubu-android-ac.yml dener
       - '!ingilizce-oyun/mobil/ios-sim-check.py'
       - '!ingilizce-oyun/mobil/emulator-check.mjs'
+      - '!ingilizce-oyun/mobil/play-*'
       - '.github/workflows/bubu-mobil.yml'
   workflow_dispatch:
 

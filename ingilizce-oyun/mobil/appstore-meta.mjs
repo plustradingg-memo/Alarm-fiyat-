@@ -110,10 +110,10 @@ await step('uygulama bilgisi metinleri', async () => {
   const L = await all(`/v1/appInfos/${info.id}/appInfoLocalizations`);
   for (const loc of LOCS){
     const m = META.diller[loc]; let x = L.find(l => l.attributes.locale === loc);
-    const want = { subtitle: m.altbaslik, privacyPolicyUrl: META.gizlilik };
+    const want = { name: m.ad || META.ad, subtitle: m.altbaslik, privacyPolicyUrl: META.gizlilik };
     if (!x){
       if (!WRITE){ missing.push(`${loc}: uygulama bilgisi dili yok (yazınca eklenir)`); continue; }
-      x = (await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale: loc, name: META.ad, ...want }, relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } })).data;
+      x = (await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale: loc, ...want }, relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } })).data;
       done.push(`${loc}: uygulama bilgisi dili eklendi (ad, alt başlık, gizlilik adresi)`); continue;
     }
     const diff = Object.keys(want).filter(k => (x.attributes[k] || '') !== want[k]);
