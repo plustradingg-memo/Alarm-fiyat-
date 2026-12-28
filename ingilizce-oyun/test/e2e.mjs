@@ -2033,12 +2033,23 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         await tap(lp, '#pals'); await waitFor(lp, '#adopt'); await lp.waitForTimeout(2500);
         assert.match(await lp.getAttribute('.adopt-card[data-kind="puppy"]', 'aria-label'), /1 yaşında, yavru, bugün uyudu/);
         assert.match(await lp.textContent('.adopt-card[data-kind="puppy"] .adopt-info'), /1 yaşında\s*Yavru/);
+        // uyuyan dost kartta yatağındadır, gözü kapalıdır; uyanık dostun gözü açıktır
+        const goz = k => lp.$eval(`.adopt-card[data-kind="${k}"]`, c => ({ yatak: !!c.querySelector('.nap-back') && !!c.querySelector('.nap-front'), acik: getComputedStyle(c.querySelector('.eyes-open')).display !== 'none', kapali: getComputedStyle(c.querySelector('.eyes-closed')).display !== 'none' }));
+        assert.deepEqual(await goz('puppy'), { yatak: true, acik: false, kapali: true });
+        assert.deepEqual(await goz('kitten'), { yatak: false, acik: true, kapali: false });
         await tap(lp, '.adopt-card[data-kind="kitten"]'); await waitFor(lp, '.pet-scene.room'); await lp.waitForTimeout(400);
         let pet = (await store(lp)).pet;
         assert.equal(pet.kind, 'kitten'); assert.equal(pet.day, 1); assert.equal(pet.pets.puppy.step, 5);
         // çıkıp yeniden girince uyuyan dost değil, seçim ekranı gelir
         await lp.evaluate(() => { const p = JSON.parse(localStorage.getItem('bubu-english-v1')); p.pet.step = 5; p.pet.nightOn = p.pet.pets.puppy.nightOn; localStorage.setItem('bubu-english-v1', JSON.stringify(p)); });
-        await lp.reload(); await lp.waitForSelector('[data-act="pet"]'); await tap(lp, '[data-act="pet"]'); await waitFor(lp, '#adopt');
+        await lp.reload(); await lp.waitForSelector('[data-act="pet"]');
+        assert.equal(await lp.locator('.door-pet .nap').count(), 1, 'ana sayfada da yatağında uyur'); assert.match(await lp.textContent('[data-act="pet"] small'), /uyuyor/);
+        await tap(lp, '[data-act="pet"]'); await waitFor(lp, '#adopt');
+        // uyuyana dokununca ses çıkarmaz: "Hi!" yerine iyi geceler denir, odasında yatarak uyur
+        await lp.waitForTimeout(1200); await tap(lp, '.adopt-card[data-kind="puppy"]'); await waitFor(lp, '.pet-scene.bedroom'); await lp.waitForTimeout(900);
+        const uy = (await spoken(lp)).map(x => x.text).join(' | '); assert.match(uy, /Good night, Max!/); assert.doesNotMatch(uy, /Hi! I'm Max!/);
+        assert.equal(await lp.locator('.bed-wrap.yatti .pet-box.sleeping').count(), 1); assert.equal(await lp.locator('.pet-box.sleeping .eyes-open').isVisible(), false);
+        await tap(lp, '#pals'); await waitFor(lp, '#adopt'); await lp.waitForTimeout(1200); await tap(lp, '.adopt-card[data-kind="kitten"]'); await waitFor(lp, '.pet-scene.bedroom');
         // ertesi gün: güneş çıkar, dost büyür
         await lp.evaluate(() => { const p = JSON.parse(localStorage.getItem('bubu-english-v1')); p.pet.nightOn = 20200101; localStorage.setItem('bubu-english-v1', JSON.stringify(p)); });
         await lp.reload(); await lp.waitForSelector('[data-act="pet"]'); await tap(lp, '[data-act="pet"]'); await lp.waitForSelector('[data-act="morning"]'); await lp.waitForTimeout(6000);

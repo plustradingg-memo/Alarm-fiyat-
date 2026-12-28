@@ -24,6 +24,14 @@
 - **Bu denetimde yeniden kesilen 3 ses:** /j/ (bazen "d" ile karışıyordu, "juice" kelimesinden), /u/ (çok kısaydı, "Bus!" kelimesinden), /th/ (bazen "f" ile karışıyordu, "birthday", "three" ve "healthy" kelimelerindeki th'den; hâlâ en zayıfı bu: 24 ortamın hepsinde doğru, ortalama %88). Diğer kayıtlar bayt bayt aynı kaldı.
 - **Bekleyen:** Okuma 3 (sh, ch, th) ve Okuma 4 (c, j, w, y, x, o, u) "Oyna" sırasına, quize ve seviye yüzdesine henüz girmiyor (`OKUMA_ZOR` listesi). Artık sesler engel değil; liste boşaltılınca oynayan çocukların seviye yüzdesi de değişeceği için önce kullanıcıya sorulur.
 
+## Uyuyan dostlar yatağında (28.12.2026, mağazaya henüz gitmedi)
+
+- **İstek:** “Uyuyanlar yatakta ve gözleri kapalı olursa daha inandırıcı olur.” Dostlar sayfasında “yarın uyanır” yazan dost gözü açık oturuyordu.
+- **Kart ve ana sayfa:** uyuyan dost önden görünen küçük yatağında, yorganın altında, gözü kapalı (`napHTML`, `NAP_BACK`, `NAP_FRONT`; kural `petNaps`). Sabah olmuş ama daha uyandırılmamış dost da yatağındadır, yanında güneş vardır.
+- **Oda:** uyuyunca yatakta oturmaz; başı yastıkta yan yatar, yorgan üstünde kabarır (`.bed-wrap.yatti`).
+- **Ses:** uyuyan dost tanıtımda havlamaz, miyavlamaz; dokununca “Hi! I'm Max!” yerine “Good night, Max!” denir. Uyurken gözlük ve şapka çıkar, pijaması kalır (`petBare`).
+- **Hikâyeler:** uyuyan bütün karakterlerin kapalı gözlü resmi zaten vardı, dokunulmadı.
+
 ## Harfler: A–Z tablosu ve q, v, z sesleri (28.12.2026, mağazaya henüz gitmedi)
 
 - **İstek:** “Harfler çok az, eksik kalmış.” 26 harf hep vardı ama duraklar kilitli olduğu için ilk açılışta yalnızca A, B, C, D görünüyordu. Gerçek eksik, q, v ve z'nin **sesiydi**.
