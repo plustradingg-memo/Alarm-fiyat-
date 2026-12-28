@@ -27,13 +27,13 @@ ul{padding-left:22px}
 
   <article id="tr">
     <h1>Gizlilik Politikası</h1>
-    <p class="muted">Nini ile İngilizce · Yürürlük tarihi: 27 Aralık 2026</p>
-    <p>Nini ile İngilizce, çocukların oyunlarla İngilizce öğrenmesi için yapılmış bir uygulamadır. Çocuklardan hiçbir kişisel veri istenmez; hesap ya da giriş yoktur.</p>
+    <p class="muted">Nini ile İngilizce · Yürürlük tarihi: 28 Aralık 2026</p>
+    <p>Nini ile İngilizce, çocukların oyunlarla İngilizce öğrenmesi için yapılmış bir uygulamadır. Çocuklardan gerçek ad, yaş, e-posta ya da konum istenmez; hesap ya da giriş yoktur. İsteğe bağlı haftalık yarış, yalnızca bir ebeveyn izin verirse açılır (aşağıda “Yarış” bölümü).</p>
     <p>Uygulamanın üç sürümü vardır:</p>
     <ul>
       <li><b>Google Play (Android) sürümü:</b> Menü ve konu seçme ekranlarının altında, Google AdMob ile gösterilen küçük bir reklam bandı vardır. Ayrıntılar aşağıda, “Android sürümündeki reklamlar” bölümünde.</li>
-      <li><b>App Store (iPhone ve iPad) sürümü:</b> Reklam yoktur. Dışarıya yalnızca aşağıda anlatılan isimsiz kullanım sayıları gider.</li>
-      <li><b>Web sürümü:</b> Reklam yoktur. Uygulamanın kendisi dışarıya yalnızca isimsiz kullanım sayıları gönderir (sayfayı sunan GitHub'ın teknik kayıtları için “İnternet” bölümüne bakın).</li>
+      <li><b>App Store (iPhone ve iPad) sürümü:</b> Reklam yoktur. Dışarıya yalnızca aşağıda anlatılan isimsiz kullanım sayıları ve ebeveyn izin verdiyse yarış bilgileri gider.</li>
+      <li><b>Web sürümü:</b> Reklam yoktur. Uygulamanın kendisi dışarıya yalnızca isimsiz kullanım sayılarını ve ebeveyn izin verdiyse yarış bilgilerini gönderir (sayfayı sunan GitHub'ın teknik kayıtları için “İnternet” bölümüne bakın).</li>
     </ul>
 
     <h2>Android sürümündeki reklamlar</h2>
@@ -64,6 +64,19 @@ ul{padding-left:22px}
       <li>Ebeveyn bunu istediği zaman <b>Ebeveyn köşesi → İsimsiz kullanım sayıları → Kapalı</b> ile kapatabilir; kapalıyken hiçbir şey gönderilmez.</li>
     </ul>
 
+    <h2>Yarış (isteğe bağlı, ebeveyn izniyle)</h2>
+    <p>Oyun ilk açıldığında çocuk hazır listeden bir kullanıcı adı seçer: bir hayvan, bir renk ve bir sayı (ör. “Mavi Kedi 555”). Ad yazılmaz, gerçek ad istenmez. <b>Ebeveyn izin vermedikçe bu ad cihazdan çıkmaz.</b> Haftalık yarışa katılmak için bir ebeveynin izin ekranını onaylaması gerekir; onaylanmadıkça yarışla ilgili hiçbir bilgi gönderilmez. Mağaza uygulamalarında 1.3 sürümüyle gelir, daha eski sürümlerde yoktur.</p>
+    <ul>
+      <li><b>İzin verilince sunucumuza giden bilgiler:</b> kullanıcı adı, rastgele üretilen bir oyuncu numarası, puan, biten oyun ve durakların adları ve sayısı, oynama günleri, yaklaşık oynama süresi ve son oynama zamanı.</li>
+      <li><b>Gitmeyen bilgiler:</b> gerçek ad, yaş, e-posta, telefon numarası, konum, fotoğraf, ses, rehber, reklam kimliği ya da cihaz numarası.</li>
+      <li><b>Kim görür:</b> Öteki oyuncular yalnızca haftanın tablosundaki kullanıcı adını ve puanı görür. Oynanan oyunları ve süreleri yalnızca uygulamanın sahibi görür. Yazışma, mesaj, arkadaş ekleme ya da profil sayfası yoktur.</li>
+      <li><b>Ne için kullanılır:</b> tabloyu göstermek, hileyi ve uygunsuz kullanımı önlemek ve hangi oyunların sevildiğini görmek için. Reklam ya da takip için kullanılmaz, kimseye satılmaz ve verilmez.</li>
+      <li><b>Nerede durur:</b> Supabase'te (veri işleyici; sunucuları yurt dışındadır). Bilgiler şifreli bağlantıyla (TLS) gönderilir. Sunucu, her internet hizmetinde olduğu gibi, IP adresini kısa süreli teknik kayıtlarda tutabilir; bu kayıtlar oyuncularla eşleştirilmez.</li>
+      <li><b>İzni geri alma ve silme:</b> Ebeveyn köşesi → <b>Yarış → Kapalı</b> seçilince oyuncu ve ona ait bütün bilgiler sunucudan hemen silinir (internet yoksa ilk bağlantıda). “İlerlemeyi sıfırla” ve çocuk profilini silmek de aynı kaydı siler. İsterseniz kullanıcı adını yazarak e-posta ile de silinmesini isteyebilirsiniz.</li>
+      <li><b>Ne kadar saklanır:</b> Haftalık puanlar ve günlük toplamlar yaklaşık bir ay tutulur. 30 gün girilmezse oyuncu kendiliğinden silinir. Uygulamayı kaldırmadan önce yarışı kapatırsanız bilgiler hemen silinir.</li>
+      <li>Yarışa katılmak hiçbir oyun ya da ders için şart değildir; uygulamanın geri kalanı izin verilmeden de aynı çalışır.</li>
+    </ul>
+
     <h2>Premium kod</h2>
     <p>Android ve web sürümünde, Ebeveyn köşesinin en altında isteğe bağlı bir kod alanı vardır. iPhone ve iPad uygulamasında bu alan yoktur. Kod yazılmadıkça hiçbir şey gönderilmez.</p>
     <ul>
@@ -75,22 +88,22 @@ ul{padding-left:22px}
     <h2>Toplamadığımız şeyler</h2>
     <ul>
       <li>Hesap, giriş, e-posta ya da telefon numarası istenmez.</li>
-      <li>Uygulama içi satın alma yoktur. Reklam ağının ve isimsiz kullanım sayılarının yukarıda yazılan bilgileri dışında analiz ya da takip aracı kullanılmaz; başka şirketlerin analiz yazılımları kullanılmaz.</li>
+      <li>Uygulama içi satın alma yoktur. Reklam ağının, isimsiz kullanım sayılarının ve izin verilen yarışın yukarıda yazılan bilgileri dışında analiz ya da takip aracı kullanılmaz; başka şirketlerin analiz yazılımları kullanılmaz.</li>
       <li>Mikrofon, kamera, konum izni, rehber ya da fotoğraflara erişilmez.</li>
     </ul>
 
     <h2>Cihazda kalan bilgiler</h2>
-    <p>Çocuğun ilerlemesi (hangi oyunları bitirdiği, yıldızlar, evcil dostu) ve ebeveynin isterse yazdığı çocuk adı <b>yalnızca bu cihazda</b> saklanır. Bu bilgiler bize, reklam ağına ya da başka birine gönderilmez. Ebeveyn bunları Ebeveyn köşesindeki “Sıfırla” ile silebilir; uygulama kaldırılınca hepsi silinir.</p>
+    <p>Çocuğun ilerlemesi (hangi oyunları bitirdiği, yıldızlar, evcil dostu) ve ebeveynin isterse yazdığı çocuk adı <b>yalnızca bu cihazda</b> saklanır. Bu bilgiler bize, reklam ağına ya da başka birine gönderilmez (ebeveyn yarışa izin verdiyse “Yarış” bölümünde sayılanlar dışında; ebeveynin yazdığı çocuk adı o zaman da gönderilmez). Ebeveyn bunları Ebeveyn köşesindeki “Sıfırla” ile silebilir; uygulama kaldırılınca hepsi silinir.</p>
 
     <h2>İnternet</h2>
-    <p>Mağazadan indirilen uygulama bütün oyunları, sesleri ve resimleri içinde taşır ve internetsiz çalışır. Android sürümü internete yalnızca reklam göstermek (Google AdMob) ve isimsiz kullanım sayılarını göndermek için, bir de ebeveyn premium kod yazarsa kodu denetlemek için bağlanır. iPhone ve iPad sürümü yalnızca isimsiz kullanım sayılarını göndermek için bağlanır. Uygulamanın web sürümü GitHub Pages üzerinden sunulur; sayfayı açtığınızda GitHub, her web sitesinde olduğu gibi teknik kayıtlar (ör. IP adresi) tutabilir. Bu kayıtlar bizim elimize geçmez.</p>
+    <p>Mağazadan indirilen uygulama bütün oyunları, sesleri ve resimleri içinde taşır ve internetsiz çalışır. Android sürümü internete yalnızca reklam göstermek (Google AdMob) ve isimsiz kullanım sayılarını göndermek için, bir de ebeveyn premium kod yazarsa kodu denetlemek ve izin verdiyse yarış için bağlanır. iPhone ve iPad sürümü yalnızca isimsiz kullanım sayılarını göndermek ve ebeveyn izin verdiyse yarış için bağlanır. Uygulamanın web sürümü GitHub Pages üzerinden sunulur; sayfayı açtığınızda GitHub, her web sitesinde olduğu gibi teknik kayıtlar (ör. IP adresi) tutabilir. Bu kayıtlar bizim elimize geçmez.</p>
 
     <h2>Çocuklar</h2>
-    <p>Uygulama okul öncesi ve ilkokul çağındaki çocuklar için tasarlanmıştır ve Google Play'in Aileler politikasına uyar. Çocuklardan kişisel veri istenmez. Android sürümündeki reklamlar için yalnızca Google Play'in Aileler programına uygun bir reklam yazılımı (Google AdMob) kullanılır ve Google'ın çocuklara yönelik ayarları açıktır. Reklamsız kullanmak isteyen ebeveynler iPhone ve iPad sürümünü seçebilir ya da Android cihazda internet bağlantısını kapatabilir.</p>
+    <p>Uygulama okul öncesi ve ilkokul çağındaki çocuklar için tasarlanmıştır ve Google Play'in Aileler politikasına uyar. Çocuklardan gerçek ad, iletişim bilgisi ya da konum istenmez. Yarış, bilgi göndermeden önce ebeveyn izni ister ve oyuncuların birbiriyle iletişim kurmasına izin vermez. Android sürümündeki reklamlar için yalnızca Google Play'in Aileler programına uygun bir reklam yazılımı (Google AdMob) kullanılır ve Google'ın çocuklara yönelik ayarları açıktır. Reklamsız kullanmak isteyen ebeveynler iPhone ve iPad sürümünü seçebilir ya da Android cihazda internet bağlantısını kapatabilir.</p>
 
     <h2>Değişiklikler</h2>
     <p>Bu politika değişirse yeni hali bu sayfada, yeni yürürlük tarihiyle yayınlanır. Uygulamaya veri toplayan yeni bir özellik eklenirse bu önce burada açıkça yazılır.</p>
-    <p class="muted">6 Aralık 2026: Google Play sürümündeki reklam bandı ve Google AdMob'un gönderdiği bilgiler eklendi.<br>14 Aralık 2026: İsimsiz kullanım sayıları eklendi (ebeveyn köşesinden kapatılabilir).<br>25 Aralık 2026: Android ve web sürümüne isteğe bağlı premium kod alanı eklendi.<br>27 Aralık 2026: İsimsiz kullanım sayılarına, uygulamanın kaç dakika açık kaldığı (yalnızca aralık olarak) ve hangi ekranda çıkıldığı eklendi.</p>
+    <p class="muted">6 Aralık 2026: Google Play sürümündeki reklam bandı ve Google AdMob'un gönderdiği bilgiler eklendi.<br>14 Aralık 2026: İsimsiz kullanım sayıları eklendi (ebeveyn köşesinden kapatılabilir).<br>25 Aralık 2026: Android ve web sürümüne isteğe bağlı premium kod alanı eklendi.<br>27 Aralık 2026: İsimsiz kullanım sayılarına, uygulamanın kaç dakika açık kaldığı (yalnızca aralık olarak) ve hangi ekranda çıkıldığı eklendi.<br>28 Aralık 2026: Kullanıcı adı ve ebeveyn izniyle açılan haftalık yarış eklendi (1.3 sürümüyle).</p>
 
     <h2>İletişim</h2>
     <p>Geliştirici: Mehmet Karakoç<br>Sorularınız için: <a href="mailto:mhmtkarakoc21@gmail.com"><b>mhmtkarakoc21@gmail.com</b></a></p>
@@ -98,13 +111,13 @@ ul{padding-left:22px}
 
   <article id="en" lang="en">
     <h1>Privacy Policy</h1>
-    <p class="muted">Nini ile İngilizce (Nini: English for Kids) · Effective date: 27 December 2026</p>
-    <p>Nini ile İngilizce is an app that helps children learn English through play. No personal data is requested from children, and there is no account or sign-in.</p>
+    <p class="muted">Nini ile İngilizce (Nini: English for Kids) · Effective date: 28 December 2026</p>
+    <p>Nini ile İngilizce is an app that helps children learn English through play. Children are never asked for a real name, age, e-mail address or location, and there is no account or sign-in. An optional weekly race opens only if a parent allows it (see “Race” below).</p>
     <p>The app comes in three versions:</p>
     <ul>
       <li><b>Google Play (Android) version:</b> a small banner ad, served by Google AdMob, appears at the bottom of the menu and topic screens. Details are in “Ads in the Android version” below.</li>
-      <li><b>App Store (iPhone and iPad) version:</b> no ads. The only thing it sends is the anonymous usage counts described below.</li>
-      <li><b>Web version:</b> no ads. The app itself sends only anonymous usage counts (see “Internet” for the technical logs kept by GitHub, which hosts the page).</li>
+      <li><b>App Store (iPhone and iPad) version:</b> no ads. It sends only the anonymous usage counts described below and, if a parent has allowed it, the race data.</li>
+      <li><b>Web version:</b> no ads. The app itself sends only anonymous usage counts and, if a parent has allowed it, the race data (see “Internet” for the technical logs kept by GitHub, which hosts the page).</li>
     </ul>
 
     <h2>Ads in the Android version</h2>
@@ -135,6 +148,19 @@ ul{padding-left:22px}
       <li>A parent can turn this off at any time in <b>Parent corner → Anonymous usage counts → Off</b> (“İsimsiz kullanım sayıları → Kapalı”); when it is off, nothing is sent.</li>
     </ul>
 
+    <h2>Race (optional, with a parent’s permission)</h2>
+    <p>When the game is opened for the first time, the child picks a username from ready-made lists: an animal, a color and a number (for example “Blue Cat 555”). Nothing is typed and no real name is asked for. <b>This name never leaves the device unless a parent gives permission.</b> To join the weekly race, a parent must approve a permission screen; until then, no race data is sent. In the store apps it comes with version 1.3 and does not exist in earlier versions.</p>
+    <ul>
+      <li><b>Sent to our server once allowed:</b> the username, a randomly generated player number, the score, the names and number of finished games and stops, the days played, the approximate play time and the time of last play.</li>
+      <li><b>Never sent:</b> real name, age, e-mail address, phone number, location, photos, voice, contacts, advertising ID or device ID.</li>
+      <li><b>Who sees it:</b> other players see only the username and score in the weekly table. Games played and play times are seen only by the app’s owner. There is no chat, messaging, friend list or profile page.</li>
+      <li><b>What it is used for:</b> to show the table, to prevent cheating and misuse, and to see which games are popular. It is not used for advertising or tracking, and is never sold or given to anyone.</li>
+      <li><b>Where it is kept:</b> at Supabase (a data processor; servers are outside Türkiye). Data is sent over an encrypted connection (TLS). Like any internet service, the server may keep IP addresses in short-term technical logs; these are not matched to players.</li>
+      <li><b>Withdrawing permission and deletion:</b> choosing <b>Parent corner → Race → Off</b> (“Yarış → Kapalı”) immediately deletes the player and all related data from the server (at the next connection if offline). “Reset” and deleting a child profile delete it too. You can also ask for deletion by e-mail by telling us the username.</li>
+      <li><b>How long it is kept:</b> weekly scores and daily totals are kept for about one month. A player who does not come back for 30 days is deleted automatically. To delete the data at once, turn the race off before uninstalling the app.</li>
+      <li>The race is not required for any game or lesson; the rest of the app works the same without permission.</li>
+    </ul>
+
     <h2>Premium code</h2>
     <p>The Android and web versions have an optional code field at the bottom of the parent corner. The iPhone and iPad app does not have this field. Nothing is sent unless a code is entered.</p>
     <ul>
@@ -146,22 +172,22 @@ ul{padding-left:22px}
     <h2>What we do not collect</h2>
     <ul>
       <li>No account, sign-in, e-mail address or phone number is required.</li>
-      <li>There are no in-app purchases. Apart from the ad network data and the anonymous usage counts described above, no analytics or tracking tools are used, and no third-party analytics software is included.</li>
+      <li>There are no in-app purchases. Apart from the ad network data, the anonymous usage counts and the race data (if allowed) described above, no analytics or tracking tools are used, and no third-party analytics software is included.</li>
       <li>The app does not access the microphone, camera, location permission, contacts or photos.</li>
     </ul>
 
     <h2>Information that stays on the device</h2>
-    <p>The child’s progress (finished games, stars, the virtual pet) and the child’s name, if a parent types one, are stored <b>only on this device</b>. They are never sent to us, to the ad network or to anyone else. A parent can delete them with “Reset” in the parent corner, and uninstalling the app removes everything.</p>
+    <p>The child’s progress (finished games, stars, the virtual pet) and the child’s name, if a parent types one, are stored <b>only on this device</b>. They are never sent to us, to the ad network or to anyone else (except the items listed under “Race” if a parent has allowed it; the child’s name typed by a parent is not sent even then). A parent can delete them with “Reset” in the parent corner, and uninstalling the app removes everything.</p>
 
     <h2>Internet</h2>
-    <p>The app from the store contains all games, audio and pictures and works offline. The Android version connects to the internet only to show ads (Google AdMob) and to send the anonymous usage counts, and to check a premium code if a parent enters one. The iPhone and iPad version connects only to send the anonymous usage counts. The web version of the app is served by GitHub Pages; when you open it, GitHub may keep technical logs (such as IP addresses), as any website host does. We do not receive these logs.</p>
+    <p>The app from the store contains all games, audio and pictures and works offline. The Android version connects to the internet only to show ads (Google AdMob) and to send the anonymous usage counts, to check a premium code if a parent enters one, and for the race if a parent has allowed it. The iPhone and iPad version connects only to send the anonymous usage counts and for the race if a parent has allowed it. The web version of the app is served by GitHub Pages; when you open it, GitHub may keep technical logs (such as IP addresses), as any website host does. We do not receive these logs.</p>
 
     <h2>Children</h2>
-    <p>The app is designed for preschool and primary-school children and follows the Google Play Families Policy. No personal data is requested from children. For the ads in the Android version, only an ads SDK that meets the Google Play Families requirements (Google AdMob) is used, with Google’s child-directed settings turned on. Parents who prefer no ads can use the iPhone and iPad version, or turn off the internet connection on the Android device.</p>
+    <p>The app is designed for preschool and primary-school children and follows the Google Play Families Policy. Children are not asked for a real name, contact details or location. The race asks for a parent’s permission before sending anything and does not let players communicate with each other. For the ads in the Android version, only an ads SDK that meets the Google Play Families requirements (Google AdMob) is used, with Google’s child-directed settings turned on. Parents who prefer no ads can use the iPhone and iPad version, or turn off the internet connection on the Android device.</p>
 
     <h2>Changes</h2>
     <p>If this policy changes, the new version will be published on this page with a new effective date. If a new feature that collects data is ever added, it will be stated here first.</p>
-    <p class="muted">6 December 2026: added the banner ad in the Google Play version and the data Google AdMob sends.<br>14 December 2026: added anonymous usage counts (can be turned off in the parent corner).<br>25 December 2026: added an optional premium code field in the Android and web versions.<br>27 December 2026: the anonymous usage counts now also include how many minutes the app stayed open (as a range only) and on which screen it was closed.</p>
+    <p class="muted">6 December 2026: added the banner ad in the Google Play version and the data Google AdMob sends.<br>14 December 2026: added anonymous usage counts (can be turned off in the parent corner).<br>25 December 2026: added an optional premium code field in the Android and web versions.<br>27 December 2026: the anonymous usage counts now also include how many minutes the app stayed open (as a range only) and on which screen it was closed.<br>28 December 2026: added the username and the weekly race, which opens with a parent’s permission (from version 1.3).</p>
 
     <h2>Contact</h2>
     <p>Developer: Mehmet Karakoç<br>Questions: <a href="mailto:mhmtkarakoc21@gmail.com"><b>mhmtkarakoc21@gmail.com</b></a></p>

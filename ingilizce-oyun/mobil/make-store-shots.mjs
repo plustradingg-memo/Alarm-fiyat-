@@ -84,7 +84,7 @@ await Promise.all(DEVICES.map(async d => {
     const ctx = await browser.newContext({ viewport: { width: d.w, height: d.h }, deviceScaleFactor: d.scale, hasTouch: true, isMobile: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
     const p = await ctx.newPage();
     p.on('pageerror', e => problems.push(`${d.dir}/${sc.name}: ${e.message}`));
-    await p.addInitScript(s => { localStorage.setItem('bubu-english-v1', JSON.stringify(s)); }, sc.save);
+    await p.addInitScript(s => { window.__adsiz = true; localStorage.setItem('bubu-english-v1', JSON.stringify(s)); }, sc.save);
     // Görüntüler mevsimsiz olsun: yılbaşı, bayram gibi özel gün kartının çıkmadığı bir gün (15 Eylül, öğlen).
     await p.addInitScript(() => { const D = Date, fark = new D(2026, 8, 15, 12).getTime() - D.now(); window.Date = class extends D { constructor(...a){ if (a.length) super(...a); else super(D.now() + fark); } static now(){ return D.now() + fark; } }; });
     await p.goto(URL_);

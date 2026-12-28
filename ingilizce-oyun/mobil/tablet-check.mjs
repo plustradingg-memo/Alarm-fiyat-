@@ -136,7 +136,8 @@ async function attachPage(){
   await send('Runtime.enable');
   at('ana sayfa bekleniyor');
   const t0 = Date.now();
-  await waitFor('ana sayfa', `document.readyState === 'complete' && !!document.getElementById('groups')`, 90000);
+  // Yeni kurulan oyun kullanıcı adı ekranıyla açılır: "Tamam" düğmesine basılınca ana sayfa gelir.
+  await waitFor('ana sayfa', `(() => { if (document.readyState !== 'complete') return false; if (document.getElementById('groups')) return true; const b = document.querySelector('.rw-ok'); if (b && !window.__adBasildi){ window.__adBasildi = 1; setTimeout(() => b.click(), 900); } return false; })()`, 90000);
   step(`ana sayfa ${((Date.now() - t0) / 1000).toFixed(1)} sn'de geldi`);
 }
 // Uygulamanın açık ve ana sayfanın hazır olmasını sağlar.

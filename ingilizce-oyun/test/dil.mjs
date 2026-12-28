@@ -49,9 +49,9 @@ const S = await p0.evaluate(() => {
     if (st.model){ ekle(st.model.q, st.id); ekle(st.model.ans, st.id); } (st.qa || []).forEach(q => { ekle(q.q, st.id); ekle(q.ans, st.id); });
     (st.items || []).forEach(i => { ekle(i[2], st.id); if (typeof i[3] === 'string') ekle(i[3], st.id); });
     (st.pages || []).forEach(pg => (pg.lines || []).forEach(t => ekle(t, st.id)));
-    if (st.story){ ekle(st.story.title, st.id); st.story.pages.forEach(pg => { pg.t.forEach(t => ekle(t, st.id)); if (pg.find){ ekle(pg.find.ask, st.id); ekle(pg.find.yes, st.id); } }); }
+    if (st.story){ ekle(st.story.title, st.id); (st.story.pages || []).forEach(pg => { (pg.t || []).forEach(t => ekle(t, st.id)); if (pg.find){ ekle(pg.find.ask, st.id); ekle(pg.find.yes, st.id); } }); }
   });
-  const kitapta = new Set(); B.path.forEach(st => st.story && st.story.pages.forEach(pg => { pg.t.forEach(t => kitapta.add(t)); if (pg.find) kitapta.add(pg.find.yes); }));
+  const kitapta = new Set(); B.path.forEach(st => st.story && (st.story.pages || []).forEach(pg => { (pg.t || []).forEach(t => kitapta.add(t)); if (pg.find) kitapta.add(pg.find.yes); }));
   return { kitapta: [...kitapta].map(t => soz.get(t)), ids: B.path.map(st => st.id), eksik: Object.keys(gerek).filter(t => !soz.has(t)).map(t => gerek[t] + ': ' + t), gerek: Object.keys(gerek), soz: [...soz], depo: window.NINI_DIL.depo, konular: window.NINI_DIL.konular };
 });
 console.log(`${S.ids.length} durak, ${S.soz.length} karşılık.`);
@@ -133,6 +133,7 @@ async function oyna(p, id, ek){
     else if (d.kind === 'hide'){ await p.waitForSelector('#field[data-kind="hide"]:not([data-busy]) .hs-z', { timeout: 15000 }); await p.waitForTimeout(300); const w = await p.evaluate(() => document.querySelector('#field').dataset.want); await click(p, '#hs-item:not(.selected)'); await click(p, `#field .hs-z[data-zone="${w}"]`); }
     else if (d.kind === 'hidefind') await click(p, `#field .hs-pick[data-p="${d.want}"]`);
     else if (d.kind === 'dress'){ await click(p, `#dr-items [data-key="${d.want}"]`); await p.waitForTimeout(120); await click(p, '#dr-nini'); }
+    else if (d.kind === 'adv') await click(p, '#field .adv-opt:nth-child(' + (ek.startsWith('375') ? 1 : 2) + ')');   // seçmeli macera: iki ekran boyunda ayrı yollar
     else throw new Error('bilinmeyen oyun: ' + d.kind);
     await p.waitForFunction(n => document.querySelector('.stop-done') || document.querySelectorAll('.act-mid .slot.full').length > n || !document.querySelector('#field[data-kind]'), d.full, { timeout: 20000 }).catch(() => { throw new Error('tur ilerlemedi: ' + iz); });
     await p.waitForTimeout(150);

@@ -971,7 +971,10 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .bed-slot{position:absolute;z-index:2;left:12%;bottom:37%;width:40%}
 .bed-slot .pet-drop{display:block;width:100%}
 .bed-slot .pet-box{width:100%}
-.bed-slot .pet-box.sleeping{transform:rotate(-7deg)}
+.bed-slot .pet-box.sleeping{transform:translate(73.6%,-20.7%) rotate(-72deg)}
+.bed-slot .pet-box.sleeping::after,.bed-slot .pet-box.sleeping .pet .zzz,.bed-slot .pet-box.sleeping .pet .tail,.bq-lie,.bed-zz,.yatti .bq-flat{display:none}
+.yatti .bq-lie,.yatti .bed-zz{display:inline}
+@media (prefers-reduced-motion:no-preference){.yatti .bq-lie{transform-origin:50% 100%;transform-box:fill-box;animation:napquilt 3.6s ease-in-out infinite}.bed-zz text{animation:zzz 2.6s ease-in-out infinite}.bed-zz text + text{animation-delay:.5s}}
 .bed-slot .pet-drop.in-bed{animation:intobed .5s cubic-bezier(.3,1.4,.5,1)}
 @keyframes intobed{0%{transform:translateY(-40%) scale(1.1)}60%{transform:translateY(4%)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){ .bed-slot .pet-drop.in-bed{animation:none} }
@@ -3562,6 +3565,16 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .rw-dot{width:calc(var(--rw)*.5);height:calc(var(--rw)*.5);border-radius:50%;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 0 0 2px var(--paper)}
 .rw-ok{justify-self:center;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:170px;min-height:54px;padding:6px 26px;border-radius:999px;border:0;background:var(--good,#4CAF64);color:#fff;box-shadow:0 5px 0 rgba(20,80,40,.55);font:800 21px var(--font-display)}
 .rw-ok svg{width:24px;height:24px}.rw-ok:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(20,80,40,.55)}
+/* ad ve izin ekranında alttaki boş sıra yoktur: kısa ekranda görünmeden "Tamam" düğmesinin üstünü örtüyordu */
+.pk-race-act .go-row[aria-hidden="true"]{display:none}.pk-race-act .tell-bubble{height:auto;min-height:58px;padding-block:7px}
+@media (max-width:300px){.pk-race-act .tell-bubble{padding-left:12px}.pk-race-act .tell-bubble p > .iki b{font-size:1.02em}.pk-race-act .rw-t .iki small{font-size:10.5px;letter-spacing:-.02em}}
+.rz-card{text-align:left;gap:8px}.rz-card p{margin:0;font-size:14.5px;line-height:1.38;font-weight:600}.rz-card strong{font-weight:800}.rz-t{text-align:center}
+.rz-ok{position:relative;overflow:hidden;justify-self:center;display:grid;gap:1px;min-width:min(100%,250px);min-height:58px;margin-top:4px;padding:7px 24px;border:0;border-radius:999px;background:#2F7D43;color:#fff;box-shadow:0 5px 0 rgba(20,80,40,.55);font:800 19px/1.15 var(--font-display);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rz-ok small{font:700 12.5px/1.2 var(--font-body,inherit)}.rz-ok span,.rz-ok small{position:relative;pointer-events:none}
+.rz-ok i{position:absolute;inset:0;background:#1F5F31;transform:scaleX(0);transform-origin:0 50%;pointer-events:none}.rz-ok.holding i{transform:scaleX(1);transition:transform 3s linear}
+@media (orientation:landscape) and (max-height:540px){.rz-card{width:min(100%,640px);gap:4px}.rz-card p{font-size:12.5px;line-height:1.3}.rz-ok{min-height:48px;padding:4px 22px;font-size:17px}}
+@media (max-height:600px) and (orientation:portrait){.rz-card{padding:10px 12px;gap:5px}.rz-card p{font-size:12.8px;line-height:1.3}.rz-ok{min-height:50px}}
+@media (min-width:700px) and (min-height:700px){.rz-card{width:min(100%,560px);padding:22px;gap:12px}.rz-card p{font-size:18px}}
 .rw-ok.now{animation:rw-pulse 1.3s ease-in-out infinite}
 @keyframes rw-pulse{50%{transform:scale(1.05)}}
 @media (min-height:760px) and (orientation:portrait){.rw-card{--rw:66px}}
@@ -3605,12 +3618,22 @@ body.wc-voice .tell.talking .owl-say .owl.wcn{animation:bob .7s ease-in-out infi
 .adopt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:640px;margin:0 auto}
 .adopt-card{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);align-items:center;justify-items:stretch;gap:6px;padding:7px 8px 10px;text-align:left;min-height:0;--chip:#FFD9E3;--chip-ink:#8A2347}
 .adopt-card:last-child:nth-child(odd){grid-column:1 / -1;justify-self:center;width:calc(50% - 5px)}
-.ad-yavru{--chip:#FFE7A3;--chip-ink:#6E4A00}.ad-genc{--chip:#CDE9FF;--chip-ink:#0F4C78}.ad-yetiskin{--chip:#CFF0D3;--chip-ink:#1F5E31}.ad-new{--chip:var(--paper-2);--chip-ink:var(--text-soft)}
+.ad-y2 .ad-age{font-size:.86em}.ad-y3 .ad-age{font-size:.74em}
+.ad-cocuk{--chip:#FFE7A3;--chip-ink:#6E4A00}.ad-genc{--chip:#CDE9FF;--chip-ink:#0F4C78}.ad-yetiskin{--chip:#CFF0D3;--chip-ink:#1F5E31}.ad-new{--chip:var(--paper-2);--chip-ink:var(--text-soft)}
 .ad-pic{position:relative;display:grid;justify-items:center;gap:4px;min-width:0}
 .adopt-pet{width:min(100%,84px);transform-origin:50% 100%}
 .adopt-pet svg{transform:scale(var(--ag,1));transform-origin:50% 100%}
-.ad-bebek{--ag:.74}.ad-yavru{--ag:.84}.ad-genc{--ag:.93}.ad-new .adopt-pet svg{opacity:.62}.ad-new{--ag:.74}
-.ad-zz .adopt-pet svg{opacity:.75}
+.ad-new .adopt-pet svg{opacity:.62}.ad-new{--ag:.74}
+.nap{position:relative;display:block;width:100%;height:100%}
+.nap > svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:none}
+.nap .pet-box{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;--grow:1}
+.nap .pet-box::after,.nap .pet-box.sleeping .pet .zzz,.nap .pet .tail{display:none}
+.nap .pet-box.sleeping > svg.pet{transform:scale(var(--ag,1));transform-origin:50% 67%;animation:none}
+@media (prefers-reduced-motion:no-preference){.ad-pic .nap-quilt{transform-origin:50% 100%;transform-box:fill-box;animation:napquilt 3.6s ease-in-out infinite}}
+@keyframes napquilt{50%{transform:scaleY(1.035)}}
+.t-pet .nap .pet .head{animation:none;transform:rotate(7deg) translateY(3px)}.t-pet .nap .pet .torso{animation:none}
+.adopt-card.ad-nap.lit .adopt-pet{animation:none}
+.ad-nap .ad-st{left:-6px;top:-7px;z-index:1}
 .ad-st{position:absolute;left:-3px;top:-5px;font-size:24px;line-height:1}
 .ad-dots{display:flex;gap:4px}.ad-dots i{width:9px;height:9px;border-radius:50%;background:var(--paper-2);box-shadow:inset 0 0 0 1.5px var(--edge)}.ad-dots i.on{background:#5FBF77;box-shadow:inset 0 0 0 1.5px #3F8F56}
 .ad-txt{min-width:0;display:grid;gap:3px;justify-items:start}
@@ -3907,6 +3930,42 @@ button.pk-big:active{transform:translateY(3px);box-shadow:0 1px 0 #2A2275}
 @media (orientation:landscape) and (max-height:540px){.pk-big{min-height:44px;padding:2px 14px 3px 5px}.pk-big-i{width:32px;height:32px}.pk-big .iki{display:flex;align-items:baseline;gap:8px}.pk-big .iki b{font-size:17px}.pk-big.on .iki b{font-size:19px}}
 @media (min-width:700px) and (min-height:700px){.pk-big{min-height:66px;padding:7px 24px 8px 11px;border-radius:33px}.pk-big-i{width:44px;height:44px}.pk-big-i svg{width:26px;height:26px}.pk-big .iki b{font-size:24px}.pk-big .iki small{font-size:16px}.pk-big.on .iki b{font-size:32px}.pk-big.on .iki small{font-size:19px}}
 @media (max-height:300px){.pk-gate-act .pk-big{display:none}}
+/* --- Harf tablosu (Harfler sayfası) --- */
+:root{--abc-lo:#BF2C72}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--abc-lo:#FF9CC8}}
+:root[data-theme="dark"]{--abc-lo:#FF9CC8}
+.abc-board{margin:0 0 14px;padding:12px;border-radius:24px;background:var(--paper);border:2px solid var(--edge);box-shadow:var(--shade-1)}
+.abc-top{margin:0 4px 8px}
+.abc-top b{font-size:22px;line-height:1.1}
+.abc-show{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:84px;padding:6px 14px;margin:0 0 10px;border-radius:20px;border:2px solid var(--edge);background:var(--paper-2);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.abc-show > *{pointer-events:none}
+.abc-big{min-width:86px;text-align:center;font-family:var(--font-display);font-weight:800;font-size:54px;line-height:1;color:var(--text)}
+.abc-big small,.abc-k small{color:var(--abc-lo)}
+.abc-big small{font-size:.8em}
+.abc-pic{font-size:58px;line-height:1}
+.abc-show .iki b{font-size:24px;line-height:1.1;overflow-wrap:anywhere}
+.abc-show .iki small{font-size:15px}
+.abc-spk svg{display:block;width:26px;height:26px;color:var(--text-soft)}
+.abc-show.ses .abc-big,.abc-show.ses .abc-pic{animation:boing .5s}
+.abc-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.abc-k{display:grid;grid-auto-flow:column;place-content:center;align-items:baseline;gap:1px;min-width:0;height:50px;padding:0;border-radius:15px;border:2px solid var(--edge);background:var(--paper);box-shadow:0 3px 0 var(--lip);font-family:var(--font-display);font-weight:800;font-size:24px;line-height:1;color:var(--text);cursor:pointer}
+.abc-k > *{pointer-events:none}
+.abc-k small{font-size:.84em}
+.abc-k.two{color:var(--abc-lo)}
+.abc-k.on{background:var(--hl);border-color:var(--sun);transform:translateY(2px);box-shadow:0 1px 0 var(--lip)}
+.abc-k.all{align-items:center;background:var(--c-green);color:#FFFFFF}
+.abc-k.all svg{display:block;width:28px;height:28px}
+@media (max-width:359px){ .abc-board{padding:9px} .abc-grid{gap:5px} .abc-k{font-size:20px;height:46px} .abc-big{font-size:44px;min-width:70px} .abc-pic{font-size:46px} .abc-show{gap:8px;padding:6px 10px} }
+@media (min-width:640px){ .abc-grid{grid-template-columns:repeat(10,minmax(0,1fr))} .abc-k{height:56px;font-size:26px} }
+@media (orientation:landscape) and (max-height:520px){
+  .abc-board{display:grid;grid-template-columns:minmax(180px,30%) minmax(0,1fr);grid-template-rows:auto 1fr;gap:6px 12px;padding:10px 12px}
+  .abc-top{margin:0 4px} .abc-top b{font-size:18px} .abc-top small{display:none}
+  .abc-show{margin:0;min-height:0;grid-template-columns:auto auto minmax(0,1fr);gap:2px 10px;padding:6px 10px}
+  .abc-big{min-width:62px;font-size:40px} .abc-pic{font-size:44px} .abc-spk{display:none}
+  .abc-show .iki{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+  .abc-grid{grid-column:2;grid-row:1 / 3;align-content:center;gap:6px} .abc-k{height:46px;font-size:22px}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:639px){ .abc-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px} .abc-k{font-size:19px} }
 </style>
 <script>
 // Eski Android WebView (Chrome 108 öncesi) "svh/dvh" birimini bilmez; o bildirimleri atar ve ekranlar bozulur.
@@ -4105,6 +4164,9 @@ CATS.push({ id:'reading3', tr:'Okuma 4', en:'Reading 4', icon:'🦊', color:'--c
   W('jam','reçel','🫙',{b:'🍓'}), W('jet','jet','🛩️'), W('web','örümcek ağı','🕸️'), W('win','kazanmak','🏆',{ask:'Which one is win?'}), W('yes','evet','✅',{ask:'Which one is yes?'}),
   W('yam','tatlı patates','🍠'), W('box','kutu','📦'), W('fox','tilki','🦊'), W('pot','tencere','🍲'), W('log','kütük','🪵'), W('nut','fındık','🥜'),
   W('hug','sarılmak','🤗',{ask:'Which one is hug?'}), W('pup','yavru köpek','🐶'), W('cut','kesmek','✂️',{ask:'Which one is cut?'}) ]});
+// r79: 4 → yalnızca ses öğretirken kullanılır; tek sözleri kelimenin kendisidir ("Queen!"), ayrı bir soru cümlesi yoktur.
+CATS.push({ id:'reading4', tr:'Okuma 4', en:'Reading 4', icon:'🦊', color:'--c-orange', ask:'{w}!', r79:4, words:[
+  W('queen','kraliçe','👸',{ask:'Queen!'}), W('violin','keman','🎻',{ask:'Violin!'}), W('zebra','zebra','🦓',{ask:'Zebra!'}) ]});
 CATS.push({ id:'family', tr:'Ailem', en:'Family', icon:'👨‍👩‍👧', color:'--c-pink', ask:'Find {w}!', r79:3, words:[
   W('mom','anne','👩'), W('brother','erkek kardeş','👦'), W('sister','kız kardeş','👧'), W('grandma','büyükanne','👵'), W('grandpa','büyükbaba','👴') ]});
 const SPECIALS = [
@@ -4176,7 +4238,7 @@ function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } cat
 /* ---------- çocuk profilleri ----------
    Ana kayıt her zaman etkin çocuğun verisini taşır (eski kayıtlarla uyumlu). Diğer çocukların verisi ayrı
    anahtarlarda bekler; çocuk değişince veriler yer değiştirir. Ayarlar ortaktır. */
-const PROFILE_FIELDS = ['stars', 'chest', 'seen', 'best', 'specials', 'story', 'market', 'pet', 'path', 'know', 'warm', 'unit', 'parkBest'];
+const PROFILE_FIELDS = ['stars', 'chest', 'seen', 'best', 'specials', 'story', 'market', 'pet', 'path', 'know', 'warm', 'unit', 'parkBest', 'race'];
 const AVATARS = ['🦊', '🐼', '🐯', '🐨', '🐸', '🦁', '🐵', '🐧'];
 // İsimsiz kullanım sayıları: sahibin bütün uygulamalarındaki ortak sistem (Supabase "uyg_say", panel: planet-merge.expo.app/istatistik.html).
 // Kimlik, cihaz numarası, ad, konum, reklam kimliği gönderilmez; yalnızca olay adı ve kısa bir değer gider ("gun: android",
@@ -4296,8 +4358,9 @@ function removeProfile(id){
   const ps = profiles(); if (ps.length < 2) return;
   if (id === S.me) switchProfile(ps.find(q => q.id !== id).id);
   S.profiles = ps.filter(q => q.id !== id);
+  try { raceForget((JSON.parse(localStorage.getItem(pkey(id)) || 'null') || {}).race); } catch (e) {}
   try { localStorage.removeItem(pkey(id)); } catch (e) {}
-  save();
+  save(); raceDelSend();
 }
 const isSeen = w => !!S.seen[w.key];
 const seenIn = c => c.words.filter(isSeen).length;
@@ -5540,11 +5603,13 @@ function renderSettings(){
       <div class="set-row"><span>Türkçe anlamı</span>${seg('showTr', [['true','Göster'], ['false','Gizle']])}</div>
       <div class="set-row"><span>Uyku masalında ninni</span>${seg('music', [['true','Açık'], ['false','Kapalı']])}</div>
       <div class="set-row"><span>İsimsiz kullanım sayıları</span>${seg('stat', [['true','Açık'], ['false','Kapalı']])}</div>
+      <div class="set-row"><span>Yarış (haftalık puan tablosu)</span><div class="seg" role="group"><button data-act="set" data-k="yaris" data-v="true" aria-pressed="${raceOk()}">Açık</button><button data-act="set" data-k="yaris" data-v="false" aria-pressed="${!raceOk()}">Kapalı</button></div></div>
       <div class="set-row"><span>Duraklar</span><div class="seg" role="group"><button data-act="set" data-k="durakAcik" data-v="false" aria-pressed="${!openAll()}">Sırayla</button><button data-act="set" data-k="durakAcik" data-v="true" aria-pressed="${openAll()}">Hepsi açık</button></div></div>
     </div>
     <div class="voice-box"><p>Nini’nin sesi: <b>kendi kayıtlarımız</b></p><button class="btn small" data-act="testvoice">${ICON.speaker} Dinle</button></div>
     <p class="note">Bütün sözler uygulamanın kendi kayıtlarından çalar; telefonun okuma sesi kullanılmaz. Uygulama yalnızca İngilizce konuşur.</p>
-    <p class="note"><b>Yarış:</b> Çocuğunuz hazır listeden seçtiği bir takma adla haftalık puan tablosunda görünür. Yazışma, mesaj ya da fotoğraf yoktur; ad, yaş ve konum istenmez. Uygulamanın sahibi takma adı, puanı, ne kadar ve hangi oyunları oynadığını görür. 30 gün girilmezse silinir.</p>
+    <p class="note"><b>Yarış:</b> Açıkken çocuğunuz hazır listeden seçtiği takma adla haftalık puan tablosunda görünür. Sunucumuza takma ad, puan, oynadığı oyunlar ve saatleri gider; gerçek ad, yaş ve konum istenmez, yazışma yoktur. Kapatınca sunucudaki bilgiler hemen silinir. 30 gün girilmezse kendiliğinden silinir.</p>
+    <p class="note"><b>Gizlilik politikası:</b> plustradingg-memo.github.io/Alarm-fiyat-/gizlilik.html</p>
     <div class="tally"><span><b>${agePath().filter(st => pathRec().ok[st.id]).length}</b>/${agePath().length} durak</span><span><b>${Object.keys(knowRec()).length}</b> kelime çalışıldı</span><span><b>${petRec().items.length}</b> eşya</span></div>
     <div class="prof-box"><p class="prof-title">Çocuklar <small>her çocuğun ilerlemesi ve evcil hayvanı ayrıdır</small></p>
       <div class="prof-list">${profiles().map(q => `<button class="prof" data-act="prof" data-id="${q.id}" aria-pressed="${q.id === S.me}"><span class="emo" aria-hidden="true">${q.icon}</span><b>${profName(q)}</b>${yasAcik() && q.age === '79' ? '<small>7–9</small>' : ''}</button>`).join('')}</div>
@@ -5568,12 +5633,12 @@ function openSettings(){
   afterClose = () => { if (['home','cat','album'].indexOf(current.name) > -1) go(current.name, current.arg); };
 }
 // Ebeveyn düğmeleri: çocuk yanlışlıkla girmesin diye basılı tutunca açılır (klavye ve ekran okuyucuda hemen).
-function holdOpen(g, open, msg){
+function holdOpen(g, open, msg, ms){
   let timer = 0, opened = false;
   g.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
     opened = false; g.classList.add('holding');
-    timer = setTimeout(() => { opened = true; g.classList.remove('holding'); open(); }, 1100);
+    timer = setTimeout(() => { opened = true; g.classList.remove('holding'); open(); }, ms || 1100);
   });
   const stop = () => { clearTimeout(timer); g.classList.remove('holding'); };
   ['pointerup','pointerleave','pointercancel'].forEach(ev => g.addEventListener(ev, stop));
@@ -5665,7 +5730,7 @@ function viewHome(){
     ${AGE79() ? `<div class="section-head"><h2 lang="en">My pet</h2><span class="en" lang="tr">Dostum</span></div>
     <div class="features">
       <button class="feature" data-act="pet" style="--cat:var(--c-pink)" aria-label="Minik Dostum: evcil hayvanına bak">
-        <span class="f-art" aria-hidden="true"><span class="t-art t-pet">${petSVG(P.kind || 'puppy')}</span></span>
+        <span class="f-art" aria-hidden="true"><span class="t-art t-pet">${petNaps(P) && P.kind ? napHTML(P.kind, P) : petSVG(P.kind || 'puppy')}</span></span>
         <span class="f-text"><span class="f-tag">Evcil dostum</span><b>${P.kind ? P.name : 'Minik Dostum'}</b><small>${petLine(P)}</small></span>
         <span class="f-play" aria-hidden="true">${ICON.play}</span>
       </button>
@@ -6960,20 +7025,36 @@ const petInfo = (r, k) => k === r.kind ? r : (r.pets && r.pets[k]) || null;
 const petAge = r => Math.floor(Number(r.days) || 0) + ((Number(r.step) || 0) >= PET_N ? 1 : 0);
 const petToday = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 const petLocked = r => !window.__petFree && !!r && (Number(r.step) || 0) >= PET_N && r.nightOn === petToday();
-const PET_AGES = [['bebek', 'Bebek'], ['yavru', 'Yavru'], ['genc', 'Genç'], ['yetiskin', 'Yetişkin']];
-const petAgeOf = r => PET_AGES[Math.min(3, petAge(r))];
+// Yaş dönemleri: [başladığı yaş, sınıf, ad, boy sınıfı]. 18 yaş yetişkindir, 40'tan sonra da yetişkin kalır.
+const PET_AGES = [[0, 'bebek', 'Bebek', 'baby'], [5, 'cocuk', 'Çocuk', 'kid'], [11, 'genc', 'Genç', 'big'], [18, 'yetiskin', 'Yetişkin', 'adult']];
+const petPhase = y => PET_AGES.filter(a => y >= a[0]).pop();
+const petAgeOf = r => petPhase(petAge(r)).slice(1);
+// Boy her yaşta azıcık uzar, 18 yaşında tamamlanır (0: bebek boyu, 1: yetişkin boyu).
+const petTall = y => Math.min(18, y) / 18;
 // Dost kartı: soldaki resim aşamasına göre büyür, altında bugünün beş adımı; sağda ad, yaş ve aşama.
 function petCardHTML(R, k, mine){
   const o = petInfo(R, k), a = o ? petAge(o) : 0, g = o ? petAgeOf(o) : null, st = o ? Math.min(PET_N, Number(o.step) || 0) : 0, zz = o && petLocked(o), dawn = o && !zz && st >= PET_N;
   const now = !o ? 'henüz tanışmadınız' : `${a} yaşında, ${g[1].toLowerCase()}, ${zz ? 'bugün uyudu, yarın uyanır' : dawn ? 'sabah oldu, uyanacak' : `bugün ${st}/${PET_N} adım`}`;
-  return `<button class="adopt-card${k === mine ? ' mine' : ''}${o ? ' ad-' + g[0] : ' ad-new'}${zz ? ' ad-zz' : ''}" data-act="adopt" data-kind="${k}" aria-label="${PET_KINDS[k].en}: ${now}${k === mine ? ' (şimdiki dostun)' : ''}">
-    <span class="ad-pic"><span class="adopt-pet">${petSVG(k)}</span>${!o ? '' : zz ? '<span class="ad-st emo">💤</span>' : dawn ? '<span class="ad-st emo">☀️</span>' : `<span class="ad-dots">${Array.from({ length: PET_N }, (_, i) => `<i${i < st ? ' class="on"' : ''}></i>`).join('')}</span>`}</span>
+  return `<button class="adopt-card${k === mine ? ' mine' : ''}${o ? ' ad-' + g[0] : ' ad-new'}${a > 99 ? ' ad-y3' : a > 9 ? ' ad-y2' : ''}${petNaps(o) ? ' ad-nap' : ''}${zz ? ' ad-zz' : ''}" data-act="adopt" data-kind="${k}"${o ? ` style="--ag:${(.74 + .26 * petTall(a)).toFixed(3)}"` : ''} aria-label="${PET_KINDS[k].en}: ${now}${k === mine ? ' (şimdiki dostun)' : ''}">
+    <span class="ad-pic"><span class="adopt-pet">${petNaps(o) ? napHTML(k, o) : petSVG(k)}</span>${!o ? '' : zz ? '<span class="ad-st emo">💤</span>' : dawn ? '<span class="ad-st emo">☀️</span>' : `<span class="ad-dots">${Array.from({ length: PET_N }, (_, i) => `<i${i < st ? ' class="on"' : ''}></i>`).join('')}</span>`}</span>
     <span class="ad-txt"><b lang="en">${PET_KINDS[k].en}</b><span class="adopt-info" lang="tr">${o ? `<span class="ad-age"><strong>${a}</strong> yaşında</span><span class="ad-chip">${g[1]}</span>${zz ? '<small class="ad-note">yarın uyanır</small>' : ''}` : '<span class="ad-chip">Yeni dost</span>'}</span></span></button>`;
 }
-const petStage = r => r.days >= 3 ? 'adult' : r.days >= 2 ? 'big' : r.days >= 1 ? 'kid' : 'baby';
+const petStage = r => petPhase(Math.floor(Number(r.days) || 0))[3];
 const petWeather = r => WEATHERS[(r.day - 1) % WEATHERS.length];
 // Hayvan çizimi. Bütün türler aynı iskeleti paylaşır (baş: daire 100,92 r48 · gövde: elips 100,158 50×40 · ayaklar: 74,194 ve 126,194);
 // böylece giysiler, köpük, çamur ve yüz ifadeleri her türe uyar. Türe özgü olanlar: kulak / ibik, kuyruk, kanat, burun / gaga, desen.
+const NAP_WOOD = 'fill="#C98645" stroke="#6B3F1D" stroke-width="5" stroke-linejoin="round"';
+const NAP_BACK = `<svg class="nap-back" viewBox="0 0 200 210" aria-hidden="true"><ellipse cx="100" cy="206" rx="96" ry="6" fill="rgba(20,20,40,.2)"/>
+  <path d="M10 200V62Q10 34 44 34Q72 34 100 24Q128 34 156 34Q190 34 190 62V200Z" ${NAP_WOOD}/><path d="M26 150V70Q26 50 48 50Q76 50 100 41Q124 50 152 50Q174 50 174 70V150Z" fill="#B06E36"/>
+  <path d="M36 74Q34 62 50 63Q100 69 150 63Q166 62 164 74Q158 104 164 138Q166 152 150 152H50Q34 152 36 138Q42 104 36 74Z" fill="#FFFFFF" stroke="#6B3F1D" stroke-width="4" stroke-linejoin="round"/><path d="M50 74Q100 80 150 74" fill="none" stroke="#DCE6F5" stroke-width="5" stroke-linecap="round"/></svg>`;
+const NAP_FRONT = `<svg class="nap-front" viewBox="0 0 200 210" aria-hidden="true"><g class="nap-quilt"><path d="M14 150Q100 124 186 150V196H14Z" fill="#8FC2FF" stroke="#6B3F1D" stroke-width="4.5" stroke-linejoin="round"/>
+  <g fill="#FFFFFF"><circle cx="36" cy="180" r="5"/><circle cx="64" cy="168" r="5"/><circle cx="82" cy="186" r="5"/><circle cx="104" cy="168" r="5"/><circle cx="126" cy="186" r="5"/><circle cx="144" cy="169" r="5"/><circle cx="166" cy="182" r="5"/></g>
+  <path d="M14 150Q100 122 186 150V163Q100 138 14 163Z" fill="#F2F7FF" stroke="#6B3F1D" stroke-width="4.5" stroke-linejoin="round"/></g>
+  <path d="M6 206V186Q6 180 13 180Q20 180 20 186V190H180V186Q180 180 187 180Q194 180 194 186V206H180V203H20V206Z" ${NAP_WOOD}/></svg>`;
+// Günü biten dost ertesi gün güneşe dokunulana kadar uyur.
+const petNaps = o => !!o && (Number(o.step) || 0) >= PET_N;
+const petBare = o => Object.assign({}, o, { outfit: [], style: [] });
+const napHTML = (k, o) => `<span class="nap" aria-hidden="true">${NAP_BACK}<span class="pet-box sleeping">${petSVG(k, wearParts(petBare(o)))}</span>${NAP_FRONT}</span>`;
 function petSVG(kind, wear){
   const K = PET_KINDS[kind], ln = `stroke:${K.dark}`, B = K.body, H = K.head || K.body, bird = !!K.bird;
   wear = wear || { head: '', body: '' };
@@ -7141,12 +7222,16 @@ const BED_BACK = `<svg class="bed-back" viewBox="0 0 200 130" aria-hidden="true"
   <path d="M48 41Q77 47 106 41" fill="none" stroke="#DCE6F5" stroke-width="3" stroke-linecap="round"/></svg>`;
 const BED_FRONT = `<svg class="bed-front" viewBox="0 0 200 130" aria-hidden="true"><defs><pattern id="bed-dots" width="14" height="14" patternUnits="userSpaceOnUse">
   <rect width="14" height="14" fill="#8FC2FF"/><circle cx="3.5" cy="3.5" r="2" fill="#FFFFFF"/><circle cx="10.5" cy="10.5" r="2" fill="#FFFFFF"/></pattern></defs>
-  <path d="M33 72Q33 63 42 63H178Q187 63 187 72V100Q176 107 164 101Q152 95 140 101Q128 107 116 101Q104 95 92 101Q80 107 68 101Q56 95 44 101Q33 106 33 98Z" fill="url(#bed-dots)" stroke="#6B3F1D" stroke-width="2.2" stroke-linejoin="round"/>
+  <g class="bq-flat"><path d="M33 72Q33 63 42 63H178Q187 63 187 72V100Q176 107 164 101Q152 95 140 101Q128 107 116 101Q104 95 92 101Q80 107 68 101Q56 95 44 101Q33 106 33 98Z" fill="url(#bed-dots)" stroke="#6B3F1D" stroke-width="2.2" stroke-linejoin="round"/>
   <path d="M33 72Q33 63 42 63H178Q187 63 187 72V77H33Z" fill="#F2F7FF" stroke="#6B3F1D" stroke-width="2.2" stroke-linejoin="round"/>
-  <path d="M70 84Q76 92 74 100M120 84Q126 92 124 100" fill="none" stroke="rgba(30,42,90,.18)" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M70 84Q76 92 74 100M120 84Q126 92 124 100" fill="none" stroke="rgba(30,42,90,.18)" stroke-width="2.2" stroke-linecap="round"/></g>
+  <g class="bq-lie"><path d="M90 98Q84 78 90 56Q95 37 114 36Q138 37 158 54Q170 62 180 63Q187 65 187 73V100Q176 107 164 101Q152 95 140 101Q128 107 116 101Q104 95 90 98Z" fill="url(#bed-dots)" stroke="#6B3F1D" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M90 98Q84 78 90 56Q95 37 114 36Q104 42 101 58Q97 78 102 97Q96 96 90 98Z" fill="#F2F7FF" stroke="#6B3F1D" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M120 50Q138 54 150 68M116 80Q132 76 146 82" fill="none" stroke="rgba(30,42,90,.18)" stroke-width="2.4" stroke-linecap="round"/></g>
+  <g class="bed-zz" fill="#FFFFFF" stroke="#33477A" stroke-width="2.4" paint-order="stroke" style="font-family:var(--font-display);font-weight:800"><text x="86" y="26" font-size="13">z</text><text x="97" y="14" font-size="17">z</text></g>
   <rect x="173" y="112" width="18" height="13" rx="3" fill="#9A5E2C" stroke="#6B3F1D" stroke-width="2.2"/>
   <path d="M170 116V54Q170 40 181 40Q192 40 192 54V116Z" ${BED_WOOD}/><rect x="175.5" y="54" width="11" height="48" rx="5" fill="#B06E36"/></svg>`;
-const bedHTML = (pet, drop) => `<div class="bed-wrap">${BED_BACK}<span class="bed-slot">${pet || ''}</span>${BED_FRONT}${drop ? '<button class="bed" data-drop id="bed" aria-label="bed"></button>' : ''}</div>`;
+const bedHTML = (pet, drop) => `<div class="bed-wrap${/ sleeping"/.test(pet || '') ? ' yatti' : ''}">${BED_BACK}<span class="bed-slot">${pet || ''}</span>${BED_FRONT}${drop ? '<button class="bed" data-drop id="bed" aria-label="bed"></button>' : ''}</div>`;
 // Oda kapısı: duvarın içinde, dostların geçebileceği boyda. Kasa ve dışarısı (gök, çimen, patika) sabit; kanat menteşesinden açılır.
 const DOOR_HTML = `<svg class="door-art" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="door-out" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD3FF"/><stop offset=".62" stop-color="#D8F1FF"/><stop offset=".62" stop-color="#8CD46A"/><stop offset="1" stop-color="#5DB84A"/></linearGradient></defs>
   <rect x="2" y="2" width="96" height="160" rx="7" fill="#B98044" stroke="#6B3F1D" stroke-width="3"/>
@@ -7177,7 +7262,7 @@ function fitPetBg(){
 }
 addEventListener('resize', fitPetBg);
 function petHTML(r, extra){
-  return `<span class="pet-box stage-${petStage(r)}${r.muddy ? ' muddy' : ''} ${extra || ''}" id="pet" data-kind="${r.kind}">${petSVG(r.kind, wearParts(r))}</span>`;
+  return `<span class="pet-box stage-${petStage(r)}${r.muddy ? ' muddy' : ''} ${extra || ''}" id="pet" data-kind="${r.kind}" style="--grow:${(.78 + .3 * petTall(Number(r.days) || 0)).toFixed(3)}">${petSVG(r.kind, wearParts(r))}</span>`;
 }
 function viewPet(){
   const R = petRec();
@@ -7261,7 +7346,7 @@ function viewPet(){
         for (let k = 0; k < els.length; k++){
           if (!live()) return;
           els[k].classList.add('lit');
-          const ms = sfx.pet(kinds[k]);
+          const ms = petNaps(petInfo(R, kinds[k])) ? 0 : sfx.pet(kinds[k]);      // uyuyan dost havlamaz, miyavlamaz
           await wait(ms ? ms + 300 : 350);
           if (!live()) return;
           if (!(await T.talk([names[k]], full)) || !live()) return;
@@ -7277,6 +7362,11 @@ function viewPet(){
         const k = el.dataset.kind, same = k === mine;
         if (!same){ if (mine) petStash(R); petLoad(R, k); }      // her dost kendi gününden sürer; yeni dost 1. günden başlar
         R.name = K().name; save();
+        if (petNaps(R)){      // uyuyor: ses çıkarmadan, "Hi!" demeden yatağının başına gidilir
+          el.classList.add('chosen'); $$('#adopt .adopt-card').forEach(x => { x.classList.remove('lit'); if (x !== el) x.disabled = true; });
+          if (petLocked(R)) doneThen(T.talk([['en', `Good night, ${R.name}!`]]), () => render('night')); else render('night');
+          return;
+        }
         sfx.pet(k); if (!same){ T.later(() => sfx.win(), 450); confettiAt(el, 50); }
         el.classList.add('chosen'); $$('#adopt .adopt-card').forEach(x => { x.classList.remove('lit'); if (x !== el) x.disabled = true; });
         doneThen(T.talk([['en', `Hi! I'm ${R.name}!`]].concat(same ? [] : [['en', "Let's be friends!"]])), () => render(R.step >= PET_N ? 'night' : 'room'));
@@ -8099,7 +8189,7 @@ function viewPet(){
         const n = count++;
         if (count < 5){ T.say([['en', NUMS[n]]]); return; }
         phase = 'done';
-        const p = pet(); if (p){ p.classList.remove('drowsy'); p.classList.add('sleeping'); }
+        const p = pet(); if (p){ p.classList.remove('drowsy'); p.classList.add('sleeping'); const bw = p.closest('.bed-wrap'); if (bw) bw.classList.add('yatti'); }
         doneThen(T.talk([['en', NUMS[n]], ['en', 'Five stars!'], ['en', `Good night, ${R.name}!`]]), () => {
           nextStep();
         }, true);
@@ -8777,7 +8867,7 @@ function viewPet(){
     night(b){
       b.innerHTML = tellHTML() + `<div class="act-main"><div class="pet-scene bedroom dark" data-time="night">${petBg('petroom', { night: true, rug: false })}<span class="window"><span class="emo">🌙</span></span>
         <span class="sky-stars lit-all">${[0, 1, 2, 3, 4].map(() => `<span class="star-btn lit">${star()}</span>`).join('')}</span>
-        ${bedHTML(`<span class="pet-drop sleeper in-bed">${petHTML(R, 'sleeping')}</span>`)}</div></div>
+        ${bedHTML(`<span class="pet-drop sleeper in-bed">${petHTML(petBare(R), 'sleeping')}</span>`)}</div></div>
         <div class="go-row">${petLocked(R) || (!R.nightOn && !window.__petFree) ? `<button class="sun-btn pals-big" data-act="pals" aria-label="Başka dost seç"><span class="emo">🐾</span></button>` : `<button class="sun-btn" data-act="morning" aria-label="Günaydın"><span class="emo">☀️</span></button>`}</div>`;
       if (!R.nightOn){ R.nightOn = petToday(); save(); }
       if (petLocked(R)){ T.bubble('<b lang="en">Sweet dreams!</b>'); T.talk([['en', 'Sweet dreams!']], [['en', 'Sweet dreams!']]); }
@@ -8789,7 +8879,7 @@ function viewPet(){
         delete R.nightOn;
         const before = petStage(R);
         R.day += 1; R.days += 1; R.step = 0; R.outfit = []; R.muddy = false; R.pj = false; save();
-        const grew = petStage(R) !== before;
+        const grew = petStage(R) !== before || R.days === 1;
         sfx.win(); confettiBig();
         render('room');
         const p = pet(); if (p) petClass(grew ? 'grow' : 'happy', 1200);
@@ -10667,13 +10757,15 @@ const agePath = () => PATH.filter(st => AGE79() ? is79(st) : !is79(st) || ORTAK7
 const PHON = { m: 'nature:moon', s: 'nature:sun', t: 'numbers:ten', p: 'school:pen', n: 'reading:net', e: 'food:egg', i: 'reading:insect',
   b: 'home:bed', d: 'reading:dad', k: 'reading:kid', l: 'body:leg', f: 'reading:fan', g: 'toys:gift', h: 'clothes:hat', r: 'colors:red', a: 'fruits:apple',
   sh: 'vehicles:ship', ch: 'food:cheese', th: 'numbers:three',        // Okuma 3: iki harf, tek ses
+  q: 'reading4:queen', v: 'reading4:violin', z: 'reading4:zebra',
   c: 'animals:cat', j: 'reading3:jam', w: 'reading3:web', y: 'reading3:yes', x: 'reading3:box', o: 'sea:octopus', u: 'seasons:umbrella' };   // Okuma 4
 const PHON_NEW = ['sh', 'ch', 'th'];          // sonradan eklenen sesler: kayıtları 'r79b' paketinde
-const PHON_NEW3 = ['c', 'j', 'w', 'y', 'x', 'o', 'u'];       // Okuma 4 sesleri: kayıtları 'r79c' paketinde
+const PHON_NEW3 = ['c', 'j', 'w', 'y', 'x', 'o', 'u', 'q', 'v', 'z'];       // Okuma 4 sesleri: kayıtları 'r79c' paketinde
 // Okuma 4: Türkçede başka okunan ya da hiç olmayan harfler. Yalnızca yazıyla gösterilir (Türkçe konuşma yok).
 const TR_TIP = { c: 'Türkçedeki c gibi okunmaz: İngilizcede c çoğunlukla “k” sesi verir (cat, cut).', j: 'İngilizcedeki j, Türkçedeki “c” sesidir (jam, jet).',
   w: 'Türkçede w yok: dudaklar “u” der gibi yuvarlanır (web, win).', y: 'Türkçedeki y ile aynı ses (yes, yam).', x: 'Türkçede x yok: “k” ile “s” birlikte, “ks” (box, fox, six).',
-  o: 'Bu o, Türkçedeki o’dan daha açıktır, “a”ya yakın (hot, pot).', u: 'Bu u, Türkçedeki u değildir; kısa bir “a” gibidir (sun, bus, cut).' };
+  o: 'Bu o, Türkçedeki o’dan daha açıktır, “a”ya yakın (hot, pot).', u: 'Bu u, Türkçedeki u değildir; kısa bir “a” gibidir (sun, bus, cut).',
+  q: 'Türkçede q yok: yanında hep u olur, ikisi birlikte “kw” diye okunur (queen).', v: 'Türkçedeki v ile aynı ses: üst dişler alt dudağa değer (violin).', z: 'Türkçedeki z ile aynı ses: arı gibi “zzz” (zebra).' };
 // Kelimeyi seslerine böler: "ship" -> sh i p (iki harfli ses tek kart olur)
 const segs = t => t.match(/sh|ch|th|./g) || [];
 const snd = l => '/' + l + '/';
@@ -10865,6 +10957,7 @@ const R79_STOPS = [
   // ---- Okuma 4: c j w y x o u (3. parti, 'r79c') ----
   R_SOUNDS('r4_snd1', 'Sesler: c j w', '🐱', ['c', 'j', 'w'], ['c', 'j', 'w', 'k', 'g', 'b'], ['cat', 'jam', 'web']),
   R_SOUNDS('r4_snd2', 'Sesler: y x o u', '🦊', ['y', 'x', 'o', 'u'], ['y', 'x', 'o', 'u', 'a', 'e', 'i'], ['yes', 'box', 'hot', 'sun']),
+  R_SOUNDS('r4_snd3', 'Sesler: q v z', '👸', ['q', 'v', 'z'], ['q', 'v', 'z', 's', 'w', 'm'], []),
   R_FIND('r4_find', ['c', 'j', 'w', 'y', 'x', 'o', 'u'], 3),
   R_BLEND('r4_blend', ['jet', 'fox', 'cut', 'nut', 'yam', 'win']),
   R_READ('r4_read', ['jam', 'web', 'six', 'pot', 'bus', 'log']),
@@ -11703,7 +11796,7 @@ function lines79c(){
   const out = [], add = t => { if (t) out.push(t); };
   SAY79C.forEach(add);
   PHON_NEW3.forEach(l => { add(snd(l)); add(A(say(WORD[PHON[l]]))); });
-  CATS.filter(c => c.r79 === 3).forEach(c => c.words.forEach(w => { add(say(w)); add(A(say(w))); add(askText(c, w)); }));
+  CATS.filter(c => c.r79 >= 3).forEach(c => c.words.forEach(w => { add(say(w)); add(A(say(w))); add(askText(c, w)); }));
   RWORD_NEW3.forEach(x => { add(x); add(A(x)); });
   const toks = s => s.split(' ').forEach(t => add(wordSay(t)));
   PATH.forEach(st => {
@@ -12333,7 +12426,7 @@ const GROUPS = [
     stops: ['rout1', 'chant20', 'rout2', 'q_rout', 'book_day', 'rv_rout'] },
   { id: 'seasons', tr: 'Mevsimler', en: 'Seasons', icon: '🍂', color: '--c-green', gift: '🎡',
     stops: ['seas1', 'chant21', 'q_season', 'seas2', 'snowday', 'rv_seasons'] },
-  { id: 'letters', tr: 'Harfler', en: 'Letters', icon: '🔤', color: '--c-pink', gift: '✏️',
+  { id: 'letters', tr: 'Harfler A–Z', en: 'Letters A–Z', icon: '🔤', color: '--c-pink', gift: '✏️',
     stops: ['abc1', 'abc2', 'chant22', 'q_letter1', 'abc3', 'abc4', 'q_letter2', 'abc5', 'abc6', 'abc7', 'rv_letters', 'write1', 'write2', 'write3', 'write4', 'write5', 'write6', 'write7', 'write8', 'write9', 'write10', 'write_name'] },
   { id: 'bedtime', tr: 'Uyku masalları', en: 'Bedtime stories', icon: '🌙', color: '--c-violet', gift: '🌟',
     stops: ['night1', 'night2', 'night3', 'night4', 'night5', 'night6'] },
@@ -12369,8 +12462,8 @@ const GROUPS = [
     stops: ['town_words', 'town_words2', 'town_read', 'town_map', 'town_talk', 'town_build', 'town_book', 'rv_town'] },
   { id: 'space', tr: 'Uzay', en: 'Space', icon: '🪐', color: '--c-violet', gift: '🛸',
     stops: ['space1', 'chant30', 'space2', 'q_space', 'shadow_space', 'space3', 'touch_space', 'book_space', 'rv_space'] },
-  { id: 'read4', age: '79', tr: 'Okuma 4: c, j, w, y, x, o, u', en: 'Reading 4: c, j, w, y, x, o, u', icon: '🦊', color: '--c-orange', gift: '🪵',
-    stops: ['r4_snd1', 'r4_snd2', 'r4_find', 'r4_blend', 'r4_read', 'r4_spell', 'r4_book'] },
+  { id: 'read4', age: '79', tr: 'Okuma 4: Kalan harfler', en: 'Reading 4: More letters', icon: '🦊', color: '--c-orange', gift: '🪵',
+    stops: ['r4_snd1', 'r4_snd2', 'r4_snd3', 'r4_find', 'r4_blend', 'r4_read', 'r4_spell', 'r4_book'] },
   { id: 'family', age: '79', tr: 'Ailem', en: 'Family Life', icon: '👨‍👩‍👧', color: '--c-pink', gift: '🖼️',
     stops: ['fam_words', 'fam_words2', 'fam_read', 'fam_sort', 'fam_talk', 'fam_build', 'fam_book', 'rv_family'] },
   // ---- Yazma dersi: 4–6 ve 7–9 (okul öncesi, 1. ve 2. sınıf) iki yaş grubunda da görünür; cümleleri 'write' ses paketinde ----
@@ -12600,8 +12693,9 @@ function initTrail(){
   const target = restAt(kTo);
   // Nini (ve yürüyorsa gideceği yer) ekranda değilse sayfa oraya kayar; sayfa açılışındaki en üste kaydırmadan sonra çalışır.
   const absY = l => road.getBoundingClientRect().top + window.scrollY + at(l).y;
+  const tabloda = !!$('.abc-board') && app.dataset.nav !== 'back' && !nxt;
   const frameTo = (a, b) => setTimeout(() => {
-    if (!road.isConnected) return;
+    if (!road.isConnected || tabloda) return;
     const y0 = Math.min(absY(a), absY(b)) - 90, y1 = Math.max(absY(a), absY(b)) + 40;
     if (y0 >= window.scrollY + 70 && y1 <= window.scrollY + innerHeight - 20) return;
     window.scrollTo(0, Math.max(0, y1 - y0 > innerHeight - 40 ? y0 - 70 : (y0 + y1) / 2 - innerHeight / 2));      // yol ekrandan uzunsa Nini'den başlanır
@@ -12998,9 +13092,8 @@ function groupsHTML(extra){
   return `<div id="groups" class="kid">
     <div class="doors${specialDoorHTML() ? ' has-sp' : ''}">${gcardHTML(by('adventure'), true)}${parkDoorHTML()}
       <button class="feature door-pet" data-act="pet" style="--cat:var(--c-pink)" aria-label="Minik Dostum: evcil hayvanına bak">
-        <span class="f-art" aria-hidden="true"><span class="t-art t-pet">${petSVG(P.kind || 'puppy')}</span></span>
-        <b lang="en">${P.kind ? P.name : 'My pet'}</b><small lang="tr">${P.kind ? `Dostum: ${petAge(P)} yaşında, ${petAgeOf(P)[1].toLowerCase()}` : 'Dostum: bir dost seç'}</small></button>${specialDoorHTML()}</div>
-    ${raceCardHTML()}
+        <span class="f-art" aria-hidden="true"><span class="t-art t-pet">${petNaps(P) && P.kind ? napHTML(P.kind, P) : petSVG(P.kind || 'puppy')}</span></span>
+        <b lang="en">${P.kind ? P.name : 'My pet'}</b><small lang="tr">${P.kind ? `Dostum: ${petAge(P)} yaşında, ${petNaps(P) ? 'uyuyor' : petAgeOf(P)[1].toLowerCase()}` : 'Dostum: bir dost seç'}</small></button>${specialDoorHTML()}</div>
     ${extra ? `<div class="extras">${extra}</div>` : ''}
     <div class="section-head"><h2 lang="en">Topics</h2><span class="en" lang="tr">Konular</span></div>
     <div class="sec-cards">${HOME_SECTIONS.map((sec, k) => secCardHTML(k)).join('')}${bedCardHTML(by('bedtime'))}</div></div>`;
@@ -13009,6 +13102,60 @@ function groupsHTML(extra){
 function writeHTML(){
   return `<div class="section-head write-head"><h2 lang="en">Writing</h2><span class="en" lang="tr">Yazma dersi</span></div>
     <div class="groups topic">${WRITE_GROUPS.map(id => gcardHTML(GROUPS.find(G => G.id === id))).join('')}</div>`;
+}
+/* ---------- harf tablosu: Harfler sayfasının üstünde, hepsi açık ----------
+   Harfe dokununca: adı, sesi, kelimesi ("V! · v · V is for violin."). Ses simgesi ekrana yazılmaz. Son kutu bütün harfleri sırayla söyler. */
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat(['sh', 'ch', 'th']);
+const ABC_TR = { A: 'elma', B: 'top', C: 'kedi', D: 'köpek', E: 'yumurta', F: 'balık', G: 'üzüm', H: 'şapka', J: 'meyve suyu', K: 'uçurtma', L: 'aslan', M: 'ay', N: 'burun', O: 'portakal', P: 'pizza',
+  Q: 'kraliçe', R: 'tavşan', S: 'güneş', T: 'tren', U: 'şemsiye', V: 'keman', W: 'su', X: 'kutu', Y: 'yo-yo', Z: 'zebra' };
+// I harfinin kısa sesi "ice cream"de duyulmaz: tabloda "insect" ile söylenir. sh, ch, th: iki harf, tek ses.
+const abcOf = k => {
+  const lo = k.toLowerCase(), two = k.length > 1, w = two || k === 'I' ? WORD[PHON[lo]] : null, en = w ? say(w) : LETTER_FOR[k];
+  return { lo, two, en, tr: w ? w.tr : ABC_TR[k], pic: pic(w || { e: WORD['letters:' + k].b }), line: w ? A(en) : `${k} is for ${en}.` };
+};
+const abcHead = k => k.length > 1 ? k : `${k}<small>${k.toLowerCase()}</small>`;
+let abcAt = 'A', abcRun = false;
+function abcShowHTML(k){
+  const a = abcOf(k);
+  return `<span class="abc-big" lang="en">${abcHead(k)}</span><span class="abc-pic" aria-hidden="true">${a.pic}</span><span class="iki"><b lang="en">${firstHi(a.en, a.lo)}</b><small lang="tr">${a.tr}</small></span><span class="abc-spk" aria-hidden="true">${ICON.speaker}</span>`;
+}
+function abcHTML(){
+  abcRun = false;
+  return `<section class="abc-board" aria-label="Bütün harfler">
+    <div class="abc-top">${iki('All the letters', 'Bütün harfler: dokun, adını ve sesini duy')}</div>
+    <button class="abc-show" id="abc-show" data-act="abcsay" aria-label="Harfi yeniden dinle">${abcShowHTML(abcAt)}</button>
+    <div class="abc-grid" lang="en">${ABC.map(k => `<button class="abc-k${k === abcAt ? ' on' : ''}${k.length > 1 ? ' two' : ''}" data-act="abc" data-k="${k}" aria-label="${k}: ${abcOf(k).en}">${abcHead(k)}</button>`).join('')}<button class="abc-k all" id="abc-all" data-act="abcall" aria-label="Bütün harfleri sırayla dinle">${ICON.play}</button></div></section>`;
+}
+function abcPick(k){
+  abcAt = k;
+  const s = $('#abc-show'); if (!s) return false;
+  s.innerHTML = abcShowHTML(k);
+  $$('.abc-k.on').forEach(n => n.classList.remove('on'));
+  const b = $(`.abc-k[data-k="${k}"]`); if (b) b.classList.add('on');
+  return true;
+}
+function abcStop(){ abcRun = false; const b = $('#abc-all'); if (b){ b.innerHTML = ICON.play; b.classList.remove('run'); b.setAttribute('aria-label', 'Bütün harfleri sırayla dinle'); } }
+function abcSay(k){
+  abcStop();
+  if (!abcPick(k)) return;
+  retrigger($('#abc-show'), 'ses');
+  const a = abcOf(k), id = ++speakId, s = ['en', snd(a.lo)], word = ['en', a.line];
+  caption(a.line);
+  return runParts(a.two ? [s, ['pause', 350], s, ['pause', 300], word] : [['en', k + '!'], ['pause', 250], s, ['pause', 300], s, ['pause', 300], word], id);
+}
+// Bütün harfler sırayla (yalnızca adları); başka bir harfe ya da yeniden düğmeye dokununca durur.
+async function abcAll(){
+  if (abcRun){ abcStop(); stopSpeech(); return; }
+  stopSpeech(); abcRun = true;
+  const b = $('#abc-all'), id = ++speakId; b.innerHTML = ICON.stop; b.classList.add('run'); b.setAttribute('aria-label', 'Durdur');
+  for (const k of ABC){
+    if (k.length > 1) break;
+    if (id !== speakId || !abcPick(k)) break;
+    await runParts([['en', k]], id);
+    if (id !== speakId) break;
+    await wait(S.settings.slow ? 420 : 160);
+  }
+  if (id === speakId){ abcStop(); if ($('#abc-show')) speak('Now you!'); }
 }
 // Grup sayfası: o konunun durakları sırayla.
 let lastGroup = null;
@@ -13019,9 +13166,10 @@ function viewGroup(gid){
   const d = G.stops.filter(id => pathRec().ok[id]).length;
   app.innerHTML = `<div class="group-head" style="--cat:var(${G.color})"><button class="back-btn" data-act="gback" data-g="${gid}" aria-label="Konulara dön">${ICON.back}</button>
     ${TOPIC_ART[G.id] ? `<span class="g-ico g-art">${topicArt(G.id)}</span>` : `<span class="g-ico emo" aria-hidden="true">${G.icon}</span>`}<div class="g-title"><h2 lang="en">${G.en}</h2><span class="en" lang="tr">${G.tr}</span></div><span class="learned">${d} / ${G.stops.length}</span></div>
-    ${gid === 'adventure' || gid === 'bedtime' ? libraryHTML(gid) : roadHTML(G.k)}
+    ${gid === 'letters' ? abcHTML() : ''}${gid === 'adventure' || gid === 'bedtime' ? libraryHTML(gid) : roadHTML(G.k)}
     ${gid !== 'adventure' && gid !== 'bedtime' && sheetWords('group', gid) ? `<div class="group-tools"><button class="btn small" data-act="sheet" data-from="group" data-g="${gid}">${ICON.print}<span class="iki"><b lang="en">Worksheet</b><small lang="tr">Çalışma kâğıdı</small></span></button></div>` : ''}`;
   initTrail();
+  if (gid === 'letters') preloadPacks(['letters', 'r79', 'r79c']);
 }
 // Evde görevler: ekrandaki İngilizceyi günlük hayata taşıyan küçük öneriler. Ebeveyn içindir; seslendirilmez.
 const HOME_TASKS = {
@@ -15598,6 +15746,7 @@ const RACE_PTS = 10;
 const RACE_URL = 'https://crldrjxdaabozzzatuvy.supabase.co', RACE_KEY = 'sb_publishable_F40GOTvkUxdGou1JlzpMjA_qSMzi1iL';
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const raceLive = () => !!(RACE_URL && RACE_KEY);
+const raceOk = () => S.settings.yaris === true;         // ebeveyn izni; yoksa ad ve puan yalnızca telefonda durur, hiçbir istek gitmez
 async function raceCall(fn, body){
   const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
   try {
@@ -15609,15 +15758,31 @@ async function raceCall(fn, body){
 // Bekleyen oyunları, puanı ve ilerlemeyi sunucuya bildirir, güncel tabloyu getirir. Bağlantı yoksa bekler, sonra gider.
 // r.q: gönderilmeyi bekleyen [yer kodu, puan] sırası. Yer kodu boş giden bildirim yalnızca "buradayım" demektir.
 let raceBusy = null;
+async function raceJoin(){
+  const r = raceRec(); if (!raceLive() || !raceOk() || !r || r.id || !r.name || !Array.isArray(r.w)) return;
+  const j = await raceCall('nini_katil', { p_renk: r.w[0], p_hayvan: r.w[1], p_sayi: r.w[2] });
+  if (!j || !j.id) return;
+  if (S.race !== r || r.id || !raceOk()){ raceForget({ id: j.id, k: j.anahtar }); raceDelSend(); return; }     // bu arada izin geri alındı ya da çocuk değişti
+  const q = Array.isArray(r.q) ? r.q : (r.q = []);
+  r.pend = Math.min(600, Math.max(0, r.pts - q.reduce((n, x) => n + (x[1] || 0), 0)));     // izinden önce telefonda biriken puan
+  r.id = j.id; r.k = j.anahtar; r.name = String(j.ad).slice(0, 40); delete r.w; save();
+}
+let raceJoining = null;
 function raceSync(){
+  const r0 = raceRec();
+  if (!raceOk()) return Promise.resolve(null);
+  if (raceLive() && r0 && r0.name && !r0.id && r0.w){
+    if (!raceJoining){ raceJoining = raceJoin(); raceJoining.then(() => { raceJoining = null; }, () => { raceJoining = null; }); }
+    return raceJoining.then(() => { const n = raceRec(); return n && n.id ? raceSync() : null; });
+  }
   const r = raceRec(); if (!raceLive() || !r || !r.id) return Promise.resolve(null);
   if (raceBusy) return raceBusy;
   raceBusy = (async () => {
     let out = null;
-    for (let n = 0; n < 12; n++){
+    for (let n = 0; n < 24; n++){
       const it = (r.q || [])[0], send = it ? it[1] : Math.min(30, r.pend || 0);
       const j = await raceCall('nini_bildir', { p_id: r.id, p_anahtar: r.k, p_puan: send, p_durak: Object.keys((S.path && S.path.ok) || {}).length, p_yer: it ? it[0] : '' });
-      if (!j || S.race !== r) break;
+      if (!j || S.race !== r || !r.id) break;
       if (j.engelli || j.yok){ S.race = { ok: 1 }; save(); return { gone: true }; }
       if (it) r.q.shift(); else r.pend = Math.max(0, (r.pend || 0) - send);
       out = j;
@@ -15633,7 +15798,7 @@ function raceSync(){
 }
 // Yarışa katılan çocuk bir oyun ya da durak bitirdi.
 function raceNote(yer, n){
-  const r = raceRec(); if (!raceLive() || !r || !r.id) return;
+  const r = raceRec(); if (!raceLive() || !raceOk() || !r || !(r.id || r.w)) return;
   if (!Array.isArray(r.q)) r.q = [];
   if (r.q.length < 60) r.q.push([yer, n || 0]);
   save(); raceSync();
@@ -15641,11 +15806,40 @@ function raceNote(yer, n){
 // Uygulama açıkken ve çocuk oynarken iki dakikada bir haber verilir: çevrimiçi bilgisi ve yaklaşık süre buradan çıkar.
 let raceTouch = Date.now(), raceBeatAt = 0;
 function raceBeat(){
-  const r = raceRec(); if (!raceLive() || !r || !r.id || document.hidden || Date.now() - raceTouch > 180000) return;
+  const r = raceRec(); if (!raceLive() || !raceOk() || !r || !(r.id || r.w) || document.hidden || Date.now() - raceTouch > 180000) return;
   raceBeatAt = Date.now(); raceSync();
+}
+// Yarıştan çıkış: sunucudaki oyuncu ve ona ait her şey silinir. İnternet yoksa sırada bekler (S.raceDel), bağlantı gelince silinir.
+function raceForget(r){ if (r && r.id && r.k) S.raceDel = (Array.isArray(S.raceDel) ? S.raceDel : []).filter(x => x[0] !== r.id).concat([[r.id, r.k]]); }
+let raceDelBusy = false;
+async function raceDelSend(){
+  if (raceDelBusy || !raceLive()) return;
+  raceDelBusy = true;
+  try {
+    while (Array.isArray(S.raceDel) && S.raceDel.length){
+      const x = S.raceDel[0], j = await raceCall('nini_cik', { p_id: x[0], p_anahtar: x[1] });
+      if (j === null) break;
+      S.raceDel = (S.raceDel || []).filter(y => y[0] !== x[0]); if (!S.raceDel.length) delete S.raceDel; save();
+    }
+  } finally { raceDelBusy = false; }
+}
+// Adı telefonda bırakır, sunucuyla bağını keser; izin yeniden verilirse aynı adla yeniden katılır.
+function raceCut(r){
+  if (!r || typeof r !== 'object' || !r.name) return;
+  raceForget(r);
+  ['id', 'k', 'q', 'board', 'rank', 'pend'].forEach(k => { delete r[k]; });
+  const p = String(r.name).split(' '), c = RACE_COL.findIndex(x => x[0] === p[0]), a = RACE_ANI.findIndex(x => x[0] === p[1]);
+  if (c > -1 && a > -1) r.w = [c, a, Math.min(999, Math.max(101, +p[2] || 101))];
+}
+function raceLeave(){
+  raceCut(S.race);
+  profiles().filter(q => q.id !== S.me).forEach(q => { try { const o = JSON.parse(localStorage.getItem(pkey(q.id)) || 'null'); if (o && o.race){ raceCut(o.race); localStorage.setItem(pkey(q.id), JSON.stringify(o)); } } catch (e) {} });
+  save(); raceDelSend();
 }
 function raceWatch(){
   if (!raceLive()) return;
+  setTimeout(raceDelSend, 4000);
+  window.addEventListener('online', () => { raceDelSend(); raceBeat(); });
   document.addEventListener('pointerdown', () => { raceTouch = Date.now(); }, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) return; raceTouch = Date.now(); if (Date.now() - raceBeatAt > 60000) raceBeat(); });
   setInterval(raceBeat, 120000); setTimeout(raceBeat, 3000);
@@ -15674,15 +15868,6 @@ function raceBoard(){
   rows.push({ name: me.name, icon: me.icon, col: me.col, pts: me.pts, me: true });
   return rows.sort((a, b) => b.pts - a.pts || (a.me ? -1 : b.me ? 1 : 0));
 }
-// Ana sayfadaki yarış kartı: ad burada seçilir, Oyun Parkı'na girmek gerekmez.
-function raceCardHTML(){
-  if (!parkOpen()) return '';
-  const r = raceRec(), on = r && r.name;
-  if (on) return '';
-  return `<button class="park-card rc-home" data-act="race" aria-label="Yarış: ${on ? esc(r.name) + ', ' + r.pts + ' puan' : 'yarış adını seç'}">
-    ${on ? `<span class="rc-av" style="--c:${esc(r.col)}" aria-hidden="true"><span class="emo">${esc(r.icon)}</span></span>` : '<span class="pk-art pk-a-race" aria-hidden="true"><span class="emo">🏆</span></span>'}
-    <span class="pk-text"><b lang="en">${on ? esc(raceEn(r.name)) : 'Race'}</b><small lang="tr">${on ? `Bu hafta ${r.pts} puan` : 'Yarış: adını seç'}</small></span><span class="pk-go" aria-hidden="true">${ICON.play}</span></button>`;
-}
 /* ===== Oyun Parkı: büyüklerin bölümü =====
    Uzun kelimeler, cümle kurma ve dil bilgisi. Yalnız kaydı olan sözler okunur; ceza ve şans ödülü yoktur.
    [cümle, Türkçesi, boşluk, [yanlış iki seçenek], yanlış çeviri, sıralama oyununa uygun mu] */
@@ -15706,7 +15891,9 @@ const GENC_ART = {
 };
 let gencOk = false;       // soru doğru cevaplandı: büyüklerin bölümünden çıkana kadar yeniden sorulmaz
 let parkTab = 'kid';      // parkta açık olan bölüm: 'kid' ya da 'big'
-let raceFrom = 'park';    // yarış ekranından nereye dönülecek
+let raceFrom = 'park';    // yarış ekranından nereye dönülecek: 'park' (kupa düğmesi), 'ilk' (açılış), 'giris' (parka ilk giriş)
+const raceAsked = {};    // parka girişte bu açılışta soruldu mu (çocuk profili başına)
+const raceNeed = () => { if (window.__adsiz) return false; const r = raceRec(); return !(r && r.name); };   // __adsiz: yalnızca otomatik testler ad ekranını geçer
 const gencSeen = {};      // aynı açılışta sorular yinelenmesin
 function gencTake(id, all, n, key){
   const seen = gencSeen[id] || (gencSeen[id] = []);
@@ -16260,7 +16447,8 @@ function viewPark(kind){
   }
 
   if (!parkOpen()){ go('home'); return; }
-  viewActs.exit = () => { sfx.tap(); if (kind && (kind !== 'race' || raceFrom === 'park')) go('park'); else leaveTo('home'); };
+  if (!kind && raceNeed() && !raceAsked[S.me || 0]){ raceAsked[S.me || 0] = 1; raceFrom = 'giris'; kind = 'race'; }
+  viewActs.exit = () => { sfx.tap(); if (kind && (kind !== 'race' || raceFrom === 'park' || raceFrom === 'giris')) go('park'); else leaveTo('home'); };
   /* ---------- Yarış ---------- */
   // Ad tek ekranda, yan yana üç kaydırmalı sütundan seçilir: hayvan, renk, sayı. Yazı yazılmaz.
   // Sütun parmakla kaydırılır; komşuya dokunmak, oklar, fare ve klavye de aynı işi yapar.
@@ -16318,6 +16506,7 @@ function viewPark(kind){
     });
     const place = () => lists.forEach((L, k) => { mark(k); to(k, pos[k]); });
     show(); step(); place(); requestAnimationFrame(() => { if (T.alive) place(); });
+    if (raceFrom === 'ilk' || raceFrom === 'giris'){ T.bubble(iki("Hello! What's your name?", 'Kullanıcı adını seç!')); T.talk([['en', "Hello! What's your name?"]]); }
     // telefon çevrilince satır boyu değişir: seçili olan yerinde kalsın
     const again = () => { const keep = pos.slice(); setTimeout(() => { if (!T.alive || !document.contains(lists[0])){ window.removeEventListener('resize', again); return; } keep.forEach((p, k) => { pos[k] = p; to(k, p); mark(k); }); show(); }, 120); };
     window.addEventListener('resize', again);
@@ -16327,23 +16516,44 @@ function viewPark(kind){
     viewActs.rwok = el => {
       if (busy || !T.ready()) return; busy = true;
       const a = RACE_ANI[pos[0]], c = RACE_COL[pos[1]], num = 101 + pos[2], card = $('.rw-card'); card.classList.add('wait');
-      const done = (name, extra) => { const old = raceRec() || {}; S.race = Object.assign({ ok: 1, v: 2, name, icon: a[1], col: c[1], week: raceWeek(), pts: extra ? 0 : old.pts || 0 }, extra || {}); save();
-        $('.rw-name').textContent = raceEn(name); $('.rw-tr').textContent = name; try { sfx.win(); confettiAt($('.rw-me'), 40); } catch (e) {} T.later(raceTable, 1100); };
-      if (!raceLive()){ done(`${c[0]} ${a[0]} ${num}`); return; }
+      const done = (name, extra) => { const old = raceRec() || {}; S.race = Object.assign({ ok: 1, v: 2, name, icon: a[1], col: c[1], week: raceWeek(), pts: extra && extra.id ? 0 : old.pts || 0 }, extra || {}); save();
+        $('.rw-name').textContent = raceEn(name); $('.rw-tr').textContent = name; try { sfx.win(); confettiAt($('.rw-me'), 40); } catch (e) {}
+        const ilk = raceFrom === 'ilk' || raceFrom === 'giris';
+        if (ilk){ T.bubble(iki('Nice to meet you!', 'Tanıştığımıza memnun oldum!')); let bitti = 0; const sonra = () => { if (bitti || !T.alive) return; bitti = 1; if (raceFrom === 'giris') go('park'); else leaveTo('home'); };
+          T.talk([['en', 'Nice to meet you!']]).then(() => T.later(sonra, 500), () => T.later(sonra, 500)); T.later(sonra, 5000); return; }
+        T.later(raceOk() ? raceTable : raceAsk, 1100); };
+      const w = [pos[1], pos[0], num];
+      if (!raceLive() || !raceOk()){ done(`${c[0]} ${a[0]} ${num}`, { w }); return; }
       raceCall('nini_katil', { p_renk: pos[1], p_hayvan: pos[0], p_sayi: num }).then(j => {
         if (!T.alive) return;
-        if (!j || !j.id){ busy = false; card.classList.remove('wait'); sfx.hmm(); T.bubble(iki('No internet. Try later.', 'İnternet yok. Sonra yine dene.')); return; }
+        if (!j || !j.id){ done(`${c[0]} ${a[0]} ${num}`, { w }); return; }
         done(String(j.ad).slice(0, 40), { id: j.id, k: j.anahtar });
       });
     };
+  }
+  // Ebeveyn izni: yarış ilk kez açılırken bir kez sorulur. Toplama sorusu yok; düğme basılı tutulur (ebeveyn köşesi gibi).
+  function raceAsk(){
+    const b = frame(actBar(''), 'pk-race-act'), me = raceRec();
+    b.innerHTML = tellHTML() + `<div class="act-main"><div class="rc-card rz-card" lang="tr">
+      <b class="rz-t">Ebeveyn izni</b>
+      <p>Çocuğunuz haftalık puan tablosunda <strong>${esc(me.name)}</strong> takma adıyla görünür. Öteki oyuncular yalnızca bu adı ve puanı görür.</p>
+      <p><strong>Sunucumuza gider:</strong> takma ad, puan, oynadığı oyunlar ve saatleri.</p>
+      <p><strong>Gitmez:</strong> gerçek ad, yaş, konum. Yazışma ve arkadaş ekleme yoktur.</p>
+      <p>Ana sayfadaki çarktan (Ebeveyn köşesi) istediğiniz an kapatabilirsiniz; bilgiler hemen silinir.</p>
+      <button type="button" class="rz-ok"><i aria-hidden="true"></i><span>İzin veriyorum</span><small>3 saniye basılı tutun</small></button></div></div>` + emptyRow;
+    T.bubble(iki('Ask a grown-up for help.', 'Bir büyüğünü çağır.'));
+    T.talk([['en', 'Ask a grown-up for help.']]);
+    holdOpen($('.rz-ok'), () => { if (!T.alive || raceOk()) return; S.settings.yaris = true; save(); try { sfx.win(); } catch (e) {} raceTable(); }, 'Ebeveyn: düğmeyi 3 saniye basılı tutun', 3000);
+    T.demo = () => {}; T.setIdle([]);
   }
   function raceTable(){
     const b = frame(actBar(''), 'pk-race-act');
     const rowsHTML = rows => rows.map((r, i) => `<li class="rc-row${r.me ? ' me' : ''}"><span class="rc-rank">${r.rank > 20 ? r.rank : i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="rc-av" style="--c:${r.col}"><span class="emo">${r.icon}</span></span><span class="rc-nm"><span lang="en">${esc(raceEn(r.name))}</span>${r.me ? ' <i lang="en">you</i>' : ''}${raceEn(r.name) !== r.name ? `<small lang="tr">${esc(r.name)}</small>` : ''}</span><span class="rc-pts">${Number(r.pts) || 0}</span></li>`).join('');
     const rows = raceBoard();
-    raceSync().then(j => { if (!T.alive || !$('.rc-list')) return; if (j && j.gone){ raceNames(); return; } if (j){ $('.rc-list').innerHTML = rowsHTML(raceBoard()); const m = $('.rc-row.me'); if (m) try { m.scrollIntoView({ block: 'nearest' }); } catch (e) {} } });
+    raceSync().then(j => { if (!T.alive || !$('.rc-list')) return; if (raceLive()) $('.rc-off').hidden = !!j; if (j && j.gone){ raceNames(); return; } if (j){ $('.rc-list').innerHTML = rowsHTML(raceBoard()); const m = $('.rc-row.me'); if (m) try { m.scrollIntoView({ block: 'nearest' }); } catch (e) {} } });
     b.innerHTML = tellHTML() + `<div class="act-main"><div class="rc-card rc-table" lang="tr"><div class="rc-head"><b lang="en">This week’s race</b><small>Bu haftanın yarışı · her oyun ${RACE_PTS} puan</small></div>
       <ol class="rc-list">${rowsHTML(rows)}</ol>
+      <small class="rc-note rc-off" hidden><span>İnternet yok. Puanın kayıtlı, tablo sonra yenilenir.</span></small>
       ${raceLive() ? '' : '<small class="rc-note"><span>Deneme: öbür oyuncular örnektir.</span> <a href="yonetici.html">Yönetici paneli örneği</a> <button class="rc-again" data-act="ragain">Adı yeniden seç</button></small>'}</div></div>
       <div class="go-row"><button class="next-btn rc-play" data-act="pmenu" aria-label="Oyna">${ICON.play}</button></div>`;
     T.bubble('<b lang="en">Let\'s play!</b>');
@@ -16353,7 +16563,7 @@ function viewPark(kind){
     viewActs.ragain = () => { if (raceLive()) return; sfx.tap(); raceNames(); };
     T.demo = () => pointHand($('.rc-play'));
   }
-  if (kind === 'race'){ const me = raceRec(); if (me && me.name) raceTable(); else raceNames(); return; }
+  if (kind === 'race'){ const me = raceRec(); if (!me || !me.name) raceNames(); else if (raceOk()) raceTable(); else raceAsk(); return; }
   if (GENC_GAMES.some(x => x.k === kind)){
     if (!gencOk){ kind = undefined; gate(); return; }
     parkTab = 'big'; ({ t_write, t_order, t_fill, t_match, t_search, t_true })[kind](); return;
@@ -16367,13 +16577,13 @@ const VIEWS = { sec: viewSec, park: viewPark, home: viewHome, group: viewGroup, 
 
 /* ================= tıklama eylemleri ================= */
 const ACT = {
+  abc(t){ abcSay(t.dataset.k); }, abcsay(){ abcSay(abcAt); }, abcall(){ abcAll(); },
   home(){ go('home'); },
   exit(){ sfx.tap(); leaveTo('home'); },
   story(){ go('story'); },
   market(){ go('market'); },
   pet(){ go('pet'); },
   park(){ sfx.tap(); parkTab = 'kid'; gencOk = false; go('park'); },
-  race(){ sfx.tap(); raceFrom = 'home'; go('park', 'race'); },
   sec(t){ sfx.tap(); go('sec', +t.dataset.k); },
   gback(t){ const k = AGE79() ? -1 : secOf(t.dataset.g); if (k > -1) go('sec', k); else go('home'); },
   stop(t){
@@ -16446,6 +16656,7 @@ const ACT = {
     if (k === 'sfx' && v) sfx.tap();
     if (k === 'music' && !v) lullStop(.6);
     if (k === 'stat'){ if (v) SAYAC.basla(); else SAYAC.kapat(); }
+    if (k === 'yaris'){ if (v) raceSync(); else raceLeave(); }
     if (k === 'accent') loadManifest();
     if (k === 'accent') speak(v === 'uk' ? 'Hello! This is British English.' : 'Hello! This is American English.');
     if (k === 'slow') speak("Hello! Let's learn English.");
@@ -16458,8 +16669,8 @@ const ACT = {
       return;
     }
     resetArmed = false;
-    const keep = S.settings, ps = S.profiles, who = S.me, pr = S.premium, no = S.kodNo; S = fresh(); S.settings = keep; if (pr) S.premium = pr; if (no) S.kodNo = no; if (ps){ S.profiles = ps; S.me = who; } save();
-    updateStats(); afterClose = null; closeModal(); go('home'); toast('İlerleme sıfırlandı');
+    const keep = S.settings, ps = S.profiles, who = S.me, pr = S.premium, no = S.kodNo; raceForget(S.race); const del = S.raceDel; S = fresh(); S.settings = keep; if (del) S.raceDel = del; if (pr) S.premium = pr; if (no) S.kodNo = no; if (ps){ S.profiles = ps; S.me = who; } save();
+    raceDelSend(); updateStats(); afterClose = null; closeModal(); go('home'); toast('İlerleme sıfırlandı');
   }
 };
 document.addEventListener('click', e => {
@@ -16478,7 +16689,7 @@ loadFx();
 startArt();
 startOffline();
 raceWatch();
-go('home');
+if (parkOpen() && raceNeed()){ raceFrom = 'ilk'; go('park', 'race'); } else go('home');
 SAYAC.basla();
 })();
 </script>

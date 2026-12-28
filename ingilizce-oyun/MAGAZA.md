@@ -198,6 +198,11 @@ Google Play:
   - Ebeveynin yazdığı çocuk adı yalnızca cihazda saklanır, cihazdan çıkmaz. Google'ın tanımında bu “toplama” sayılmaz.
   - İsimsiz kullanım sayıları (14 Aralık 2026) da **Uygulama etkinliği → Uygulama etkileşimleri** türüne, **Analiz** amacına girer; bu tür ve amaç yukarıda zaten işaretli, ek bir şey gerekmez. Sayaçlar kimseyle paylaşılmaz (paylaşma işareti AdMob yüzünden).
   - Premium kod (25 Aralık 2026): kod yalnızca ebeveyn yazarsa, kodu denetlemek için gider; yanındaki makbuz numarası koda aittir, kişiyi ya da cihazı tanımlamaz. Formda ek tür işaretlenmez.
+  - **Yarışlı sürümle (1.3) birlikte form değişir** (28 Aralık 2026'da kullanıcı onayladı; daha önce gönderilmez, çünkü mağazadaki sürümde yarış yok). Hazır dosya: `mobil/play-veri-guvenligi.csv` (Google'ın örnek dosyasının biçimi; içe aktarma bütün formu baştan yazar, bu yüzden yukarıdaki reklam cevaplarını da içerir). Eklenenler:
+    - Kişisel bilgiler → **Kullanıcı kimlikleri** (kullanıcı adı ve rastgele oyuncu numarası): yalnız toplanır, **isteğe bağlı**, amaç uygulama işlevi + analiz.
+    - Uygulama etkinliği → **Diğer işlemler** (puan, biten oyun ve duraklar, oynama süresi): yalnız toplanır, **isteğe bağlı**, amaç uygulama işlevi + analiz.
+    - Uygulama etkileşimleri → amaçlara **uygulama işlevi** eklenir.
+    - Silme sorusu **Hayır** kalır: yarış kaydı uygulamadan silinir ama reklam verisi Google'da kalır; "Evet" bütün veriler için söz olurdu.
 - **İçerik derecelendirmesi (IARC anketi):** Kategori “Referans, haber veya eğitim”. Şiddet, korku, cinsellik, küfür, kumar, uyuşturucu, kullanıcılar arası iletişim, konum paylaşımı, dijital satın alma: hepsine **Hayır**. Beklenen sonuç: PEGI 3 / Everyone.
 - **Haber, sağlık, finans, devlet uygulaması:** Hayır.
 - **Teacher Approved (öğretmen onaylı):** Aileler politikasına uyan uygulamalar değerlendirmeye alınabilir; seçilme garantisi yoktur.
@@ -212,6 +217,11 @@ Google Play:
   **Kullanım Verileri → Ürün Etkileşimi** → amaç **Analiz** → kimliğe bağlı **Hayır** → izleme için **Hayır** → Yayınla.
   Başka hiçbir tür işaretlenmez. (25 Aralık 2026: App Store Connect’te böyle, kullanıcının ekran görüntüsünde görüldü.)
   Kids kategorisine uygundur: başka şirketin analiz yazılımı yok, kimlik ya da cihaz bilgisi gönderilmiyor.
+  **Yarışlı sürümle (1.3) birlikte** üç tür olur (Apple'ın bunun için API'si yok, App Store Connect'te elle işaretlenir; izleme hepsinde **Hayır**, kimliğe bağlı hepsinde **Evet**):
+  - **Tanımlayıcılar → Kullanıcı Kimliği** (kullanıcı adı) → amaç **Uygulama İşlevselliği**.
+  - **Kullanıcı İçeriği → Oynanış İçeriği** (puan, tablo) → amaç **Uygulama İşlevselliği**.
+  - **Kullanım Verileri → Ürün Etkileşimi** → amaç **Analiz** + **Uygulama İşlevselliği**.
+  Kids kategorisi: bilgi ancak ebeveyn izin ekranında 3 saniye basılı tutup onaylayınca gider; ebeveyn köşesinden kapatınca sunucudaki kayıt silinir. İnceleme notuna da bu yazılır.
 - **Yaş derecelendirmesi:** Bütün sorulara “Yok”. Beklenen sonuç: 4+.
 - **Şifreleme beyanı:** Standart dışı şifreleme yok. Bu beyan `Info.plist` içinde hazır, her yüklemede ayrıca sorulmaz.
 - **Gizlilik politikası adresi:** `https://plustradingg-memo.github.io/Alarm-fiyat-/gizlilik.html`

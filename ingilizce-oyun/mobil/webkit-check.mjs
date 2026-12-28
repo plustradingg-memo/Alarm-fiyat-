@@ -45,7 +45,7 @@ let screens = 0;
 for (const S of SIZES.filter(S => !process.env.WK_ONLY || S.tag.includes(process.env.WK_ONLY))) {
   if (process.env.WK_EVERY) S.every = +process.env.WK_EVERY;
   const ctx = await browser.newContext({ viewport: { width: S.w, height: S.h }, deviceScaleFactor: 2, hasTouch: true, isMobile: BR !== 'firefox', colorScheme: S.dark ? 'dark' : 'light' });
-  await ctx.addInitScript(s => { try { window.speechSynthesis && (window.speechSynthesis.speak = () => {}); } catch (e) {} if (window.name !== 'wk') { localStorage.setItem('bubu-english-v1', JSON.stringify(s)); window.name = 'wk'; } }, SAVE);
+  await ctx.addInitScript(s => { window.__adsiz = true; try { window.speechSynthesis && (window.speechSynthesis.speak = () => {}); } catch (e) {} if (window.name !== 'wk') { localStorage.setItem('bubu-english-v1', JSON.stringify(s)); window.name = 'wk'; } }, SAVE);
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', e => errs.push(String(e && e.message || e).slice(0, 200)));

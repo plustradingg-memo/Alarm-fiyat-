@@ -154,7 +154,7 @@ async function sayfayaSor(){
     const ws = new WebSocket(t.webSocketDebuggerUrl);
     try {
       return await sureli(new Promise((tamam, no) => {
-        ws.onopen = () => ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { returnByValue: true, expression: "document.readyState + ' · ana sayfa ' + (document.querySelector('#groups') ? 'var' : 'yok')" } }));
+        ws.onopen = () => ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { returnByValue: true, expression: "document.readyState + ' · ana sayfa ' + (document.querySelector('#groups') ? 'var' : document.querySelector('.rw-ok') ? 'yerine kullanıcı adı ekranı' : 'yok')" } }));
         ws.onmessage = m => { const v = JSON.parse(m.data); if (v.id === 1) tamam(v.result && v.result.result ? String(v.result.result.value) : m.data.slice(0, 200)); };
         ws.onerror = () => no(new Error('DevTools bağlantısı açılmadı'));
       }), 20000, 'sayfanın yanıtı');
@@ -216,10 +216,20 @@ try {
   const ctx = page.context();
   let homeOk = false;
   // Her turda açık sayfaların hepsine bakılır; ana sayfası gerçekten görünen sayfa seçilir (eski, silinmiş WebView'in boyutu sıfırdır).
-  const seen = p => Promise.race([p.locator('#groups').isVisible().catch(() => false), sleep(3000).then(() => false)]);
+  const gorunur = (p, sel) => Promise.race([p.locator(sel).first().isVisible().catch(() => false), sleep(3000).then(() => false)]);
+  const seen = p => gorunur(p, '#groups');
+  // Yeni kurulan oyunda ana sayfadan önce kullanıcı adı ekranı gelir: "Tamam" düğmesine çocuk gibi dokunulur, seçilen ad kaydedilmiş olmalı.
+  let adSorundu = false;
+  const adSec = async p => {
+    if (!(await gorunur(p, '.rw-ok'))) return;
+    if (!adSorundu){ adSorundu = true; await sleep(900); await shot('00-kullanici-adi'); }
+    await p.locator('.rw-ok').click({ timeout: 6000 }).catch(e => note('warning', 'ad ekranında Tamam: ' + e.message.split('\n')[0]));
+    await sleep(700);
+  };
   for (const end = Date.now() + 60000; Date.now() < end && !homeOk;){
     for (const p of [page, ...ctx.pages().filter(p => p !== page)]){
-      if (p.isClosed() || !(await seen(p))) continue;
+      if (p.isClosed()) continue;
+      if (!(await seen(p))){ await adSec(p); continue; }
       if (p !== page){ note('warning', `Android sayfayı yeniden kurdu (sistem yapılandırma değişikliği; uygulama süreci: ${(() => { try { return adb('shell', 'pidof', PKG).trim(); } catch (e) { return 'yok'; } })()}, açık sayfa: ${ctx.pages().length}); yeni sayfaya geçildi`); page = p; watch(page); }
       homeOk = true; break;
     }
@@ -238,6 +248,8 @@ try {
     catch (e2) { note('error', `yeniden yüklemede de görünmedi · hatalar: ${JSON.stringify(errors.slice(0, 8).map(e => e.m))}`); throw e2; }
   }
   await sleep(1500);
+  const ad = await page.evaluate(() => { try { return (JSON.parse(localStorage.getItem('bubu-english-v1') || '{}').race || {}).name || ''; } catch (e) { return ''; } }).catch(() => '');
+  check('ilk açılışta kullanıcı adı seçilir ve saklanır', adSorundu && /^\S+ \S+ [1-9]\d\d$/.test(ad), `ekran ${adSorundu ? 'geldi' : 'GELMEDİ'}, ad: ${ad || 'yok'}`);
   await shot('01-ana-sayfa');
 } catch (e) {
   if (dev) await shot('00-acilis-hatasi');
