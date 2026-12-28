@@ -114,6 +114,10 @@ const oynaGorunuyor = () => {
   }
   return satir >= 8;
 };
+const watch = p => {
+  p.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  p.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+};
 async function sayfayaSor(){
   const pid = adb('shell', 'pidof', PKG).trim().split(/\s+/)[0];
   adb('forward', 'tcp:9335', `localabstract:webview_devtools_remote_${pid}`);
@@ -175,10 +179,6 @@ try {
   adb('install', '-r', apk);
   launch();
   await sayfayaBaglan();
-  const watch = p => {
-    p.on('pageerror', e => errors.push('pageerror: ' + e.message));
-    p.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  };
   watch(page);
   const t0 = Date.now();
   // Android sistem yapılandırmasını değiştirince (emülatörde açılıştan kısa süre sonra oluyor) etkinliği baştan kurar:
@@ -243,31 +243,57 @@ await part('ses', async () => {
   check('ses paketi okunuyor ve çözülüyor', a.dur > 0.2, `${a.clips} klip, çekirdek paket ${a.mb} MB, “${a.name}” ${a.dur.toFixed(2)} sn`);
 });
 
+// Ekran kenarları: sayfanın bildiği güvenli alan, durum çubuğunu, çentiği ve gezinme çubuğunu örtmeli; üst çubuk da bu alanın altında başlamalı.
+// Pay: 1 CSS pikseli (ekran pikseline çevrilmiş). Android 14 emülatöründe sistem pencereyi çentiğin altına 126 px'e yerleştirip
+// çentiği 128 px bildirebiliyor (sistemin kendi yuvarlama farkı); 1 CSS pikselinden küçük bir fark ekranda görünmez.
+async function kenarlar(){
+  const l = await page.evaluate(() => ({ w: innerWidth, top: document.querySelector('.topbar').getBoundingClientRect().top })); l.env = await page.evaluate(safeArea);
+  const bars = systemBars(), win = await webviewWindow();
+  if (!bars.found || !win) return { olculdu: false, bars, win };
+  const k = win.width / l.w, pay = Math.max(1, k);             // k: ekran pikseli / CSS pikseli
+  const safeTop = win.screenY + l.env.t * k, safeBottom = win.screenY + win.height - l.env.b * k, barTop = win.screenY + l.top * k;
+  return { olculdu: true, bars, win, ust: safeTop >= bars.topEdge - pay && barTop >= bars.topEdge - pay, alt: safeBottom <= bars.bottomEdge + pay, altPay: bars.H - bars.bottomEdge,
+    info: `durum çubuğu+çentik ${bars.topEdge} px (${bars.src}), gezinme çubuğu ${bars.bottomEdge}/${bars.H} px · ${bars.cut} · WebView y=${win.screenY} h=${win.height} · güvenli alan ${Math.round(safeTop)}–${Math.round(safeBottom)} · üst çubuk ${Math.round(barTop)}` };
+}
+const cubukTani = () => {
+  try {
+    const d = adbBig('shell', 'dumpsys', 'window').split('\n').filter(l => /type=(navigationBars|statusBars) /.test(l)).map(l => l.trim().replace(/^.*?type=/, '').slice(0, 90));
+    const o = adb('shell', 'cmd', 'overlay', 'list').split('\n').filter(l => /navbar/.test(l)).map(l => l.trim().replace('com.android.internal.systemui.navbar.', ''));
+    return `mod ${adb('shell', 'settings', 'get', 'secure', 'navigation_mode').trim()} · ${o.join(', ')} · ${[...new Set(d)].slice(0, 8).join(' | ')} · ${focusLine()}`;
+  } catch (e) { return 'okunamadı: ' + e.message.split('\n')[0]; }
+};
+// Sistem ayarı değişince Android etkinliği baştan kurabilir: görünen sayfa hangisiyse ona geçilir.
+async function gorunenSayfa(sure = 30000){
+  for (const end = Date.now() + sure; Date.now() < end; await sleep(1000)){
+    for (const p of [page, ...page.context().pages().filter(p => p !== page)]){
+      if (p.isClosed()) continue;
+      const v = await Promise.race([p.evaluate(() => document.visibilityState === 'visible' && innerWidth > 0 && !!window.__bubu && !!document.querySelector('.topbar')).catch(() => false), sleep(3000).then(() => false)]);
+      if (v){ if (p !== page){ page = p; watch(p); } return true; }
+    }
+  }
+  return false;
+}
+
 // 3) Ekran: yatay taşma yok, üst çubuk görünür alanda
 await part('ekran', async () => {
   const l = await page.evaluate(() => ({ wide: document.scrollingElement.scrollWidth - innerWidth, w: innerWidth, h: innerHeight, top: document.querySelector('.topbar').getBoundingClientRect().top, safe: getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top') || '-' }));
   l.env = await page.evaluate(safeArea);
   check('ekran taşmıyor', l.wide <= 0, `${l.w}×${l.h}, üst çubuk y=${Math.round(l.top)}, env üst/alt=${l.env.t}/${l.env.b}, capacitor-üst=${l.safe}`);
-  // Ekran kenarları: sayfanın bildiği güvenli alan, durum çubuğunu, çentiği ve gezinme çubuğunu örtmeli; üst çubuk da bu alanın altında başlamalı.
-  let bars = systemBars(), win = await webviewWindow();
-  if (!bars.found || !win){ note('warning', `ekran kenarları ölçülemedi · çubuklar: ${bars.found} ${bars.raw} · WebView: ${JSON.stringify(win)}`); return; }
   // Sistem çubukları/çentik ölçümden hemen önce değiştiyse pencere yeniden yerleşene kadar birkaç kez yeniden ölçülür.
-  // Pay: 1 CSS pikseli (ekran pikseline çevrilmiş). Android 14 emülatöründe sistem pencereyi çentiğin altına 126 px'e yerleştirip
-  // çentiği 128 px bildirebiliyor (sistemin kendi yuvarlama farkı); 1 CSS pikselinden küçük bir fark ekranda görünmez.
-  const tol = () => Math.max(1, win.width / l.w);
-  const fits = () => { const k = win.width / l.w, t = tol(); return win.screenY + l.env.t * k >= bars.topEdge - t && win.screenY + l.top * k >= bars.topEdge - t && win.screenY + win.height - l.env.b * k <= bars.bottomEdge + t; };
-  for (let n = 1; n <= 3 && !fits(); n++){
-    const was = `üst kenar ${bars.topEdge}, WebView y=${win.screenY}`;
-    await sleep(4000);
-    Object.assign(l, await page.evaluate(() => ({ w: innerWidth, top: document.querySelector('.topbar').getBoundingClientRect().top }))); l.env = await page.evaluate(safeArea);
-    bars = systemBars(); win = await webviewWindow() || win;
-    note('warning', `ekran kenarı ${n}. yeniden ölçüm (${was} → üst kenar ${bars.topEdge}, WebView y=${win.screenY})`);
+  let o = await kenarlar();
+  if (!o.olculdu){ note('warning', `ekran kenarları ölçülemedi · çubuklar: ${o.bars.found} ${o.bars.raw} · WebView: ${JSON.stringify(o.win)}`); return; }
+  for (let n = 1; n <= 3 && !(o.ust && o.alt); n++){
+    const was = o.info; await sleep(4000); const y = await kenarlar(); if (y.olculdu) o = y;
+    note('warning', `ekran kenarı ${n}. yeniden ölçüm (önce: ${was.slice(0, 90)}) · şimdi: ${o.info.slice(0, 90)}`);
   }
-  const k = win.width / l.w;                                   // ekran pikseli / CSS pikseli
-  const safeTop = win.screenY + l.env.t * k, safeBottom = win.screenY + win.height - l.env.b * k, barTop = win.screenY + l.top * k;
-  const info = `durum çubuğu+çentik ${bars.topEdge} px (${bars.src}), gezinme çubuğu ${bars.bottomEdge}/${bars.H} px · ${bars.cut} · WebView y=${win.screenY} h=${win.height} · güvenli alan ${Math.round(safeTop)}–${Math.round(safeBottom)} · üst çubuk ${Math.round(barTop)}`;
-  check('üstte içerik durum çubuğunun ve çentiğin altında kalmıyor', safeTop >= bars.topEdge - tol() && barTop >= bars.topEdge - tol(), info);
-  check('altta güvenli alan gezinme çubuğunu örtüyor', safeBottom <= bars.bottomEdge + tol(), info);
+  if (!(o.ust && o.alt)){
+    note('warning', 'sistem çubukları: ' + cubukTani());
+    // Oyun mu geç kaldı, sistem kaydı mı eski? Arka plana gidip dönünce ikisi de tazelenir.
+    adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); await sleep(2000); launch(); await sleep(4000); await gorunenSayfa();
+    const y = await kenarlar(); note('warning', `arka plandan dönünce: ${y.olculdu ? (y.ust && y.alt ? 'uyuyor' : 'yine uymuyor') + ' · ' + y.info : 'ölçülemedi'}`);
+  }
+  check('üstte içerik durum çubuğunun ve çentiğin altında kalmıyor', o.ust, o.info);
+  check('altta güvenli alan gezinme çubuğunu örtüyor', o.alt, o.info);
 });
 
 // 4) Konu yolu ve bir durak
@@ -358,6 +384,30 @@ await part('kayıt yedeği', async () => {
 await part('sayaç emülatörde kapalı', async () => {
   const r = await page.evaluate(() => ({ cihaz: !!(window.NiniCihaz && window.NiniCihaz.test && window.NiniCihaz.test()), gonderilen: window.__bubu.sayac.sent.length }));
   check('emülatör test cihazı sayılıyor, sayaç gönderilmiyor', r.cihaz && r.gonderilen === 0, JSON.stringify(r));
+});
+
+// 6c) Gezinme çubuğu: üç düğmeli çubuk kaydırma çizgisinden yüksektir. Oyun açıkken tür değişse de içerik çubuğun altında kalmamalı.
+await part('gezinme çubuğu türü', async () => {
+  const N = 'com.android.internal.systemui.navbar.', liste = () => adb('shell', 'cmd', 'overlay', 'list');
+  const l0 = liste(), turler = ['threebutton', 'gestural'].filter(t => l0.includes(N + t));
+  if (turler.length < 2){ note('warning', 'gezinme çubuğu türleri bu sistemde yok: ' + cubukTani()); return; }
+  await page.evaluate(() => window.__bubu.go('home'));
+  const olcum = {};
+  for (const t of turler){
+    adb('shell', 'cmd', 'overlay', 'enable-exclusive', '--category', N + t); await sleep(4000);
+    let o = null;
+    for (const end = Date.now() + 40000; Date.now() < end; await sleep(2000)){
+      if (!(await gorunenSayfa(15000))) continue;
+      const y = await kenarlar(); if (!y.olculdu) continue;
+      o = y; if (o.ust && o.alt && (t === 'threebutton' ? o.altPay > 100 : o.altPay < 100)) break;
+    }
+    olcum[t] = o;
+    await shot('08-cubuk-' + t);
+    check(`${t === 'threebutton' ? 'üç düğmeli' : 'kaydırmalı'} gezinme çubuğunda içerik çubuğun altında kalmıyor`, !!o && o.ust && o.alt, o ? o.info : 'ölçülemedi · ' + cubukTani());
+    if (!(o && o.ust && o.alt)) note('warning', 'sistem çubukları: ' + cubukTani());
+  }
+  const a = olcum.threebutton, b = olcum.gestural;
+  if (a && b && a.altPay === b.altPay) note('warning', `gezinme çubuğunun yüksekliği türle değişmedi (${a.altPay} px): ` + cubukTani());
 });
 
 // 7) Evcil dost ve uyku masalları kitaplığı (görüntü için)

@@ -17,8 +17,9 @@ on:
       # Mağaza bilgileri ve görselleri uygulamayı değiştirmez
       - '!ingilizce-oyun/mobil/appstore-*'
       - '!ingilizce-oyun/mobil/magaza-gorselleri/**'
-      # Yalnızca denetim betiği: bubu-ios-ac.yml dener
+      # Yalnızca denetim betikleri: bubu-ios-ac.yml ve bubu-android-ac.yml dener
       - '!ingilizce-oyun/mobil/ios-sim-check.py'
+      - '!ingilizce-oyun/mobil/emulator-check.mjs'
       - '.github/workflows/bubu-mobil.yml'
   workflow_dispatch:
 
