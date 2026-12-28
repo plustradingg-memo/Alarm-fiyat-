@@ -1995,7 +1995,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.equal(played.length, 5); assert.equal(played[0], 'breakfast'); assert.equal(played[4], 'sleep'); assert.equal(new Set(played).size, 5, 'bir günde aynı etkinlik iki kez gelmez: ' + played);
       const st = await store(pp);
       assert.equal(st.pet.kind, 'kitten'); assert.equal(st.pet.day, 2); assert.equal(st.pet.days, 1); assert.equal(st.pet.step, 0);
-      assert.ok(await pp.$eval('#pet', e => e.classList.contains('stage-kid')), 'bir günden sonra büyümüş olmalı');
+      assert.ok(await pp.$eval('#pet', e => e.classList.contains('stage-baby') && parseFloat(e.style.getPropertyValue('--grow')) > .78), 'bir günden sonra biraz büyümüş, hâlâ bebek olmalı');
       assert.equal(st.stars, OLD_SAVE.stars, 'hayvan yıldız/sandık ekonomisini değiştirmez');
       const sp = await spoken(pp);
       assert.ok(sp.length > 20 && sp.every(x => x.lang.startsWith('en')), 'yalnızca İngilizce konuşulmalı');
@@ -2031,8 +2031,8 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         await tap(lp, '[data-act="pet"]'); await lp.waitForSelector('.pet-scene.bedroom'); await lp.waitForTimeout(500);
         assert.equal(await lp.locator('[data-act="morning"]').count(), 0, 'bugün güneş çıkmaz');
         await tap(lp, '#pals'); await waitFor(lp, '#adopt'); await lp.waitForTimeout(2500);
-        assert.match(await lp.getAttribute('.adopt-card[data-kind="puppy"]', 'aria-label'), /1 yaşında, yavru, bugün uyudu/);
-        assert.match(await lp.textContent('.adopt-card[data-kind="puppy"] .adopt-info'), /1 yaşında\s*Yavru/);
+        assert.match(await lp.getAttribute('.adopt-card[data-kind="puppy"]', 'aria-label'), /1 yaşında, bebek, bugün uyudu/);
+        assert.match(await lp.textContent('.adopt-card[data-kind="puppy"] .adopt-info'), /1 yaşında\s*Bebek/);
         // uyuyan dost kartta yatağındadır, gözü kapalıdır; uyanık dostun gözü açıktır
         const goz = k => lp.$eval(`.adopt-card[data-kind="${k}"]`, c => ({ yatak: !!c.querySelector('.nap-back') && !!c.querySelector('.nap-front'), acik: getComputedStyle(c.querySelector('.eyes-open')).display !== 'none', kapali: getComputedStyle(c.querySelector('.eyes-closed')).display !== 'none' }));
         assert.deepEqual(await goz('puppy'), { yatak: true, acik: false, kapali: true });
@@ -2058,6 +2058,20 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         assert.deepEqual(lp.__errors, []);
       }, 'pet');
       await lp.context().close();
+    }
+    {
+      const yas = { puppy: 4, kitten: 5, budgie: 10, duckling: 11, pony: 17, hamster: 18 }, pets = {};
+      for (const k in yas) pets[k] = { day: yas[k] + 1, step: 0, days: yas[k], cnt: {}, pick: null, outfit: [], muddy: false, pj: false, style: [] };
+      const yp = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'bunny', day: 41, step: 0, days: 40, v: 3, pets } } });
+      await step('dost yaşları: 0–4 bebek, 5–10 çocuk, 11–17 genç, 18 ve üstü yetişkin; her yaşta biraz uzar', async () => {
+        await tap(yp, '[data-act="pet"]'); await waitFor(yp, '.pet-scene.room'); await yp.waitForTimeout(500); await tap(yp, '.act-bar [data-act="petback"]'); await waitFor(yp, '#adopt'); await yp.waitForTimeout(500);
+        const k = await yp.$$eval('.adopt-card', c => Object.fromEntries(c.map(e => [e.dataset.kind, e.querySelector('.ad-chip').textContent])));
+        assert.deepEqual(k, { puppy: 'Bebek', kitten: 'Çocuk', bunny: 'Yetişkin', budgie: 'Çocuk', duckling: 'Genç', pony: 'Genç', hamster: 'Yetişkin' });
+        const boy = await yp.$$eval('.adopt-card', c => Object.fromEntries(c.map(e => [e.dataset.kind, parseFloat(getComputedStyle(e).getPropertyValue('--ag'))])));
+        const s = ['puppy', 'kitten', 'budgie', 'duckling', 'pony', 'hamster'].map(x => boy[x]); assert.deepEqual(s, s.slice().sort((a, b) => a - b)); assert.equal(boy.bunny, 1);
+        assert.deepEqual(yp.__errors, []);
+      }, 'pet');
+      await yp.context().close();
     }
     {
       const rp = await openPage(browser, { save: { ...OLD_SAVE, pet: { kind: 'puppy', day: 3, step: 3, days: 2, v: 3 } } });

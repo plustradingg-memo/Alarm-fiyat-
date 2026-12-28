@@ -24,6 +24,12 @@
 - **Bu denetimde yeniden kesilen 3 ses:** /j/ (bazen "d" ile karışıyordu, "juice" kelimesinden), /u/ (çok kısaydı, "Bus!" kelimesinden), /th/ (bazen "f" ile karışıyordu, "birthday", "three" ve "healthy" kelimelerindeki th'den; hâlâ en zayıfı bu: 24 ortamın hepsinde doğru, ortalama %88). Diğer kayıtlar bayt bayt aynı kaldı.
 - **Bekleyen:** Okuma 3 (sh, ch, th) ve Okuma 4 (c, j, w, y, x, o, u) "Oyna" sırasına, quize ve seviye yüzdesine henüz girmiyor (`OKUMA_ZOR` listesi). Artık sesler engel değil; liste boşaltılınca oynayan çocukların seviye yüzdesi de değişeceği için önce kullanıcıya sorulur.
 
+## Dostların yaş dönemleri (28.12.2026, mağazaya henüz gitmedi)
+
+- **Kural (sahibi verdi):** 0–4 bebek, 5–10 çocuk, 11–17 genç, 18 ve üstü yetişkin (`PET_AGES`). “11-18 genç, 18-40 yetişkin” denmişti; 18 yaş yetişkin sayıldı, 40'tan sonra da yetişkin kalır. Eskiden 1 yavru, 2 genç, 3 yetişkindi.
+- **Boy:** her yaşta azıcık uzar, 18 yaşında tamamlanır (`petTall`). “Look! I'm bigger!” ilk yaş gününde ve 5, 11, 18 yaşlarında söylenir.
+- **Eski kayıtlar:** yaşlar aynen durur, yalnızca adı değişir (3 yaşındaki “Yetişkin” artık “Bebek”).
+
 ## Uyuyan dostlar yatağında (28.12.2026, mağazaya henüz gitmedi)
 
 - **İstek:** “Uyuyanlar yatakta ve gözleri kapalı olursa daha inandırıcı olur.” Dostlar sayfasında “yarın uyanır” yazan dost gözü açık oturuyordu.
