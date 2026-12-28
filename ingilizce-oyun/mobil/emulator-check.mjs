@@ -21,16 +21,29 @@ const note = (level, msg) => console.log(`::${level} title=Emülatör${level ===
 const check = (name, ok, info = '') => { results.push({ name, ok, info }); if (!ok) note('error', `✗ ${name}${info ? ' — ' + info : ''}`); else console.log(`✓ ${name}${info ? ' — ' + info : ''}`); };
 // Bir bölüm çökerse öbürleri yine çalışsın; çöküş nedeni not olarak yazılır.
 // Sayfa beklenmedik biçimde kapandıysa Android'in kendi kapanış kaydı da yazılır (çökme mi, bellek mi, etkinlik mi yeniden kuruldu?).
-let kapandi = false;
+let kapandi = false, surec = '';
 const part = async (name, fn) => {
   try { await fn(); }
   catch (e) {
     const ne = e && e.message ? e.message.split('\n')[0] : String(e);
-    if (/closed|crashed/i.test(ne) && !kapandi){ kapandi = true; note('error', `sayfa kapandı (${name}) · ${focusLine()}`); whyClosed(); }
+    if (/closed|crashed/i.test(ne) && !kapandi){
+      kapandi = true;
+      let simdi = ''; try { simdi = adb('shell', 'pidof', PKG).trim(); } catch (e2) {}
+      // Aynı süreç yaşıyor ve yeni bir sayfa görünüyorsa oyun kapanmadı: Android etkinliği baştan kurdu (sistem ayarı değişince olur). Bölüm yeni sayfada yinelenir.
+      if (simdi && simdi === surec && await gorunenSayfa()){
+        note('warning', `Android sayfayı yeniden kurdu (${name}); süreç aynı (${simdi}), bölüm yeni sayfada yineleniyor`);
+        try { await fn(); return; } catch (e2) { check(name + ' (yeniden kurulan sayfada çöktü)', false, e2.message.split('\n')[0]); return; }
+      }
+      note('error', `sayfa kapandı (${name}) · süreç ${surec || '?'} → ${simdi || 'yok'} · ${focusLine()}`); whyClosed();
+    }
     check(name + ' (çöktü)', false, ne);
   }
 };
-const focusLine = () => { try { return (adb('shell', 'dumpsys', 'window').split('\n').find(l => /mCurrentFocus/.test(l)) || '').trim(); } catch (e) { return 'odak okunamadı'; } };
+// "dumpsys window" en başa sistemdeki son donmanın (ANR) eski pencere kaydını koyar: şimdiki durum ondan sonra gelir.
+const pencere = () => { const d = execFileSync('adb', ['shell', 'dumpsys', 'window'], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 << 20 }); return d.slice(Math.max(0, d.lastIndexOf('WINDOW MANAGER POLICY STATE'))); };
+// Emülatörde donan ya da çöken uygulamalar (olay günlüğünden): "am_anr" ve "am_crash" satırları
+const donanlar = () => { try { return execFileSync('adb', ['logcat', '-b', 'events', '-d', '-v', 'brief'], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 << 20 }).split('\n').filter(l => /am_anr|am_crash/.test(l)).map(l => (/am_anr/.test(l) ? 'dondu: ' : 'çöktü: ') + l.replace(/^.*?:\s*/, '').slice(0, 170)); } catch (e) { return ['okunamadı: ' + e.message.split('\n')[0]]; } };
+const focusLine = () => { try { return (pencere().split('\n').find(l => /mCurrentFocus/.test(l)) || '').trim(); } catch (e) { return 'odak okunamadı'; } };
 const resumed = () => (adb('shell', 'dumpsys', 'activity', 'activities').split('\n').find(l => /mResumedActivity|topResumedActivity/.test(l)) || '').trim();
 const launch = () => adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`);
 // Uygulama kapanırsa nedeni: Android 11+ kapanış kaydı (çökme, yerel çökme, bellek, donma) ve çökme günlüğü.
@@ -46,7 +59,7 @@ const whyClosed = () => {
 
 // Ekran kenarları: sistem çubuklarının ve çentiğin ekrandaki yeri (Android'in pencere kaydından, ekran pikseli).
 function systemBars(){
-  const d = adbBig('shell', 'dumpsys', 'window');
+  const d = pencere();
   const lines = d.split('\n');
   // Ekranın şu anki geçerli durumu: InsetsStateController altındaki InsetsState (Control map'e kadar).
   const s0 = lines.findIndex(l => /InsetsStateController/.test(l));
@@ -125,7 +138,7 @@ const oynaGorunuyor = () => {
 };
 const watch = p => {
   p.on('pageerror', e => errors.push('pageerror: ' + e.message));
-  p.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  p.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text() + (m.location() && m.location().url ? ' · ' + m.location().url : '')); });
 };
 async function sayfayaSor(){
   const pid = adb('shell', 'pidof', PKG).trim().split(/\s+/)[0];
@@ -149,12 +162,13 @@ async function sayfayaBaglan(){
     try {
       const wv = await sureli(dev.webView({ pkg: PKG }, { timeout: 40000 }), 50000, 'WebView');
       page = await sureli(wv.page(), 40000, 'sayfa bağlantısı');
+      surec = adb('shell', 'pidof', PKG).trim();
       return;
     } catch (e) {
       let gorunur = false, yanit;
       try { gorunur = oynaGorunuyor(); } catch (e2) { note('warning', 'ekran okunamadı: ' + e2.message.split('\n')[0]); }
       try { yanit = await sayfayaSor(); } catch (e2) { yanit = e2.message.split('\n')[0]; }
-      note('warning', `WebView bağlantısı ${k}. deneme olmadı: ${e.message.split('\n')[0]} · ekranda Oyna düğmesi ${gorunur ? 'VAR' : 'YOK'} · sayfaya doğrudan sorulunca: ${yanit}`);
+      note('warning', `WebView bağlantısı ${k}. deneme olmadı: ${e.message.split('\n')[0]} · ekranda Oyna düğmesi ${gorunur ? 'VAR' : 'YOK'} · sayfaya doğrudan sorulunca: ${yanit} · ${focusLine()} · ${donanlar().join(' | ') || 'donan yok'}`);
       // Ne ekranda görünüyor ne yanıt veriyor: bu, aracın değil uygulamanın takılmasıdır; gizlenmez.
       if (!gorunur && !/ana sayfa var/.test(yanit)){ check(`${k}. açılışta ana sayfa geldi`, false, `${yanit} · ${focusLine()}`); whyClosed(); }
     }
@@ -185,6 +199,9 @@ try {
     }
     else note('notice', 'yapay çentik bu sistemde yok');
   } catch (e) { note('warning', 'yapay çentik açılamadı: ' + e.message.split('\n')[0]); }
+  // Emülatörün kendi uygulamaları (ana ekran, sistem arayüzü) açılışta donabiliyor; onların "yanıt vermiyor" penceresi oyunun önüne geçmesin.
+  adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
+  const once = donanlar(); if (once.length) note('notice', 'oyun kurulmadan önce emülatörde donan/çöken: ' + once.join(' | '));
   adb('install', '-r', apk);
   launch();
   await sayfayaBaglan();
@@ -266,7 +283,7 @@ async function kenarlar(){
 }
 const cubukTani = () => {
   try {
-    const d = adbBig('shell', 'dumpsys', 'window').split('\n').filter(l => /type=(navigationBars|statusBars) /.test(l)).map(l => l.trim().replace(/^.*?type=/, '').slice(0, 90));
+    const d = pencere().split('\n').filter(l => /type=(navigationBars|statusBars) /.test(l)).map(l => l.trim().replace(/^.*?type=/, '').slice(0, 90));
     const o = adb('shell', 'cmd', 'overlay', 'list').split('\n').filter(l => /navbar/.test(l)).map(l => l.trim().replace('com.android.internal.systemui.navbar.', ''));
     return `mod ${adb('shell', 'settings', 'get', 'secure', 'navigation_mode').trim()} · ${o.join(', ')} · ${[...new Set(d)].slice(0, 8).join(' | ')} · ${focusLine()}`;
   } catch (e) { return 'okunamadı: ' + e.message.split('\n')[0]; }
@@ -425,6 +442,9 @@ await part('ekran görüntüleri', async () => {
   await page.evaluate(() => window.__bubu.go('group', 'bedtime')); await sleep(1500); await shot('06-uyku-masallari');
 });
 
+const don = donanlar();
+if (don.length) note('notice', 'emülatörde donan/çöken: ' + don.join(' | '));
+check('oyun hiç donmadı ve çökmedi', !don.some(l => l.includes(PKG) || /^okunamadı/.test(l)), don.filter(l => l.includes(PKG) || /^okunamadı/.test(l)).join(' | '));
 check('hiç sayfa hatası yok', errors.length === 0, errors.slice(0, 3).join(' | '));
 try { await dev.close(); } catch (e) {}
 const bad = results.filter(r => !r.ok).length;
