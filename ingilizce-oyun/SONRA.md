@@ -27,6 +27,7 @@
 ## Sürüm 1.2.2 (27.12.2026)
 
 - **İçinde:** 1.2.1'in hepsi (yeni j, u, th sesleri; yavaş telefonda durağın kendi kendine kapanması düzeltmesi) ve isimsiz süre / çıkış ekranı ölçümü. Kullanıcı “1.2.2'yi gönder” dedi.
+- **Derleme 7 (28.12.2026):** Apple'ın “SDK version issue” (ITMS-90725) uyarısı için iPhone paketi Xcode 27 / iOS 27 SDK ile derlendi; içerik derleme 6 ile aynı. Xcode 27 ile derlenen uygulama `mobil/ios-sim-check.py` ile iPhone'da iOS 27 ve 26, iPad'de iOS 26 simülatöründe açıldı. ITMS-90984 (Vision Pro) yalnızca bilgi, çocuk uygulamaları orada desteklenmiyor.
 - **Sıra:** App Store'a 1.2.0 onaylanınca 1.2.1 yerine doğrudan 1.2.2 gider. Google Play'e 1.2.1 yayına girince gider.
 - **Mağaza beyanları değişmez:** İkisi de zaten beyan edilen “uygulama etkileşimleri” (Google) / “Product Interaction” (Apple) altındadır, amaç analiz, kimliğe bağlı değil.
 

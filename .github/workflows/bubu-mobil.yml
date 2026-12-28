@@ -204,15 +204,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - ad: iOS 27
+          # Hafif cihazlar: GitHub'ın 3 çekirdekli Mac'inde büyük ekranlı simülatörler açılışta takılıyor
+          - ad: iPhone iOS 27
             makine: xcode-27
-            cihazlar: '"iPhone 18 Pro Max" "iPad Pro 13" "iPhone Duo"'
+            cihazlar: '"iPhone 17e|iPhone 17"'
+          - ad: iPad iOS 27
+            makine: xcode-27
+            cihazlar: '"iPad mini|iPad (A16)|iPad Air 11|iPad"'
           - ad: iOS 26
             makine: macos-26
-            cihazlar: '"iPhone 17 Pro Max" "iPad Pro 13"'
+            cihazlar: '"iPhone 17e|iPhone 17" "iPad mini|iPad (A16)|iPad Air 11|iPad"'
     name: ios-ac (${{ matrix.ad }})
     runs-on: ${{ matrix.makine }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
 
@@ -222,7 +226,9 @@ jobs:
           path: app
 
       - name: Simülatörlerde aç
-        timeout-minutes: 22
+        timeout-minutes: 42
+        env:
+          SURE: 2160
         run: |
           tar -C app -xzf app/App.app.tgz
           python3 ingilizce-oyun/mobil/ios-sim-check.py app/App.app "$RUNNER_TEMP/ios-shots" ${{ matrix.cihazlar }}
@@ -231,7 +237,7 @@ jobs:
         if: always()
         timeout-minutes: 3
         with:
-          name: nini-ios-ekranlar-${{ matrix.makine }}
+          name: nini-ios-ekranlar-${{ strategy.job-index }}
           overwrite: true
           path: ${{ runner.temp }}/ios-shots
           retention-days: 14

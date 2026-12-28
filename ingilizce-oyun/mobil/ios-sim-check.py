@@ -103,7 +103,8 @@ CI = os.environ.get('GITHUB_ACTIONS') == 'true'
 EVRE = 0            # 0: yalnızca Mac'in kendi işleri · 1: simülatör açıldı, oradaki gürültücüler de
 GORULEN, YAZILAN, ONDE = {}, set(), set()
 # Mac'in kendi arka plan işleri (çökme kaydı tutan ReportCrash'a dokunulmaz: denetim ona bakıyor)
-MAC_SUS = re.compile(r'(spindump|mds|mds_stores|mdworker\w*|mdbulkimport|searchd|Spotlight|siri\w*|Siri AI|assistant\w*|BackgroundShortcutRunner|warmd|SetStoreUpdateService|triald\w*|ams\w+|'
+# mds (Spotlight) durdurulmaz: CoreSimulator ekran görüntüsünde ve kurulumda "CSBackupSetItemExcluded" ile onu bekleyip takılıyor
+MAC_SUS = re.compile(r'(spindump|searchd|Spotlight|siri\w*|Siri AI|assistant\w*|BackgroundShortcutRunner|warmd|SetStoreUpdateService|triald\w*|ams\w+|'
     r'photo\w+d|mediaanalysisd.*|suggestd|duetexpertd|parsec.*|knowledgeconstructiond|intelligence\w+|generativeexperiences\w*|modelcatalog\w*|routined|chronod|weatherd|newsd|'
     r'findmylocateagent|ScreenSharingSubscriber|softwareupdated|ScreenTimeAgent|UsageTrackingAgent|tipsd|homed|cloudd|bird)', re.I)
 # diagnosticd durdurulmaz: kayıt gönderen her süreç (ekran, kurulum) onu bekleyip takılıyor
