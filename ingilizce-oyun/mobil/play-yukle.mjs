@@ -34,8 +34,10 @@ async function token(){
 }
 const TOK = await token();
 const BASE = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/' + PKG;
-async function api(method, url, body, type){
+async function api(method, url, body, type, n = 0){
   const r = await fetch(url.startsWith('http') ? url : BASE + url, { method, headers: { authorization: 'Bearer ' + TOK, ...(body ? { 'content-type': type || 'application/json' } : {}) }, body: body ? (type ? body : JSON.stringify(body)) : undefined });
+  // Google bir an yanıt vermezse (503 gibi) beklenip yeniden denenir. POST denenmez: aynı görsel iki kez yüklenmesin, gönderim iki kez yapılmasın.
+  if ((r.status === 429 || r.status >= 500) && method !== 'POST' && n < 4){ console.log(`Google ${r.status} verdi, yeniden deneniyor (${n + 1})`); await new Promise(res => setTimeout(res, 3000 * (n + 1))); return api(method, url, body, type, n + 1); }
   const txt = await r.text(); let j = {}; try { j = txt ? JSON.parse(txt) : {}; } catch (e) { j = { error: { message: txt.slice(0, 300) } }; }
   if (!r.ok) throw new Error(`${method} ${url.split('?')[0].replace(BASE, '')} → ${r.status} ${(j.error && j.error.message) || ''}`);
   return j;
