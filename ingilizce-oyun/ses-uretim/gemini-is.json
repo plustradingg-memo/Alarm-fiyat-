@@ -5,27 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9346,
-   "k": "What can a rabbit do?",
-   "t": "What can a rabbit do?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9347,
-   "k": "I have a bike. What can I do?",
-   "t": "I have a bike. What can I do?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9348,
-   "k": "I have a crayon. What can I do?",
-   "t": "I have a crayon. What can I do?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
    "n": 9349,
    "k": "Who has a crown?",
    "t": "Who has a crown?",
@@ -594,6 +573,22 @@
    "n": 9343,
    "k": "On the beach!",
    "t": "On the beach!",
+   "stil": "nini",
+   "paket": "more4",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9346,
+   "k": "What can a rabbit do?",
+   "t": "What can a rabbit do?",
+   "stil": "nini",
+   "paket": "more4",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9348,
+   "k": "I have a crayon. What can I do?",
+   "t": "I have a crayon. What can I do?",
    "stil": "nini",
    "paket": "more4",
    "ucretsiz_deneme": 1
