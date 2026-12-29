@@ -5,69 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9349,
-   "k": "Who has a crown?",
-   "t": "Who has a crown?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9350,
-   "k": "Who has a ship?",
-   "t": "Who has a ship?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9351,
-   "k": "Who is very big?",
-   "t": "Who is very big?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9352,
-   "k": "Who has a hat?",
-   "t": "Who has a hat?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9353,
-   "k": "At the zoo!",
-   "t": "At the zoo!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9354,
-   "k": "Where is the plane?",
-   "t": "Where is the plane?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9355,
-   "k": "Where is the sand?",
-   "t": "Where is the sand?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9356,
-   "k": "Where are the trees?",
-   "t": "Where are the trees?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9357,
-   "k": "fly",
-   "t": "fly",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
    "n": 9358,
    "k": "Fly!",
    "t": "Fly!",
@@ -589,6 +526,14 @@
    "n": 9348,
    "k": "I have a crayon. What can I do?",
    "t": "I have a crayon. What can I do?",
+   "stil": "nini",
+   "paket": "more4",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9351,
+   "k": "Who is very big?",
+   "t": "Who is very big?",
    "stil": "nini",
    "paket": "more4",
    "ucretsiz_deneme": 1
