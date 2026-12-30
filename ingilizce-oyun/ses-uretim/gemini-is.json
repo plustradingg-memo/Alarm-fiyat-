@@ -5,97 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9361,
-   "k": "Hop!",
-   "t": "Hop!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9362,
-   "k": "Who can hop?",
-   "t": "Who can hop?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9363,
-   "k": "draw",
-   "t": "draw",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9364,
-   "k": "Draw!",
-   "t": "Draw!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9365,
-   "k": "Who can draw?",
-   "t": "Who can draw?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9366,
-   "k": "kick",
-   "t": "kick",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9367,
-   "k": "Kick!",
-   "t": "Kick!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9368,
-   "k": "Who can kick?",
-   "t": "Who can kick?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9369,
-   "k": "throw",
-   "t": "throw",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9370,
-   "k": "Throw!",
-   "t": "Throw!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9371,
-   "k": "Who can throw?",
-   "t": "Who can throw?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9372,
-   "k": "catch",
-   "t": "catch",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9373,
-   "k": "Catch!",
-   "t": "Catch!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
    "n": 9374,
    "k": "Who can catch?",
    "t": "Who can catch?",
@@ -513,6 +422,14 @@
    "n": 9351,
    "k": "Who is very big?",
    "t": "Who is very big?",
+   "stil": "nini",
+   "paket": "more4",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9361,
+   "k": "Hop!",
+   "t": "Hop!",
    "stil": "nini",
    "paket": "more4",
    "ucretsiz_deneme": 1
