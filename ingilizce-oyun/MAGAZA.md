@@ -105,7 +105,8 @@ Bu belge, uygulamanın mağazalara çıkması için neyin hazır olduğunu, seni
 - Bana “yeni sürüm çıkar” demen yeterli: numarayı artırırım, gönderince iş akışı kendiliğinden çalışır, Android paketi hazırlanır ve iOS TestFlight'a gider.
 - İş akışı dosyası değişince yalnızca deneme yapılır (geçici anahtarla, hiçbir yere yüklenmez).
 - Google'ın kararı “Nini Google Play yükleme” → **kontrol** ile görülür: `kanal production inceleme: … yayında / incelemede / REDDEDİLDİ`. Apple'ınki “Nini App Store bilgileri” → **durum**.
-- App Store aynı anda tek sürümü inceler: yeni sürüm (**guncelle**) ancak öncekinin onayından sonra gönderilir.
+- App Store aynı anda tek sürümü inceler: yeni sürüm (**guncelle**) ancak öncekinin onayından sonra gönderilir. Beklemeden göndermek gerekirse **geri-cek-guncelle**: incelemede bekleyen eski sürümü geri çeker, yenisini gönderir (yayındaki sürüme dokunmaz).
+- **Önce kendi iPhone'unda dene (TestFlight):** her yükleme TestFlight'a da düşer. “Nini App Store bilgileri” → **testflight** işlemi bir kişiyi deneme grubuna ekler (e-posta girdisi kayıtlara yazılmaz). Kişi App Store Connect ekibindeyse iç denemeye girer ve Apple incelemesi beklemez; değilse dış denemeye girer, Apple paketi bir kez deneme incelemesinden geçirir. iPhone'da **TestFlight** uygulaması aynı Apple hesabıyla açılır, paket orada görünür. Mağazaya göndermeden önce ses ve ilk açılış burada denenir.
 
 ## Mağaza metinleri
 
@@ -245,6 +246,9 @@ Google Play:
 - **Sürüm numarası:** `mobil/surum.json`. İş akışı Android'e `-PbubuVersionCode`/`-PbubuVersionName`, iOS'a `CURRENT_PROJECT_VERSION`/`MARKETING_VERSION` olarak verir. Elle derlemede varsayılan 1 / 1.0.
 - **Oyun değişince paketi güncellemek:** `cd mobil && npm run sync`. Bu komut oyun dosyalarını `www/`'ye toplar, Android ve iOS projesine kopyalar. Otomatik derleme bunu kendisi yapar.
 - **Simgeleri yeniden üretmek:** `cd mobil && npm run icons`
+- **iPhone'da ses dosyaları (31 Aralık 2026):** Capacitor'ın iPhone kabuğu yerel `mp3` dosyalarını durum kodu olmadan verir; sayfada `fetch` sonucu `status 0`, `ok false` görünür (Android'de 200). Uygulama bunu `fileBuf()` ile kabul eder, dosyanın boyutunu `audio/us.json` içindeki boyutla doğrular, olmazsa `XMLHttpRequest` ile yeniden dener. 1.2.0, 1.2.2 ve 1.3.0 iPhone sürümlerinde Nini'nin kayıtları bu yüzden hiç yüklenmiyordu (yalnızca üretilen dokunma sesleri çıkıyordu); 1.3.1'de düzeldi. Ses dosyası okuyan her yeni kod `fileBuf()` kullanmalı, `r.ok` denetimi yapmamalı.
+- **Ses denemeleri:** iPhone denemesi (`mobil/ios-sim-check.py`) paketin içinde ölçer: 44 ses paketinin hepsi geliyor ve iPhone'un çözücüsü açıyor mu, çalan sesin dalgası, ekrana dokunmadan konuşma olmaması, yüklenmeyen resim ve yazı tipi, sayfa hatası. Android denemesi (`mobil/emulator-check.mjs`) çalan sesi ad seçildikten sonra ve arka plandan dönünce ölçer. Tarayıcı testinde (`test/e2e.mjs`, ses grubu) iPhone kabuğunun durum 0 yanıtı taklit edilir. Bir sürüm bu ölçümler geçmeden mağazaya gönderilmez.
+- **Nini ilk dokunuştan önce konuşmaz:** ses yolu ilk dokunuşla açılır (`touched`). Telefon sesi keserse ya da ses yolunun saati durursa uygulama yolu kendisi yeniden kurar (`acReady`).
 - **Mağaza sürümünde kapalı olanlar:** Service worker, “Ana ekrana ekle”, ses paketi indirme. Hepsi zaten uygulamanın içinde.
 
 ## İsimsiz kullanım sayıları (14 Aralık 2026)
