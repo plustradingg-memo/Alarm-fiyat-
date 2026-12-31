@@ -241,6 +241,42 @@ def kayitlar(u):
         except Exception: pass
     return sorted(e)
 
+# Ses denetimi (31.12.2026: iPhone'da hiç ses yoktu; iPhone kabuğu .mp3 dosyasını durum kodu olmadan (0) veriyor, oyun da onu bozuk sayıyordu).
+# Yalnızca simülatördeki kopyaya küçük bir betik eklenir: ilk ekranda "yeniden dinle" düğmesine basar, ses yolundaki dalgayı ölçer, sonucu telefona yazar.
+SES_JS = """<script>(function(){
+  var O = { tepe: 0 }, an = null, cx = null, t0 = 0, z = new Float32Array(1024), eski = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function(d){ if (d instanceof AnalyserNode && an !== d){ an = d; cx = d.context; t0 = cx.currentTime; } return eski.apply(this, arguments); };
+  setInterval(function(){ if (!an) return; an.getFloatTimeDomainData(z); for (var i = 0; i < z.length; i++) O.tepe = Math.max(O.tepe, Math.abs(z[i])); }, 30);
+  var bekle = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+  setTimeout(async function(){
+    try { var r = await fetch('audio/us-core.mp3'); O.durum = r.status; O.ok = r.ok; O.boy = (await r.arrayBuffer()).byteLength; } catch (e) { O.hata = String(e); }
+    try {
+      var B = window.__bubu; O.once = B.clip.said.length;
+      for (var k = 0; k < 3; k++){
+        ['pointerdown', 'pointerup'].forEach(function(a){ document.body.dispatchEvent(new PointerEvent(a, { bubbles: true })); });
+        var b = document.querySelector('.act-btn.replay') || document.querySelector('.owl-btn'); if (b) b.click(); await bekle(3500);
+      }
+      O.paket = Object.keys(B.clip.packs).join(','); O.efekt = !!B.fx.pack; O.soz = B.clip.said.slice(-1)[0] || ''; O.yol = cx ? cx.state : 'yok'; O.saat = cx ? cx.currentTime - t0 : 0;
+      O.oturum = navigator.audioSession ? navigator.audioSession.type : 'yok';
+    } catch (e) { O.hata = (O.hata || '') + ' ' + e; }
+    O.tepe = +O.tepe.toFixed(3); window.Capacitor.Plugins.Preferences.set({ key: 'ses-olcum', value: JSON.stringify(O) });
+  }, 7000);
+})();</script>"""
+
+def ses_betigi():
+    f = os.path.join(APP, 'public', 'index.html'); t = open(f, encoding='utf-8').read()
+    if 'ses-olcum' not in t: open(f, 'w', encoding='utf-8').write(t.replace('</body>', SES_JS + '</body>', 1) if '</body>' in t else t + SES_JS)
+
+def ses_sonucu(u, sure=90):
+    son = time.time() + sure
+    while time.time() < son:
+        for f in glob.glob(os.path.expanduser(f'~/Library/Developer/CoreSimulator/Devices/{u}/data/Containers/Data/Application/*/Library/Preferences/{PKG}.plist')):
+            try: v = plistlib.load(open(f, 'rb')).get('CapacitorStorage.ses-olcum')
+            except Exception: v = None
+            if v: return json.loads(v)
+        time.sleep(4)
+    return None
+
 def bekle(u, dosya, sure):
     son = time.time() + sure
     while True:
@@ -258,7 +294,7 @@ def ac(u, ms=120):
 
 SDK = tuple(int(x) for x in (komut(['xcrun', '--sdk', 'iphonesimulator', '--show-sdk-version'], 120).strip().split('.') + ['0'])[:2])
 print('simülatör SDK', SDK, flush=True); makineyi_hafiflet(); makine('başlangıç')
-denenen = 0
+denenen = 0; ses_betigi()
 for sira, ad in enumerate(ADLAR):
     if sira > 1 and time.time() - BAS > SURE * .6:
         print(f'::notice title=iOS::süre kalmadı, denenmedi: {", ".join(ADLAR[sira:])}', flush=True); break
@@ -273,6 +309,11 @@ for sira, ad in enumerate(ADLAR):
         yaz(bool(yer) and renk > 300 and yasiyor(pid) and web_yasiyor(), f'{kim}: ilk ekran ' + (f'açıldı · yeşil düğme yatay %{yer[0]}–{yer[1]}, dikey %{yer[2]}–{yer[3]}' if yer else 'GÖRÜNMEDİ')
             + f' · {renk} renk · uygulama {"yaşıyor" if yasiyor(pid) else "KAPANDI"}, sayfa süreci {"yaşıyor" if web_yasiyor() else "KAPANDI"}')
         print('  telefona yazılan kayıtlar:', kayitlar(u), flush=True)
+        o = ses_sonucu(u); print('  ses ölçümü:', json.dumps(o, ensure_ascii=False), flush=True)
+        yaz(bool(o) and 'us-core' in o.get('paket', '') and o.get('efekt') is True, f'{kim}: ses kayıtları yükleniyor' + (f" · dosya durumu {o.get('durum')}, {o.get('boy', 0) // 1024} KB · yüklenen paket: {o.get('paket') or 'YOK'}, efektler {'var' if o.get('efekt') else 'YOK'}{' · ' + o['hata'] if o.get('hata') else ''}" if o else ' · ÖLÇÜM GELMEDİ'))
+        # Mac'te hoparlör olmayabilir: ses yolunun saati ilerlemiyorsa dalga ölçülemez, yalnızca yazılır
+        if o and o.get('saat', 0) > .5: yaz(o['tepe'] > .02, f"{kim}: ses gerçekten çalıyor · dalga {o['tepe']}, ses yolu {o.get('yol')}, oturum {o.get('oturum')}, söz “{o.get('soz')}”")
+        elif o: print(f"::notice title=iOS::dalga ölçülemedi: ses yolu {o.get('yol')}, saat +{o.get('saat', 0):.1f} sn, dalga {o['tepe']}", flush=True)
         sim('launch', u, 'com.apple.Preferences', ms=300); time.sleep(6)
         pid2 = ac(u, 300); time.sleep(4); yer2, renk2, _ = bekle(u, ek + '-donus', 60)
         yaz(pid2 == pid and ayni(yer, yer2) and yasiyor(pid), f'{kim}: arka plandan dönüş · süreç {"aynı" if pid2 == pid else "YENİDEN BAŞLADI"}, uygulama {"yaşıyor" if yasiyor(pid) else "KAPANDI"}, düğme {"aynı yerde" if ayni(yer, yer2) else f"{yer} → {yer2}"} · ekran {boy[0]}×{boy[1]}')
