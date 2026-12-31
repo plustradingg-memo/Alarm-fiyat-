@@ -4649,13 +4649,44 @@ function setMute(on){
   if (AC){ const o = outNode(AC).gain, t = AC.currentTime; try { o.cancelScheduledValues(t); o.setTargetAtTime(on ? 0 : 1, t, .015); } catch (e) { o.value = on ? 0 : 1; } }
   drawMute(); toast(on ? 'Ses kapalı' : 'Ses açık'); if (!on) sfx.tap();
 }
+let touched = false;     // ekrana ilk kez dokunulmadan ses yolu açılmaz: telefon açılışta sesi vermeyebiliyor
+['pointerdown', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { touched = true; }, { capture: true, passive: true }));
 function audioCtx(){
+  if (!AC && !touched) return null;
   try {
     if (!AC){ try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {} }
     if (!AC){ const K = window.AudioContext || window.webkitAudioContext; if (!K) return null; AC = new K(); }
-    if (AC.state === 'suspended') AC.resume();
+    if (AC.state === 'closed'){ acDrop(AC); return audioCtx(); }
+    if (AC.state !== 'running') acResume(AC);
   } catch (e) { return null; }
   return AC;
+}
+/* Ses yolu kendini onarır: sistem ses yolunu kesebilir (açılışta, arka planda, telefon görüşmesinde, kulaklık takılıp çıkarılınca).
+   Yol "running" görünüp saati ilerlemiyorsa ya da dokunuşa rağmen açılmıyorsa ölüdür: kapatılır, yenisi kurulur. */
+function acResume(c){ try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+let acDropAt = 0, acOkAt = 0;
+function acDrop(c){
+  if (AC !== c) return;
+  AC = null; awakeNode = null; speechPrimed = false; acOkAt = 0; acDropAt = Date.now();
+  try { if (c.state !== 'closed'){ const p = c.close(); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
+}
+// Saat ilerliyor mu? En çok ms kadar beklenir; sağlam yolda ilk bakışta (birkaç milisaniye) anlaşılır.
+async function acAlive(c, ms){
+  const t = c.currentTime, end = Date.now() + ms;
+  for (;;){ if (c.currentTime > t) return true; if (Date.now() >= end) return false; await wait(15); }
+}
+// Çalmadan önce: sağlam ses yolunu verir. Ölü yol bir kez yenilenir; art arda yenileme en az 3 saniye arayla olur.
+async function acReady(){
+  let c = audioCtx(); if (!c || Date.now() - acOkAt < 1500) return c;
+  if (c.state !== 'running'){ await Promise.race([c.resume().catch(() => {}), wait(600)]); }
+  if (c.state === 'suspended' && !speechPrimed) return c;                 // tarayıcı ilk dokunuşu bekliyor: yol ölü değil
+  if (await acAlive(c, c.currentTime ? 500 : 1500)){ acOkAt = Date.now(); return c; }
+  if (AC !== c) return audioCtx();
+  if (Date.now() - acDropAt < 3000) return c;
+  acDrop(c); c = audioCtx(); if (!c) return null;
+  if (c.state !== 'running') await Promise.race([c.resume().catch(() => {}), wait(600)]);
+  if (await acAlive(c, 1500)) acOkAt = Date.now();
+  return c;
 }
 function loadManifest(){
   const acc = uk() ? 'uk' : 'us';
@@ -4674,13 +4705,24 @@ async function needClips(){
   if (CLIP.fail){ if (location.protocol !== 'file:' && Date.now() - CLIP.tried > 5000){ CLIP.acc = null; loadManifest(); } return; }
   await Promise.race([CLIP.ready, wait(6000)]);
 }
+// iPhone uygulamasının kabuğu .mp3 dosyalarını durum kodu olmadan (0) verir: "ok" yanlış görünür ama dosya sağlamdır.
+// Sağlamlığa çağıran bakar (boyut dizindekiyle aynı mı). Uygulamada bu yol da olmazsa ikinci bir yoldan istenir.
+function fileBuf(url, opt){
+  return fetch(url, opt).then(r => r.ok || r.status === 0 ? r.arrayBuffer() : null).catch(() => null).then(b => b && b.byteLength ? b : NATIVE ? xhrBuf(url) : null);
+}
+function xhrBuf(url){
+  return new Promise(res => {
+    try { const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'arraybuffer'; x.onload = () => res(x.response && x.response.byteLength ? x.response : null); x.onerror = () => res(null); x.send(); }
+    catch (e) { res(null); }
+  });
+}
 function loadPack(name){
   const key = CLIP.acc + '-' + name;
   if (CLIP.packs[key]) return Promise.resolve(CLIP.packs[key]);
   // Paketin boyutu dizindekiyle tutmuyorsa tarayıcı eski bir kopyayı saklamıştır: sunucudan yeniden istenir; yine tutmazsa hiç çalınmaz.
   const man = CLIP.man, size = man && man.sizes ? man.sizes[man.packs.indexOf(name)] : 0;
   const good = b => b && (!size || b.byteLength === size) ? b : null;
-  const get = opt => fetch(`audio/${key}.mp3`, opt).then(r => r.ok ? r.arrayBuffer() : null).then(good);
+  const get = opt => fileBuf(`audio/${key}.mp3`, opt).then(good);
   if (!CLIP.loading[key]) CLIP.loading[key] = get().then(b => b || get({ cache: 'reload' }))
     .then(b => { if (b && CLIP.man === man) CLIP.packs[key] = b; delete CLIP.loading[key]; return b; }).catch(() => { delete CLIP.loading[key]; return null; });
   return CLIP.loading[key];
@@ -4699,17 +4741,20 @@ function keepAudioAwake(ctx){
 }
 // Klibi çalar. true: çalındı, false: araya başka söz girdi, null: çalınamadı (söz sessiz geçer).
 async function playClip(text, e, id){
-  const ctx = audioCtx(); if (!ctx) return null;
+  let ctx = audioCtx(); if (!ctx) return null;
   try {
     let buf = CLIP.bufs.get(text);
+    if (buf){ CLIP.bufs.delete(text); CLIP.bufs.set(text, buf); }      // en son çalınan sona geçer
     if (!buf){
       const pack = await Promise.race([loadPack(CLIP.man.packs[e[0]]), wait(8000)]);
       if (!pack) return null;
       buf = await new Promise((res, rej) => ctx.decodeAudioData(pack.slice(e[1], e[1] + e[2]), res, rej));
       CLIP.bufs.set(text, buf);
+      let sn = 0; CLIP.bufs.forEach(x => { sn += x.duration || 0; });
+      for (const k of CLIP.bufs.keys()){ if (sn <= (CLIP.keep || 240) || k === text) break; sn -= CLIP.bufs.get(k).duration || 0; CLIP.bufs.delete(k); }
     }
     if (id !== speakId) return false;
-    if (ctx.state !== 'running'){ try { await Promise.race([ctx.resume(), wait(600)]); } catch (err) {} }
+    ctx = await acReady(); if (!ctx) return null;
     if (id !== speakId) return false;
     keepAudioAwake(ctx);
     return await new Promise(res => {
@@ -4792,6 +4837,8 @@ let speechPrimed = false;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // iPhone sessiz düğmesinde de konuşsun
   speechPrimed = !c || c.state === 'running';
 }, { capture: true }));
+document.addEventListener('visibilitychange', () => { acOkAt = 0; if (!document.hidden && AC && AC.state !== 'running'){ speechPrimed = false; acResume(AC); } });
+document.addEventListener('pointerdown', () => { if (AC && Date.now() - acOkAt > 4000) acReady().catch(() => {}); }, { capture: true, passive: true });
 
 /* ================= ses: efektler ================= */
 let AC = null;
@@ -4805,7 +4852,7 @@ function loadFx(){
   fetch('audio/fx.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(m => {
     if (!m || !m.clips) return;
     // Paketin boyutu dizindekiyle tutmuyorsa eski bir kopyadır: yeniden istenir; yine tutmazsa kayıt hiç kullanılmaz (yanlış yerden kesmemek için).
-    const get = opt => fetch('audio/fx.mp3', opt).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && b.byteLength === m.size ? b : null);
+    const get = opt => fileBuf('audio/fx.mp3', opt).then(b => b && b.byteLength === m.size ? b : null);
     return get().then(b => b || get({ cache: 'reload' })).then(b => { if (b){ FX.pack = b; FX.man = m; } });
   }).catch(() => {});
 }
@@ -10383,12 +10430,34 @@ function darkFirst(){
   const L = nightIds(), todo = L.find(id => !pathRec().ok[id]);
   return todo || nightAfter(L.indexOf(S.settings.darkLast) > -1 ? S.settings.darkLast : L[L.length - 1]);
 }
-async function keepAwake(on){
-  try { if (window.NiniAwake && window.NiniAwake.keep) window.NiniAwake.keep(!!on); } catch (e) {}
+// Ekran iki nedenle açık tutulur: karanlıkta dinleme (dark) ve kendiliğinden ilerleyen uyku masalı (calm). İkisi de bitince bırakılır.
+const AWAKE = { dark: false, calm: false, t: 0, sent: null };
+async function awakeSync(){
+  const on = AWAKE.dark || AWAKE.calm;
+  if (on !== AWAKE.sent){
+    AWAKE.sent = on;
+    try { if (window.NiniAwake && window.NiniAwake.keep) window.NiniAwake.keep(on); } catch (e) {}                                     // Android
+    try { const k = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.niniAwake; if (k) k.postMessage(on); } catch (e) {}   // iPhone, iPad
+  }
   try {
-    if (on && !DARK.lock && navigator.wakeLock && !document.hidden){ const l = await navigator.wakeLock.request('screen'); if (!DARK.on || DARK.sleeping){ l.release(); return; } DARK.lock = l; l.addEventListener('release', () => { if (DARK.lock === l) DARK.lock = null; }); }
+    if (on && !DARK.lock && navigator.wakeLock && !document.hidden){ const l = await navigator.wakeLock.request('screen'); if (!(AWAKE.dark || AWAKE.calm)){ l.release(); return; } DARK.lock = l; l.addEventListener('release', () => { if (DARK.lock === l) DARK.lock = null; }); }
     if (!on && DARK.lock){ const l = DARK.lock; DARK.lock = null; await l.release(); }
   } catch (e) {}
+}
+function keepAwake(on){ AWAKE.dark = !!on; return awakeSync(); }
+// Uyku masalı sürerken ekran açık kalır; masal bitince, çıkılınca ya da en geç 20 dakika sonra bırakılır (telefon açık unutulmasın).
+function calmAwake(on){
+  clearTimeout(AWAKE.t); AWAKE.calm = !!on;
+  if (on) AWAKE.t = setTimeout(() => { AWAKE.calm = false; awakeSync(); }, 20 * 60000);
+  return awakeSync();
+}
+// Dokunulan yeri çizimin (viewBox) koordinatına çevirir. Ölçü öğenin ekrandaki kutusundan alınır: üstteki bir kutu CSS ile
+// küçültülse de doğru kalır (eski iPhone/iPad'de getScreenCTM bunu hesaba katmaz, parmak yanlış yere düşerdi).
+function svgPt(svg, e){
+  const r = svg.getBoundingClientRect(), v = svg.viewBox && svg.viewBox.baseVal;
+  if (!v || !v.width || !v.height || !r.width || !r.height) return null;
+  const k = Math.min(r.width / v.width, r.height / v.height);
+  return { x: v.x + (e.clientX - r.left - (r.width - v.width * k) / 2) / k, y: v.y + (e.clientY - r.top - (r.height - v.height * k) / 2) / k };
 }
 const dimScreen = on => { try { if (window.NiniAwake && window.NiniAwake.dim) window.NiniAwake.dim(!!on); } catch (e) {} };
 function darkInfo(){
@@ -10450,7 +10519,7 @@ function darkMenu(){
     ${lullWanted() ? '' : '<p class="note" lang="tr">Ninni Ayarlar’da kapalı; yalnızca masal okunur.</p>'}
     <div class="modal-actions"><button class="btn" data-act="close">Vazgeç</button><button class="btn primary" data-act="darkgo"><span class="emo" aria-hidden="true">🌙</span> Başlat</button></div>`, 'dark-modal');
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && DARK.on && !DARK.sleeping) keepAwake(true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (AWAKE.dark || AWAKE.calm)){ AWAKE.sent = null; awakeSync(); } });
 // Uyku masalı: dokunma gerektirmez; sayfalar kendiliğinden ilerler, ekran loş ve sakin.  sayfa: { w?: [kelime], n?, e?: [emoji], lines }
 // Sınıflandırma: resim iki kutudan doğru olana konur ("The cow lives on the farm.").  items: [kelime, kutuNo, cümle]
 // Kutu resmi emoji ya da çizim olabilir. Çiftlik kutusu: kırmızı ahır (traktör değil — hayvanlar traktöre girmez).
@@ -11683,7 +11752,7 @@ G79.write = X => {
       const now = performance.now(); if (now - lastTick > 70){ lastTick = now; sfx.bar(NUM_NOTE[at % 8] * 2, true); }
       show(); if (at >= pts.length) win();
     };
-    const toSvg = e => { const m = svg.getScreenCTM(); if (!m) return null; const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m.inverse()); };
+    const toSvg = e => svgPt(svg, e);
     const reach = p => { let k = 0; while (at + k < pts.length && Math.hypot(pts[at + k].x - p.x, pts[at + k].y - p.y) <= tol) k++; if (k) advance(k); };
     // Çocuğun parmak izi kurşun kalem gibi görünür; parmak kalkınca silinir, doğru yoldaki mürekkep kalır.
     const addTrail = p => { if (trailPts.length > 600) return; trailPts.push(p.x.toFixed(0) + ' ' + p.y.toFixed(0)); trail.setAttribute('d', 'M' + trailPts.join('L')); };
@@ -14679,7 +14748,7 @@ function viewStop(i){
         const now = performance.now(); if (now - lastTick > 70){ lastTick = now; sfx.bar(NUM_NOTE[at % 8] * 2, true); }
         show(); if (at >= pts.length) win();
       };
-      const toSvg = e => { const m = svg.getScreenCTM(); if (!m) return null; const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m.inverse()); };
+      const toSvg = e => svgPt(svg, e);
       const reach = e => {
         if (done) return;
         const p = toSvg(e); if (!p) return;
@@ -14749,7 +14818,7 @@ function viewStop(i){
   function adventure(){
     const ST = stop.story, branch = !!ST.places, calm = !!ST.calm;
     // Uyku masalı: yumuşak ses, loş ekran; çocuk yalnızca dinler (dokunma görevi ve düğme yok, sayfalar kendiliğinden çevrilir).
-    if (calm){ calmVoice = true; lullStart(); cleanup = () => { calmVoice = false; lullStop(); T.end(); }; }
+    if (calm){ calmVoice = true; lullStart(); calmAwake(true); cleanup = () => { calmVoice = false; lullStop(); calmAwake(false); T.end(); }; }
     const nightly = () => { if (!calm) return; const a = $('#act'); if (!a) return; a.classList.add('nightly');
       const r = $('.act-btn.replay', a); if (r && !DARK.on && !$('.dark-btn', a)) r.insertAdjacentHTML('beforebegin', '<button class="act-btn dark-btn" data-act="darkhere" aria-label="Ekranı karart: masal sürer"><span class="emo" aria-hidden="true">🌙</span></button>'); };
     const TOTAL = branch ? ST.open.length + ST.places[0].pages.length + ST.places[0].fork.a.pages.length + ST.close.length : ST.pages.length;
@@ -14995,6 +15064,7 @@ function viewStop(i){
     const b = frame(bar(99, 0));
     b.innerHTML = tellHTML() + stopDoneHTML((warm || unit) ? stop : i, words, rw); fitLearned(b); try { WC.fitDone(b); } catch (e) {}
     const calm = !!(stop.story && stop.story.calm);
+    if (calm) calmAwake(false);                                   // masal bitti: ekran yine kendiliğinden kapanabilir
     if (calm){ const a = $('#act'); if (a) a.classList.add('nightly'); const ic = $('.stop-done-ico', b); if (ic) ic.insertAdjacentHTML('afterend', '<p class="tale-end" lang="en">The end</p>'); }
     const moral = stop.type === 'adventure' && SB_MORAL[stop.id];
     if (moral){ const at = $('.tale-end', b) || $('.stop-done-ico', b); if (at) at.parentElement.classList.add('has-moral'); if (at) at.insertAdjacentHTML('afterend', `<button class="moral" data-act="moral"><span class="moral-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21C5 16 2 12.5 2 8.6 2 5.5 4.4 3.2 7.3 3.2c2 0 3.7 1.1 4.7 2.9 1-1.8 2.7-2.9 4.7-2.9 2.9 0 5.3 2.3 5.3 5.4 0 3.9-3 7.4-10 12.4z" fill="currentColor"/></svg></span><span><b lang="en">${moral[0]}</b>${S.settings.showTr ? `<i lang="tr">${moral[1]}</i>` : ''}</span></button>`);
@@ -15237,7 +15307,9 @@ const WC = (() => {
       const base = kids.map(k => { const cs = getComputedStyle(k); return { k, h: k.offsetHeight, mt: parseFloat(cs.marginTop) || 0, mb: parseFloat(cs.marginBottom) || 0, sc: cs.scale }; });
       if (base.some(b => b.sc && b.sc !== 'none' && !b.k.style.scale)) return;
       const apply = s => base.forEach(b => { const d = b.h * (1 - s) / 2; b.k.dataset.wcz = 1; b.k.style.scale = s.toFixed(3); b.k.style.marginTop = (b.mt - d).toFixed(1) + 'px'; b.k.style.marginBottom = (b.mb - d).toFixed(1) + 'px'; });
-      for (let n = 1; n <= 16 && over() > 1; n++) apply(1 - n * .03);
+      const o0 = over(); apply(.97);
+      if (over() > o0 - .5){ base.forEach(b => { b.k.style.scale = ''; b.k.style.marginTop = ''; b.k.style.marginBottom = ''; delete b.k.dataset.wcz; }); return; }
+      for (let n = 2; n <= 16 && over() > 1; n++) apply(1 - n * .03);
     });
   }
   function growCardsNow(){
@@ -16512,7 +16584,14 @@ function viewPark(kind){
     });
     const place = () => lists.forEach((L, k) => { mark(k); to(k, pos[k]); });
     show(); step(); place(); requestAnimationFrame(() => { if (T.alive) place(); });
-    if (raceFrom === 'ilk' || raceFrom === 'giris'){ T.bubble(iki("Hello! What's your name?", 'Kullanıcı adını seç!')); T.talk([['en', "Hello! What's your name?"]]); }
+    if (raceFrom === 'ilk' || raceFrom === 'giris'){ T.bubble(iki("Hello! What's your name?", 'Kullanıcı adını seç!'));
+      const hi = () => T.talk([['en', "Hello! What's your name?"]]);
+      if (touched) hi();
+      else {      // açılış ekranı: soru ilk dokunuşta söylenir (o dokunuş başka bir söz başlatmadıysa)
+        T.line = [['en', "Hello! What's your name?"]];
+        document.addEventListener('pointerdown', () => { const id = speakId; T.later(() => { if (T.alive && id === speakId) hi(); }, 150); }, { once: true, capture: true, passive: true });
+      }
+    }
     // telefon çevrilince satır boyu değişir: seçili olan yerinde kalsın
     const again = () => { const keep = pos.slice(); setTimeout(() => { if (!T.alive || !document.contains(lists[0])){ window.removeEventListener('resize', again); return; } keep.forEach((p, k) => { pos[k] = p; to(k, p); mark(k); }); show(); }, 120); };
     window.addEventListener('resize', again);

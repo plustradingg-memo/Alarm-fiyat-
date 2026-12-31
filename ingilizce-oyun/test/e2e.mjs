@@ -1588,8 +1588,11 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       const tales = await lp.$$eval('[data-act="stop"][data-id^="night"]', els => els.map(e => e.dataset.id));
       assert.deepEqual(tales, ['night1', 'night2', 'night3', 'night4', 'night5', 'night6'], 'altı uyku masalı listelenmeli');
       await lp.screenshot({ path: path.join(SHOTS, 'night-list.png') });
+      // Masal sürerken ekran açık tutulur (Android ve iPhone köprüsü), bitince bırakılır: dokunma olmadığı için telefon kilitlenip masalı kesmesin.
+      await lp.evaluate(() => { window.__uyanik = []; window.NiniAwake = { keep: v => window.__uyanik.push('a' + (v ? 1 : 0)), dim(){} }; window.webkit = { messageHandlers: { niniAwake: { postMessage: v => window.__uyanik.push('i' + (v ? 1 : 0)) } } }; });
       await tapStop(lp, 'night1');
       await lp.waitForSelector('.act.nightly .sb-cover', { timeout: 10000 });
+      assert.deepEqual(await lp.evaluate(() => window.__uyanik), ['a1', 'i1'], 'uyku masalı başlayınca ekran açık tutulmalı');
       assert.equal(await lp.locator('.next-btn').count(), 0, 'uyku masalında düğme yok: çocuk yalnızca dinler');
       assert.equal(await lp.evaluate(() => window.__bubu.lull.state.on), true, 'ninni masalla birlikte başlamalı (oyun sesleri kapalı olsa da)');
       await lp.waitForSelector('.sb[data-page="0"]', { timeout: 20000 });
@@ -1607,6 +1610,7 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.match(sp, /It's story time\./); assert.match(sp, /Once upon a time, there was a little owl\./); assert.match(sp, /“Close your eyes, little owl,” said the moon\./);
       assert.match(sp, /The end\. \| (?:[^|]+ \| )?Good night! \| Sweet dreams!/);   // arada hikâyenin öğüdü olabilir assert.doesNotMatch(sp, /You did it!/);
       assert.equal(await lp.textContent('.tale-end'), 'The end');
+      assert.deepEqual(await lp.evaluate(() => window.__uyanik), ['a1', 'i1', 'a0', 'i0'], 'masal bitince ekran yine kendiliğinden kapanabilmeli');
       const lu = await lp.evaluate(() => ({ on: window.__bubu.lull.state.on, bars: window.__bubu.lull.state.bars }));
       assert.ok(lu.on && lu.bars >= 5, 'ninni masal boyunca çalar, bitişte de bir süre sürer: ' + JSON.stringify(lu));
       await lp.screenshot({ path: path.join(SHOTS, 'night-end.png') });
@@ -2524,6 +2528,20 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       assert.deepEqual(fxp.__errors, []);
     });
     await fxp.context().close();
+    {
+      const mp = await openPage(browser, { url });
+      await step('ses belleği: çözülmüş kayıtlar birikmez, sınır aşılınca en eski kayıtlar atılır', async () => {
+        await mp.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 8000 });
+        await mp.mouse.click(3, 3);
+        await mp.evaluate(() => { const B = window.__bubu; B.clip.keep = 4; B.path.slice(0, 40).forEach(s => B.markDone(s.id)); });
+        for (let i = 0; i < 10; i++){ await mp.evaluate(n => window.__bubu.go('stop', n), i); await mp.waitForTimeout(1100); }
+        const r = await mp.evaluate(() => { const B = window.__bubu; let sn = 0; B.clip.bufs.forEach(x => { sn += x.duration; }); return { soylenen: B.clip.said.length, tutulan: B.clip.bufs.size, sn: +sn.toFixed(1) }; });
+        assert.ok(r.soylenen >= 6, 'yeterince söz çalınmadı: ' + JSON.stringify(r));
+        assert.ok(r.sn <= 10 && r.tutulan < r.soylenen, 'çözülmüş kayıtlar sınırı aşmamalı (sınır 4 sn + son kayıt): ' + JSON.stringify(r));
+        assert.deepEqual(mp.__errors, []);
+      });
+      await mp.context().close();
+    }
     srv.close();
   }
 
@@ -3157,6 +3175,34 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
 
   console.log('Tablet');
   if (want('tablet')) {
+    {
+      // Tablet yatayken (düzen 800×600) rakam yazma alanı eskiden boşuna yarı boya iniyordu; eski iPhone/iPad'de parmak da yanlış yere düşüyordu.
+      const yp = await openPage(browser, { viewport: { width: 800, height: 600 } });
+      await step('tablet yatay: rakam yazma alanı küçülmez, kutu küçültülse de çizgi parmakla izlenince ilerler', async () => {
+        await yp.waitForSelector('#groups');
+        await yp.evaluate(() => window.__bubu.go('stop', window.__bubu.path.findIndex(s => s.id === 'wn_rev10')));
+        await yp.waitForSelector('#tr-svg', { timeout: 20000 }); await yp.waitForSelector('#field:not([data-busy])', { timeout: 20000 }); await yp.waitForTimeout(600);
+        const r = await yp.evaluate(() => { const s = document.querySelector('#tr-svg'), R = s.getBoundingClientRect(); return { olcek: getComputedStyle(s.closest('.wr-wrap')).scale, h: Math.round(R.height) }; });
+        assert.equal(r.olcek, 'none', 'yazma alanı küçültülmemeli: ' + JSON.stringify(r));
+        assert.ok(r.h >= 220, 'yazma alanı küçük kaldı: ' + JSON.stringify(r));
+        const iz = await yp.evaluate(async () => {
+          const s = document.querySelector('#tr-svg'), f = document.querySelector('#field'), bekle = ms => new Promise(res => setTimeout(res, ms)), once = +f.dataset.at || 0;
+          let enCok = once;      // çizim bitince hemen sıradaki rakama geçilebilir: ilerleme o an yakalanır
+          const goz = new MutationObserver(() => { const x = document.querySelector('#field'); if (x) enCok = Math.max(enCok, +x.dataset.at || 0); }); goz.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-at'] });
+          s.closest('.wr-wrap').style.scale = '.6';
+          for (const el of s.querySelectorAll('.tr-guide')){
+            const R = s.getBoundingClientRect(), v = s.viewBox.baseVal, k = Math.min(R.width / v.width, R.height / v.height), ox = R.left + (R.width - v.width * k) / 2, oy = R.top + (R.height - v.height * k) / 2;
+            const L = el.getTotalLength(), ev = (ad, q) => s.dispatchEvent(new PointerEvent(ad, { bubbles: true, pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: ox + q.x * k, clientY: oy + q.y * k }));
+            ev('pointerdown', el.getPointAtLength(0)); for (let d = 4; d <= L; d += 4) ev('pointermove', el.getPointAtLength(d)); ev('pointermove', el.getPointAtLength(L)); ev('pointerup', el.getPointAtLength(L)); await bekle(350);
+          }
+          await bekle(300); goz.disconnect();
+          return { once, enCok };
+        });
+        assert.ok(iz.enCok > iz.once + 5, 'çizgi izlenince ilerlemeli: ' + JSON.stringify(iz));
+        assert.deepEqual(yp.__errors, []);
+      });
+      await yp.context().close();
+    }
     // Kısa kenarı 700 pikselden büyük ekranda düzen 600 piksellik kısa kenara göre kurulur, tarayıcı büyütür.
     for (const vp of [{ width: 1032, height: 1376 }, { width: 1280, height: 800 }, { width: 412, height: 915 }]){
       page = await openPage(browser, { viewport: vp, mobile: true, save: { ...OLD_SAVE, path: { ok: {} }, story: { picnic: { plays: 2, stickers: [] } } } });

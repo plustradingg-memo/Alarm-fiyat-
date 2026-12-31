@@ -6,12 +6,18 @@
 - iPhone'da 1.2.0, 1.2.2 ve 1.3.0 sürümlerinde Nini'nin kayıtları yüklenmiyordu (neden ve çözüm: `MAGAZA.md` → Teknik notlar). 1.3.1 (derleme 9) bunu düzeltir; ayrıca Nini ilk dokunuştan önce konuşmaz ve ses yolu kendini onarır.
 - Ders: iPhone'da ses hiç ölçülmüyordu. Artık her iki mağaza paketi de çalan sesi ölçen denemeden geçiyor ve sürüm önce TestFlight'ta gerçek telefonda deneniyor.
 
+## Sonraki sürüme hazır düzeltmeler (31.12.2026, kod taramasından; depoda, mağazaya henüz gitmedi)
+1.3.1 incelemedeyken yapıldı; 1.3.1 onaylanınca yeni sürümle (1.3.2) gönderilir. Tarayıcı testleri geçti; iPhone köprüsü simülatörde denenir.
+- **Uyku masalında ekran kilitlenmesi:** uyku masalları kendiliğinden ilerler, çocuk ekrana dokunmaz; telefon ekranı kendi süresinde kapatınca uygulama durur, masal yarıda kesilirdi. “Karanlıkta dinle” bunu yalnızca Android'de önlüyordu. Artık masal sürerken ekran iki telefonda da açık kalır (`calmAwake`, `keepAwake`); iPhone'da `SceneDelegate.swift` içindeki `NiniViewController` köprüsü (`niniAwake`) kullanılır. Masal bitince, çıkılınca ya da en geç 20 dakika sonra bırakılır.
+- **Tablet yatayken rakam ve harf yazma:** sığdırma kuralı (`fitLand`) bu ekranda boşuna en küçük boya iniyordu (yazma alanı 263×348 yerine 100×133 piksel). Küçültmek taşmayı azaltmıyorsa artık vazgeçilir. Parmağın yeri de kutudan hesaplanır (`svgPt`); eski iPhone/iPad'de küçültülmüş kutuda parmak yanlış yere düşüyordu.
+- **Ses belleği:** çalınan her kaydın çözülmüş hâli bellekte kalıyordu (saniyesi yaklaşık 190 KB, sınırsız). Uzun kullanımda iPhone sayfayı kapatıp baştan yükleyebilirdi. Artık en son çalınanlardan yaklaşık 4 dakikalık ses tutulur (`CLIP.keep`).
+
 ## Eski iPhone'lar için bakılacaklar (31.12.2026, kod taramasından; doğrulanmadı)
 Bunlar yalnızca iOS 15 kullanan az sayıdaki telefonu ilgilendirir; hiçbiri simülatörde denenmedi. iOS 15 simülatörü bulunursa önce bunlara bakılır.
 - **Nini'nin gövdesi (iOS 15.0–15.3):** `.wcn .w-b` genişliğini yalnızca `height:100%` + `aspect-ratio` ile alıyor. Eski WebKit bunu çözemezse Nini görünmez, yalnızca gölgesi kalır. Aynı kalıp hafıza kartlarında (`.mc-inner`) var.
 - **Yana kayma (bütün iOS 15):** `#app{overflow-x:clip}` iOS 16'dan önce yok; kenardan taşan bir öğe sayfayı yana sürüklenebilir yapabilir.
 - **Uzun kelimeler (iOS 15.0–15.3):** `overflow-wrap:anywhere` yok sayılır; dar kutularda “strawberry” gibi kelimeler taşabilir.
-- **Sessiz anahtarı (iOS 16.4 öncesi):** `navigator.audioSession` olmadığı için telefonun yandaki sessiz anahtarı açıkken Nini'nin sesi çıkmayabilir (dokunma sesleri de çıkmaz). Simülatörde denenemez.
+- **Sessiz anahtarı (iOS 16.4 öncesi):** `navigator.audioSession` olmadığı için telefonun yandaki sessiz anahtarı açıkken (iPad'de Denetim Merkezi'ndeki zil kapalıyken) uygulamadan hiç ses çıkmaz. Bilinen çözüm, ilk dokunuşta sessiz bir `<audio>` öğesini döngüde çalmaktır; bu, ses yolunu “ortam”dan “oynatma”ya geçirir. Simülatörde sessiz anahtarı olmadığı ve eski bir cihaz bulunmadığı için denenemedi; denenmeden eklenmedi (çalışan telefonlarda sesi bozma riski var). iOS 15 kullanan bir iPhone/iPad bulunursa TestFlight ile denenip eklenir.
 
 ## Okulda hangi temadasınız? (24.12.2026'da kapatıldı)
 
