@@ -2360,6 +2360,7 @@ span.sb-a{cursor:inherit}
 #app[data-nav="back"] > *{animation:nav-back .36s var(--ease-snappy) backwards}
 #app[data-nav="open"] > *{animation:nav-open .38s cubic-bezier(.25,1.2,.4,1) backwards}
 @keyframes nav-fwd{from{opacity:0;transform:translateX(min(22vw,120px))}}
+@supports not (overflow-x:clip){#app[data-nav="fwd"] > *{animation-name:view-in}}
 @keyframes nav-back{from{opacity:0;transform:translateX(max(-22vw,-120px))}}
 @keyframes nav-open{from{opacity:0;transform:scale(.9)}}
 #app[data-nav="page"] > *,#app[data-nav="page"] .act-body > *{animation:none}

@@ -274,34 +274,39 @@ SES_JS = """<script>(function(){
   // "ileri" düğmesine basılır ve bölüm sonu ekranı da açılır. Her ekranda sayfa hatası, yatay taşma, boş ekran ve yüklenmeyen
   // resim aranır. Eski iOS'un tarayıcı motorunda yalnızca belli bir etkinlikte çıkan hatayı yakalamak içindir.
   var gezinti = async function(){
-    var B = window.__bubu, t1 = Date.now(), G = { n: 0, son: '', bitti: 0, sure: 0, say: { hata: 0, tasma: 0, bos: 0, resim: 0 }, hata: [], tasma: [], bos: [], resim: [] };
+    var B = window.__bubu, t1 = Date.now(), G = { n: 0, son: '', bitti: 0, sure: 0, say: { hata: 0, tasma: 0, bos: 0, resim: 0 }, hata: [], tasma: [], bos: [], resim: [], boy: {}, en: innerWidth };
     var yazG = function(){ try { G.sure = Math.round((Date.now() - t1) / 1000); window.Capacitor.Plugins.Preferences.set({ key: 'gez-olcum', value: JSON.stringify(G) }); } catch (e) {} };
     var not = function(tur, s){ G.say[tur]++; if (G[tur].length < 25) G[tur].push(s); };
-    var bak = async function(ad, ms){
+    var bak = async function(ad, ms, olc){
       await bekle(ms);
       O.hata.splice(0).forEach(function(h){ not('hata', ad + ': ' + h); });
-      var w = document.documentElement.scrollWidth - innerWidth; if (w > 1) not('tasma', ad + ' ' + w + 'px');
+      // yana taşma: sayfa küçültülüp sığdırılsa da (innerWidth büyür) yakalansın diye iki ölçünün büyüğü
+      var de = document.documentElement, w = Math.max(de.scrollWidth - de.clientWidth, de.scrollWidth - innerWidth); if (w > 1) not('tasma', ad + ' ' + w + 'px');
       var app = document.getElementById('app'); if (!app || !app.firstElementChild || app.getBoundingClientRect().height < 40) not('bos', ad);
       var kr = [].filter.call(document.images, function(i){ return i.complete && !i.naturalWidth; }).length; if (kr) not('resim', ad + ' ×' + kr);
+      // Nini'nin gövdesi genişliğini yalnızca en-boy oranından alır: eski tarayıcı motoru bunu çözemezse Nini görünmez
+      var ng = document.querySelector('.wcn .w-b'); if (ng && ng.offsetParent){ var nr = ng.getBoundingClientRect(); if (nr.width < 12 || nr.height < 12) not('bos', ad + ': Nini görünmüyor ' + Math.round(nr.width) + '×' + Math.round(nr.height)); }
+      // sayfa boyu: aynı cihazda iOS sürümleri arasında karşılaştırılır (sessizce yok sayılan bir stil kuralı boyu değiştirir)
+      if (olc && app) G.boy[ad] = Math.round(app.scrollHeight) + (ng && ng.offsetParent ? '/' + Math.round(ng.getBoundingClientRect().width) : '');
       G.n++; G.son = ad;
     };
-    var git = async function(ad, v, k, ms){ try { B.go(v, k); } catch (e) { O.hata.push('go: ' + String((e && e.message) || e).slice(0, 100)); } await bak(ad, ms || 600); };
+    var git = async function(ad, v, k, ms, olc){ try { B.go(v, k); } catch (e) { O.hata.push('go: ' + String((e && e.message) || e).slice(0, 100)); } await bak(ad, ms || 600, olc); };
     try {
       window.__adsiz = true;                                    // ad ekranı araya girmesin
       ['pointerdown', 'pointerup'].forEach(function(a){ document.body.dispatchEvent(new PointerEvent(a, { bubbles: true })); });      // ilk dokunuş: ses yolu açılır, sözler çalar
       O.hata.splice(0).forEach(function(h){ not('hata', 'açılış: ' + h); });
       B.path.forEach(function(s){ B.markDone(s.id); });        // bütün duraklar açık
-      await git('ana sayfa', 'home');
-      for (var s = 0; s < 5; s++) await git('bölüm ' + s, 'sec', s);
-      for (var g = 0; g < B.groups.length; g++) await git('konu ' + B.groups[g].id, 'group', B.groups[g].id);
+      await git('ana sayfa', 'home', undefined, 1200, 1);
+      for (var s = 0; s < 5; s++) await git('bölüm ' + s, 'sec', s, 900, 1);
+      for (var g = 0; g < B.groups.length; g++) await git('konu ' + B.groups[g].id, 'group', B.groups[g].id, 900, 1);
       var pk = [undefined, 'pop', 'pairs', 'miss', 'order', 'peek'];
-      for (var p = 0; p < pk.length; p++) await git('park ' + (pk[p] || 'menü'), 'park', pk[p], 900);
+      for (var p = 0; p < pk.length; p++) await git('park ' + (pk[p] || 'menü'), 'park', pk[p], 900, p === 0);
       await git('dostlar', 'pet', undefined, 900); await git('neler biliyor', 'knows', undefined, 900); await git('ana sayfa (dönüş)', 'home');
       yazG();
       for (var i = 0; i < B.path.length; i++){
         var ad = i + ' ' + B.path[i].id;
         B.finish = null;
-        await git(ad, 'stop', i, 550);
+        await git(ad, 'stop', i, 550, i % 16 === 0);
         var nb = document.querySelector('.next-btn:not([hidden])'); if (nb){ try { nb.click(); } catch (e) {} await bak(ad + ' (ileri)', 350); }
         if (B.finish){ try { B.finish(); } catch (e) { O.hata.push('bitiş: ' + String((e && e.message) || e).slice(0, 100)); } await bak(ad + ' (son)', 450); }
         if (i % 12 === 0) yazG();

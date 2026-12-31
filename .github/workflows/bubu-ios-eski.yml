@@ -2,13 +2,9 @@ name: Nini eski iOS simülatör denemesi
 
 # Elde eski iPhone/iPad yok: uygulamanın desteklediği en eski iOS sürümlerinde (15, 16) nasıl açıldığı
 # buluttaki eski simülatörlerde denenir. En son derlenmiş uygulama kullanılır (yeniden derlenmez).
-# Yalnızca bu dosya değişince ya da elle çalışır; hiçbir yere bir şey yüklenmez.
+# Yalnızca elle çalışır (uygulama yeniden derlendikten sonra); hiçbir yere bir şey yüklenmez.
 
 on:
-  push:
-    branches: [claude/nice-gates-0qq937]
-    paths:
-      - '.github/workflows/bubu-ios-eski.yml'
   workflow_dispatch:
 
 permissions:
@@ -25,8 +21,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # iOS 15.0 denendi (31.12.2026): simülatörü iniyor ama "macOS 14.99'dan sonraki makinelerde desteklenmiyor";
-          # GitHub'da macOS 14 makinesi de kalmadı. 15.5 aynı mı diye bir kez bakılır.
+          # iOS 15.0 simülatörü iniyor ama çalışmıyor ("macOS 14.99'dan sonraki makinelerde desteklenmiyor"); GitHub'da macOS 14
+          # makinesi de kalmadı. 15.5 çalışıyor (31.12.2026). 15.2: 15.4 öncesi tarayıcı motoru (svh birimi yok) için denenir.
+          - { surum: '15.2', cihaz1: 'iPhone 8', cihaz2: 'iPad (9th generation)' }
           - { surum: '15.5', cihaz1: 'iPhone 8', cihaz2: 'iPad (9th generation)' }
           - { surum: '16.2', cihaz1: 'iPhone 8', cihaz2: 'iPad (9th generation)' }
     name: iOS ${{ matrix.surum }}

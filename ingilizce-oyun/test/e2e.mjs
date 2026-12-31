@@ -3203,6 +3203,37 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       });
       await yp.context().close();
     }
+    {
+      // iOS 15 (ve eski Android WebView) "overflow-x:clip" bilmez: sağdan kayarak açılan sayfa orada kırpılmaz ve sayfa geçiş boyunca
+      // yana genişler (iOS 15.5 simülatöründe ölçüldü). Koşul burada kurulur: kırpma kapatılır, uygulamanın o cihazlar için yazdığı
+      // kural (@supports not (overflow-x:clip)) elle devreye sokulur. Kural yokken taşma ölçülebilmeli, kuralla hiç olmamalı.
+      const ep = await openPage(browser, { viewport: { width: 375, height: 667 } });
+      await step('eski iPhone (iOS 15): konu ve bölüm sayfası açılırken sayfa yana genişlemez', async () => {
+        await ep.waitForSelector('#groups');
+        const r = await ep.evaluate(async () => {
+          const de = document.documentElement, bekle = ms => new Promise(res => setTimeout(res, ms));
+          const olc = async (v, k) => {
+            window.__bubu.go('home'); await bekle(500); window.__bubu.go(v, k);
+            let m = 0; const t = performance.now();
+            while (performance.now() - t < 450){ m = Math.max(m, de.scrollWidth - de.clientWidth); await new Promise(requestAnimationFrame); }
+            return m;
+          };
+          let kural = '';
+          for (const sh of document.styleSheets) for (const cr of sh.cssRules) if (cr.constructor.name === 'CSSSupportsRule' && /not\s*\(overflow-x:\s*clip\)/.test(cr.conditionText)) kural += [...cr.cssRules].map(x => x.cssText).join('\n');
+          const kirpmasiz = document.createElement('style'); kirpmasiz.textContent = '#app{overflow-x:visible !important}'; document.head.appendChild(kirpmasiz);
+          const once = await olc('group', 'animals');
+          const eski = document.createElement('style'); eski.textContent = kural; document.body.appendChild(eski);      // uygulamanın stilinden sonra gelsin (gerçekte aynı dosyada, sonra yazılı)
+          const sonra = Math.max(await olc('group', 'animals'), await olc('sec', 0));
+          kirpmasiz.remove(); eski.remove();
+          return { kural, once, sonra };
+        });
+        assert.ok(/animation-name:\s*view-in/.test(r.kural), 'eski cihazlar için geçiş kuralı yok: ' + JSON.stringify(r));
+        assert.ok(r.once > 20, 'deney düzeneği taşmayı ölçemiyor: ' + JSON.stringify(r));
+        assert.ok(r.sonra <= 1, 'sayfa geçişte yana genişliyor: ' + JSON.stringify(r));
+        assert.deepEqual(ep.__errors, []);
+      });
+      await ep.context().close();
+    }
     // Kısa kenarı 700 pikselden büyük ekranda düzen 600 piksellik kısa kenara göre kurulur, tarayıcı büyütür.
     for (const vp of [{ width: 1032, height: 1376 }, { width: 1280, height: 800 }, { width: 412, height: 915 }]){
       page = await openPage(browser, { viewport: vp, mobile: true, save: { ...OLD_SAVE, path: { ok: {} }, story: { picnic: { plays: 2, stickers: [] } } } });
