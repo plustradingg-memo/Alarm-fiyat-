@@ -262,6 +262,11 @@ SES_JS = """<script>(function(){
       }
       O.paket = Object.keys(B.clip.packs).join(','); O.efekt = !!B.fx.pack; O.soz = B.clip.said.slice(-1)[0] || ''; O.yol = cx ? cx.state : 'yok'; O.saat = cx ? cx.currentTime - t0 : 0;
       O.oturum = navigator.audioSession ? navigator.audioSession.type : 'yok';
+      O.uyanik = false;
+      try {
+        const k = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.niniAwake;
+        if (k){ k.postMessage(true); await new Promise(r => setTimeout(r, 400)); const ac = window.__niniUyanik === true; k.postMessage(false); await new Promise(r => setTimeout(r, 400)); O.uyanik = ac && window.__niniUyanik === false; }
+      } catch (e) { O.hata.push('uyanik: ' + e); }
       O.resim = [].filter.call(document.images, function(i){ return i.complete && !i.naturalWidth; }).length;
       O.yazi = document.fonts ? Array.from(document.fonts).filter(function(f){ return f.status === 'error'; }).length : -1;
       yaz();
@@ -335,6 +340,7 @@ for sira, ad in enumerate(ADLAR):
         if o and 'paketSay' in o: yaz(o.get('coz') == o['paketSay'] and not o.get('bozuk'), f"{kim}: {o.get('coz')}/{o['paketSay']} ses paketi iPhone'da açılıyor" + (f" · açılmayan: {'; '.join(o['bozuk'])[:400]}" if o.get('bozuk') else ''))
         elif o: yaz(False, f'{kim}: ses paketleri denenemedi (ölçüm yarıda kaldı)')
         if o: yaz(not o.get('hata') and not o.get('resim') and o.get('yazi', 0) <= 0, f"{kim}: sayfa hatası {len(o.get('hata') or [])}, yüklenmeyen resim {o.get('resim')}, yüklenmeyen yazı tipi {o.get('yazi')}" + (f" · {' | '.join(o['hata'])[:400]}" if o.get('hata') else ''))
+        if o and 'uyanik' in o: yaz(o['uyanik'] is True, f"{kim}: uyku masalında ekranı açık tutma köprüsü var")
         if o: yaz(o.get('dokunmadan') == 0, f"{kim}: ekrana dokunulmadan Nini konuşmuyor" + ('' if o.get('dokunmadan') == 0 else ' · KONUŞTU'))
         # Mac'te hoparlör olmayabilir: ses yolunun saati ilerlemiyorsa dalga ölçülemez, yalnızca yazılır
         if o and o.get('saat', 0) > .5: yaz(o['tepe'] > .02, f"{kim}: ses gerçekten çalıyor · dalga {o['tepe']}, ses yolu {o.get('yol')}, oturum {o.get('oturum')}, söz “{o.get('soz')}”")
