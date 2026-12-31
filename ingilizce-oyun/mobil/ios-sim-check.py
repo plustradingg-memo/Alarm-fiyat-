@@ -285,9 +285,10 @@ SES_JS = """<script>(function(){
       var app = document.getElementById('app'); if (!app || !app.firstElementChild || app.getBoundingClientRect().height < 40) not('bos', ad);
       var kr = [].filter.call(document.images, function(i){ return i.complete && !i.naturalWidth; }).length; if (kr) not('resim', ad + ' ×' + kr);
       // Nini'nin gövdesi genişliğini yalnızca en-boy oranından alır: eski tarayıcı motoru bunu çözemezse Nini görünmez
-      var ng = document.querySelector('.wcn .w-b'); if (ng && ng.offsetParent){ var nr = ng.getBoundingClientRect(); if (nr.width < 12 || nr.height < 12) not('bos', ad + ': Nini görünmüyor ' + Math.round(nr.width) + '×' + Math.round(nr.height)); }
-      // sayfa boyu: aynı cihazda iOS sürümleri arasında karşılaştırılır (sessizce yok sayılan bir stil kuralı boyu değiştirir)
-      if (olc && app) G.boy[ad] = Math.round(app.scrollHeight) + (ng && ng.offsetParent ? '/' + Math.round(ng.getBoundingClientRect().width) : '');
+      var nEn = 0, nKotu = ''; [].forEach.call(document.querySelectorAll('.wcn .w-b'), function(ng){ if (!ng.offsetParent) return; var nr = ng.getBoundingClientRect(); nEn = Math.max(nEn, Math.round(nr.width)); if (nr.width < 2 || nr.height < 2) nKotu = Math.round(nr.width) + '×' + Math.round(nr.height); });      // küçük resimlerdeki minik Nini 11 piksel olabilir; aranan, hiç çizilmemiş olanı
+      if (nKotu) not('bos', ad + ': Nini görünmüyor ' + nKotu);
+      // sayfa boyu ve en büyük Nini: aynı cihazda iOS sürümleri arasında karşılaştırılır (sessizce yok sayılan bir stil kuralı bunları değiştirir)
+      if (olc && app) G.boy[ad] = Math.round(app.scrollHeight) + '/' + nEn;
       G.n++; G.son = ad;
     };
     var git = async function(ad, v, k, ms, olc){ try { B.go(v, k); } catch (e) { O.hata.push('go: ' + String((e && e.message) || e).slice(0, 100)); } await bak(ad, ms || 600, olc); };
