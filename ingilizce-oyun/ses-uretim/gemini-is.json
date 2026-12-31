@@ -5,76 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9377,
-   "k": "Who can ride?",
-   "t": "Who can ride?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9378,
-   "k": "cook",
-   "t": "cook",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9379,
-   "k": "Cook!",
-   "t": "Cook!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9380,
-   "k": "Who can cook?",
-   "t": "Who can cook?",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9381,
-   "k": "princess",
-   "t": "princess",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9382,
-   "k": "Princess!",
-   "t": "Princess!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9383,
-   "k": "Find the princess!",
-   "t": "Find the princess!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9384,
-   "k": "prince",
-   "t": "prince",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9385,
-   "k": "Prince!",
-   "t": "Prince!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9386,
-   "k": "Find the prince!",
-   "t": "Find the prince!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
    "n": 9387,
    "k": "Find the castle!",
    "t": "Find the castle!",
@@ -409,6 +339,38 @@
    "n": 9361,
    "k": "Hop!",
    "t": "Hop!",
+   "stil": "nini",
+   "paket": "more4",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9378,
+   "k": "cook",
+   "t": "cook",
+   "stil": "nini",
+   "paket": "more4",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9380,
+   "k": "Who can cook?",
+   "t": "Who can cook?",
+   "stil": "nini",
+   "paket": "more4",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9385,
+   "k": "Prince!",
+   "t": "Prince!",
+   "stil": "nini",
+   "paket": "more4",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9386,
+   "k": "Find the prince!",
+   "t": "Find the prince!",
    "stil": "nini",
    "paket": "more4",
    "ucretsiz_deneme": 1
