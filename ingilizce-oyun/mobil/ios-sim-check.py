@@ -198,9 +198,26 @@ def yaz(iyi, metin):
     hata += 0 if iyi else 1
     print(f"::{'notice' if iyi else 'error'} title=iOS::{'✓' if iyi else '✗'} {metin}", flush=True)
 
+ISTENEN = os.environ.get('IOS_SURUM', '').strip()      # örn. "15" ya da "16.2": yalnızca bu (eski) iOS sürümünde dene
+
+def eski_cihaz(adlar):
+    """İstenen eski iOS için cihaz yoksa oluşturur (hazır cihazlar yalnızca makinenin kendi sürümleri için gelir)."""
+    kalip = 'iOS-' + ISTENEN.replace('.', '-')
+    uyan = [r for r in json.loads(sim('list', 'runtimes', '-j', ms=300))['runtimes'] if r.get('isAvailable', True) and (r['identifier'].split('SimRuntime.')[-1] + '-').startswith(kalip + '-')]
+    if not uyan: print(f'  iOS {ISTENEN} simülatör sürümü kurulu değil', flush=True); return
+    calisma = sorted(uyan, key=lambda r: [int(x) for x in re.findall(r'\d+', r['version'])])[0]['identifier']
+    turler = json.loads(sim('list', 'devicetypes', '-j', ms=300))['devicetypes']
+    for ad in adlar.split('|'):
+        for tur in turler:
+            if tur['name'] == ad:
+                try: print(f"  cihaz oluşturuldu: {ad}, {calisma.split('.')[-1]} · {sim('create', ad, tur['identifier'], calisma, ms=300).strip()}", flush=True); return
+                except OSError as e: print(f'  oluşturulamadı: {ad} · {str(e)[:200]}', flush=True)
+
 def bul(adlar):
     """Adı uyan simülatör; önce kurulu Xcode'un tanıdığı en yeni iOS (daha yenisinin ilk açılışı çok uzun sürebiliyor)."""
+    if ISTENEN: eski_cihaz(adlar)
     hepsi = json.loads(sim('list', 'devices', 'available', '-j', ms=300))['devices'].items()
+    if ISTENEN: hepsi = [(c, dd) for c, dd in hepsi if (c.split('SimRuntime.')[-1] + '-').startswith('iOS-' + ISTENEN.replace('.', '-') + '-')]
     for ad in adlar.split('|'):
         s = []
         for calisma, dd in hepsi:

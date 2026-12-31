@@ -1,7 +1,8 @@
 name: Nini eski iOS simülatör denemesi
 
-# Elde eski iPhone/iPad yok: uygulamanın desteklediği en eski iOS sürümlerinde (15, 16, 17) nasıl açıldığı
-# buluttaki eski simülatörlerde denenir. Yalnızca bu dosya değişince ya da elle çalışır; hiçbir yere bir şey yüklenmez.
+# Elde eski iPhone/iPad yok: uygulamanın desteklediği en eski iOS sürümlerinde (15, 16) nasıl açıldığı
+# buluttaki eski simülatörlerde denenir. En son derlenmiş uygulama kullanılır (yeniden derlenmez).
+# Yalnızca bu dosya değişince ya da elle çalışır; hiçbir yere bir şey yüklenmez.
 
 on:
   push:
@@ -19,21 +20,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  kesif:
+  eski:
     strategy:
       fail-fast: false
       matrix:
-        makine: [macos-14, macos-15, macos-26]
-    name: keşif ${{ matrix.makine }}
-    runs-on: ${{ matrix.makine }}
-    timeout-minutes: 15
+        include:
+          - { surum: '15.0', cihaz1: 'iPhone 8', cihaz2: 'iPad (9th generation)' }
+          - { surum: '16.2', cihaz1: 'iPhone 8', cihaz2: 'iPad (9th generation)' }
+    name: iOS ${{ matrix.surum }}
+    runs-on: macos-26
+    timeout-minutes: 90
     steps:
-      - name: Kurulu ve indirilebilir simülatör sürümleri
+      - uses: actions/checkout@v5
+
+      - name: Derlenmiş uygulamayı bul ve indir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPO: ${{ github.repository }}
         run: |
-          sw_vers | tr '\n' ' '; echo
-          xcodebuild -version | tr '\n' ' '; echo
-          echo "== Xcode'lar"; ls /Applications | grep -i xcode || true
-          echo "== kurulu simülatör sürümleri"; xcrun simctl list runtimes
-          echo "== cihaz türleri (eski iPad/iPhone)"; xcrun simctl list devicetypes | grep -i "iPad (\|iPad mini\|iPad Air 2\|iPhone 8\|iPhone SE\|iPhone 1[1-4] " | head -30
-          echo "== indirilebilir sürümler"; (xcodes runtimes 2>&1 | head -120) || true
-          echo "== boş disk"; df -g / | tail -1
+          set -eo pipefail
+          ID=$(gh api "repos/$DEPO/actions/artifacts?name=nini-ios-simulator&per_page=5" --jq '[.artifacts[] | select(.expired == false)][0].id')
+          mkdir app; gh api "repos/$DEPO/actions/artifacts/$ID/zip" > app/a.zip
+          unzip -q app/a.zip -d app; tar -C app -xzf app/App.app.tgz
+          /usr/libexec/PlistBuddy -c "Print DTPlatformVersion" app/App.app/Info.plist
+          /usr/libexec/PlistBuddy -c "Print MinimumOSVersion" app/App.app/Info.plist
+          lipo -archs app/App.app/App
+
+      - name: Eski simülatör sürümünü kur
+        timeout-minutes: 35
+        run: |
+          xcodebuild -version | tr '\n' ' '; echo; df -g / | tail -1
+          S="${{ matrix.surum }}"
+          echo "== xcodes ile"; (sudo xcodes runtimes install "iOS $S" < /dev/null 2>&1 | tail -25) || true
+          if ! xcrun simctl list runtimes | grep -q "iOS $S"; then
+            echo "== xcodebuild ile"; (xcodebuild -downloadPlatform iOS -buildVersion "$S" < /dev/null 2>&1 | tail -25) || true
+          fi
+          echo "== kurulu sürümler"; xcrun simctl list runtimes | grep -i "^iOS" || true
+          df -g / | tail -1
+
+      - name: Simülatörde aç
+        timeout-minutes: 45
+        env:
+          SURE: 2400
+          IOS_SURUM: ${{ matrix.surum }}
+        run: python3 ingilizce-oyun/mobil/ios-sim-check.py app/App.app "$RUNNER_TEMP/ios-shots" "${{ matrix.cihaz1 }}" "${{ matrix.cihaz2 }}"
