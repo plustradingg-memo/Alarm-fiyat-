@@ -2497,6 +2497,9 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
     const fxp = await openPage(browser, { url, save: { ...OLD_SAVE, settings: { ...OLD_SAVE.settings, sfx: true }, pet: { kind: 'budgie', day: 1, step: 0, days: 1, v: 2 } } });
     await step('gerçek hayvan sesleri: paket yüklenir, her evcil hayvan ve çiftlik hayvanı kendi kaydını çalar', async () => {
       await fxp.waitForFunction(() => window.__bubu.fx.man && window.__bubu.fx.pack, null, { timeout: 8000 });
+      // Ses yolu ancak ilk dokunuşla açılır; ondan önce hiçbir kayıt çalınmaz.
+      assert.equal(await fxp.evaluate(() => { const B = window.__bubu; B.fx.played.length = 0; B.sfx.of('animals:cat'); return B.fx.played.length; }), 0, 'ilk dokunuştan önce hayvan sesi çalınmamalı');
+      await fxp.mouse.click(3, 3); await fxp.waitForTimeout(200);
       const r = await fxp.evaluate(() => {
         const B = window.__bubu, out = {};
         const last = fn => { B.fx.played.length = 0; fn(); return (B.fx.played[0] || '').split('#')[0]; };
