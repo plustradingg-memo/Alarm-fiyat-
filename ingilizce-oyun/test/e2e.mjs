@@ -2402,6 +2402,38 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       });
       await vp.context().close();
     }
+    // iPhone uygulamasının kabuğu .mp3 dosyalarını durum kodu olmadan (0, ok: false) verir (1.2.0–1.3.0'da Nini iPhone'da hiç konuşmuyordu).
+    // "olu": sistem ilk ses yolunu kesmiş; yol "running" görünür ama saati ilerlemez.
+    for (const [ad, tur] of [['iPhone kabuğu (durum kodu 0)', 'iphone'], ['iPhone kabuğu, fetch hiç vermezse', 'iphone2'], ['ilk ses yolu ölü', 'olu']]){
+      await step(`ses gerçekten çalıyor: ${ad}; ilk dokunuştan önce ses yolu açılmaz`, async () => {
+        const cx = await browser.newContext({ viewport: { width: 393, height: 749 }, hasTouch: true, serviceWorkers: 'block' });
+        await cx.addInitScript(mod => {
+          if (mod !== 'olu'){
+            const f = window.fetch;
+            window.fetch = async (u, o) => { if (/supabase/.test(String(u))) throw new TypeError('kapalı'); const r = await f(u, o); if (!/\.mp3/.test(String(u))) return r; if (mod === 'iphone2') return Response.error(); return new Proxy(r, { get: (n, x) => x === 'ok' ? false : x === 'status' ? 0 : typeof n[x] === 'function' ? n[x].bind(n) : n[x] }); };
+            window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { Preferences: { get: async () => ({ value: null }), set: async () => {}, remove: async () => {} }, App: { addListener(){} } } };
+          }
+          const K = window.AudioContext, conn = AudioNode.prototype.connect, z = new Float32Array(1024); window.__yol = []; window.__tepe = 0;
+          window.AudioContext = class extends K {
+            constructor(...a){ super(...a); window.__yol.push(this); if (mod === 'olu' && window.__yol.length === 1){ this.__olu = true; super.suspend(); } }
+            get state(){ return this.__olu ? 'running' : super.state; }
+            get currentTime(){ return this.__olu ? 0 : super.currentTime; }
+            resume(){ return this.__olu ? Promise.resolve() : super.resume(); }
+          };
+          AudioNode.prototype.connect = function(d, ...a){ if (d instanceof AnalyserNode && !d.__o){ d.__o = 1; setInterval(() => { if (d.context.__olu) return; d.getFloatTimeDomainData(z); for (const v of z) window.__tepe = Math.max(window.__tepe, Math.abs(v)); }, 25); } return conn.call(this, d, ...a); };
+        }, tur);
+        const p = await cx.newPage(), hata = []; p.on('pageerror', e => hata.push(e.message));
+        await p.goto(url); await p.waitForSelector('.rw-ok'); await p.waitForTimeout(1500);
+        assert.equal(await p.evaluate(() => window.__yol.length), 0, 'dokunmadan önce ses yolu açılmamalı');
+        await p.locator('.rw-ar').first().tap();
+        await p.waitForFunction(() => window.__bubu.clip.said.includes("Hello! What's your name?") && window.__tepe > 0.05, null, { timeout: 9000 });
+        await p.locator('.rw-ok').tap(); await p.waitForSelector('.owl-btn'); await p.waitForTimeout(1500); await p.evaluate(() => { window.__tepe = 0; });
+        await p.locator('.owl-btn').tap(); await p.waitForFunction(() => window.__tepe > 0.05, null, { timeout: 6000 });      // çözümleyiciden yalnızca Nini'nin kayıtları geçer, dokunma sesi geçmez
+        if (tur !== 'olu') await p.waitForFunction(() => window.__bubu.fx.pack, null, { timeout: 6000 });
+        assert.deepEqual(hata, []);
+        await cx.close();
+      });
+    }
     const sv = await openPage(browser, { url, save: { ...OLD_SAVE, path: { done: 0 } } });
     await step('yol durakları: öğren ve tekerleme cümlelerinin klibi var', async () => {
       await sv.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 8000 });

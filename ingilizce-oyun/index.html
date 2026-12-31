@@ -4649,13 +4649,44 @@ function setMute(on){
   if (AC){ const o = outNode(AC).gain, t = AC.currentTime; try { o.cancelScheduledValues(t); o.setTargetAtTime(on ? 0 : 1, t, .015); } catch (e) { o.value = on ? 0 : 1; } }
   drawMute(); toast(on ? 'Ses kapalı' : 'Ses açık'); if (!on) sfx.tap();
 }
+let touched = false;     // ekrana ilk kez dokunulmadan ses yolu açılmaz: telefon açılışta sesi vermeyebiliyor
+['pointerdown', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { touched = true; }, { capture: true, passive: true }));
 function audioCtx(){
+  if (!AC && !touched) return null;
   try {
     if (!AC){ try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {} }
     if (!AC){ const K = window.AudioContext || window.webkitAudioContext; if (!K) return null; AC = new K(); }
-    if (AC.state === 'suspended') AC.resume();
+    if (AC.state === 'closed'){ acDrop(AC); return audioCtx(); }
+    if (AC.state !== 'running') acResume(AC);
   } catch (e) { return null; }
   return AC;
+}
+/* Ses yolu kendini onarır: sistem ses yolunu kesebilir (açılışta, arka planda, telefon görüşmesinde, kulaklık takılıp çıkarılınca).
+   Yol "running" görünüp saati ilerlemiyorsa ya da dokunuşa rağmen açılmıyorsa ölüdür: kapatılır, yenisi kurulur. */
+function acResume(c){ try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+let acDropAt = 0, acOkAt = 0;
+function acDrop(c){
+  if (AC !== c) return;
+  AC = null; awakeNode = null; speechPrimed = false; acOkAt = 0; acDropAt = Date.now();
+  try { if (c.state !== 'closed'){ const p = c.close(); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
+}
+// Saat ilerliyor mu? En çok ms kadar beklenir; sağlam yolda ilk bakışta (birkaç milisaniye) anlaşılır.
+async function acAlive(c, ms){
+  const t = c.currentTime, end = Date.now() + ms;
+  for (;;){ if (c.currentTime > t) return true; if (Date.now() >= end) return false; await wait(15); }
+}
+// Çalmadan önce: sağlam ses yolunu verir. Ölü yol bir kez yenilenir; art arda yenileme en az 3 saniye arayla olur.
+async function acReady(){
+  let c = audioCtx(); if (!c || Date.now() - acOkAt < 1500) return c;
+  if (c.state !== 'running'){ await Promise.race([c.resume().catch(() => {}), wait(600)]); }
+  if (c.state === 'suspended' && !speechPrimed) return c;                 // tarayıcı ilk dokunuşu bekliyor: yol ölü değil
+  if (await acAlive(c, c.currentTime ? 500 : 1500)){ acOkAt = Date.now(); return c; }
+  if (AC !== c) return audioCtx();
+  if (Date.now() - acDropAt < 3000) return c;
+  acDrop(c); c = audioCtx(); if (!c) return null;
+  if (c.state !== 'running') await Promise.race([c.resume().catch(() => {}), wait(600)]);
+  if (await acAlive(c, 1500)) acOkAt = Date.now();
+  return c;
 }
 function loadManifest(){
   const acc = uk() ? 'uk' : 'us';
@@ -4674,13 +4705,24 @@ async function needClips(){
   if (CLIP.fail){ if (location.protocol !== 'file:' && Date.now() - CLIP.tried > 5000){ CLIP.acc = null; loadManifest(); } return; }
   await Promise.race([CLIP.ready, wait(6000)]);
 }
+// iPhone uygulamasının kabuğu .mp3 dosyalarını durum kodu olmadan (0) verir: "ok" yanlış görünür ama dosya sağlamdır.
+// Sağlamlığa çağıran bakar (boyut dizindekiyle aynı mı). Uygulamada bu yol da olmazsa ikinci bir yoldan istenir.
+function fileBuf(url, opt){
+  return fetch(url, opt).then(r => r.ok || r.status === 0 ? r.arrayBuffer() : null).catch(() => null).then(b => b && b.byteLength ? b : NATIVE ? xhrBuf(url) : null);
+}
+function xhrBuf(url){
+  return new Promise(res => {
+    try { const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'arraybuffer'; x.onload = () => res(x.response && x.response.byteLength ? x.response : null); x.onerror = () => res(null); x.send(); }
+    catch (e) { res(null); }
+  });
+}
 function loadPack(name){
   const key = CLIP.acc + '-' + name;
   if (CLIP.packs[key]) return Promise.resolve(CLIP.packs[key]);
   // Paketin boyutu dizindekiyle tutmuyorsa tarayıcı eski bir kopyayı saklamıştır: sunucudan yeniden istenir; yine tutmazsa hiç çalınmaz.
   const man = CLIP.man, size = man && man.sizes ? man.sizes[man.packs.indexOf(name)] : 0;
   const good = b => b && (!size || b.byteLength === size) ? b : null;
-  const get = opt => fetch(`audio/${key}.mp3`, opt).then(r => r.ok ? r.arrayBuffer() : null).then(good);
+  const get = opt => fileBuf(`audio/${key}.mp3`, opt).then(good);
   if (!CLIP.loading[key]) CLIP.loading[key] = get().then(b => b || get({ cache: 'reload' }))
     .then(b => { if (b && CLIP.man === man) CLIP.packs[key] = b; delete CLIP.loading[key]; return b; }).catch(() => { delete CLIP.loading[key]; return null; });
   return CLIP.loading[key];
@@ -4699,7 +4741,7 @@ function keepAudioAwake(ctx){
 }
 // Klibi çalar. true: çalındı, false: araya başka söz girdi, null: çalınamadı (söz sessiz geçer).
 async function playClip(text, e, id){
-  const ctx = audioCtx(); if (!ctx) return null;
+  let ctx = audioCtx(); if (!ctx) return null;
   try {
     let buf = CLIP.bufs.get(text);
     if (!buf){
@@ -4709,7 +4751,7 @@ async function playClip(text, e, id){
       CLIP.bufs.set(text, buf);
     }
     if (id !== speakId) return false;
-    if (ctx.state !== 'running'){ try { await Promise.race([ctx.resume(), wait(600)]); } catch (err) {} }
+    ctx = await acReady(); if (!ctx) return null;
     if (id !== speakId) return false;
     keepAudioAwake(ctx);
     return await new Promise(res => {
@@ -4792,6 +4834,8 @@ let speechPrimed = false;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // iPhone sessiz düğmesinde de konuşsun
   speechPrimed = !c || c.state === 'running';
 }, { capture: true }));
+document.addEventListener('visibilitychange', () => { acOkAt = 0; if (!document.hidden && AC && AC.state !== 'running'){ speechPrimed = false; acResume(AC); } });
+document.addEventListener('pointerdown', () => { if (AC && Date.now() - acOkAt > 4000) acReady().catch(() => {}); }, { capture: true, passive: true });
 
 /* ================= ses: efektler ================= */
 let AC = null;
@@ -4805,7 +4849,7 @@ function loadFx(){
   fetch('audio/fx.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(m => {
     if (!m || !m.clips) return;
     // Paketin boyutu dizindekiyle tutmuyorsa eski bir kopyadır: yeniden istenir; yine tutmazsa kayıt hiç kullanılmaz (yanlış yerden kesmemek için).
-    const get = opt => fetch('audio/fx.mp3', opt).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && b.byteLength === m.size ? b : null);
+    const get = opt => fileBuf('audio/fx.mp3', opt).then(b => b && b.byteLength === m.size ? b : null);
     return get().then(b => b || get({ cache: 'reload' })).then(b => { if (b){ FX.pack = b; FX.man = m; } });
   }).catch(() => {});
 }
@@ -16506,7 +16550,14 @@ function viewPark(kind){
     });
     const place = () => lists.forEach((L, k) => { mark(k); to(k, pos[k]); });
     show(); step(); place(); requestAnimationFrame(() => { if (T.alive) place(); });
-    if (raceFrom === 'ilk' || raceFrom === 'giris'){ T.bubble(iki("Hello! What's your name?", 'Kullanıcı adını seç!')); T.talk([['en', "Hello! What's your name?"]]); }
+    if (raceFrom === 'ilk' || raceFrom === 'giris'){ T.bubble(iki("Hello! What's your name?", 'Kullanıcı adını seç!'));
+      const hi = () => T.talk([['en', "Hello! What's your name?"]]);
+      if (touched) hi();
+      else {      // açılış ekranı: soru ilk dokunuşta söylenir (o dokunuş başka bir söz başlatmadıysa)
+        T.line = [['en', "Hello! What's your name?"]];
+        document.addEventListener('pointerdown', () => { const id = speakId; T.later(() => { if (T.alive && id === speakId) hi(); }, 150); }, { once: true, capture: true, passive: true });
+      }
+    }
     // telefon çevrilince satır boyu değişir: seçili olan yerinde kalsın
     const again = () => { const keep = pos.slice(); setTimeout(() => { if (!T.alive || !document.contains(lists[0])){ window.removeEventListener('resize', again); return; } keep.forEach((p, k) => { pos[k] = p; to(k, p); mark(k); }); show(); }, 120); };
     window.addEventListener('resize', again);
