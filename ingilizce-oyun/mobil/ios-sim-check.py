@@ -274,7 +274,8 @@ SES_JS = """<script>(function(){
   // "ileri" düğmesine basılır ve bölüm sonu ekranı da açılır. Her ekranda sayfa hatası, yatay taşma, boş ekran ve yüklenmeyen
   // resim aranır. Eski iOS'un tarayıcı motorunda yalnızca belli bir etkinlikte çıkan hatayı yakalamak içindir.
   var gezinti = async function(){
-    var B = window.__bubu, t1 = Date.now(), G = { n: 0, son: '', bitti: 0, sure: 0, say: { hata: 0, tasma: 0, bos: 0, resim: 0 }, hata: [], tasma: [], bos: [], resim: [], boy: {}, en: innerWidth };
+    var PARCA = ['ana sayfa', 'bölüm 2', 'konu greetings', 'konu adventure', 'konu read1'];
+    var B = window.__bubu, t1 = Date.now(), G = { n: 0, son: '', bitti: 0, sure: 0, say: { hata: 0, tasma: 0, bos: 0, resim: 0 }, hata: [], tasma: [], bos: [], resim: [], boy: {}, parca: {}, en: innerWidth };
     var yazG = function(){ try { G.sure = Math.round((Date.now() - t1) / 1000); window.Capacitor.Plugins.Preferences.set({ key: 'gez-olcum', value: JSON.stringify(G) }); } catch (e) {} };
     var not = function(tur, s){ G.say[tur]++; if (G[tur].length < 25) G[tur].push(s); };
     var bak = async function(ad, ms, olc){
@@ -285,10 +286,14 @@ SES_JS = """<script>(function(){
       var app = document.getElementById('app'); if (!app || !app.firstElementChild || app.getBoundingClientRect().height < 40) not('bos', ad);
       var kr = [].filter.call(document.images, function(i){ return i.complete && !i.naturalWidth; }).length; if (kr) not('resim', ad + ' ×' + kr);
       // Nini'nin gövdesi genişliğini yalnızca en-boy oranından alır: eski tarayıcı motoru bunu çözemezse Nini görünmez
-      var nEn = 0, nKotu = ''; [].forEach.call(document.querySelectorAll('.wcn .w-b'), function(ng){ if (!ng.offsetParent) return; var nr = ng.getBoundingClientRect(); nEn = Math.max(nEn, Math.round(nr.width)); if (nr.width < 2 || nr.height < 2) nKotu = Math.round(nr.width) + '×' + Math.round(nr.height); });      // küçük resimlerdeki minik Nini 11 piksel olabilir; aranan, hiç çizilmemiş olanı
+      // yerleşim ölçüsü (dönüşümsüz) okunur: hikâyede sayfa çevrilirken eski yaprak yan döner, çizilen genişlik bir an 1 piksele iner
+      var nEn = 0, nKotu = ''; [].forEach.call(document.querySelectorAll('.wcn .w-b'), function(ng){ if (!ng.offsetParent) return; var nw = ng.offsetWidth, nh = ng.offsetHeight; nEn = Math.max(nEn, nw); if (nw < 2 || nh < 2) nKotu = nw + '×' + nh; });      // küçük resimlerdeki minik Nini 11 piksel olabilir; aranan, hiç çizilmemiş olanı
       if (nKotu) not('bos', ad + ': Nini görünmüyor ' + nKotu);
       // sayfa boyu ve en büyük Nini: aynı cihazda iOS sürümleri arasında karşılaştırılır (sessizce yok sayılan bir stil kuralı bunları değiştirir)
       if (olc && app) G.boy[ad] = Math.round(app.scrollHeight) + '/' + nEn;
+      // birkaç sayfanın parça boyları: sürümler arasında sayfa boyu ayrışırsa hangi parçadan geldiği buradan okunur
+      if (olc && app && PARCA.indexOf(ad) >= 0) G.parca[ad] = [].filter.call(app.querySelectorAll(':scope > * > *, :scope > * > * > *, :scope > * > * > * > *'), function(e){ return !e.ownerSVGElement; }).slice(0, 150).map(function(e){      // çizimlerin iç parçaları alınmaz
+        var c = e.className && e.className.baseVal != null ? e.className.baseVal : e.className; return (e.tagName.toLowerCase() + '.' + String(c || '').trim().split(' ').join('.')).slice(0, 26) + ' ' + Math.round(e.getBoundingClientRect().height); });
       G.n++; G.son = ad;
     };
     var git = async function(ad, v, k, ms, olc){ try { B.go(v, k); } catch (e) { O.hata.push('go: ' + String((e && e.message) || e).slice(0, 100)); } await bak(ad, ms || 600, olc); };
