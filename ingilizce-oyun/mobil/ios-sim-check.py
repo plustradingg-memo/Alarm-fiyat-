@@ -244,38 +244,59 @@ def kayitlar(u):
 # Ses denetimi (31.12.2026: iPhone'da hiç ses yoktu; iPhone kabuğu .mp3 dosyasını durum kodu olmadan (0) veriyor, oyun da onu bozuk sayıyordu).
 # Yalnızca simülatördeki kopyaya küçük bir betik eklenir: ilk ekranda "yeniden dinle" düğmesine basar, ses yolundaki dalgayı ölçer, sonucu telefona yazar.
 SES_JS = """<script>(function(){
-  var O = { tepe: 0 }, an = null, cx = null, t0 = 0, z = new Float32Array(1024), eski = AudioNode.prototype.connect;
+  var O = { tepe: 0, hata: [] }, an = null, cx = null, t0 = 0, z = new Float32Array(1024), eski = AudioNode.prototype.connect;
+  window.addEventListener('error', function(e){ O.hata.push(String(e.message || e).slice(0, 120)); });
+  window.addEventListener('unhandledrejection', function(e){ O.hata.push('söz: ' + String((e.reason && e.reason.message) || e.reason).slice(0, 120)); });
   AudioNode.prototype.connect = function(d){ if (d instanceof AnalyserNode && an !== d){ an = d; cx = d.context; t0 = cx.currentTime; } return eski.apply(this, arguments); };
   setInterval(function(){ if (!an) return; an.getFloatTimeDomainData(z); for (var i = 0; i < z.length; i++) O.tepe = Math.max(O.tepe, Math.abs(z[i])); }, 30);
   var bekle = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+  var yaz = function(){ try { O.tepe = +O.tepe.toFixed(3); window.Capacitor.Plugins.Preferences.set({ key: 'ses-olcum', value: JSON.stringify(O) }); } catch (e) {} };
   setTimeout(async function(){
-    try { var r = await fetch('audio/us-core.mp3'); O.durum = r.status; O.ok = r.ok; O.boy = (await r.arrayBuffer()).byteLength; } catch (e) { O.hata = String(e); }
     try {
-      var B = window.__bubu; O.once = B.clip.said.length;
+      var B = window.__bubu, m = B.clip.man;
+      O.dokunmadan = B.clip.said.length + (an ? 1 : 0);
+      var r = await fetch('audio/us-core.mp3'); O.durum = r.status; O.ok = r.ok; O.boy = (await r.arrayBuffer()).byteLength;
       for (var k = 0; k < 3; k++){
         ['pointerdown', 'pointerup'].forEach(function(a){ document.body.dispatchEvent(new PointerEvent(a, { bubbles: true })); });
         var b = document.querySelector('.act-btn.replay') || document.querySelector('.owl-btn'); if (b) b.click(); await bekle(3500);
       }
       O.paket = Object.keys(B.clip.packs).join(','); O.efekt = !!B.fx.pack; O.soz = B.clip.said.slice(-1)[0] || ''; O.yol = cx ? cx.state : 'yok'; O.saat = cx ? cx.currentTime - t0 : 0;
       O.oturum = navigator.audioSession ? navigator.audioSession.type : 'yok';
-    } catch (e) { O.hata = (O.hata || '') + ' ' + e; }
-    O.tepe = +O.tepe.toFixed(3); window.Capacitor.Plugins.Preferences.set({ key: 'ses-olcum', value: JSON.stringify(O) });
+      O.resim = [].filter.call(document.images, function(i){ return i.complete && !i.naturalWidth; }).length;
+      O.yazi = document.fonts ? Array.from(document.fonts).filter(function(f){ return f.status === 'error'; }).length : -1;
+      yaz();
+      // her ses paketinden bir kayıt: dosya geliyor, boyutu dizinle aynı ve iPhone'un ses çözücüsü onu açıyor mu?
+      var K = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new K(1, 44100, 44100), ad = Object.keys(m.clips);
+      O.paketSay = m.packs.length; O.coz = 0; O.bozuk = [];
+      for (var p = 0; p < m.packs.length; p++){
+        try {
+          var e = null; for (var i = 0; i < ad.length; i++) if (m.clips[ad[i]][0] === p){ e = m.clips[ad[i]]; break; }
+          if (!e){ O.coz++; continue; }
+          var buf = await (await fetch('audio/us-' + m.packs[p] + '.mp3')).arrayBuffer();
+          if (buf.byteLength !== m.sizes[p]){ O.bozuk.push(m.packs[p] + ': boy ' + buf.byteLength); continue; }
+          var d = await new Promise(function(res, rej){ oc.decodeAudioData(buf.slice(e[1], e[1] + e[2]), res, rej); });
+          if (d.duration > .15) O.coz++; else O.bozuk.push(m.packs[p] + ': kısa');
+        } catch (er) { O.bozuk.push(m.packs[p] + ': ' + String((er && er.message) || er).slice(0, 50)); }
+      }
+    } catch (e) { O.hata.push('ölçüm: ' + e); }
+    O.bitti = 1; yaz();
   }, 7000);
 })();</script>"""
 
 def ses_betigi():
     f = os.path.join(APP, 'public', 'index.html'); t = open(f, encoding='utf-8').read()
-    if 'ses-olcum' not in t: open(f, 'w', encoding='utf-8').write(t.replace('</body>', SES_JS + '</body>', 1) if '</body>' in t else t + SES_JS)
+    if 'ses-olcum' not in t: open(f, 'w', encoding='utf-8').write(t.replace('<head>', '<head>' + SES_JS, 1) if '<head>' in t else SES_JS + t)
 
-def ses_sonucu(u, sure=90):
-    son = time.time() + sure
+def ses_sonucu(u, sure=300):
+    son, o = time.time() + sure, None
     while time.time() < son:
         for f in glob.glob(os.path.expanduser(f'~/Library/Developer/CoreSimulator/Devices/{u}/data/Containers/Data/Application/*/Library/Preferences/{PKG}.plist')):
             try: v = plistlib.load(open(f, 'rb')).get('CapacitorStorage.ses-olcum')
             except Exception: v = None
-            if v: return json.loads(v)
-        time.sleep(4)
-    return None
+            if v: o = json.loads(v)
+        if o and o.get('bitti'): break
+        time.sleep(5)
+    return o
 
 def bekle(u, dosya, sure):
     son = time.time() + sure
@@ -311,6 +332,10 @@ for sira, ad in enumerate(ADLAR):
         print('  telefona yazılan kayıtlar:', kayitlar(u), flush=True)
         o = ses_sonucu(u); print('  ses ölçümü:', json.dumps(o, ensure_ascii=False), flush=True)
         yaz(bool(o) and 'us-core' in o.get('paket', '') and o.get('efekt') is True, f'{kim}: ses kayıtları yükleniyor' + (f" · dosya durumu {o.get('durum')}, {o.get('boy', 0) // 1024} KB · yüklenen paket: {o.get('paket') or 'YOK'}, efektler {'var' if o.get('efekt') else 'YOK'}{' · ' + o['hata'] if o.get('hata') else ''}" if o else ' · ÖLÇÜM GELMEDİ'))
+        if o and 'paketSay' in o: yaz(o.get('coz') == o['paketSay'] and not o.get('bozuk'), f"{kim}: {o.get('coz')}/{o['paketSay']} ses paketi iPhone'da açılıyor" + (f" · açılmayan: {'; '.join(o['bozuk'])[:400]}" if o.get('bozuk') else ''))
+        elif o: yaz(False, f'{kim}: ses paketleri denenemedi (ölçüm yarıda kaldı)')
+        if o: yaz(not o.get('hata') and not o.get('resim') and o.get('yazi', 0) <= 0, f"{kim}: sayfa hatası {len(o.get('hata') or [])}, yüklenmeyen resim {o.get('resim')}, yüklenmeyen yazı tipi {o.get('yazi')}" + (f" · {' | '.join(o['hata'])[:400]}" if o.get('hata') else ''))
+        if o: yaz(o.get('dokunmadan') == 0, f"{kim}: ekrana dokunulmadan Nini konuşmuyor" + ('' if o.get('dokunmadan') == 0 else ' · KONUŞTU'))
         # Mac'te hoparlör olmayabilir: ses yolunun saati ilerlemiyorsa dalga ölçülemez, yalnızca yazılır
         if o and o.get('saat', 0) > .5: yaz(o['tepe'] > .02, f"{kim}: ses gerçekten çalıyor · dalga {o['tepe']}, ses yolu {o.get('yol')}, oturum {o.get('oturum')}, söz “{o.get('soz')}”")
         elif o: print(f"::notice title=iOS::dalga ölçülemedi: ses yolu {o.get('yol')}, saat +{o.get('saat', 0):.1f} sn, dalga {o['tepe']}", flush=True)
