@@ -42,8 +42,30 @@ const get = p => api('GET', p);
 
 const app = (await get(`/v1/apps?filter[bundleId]=${BUNDLE}`)).data[0];
 if (!app) throw new Error(BUNDLE + ' bulunamadı');
-const versions = (await get(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=20`)).data;
+let versions = (await get(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=20`)).data;
 versions.forEach(v => say(`sürüm ${v.attributes.versionString}: ${v.attributes.appStoreState}`));
+// Apple aynı anda tek sürüm inceler. İncelemede bekleyen ESKİ bir sürüm varsa ve işlem "geri-cek-guncelle" ise (GERI_CEK=1)
+// o gönderim geri çekilir; açık kalan sürümün numarası aşağıda yenisine çevrilir. Yayındaki sürüme dokunulmaz.
+{
+  const SIRADA = ['WAITING_FOR_REVIEW', 'IN_REVIEW'];
+  const eski = versions.find(v => v.attributes.versionString !== S.surum && SIRADA.includes(v.attributes.appStoreState));
+  if (eski){
+    if (process.env.GERI_CEK !== '1') throw new Error(`Sürüm ${eski.attributes.versionString} incelemede (${eski.attributes.appStoreState}). Onu geri çekip ${S.surum} göndermek için işlem "geri-cek-guncelle" olmalı.`);
+    const subs = (await get(`/v1/apps/${app.id}/reviewSubmissions?filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW,IN_REVIEW`)).data;
+    if (!subs.length) throw new Error('Geri çekilecek inceleme gönderimi bulunamadı');
+    for (const s of subs){
+      await api('PATCH', `/v1/reviewSubmissions/${s.id}`, { data: { type: 'reviewSubmissions', id: s.id, attributes: { canceled: true } } });
+      say(`Sürüm ${eski.attributes.versionString} incelemeden geri çekildi (gönderim ${s.attributes.state})`);
+    }
+    for (let n = 0; ; n++){
+      const v = (await get(`/v1/appStoreVersions/${eski.id}`)).data;
+      if (!SIRADA.includes(v.attributes.appStoreState)){ say(`sürüm ${v.attributes.versionString}: ${v.attributes.appStoreState}`); break; }
+      if (n > 40) throw new Error('Geri çekme 10 dakikada tamamlanmadı; birazdan yeniden deneyin');
+      await new Promise(res => setTimeout(res, 15000));
+    }
+    versions = (await get(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=20`)).data;
+  }
+}
 let ver = versions.find(v => v.attributes.versionString === S.surum);
 if (ver && ['WAITING_FOR_REVIEW', 'IN_REVIEW', 'PENDING_DEVELOPER_RELEASE', 'READY_FOR_SALE', 'PROCESSING_FOR_APP_STORE'].includes(ver.attributes.appStoreState)){
   say(`Sürüm ${S.surum} zaten gönderilmiş (${ver.attributes.appStoreState}); yapılacak bir şey yok.`); process.exit(0);
@@ -159,6 +181,12 @@ await api('PATCH', `/v1/appStoreVersions/${ver.id}/relationships/build`, { data:
 say(`Paket bağlandı: ${S.surum} (${S.derleme})`);
 
 let sub = (await get(`/v1/apps/${app.id}/reviewSubmissions?filter[platform]=IOS&filter[state]=READY_FOR_REVIEW`)).data[0];
+for (let n = 0; !sub && process.env.GERI_CEK === '1' && n < 20; n++){
+  const kapanan = (await get(`/v1/apps/${app.id}/reviewSubmissions?filter[platform]=IOS&filter[state]=CANCELING`)).data.length;
+  if (!kapanan) break;
+  console.log('geri çekilen gönderim kapanıyor, bekleniyor…'); await new Promise(res => setTimeout(res, 15000));
+  sub = (await get(`/v1/apps/${app.id}/reviewSubmissions?filter[platform]=IOS&filter[state]=READY_FOR_REVIEW`)).data[0];
+}
 if (!sub) sub = (await api('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data;
 try { await api('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } } } }); }
 catch (e) { if (!/409/.test(e.message)) throw e; console.log('sürüm zaten gönderim listesinde: ' + e.message); }
