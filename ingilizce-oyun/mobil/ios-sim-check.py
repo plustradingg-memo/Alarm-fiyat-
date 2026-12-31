@@ -9,6 +9,8 @@ GitHub'ın Mac'i küçük (3 çekirdek, 7 GB): simülatörün uygulamayla ilgisi
 Xcode 27'li GitHub makinesinde 16.12.2026'dan beri açık simülatör makineyi 400+ yükte kilitliyor (actions/runner-images 15553):
 bu yüzden orada, uygulamayla ilgisiz süreçler denetim sürerken duraklatılır (`sustur`). Uygulama, sayfa ve ekran süreçlerine dokunulmaz.
 Uygulamadan önce simülatörün kendi ekranı da çekilir: o da gelmiyorsa sorun uygulamada değil makinededir.
+IOS_SURUM=16.2 → yalnızca o (eski) iOS sürümünde dener, cihazı kendisi oluşturur (sürüm makineye önceden kurulmuş olmalı: bubu-ios-eski.yml).
+GEZ=1 → ilk ekran denetimlerinden sonra uygulamayı yeniden açıp bütün sayfaları ve bütün durakları da gezer (cihaz başına 8–10 dakika).
 """
 import glob, json, os, plistlib, re, signal, struct, subprocess, sys, tempfile, threading, time
 
@@ -262,13 +264,54 @@ def kayitlar(u):
 # Yalnızca simülatördeki kopyaya küçük bir betik eklenir: ilk ekranda "yeniden dinle" düğmesine basar, ses yolundaki dalgayı ölçer, sonucu telefona yazar.
 SES_JS = """<script>(function(){
   var O = { tepe: 0, hata: [] }, an = null, cx = null, t0 = 0, z = new Float32Array(1024), eski = AudioNode.prototype.connect;
-  window.addEventListener('error', function(e){ O.hata.push(String(e.message || e).slice(0, 120)); });
+  window.addEventListener('error', function(e){ O.hata.push(String(e.message || e).slice(0, 120) + (e.lineno ? ' @' + e.lineno + ':' + e.colno : '')); });
   window.addEventListener('unhandledrejection', function(e){ O.hata.push('söz: ' + String((e.reason && e.reason.message) || e.reason).slice(0, 120)); });
   AudioNode.prototype.connect = function(d){ if (d instanceof AnalyserNode && an !== d){ an = d; cx = d.context; t0 = cx.currentTime; } return eski.apply(this, arguments); };
   setInterval(function(){ if (!an) return; an.getFloatTimeDomainData(z); for (var i = 0; i < z.length; i++) O.tepe = Math.max(O.tepe, Math.abs(z[i])); }, 30);
   var bekle = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
   var yaz = function(){ try { O.tepe = +O.tepe.toFixed(3); window.Capacitor.Plugins.Preferences.set({ key: 'ses-olcum', value: JSON.stringify(O) }); } catch (e) {} };
+  // Gezinti (uygulama "-CapacitorStorage.gez 1" ile açılınca): bütün sayfalar ve bütün duraklar sırayla açılır, her durakta
+  // "ileri" düğmesine basılır ve bölüm sonu ekranı da açılır. Her ekranda sayfa hatası, yatay taşma, boş ekran ve yüklenmeyen
+  // resim aranır. Eski iOS'un tarayıcı motorunda yalnızca belli bir etkinlikte çıkan hatayı yakalamak içindir.
+  var gezinti = async function(){
+    var B = window.__bubu, t1 = Date.now(), G = { n: 0, son: '', bitti: 0, sure: 0, say: { hata: 0, tasma: 0, bos: 0, resim: 0 }, hata: [], tasma: [], bos: [], resim: [] };
+    var yazG = function(){ try { G.sure = Math.round((Date.now() - t1) / 1000); window.Capacitor.Plugins.Preferences.set({ key: 'gez-olcum', value: JSON.stringify(G) }); } catch (e) {} };
+    var not = function(tur, s){ G.say[tur]++; if (G[tur].length < 25) G[tur].push(s); };
+    var bak = async function(ad, ms){
+      await bekle(ms);
+      O.hata.splice(0).forEach(function(h){ not('hata', ad + ': ' + h); });
+      var w = document.documentElement.scrollWidth - innerWidth; if (w > 1) not('tasma', ad + ' ' + w + 'px');
+      var app = document.getElementById('app'); if (!app || !app.firstElementChild || app.getBoundingClientRect().height < 40) not('bos', ad);
+      var kr = [].filter.call(document.images, function(i){ return i.complete && !i.naturalWidth; }).length; if (kr) not('resim', ad + ' ×' + kr);
+      G.n++; G.son = ad;
+    };
+    var git = async function(ad, v, k, ms){ try { B.go(v, k); } catch (e) { O.hata.push('go: ' + String((e && e.message) || e).slice(0, 100)); } await bak(ad, ms || 600); };
+    try {
+      window.__adsiz = true;                                    // ad ekranı araya girmesin
+      ['pointerdown', 'pointerup'].forEach(function(a){ document.body.dispatchEvent(new PointerEvent(a, { bubbles: true })); });      // ilk dokunuş: ses yolu açılır, sözler çalar
+      O.hata.splice(0).forEach(function(h){ not('hata', 'açılış: ' + h); });
+      B.path.forEach(function(s){ B.markDone(s.id); });        // bütün duraklar açık
+      await git('ana sayfa', 'home');
+      for (var s = 0; s < 5; s++) await git('bölüm ' + s, 'sec', s);
+      for (var g = 0; g < B.groups.length; g++) await git('konu ' + B.groups[g].id, 'group', B.groups[g].id);
+      var pk = [undefined, 'pop', 'pairs', 'miss', 'order', 'peek'];
+      for (var p = 0; p < pk.length; p++) await git('park ' + (pk[p] || 'menü'), 'park', pk[p], 900);
+      await git('dostlar', 'pet', undefined, 900); await git('neler biliyor', 'knows', undefined, 900); await git('ana sayfa (dönüş)', 'home');
+      yazG();
+      for (var i = 0; i < B.path.length; i++){
+        var ad = i + ' ' + B.path[i].id;
+        B.finish = null;
+        await git(ad, 'stop', i, 550);
+        var nb = document.querySelector('.next-btn:not([hidden])'); if (nb){ try { nb.click(); } catch (e) {} await bak(ad + ' (ileri)', 350); }
+        if (B.finish){ try { B.finish(); } catch (e) { O.hata.push('bitiş: ' + String((e && e.message) || e).slice(0, 100)); } await bak(ad + ' (son)', 450); }
+        if (i % 12 === 0) yazG();
+      }
+      await git('ana sayfa (son)', 'home');
+    } catch (e) { not('hata', 'gezinti: ' + String((e && e.message) || e).slice(0, 120)); }
+    G.bitti = 1; yazG();
+  };
   setTimeout(async function(){
+    try { if ((await window.Capacitor.Plugins.Preferences.get({ key: 'gez' })).value === '1'){ await gezinti(); return; } } catch (e) {}
     try {
       var B = window.__bubu, m = B.clip.man;
       O.dokunmadan = B.clip.said.length + (an ? 1 : 0);
@@ -311,14 +354,32 @@ def ses_betigi():
     f = os.path.join(APP, 'public', 'index.html'); t = open(f, encoding='utf-8').read()
     if 'ses-olcum' not in t: open(f, 'w', encoding='utf-8').write(t.replace('<head>', '<head>' + SES_JS, 1) if '<head>' in t else SES_JS + t)
 
+def olcum_oku(u, anahtar):
+    o = None
+    for f in glob.glob(os.path.expanduser(f'~/Library/Developer/CoreSimulator/Devices/{u}/data/Containers/Data/Application/*/Library/Preferences/{PKG}.plist')):
+        try: v = plistlib.load(open(f, 'rb')).get('CapacitorStorage.' + anahtar)
+        except Exception: v = None
+        if v: o = json.loads(v)
+    return o
+
 def ses_sonucu(u, sure=300):
     son, o = time.time() + sure, None
     while time.time() < son:
-        for f in glob.glob(os.path.expanduser(f'~/Library/Developer/CoreSimulator/Devices/{u}/data/Containers/Data/Application/*/Library/Preferences/{PKG}.plist')):
-            try: v = plistlib.load(open(f, 'rb')).get('CapacitorStorage.ses-olcum')
-            except Exception: v = None
-            if v: o = json.loads(v)
+        o = olcum_oku(u, 'ses-olcum') or o
         if o and o.get('bitti'): break
+        time.sleep(5)
+    return o
+
+GEZ = os.environ.get('GEZ', '').strip() == '1'      # bütün sayfaları ve durakları da gez (uzun sürer: cihaz başına 8–10 dakika)
+
+def gez_sonucu(u, sure=1500):
+    """Gezintinin bitmesini bekler. İlerleme 5 dakika durursa ya da sayfa süreci kapanırsa beklemeyi bırakır."""
+    bas, o, n, t = time.time(), None, -1, time.time()
+    while time.time() - bas < sure:
+        o = olcum_oku(u, 'gez-olcum') or o
+        if o and o.get('bitti'): break
+        if o and o.get('n') != n: n, t = o.get('n'), time.time()
+        if time.time() - t > 300 or (time.time() - bas > 60 and not web_yasiyor()): break
         time.sleep(5)
     return o
 
@@ -333,8 +394,8 @@ def ayni(a, b):
     # düğme nefes alır gibi hafifçe büyüyüp küçülür: iki puana kadar fark aynı yer sayılır
     return a == b or bool(a and b and max(abs(x - y) for x, y in zip(a, b)) <= 2)
 
-def ac(u, ms=120):
-    m = re.search(r': (\d+)', sim('launch', u, PKG, '-CapacitorStorage.bubu-ci', '1', ms=ms))      # test cihazı: isimsiz sayaçlar gönderilmez
+def ac(u, ms=120, ek=()):
+    m = re.search(r': (\d+)', sim('launch', u, PKG, '-CapacitorStorage.bubu-ci', '1', *ek, ms=ms))      # test cihazı: isimsiz sayaçlar gönderilmez
     return m[1] if m else ''
 
 SDK = tuple(int(x) for x in (komut(['xcrun', '--sdk', 'iphonesimulator', '--show-sdk-version'], 120).strip().split('.') + ['0'])[:2])
@@ -367,6 +428,16 @@ for sira, ad in enumerate(ADLAR):
         sim('launch', u, 'com.apple.Preferences', ms=300); time.sleep(6)
         pid2 = ac(u, 300); time.sleep(4); yer2, renk2, _ = bekle(u, ek + '-donus', 60)
         yaz(pid2 == pid and ayni(yer, yer2) and yasiyor(pid), f'{kim}: arka plandan dönüş · süreç {"aynı" if pid2 == pid else "YENİDEN BAŞLADI"}, uygulama {"yaşıyor" if yasiyor(pid) else "KAPANDI"}, düğme {"aynı yerde" if ayni(yer, yer2) else f"{yer} → {yer2}"} · ekran {boy[0]}×{boy[1]}')
+        if GEZ:
+            # ayrı bir açılış: sayfa baştan yüklenir ve yalnızca gezinti çalışır (bkz. SES_JS → gezinti)
+            sim('terminate', u, PKG, kontrol=False); time.sleep(3)
+            pid3 = zorla('gezinti açılışı', lambda ms: ac(u, ms, ('-CapacitorStorage.gez', '1'))); time.sleep(10)
+            g = gez_sonucu(u); print('  gezinti:', json.dumps(g, ensure_ascii=False), flush=True)
+            s = (g or {}).get('say') or {}; canli = yasiyor(pid3) and web_yasiyor()
+            ayr = ' · '.join(f"{ad}: {' | '.join(g[k][:4])}" for k, ad in (('hata', 'hata'), ('tasma', 'taşma'), ('bos', 'boş'), ('resim', 'resim')) if g and g.get(k))
+            yaz(bool(g) and g.get('bitti') == 1 and not any(s.values()) and canli, f'{kim}: '
+                + (f"{g.get('n')} ekran gezildi ({g.get('sure')} sn{'' if g.get('bitti') else ', YARIDA KALDI · son ekran: ' + str(g.get('son'))}) · sayfa hatası {s.get('hata')}, yatay taşma {s.get('tasma')}, boş ekran {s.get('bos')}, yüklenmeyen resim {s.get('resim')}" if g else 'gezinti sonucu okunamadı')
+                + f" · uygulama {'yaşıyor' if canli else 'KAPANDI'}" + (f' · {ayr[:500]}' if ayr else ''))
     except (OSError, struct.error) as e:
         yaz(False, f'{kim}: {e}'.replace('\n', ' ')); makine('takıldı'); nerede()
     finally:

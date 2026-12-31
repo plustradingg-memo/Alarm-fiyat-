@@ -25,11 +25,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { surum: '15.0', cihaz1: 'iPhone 8', cihaz2: 'iPad (9th generation)' }
+          # iOS 15.0 denendi (31.12.2026): simülatörü iniyor ama "macOS 14.99'dan sonraki makinelerde desteklenmiyor";
+          # GitHub'da macOS 14 makinesi de kalmadı. 15.5 aynı mı diye bir kez bakılır.
+          - { surum: '15.5', cihaz1: 'iPhone 8', cihaz2: 'iPad (9th generation)' }
           - { surum: '16.2', cihaz1: 'iPhone 8', cihaz2: 'iPad (9th generation)' }
     name: iOS ${{ matrix.surum }}
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v5
 
@@ -59,8 +61,9 @@ jobs:
           df -g / | tail -1
 
       - name: Simülatörde aç
-        timeout-minutes: 45
+        timeout-minutes: 65
         env:
-          SURE: 2400
+          SURE: 3600
+          GEZ: 1                  # bütün sayfalar ve 328 durak da tek tek açılır
           IOS_SURUM: ${{ matrix.surum }}
         run: python3 ingilizce-oyun/mobil/ios-sim-check.py app/App.app "$RUNNER_TEMP/ios-shots" "${{ matrix.cihaz1 }}" "${{ matrix.cihaz2 }}"
