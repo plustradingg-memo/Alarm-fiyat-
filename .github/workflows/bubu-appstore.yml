@@ -18,11 +18,15 @@ on:
   workflow_dispatch:
     inputs:
       islem:
-        description: 'durum (yalnızca okur), yaz (bilgileri gönderir), guncelle (yeni sürümü incelemeye gönderir) ya da geri-cek-guncelle (incelemede bekleyen eski sürümü geri çekip yenisini gönderir)'
+        description: 'durum (yalnızca okur), yaz (bilgileri gönderir), guncelle (yeni sürümü incelemeye gönderir), geri-cek-guncelle (incelemede bekleyen eski sürümü geri çekip yenisini gönderir) ya da testflight (bir kişiyi deneme grubuna ekler)'
         required: true
         default: durum
         type: choice
         options: [durum, yaz, guncelle, geri-cek-guncelle, testflight]
+      eposta:
+        description: 'Yalnızca testflight işlemi için: deneme grubuna eklenecek kişinin Apple hesabı e-postası (kayıtlara yazılmaz; boşsa hesap sahibi eklenir)'
+        required: false
+        type: string
 
 permissions:
   contents: read
