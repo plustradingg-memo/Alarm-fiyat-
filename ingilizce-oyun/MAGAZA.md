@@ -136,6 +136,7 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30 harf; Apple
 >
 > • İngilizce kelime öğrenme (33 konu, 320'den fazla durak): selamlaşma, hayvanlar, renkler ve şekiller, yiyecekler, vücudumuz ve ailemiz, evimiz ve kıyafetler, taşıtlar, doğa ve hava, oyunlar ve duygular, zıtlıklar, günlük rutin, mevsimler, bayramlar, harfler, sayılar, meslekler, deniz canlıları, böcekler ve bahçe, uzay, okul, saat, kasaba
 > • İngilizce oyunlar: Oyun Parkı’nda balon patlatma, eş bulma, hangisi kayboldu; büyükler için kelime yazma, cümle kurma, boşluk doldurma, kelime avı
+> • Haftalık yarış (isteğe bağlı, ebeveyn izniyle): çocuk hayvan, renk ve sayıdan bir takma ad seçer, oynadıkça puan toplar; gerçek ad, yazışma ve arkadaş ekleme yok
 > • Her konu bir patika: Nini sıradaki durağa yürür, çocuk okumadan nerede olduğunu görür. Duraklar sırayla açılır; ebeveyn isterse kısa bir seviye quiz’iyle çocuğun bildiği bölümleri geçer
 > • Resimli İngilizce hikâyeler ve dallanan maceralar; karakterler kendi sesleriyle konuşur
 > • Yumuşak sesli, yavaş anlatılan uyku masalları ve hafif bir ninni
@@ -144,15 +145,15 @@ Sınırlar: ad 30, Google kısa açıklama 80, Apple alt başlık 30 harf; Apple
 > • Ceza yok: yanlışta ipucu verilir, hiçbir şey kaybedilmez; rastgele ödül ve günlük seri baskısı yok
 > • Ebeveyn köşesi: ilerleme raporu, evde yapılacak küçük görevler, birden çok çocuk profili
 > • Okumaya başlangıç: harf sesleri, sesleri birleştirerek okuma, kelime yazma, sh/ch/th sesleri, Türkçede başka okunan harfler (c, j, w, x…), saat okuma, kasabada yol tarifi, okul, sınıf ve aile konuşmaları, 9 okuma kitabı
-> • Tamamen internetsiz çalışır
+> • İnternetsiz çalışır; internet yalnızca yarış tablosu için gerekir
 >
-> Reklam yok. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Hiçbir kişisel veri toplanmaz; çocuğun ilerlemesi yalnızca cihazda kalır. Uygulama yalnızca isimsiz kullanım sayıları gönderir; ebeveyn köşesinden kapatılabilir.
+> Reklam yok. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Çocuğun ilerlemesi cihazda kalır. Haftalık yarış kapalı gelir: yalnızca ebeveyn onaylarsa takma ad, puan ve oynanan oyunlar sunucumuza gider; ebeveyn köşesinden kapatılınca silinir. İsimsiz kullanım sayıları da ebeveyn köşesinden kapatılabilir.
 
 Google Play'de son madde ve son paragraf şöyle (Android'de reklam bandı var):
 
-> • İnternetsiz de çalışır (internet yokken reklam da gösterilmez)
+> • İnternetsiz de çalışır; internet yalnızca yarış tablosu için gerekir (internet yokken reklam da gösterilmez)
 >
-> Oyun, kitap, şarkı ve uyku masalı sırasında reklam yok: yalnızca menü ekranlarının altında, çocuklara uygun ve kişiye özel olmayan küçük bir reklam bandı var. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Çocuğun ilerlemesi yalnızca cihazda kalır. İsimsiz kullanım sayıları ebeveyn köşesinden kapatılabilir.
+> Oyun, kitap, şarkı ve uyku masalı sırasında reklam yok: yalnızca menü ekranlarının altında, çocuklara uygun ve kişiye özel olmayan küçük bir reklam bandı var. Uygulama içi satın alma yok. Hesap yok. Mikrofon ve kamera kullanılmaz. Çocuğun ilerlemesi cihazda kalır. Haftalık yarış kapalı gelir: yalnızca ebeveyn onaylarsa takma ad, puan ve oynanan oyunlar sunucumuza gider; ebeveyn köşesinden kapatılınca silinir. İsimsiz kullanım sayıları da ebeveyn köşesinden kapatılabilir.
 
 **Uzun açıklama (EN)** (aynı şekilde: App Store metni, altında Google Play farkı; `en-GB` aynısı, yalnızca “colours” yazımıyla)
 
@@ -161,6 +162,7 @@ Google Play'de son madde ve son paragraf şöyle (Android'de reklam bandı var):
 > • 33 topics, more than 320 stops: greetings, animals, colors and shapes, food, body and family, home and clothes, vehicles, nature and weather, play and feelings, opposites, daily routine, seasons, holidays, letters, numbers, jobs, sea animals, bugs and garden, space, school, telling the time, my town
 > • Every topic is a winding path: Nini walks to the next stop, so children always know where they are. Stops open one after another; parents can use a short level quiz to skip what a child already knows
 > • Playground: balloon popping, matching pairs and “what is missing?”; plus spelling, sentence building, gap filling and word search for bigger kids
+> • Weekly race (optional, with a parent’s permission): the child picks a nickname made of an animal, a color and a number and earns points by playing; no real names, no chat, no friend requests
 > • Picture books and branching adventures, with characters speaking in their own voices
 > • Gentle, slow bedtime stories with a soft lullaby
 > • My Little Pet: adopt one of seven animals; feed, bathe, dress, visit the vet, dance together and watch it grow up
@@ -168,15 +170,15 @@ Google Play'de son madde ve son paragraf şöyle (Android'de reklam bandı var):
 > • No punishment: wrong answers get hints, nothing is ever lost; no random rewards and no streak pressure
 > • Parent corner: progress report, little tasks to do at home, several child profiles
 > • First steps in reading: letter sounds, blending sounds into words, spelling, the sh/ch/th sounds, letters Turkish reads differently (c, j, w, x…), telling the time, asking the way in town, school, classroom and family talk, 9 reader books
-> • Works completely offline
+> • Works offline; only the race table needs the internet
 >
-> No ads. No in-app purchases. No account. No microphone or camera. No personal data is collected; the child’s progress stays on the device. The app only sends anonymous usage counts, which parents can turn off in the parent corner.
+> No ads. No in-app purchases. No account. No microphone or camera. The child’s progress stays on the device. The weekly race is off until a parent approves it: only then do the nickname, the points and the games played go to our server, and turning it off in the parent corner deletes them. Anonymous usage counts can also be turned off in the parent corner.
 
 Google Play:
 
 > • Works offline too (no ads are shown without internet)
 >
-> No ads during games, books, songs or bedtime stories: only a small, child-safe, non-personalised banner at the bottom of the menu screens. No in-app purchases. No account. No microphone or camera. The child’s progress stays on the device. Anonymous usage counts can be turned off in the parent corner.
+> No ads during games, books, songs or bedtime stories: only a small, child-safe, non-personalised banner at the bottom of the menu screens. No in-app purchases. No account. No microphone or camera. The child’s progress stays on the device. The weekly race is off until a parent approves it. Anonymous usage counts can be turned off in the parent corner.
 
 ## Formlara verilecek cevaplar
 
@@ -198,7 +200,7 @@ Google Play:
   - Ebeveynin yazdığı çocuk adı yalnızca cihazda saklanır, cihazdan çıkmaz. Google'ın tanımında bu “toplama” sayılmaz.
   - İsimsiz kullanım sayıları (14 Aralık 2026) da **Uygulama etkinliği → Uygulama etkileşimleri** türüne, **Analiz** amacına girer; bu tür ve amaç yukarıda zaten işaretli, ek bir şey gerekmez. Sayaçlar kimseyle paylaşılmaz (paylaşma işareti AdMob yüzünden).
   - Premium kod (25 Aralık 2026): kod yalnızca ebeveyn yazarsa, kodu denetlemek için gider; yanındaki makbuz numarası koda aittir, kişiyi ya da cihazı tanımlamaz. Formda ek tür işaretlenmez.
-  - **Yarışlı sürümle (1.3) birlikte form değişir** (28 Aralık 2026'da kullanıcı onayladı; daha önce gönderilmez, çünkü mağazadaki sürümde yarış yok). Hazır dosya: `mobil/play-veri-guvenligi.csv` (Google'ın örnek dosyasının biçimi; içe aktarma bütün formu baştan yazar, bu yüzden yukarıdaki reklam cevaplarını da içerir). Eklenenler:
+  - **Yarışlı sürümle (1.3.0) birlikte form değişir** (28 Aralık 2026'da kullanıcı onayladı). `surum.json` içindeki `veriBeyani` o sürüme eşitse `play-yukle.mjs` formu paketle birlikte gönderir; Google formu kabul etmezse sürüm de gitmez. Hazır dosya: `mobil/play-veri-guvenligi.csv` (Google'ın örnek dosyasının biçimi; içe aktarma bütün formu baştan yazar, bu yüzden yukarıdaki reklam cevaplarını da içerir). Eklenenler:
     - Kişisel bilgiler → **Kullanıcı kimlikleri** (kullanıcı adı ve rastgele oyuncu numarası): yalnız toplanır, **isteğe bağlı**, amaç uygulama işlevi + analiz.
     - Uygulama etkinliği → **Diğer işlemler** (puan, biten oyun ve duraklar, oynama süresi): yalnız toplanır, **isteğe bağlı**, amaç uygulama işlevi + analiz.
     - Uygulama etkileşimleri → amaçlara **uygulama işlevi** eklenir.

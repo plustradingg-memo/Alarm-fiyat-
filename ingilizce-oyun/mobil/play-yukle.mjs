@@ -99,6 +99,12 @@ for (const l of (await api('GET', `/edits/${edit.id}/listings`)).listings || [])
     say(`Google Play mağaza görselleri yenilendi (${langs.join(', ')}): simge, kapak, ${shots.length} ekran görüntüsü.`);
   }
 }
+// Veri güvenliği formu (mobil/play-veri-guvenligi.csv): bütün formu baştan yazar, yalnızca surum.json'da "veriBeyani" bu sürümse gider.
+// Paketten önce gönderilir: Google formu kabul etmezse sürüm de gönderilmez, mağazada eksik beyanlı sürüm kalmaz.
+if (S.veriBeyani === S.surum){
+  await api('POST', '/dataSafety', { safetyLabels: fs.readFileSync(path.join(here, 'play-veri-guvenligi.csv'), 'utf8') });
+  say('Google Play veri güvenliği formu gönderildi.');
+}
 try { await api('POST', `/edits/${edit.id}:commit`); say(`Google Play "${TRACK}" kanalına gönderildi: ${S.surum} (${S.derleme}). Google'ın incelemesinden sonra yayına girer.`); }
 catch (e){
   if (!/changesNotSentForReview/.test(e.message)) throw e;

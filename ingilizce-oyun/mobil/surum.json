@@ -1,7 +1,8 @@
 {
-  "not": "surum mağazada görünen sürümdür; derleme her mağaza yüklemesinde bir artar. Bu dosya değişince imzalı mağaza paketi üretilir.",
+  "not": "surum mağazada görünen sürümdür; derleme her mağaza yüklemesinde bir artar. Bu dosya değişince imzalı mağaza paketi üretilir. veriBeyani: Google veri güvenliği formunun (play-veri-guvenligi.csv) yeniden gönderileceği sürüm; surum ile aynıysa Play yüklemesiyle birlikte gider.",
   "ad": "Nini ile İngilizce",
   "paket": "com.niniingilizce.app",
-  "surum": "1.2.2",
-  "derleme": 7
+  "surum": "1.3.0",
+  "derleme": 8,
+  "veriBeyani": "1.3.0"
 }
