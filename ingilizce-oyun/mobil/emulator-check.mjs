@@ -285,6 +285,30 @@ await part('ses', async () => {
   check('ses paketi okunuyor ve çözülüyor', a.dur > 0.2, `${a.clips} klip, çekirdek paket ${a.mb} MB, “${a.name}” ${a.dur.toFixed(2)} sn`);
 });
 
+// 2b) Ses gerçekten çıkıyor: Nini'ye dokunulur; oyunun kendi ses yolunda dalga ölçülür ve Android'in ses oynatıcı listesine bakılır.
+// (31.12.2026: "güncelledim, ses yok" bildirimi. Önceki denetim dosyayı çözüyor ama çalınan sesi ölçmüyordu.)
+const sesOlc = async nerede => {
+  await page.evaluate(() => {
+    if (window.__olc) { window.__olc.tepe = 0; window.__olc.t0 = window.__olc.c ? window.__olc.c.currentTime : 0; return; }
+    const O = window.__olc = { tepe: 0, c: null, an: null, t0: 0 }, eski = AudioNode.prototype.connect, z = new Float32Array(1024);
+    AudioNode.prototype.connect = function (d, ...a) { if (d instanceof AnalyserNode) { if (O.c !== d.context) O.t0 = d.context.currentTime; O.an = d; O.c = d.context; } return eski.call(this, d, ...a); };
+    setInterval(() => { if (!O.an) return; O.an.getFloatTimeDomainData(z); for (const v of z) O.tepe = Math.max(O.tepe, Math.abs(v)); }, 25);
+  });
+  let dokundu = 'evet';
+  await page.locator('.owl-btn').first().tap({ timeout: 6000 }).catch(async () => { dokundu = 'tıklandı'; await page.locator('.owl-btn').first().click({ timeout: 6000 }).catch(() => { dokundu = 'hayır'; }); });
+  await sleep(900);
+  let sistem = '';
+  try { const uid = (adb('shell', 'dumpsys', 'package', PKG).match(/(?:userId|appId)=(\d+)/) || [])[1]; sistem = adbBig('shell', 'dumpsys', 'audio').split('\n').filter(l => /AudioPlaybackConfiguration/.test(l) && l.includes('/' + uid)).map(l => (l.match(/state:(\w+)/) || [])[1]).join(','); } catch (e) { sistem = 'okunamadı'; }
+  await sleep(1600);
+  const o = await page.evaluate(() => { const O = window.__olc; return { tepe: O.tepe, yol: O.c ? O.c.state : 'yok', saat: O.c ? O.c.currentTime - O.t0 : 0, soz: window.__bubu.clip.said.slice(-1)[0] || '' }; });
+  check(`ses gerçekten çalıyor (${nerede})`, o.tepe > 0.02 && o.yol === 'running' && o.saat > 0.5, `dalga ${o.tepe.toFixed(2)}, ses yolu ${o.yol}, saat +${o.saat.toFixed(1)} sn, söz “${o.soz}”, dokunma ${dokundu}, Android oynatıcısı: ${sistem || 'yok'}`);
+};
+await part('ses çıkışı', async () => {
+  await sesOlc('ad seçildikten sonra');
+  adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); await sleep(4000); launch(); await sleep(2500);
+  await sesOlc('arka plandan dönünce');
+});
+
 // Ekran kenarları: sayfanın bildiği güvenli alan, durum çubuğunu, çentiği ve gezinme çubuğunu örtmeli; üst çubuk da bu alanın altında başlamalı.
 // Pay: 1 CSS pikseli (ekran pikseline çevrilmiş). Android 14 emülatöründe sistem pencereyi çentiğin altına 126 px'e yerleştirip
 // çentiği 128 px bildirebiliyor (sistemin kendi yuvarlama farkı); 1 CSS pikselinden küçük bir fark ekranda görünmez.
