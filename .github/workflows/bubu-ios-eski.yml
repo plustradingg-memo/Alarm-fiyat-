@@ -1,0 +1,39 @@
+name: Nini eski iOS simülatör denemesi
+
+# Elde eski iPhone/iPad yok: uygulamanın desteklediği en eski iOS sürümlerinde (15, 16, 17) nasıl açıldığı
+# buluttaki eski simülatörlerde denenir. Yalnızca bu dosya değişince ya da elle çalışır; hiçbir yere bir şey yüklenmez.
+
+on:
+  push:
+    branches: [claude/nice-gates-0qq937]
+    paths:
+      - '.github/workflows/bubu-ios-eski.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: bubu-ios-eski
+  cancel-in-progress: true
+
+jobs:
+  kesif:
+    strategy:
+      fail-fast: false
+      matrix:
+        makine: [macos-14, macos-15, macos-26]
+    name: keşif ${{ matrix.makine }}
+    runs-on: ${{ matrix.makine }}
+    timeout-minutes: 15
+    steps:
+      - name: Kurulu ve indirilebilir simülatör sürümleri
+        run: |
+          sw_vers | tr '\n' ' '; echo
+          xcodebuild -version | tr '\n' ' '; echo
+          echo "== Xcode'lar"; ls /Applications | grep -i xcode || true
+          echo "== kurulu simülatör sürümleri"; xcrun simctl list runtimes
+          echo "== cihaz türleri (eski iPad/iPhone)"; xcrun simctl list devicetypes | grep -i "iPad (\|iPad mini\|iPad Air 2\|iPhone 8\|iPhone SE\|iPhone 1[1-4] " | head -30
+          echo "== indirilebilir sürümler"; (xcodes runtimes 2>&1 | head -120) || true
+          echo "== boş disk"; df -g / | tail -1
