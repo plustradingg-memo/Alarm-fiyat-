@@ -5,27 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9387,
-   "k": "Find the castle!",
-   "t": "Find the castle!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9388,
-   "k": "Find the dragon!",
-   "t": "Find the dragon!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9389,
-   "k": "pirate",
-   "t": "pirate",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
    "n": 9390,
    "k": "Pirate!",
    "t": "Pirate!",
@@ -371,6 +350,14 @@
    "n": 9386,
    "k": "Find the prince!",
    "t": "Find the prince!",
+   "stil": "nini",
+   "paket": "more4",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9389,
+   "k": "pirate",
+   "t": "pirate",
    "stil": "nini",
    "paket": "more4",
    "ucretsiz_deneme": 1
