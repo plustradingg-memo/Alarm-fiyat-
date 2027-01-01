@@ -421,6 +421,9 @@ def ac(u, ms=120, ek=()):
 SDK = tuple(int(x) for x in (komut(['xcrun', '--sdk', 'iphonesimulator', '--show-sdk-version'], 120).strip().split('.') + ['0'])[:2])
 print('simülatör SDK', SDK, flush=True); makineyi_hafiflet(); makine('başlangıç')
 denenen = 0; ses_betigi()
+try: _g = plistlib.load(open(os.path.join(APP, 'PrivacyInfo.xcprivacy'), 'rb'))      # Apple'ın gizlilik dosyası pakete girmiş mi?
+except Exception as e: _g = {'hata': str(e)[:120]}
+yaz(_g.get('NSPrivacyTracking') is False and bool(_g.get('NSPrivacyAccessedAPITypes')) and bool(_g.get('NSPrivacyCollectedDataTypes')), 'pakette gizlilik dosyası (PrivacyInfo) var' + (' · ' + _g['hata'] if 'hata' in _g else ''))
 for sira, ad in enumerate(ADLAR):
     if sira > 1 and time.time() - BAS > SURE * .6:
         print(f'::notice title=iOS::süre kalmadı, denenmedi: {", ".join(ADLAR[sira:])}', flush=True); break
