@@ -496,16 +496,18 @@ await part('ekran görüntüleri', async () => {
 
 // 8) Telefonun koyu teması: uygulama açıkken değişince durum çubuğunun simgeleri de uymalı (koyu sayfada açık renk simge)
 await part('koyu tema', async () => {
-  const oku = async () => { const koyu = await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
+  // Playwright sayfaya kendiliğinden hep "açık tema" bildirir; null bunu kapatır ve telefonun gerçek ayarı görünür.
+  const oku = async () => { await page.emulateMedia({ colorScheme: null }); const koyu = await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
     const d = pencere().split('\n'), i = d.findIndex(l => /^\s*Window #\d+ Window\{/.test(l) && l.includes(PKG + '/')), blok = i < 0 ? '' : d.slice(i, i + 30).join('\n');
     return { koyu, bilgi: /mAttrs=/.test(blok), koyuSimge: /LIGHT_STATUS_BARS/.test(blok) }; };
   const gece = v => adb('shell', 'cmd', 'uimode', 'night', v), o = {};
   for (const v of ['no', 'yes', 'no']){
     gece(v); await sleep(3000); if (!(await gorunenSayfa())) throw new Error('sayfa görünmüyor');
-    let r = await oku(); for (let n = 0; n < 5 && r.koyuSimge === r.koyu; n++){ await sleep(1500); r = await oku(); }
-    o[v + (o[v] ? '2' : '')] = r;
+    let r = await oku(); for (let n = 0; n < 5 && (r.koyu !== (v === 'yes') || r.koyuSimge === r.koyu); n++){ await sleep(1500); r = await oku(); }
+    o[v + (o[v] ? '2' : '')] = r; if (v === 'yes') await shot('08-koyu-tema');
   }
-  if (!o.yes.koyu || !o.no.bilgi){ note('warning', 'koyu tema bu emülatörde ölçülemedi: ' + JSON.stringify(o)); return; }
+  if (!o.no.bilgi){ note('warning', 'koyu tema bu emülatörde ölçülemedi: ' + JSON.stringify(o)); return; }
+  check('telefon koyu temaya geçince sayfa da geçiyor, açığa dönünce dönüyor', !o.no.koyu && o.yes.koyu && !o.no2.koyu, JSON.stringify(o));
   check('koyu temaya geçince durum çubuğunun simgeleri de değişiyor', o.no.koyuSimge && !o.yes.koyuSimge && o.no2.koyuSimge, JSON.stringify(o));
 });
 
