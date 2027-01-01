@@ -344,6 +344,10 @@ SES_JS = """<script>(function(){
         // yanıt yerel taraftan gelir; yavaş simülatörde gecikebilir: sabit süre yerine 8 saniyeye kadar beklenir
         const gor = async v => { for (let i = 0; i < 80 && window.__niniUyanik !== v; i++) await new Promise(r => setTimeout(r, 100)); return window.__niniUyanik === v; };
         if (k){ k.postMessage(true); const ac = await gor(true); k.postMessage(false); O.uyanik = (await gor(false)) && ac; O.kopru = 1; }
+        // çalışma kâğıdını yazdırma köprüsü: false gönderilince pencere açılmaz, yalnızca yanıt gelir
+        const y = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.niniPrint;
+        if (y){ y.postMessage(false); for (let i = 0; i < 80 && window.__niniYazdir === undefined; i++) await new Promise(r => setTimeout(r, 100)); }
+        O.yazdir = y ? (window.__niniYazdir === undefined ? 'yanıt yok' : 'var, yazdırma ' + (window.__niniYazdir ? 'açık' : 'kapalı')) : 'yok';
       } catch (e) { O.hata.push('uyanik: ' + e); }
       O.resim = [].filter.call(document.images, function(i){ return i.complete && !i.naturalWidth; }).length;
       O.yazi = document.fonts ? Array.from(document.fonts).filter(function(f){ return f.status === 'error'; }).length : -1;
@@ -437,6 +441,7 @@ for sira, ad in enumerate(ADLAR):
         elif o: yaz(False, f'{kim}: ses paketleri denenemedi (ölçüm yarıda kaldı)')
         if o: yaz(not o.get('hata') and not o.get('resim') and o.get('yazi', 0) <= 0, f"{kim}: sayfa hatası {len(o.get('hata') or [])}, yüklenmeyen resim {o.get('resim')}, yüklenmeyen yazı tipi {o.get('yazi')}" + (f" · {' | '.join(o['hata'])[:400]}" if o.get('hata') else ''))
         if o and 'uyanik' in o: yaz(o['uyanik'] is True, f"{kim}: uyku masalında ekranı açık tutma köprüsü " + ('çalışıyor' if o['uyanik'] else ('yanıt vermedi' if o.get('kopru') else 'yok')))
+        if o and 'yazdir' in o: yaz(o['yazdir'].startswith('var'), f"{kim}: çalışma kâğıdını yazdırma köprüsü {o['yazdir']}")
         if o: yaz(o.get('dokunmadan') == 0, f"{kim}: ekrana dokunulmadan Nini konuşmuyor" + ('' if o.get('dokunmadan') == 0 else ' · KONUŞTU'))
         # Mac'te hoparlör olmayabilir: ses yolunun saati ilerlemiyorsa dalga ölçülemez, yalnızca yazılır
         if o and o.get('saat', 0) > .5: yaz(o['tepe'] > .02, f"{kim}: ses gerçekten çalıyor · dalga {o['tepe']}, ses yolu {o.get('yol')}, oturum {o.get('oturum')}, söz “{o.get('soz')}”")

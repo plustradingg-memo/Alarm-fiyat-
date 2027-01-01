@@ -1,11 +1,14 @@
 -- Nini ile İngilizce · Yarış sunucusu (Supabase / PostgreSQL)
--- Kurulum: Supabase'de SQL Editor'a bu dosyanın tamamını yapıştırıp "Run" denir. Yeniden çalıştırmak güvenlidir.
+-- Kurulum: Supabase'de SQL Editor'a bu dosyanın tamamını yapıştırıp "Run" denir. Yalnızca YENİ kurulum içindir.
+-- Kurulu sunucuda yeniden çalıştırılırsa işlevlerin ilk sürümlerini geri yükler: ardından yaris-guncelle-1, -2, -3 (ve uygulandıysa -4) sırayla
+-- yeniden çalıştırılmalıdır. Yeni kurulumda da bu dosyadan sonra güncellemeler sırayla çalıştırılır.
 -- ÖNCE en alttaki satırdaki YONETICI-SIFRESINI-BURAYA-YAZ yazısını kendi şifrenizle değiştirin (en az 10 karakter).
 --
 -- Güvenlik ve çocuk gizliliği:
 --  * Tablolara dışarıdan doğrudan erişim yoktur (RLS açık, kural yok). Her şey aşağıdaki işlevlerden geçer.
 --  * Çocuktan serbest yazı alınmaz: takma ad sunucudaki hazır listelerden (renk + hayvan + sayı) kurulur.
---  * Ad, yaş, e-posta, konum, cihaz kimliği, IP tutulmaz. Tutulanlar: takma ad, puan, ilerleme sayısı, son giriş zamanı.
+--  * Ad, yaş, e-posta, konum, cihaz kimliği, IP tutulmaz. Tutulanlar: takma ad, puan, ilerleme sayısı, son giriş zamanı
+--    (2. güncellemeden sonra ayrıca: oynama süresi, oynanan oyun ve konuların günlük sayıları).
 --  * Oyuncular birbirine hiçbir şey gönderemez; yalnızca haftalık puan tablosunu görürler.
 
 create extension if not exists pgcrypto with schema extensions;

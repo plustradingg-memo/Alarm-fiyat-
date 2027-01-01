@@ -31,10 +31,10 @@ Ses ve resim dosyaları ve telefona kurulum için sayfanın bir **web adresinden
 ## Telefona kurma ve internetsiz kullanım
 
 Sayfa bir **web adresinden** (https; ör. GitHub Pages) açılınca telefona uygulama gibi kurulabilir:
-- **Android (Chrome):** Ebeveyn köşesindeki **“📲 Ana ekrana ekle”** düğmesi ya da tarayıcı menüsünden “Uygulamayı yükle”.
+- **Android (Chrome):** tarayıcı menüsünden **“Ana ekrana ekle”** ya da **“Uygulamayı yükle”**.
 - **iPhone/iPad (Safari):** Paylaş düğmesi → **“Ana Ekrana Ekle”**.
 
-Kurulan uygulama tam ekran açılır, simgesi ve açılış ekranında Nini vardır. İlk açılışta oyun, resimler, temel konuşmalar ve hayvan sesleri cihaza kaydedilir (≈ 17 MB); internet olmadan da açılır. Ana ekrandan açılan uygulamada geri kalan ses paketleri (hikâyeler, uyku masalları, konular, 7–9 yaş; ≈ 30 MB) kendiliğinden iner; tarayıcıda Ebeveyn köşesindeki **“Hepsini indir”** ile. Güncellemede yalnızca değişen dosyalar iner. Dışarıya hiçbir veri gönderilmez; dosyadan (`file://`) ya da başka bir sayfanın içinde açılınca hiçbir şey kurulmaz.
+Kurulan uygulama tam ekran açılır, simgesi ve açılış ekranında Nini vardır. İlk açılışta oyun, resimler, temel konuşmalar ve hayvan sesleri cihaza kaydedilir (≈ 23 MB); internet olmadan da açılır. Ana ekrandan açılan uygulamada geri kalan ses paketleri (hikâyeler, uyku masalları, konular, okuma; ≈ 43 MB) kendiliğinden iner; tarayıcıda her paket ilk gerektiğinde iner ve saklanır. Güncellemede yalnızca değişen dosyalar iner. Dışarıya yalnızca isimsiz kullanım sayıları (ebeveyn köşesinden kapatılabilir), ebeveyn izin verdiyse yarış bilgileri ve ebeveyn premium kod yazdıysa o kod gider; ayrıntılar `gizlilik.html` sayfasında.
 
 Dosyalar: `manifest.webmanifest`, `sw.js` (çevrimdışı çalışma; elle düzenlenmez), `icons/` (simgeler, iPhone/iPad açılış ekranları; Nini, oyundaki çizimin aynısıdır: `index.html` → `owlSVG`, sahne `tools/nini-stage.mjs`), yazı tipleri sayfanın içinde (Baloo 2 ve Nunito, SIL OFL; kaynak dosyalar ve lisanslar `fonts/`). Bir dosya değişince:
 ```bash

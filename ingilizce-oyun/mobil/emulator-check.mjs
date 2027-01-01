@@ -494,6 +494,32 @@ await part('ekran görüntüleri', async () => {
   await page.evaluate(() => window.__bubu.go('group', 'bedtime')); await sleep(1500); await shot('06-uyku-masallari');
 });
 
+// 8) Telefonun koyu teması: uygulama açıkken değişince durum çubuğunun simgeleri de uymalı (koyu sayfada açık renk simge)
+await part('koyu tema', async () => {
+  const oku = async () => { const koyu = await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
+    const d = pencere().split('\n'), i = d.findIndex(l => /^\s*Window #\d+ Window\{/.test(l) && l.includes(PKG + '/')), blok = i < 0 ? '' : d.slice(i, i + 30).join('\n');
+    return { koyu, bilgi: /mAttrs=/.test(blok), koyuSimge: /LIGHT_STATUS_BARS/.test(blok) }; };
+  const gece = v => adb('shell', 'cmd', 'uimode', 'night', v), o = {};
+  for (const v of ['no', 'yes', 'no']){
+    gece(v); await sleep(3000); if (!(await gorunenSayfa())) throw new Error('sayfa görünmüyor');
+    let r = await oku(); for (let n = 0; n < 5 && r.koyuSimge === r.koyu; n++){ await sleep(1500); r = await oku(); }
+    o[v + (o[v] ? '2' : '')] = r;
+  }
+  if (!o.yes.koyu || !o.no.bilgi){ note('warning', 'koyu tema bu emülatörde ölçülemedi: ' + JSON.stringify(o)); return; }
+  check('koyu temaya geçince durum çubuğunun simgeleri de değişiyor', o.no.koyuSimge && !o.yes.koyuSimge && o.no2.koyuSimge, JSON.stringify(o));
+});
+
+// 9) Telefonun yazı boyutu büyütülünce sayfanın yazısı büyümemeli (büyürse düğmelerden taşar). Ayar değişince Android etkinliği baştan kurar: en sonda denenir.
+await part('büyük yazı ayarı', async () => {
+  const en = () => page.evaluate(() => { const s = document.createElement('span'); s.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;white-space:nowrap;font:40px sans-serif'; s.textContent = 'Nini says hello'; document.body.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return Math.round(w * 10) / 10; });
+  const a = await en();
+  adb('shell', 'settings', 'put', 'system', 'font_scale', '1.3'); await sleep(4000);
+  let b = 0;
+  try { launch(); await sleep(3000); if (!(await gorunenSayfa(60000))) throw new Error('yazı ayarı değişince sayfa görünmedi'); b = await en(); await shot('09-buyuk-yazi'); }
+  finally { adb('shell', 'settings', 'put', 'system', 'font_scale', '1.0'); }
+  check('telefonun büyük yazı ayarı sayfayı bozmuyor', a > 0 && a === b, `yazı genişliği ${a} → ${b}`);
+});
+
 const don = donanlar();
 if (don.length) note('notice', 'emülatörde donan/çöken: ' + don.join(' | '));
 check('oyun hiç donmadı ve çökmedi', !don.some(l => l.includes(PKG) || /^okunamadı/.test(l)), don.filter(l => l.includes(PKG) || /^okunamadı/.test(l)).join(' | '));

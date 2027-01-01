@@ -15,6 +15,22 @@
 - **Eski iPhone/iPad'de (iOS 15) kart ölçüleri:** iOS 15 ve öncesi her düğmeye kendiliğinden 2 piksel dış boşluk verir (iOS 16'dan beri sıfır); uygulama bunu sıfırlamıyordu. Kartlar 4 piksel dar, araları geniş çıkıyor, bazı kart adları küçülüyor, sayfalar 4–30 piksel uzuyordu. Artık sıfırlanır (`button,input,select,textarea{margin:0}`); yeni cihazlarda hiçbir şey değişmez.
 - **Eski iPad'de (iOS 15) ana sayfa:** büyük “oyna” kartının atan halkası tablet genişliğinde sayfanın kenarını 5 piksel aşıyor, sayfa her atışta o kadar yana genişliyordu. O cihazlarda halka büyümeden, yerinde sönerek atar (`pbring-eski`).
 
+## Büyük tarama (1.1.2027; depoda, mağazaya henüz gitmedi)
+Uygulamanın tamamı 11 alanda tarandı, bulunan her kusur ikinci bir denemeyle doğrulandı. 1.3.2 ile gidecek. Testleri: `test/e2e.mjs` → `E2E_ONLY=tarama`, `pwa` ve `yaris` bölümleri.
+- **Ses:** Arka plandayken efektler birikip dönüşte üst üste çalmıyor; telefon kilitlenince yarıda kalan söz dönüşte ilk dokunuşta yeniden okunuyor; ses yolu yenilenince ninni de yeni yola geçiyor; Android'de arka planda ses yolu kapanıyor (pil).
+- **Karanlıkta dinle:** En çok 45 dakika sürer; sabah uygulama açılınca siyah örtü kalkar; arka plandayken başlayan masal dönüşte sürer.
+- **Dokunma:** Uzun basış (Android yarım saniyeden uzun basışta "tıklama" göndermiyor) ve ekranda başka bir parmak dururken yapılan dokunuş sayılır; bölüm kartına çift dokunuş altındaki konuyu açmaz. Akan listeyi durduran parmak ve ekranda dinlenen el ise dokunuş sayılmaz. Yazarken avuç değince kalem izi parmakla avuç arasında gidip gelmez.
+- **Ekran:** Kitap kapağı ekran dönünce yeniden ölçülür; bölüm sonu ekranı küçük telefonda ve çentikli telefonda yatayda taşmaz; gardırop her boyda sığar; iki haneli sayı yazma kartı kesilmez.
+- **Kayıt:** İki sekme birbirinin ilerlemesini ezmez; kayıt alanı dolunca çocuk değiştirmek ilerlemeyi silmez; ana kayıt bozulursa sağlam yedekten geri gelir; "Sıfırla" çocuğun adını da siler.
+- **Yarış:** 30 gün girmeyen çocuğun silinen kaydı aynı adla yeniden açılır; yakın zamanda görülmüş kayıt sunucuda yoksa (ebeveyn sildirmiştir) kendiliğinden geri açılmaz (`S.race.son`); yeni haftada puan telefonda da sıfırlanır; izin yazısında "oynama saatleri" de geçer.
+- **Android kabuğu:** Telefonun "büyük yazı" ayarı artık sayfayı büyütmüyor (`setTextZoom(100)`): büyük yazıda düğmeler taşıyor, bazı duraklar oynanmıyordu. Koyu temaya geçince durum çubuğunun simgeleri de değişir.
+- **iPhone kabuğu:** Çalışma kâğıdı iPhone ve iPad'de de yazdırılır (`niniPrint`). Gizlilik bildirimi dosyası (`PrivacyInfo.xcprivacy`) ve uygulama dilleri (tr, en) eklendi.
+- **Web:** İlk açılışta ses gecikmesi; eski ses dizini kalınca sessiz kalan kelimeler; geri tuşu sayfa sayfa geri gider (durak → konu → bölüm → ana sayfa); kayıtlar dokunuşta üç basamak eklenir (`actPush`), çünkü tarayıcı geri hareketi içinde eklenen kaydı atlayıp siteden çıkarıyor. Çalışma kâğıdının resimleri, yazdırırken arka planlar kapalı olsa da basılır.
+- **Bilerek bırakılanlar:**
+  - Cevabı yolda kaybolan puan bildirimi iki kez sayılabilir (hep çocuğun yararına, günde en çok 600 puan). Düzeltmesi sunucuya sıra numarası eklemek ister.
+  - Yeni oyuncu sayısına günlük sınır hazır (`sunucu/yaris-guncelle-4.sql`), sunucu erişimi gelince uygulanacak.
+  - **Reklam:** Android sürümünde bugün reklam yok; ama mağaza yazısı, veri güvenliği formu, gizlilik ve destek sayfaları "küçük reklam bandı"ndan söz ediyor. Reklam gelmeyecekse bu yazılar kaldırılmalı (karar sahibinde).
+
 ## Eski iPhone/iPad denemesi (31.12.2026, buluttaki eski iOS simülatörlerinde)
 Elde eski cihaz yok. `bubu-ios-eski.yml` (elle çalıştırılır) GitHub'ın Mac'ine eski iOS simülatörünü kurar, en son derlenmiş uygulamayı iPhone 8 ve iPad (9. nesil) üzerinde açar: ilk ekran, ses (44 paket), ekranı açık tutma köprüsü, arka plandan dönüş; ardından bütün sayfalar, park oyunları ve 328 durak tek tek gezilir (748 ekran; her durakta “ileri” düğmesi ve bölüm sonu ekranı). Her ekranda sayfa hatası, yana taşma, boş ekran, yüklenmeyen resim ve Nini'nin çizilip çizilmediği ölçülür; liste sayfalarının boyları sürümler arasında karşılaştırılmak üzere yazılır (`ios-sim-check.py`, `IOS_SURUM` ve `GEZ=1`).
 - **iOS 15.2, 15.5 ve 16.2 (düzeltmeden sonra, iki cihazda da):** 748 ekran, sayfa hatası 0, yana taşma 0, boş ekran 0, yüklenmeyen resim 0; ses çalıyor, Nini her ekranda çiziliyor, çökme yok.

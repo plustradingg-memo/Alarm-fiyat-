@@ -22,6 +22,9 @@ public class MainActivity extends BridgeActivity {
         WebSettings s = web.getSettings();
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
+        // Telefonun "yazı boyutu" ayarı sayfayı büyütmesin: ekranlar yazısı ve resmiyle birlikte ekrana göre ölçülür,
+        // büyüyen yazı düğmelerden taşıyor ve bazı durakları oynanmaz yapıyordu. iPhone'da da bu ayar uygulamayı etkilemez.
+        s.setTextZoom(100);
         // Çalışma kâğıdı: WebView'de window.print() çalışmaz; sayfa NiniPrint.print() ile sistemin yazdırma
         // penceresini açar (yazıcı ya da "PDF olarak kaydet"). WebView yalnızca uygulamanın kendi dosyalarını yükler.
         web.addJavascriptInterface(new PrintBridge(web), "NiniPrint");

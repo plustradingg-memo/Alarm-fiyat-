@@ -224,6 +224,7 @@ Google Play:
   - **Tanımlayıcılar → Kullanıcı Kimliği** (kullanıcı adı) → amaç **Uygulama İşlevselliği**.
   - **Kullanıcı İçeriği → Oynanış İçeriği** (puan, tablo) → amaç **Uygulama İşlevselliği**.
   - **Kullanım Verileri → Ürün Etkileşimi** → amaç **Analiz** + **Uygulama İşlevselliği**.
+  Aynı üç tür uygulamanın içindeki `mobil/ios/App/App/PrivacyInfo.xcprivacy` dosyasında da yazılıdır (1.3.2'den beri): burada bir şey değişirse o dosya da değişir.
   Kids kategorisi: bilgi ancak ebeveyn izin ekranında (Oyun Parkı'na ilk girişte bir kez çıkar) “Onayla” denince gider; ebeveyn köşesinden kapatınca sunucudaki kayıt silinir. İnceleme notuna da bu yazılır.
 - **Yaş derecelendirmesi:** Bütün sorulara “Yok”. Beklenen sonuç: 4+.
 - **Şifreleme beyanı:** Standart dışı şifreleme yok. Bu beyan `Info.plist` içinde hazır, her yüklemede ayrıca sorulmaz.

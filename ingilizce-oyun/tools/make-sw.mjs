@@ -55,7 +55,7 @@ const key = p => p + '?v=' + FILES[p][0];
 // Dosyayı sunucudan alır ve boyutu tutuyorsa saklar (yarım inen ya da başka sürümden gelen dosya saklanmaz).
 async function store(cache, p){
   if (await cache.match(key(p))) return true;
-  const r = await fetch(p, { cache: 'reload' });
+  const r = await fetch(p, { cache: 'no-cache' });
   if (!r.ok) return false;
   const body = await r.blob();
   if (body.size !== FILES[p][1]) return false;
