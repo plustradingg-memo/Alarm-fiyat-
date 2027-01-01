@@ -139,6 +139,7 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--sky);color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.4;min-height:100vh;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--sky)}
+button,input,select,textarea{margin:0}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 :focus-visible{outline:3px dashed var(--focus);outline-offset:3px}
 h1,h2,h3{font-family:var(--font-display);line-height:1.05;margin:0;text-wrap:balance}
@@ -1351,6 +1352,8 @@ body.focus-mode .topbar,body.focus-mode #caption{display:none}
 .pb-go svg{width:36px;height:36px;margin-left:4px}
 .play-big::after{content:'';position:absolute;inset:-3px;border-radius:30px;border:4px solid #FFE27A;opacity:0;animation:pbring 2.4s ease-out infinite;pointer-events:none}
 @keyframes pbring{0%{opacity:.9;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.06)}}
+@supports not (overflow-x:clip){.play-big::after{animation-name:pbring-eski}}
+@keyframes pbring-eski{0%{opacity:.9}70%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.play-big::after,.pb-go{animation:none}}
 .doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:26px}
 .doors .gcard.scard,.doors .door-pet{padding:8px 6px 10px;border-radius:22px;gap:2px;align-content:start}

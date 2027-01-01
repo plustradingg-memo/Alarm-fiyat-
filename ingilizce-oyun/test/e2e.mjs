@@ -3232,7 +3232,65 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
         assert.ok(r.sonra <= 1, 'sayfa geçişte yana genişliyor: ' + JSON.stringify(r));
         assert.deepEqual(ep.__errors, []);
       });
+      // iOS 15 ve öncesinde tarayıcının kendi stili düğmelere 2 piksel dış boşluk verir (iOS 16'da sıfır). Sıfırlanmazsa kartlar
+      // 4 piksel daralır, araları açılır, bazı kart adları küçülür (31.12.2026, iOS 15.5 ile 16.2 simülatör ölçüleri karşılaştırılarak bulundu).
+      await step('eski iPhone (iOS 15): tarayıcının düğmelere verdiği 2 piksel dış boşluk sıfırlanır (kartlar daralmaz, sayfa uzamaz)', async () => {
+        const r = await ep.evaluate(async () => {
+          const bekle = ms => new Promise(res => setTimeout(res, ms));
+          const olc = async () => {
+            const o = {};
+            for (const [v, k] of [['home'], ['sec', 2], ['group', 'animals'], ['group', 'adventure']]){
+              window.__bubu.go(v, k); await bekle(v === 'home' ? 1000 : 700);
+              const a = document.getElementById('app');      // düzen ölçüleri (offset): basılma ve giriş animasyonları karışmaz
+              o[v + (k == null ? '' : ' ' + k)] = Math.round(a.scrollHeight) + ' / ' + [...a.querySelectorAll('button')].reduce((s, e) => s + e.offsetWidth, 0);
+            }
+            return o;
+          };
+          const asil = await olc();
+          // eski iOS'un kendi stili yerine: sayfanın en başına yazılır, uygulamanın aynı güçteki kuralı onu ezer
+          const ua = document.createElement('style'); ua.textContent = 'button,input,select,textarea{margin:2px}'; document.head.insertBefore(ua, document.head.firstChild);
+          const eski = await olc();
+          ua.textContent = 'button,input,select,textarea{margin:2px !important}';      // düzenek duyarlı mı: sıfırlama ezilince ölçü değişmeli
+          const ezik = await olc();
+          ua.remove();
+          return { asil, eski, ezik };
+        });
+        assert.deepEqual(r.eski, r.asil, 'düğmelerin dış boşluğu sıfırlanmıyor: ' + JSON.stringify(r));
+        assert.ok(Object.keys(r.asil).every(k => r.ezik[k] !== r.asil[k]), 'deney düzeneği dış boşluğu ölçemiyor: ' + JSON.stringify(r));
+        assert.deepEqual(ep.__errors, []);
+      });
       await ep.context().close();
+      // Ana sayfadaki büyük "oyna" kartının halkası 2,4 saniyede bir büyüyerek söner. Tablet genişliğinde (düzen 600 piksel) büyüyen
+      // halka sayfanın sağ kenarını aşar; kırpma bilmeyen cihazda sayfa her atışta yana genişler (iPad iOS 15.5 simülatöründe
+      // "ana sayfa 2px" ölçüldü; tek anlık ölçüme dört denemede bir kez denk gelmişti). O cihazlarda halka büyümeden söner.
+      const tp = await openPage(browser, { viewport: { width: 810, height: 1080 }, mobile: true });
+      await step('eski iPad (iOS 15): ana sayfadaki "oyna" kartının atan halkası sayfayı yana genişletmez', async () => {
+        await tp.waitForSelector('.play-big');
+        const r = await tp.evaluate(async () => {
+          const de = document.documentElement, bekle = ms => new Promise(res => setTimeout(res, ms));
+          const olc = async () => {      // halkanın bir tam atışı boyunca her karede
+            window.__bubu.go('sec', 0); await bekle(300); window.__bubu.go('home'); await bekle(450);
+            let m = 0; const t = performance.now();
+            while (performance.now() - t < 2700){ m = Math.max(m, de.scrollWidth - de.clientWidth); await new Promise(requestAnimationFrame); }
+            return m;
+          };
+          let kural = '';
+          for (const sh of document.styleSheets) for (const cr of sh.cssRules) if (cr.constructor.name === 'CSSSupportsRule' && /not\s*\(overflow-x:\s*clip\)/.test(cr.conditionText)) kural += [...cr.cssRules].map(x => x.cssText).join('\n');
+          const kirpmasiz = document.createElement('style'); kirpmasiz.textContent = '#app{overflow-x:visible !important}'; document.head.appendChild(kirpmasiz);
+          const once = await olc();
+          const eski = document.createElement('style'); eski.textContent = kural; document.body.appendChild(eski);
+          const sonra = await olc();
+          const halka = getComputedStyle(document.querySelector('.play-big'), '::after').animationName;
+          kirpmasiz.remove(); eski.remove();
+          return { en: innerWidth, kural: kural.length, once, sonra, halka };
+        });
+        assert.equal(r.en, 600, 'tablet düzeni kurulmadı: ' + JSON.stringify(r));
+        assert.ok(r.once >= 2, 'deney düzeneği halkanın taşmasını ölçemiyor: ' + JSON.stringify(r));
+        assert.equal(r.halka, 'pbring-eski', 'eski cihazlar için halka kuralı yok: ' + JSON.stringify(r));
+        assert.equal(r.sonra, 0, 'halka sayfayı yana genişletiyor: ' + JSON.stringify(r));
+        assert.deepEqual(tp.__errors, []);
+      });
+      await tp.context().close();
     }
     // Kısa kenarı 700 pikselden büyük ekranda düzen 600 piksellik kısa kenara göre kurulur, tarayıcı büyütür.
     for (const vp of [{ width: 1032, height: 1376 }, { width: 1280, height: 800 }, { width: 412, height: 915 }]){

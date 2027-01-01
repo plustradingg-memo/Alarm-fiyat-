@@ -278,11 +278,16 @@ SES_JS = """<script>(function(){
     var B = window.__bubu, t1 = Date.now(), G = { n: 0, son: '', bitti: 0, sure: 0, say: { hata: 0, tasma: 0, bos: 0, resim: 0 }, hata: [], tasma: [], bos: [], resim: [], boy: {}, parca: {}, en: innerWidth };
     var yazG = function(){ try { G.sure = Math.round((Date.now() - t1) / 1000); window.Capacitor.Plugins.Preferences.set({ key: 'gez-olcum', value: JSON.stringify(G) }); } catch (e) {} };
     var not = function(tur, s){ G.say[tur]++; if (G[tur].length < 25) G[tur].push(s); };
+    // Gözcü: gezinti boyunca HER KAREDE yana taşmaya bakar; bak() son ölçümden beri görülen en büyüğünü alır. Tek anlık ölçüm,
+    // birkaç saniyede bir atan bir halkayı ya da kısa bir geçişi ancak denk gelirse yakalar (ana sayfadaki "oyna" halkası iPad
+    // iOS 15.5'te dört denemede bir kez yakalanmıştı). Sayfa küçültülüp sığdırılsa da (innerWidth büyür) yakalansın diye iki ölçünün büyüğü.
+    var enTas = 0, tasOlc = function(){ var de = document.documentElement; return Math.max(de.scrollWidth - de.clientWidth, de.scrollWidth - innerWidth); };
+    var gozcu = function(){ var w = tasOlc(); if (w > enTas) enTas = w; if (!G.bitti) requestAnimationFrame(gozcu); }; requestAnimationFrame(gozcu);
     var bak = async function(ad, ms, olc){
       await bekle(ms);
       O.hata.splice(0).forEach(function(h){ not('hata', ad + ': ' + h); });
-      // yana taşma: sayfa küçültülüp sığdırılsa da (innerWidth büyür) yakalansın diye iki ölçünün büyüğü
-      var de = document.documentElement, w = Math.max(de.scrollWidth - de.clientWidth, de.scrollWidth - innerWidth); if (w > 1) not('tasma', ad + ' ' + w + 'px');
+      // yana taşma: bu ekran açıldığından beri herhangi bir karede görülen en büyüğü (gözcü) ile şu anki
+      var w = Math.max(enTas, tasOlc()); enTas = 0; if (w > 1) not('tasma', ad + ' ' + w + 'px');
       var app = document.getElementById('app'); if (!app || !app.firstElementChild || app.getBoundingClientRect().height < 40) not('bos', ad);
       var kr = [].filter.call(document.images, function(i){ return i.complete && !i.naturalWidth; }).length; if (kr) not('resim', ad + ' ×' + kr);
       // Nini'nin gövdesi genişliğini yalnızca en-boy oranından alır: eski tarayıcı motoru bunu çözemezse Nini görünmez
@@ -302,7 +307,7 @@ SES_JS = """<script>(function(){
       ['pointerdown', 'pointerup'].forEach(function(a){ document.body.dispatchEvent(new PointerEvent(a, { bubbles: true })); });      // ilk dokunuş: ses yolu açılır, sözler çalar
       O.hata.splice(0).forEach(function(h){ not('hata', 'açılış: ' + h); });
       B.path.forEach(function(s){ B.markDone(s.id); });        // bütün duraklar açık
-      await git('ana sayfa', 'home', undefined, 1200, 1);
+      await git('ana sayfa', 'home', undefined, 3000, 1);      // "oyna" kartının halkası 2,4 saniyede bir atar: bir tam atış görülsün
       for (var s = 0; s < 5; s++) await git('bölüm ' + s, 'sec', s, 900, 1);
       for (var g = 0; g < B.groups.length; g++) await git('konu ' + B.groups[g].id, 'group', B.groups[g].id, 900, 1);
       var pk = [undefined, 'pop', 'pairs', 'miss', 'order', 'peek'];
