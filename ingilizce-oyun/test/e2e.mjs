@@ -1635,6 +1635,8 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       // Yavaş telefon: "geri" bildirimi geç gelir. Çocuk bu arada yeni bir durak açtıysa o durak kapanmamalı.
       const gp = await openPage(browser, { save: { ...OLD_SAVE, path: { ok: {} } } });
       await step('yavaş telefonda geç gelen geri bildirimi yeni açılan durağı kapatmaz', async () => {
+        await gp.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { App: { addListener: async () => ({ remove(){} }) }, Preferences: { get: async () => ({ value: null }), set: async () => {}, remove: async () => {} } } }; });
+        await gp.reload(); await gp.waitForFunction(() => window.__bubu && window.__bubu.native);
         await gp.evaluate(() => { const geri = history.back.bind(history); window.__geri = 0; history.back = () => { setTimeout(geri, 3000); }; addEventListener('popstate', () => { window.__geri++; }); });
         await tapStop(gp, 'abc1'); await waitFor(gp, '.act [data-act="exit"]'); await gp.waitForTimeout(500);
         await tap(gp, '.act [data-act="exit"]'); await gp.waitForSelector('#road', { timeout: 6000 });          // bildirim beklenmeden konu sayfasına dönülür
@@ -2637,6 +2639,27 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       delete over['index.html']; delete over['sw.js'];
       assert.deepEqual(ap.__errors, []);
     });
+    await step('aynı sekmede ikinci güncelleme de hemen gelir (ilk güncellemenin işareti sayfayı eski sürümde bırakmaz)', async () => {
+      await ap.evaluate(() => sessionStorage.setItem('bubu-sw-reload', '1'));      // önceki sürümlerin bıraktığı işaret
+      const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('</body>', '<!-- ikinci sürüm -->\n</body>');
+      over['index.html'] = html;
+      over['sw.js'] = swText().replace(/"index\.html":\["[^"]*",\d+\]/, `"index.html":${JSON.stringify([sha(Buffer.from(html)), Buffer.byteLength(html)])}`).replace(/^const VERSION = ".*";$/m, 'const VERSION = "deneme2";');
+      await ap.reload();
+      await ap.waitForFunction(() => document.documentElement.innerHTML.includes('<!-- ikinci sürüm -->'), null, { timeout: 20000 });
+      assert.ok(await ap.evaluate(() => +sessionStorage.getItem('bubu-sw-reload') > 1e12), 'işaret zamana bağlı olmalı');
+      delete over['index.html']; delete over['sw.js'];
+    });
+    await step('sunucudaki ses paketi eldeki dizinden yeniyse dizin bir kez yenilenir: kelimeler sessiz kalmaz, paket tekrar tekrar inmez', async () => {
+      const man = JSON.parse(fs.readFileSync(path.join(root, 'audio', 'us.json'), 'utf8')), k = man.packs.indexOf('animals'); assert.ok(k > -1 && man.sizes[k] > 0);
+      man.sizes[k] += 6; over['audio/us.json'] = JSON.stringify(man);
+      const sp = await openPage(browser, { url, save: { ...OLD_SAVE } });
+      await sp.waitForFunction(() => window.__bubu.clip.man, null, { timeout: 15000 }); delete over['audio/us.json']; log.length = 0;
+      const ac = () => sp.evaluate(() => window.__bubu.go('stop', window.__bubu.path.findIndex(s => s.g === 'animals' || /^animals/.test(s.id))));
+      await ac(); await sp.waitForTimeout(1500); await sp.evaluate(() => window.__bubu.go('home')); await ac();
+      await sp.waitForFunction(() => window.__bubu.clip.packs['us-animals'], null, { timeout: 15000 });
+      assert.ok(log.filter(f => f === 'audio/us-animals.mp3').length <= 4, 'paket isteği: ' + log.filter(f => f === 'audio/us-animals.mp3').length);
+      assert.deepEqual(sp.__errors, []); await sp.context().close();
+    });
     await ap.context().close();
     srv.close();
   }
@@ -3149,6 +3172,212 @@ async function playLearnStop(page, { wrongFirst = false, shots = '', teach = 4, 
       const p = await openPage(browser, { save: ADLI({ yaris: true }), adSor: true }); await sunucu(p); await bekle(async () => (await oku(p)).race.id === 'x1', 'katılma'); p.kapali = true; await kupa(p); await p.waitForSelector('.rc-table'); await p.waitForTimeout(900); assert.ok(await p.locator('.rc-off').isVisible());
       p.kapali = false; await p.evaluate(() => window.__bubu.go('park')); await menu(p); await p.waitForTimeout(1500); await p.click('[data-act="racego"]'); await p.waitForSelector('.rc-table'); await p.waitForTimeout(900); assert.ok(await p.locator('.rc-off').isHidden()); await p.context().close();
     }, 'yaris');
+    await step('bir ay girmeyen çocuk adını kaybetmez: sunucu kaydı silinmişse aynı adla yeniden katılır; yönetici engellediyse ad silinir', async () => {
+      const p = await openPage(browser, { save: ADLI({ yaris: true }), adSor: true }); await sunucu(p); await bekle(async () => (await oku(p)).race.id === 'x1', 'katılma');
+      // son görülme bir aydan eski: kayıt eskidiği için silinmiştir
+      await p.addInitScript(() => { if (!sessionStorage.__eskit) return; const k = 'bubu-english-v1', s = JSON.parse(localStorage.getItem(k) || 'null'); if (s && s.race) s.race.son = Date.now() - 40 * 864e5; if (s) localStorage.setItem(k, JSON.stringify(s)); });
+      await p.evaluate(() => { sessionStorage.__eskit = 1; });
+      delete p.oy.x1; await p.reload(); await bekle(async () => (await oku(p)).race.id === 'x2', 'yeniden katılma'); let s = await oku(p);
+      assert.equal(s.race.name, 'Mavi Kedi 555'); assert.ok(!s.raceDel); assert.equal(await p.locator('.rw-cols').count(), 0, 'ad yeniden sorulmaz');
+      await p.route(/nini_bildir/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"engelli":true}' }));
+      await p.reload(); await bekle(async () => !(await oku(p)).race.name, 'engelde ad silinir'); assert.deepEqual(p.__errors, []); await p.context().close();
+    }, 'yaris');
+    await step('ebeveynin sildirdiği kayıt kendiliğinden geri gelmez: yakın zamanda görülmüş kayıt sunucuda yoksa ad silinir', async () => {
+      const p = await openPage(browser, { save: ADLI({ yaris: true }), adSor: true }); await sunucu(p); await bekle(async () => (await oku(p)).race.son, 'ilk bildirim');
+      delete p.oy.x1; await p.reload(); await bekle(async () => !(await oku(p)).race.name, 'ad silinir'); await p.waitForTimeout(800);
+      assert.deepEqual(Object.keys(p.oy), [], 'sunucuda yeni kayıt açılmaz'); assert.deepEqual(p.__errors, []); await p.context().close();
+    }, 'yaris');
+    await step('hafta değişince geçen haftanın puanı ve tablosu kalmaz (internet yokken de)', async () => {
+      const k = ADLI({ yaris: true }, 90); k.race = { ...k.race, id: 'z9', k: 'k', week: 20200106, rank: 1, board: [[0, 3, 'Mavi Kedi 555', 90, 1], [1, 0, 'Kırmızı Kaplan 200', 80, 0]] }; delete k.race.w;
+      const p = await openPage(browser, { save: k, adSor: true }); await kupa(p); await p.waitForSelector('.rc-table'); await p.waitForTimeout(400);
+      assert.equal(await p.locator('.rc-row').count(), 1); assert.equal((await p.locator('.rc-row.me .rc-pts').innerText()).trim(), '0'); assert.doesNotMatch(await p.locator('.rc-row.me .rc-rank').innerText(), /🥇/, 'puansız çocuğa madalya çizilmez'); await p.context().close();
+    }, 'yaris');
+    await step('ad ekranından cevap gelmeden çıkılırsa sunucuda sahipsiz kayıt kalmaz', async () => {
+      const k = ADLI({ yaris: true }); k.race = { ok: 1 }; const p = await openPage(browser, { save: k, adSor: true }); await sunucu(p);
+      let birak; const tutulan = new Promise(r => { birak = r; }); await p.route(/nini_katil/, async r => { await tutulan; await r.fallback(); });
+      await p.waitForSelector('.rw-cols', { timeout: 15000 }); await p.waitForTimeout(700); await p.click('.rw-ok', { force: true }); await p.waitForTimeout(200); await p.click('[data-act="exit"]'); await evde(p); birak();
+      await bekle(async () => p.istek.some(x => x[0] === 'nini_cik'), 'silme isteği'); await bekle(async () => !Object.keys(p.oy).length, 'sunucuda kayıt kalmaz'); await p.context().close();
+    }, 'yaris');
+  }
+
+  // ---------- 01.01.2027 taraması: bulunan kusurlar geri gelmesin ----------
+  if (want('tarama')) {
+    console.log('Tarama: kayıt ve çocuklar');
+    await step('çocuğun adında < ve " olsa da düğmelerde tam görünür', async () => {
+      const p = await openPage(browser, { save: { ...OLD_SAVE, me: 'p1', profiles: [{ id: 'p1', name: '<Ali>', icon: '🦊' }, { id: 'p2', name: 'Ece"<b', icon: '🐼' }] } });
+      assert.equal((await p.locator('[data-act="who"] b').innerText()).trim(), '<Ali>'); await p.click('[data-act="who"]', { force: true }); await p.waitForSelector('.who-card');
+      assert.deepEqual(await p.$$eval('.who-card b', e => e.map(x => x.textContent)), ['<Ali>', 'Ece"<b']); assert.deepEqual(p.__errors, []); await p.context().close();
+    }, 'tarama');
+    await step('kayıt alanı doluysa çocuk değiştirmek ilerlemeyi silmez ve ebeveyne söylenir', async () => {
+      const p = await openPage(browser, { save: { ...OLD_SAVE, me: 'p1', profiles: [{ id: 'p1', name: 'Ali', icon: '🦊' }, { id: 'p2', name: 'Ece', icon: '🐼' }] } });
+      await p.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('dolu', 'QuotaExceededError'); }; });
+      await p.click('[data-act="who"]', { force: true }); await p.click('.who-card[data-id="p2"]', { force: true }); await p.waitForTimeout(400);
+      assert.match(await p.locator('#toast').innerText(), /değiştirilemedi/); assert.equal((await store(p)).me, 'p1'); await p.evaluate(() => window.__bubu.go('home')); assert.equal((await p.locator('[data-act="who"] b').innerText()).trim(), 'Ali'); await p.context().close();
+    }, 'tarama');
+    await step('iki sekme: öne gelen eski sekme, yeni ilerlemenin üstüne yazmadan önce yenilenir', async () => {
+      // http üzerinden: dosyadan açılan sayfada Chromium yenilemeden sonra kaydı boş verebiliyor
+      const sv = http.createServer((q, r) => { if (q.url !== '/') { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); fs.createReadStream(fileURLToPath(PAGE)).pipe(r); }); await new Promise(r => sv.listen(0, r));
+      const p = await openPage(browser, { url: `http://localhost:${sv.address().port}/` }); await p.evaluate(() => window.__bubu.markDone('greet1')); let n = 0; p.on('framenavigated', () => n++);
+      await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(500); assert.equal(n, 0, 'değişiklik yoksa yenilenmez');
+      await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('bubu-english-v1')); o.stars = 777; localStorage.setItem('bubu-english-v1', JSON.stringify(o)); document.dispatchEvent(new Event('visibilitychange')); });
+      await p.waitForTimeout(1200); assert.equal(n, 1); await p.waitForSelector('#groups'); await p.evaluate(() => window.__bubu.markDone('greet1')); assert.ok((await store(p)).stars >= 777); await p.context().close(); sv.close();
+    }, 'tarama');
+    await step('mağaza uygulaması: ana kayıt okunamaz hâldeyse sağlam yedekten geri yüklenir, yedek ezilmez', async () => {
+      const ctx = await browser.newContext({ viewport: { width: 375, height: 667 } }), p = await ctx.newPage();
+      await p.addInitScript(() => {
+        window.__adsiz = true; if (!window.name){ window.name = 'k'; localStorage.setItem('bubu-native-ok', '1'); localStorage.setItem('bubu-english-v1', '{"stars":5,"pa'); localStorage.setItem('__yedek', JSON.stringify({ 'bubu-english-v1': JSON.stringify({ stars: 41, path: { done: 0, ok: { greet1: 1 } }, settings: {} }) })); }
+        window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { App: { addListener: async () => ({ remove(){} }) }, Preferences: { get: async () => ({ value: localStorage.getItem('__yedek') }), set: async o => { localStorage.setItem('__yedek', o.value); }, remove: async () => {} } } };
+      });
+      await p.goto(PAGE); await p.waitForTimeout(2500); const r = await p.evaluate(() => [JSON.parse(localStorage.getItem('bubu-english-v1')).stars, JSON.parse(JSON.parse(localStorage.getItem('__yedek'))['bubu-english-v1']).stars]);
+      assert.deepEqual(r, [41, 41]); await ctx.close();
+    }, 'tarama');
+  }
+  // ---------- 01.01.2027 taraması, ikinci bölüm: ses, dokunma, gezinme, uyku masalı, dostlar ----------
+  if (want('tarama')) {
+    console.log('Tarama: dokunma, gezinme, uyku masalı, dostlar');
+    const SNC = { ...OLD_SAVE, settings: { ...OLD_SAVE.settings, durakAcik: true } };
+    const durak = async (p, id) => { await p.evaluate(id => window.__bubu.go('stop', window.__bubu.path.findIndex(s => s.id === id)), id); await p.waitForSelector('#act'); };
+    const gizle = (p, v) => p.evaluate(v => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v ? 'hidden' : 'visible' }); document.dispatchEvent(new Event('visibilitychange')); }, v);
+    const orta = (p, sel) => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
+    await step('resme uzun basılınca (0,9 sn) ve ekranda başka bir parmak dururken dokunma sayılır', async () => {
+      const p = await openPage(browser, { save: SNC }), cdp = await p.context().newCDPSession(p);
+      const T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ x, y, id })) });
+      for (const kip of ['uzun', 'iki parmak']){
+        await durak(p, 'rv_animals'); await p.waitForSelector('#field[data-want] .item'); await p.waitForTimeout(1200);
+        const w = await p.evaluate(() => document.querySelector('#field').dataset.want), [x, y] = await orta(p, `#field [data-key="${w}"]`);
+        await p.evaluate(() => { window.__tik = 0; if (!window.__say){ window.__say = 1; document.addEventListener('click', e => { if (e.target.closest('.item')) window.__tik++; }, true); } });
+        if (kip === 'uzun'){ await T('touchStart', [[x, y, 1]]); await p.waitForTimeout(900); await T('touchEnd', []); }
+        else { await T('touchStart', [[8, 300, 1]]); await p.waitForTimeout(200); await T('touchStart', [[8, 300, 1], [x, y, 2]]); await p.waitForTimeout(90); await T('touchEnd', [[x, y, 2]]); }
+        await p.waitForTimeout(500); if (kip !== 'uzun') await T('touchEnd', [[8, 300, 1]]).catch(() => {});
+        assert.equal(await p.evaluate(() => window.__tik), 1, kip + ': tam bir kez sayılmalı');
+        assert.ok(await p.evaluate(() => !!document.querySelector('#field .chosen, .slot.full')), kip + ': doğru cevap sayılmalı');
+      }
+      assert.deepEqual(p.__errors, []); await p.context().close();
+    }, 'tarama');
+    await step('bölüm kartına çift dokunuş altındaki konuyu açmaz; ayrı bir dokunuş hemen çalışır', async () => {
+      const p = await openPage(browser, { save: SNC }); await p.evaluate(() => window.scrollTo(0, 0));
+      const k = p.locator('.sec-card').nth(0); await k.scrollIntoViewIfNeeded(); const b = await k.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+      await p.touchscreen.tap(x, y); await p.waitForTimeout(120); await p.touchscreen.tap(x, y); await p.waitForTimeout(700);
+      assert.equal(await p.locator('.group-head.sec-head').count(), 1); assert.equal(await p.locator('#road').count(), 0);
+      await p.evaluate(() => { window.__bubu.go('group', 'animals'); document.querySelector('#road .stop.now, #road .stop').click(); }); await p.waitForTimeout(500); assert.equal(await p.locator('#act').count(), 1);
+      await p.context().close();
+    }, 'tarama');
+    await step('kitap kapağı açıkken ekran dönünce kapak yeni ekrana göre ölçülür', async () => {
+      const p = await openPage(browser, { save: SNC }); const i = await p.evaluate(() => window.__bubu.path.findIndex(s => s.type === 'adventure' && s.story && !s.story.calm && !s.story.places));
+      const olc = () => p.evaluate(() => { const r = document.querySelector('.sb-jacket').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); });
+      await p.evaluate(i => window.__bubu.go('stop', i), i); await p.waitForSelector('.sb-jacket'); await p.waitForTimeout(900);
+      await p.setViewportSize({ width: 667, height: 375 }); await p.waitForTimeout(900); const a = await olc();
+      await p.evaluate(i => { window.__bubu.go('sec', 0); window.__bubu.go('stop', i); }, i); await p.waitForSelector('.sb-jacket'); await p.waitForTimeout(900); const b = await olc();
+      a.forEach((v, k) => assert.ok(Math.abs(v - b[k]) <= 3, `dönünce ${a}, baştan açınca ${b}`)); assert.ok(a[3] <= 375, 'kapak ekrana sığar'); await p.context().close();
+    }, 'tarama');
+    await step('durak uygulama arka plandayken açılırsa dönünce takılmaz; tekerlemenin ritmi arka planda susar', async () => {
+      const p = await openPage(browser, { save: SNC }); await gizle(p, true); await durak(p, 'rv_animals'); await p.waitForTimeout(500); await clearSpoken(p);
+      await gizle(p, false); await p.waitForTimeout(300); await p.touchscreen.tap(6, 400); await p.waitForTimeout(1500);
+      assert.ok((await spoken(p)).length > 0, 'dönüp dokununca Nini konuşmalı');
+      await p.evaluate(() => { const s = window.__bubu.sfx; window.__vur = 0; const b = s.beat.bind(s); s.beat = x => { window.__vur++; return b(x); }; });
+      await durak(p, 'chant1'); await p.waitForFunction(() => window.__vur >= 3, null, { timeout: 15000 }); await gizle(p, true); await p.waitForTimeout(200);
+      const n = await p.evaluate(() => window.__vur); await p.waitForTimeout(1500); assert.equal(await p.evaluate(() => window.__vur), n, 'arka planda ritim sürmemeli'); await p.context().close();
+    }, 'tarama');
+    await step('karanlıkta dinle: uygulama uzun süre kapalı kalıp sabah açılınca siyah örtü kalkar', async () => {
+      const p = await openPage(browser, { save: SNC }); await p.evaluate(() => window.__bubu.go('group', 'bedtime')); await p.click('[data-act="darkmenu"]', { force: true }); await p.click('[data-act="darkgo"]', { force: true });
+      await p.waitForSelector('#dark-veil', { state: 'attached' }); await gizle(p, true); await p.evaluate(() => { const D = Date.now; Date.now = () => D() + 8 * 3600000; }); await gizle(p, false); await p.waitForTimeout(500);
+      assert.equal(await p.locator('#dark-veil').count(), 0); assert.deepEqual(p.__errors, []); await p.context().close();
+    }, 'tarama');
+    await step('gardıropta on iki giysinin hepsine ulaşılır (telefon dik, yatay ve tablet)', async () => {
+      for (const [w, h] of [[375, 548], [667, 320], [820, 1180]]){
+        const giysi = ['clothes:hat', 'clothes:scarf', 'clothes:cap', 'clothes:boots', 'clothes:shoes', 'clothes:T-shirt', 'clothes:dress', 'clothes:jacket', 'clothes:gloves', 'clothes:glasses', 'clothes:socks', 'clothes:trousers'];
+        const p = await openPage(browser, { viewport: { width: w, height: h }, save: { ...SNC, pet: { kind: 'puppy', day: 1, step: 0, days: 0, v: 3, closet: giysi, items: [] } } });
+        await p.evaluate(() => window.__bubu.go('pet')); await p.waitForSelector('[data-to="closet"]'); await p.waitForTimeout(500); await p.click('[data-to="closet"]', { force: true }); await p.waitForSelector('.field.closet .item'); await p.waitForTimeout(600);
+        const r = await p.evaluate(async () => { const kotu = [], its = [...document.querySelectorAll('.field.closet .item')]; for (const e of its){ e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); await new Promise(r => setTimeout(r, 30)); const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!t || t.closest('.item') !== e) kotu.push(e.dataset.key); } return { n: its.length, kotu }; });
+        assert.ok(r.n >= 8, `${w}×${h}: ${r.n} giysi`); assert.deepEqual(r.kotu, [], `${w}×${h}: ulaşılamayan`); await p.context().close();
+      }
+    }, 'tarama');
+    await step('"Sıfırla" çocuğun adını da siler; ad boş bırakılabilir', async () => {
+      const p = await openPage(browser, { save: { ...SNC, me: 'p1', profiles: [{ id: 'p1', name: 'Zeynep', icon: '🦊' }] } });
+      await p.evaluate(() => { window.__bubu.settings(); document.querySelector('[data-act=reset]').click(); document.querySelector('[data-act=reset]').click(); }); await p.waitForTimeout(600);
+      assert.equal(/Zeynep/.test(await p.evaluate(() => JSON.stringify(Object.assign({}, localStorage)))), false, 'ad hiçbir kayıtta kalmaz');
+      await p.evaluate(() => { window.__bubu.settings(); document.querySelector('#prof-name').value = 'Ada'; document.querySelector('[data-act=profname]').click(); }); await p.waitForTimeout(300);
+      await p.evaluate(() => { window.__bubu.settings(); document.querySelector('#prof-name').value = ''; document.querySelector('[data-act=profname]').click(); }); await p.waitForTimeout(300);
+      assert.equal(/Ada/.test(await p.evaluate(() => localStorage.getItem('bubu-english-v1'))), false); await p.context().close();
+    }, 'tarama');
+    await step('adını yaz: birleşik işaretli harf (ş = s + işaret) ve uzun ad doğru yazılır', async () => {
+      for (const [ad, harf] of [['Ays\u0327e', 'Ayşe'], ['Abdurrahmanoğlu', 'Abdurrahmanoğl']]){
+        const p = await openPage(browser, { save: { ...SNC, me: 'p1', profiles: [{ id: 'p1', name: ad, icon: '🦊' }] } });
+        const id = await p.evaluate(() => window.__bubu.path.find(s => s.name && /name/.test(s.id)).id); await durak(p, id); await p.waitForTimeout(700);
+        assert.match((await p.locator('#act').innerText()).replace(/\s+/g, ''), new RegExp(harf), ad); await p.context().close();
+      }
+    }, 'tarama');
+    await step('mağaza uygulaması (iPhone): çalışma kâğıdı sistemin yazdırma penceresini ister', async () => {
+      const ctx = await browser.newContext({ viewport: { width: 375, height: 667 } }), p = await ctx.newPage();
+      await p.addInitScript(() => { window.__adsiz = true; window.__kagit = []; const f = { postMessage: v => window.__kagit.push(v) }; window.webkit = { messageHandlers: { niniAwake: { postMessage(){} }, niniPrint: f } };
+        window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { App: { addListener: async () => ({ remove(){} }) }, Preferences: { get: async () => ({ value: null }), set: async () => {} } } }; });
+      await p.goto(PAGE); await p.waitForFunction(() => window.__bubu); await p.waitForTimeout(800); await p.evaluate(() => window.__bubu.go('group', 'animals')); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-act="sheet"]').click()); await p.waitForSelector('#ws-ios');
+      const b = await p.locator('#ws-ios').boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(1800); await p.mouse.up(); await p.waitForTimeout(400);
+      assert.deepEqual(await p.evaluate(() => window.__kagit.filter(v => typeof v === 'string').length), 1); await ctx.close();
+    }, 'tarama');
+  }
+  // ---------- 01.01.2027 incelemesinde çıkanlar: geri hareketi, avuç, iki parmak, ad kutusu, yazdırma ----------
+  if (want('tarama')) {
+    console.log('Tarama: geri hareketi, avuç, iki parmak, yazdırma');
+    const SNC = { ...OLD_SAVE, settings: { ...OLD_SAVE.settings, durakAcik: true } };
+    const parmak = async p => { const c = await p.context().newCDPSession(p), par = {}; const g = (type, l) => c.send('Input.dispatchTouchEvent', { type, touchPoints: l || Object.values(par) });
+      return { bas: async (id, x, y) => { par[id] = { x, y, id }; await g('touchStart'); }, kay: async (id, x, y) => { par[id] = { x, y, id }; await g('touchMove'); }, kaldir: async id => { const q = par[id]; delete par[id]; await g('touchEnd', [q]); } }; };
+    const merkez = (p, sel, n = 0) => p.evaluate(([s, n]) => { const r = document.querySelectorAll(s)[n].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [sel, n]);
+    await step('web: durakta telefonun geri hareketi sırayla konu, bölüm ve ana sayfayı açar; geri giderken yeni kayıt eklenmez', async () => {
+      const p = await openPage(browser, { save: SNC }); const derin = () => p.evaluate(() => (history.state && history.state.bubuAct) || 0);
+      await p.locator('.sec-card').nth(0).click(); await p.waitForSelector('.sec-head'); await p.locator('.gcard').nth(0).click(); await p.waitForSelector('#road'); assert.equal(await derin(), 3, 'basamaklar dokunuşta eklenir');
+      await p.evaluate(() => document.querySelector('#road .stop.now, #road .stop').click()); await p.waitForSelector('#act');
+      await p.evaluate(() => { window.__ek = 0; const h = history.pushState.bind(history); history.pushState = (...a) => { window.__ek++; h(...a); }; });
+      await p.goBack(); await p.waitForSelector('#road'); assert.equal(await p.locator('#act').count(), 0);
+      await p.goBack(); await p.waitForSelector('.sec-head'); assert.equal(await p.locator('#road').count(), 0);
+      await p.goBack(); await p.waitForSelector('body.on-home'); await p.waitForTimeout(300); assert.equal(await derin(), 0, 'ana sayfada basamak kalmaz');
+      assert.equal(await p.evaluate(() => window.__ek), 0, 'geri hareketi içinde eklenen kaydı tarayıcı atlar ve siteden çıkarır');
+      await p.locator('.sec-card').nth(0).click(); await p.waitForSelector('.sec-head'); await p.click('.back-btn'); await p.waitForSelector('body.on-home'); await p.waitForTimeout(300); assert.equal(await derin(), 0);
+      assert.deepEqual(p.__errors, []); await p.context().close();
+    }, 'tarama');
+    await step('yazarken avuç değince kalem izi parmakla avuç arasında gidip gelmez', async () => {
+      const p = await openPage(browser, { save: SNC }), f = await parmak(p);
+      await p.evaluate(() => window.__bubu.go('stop', window.__bubu.path.findIndex(s => s.type === 'write')));
+      await p.waitForFunction(() => { const s = document.querySelector('.tr-svg'); return s && document.querySelector('.tr-pt') && !s.parentElement.dataset.busy; }, null, { timeout: 40000 }); await p.waitForTimeout(600);
+      const n = await p.evaluate(() => [...document.querySelectorAll('.tr-svg .tr-pt')].map(c => { const r = c.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })), k = await p.evaluate(() => { const r = document.querySelector('.tr-svg').getBoundingClientRect(); return [r.x + r.width * .9, r.y + r.height * .92]; });
+      await f.bas(1, ...n[0]); await f.bas(2, ...k);
+      for (let i = 1; i < 4; i++){ await f.kay(1, ...n[i]); await p.waitForTimeout(25); await f.kay(2, k[0] + (i % 2) * 2, k[1]); await p.waitForTimeout(25); }
+      const iz = await p.evaluate(() => { const d = [...document.querySelectorAll('.tr-svg path')].map(x => x.getAttribute('d') || '').find(d => (d.match(/M/g) || []).length === 2) || ''; return d.split('M').filter(Boolean).map(a => { const q = a.split('L').map(z => z.split(' ').map(Number)); let u = 0; for (let i = 1; i < q.length; i++) u = Math.max(u, Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1])); return [q.length, u]; }); });
+      assert.equal(iz.length, 2, 'her parmağın izi ayrı'); assert.ok(iz.every(x => x[0] > 1 && x[1] < 90), 'iki iz arasında çizgi yok: ' + JSON.stringify(iz));
+      await f.kaldir(2); await f.kaldir(1); await p.context().close();
+    }, 'tarama');
+    await step('iki parmak iki nesneye değince ilk kayan sürüklenir; ekranda dinlenen parmak kalkınca altındaki düğmeye basılmış sayılmaz', async () => {
+      const p = await openPage(browser, { save: SNC }), f = await parmak(p);
+      await p.evaluate(() => window.__bubu.go('stop', window.__bubu.path.findIndex(s => s.type === 'market'))); await p.waitForSelector('#act');
+      const N = () => p.evaluate(() => [...document.querySelectorAll('[data-item]')].filter(e => !e.disabled && e.getBoundingClientRect().width > 10).map(e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }));
+      let ok = false;
+      for (let t = 0; t < 14 && !ok; t++){
+        const y = await N(); if (y.length < 2){ await p.waitForTimeout(1000); continue; }
+        await f.bas(1, ...y[0]); await p.waitForTimeout(40); await f.bas(2, ...y[1]); await p.waitForTimeout(40);
+        for (let i = 1; i <= 6; i++){ await f.kay(1, y[0][0], y[0][1] - 8 * i); await p.waitForTimeout(20); }
+        ok = await p.evaluate(() => { const g = document.querySelector('.drag-ghost'); return !!g && g.dataset.name === document.querySelectorAll('[data-item].dragging')[0].dataset.name; });
+        await f.kaldir(1); await p.waitForTimeout(500); await f.kaldir(2); await p.waitForTimeout(900);
+      }
+      assert.ok(ok, 'ilk parmak sürükleyebilmeli');
+      const [x, y] = await merkez(p, '[data-act="exit"]');
+      await f.bas(1, x, y); await p.waitForTimeout(900); await f.bas(2, 187, 300); await p.waitForTimeout(80); await f.kaldir(2); await p.waitForTimeout(300); await f.kaldir(1); await p.waitForTimeout(900);
+      assert.equal(await p.locator('#act').count(), 1, 'dinlenen parmak durağı kapatmamalı');
+      assert.deepEqual(p.__errors, []); await p.context().close();
+    }, 'tarama');
+    await step('"Adı kaydet"e iki kez dokunmak adı silmez; "Çocuk ekle" aynı adı ikinci çocuğa vermez', async () => {
+      const p = await openPage(browser, { save: SNC }); const adlar = () => p.evaluate(() => JSON.parse(localStorage.getItem('bubu-english-v1')).profiles.map(q => q.name));
+      await p.evaluate(() => window.__bubu.settings()); await p.waitForSelector('#prof-name'); await p.fill('#prof-name', 'E"<la');
+      for (let i = 0; i < 2; i++){ await p.evaluate(() => document.querySelector('[data-act="profname"]').click()); await p.waitForTimeout(200); }
+      assert.equal((await adlar())[0], 'E"<la'); assert.equal(await p.inputValue('#prof-name'), 'E"<la');
+      await p.evaluate(() => document.querySelector('[data-act="profadd"]').click()); await p.waitForTimeout(300); assert.deepEqual(await adlar(), ['E"<la', '']);
+      await p.context().close();
+    }, 'tarama');
+    await step('çalışma kâğıdı: tarayıcı arka planları yazdırmasa da resimler basılır', async () => {
+      const p = await openPage(browser, { save: SNC }); await p.evaluate(() => window.__bubu.go('group', 'animals')); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('[data-act="sheet"]').click()); await p.waitForSelector('.ws-page'); await p.waitForTimeout(600);
+      const say = async b => (await p.pdf({ format: 'A4', printBackground: b })).toString('latin1').split('/Subtype /Image').length - 1;
+      const var_ = await say(true), yok = await say(false); assert.ok(var_ > 5, 'kâğıtta resim var: ' + var_); assert.equal(yok, var_, 'arka plan kapalıyken de aynı resimler basılır');
+      await p.context().close();
+    }, 'tarama');
   }
 
   console.log('Azaltılmış hareket ve klavye');
