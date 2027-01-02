@@ -5,55 +5,6 @@
  "tur": 3,
  "satirlar": [
   {
-   "n": 9401,
-   "k": "zoo",
-   "t": "zoo",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9402,
-   "k": "Zoo!",
-   "t": "Zoo!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9403,
-   "k": "Find the zoo!",
-   "t": "Find the zoo!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9404,
-   "k": "farm",
-   "t": "farm",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9405,
-   "k": "Farm!",
-   "t": "Farm!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9406,
-   "k": "Find the farm!",
-   "t": "Find the farm!",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
-   "n": 9407,
-   "k": "beach",
-   "t": "beach",
-   "stil": "nini",
-   "paket": "more4"
-  },
-  {
    "n": 9408,
    "k": "Beach!",
    "t": "Beach!",
@@ -281,6 +232,14 @@
    "n": 9389,
    "k": "pirate",
    "t": "pirate",
+   "stil": "nini",
+   "paket": "more4",
+   "ucretsiz_deneme": 1
+  },
+  {
+   "n": 9407,
+   "k": "beach",
+   "t": "beach",
    "stil": "nini",
    "paket": "more4",
    "ucretsiz_deneme": 1
