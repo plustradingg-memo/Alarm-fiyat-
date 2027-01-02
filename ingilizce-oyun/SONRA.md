@@ -26,6 +26,8 @@ Uygulamanın tamamı 11 alanda tarandı, bulunan her kusur ikinci bir denemeyle 
 - **Android kabuğu:** Telefonun "büyük yazı" ayarı artık sayfayı büyütmüyor (`setTextZoom(100)`): büyük yazıda düğmeler taşıyor, bazı duraklar oynanmıyordu. Koyu temaya geçince durum çubuğunun simgeleri de değişir.
 - **iPhone kabuğu:** Çalışma kâğıdı iPhone ve iPad'de de yazdırılır (`niniPrint`). Gizlilik bildirimi dosyası (`PrivacyInfo.xcprivacy`) ve uygulama dilleri (tr, en) eklendi.
 - **Web:** İlk açılışta ses gecikmesi; eski ses dizini kalınca sessiz kalan kelimeler; geri tuşu sayfa sayfa geri gider (durak → konu → bölüm → ana sayfa); kayıtlar dokunuşta üç basamak eklenir (`actPush`), çünkü tarayıcı geri hareketi içinde eklenen kaydı atlayıp siteden çıkarıyor. Çalışma kâğıdının resimleri, yazdırırken arka planlar kapalı olsa da basılır.
+- **Son deneme (1–2.1.2027, son derleme):** Android 14, 15, 16 ve tablet; iPhone ve iPad iOS 26 ve 27; iPhone 8 ve iPad (9. nesil) iOS 15.2, 15.5, 16.2 (748'er ekran); Safari motorunda 690 durak ekranı; 320×568, 360×740, 768×1024 ve 844×390 boylarında 749'ar ekran kare kare. Hepsi temiz. Koyu tema telefonun gerçek ayarıyla, yazdırma ve gizlilik dosyası gerçek pakette denetlenir.
+- **Denenemeyen:** gerçek iPad'de yazdırma penceresinin yeri (simülatörde yalnızca düğme ve köprü denetlenir).
 - **Bilerek bırakılanlar:**
   - Cevabı yolda kaybolan puan bildirimi iki kez sayılabilir (hep çocuğun yararına, günde en çok 600 puan). Düzeltmesi sunucuya sıra numarası eklemek ister.
   - Yeni oyuncu sayısına günlük sınır hazır (`sunucu/yaris-guncelle-4.sql`), sunucu erişimi gelince uygulanacak.
